@@ -554,6 +554,7 @@ class TestTmrgOnSingleSystemVerilogFile():
             "systemverilog/issue_59.sv",
             "systemverilog/unpacked_array_fanout.sv",
             "systemverilog/unpacked_array_init.sv",
+            "systemverilog/unpacked_arrays_assignments.sv",
             "systemverilog/blocking_procedural_assignment_andequal.sv",
             "systemverilog/blocking_procedural_assignment_divideequal.sv",
             "systemverilog/blocking_procedural_assignment_equal.sv",
