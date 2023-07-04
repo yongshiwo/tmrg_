@@ -1,0 +1,12 @@
+[submodule "tools/tpsco65isc_base"]
+	path = tools/tpsco65isc_base
+	url = ssh://git@gitlab.cern.ch:7999/tpsco/tpsco65isc/tpsco65isc_base.git
+[submodule "tools/tmake"]
+	path = tools/tmake
+	url = ssh://git@gitlab.cern.ch:7999/tmake/tmake.git
+[submodule "tools/tmrg"]
+	path = tools/tmrg
+	url = ssh://git@gitlab.cern.ch:7999/tmrg/tmrg.git
+[submodule "tools/tmake_tpsco65isc_flowkit"]
+	path = tools/tmake_tpsco65isc_flowkit
+	url = ssh://git@gitlab.cern.ch:7999/tpsco/tpsco65isc/tmake_tpsco65isc_flowkit.git
