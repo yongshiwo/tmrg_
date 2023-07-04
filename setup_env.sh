@@ -21,24 +21,30 @@
 #                                                                              #
 # **************************************************************************** #
 
+# Sanity check
+
 # **************************************************************************** #
 # Help
 Help()
 {
     echo
     echo "Available options:"
-    echo "  setup     : cleans and reinitialises everything"
-    echo "  load      : loads variables"
-    echo "  updatesos : updates SOS references inside tools/tpsco65isc_base (to be ran after 'load')"
+    echo "  [-g, --gui]     : Launches GUI."
+    echo "  [-i, --install] : Launches installation virtual environment."
+    echo "  [-s, --sos]     : Launches initialization of SOS workarea."
+    echo "  [-l, --load]    : Loads the design tools and PDK variables."
+    echo "  [-h, --help]    : Prints this help dialog. "
     echo
 }
+
+ROOT_DIR=`pwd`
 
 # **************************************************************************** #
 # Script control variables
 GUI=0
-SETUP=0
+INSTALL_VENV=0
+POPULATE_SOS=0
 LOAD=0
-ROOT_DIR=`pwd`
 
 # **************************************************************************** #
 # Argument selection
@@ -49,8 +55,8 @@ ROOT_DIR=`pwd`
 #    Single colon (:) - Value is required for this option
 #    Double colon (::) - Value is optional
 #    No colons - No values are required
-SHORT=g,s,l,h,v
-LONG=gui,setup,load,help,verbose
+SHORT=g,i,s,l,h
+LONG=gui,install,sos,load,help
 OPTS=$(getopt -a -n setup_env.sh --options $SHORT --longoptions $LONG -- "$@" 2>/dev/null)
 if [[ $? -ne 0 ]]; then # getopt reported failure
     # Rerun the same getopt command so we can capture stderr output *only* this time.
@@ -60,7 +66,7 @@ if [[ $? -ne 0 ]]; then # getopt reported failure
     # Strip getopt's prefix and augment with custom information.
     echo -e "${errmsg#getopt: }\n" 1>&2
     Help
-    exit 1
+    return 1
 fi
 # set positional arguments in their proper place
 eval set -- "$OPTS"
@@ -69,26 +75,26 @@ echo $OPTS
 while true
 do
   case "$1" in
-    -h | --help )
-      Help
-      exit 0
-      ;;
     -g | --gui )
       GUI=1
       shift 1
       ;;
-    -s | --setup )
-      SETUP=1
+    -i | --install )
+      INSTALL_VENV=1
+      shift 1
+      ;;
+    -s | --sos )
+      POPULATE_SOS=1
       shift 1
       ;;
     -l | --load )
         LOAD=1
         shift 1
         ;;
-    -v | --verbose )
-        VERBOSE=1
-        shift 1
-        ;;
+    -h | --help )
+      Help
+      return 0
+      ;;
     -- )
         shift 1
         break
@@ -101,16 +107,19 @@ done
 
 # If GUI is selected, only -g|--gui is taken into account; other argsare ignored
 if [[ "$GUI" -eq 1 ]]; then
-    SETUP=0
+    INSTALL_VENV=0
+    POPULATE_SOS=0
     LOAD=0
+
 
     ans=$(zenity --list --title 'Select action' \
         --text 'Select the actions you would like to perform' \
         --checklist \
         --column 'Select' \
         --column 'Action' \
-        1 "setup venv" \
+        1 "install venv" \
         2 "load tools+pdk"
+        3 "populate sos" \
         )
 
     echo $ans
@@ -119,8 +128,11 @@ if [[ "$GUI" -eq 1 ]]; then
     echo ${selected_actions[@]}
 
     for selected_action in "${selected_actions[@]}" ; do
-        if [[ $selected_action = 'setup venv' ]] ;  then
-                SETUP=1
+        if [[ $selected_action = 'install venv' ]] ;  then
+                INSTALL_VENV=1
+        fi
+        if [[ $selected_action = 'populate sos' ]] ;  then
+                POPULATE_SOS=1
         fi
         if [[ $selected_action = 'load tools+pdk' ]] ; then
                 LOAD=1
@@ -129,29 +141,35 @@ if [[ "$GUI" -eq 1 ]]; then
 fi
 
 # Setting up venv
-if [[ "$SETUP" -eq 1 ]]; then
+if [[ "$INSTALL_VENV" -eq 1 ]]; then
 
     # check if venv exists before destroying it
     if [ -d venv ] ; then
-        QUIT_=0
         if [[ "$GUI" -eq 1 ]] ; then
+            QUIT_=0
             zenity --question --text="'venv' already exists. Force rebuild?"
             QUIT_=$?
+            if [[ ! "$QUIT_" -eq 0 ]] ; then
+                return 1
+            fi
         else
-            QUIT_=0
-        fi
+            while true; do
+                read -p "'venv' already exists. Force rebuild? [Y/N] " yn
+                case $yn in
+                    [Yy]* ) break;;
+                    [Nn]* ) return;;
+                    * ) echo "Please answer Y or N";;
+                esac
+            done
 
-        if [[ "$QUIT_" -eq 1 ]] ; then
-            exit 1
         fi
     fi
 
     # create venv
-    echo "[info] Creating python venv..."
+    echo "[info] Creating python venv ..."
     deactivate || true
     rm -rf venv
     python3 -m venv venv
-
     # install verible
     rm -rf tools/verible
     mkdir -p tools/verible
@@ -160,13 +178,17 @@ if [[ "$SETUP" -eq 1 ]]; then
     tar xf verible*.tar.gz
     rm -rf verible*.tar.gz*
     cd $ROOT_DIR
-    echo "export PATH=$ROOT_DIR/tools/verible/verible-v0.0-2884-g42c9491b/bin:$PATH" >> venv/bin/activate
+    echo "export PATH=\"$ROOT_DIR/tools/verible/verible-v0.0-2884-g42c9491b/bin:\$PATH\"" >> venv/bin/activate
+
+    # inject project variables in venv script
+    echo "export CERN_MIC_TJ65_PDK=$ROOT_DIR/cdslibs/CERN_MIC_TJ65_PDK"  >> venv/bin/activate
+    echo "export CERN_MIC_TJ65_COMMON=$ROOT_DIR/cdslibs/CERN_MIC_TJ65_COMMON"  >> venv/bin/activate
 
     # load venv
-    source venv/bin/activate
-    pip install --upgrade pip
-    pip install --upgrade setuptools
-    pip install pre-commit
+    #. venv/bin/activate
+    venv/bin/pip install --upgrade pip
+    venv/bin/pip install --upgrade setuptools
+    venv/bin/pip install pre-commit
     venv/bin/pre-commit install
 
     # Initialize submodules
@@ -178,14 +200,24 @@ if [[ "$SETUP" -eq 1 ]]; then
 
     # load submodules ontho the python env
     echo "[info] Installing python packages..."
-    pip install -e tools/tmake
-    pip install -e tools/tmrg
-    pip install pylint
+    venv/bin/pip install -e tools/tmake
+    venv/bin/pip install -e tools/tmrg
+    venv/bin/pip install pylint
 fi
 
 if [[ "$LOAD" -eq 1 ]]; then
-    echo "load ..."
+    echo "[info] Loading tools ..."
     deactivate || true
     source venv/bin/activate
-    cd tools/tpsco65isc_base && source setup_base.csh cern load && cd $ROOT_DIR
+    cd tools/tpsco65isc_base && source cern.modules.europractice.sh && source cern.tpsco65isc.variables.sh && cd $ROOT_DIR
+fi
+
+if [[ "$POPULATE_SOS" -eq 1 ]]; then
+    echo "Populate SOS ..."
+    deactivate || true
+    source venv/bin/activate
+    mkdir -p cdslibs/sos
+    cd cdslibs/sos
+    soscmd newworkarea CERNSRV05 CERN_MIC_MOSAIX . -LCACHED
+    cd $ROOT_DIR
 fi
