@@ -23,6 +23,7 @@
 
 # Sanity check
 
+
 # **************************************************************************** #
 # Help
 Help()
@@ -71,7 +72,6 @@ fi
 # set positional arguments in their proper place
 eval set -- "$OPTS"
 
-echo $OPTS
 while true
 do
   case "$1" in
@@ -122,10 +122,8 @@ if [[ "$GUI" -eq 1 ]]; then
         3 "populate sos" \
         )
 
-    echo $ans
 
     IFS='|' read -ra selected_actions <<< "$ans"
-    echo ${selected_actions[@]}
 
     for selected_action in "${selected_actions[@]}" ; do
         if [[ $selected_action = 'install venv' ]] ;  then
@@ -181,11 +179,10 @@ if [[ "$INSTALL_VENV" -eq 1 ]]; then
     echo "export PATH=\"$ROOT_DIR/tools/verible/verible-v0.0-2884-g42c9491b/bin:\$PATH\"" >> venv/bin/activate
 
     # inject project variables in venv script
-    echo "export CERN_MIC_TJ65_PDK=$ROOT_DIR/cdslibs/CERN_MIC_TJ65_PDK"  >> venv/bin/activate
-    echo "export CERN_MIC_TJ65_COMMON=$ROOT_DIR/cdslibs/CERN_MIC_TJ65_COMMON"  >> venv/bin/activate
+    echo "export CERN_MIC_TJ65_PDK=$ROOT_DIR/cdslibs/sos/CERN_MIC_TJ65_PDK"  >> venv/bin/activate
+    echo "export CERN_MIC_TJ65_COMMON=$ROOT_DIR/cdslibs/sos/CERN_MIC_TJ65_COMMON"  >> venv/bin/activate
 
     # load venv
-    #. venv/bin/activate
     venv/bin/pip install --upgrade pip
     venv/bin/pip install --upgrade setuptools
     venv/bin/pip install pre-commit
