@@ -1,5 +1,49 @@
 # MOSAIX - MOnolithic Stitched Active pIXel
 
+## Quick start (CERN)
+
+Ensure you are using `tcsh` shell. Example:
+```
+[venv] pevicent@lxmicp012 /projects/TOWER65/devel65/V1.0Tests/workAreas/pevicent/MOSAIX/mosaix_rtl/cdslibs (repo_bringup) > echo $SHELL
+/bin/tcsh
+```
+
+Quick start:
+
+```tcsh
+ssh -X lnxmic7
+/projects/TOWER65/devel65/V1.0Tests/workAreas/$USER
+mkdir -p MOSAIX
+cd MOSAIX
+git clone ssh://git@gitlab.cern.ch:7999/mosaix/mosaix_rtl.git # If you have SSH keys enabled
+cd mosaix_rtl
+source setup_env.csh
+```
+
+Follow the GUI:
+
+![image-2.png](./image-2.png)
+
+Steps 1. and 2. are necessary at first
+To load the enviroment after creation, select step 3.
+
+The same script can be called without gui:
+```
+[venv] pevicent@lxmicp012 /projects/TOWER65/devel65/V1.0Tests/workAreas/pevicent/MOSAIX/mosaix_rtl (repo_bringup) > source setup_env.csh --nogui --help
+
+Available options:
+  [--nogui]        : Disables GUI.
+  [--install_venv] : Launches installation virtual environment.
+  [--init_sos]     : Launches initialization of SOS workarea.
+  [--load]         : Loads the design tools and PDK variables.
+  [--help]         : Prints this help dialog.
+```
+
+If you don't have SSH keys enabled, use the clove via HTTP or generate the keys following the tutorial https://docs.gitlab.com/ee/user/ssh.html
+```
+git clone https://gitlab.cern.ch/mosaix/mosaix_rtl.git
+```
+
 ## Links of Interest:
 - to be added
 
