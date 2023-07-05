@@ -1,92 +1,126 @@
-# mosaix_rtl
+# MOSAIX - MOnolithic Stitched Active pIXel
 
+## Quick start (CERN)
 
-
-## Getting started
-
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
-
+Ensure you are using `tcsh` shell. Example:
 ```
-cd existing_repo
-git remote add origin https://gitlab.cern.ch/mosaix/mosaix_rtl.git
-git branch -M master
-git push -uf origin master
+[venv] pevicent@lxmicp012 /projects/TOWER65/devel65/V1.0Tests/workAreas/pevicent/MOSAIX/mosaix_rtl/cdslibs (repo_bringup) > echo $SHELL
+/bin/tcsh
 ```
 
-## Integrate with your tools
+Quick start:
 
-- [ ] [Set up project integrations](https://gitlab.cern.ch/mosaix/mosaix_rtl/-/settings/integrations)
+```tcsh
+ssh -X lnxmic7
+/projects/TOWER65/devel65/V1.0Tests/workAreas/$USER
+mkdir -p MOSAIX
+cd MOSAIX
+git clone ssh://git@gitlab.cern.ch:7999/mosaix/mosaix_rtl.git # If you have SSH keys enabled
+cd mosaix_rtl
+source setup_env.csh
+```
 
-## Collaborate with your team
+Follow the GUI:
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Automatically merge when pipeline succeeds](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+![image-2.png](./image-2.png)
 
-## Test and Deploy
+Steps 1. and 2. are necessary at first
+To load the enviroment after creation, select step 3.
 
-Use the built-in continuous integration in GitLab.
+The same script can be called without gui:
+```
+[venv] pevicent@lxmicp012 /projects/TOWER65/devel65/V1.0Tests/workAreas/pevicent/MOSAIX/mosaix_rtl (repo_bringup) > source setup_env.csh --nogui --help
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing(SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+Available options:
+  [--nogui]        : Disables GUI.
+  [--install_venv] : Launches installation virtual environment.
+  [--init_sos]     : Launches initialization of SOS workarea.
+  [--load]         : Loads the design tools and PDK variables.
+  [--help]         : Prints this help dialog.
+```
 
-***
+If you don't have SSH keys enabled, use the clove via HTTP or generate the keys following the tutorial https://docs.gitlab.com/ee/user/ssh.html
+```
+git clone https://gitlab.cern.ch/mosaix/mosaix_rtl.git
+```
 
-# Editing this README
+## Links of Interest:
+- to be added
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thank you to [makeareadme.com](https://www.makeareadme.com/) for this template.
+## Coding guidelines: pre-commit hooks are in place
 
-## Suggestions for a good README
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+1. Python: https://www.python.org/dev/peps/pep-0008/
+1. Verilog/SystemVerilog: https://github.com/lowRISC/style-guides/blob/master/VerilogCodingStyle.md
 
-## Name
-Choose a self-explaining name for your project.
+## PDK documentation
+- to be added
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+## Used tools / submodules:
+1. [tmake](https://gitlab.cern.ch/tmake/tmake), documentation [here](https://cern.ch/tmake)
+1. [tmrg](https://tmrg.web.cern.ch/tmrg/), documentation [here](https://cern.ch/tmrg)
+1. SOS for library versioning
+1. tmake_tpsco65isc_flowkit for digital implementation [here](https://gitlab.cern.ch/tpsco/tpsco65isc/tmake_tpsco65isc_flowkit)
+1. europractice tools management from [here](https://gitlab.cern.ch/tpsco/tpsco65isc/tpsco65isc_base)
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+## Folder structure
+The configuration files are all managed by git.
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+root folder: `MOSAIX` in your TJ65 workspace
+```
+[venv] pevicent@lxmicp012 /projects/TOWER65/devel65/V1.0Tests/workAreas/pevicent/MOSAIX > tree -L 2
+.
+- mosaix_rtl
+    - cdslibs         <- location of SOS
+    - README.md       <- this file
+    - setup_env.csh   <- setup file to load virtual environment and tools
+    - tools           <- non versioned folder containing the tools
+    - venv            <- non versioned folder containing the virtual environment
+```
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+### Folder structure for analog workflow
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+```
+[venv] pevicent@lxmicp012 /projects/TOWER65/devel65/V1.0Tests/workAreas/pevicent/MOSAIX > tree mosaix_rtl/cdslibs -L 2
+mosaix_rtl/cdslibs
+- sos                       <- where SOS is populated; all SOS libraries would appear here
+    - CERN_MIC_TJ65_PDK     <- reference library to CERN_MIC_TJ65_PDK
+    - sos.log              <- SOS log file, non versioned
+- workspace                 <- folder from where to invoke Virtuoso
+    - cds.lib              <- managed file by git that contains all the project libraries
+    - cds.priv.lib         <- private cds.lib, where the designer can make their developments without placing them in the main cds.lib
+```
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+### Folder structure for analog designs
+Example: library called `pixel_matrix`
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+- The OA library location should be: `mosaix_rtl/cdslibs/sos/<libName>/oa/<libName>`
+- The library should be referenced to the tech library (not attched!)
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+![image.png](./image.png)
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+![image-1.png](./image-1.png)
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+This allows to place all necessary files, which belong to the library, in the same folder structure. Example below, where the OA lib, liberty files and RTL model live in the same folder structure:
+```
+[venv] pevicent@lxmicp012 /projects/TOWER65/devel65/V1.0Tests/workAreas/pevicent/MOSAIX/mosaix_rtl/cdslibs (repo_bringup) > tree -L 4 sos/pixel_matrix/
+sos/pixel_matrix/
+- liberty
+  - pixel_matrix_max.lib
+  - pixel_matrix_min.lib
+  - pixel_matrix_skew1.lib
+  - pixel_matrix_skew2.lib
+  - pixel_matrix_typ.lib
+- model
+  - pixel_matrix.v
+- oa
+  - pixel_matrix
+    - cdsinfo.tag
+    - pixel_matrix
+      - abstract
+      - layout
+      - schematic
+      - symbol
+   -tech.db
+```
 
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
