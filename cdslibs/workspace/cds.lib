@@ -43,3 +43,4 @@ DEFINE IO_TPS65ISC_W60_NP_6M2Y_33V ${CERN_MIC_TJ65_COMMON}/cdslibs/TPS65ISC_TPSC
 
 # KEEP THIS AT THE END #
 SOFTINCLUDE cds.priv.lib
+DEFINE pixel_matrix /projects/TOWER65/devel65/V1.0Tests/workAreas/pevicent/MOSAIX/mosaix_rtl/cdslibs/sos/pixel_matrix/oa/pixel_matrix

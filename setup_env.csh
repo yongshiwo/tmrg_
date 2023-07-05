@@ -112,16 +112,16 @@ if ( $INSTALL_VENV ) then
   # Create python venv
   echo "[info] Creating python venv..."
 
-    # check if venv exists before destroying it; only checks in GUI mode
-    if ( -d venv ) then
-        if ( $NO_GUI == 0 ) then
-            zenity --question --text="'venv' already exists. Force rebuild?"
-            set QUIT_=$?
-            if ( $QUIT_ != 0 ) then
-                exit 1
-            endif
-        endif
+  # check if venv exists before destroying it; only checks in GUI mode
+  if ( -d venv ) then
+    if ( $NO_GUI == 0 ) then
+      zenity --question --text="'venv' already exists. Force rebuild?"
+      set QUIT_=$?
+      if ( $QUIT_ != 0 ) then
+        exit 1
+      endif
     endif
+  endif
 
   rm -rf venv
   python3 -m venv venv
@@ -140,9 +140,9 @@ if ( $INSTALL_VENV ) then
   cd $root_dir
   echo "setenv PATH $root_dir/tools/verible/verible-v0.0-2884-g42c9491b/bin:$PATH" >> venv/bin/activate.csh
 
-    # inject project variables in venv script
-    echo "setenv CERN_MIC_TJ65_PDK $root_dir/cdslibs/sos/CERN_MIC_TJ65_PDK"  >> venv/bin/activate
-    echo "setenv CERN_MIC_TJ65_COMMON $root_dir/cdslibs/sos/CERN_MIC_TJ65_COMMON"  >> venv/bin/activate
+  # inject project variables in venv script
+  echo "setenv CERN_MIC_TJ65_PDK $root_dir/cdslibs/sos/CERN_MIC_TJ65_PDK"  >> venv/bin/activate.csh
+  echo "setenv CERN_MIC_TJ65_COMMON $root_dir/cdslibs/sos/CERN_MIC_TJ65_COMMON"  >> venv/bin/activate.csh
 
   # Initialize submodules
   echo "[info] Initializing git submodules..."
