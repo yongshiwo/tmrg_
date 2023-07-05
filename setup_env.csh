@@ -62,6 +62,11 @@ foreach i ( $* )
 
   else if ("$i" == "--load") then
     set LOAD=1
+
+  else if ("$i" == "--help") then
+    Help
+    exit 0
+
   else
     echo "Unknown option '$i'"
     Help
