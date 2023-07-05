@@ -165,6 +165,8 @@ if ( $INIT_SOS ) then
     source venv/bin/activate.csh
     cd tools/tpsco65isc_base && source cern.modules.europractice.csh && cd $root_dir
     mkdir -p cdslibs/sos
+    mkdir -p cdslibs/workspace
+    touch cdslibs/workspace/cds.priv.lib
     cd cdslibs/sos
     soscmd newworkarea CERNSRV05 CERN_MIC_MOSAIX . -LCACHED
     soscmd populate \

@@ -19,7 +19,7 @@ SOFTINCLUDE      ${INCISIVE_HOME}/tools/inca/files/cds.lib
 # Tech libraries
 UNDEFINE pcellLib65n_maico_nm65c
 UNDEFINE tps65isc_digital_tech
-DEFINE pcellLib65n_maico_nm65c     ${CERN_MIC_TJ65_PDK}//pdk_tps65isc_4.7.0/TPSCo_PDK/${TPS_PDK_TECH}/pcell/ic61/${TPS_PDK_VARIANT}_default/pcellLib65n_maico_nm65c
+DEFINE pcellLib65n_maico_nm65c     ${CERN_MIC_TJ65_PDK}/pdk_tps65isc_4.7.0/TPSCo_PDK/${TPS_PDK_TECH}/pcell/ic61/${TPS_PDK_VARIANT}_default/pcellLib65n_maico_nm65c
 DEFINE tps65isc_digital_tech       ${CERN_MIC_TJ65_PDK}/ddk_tps65isc_cds_2.0.1/TPS65ISC_Cadence_DDK/${TPS_PDK_VARIANT}/Virtuoso/tps65isc_digital_tech
 
 DEFINE tps65isc $TPS_PDK_CDS_PV_DIR
@@ -39,6 +39,7 @@ DEFINE tps65fs390isc               ${CERN_MIC_TJ65_COMMON}/cdslibs/tps65fs390isc
 # IO cell libraries
 # Although we use 1.8V libraries, lib definition needs to be 3.3V
 UNDEFINE IO_TPS65ISC_W60_NP_6M2Y_33V
-DEFINE IO_TPS65ISC_W60_NP_6M2Y_33V  ${CERN_MIC_TJ65_COMMON}/cdslibs/TPS65ISC_TPSCo_IO_LIB/W60_NP_6M2Y_18V_LIB/oa/IO_TPS65ISC_W60_NP_6M2Y_33V
-DEFINE ring_osc_22t_hv /projects/TOWER65/devel65/V1.0Tests/workAreas/pevicent/tpsco/tpsco65isc/tpsco65isc_digital_examples/ring_oscillators/ring_oscilliator_22t_hv/oa/ring_osc_22t_hv
-DEFINE ring_osc_22t_hv_sim /projects/TOWER65/devel65/V1.0Tests/workAreas/pevicent/tpsco/tpsco65isc/tpsco65isc_digital_examples/ring_oscillators/ring_oscilliator_22t_hv/oa/ring_osc_22t_hv_sim
+DEFINE IO_TPS65ISC_W60_NP_6M2Y_33V ${CERN_MIC_TJ65_COMMON}/cdslibs/TPS65ISC_TPSCo_IO_LIB/W60_NP_6M2Y_18V_LIB/oa/IO_TPS65ISC_W60_NP_6M2Y_33V
+
+# KEEP THIS AT THE END #
+SOFTINCLUDE cds.priv.lib
