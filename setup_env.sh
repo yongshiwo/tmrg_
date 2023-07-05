@@ -21,8 +21,8 @@
 #                                                                              #
 # **************************************************************************** #
 
-# Sanity check
-
+# **************************************************************************** #
+# Verify shell
 
 # **************************************************************************** #
 # Help
@@ -30,7 +30,7 @@ Help()
 {
     echo
     echo "Available options:"
-    echo "  [-g, --gui]     : Launches GUI."
+    echo "  [-g, --gui]     : Launches GUI. Default behaviour."
     echo "  [-i, --install] : Launches installation virtual environment."
     echo "  [-s, --sos]     : Launches initialization of SOS workarea."
     echo "  [-l, --load]    : Loads the design tools and PDK variables."
@@ -118,7 +118,7 @@ if [[ "$GUI" -eq 1 ]]; then
         --column 'Select' \
         --column 'Action' \
         1 "install venv" \
-        2 "load tools+pdk"
+        2 "load tools+pdk" \
         3 "populate sos" \
         )
 
@@ -211,8 +211,6 @@ fi
 
 if [[ "$POPULATE_SOS" -eq 1 ]]; then
     echo "Populate SOS ..."
-    deactivate || true
-    source venv/bin/activate
     mkdir -p cdslibs/sos
     cd cdslibs/sos
     soscmd newworkarea CERNSRV05 CERN_MIC_MOSAIX . -LCACHED

@@ -1,0 +1,186 @@
+#!/bin/tcsh -e
+
+# **************************************************************************** #
+#  MOSAIX                                                                      #
+#  Copyright (C) 2023 MOSAIX design team, CERN                                 #
+#                                                                              #
+#  This IP block is free for HEP experiments and other scientific research     #
+#  purposes. Commercial exploitation of a chip containing the IP is not        #
+#  permitted.  You can not redistribute the IP without written permission      #
+#  from the authors. Any modifications of the IP have to be communicated back  #
+#  to the authors. The use of the IP should be acknowledged in publications,   #
+#  public presentations, user manual, and other documents.                     #
+#                                                                              #
+#  This IP is distributed in the hope that it will be useful, but WITHOUT ANY  #
+#  WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS   #
+#  FOR A PARTICULAR PURPOSE.                                                   #
+#                                                                              #
+#                                                                              #
+#  History:                                                                    #
+#  2023/07/05 Pedro Leitao    : Created                                        #
+#                                                                              #
+# **************************************************************************** #
+
+# **************************************************************************** #
+# Verify shell
+
+
+# **************************************************************************** #
+# Help
+alias Help "\\
+    echo;\\
+    echo 'Available options:';\\
+    echo '  [--nogui]        : Disables GUI.';\\
+    echo '  [--install_venv] : Launches installation virtual environment.';\\
+    echo '  [--init_sos]     : Launches initialization of SOS workarea.';\\
+    echo '  [--load]         : Loads the design tools and PDK variables.';\\
+    echo '  [--help]         : Prints this help dialog.';\\
+    echo\\
+"
+
+set root_dir=`pwd`
+
+# **************************************************************************** #
+# Script control variables
+set NO_GUI=0
+set INSTALL_VENV=0
+set INIT_SOS=0
+set LOAD=0
+
+# **************************************************************************** #
+# Argument selection
+
+foreach i ( $* )
+  if ("$i" == "--nogui" ) then
+    set NO_GUI=1
+
+  else if ("$i" == "--install_venv" ) then
+    set INSTALL_VENV=1
+
+  else if ("$i" == "--init_sos") then
+    set INIT_SOS=1
+
+  else if ("$i" == "--load") then
+    set LOAD=1
+  else
+    echo "Unknown option '$i'"
+    Help
+    exit 1
+  endif
+end
+
+
+if ( $NO_GUI == 0 ) then
+    set INSTALL_VENV=0
+    set INIT_SOS=0
+    set LOAD=0
+
+
+    set ACTIONS=`zenity --list --title 'Select action' \
+        --text "Select the actions you would like to perform" \
+        --checklist \
+        --column 'Select' \
+        --column 'Action' \
+        1 "install_venv" \
+        3 "init_sos" \
+        2 "load_tools+pdk"`
+
+
+    echo $ACTIONS
+
+    foreach i ( $ACTIONS:as/|/ / )
+
+      if ("$i" == "install_venv" ) then
+        set INSTALL_VENV=1
+      endif
+
+      if ("$i" == "load_tools+pdk") then
+        set LOAD=1
+      endif
+
+      if ("$i" == "init_sos") then
+        set INIT_SOS=1
+      endif
+    end
+endif
+
+# **************************************************************************** #
+# Main
+
+if ( $INSTALL_VENV ) then
+
+  # Create python venv
+  echo "[info] Creating python venv..."
+
+    # check if venv exists before destroying it; only checks in GUI mode
+    if ( -d venv ) then
+        if ( $NO_GUI == 0 ) then
+            zenity --question --text="'venv' already exists. Force rebuild?"
+            set QUIT_=$?
+            if ( $QUIT_ != 0 ) then
+                exit 1
+            endif
+        endif
+    endif
+
+  rm -rf venv
+  python3 -m venv venv
+  venv/bin/pip install --upgrade pip
+  venv/bin/pip install --upgrade setuptools
+  venv/bin/pip install pre-commit
+  venv/bin/pre-commit install
+
+  # install verible
+  rm -rf tools/verible
+  mkdir -p tools/verible
+  cd tools/verible
+  wget https://github.com/chipsalliance/verible/releases/download/v0.0-2884-g42c9491b/verible-v0.0-2884-g42c9491b-CentOS-7.9.2009-Core-x86_64.tar.gz
+  tar xf verible*.tar.gz
+  rm -rf verible*.tar.gz*
+  cd $root_dir
+  echo "setenv PATH $root_dir/tools/verible/verible-v0.0-2884-g42c9491b/bin:$PATH" >> venv/bin/activate.csh
+
+    # inject project variables in venv script
+    echo "setenv CERN_MIC_TJ65_PDK $root_dir/cdslibs/sos/CERN_MIC_TJ65_PDK"  >> venv/bin/activate
+    echo "setenv CERN_MIC_TJ65_COMMON $root_dir/cdslibs/sos/CERN_MIC_TJ65_COMMON"  >> venv/bin/activate
+
+  # Initialize submodules
+  echo "[info] Initializing git submodules..."
+  rm -rf tools/tpsco65isc_base && git submodule update --init -- tools/tpsco65isc_base
+  rm -rf tools/tmake && git submodule update --init -- tools/tmake
+  rm -rf tools/tmrg && git submodule update --init -- tools/tmrg
+  rm -rf tools/tmake_tpsco65isc_flowkit && git submodule update --init -- tools/tmake_tpsco65isc_flowkit
+
+  # load submodules ontho the python env
+  echo "[info] Installing python packages..."
+  venv/bin/pip install -e tools/tmake
+  venv/bin/pip install -e tools/tmrg
+  venv/bin/pip install pylint
+endif
+
+
+if ( $INIT_SOS ) then
+    echo "Populate SOS ..."
+    deactivate || true
+    source venv/bin/activate.csh
+    cd tools/tpsco65isc_base && source cern.modules.europractice.csh && cd $root_dir
+    mkdir -p cdslibs/sos
+    cd cdslibs/sos
+    soscmd newworkarea CERNSRV05 CERN_MIC_MOSAIX . -LCACHED
+    soscmd populate \
+        CERN_MIC_TJ65_PDK/cad \
+        CERN_MIC_TJ65_PDK/docs \
+        CERN_MIC_TJ65_PDK/emir \
+        CERN_MIC_TJ65_PDK/pdk_tps65isc_4.7.0 \
+        CERN_MIC_TJ65_PDK/tech_files \
+        CERN_MIC_TJ65_PDK/README \
+        CERN_MIC_TJ65_PDK/ddk_tps65isc_cds_2.0.1
+    cd $root_dir
+endif
+
+if ( $LOAD ) then
+    echo "[info] Loading tools ..."
+    deactivate || true
+    source venv/bin/activate.csh
+    cd tools/tpsco65isc_base && source cern.modules.europractice.csh && source cern.tpsco65isc.variables.csh && cd $root_dir
+endif
