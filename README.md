@@ -86,52 +86,89 @@ The git repository `mosaix_rtl` folder should never be checked-in on SOS.
 
 ## Analog workflow guidelines
 
-The 
+The following subchapter attempts to briefly describe the designed analog workflow.
+All OA (open access) libraries are versioned in ClioSoft SOS.
+The SOS repository is located in the root folder, `MOSAIX` and all project libraries should be stored inside `cdslibs` folder.
 
-```
-[venv] pevicent@lxmicp012 /projects/TOWER65/devel65/V1.0Tests/workAreas/pevicent/MOSAIX > tree mosaix_rtl/cdslibs -L 2
-mosaix_rtl/cdslibs
-- sos                    <- where SOS is populated; all SOS libraries would appear here
-    - CERN_MIC_TJ65_PDK  <- reference library to CERN_MIC_TJ65_PDK
-    - sos.log            <- SOS log file, non versioned
-- workspace              <- folder from where to invoke Virtuoso
-    - cds.lib            <- managed file by git that contains all the project libraries
-    - cds.priv.lib       <- private cds.lib, where the designer can make their developments without placing them in the main cds.lib
+Virtuso should be invoked inside `workspace` folder in order to use the correct `cds.lib` file.
+
+```shell
+pevicent@lnxmicv25 /projects/TOWER65/devel65/V1.0Tests/workAreas/pevicent/MOSAIX > tree -L 2 workspace/
+workspace/
+├── cds.lib           # <- versioned cds.lib, holds all libraries related to the project
+└── cds.priv.lib      # <- non-versioned cds.priv.lib, allows the user to define libraries that should not (yet) be part of the project's cds.lib
+
+0 directories, 2 files
 ```
 
-### Folder structure for analog designs
+### Creation of a new library
+
 Example: library called `pixel_matrix`
 
-- The OA library location should be: `mosaix_rtl/cdslibs/sos/<libName>/oa/<libName>`
-- The library should be referenced to the tech library (not attched!)
+- The OA library location should be: `MOSAIX/cdslibs/<libName>/oa/<libName>`
+- All testbench material should **NOT** be in the design library, but in a separete library: `MOSAIX/cdslibs/<libName>_tb/oa/<libName>_tb
+- The library should be referenced to the tech library (not attched!), see below for example using Virtuoso, where it is referenced to the tpsco65isc analog tech lib:
 
+![image.png](./docs/readme/images/create_new_lib.png)
 
-![image.png](./docs/readme/images/image.png)
+![image.png](./docs/readme/images/refTchLib.png)
 
-![image-1.png](./docs/readme/images/image-1.png)
+![image.png](./docs/readme/images/say_yes_to_checkin.png)
 
-This allows to place all necessary files, which belong to the library, in the same folder structure. Example below, where the OA lib, liberty files and RTL model live in the same folder structure:
+This allows to place all necessary files, which belong to the library, in the same folder structure. Example below, where the design OA lib, testbench OA lib, liberty files and RTL model live in the same folder structure:
+
+```shell
+pevicent@lnxmicv25 /projects/TOWER65/devel65/V1.0Tests/workAreas/pevicent/MOSAIX > tree -L 4 cdslibs/pixel_matrix_example/
+cdslibs/pixel_matrix_example/
+├── liberty                              # <- folder containing all the liberty files for the digital implementation
+│   ├── pixel_matrix_example_max.lib     # <- liberty file for the digital implementation
+│   ├── pixel_matrix_example_min.lib     # <- liberty file for the digital implementation
+│   ├── pixel_matrix_example_skew1.lib   # <- liberty file for the digital implementation
+│   ├── pixel_matrix_example_skew2.lib   # <- liberty file for the digital implementation
+│   └── pixel_matrix_example_typ.lib     # <- liberty file for the digital implementation
+├── oa                                   # <- folder containing all the OA libs
+│   ├── pixel_matrix_example             # <- folder containing the design OA lib
+│   │   ├── cdsinfo.tag 
+│   │   ├── pixel_matrix_example
+│   │   │   ├── abstract
+│   │   │   ├── layout
+│   │   │   ├── schematic
+│   │   │   └── symbol
+│   │   └── tech.db 
+│   └── pixel_matrix_example_tb          # <- folder containing testbench design OA lib
+│       ├── cdsinfo.tag
+│       ├── data.dm
+│       └── pixel_matrix_example
+│           ├── config
+│           ├── maestro
+│           └── schematic
+└── rtl
+    └── pixel_matrix_example.v           # <- folder containing the RTL model
+
+14 directories, 10 files
 ```
-[venv] pevicent@lxmicp012 /projects/TOWER65/devel65/V1.0Tests/workAreas/pevicent/MOSAIX/mosaix_rtl/cdslibs (repo_bringup) > tree -L 4 sos/pixel_matrix/
-sos/pixel_matrix/
-- liberty
-  - pixel_matrix_max.lib
-  - pixel_matrix_min.lib
-  - pixel_matrix_skew1.lib
-  - pixel_matrix_skew2.lib
-  - pixel_matrix_typ.lib
-- model
-  - pixel_matrix.v
-- oa
-  - pixel_matrix
-    - cdsinfo.tag
-    - pixel_matrix
-      - abstract
-      - layout
-      - schematic
-      - symbol
-   -tech.db
+
+Once the library has been created, verify that it is correctly defined in the project's `cds.lib`. It might require manual editing:
+
+```python
+pevicent@lnxmicv25 /projects/TOWER65/devel65/V1.0Tests/workAreas/pevicent/MOSAIX > tail workspace/cds.lib
+# Although we use 1.8V libraries, lib definition needs to be 3.3V
+UNDEFINE IO_TPS65ISC_W60_NP_6M2Y_33V
+DEFINE IO_TPS65ISC_W60_NP_6M2Y_33V ${CERN_MIC_TJ65_COMMON}/cdslibs/TPS65ISC_TPSCo_IO_LIB/W60_NP_6M2Y_18V_LIB/oa/IO_TPS65ISC_W60_NP_6M2Y_33V
+
+# Project libraries
+DEFINE pixel_matrix_example        cdslibs/pixel_matrix_example/oa/pixel_matrix_example
+DEFINE pixel_matrix_example_tb     cdslibs/pixel_matrix_example/oa/pixel_matrix_example_tb
+
+# KEEP THIS AT THE END, USED FOR PRIVATE DEVELOPMENTS #
+SOFTINCLUDE cds.priv.lib
+
 ```
+
+### SOS quick tutorial
+
+There are 4 main actions: Create, Checkout, Checkin, Cancel
+
 
 ## Digital workflow guidelines
 *TBD*
