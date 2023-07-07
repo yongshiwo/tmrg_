@@ -2,7 +2,7 @@
 
 MOnolithic Stitched Active pIXel
 
-# How to get started
+# How to get started (CERN)
 
 ## Sanity checks
 
@@ -36,7 +36,7 @@ git clone https://gitlab.cern.ch/mosaix/mosaix_rtl.git
 
 Follow the GUI to facilitate installation & loading of tools/PDK:
 
-![image.png](./doc/readme/images/setup_env_gui.png)
+![image.png](./docs/readme/images/setup_env_gui.png)
 
 The available steps are the following:
 1. `install_venv`: Launches the installation virtual environment
@@ -66,7 +66,7 @@ Available options:
 
 ## Project's folder structure
 
-The root folder should be called `MOSAIX` in your user's workspace. The MOSAIX's SOS is populated in the `MOSAIX` folder.
+The root folder should be called `MOSAIX` in your user's workspace. The MOSAIX's SOS is populated inside the `MOSAIX` folder.
 ```shell
 pevicent@lnxmicv25 /projects/TOWER65/devel65/V1.0Tests/workAreas/pevicent/MOSAIX > tree -L 1
 .
@@ -82,7 +82,7 @@ pevicent@lnxmicv25 /projects/TOWER65/devel65/V1.0Tests/workAreas/pevicent/MOSAIX
 
 The git repository `mosaix_rtl` folder should never be checked-in on SOS.
 
-![image.png](./doc/readme/images/SOSpic.png)
+![image.png](./docs/readme/images/SOSpic.png)
 
 ## Analog workflow guidelines
 
@@ -106,9 +106,9 @@ Example: library called `pixel_matrix`
 - The library should be referenced to the tech library (not attched!)
 
 
-![image.png](./doc/readme/images/image.png)
+![image.png](./docs/readme/images/image.png)
 
-![image-1.png](./doc/readme/images/image-1.png)
+![image-1.png](./docs/readme/images/image-1.png)
 
 This allows to place all necessary files, which belong to the library, in the same folder structure. Example below, where the OA lib, liberty files and RTL model live in the same folder structure:
 ```
