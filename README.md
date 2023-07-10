@@ -103,10 +103,10 @@ workspace/
 
 ### Creation of a new library
 
-Example: library called `pixel_matrix`
+Example: library called `pixel_matrix_example`
 
 - The OA library location should be: `MOSAIX/cdslibs/<libName>/oa/<libName>`
-- All testbench material should **NOT** be in the design library, but in a separete library: `MOSAIX/cdslibs/<libName>_tb/oa/<libName>_tb
+- All testbench material should **NOT** be in the design library, but in a separete library: `MOSAIX/cdslibs/<libName>_tb/oa/<libName>_tb`
 - The library should be referenced to the tech library (not attched!), see below for example using Virtuoso, where it is referenced to the tpsco65isc analog tech lib:
 
 ![image.png](./docs/readme/images/create_new_lib.png)
@@ -128,13 +128,13 @@ cdslibs/pixel_matrix_example/
 │   └── pixel_matrix_example_typ.lib     # <- liberty file for the digital implementation
 ├── oa                                   # <- folder containing all the OA libs
 │   ├── pixel_matrix_example             # <- folder containing the design OA lib
-│   │   ├── cdsinfo.tag 
+│   │   ├── cdsinfo.tag
 │   │   ├── pixel_matrix_example
 │   │   │   ├── abstract
 │   │   │   ├── layout
 │   │   │   ├── schematic
 │   │   │   └── symbol
-│   │   └── tech.db 
+│   │   └── tech.db
 │   └── pixel_matrix_example_tb          # <- folder containing testbench design OA lib
 │       ├── cdsinfo.tag
 │       ├── data.dm
@@ -189,4 +189,3 @@ There are 4 main actions: Create, Checkout, Checkin, Cancel
 1. SOS for OA library versioning, documentation [here](file:///cerneda/cliosoft/RHELx86/sos_7.05.p9_linux64/docs/help/index.htm), to be open from within CERN MIC cluster
 1. tmake_tpsco65isc_flowkit for digital implementation [here](https://gitlab.cern.ch/tpsco/tpsco65isc/tmake_tpsco65isc_flowkit)
 1. europractice tools management from [here](https://gitlab.cern.ch/tpsco/tpsco65isc/tpsco65isc_base)
-

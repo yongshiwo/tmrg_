@@ -30,11 +30,12 @@
 alias Help "\\
     echo;\\
     echo 'Available options:';\\
-    echo '  [--nogui]        : Disables GUI.';\\
-    echo '  [--install_venv] : Launches installation virtual environment.';\\
-    echo '  [--init_sos]     : Launches initialization of SOS workarea.';\\
-    echo '  [--load]         : Loads the design tools and PDK variables.';\\
-    echo '  [--help]         : Prints this help dialog.';\\
+    echo '  [--nogui]           : Disables GUI.';\\
+    echo '  [--install_venv]    : Launches installation virtual environment.';\\
+    echo '  [--init_sos]        : Launches initialization of SOS workarea.';\\
+    echo '  [--load]            : Loads the design tools and PDK variables.';\\
+    echo '  [--cdslib_symlinks] : Refreshes the cdslib symlinks for gitlab & SOS integration.';\\
+    echo '  [--help]            : Prints this help dialog.';\\
     echo\\
 "
 
@@ -46,6 +47,7 @@ set NO_GUI=0
 set INSTALL_VENV=0
 set INIT_SOS=0
 set LOAD=0
+set CDSSYMLINK=0
 
 # **************************************************************************** #
 # Argument selection
@@ -67,6 +69,9 @@ foreach i ( $* )
     Help
     exit 0
 
+  else if ("$i" == "--cdslib_symlinks") then
+    set CDSSYMLINK=1
+
   else
     echo "Unknown option '$i'"
     Help
@@ -79,6 +84,7 @@ if ( $NO_GUI == 0 ) then
     set INSTALL_VENV=0
     set INIT_SOS=0
     set LOAD=0
+    set CDSSYMLINK=0
 
 
     set ACTIONS=`zenity --list --title 'Select action' \
@@ -88,7 +94,8 @@ if ( $NO_GUI == 0 ) then
         --column 'Action' \
         1 "install_venv" \
         3 "init_sos" \
-        2 "load_tools+pdk"`
+        2 "load_tools+pdk" \
+        3 "refresh_cdslib_symlinks"`
 
 
     echo $ACTIONS
@@ -106,6 +113,11 @@ if ( $NO_GUI == 0 ) then
       if ("$i" == "init_sos") then
         set INIT_SOS=1
       endif
+
+      if ("$i" == "refresh_cdslib_symlinks") then
+        set CDSSYMLINK=1
+      endif
+
     end
 endif
 
@@ -143,11 +155,12 @@ if ( $INSTALL_VENV ) then
   tar xf verible*.tar.gz
   rm -rf verible*.tar.gz*
   cd $root_dir
-  echo "setenv PATH $root_dir/tools/verible/verible-v0.0-2884-g42c9491b/bin:$PATH" >> venv/bin/activate.csh
+  echo 'setenv PATH $root_dir/tools/verible/verible-v0.0-2884-g42c9491b/bin:$PATH' >> venv/bin/activate.csh
 
   # inject project variables in venv script
-  echo "setenv CERN_MIC_TJ65_PDK $root_dir/cdslibs/sos/CERN_MIC_TJ65_PDK"  >> venv/bin/activate.csh
-  echo "setenv CERN_MIC_TJ65_COMMON $root_dir/cdslibs/sos/CERN_MIC_TJ65_COMMON"  >> venv/bin/activate.csh
+  echo "setenv CERN_MIC_TJ65_PDK $root_dir/../CERN_MIC_TJ65_PDK"  >> venv/bin/activate.csh
+  echo "setenv CERN_MIC_TJ65_COMMON $root_dir/../CERN_MIC_TJ65_COMMON"  >> venv/bin/activate.csh
+  echo "setenv PROJ_ROOT_FOLDER $root_dir/.."  >> venv/bin/activate.csh
 
   # Initialize submodules
   echo "[info] Initializing git submodules..."
@@ -169,19 +182,11 @@ if ( $INIT_SOS ) then
     deactivate || true
     source venv/bin/activate.csh
     cd tools/tpsco65isc_base && source cern.modules.europractice.csh && cd $root_dir
-    mkdir -p cdslibs/sos
-    mkdir -p cdslibs/workspace
-    touch cdslibs/workspace/cds.priv.lib
-    cd cdslibs/sos
+    cd ..
     soscmd newworkarea CERNSRV05 CERN_MIC_MOSAIX . -LCACHED
-    soscmd populate \
-        CERN_MIC_TJ65_PDK/cad \
-        CERN_MIC_TJ65_PDK/docs \
-        CERN_MIC_TJ65_PDK/emir \
-        CERN_MIC_TJ65_PDK/pdk_tps65isc_4.7.0 \
-        CERN_MIC_TJ65_PDK/tech_files \
-        CERN_MIC_TJ65_PDK/README \
-        CERN_MIC_TJ65_PDK/ddk_tps65isc_cds_2.0.1
+    soscmd populate CERN_MIC_TJ65_PDK
+    mkdir -p workspace
+    touch workspace/cds.priv.lib
     cd $root_dir
 endif
 
@@ -190,4 +195,9 @@ if ( $LOAD ) then
     deactivate || true
     source venv/bin/activate.csh
     cd tools/tpsco65isc_base && source cern.modules.europractice.csh && source cern.tpsco65isc.variables.csh && cd $root_dir
+endif
+
+if ( $CDSSYMLINK ) then
+  mkdir -p $root_dir/cdslibs/pixel_matrix
+  ln -s $root_dir/../cdslibs/pixel_matrix/oa $root_dir/cdslibs/pixel_matrix/oa
 endif
