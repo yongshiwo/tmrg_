@@ -107,6 +107,7 @@ Example: library called `pixel_matrix_example`
 
 - The OA library location should be: `MOSAIX/cdslibs/<libName>/oa/<libName>`
 - All testbench material should **NOT** be in the design library, but in a separete library: `MOSAIX/cdslibs/<libName>_tb/oa/<libName>_tb`
+- The top cell of the library should have the same name as the library, example: library name: pixel_matrix_example; cell name: pixel_matrix_example
 - The library should be referenced to the tech library (not attched!), see below for example using Virtuoso, where it is referenced to the tpsco65isc analog tech lib:
 
 ![image.png](./docs/readme/images/create_new_lib.png)
@@ -142,6 +143,9 @@ cdslibs/pixel_matrix_example/
 │           ├── config
 │           ├── maestro
 │           └── schematic
+├── doc                                   # <- folder containing documentation
+│   ├── image1.png
+│   └── pixel_matrix_example.md           # <- example on how documentation can be added, via zmd/md file
 └── rtl
     └── pixel_matrix_example.v           # <- folder containing the RTL model
 
