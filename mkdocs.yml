@@ -22,5 +22,5 @@ plugins:
   - search
 
 nav:
-  - Home: ndex.md
+  - Home: index.md
   - Introduction: introduction.md
