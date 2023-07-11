@@ -31,9 +31,9 @@ validation:
   - if: "$CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH"
     when: always
   artifacts:
-    untracked: false
-    when: on_success
-    expire_in: 30 days
+    paths:
+    - public
+    expire_in: 1 hour
 pages:
   image: registry.cern.ch/docker.io/library/python:3.9-slim-bullseye
   stage: pages
