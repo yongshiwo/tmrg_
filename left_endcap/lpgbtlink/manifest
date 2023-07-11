@@ -1,0 +1,52 @@
+"""
+Simple example for running simulations/implementation in TPSCO65ISC technology
+Demonstrates the use of environments for reuse of verification components
+As well as the use of different verification frameworks
+"""
+from tmake import use, target, env, test, load
+
+load("../../tools/tmake_tpsco65isc_flowkit")   # load the flow external to tmake repo
+use("tpsco65isc_flowkit")                         # use the loaded flow
+load("../../tools/tpsco65isc_base/tmake_tpsco65isc") # load tpsco65isc library manifest
+
+use("tmrg")
+use("sim")
+
+rtl_files = [
+    "rtl/lpgbtlink_tx.v",
+    "rtl/gf_add_4.v",
+    "rtl/gf_multBy2_4.v",
+    "rtl/gf_multBy3_4.v",
+    "rtl/rs_encoder_N15K13.v",
+    "rtl/scrambler51bitOrder49.v",
+    "rtl/ser40Mto320M.v",
+    "rtl/serDataMux.v",
+    "rtl/serializerLowSpeed.v",
+    "rtl/upLinkDataPath.v",
+    "rtl/upLinkDataSelect.v",
+    "rtl/upLinkFECEncoder.v",
+    "rtl/upLinkInterleaver.v",
+    "rtl/upLinkPatternGenerator.v",
+    "rtl/upLinkPrbsGenerator.v",
+    "rtl/upLinkScrambler.v",
+]
+
+target(
+    name="lpgbtlink_tx",
+    top="lpgbtlink_tx",
+    rtl_files=rtl_files,
+    libs=["TPS65ISC_STD_12T_1P2V_LVT"]
+)
+
+env(
+    name="lpgbtlink_tx_base_env",
+    target="lpgbtlink_tx",
+    vrf_files=[]
+)
+
+test(
+    name="compilation_test",
+    includes=["lpgbtlink_tx_base_env"],
+    vrf_files=["vrf/verilog/testbench.v"],
+    default_sim="xcelium"
+)

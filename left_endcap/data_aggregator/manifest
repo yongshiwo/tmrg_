@@ -1,0 +1,49 @@
+"""
+data_aggregator logic
+"""
+
+from tmake import use, target, env, test, load
+
+load("../../tools/tmake_tpsco65isc_flowkit")   # load the flow external to tmake repo
+use("tpsco65isc_flowkit")                         # use the loaded flow
+load("../../tools/tpsco65isc_base/tmake_tpsco65isc") # load tpsco65isc library manifest
+
+use("tmrg")
+use("sim")
+
+target(
+    name="data_aggregator",
+    top="data_aggregator",
+    rtl_files=[
+        "rtl/data_aggregator.v",
+        "rtl/delay_line.v",
+        "rtl/ePortRxClockSelectionLogic.v",
+        "rtl/ePortRxDelayCellEnableLogic.v",
+        "rtl/ePortRxDeSerializer.v",
+        "rtl/ePortRxGreyEncoder.v",
+        "rtl/line_receiver.v",
+        "rtl/PhaseGenWrapper.v",
+        "rtl/ePortRxPhaseSelectionLogic.v",
+        "rtl/ePortRxPhaseSelectionMux.v",
+        "rtl/ePortRxPhaseSelectionStateMachine.v",
+        "rtl/ePortRxReg.v",
+        "rtl/ePortRxSampler.v",
+        "rtl/ePortRxSamplerSlice.v",
+        "rtl/prbs_checker.v",
+    ],
+    libs=["TPS65ISC_STD_12T_1P2V_LVT"]
+)
+
+env(
+    name="data_aggregator_base_env",
+    target="data_aggregator",
+    vrf_files=[]
+)
+
+test(
+    name="readout_test",
+    includes=["data_aggregator_base_env"],
+    vrf_files=["vrf/verilog/testbench.v"],
+    vrf_options={"xcelium":["+access+r"]},
+    default_sim="xcelium"
+)
