@@ -8,3 +8,11 @@ variables:
 stages:
   - pages
   - validation
+
+pages:
+  image: *job-image
+  stage: pages
+  script: [*job-script, "if [[ -f _redirects ]]; then cp _redirects public; fi;"]
+  artifacts:
+    paths:
+    - public
