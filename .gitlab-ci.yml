@@ -4,7 +4,3 @@ include:
 
 variables:
   GIT_SUBMODULE_STRATEGY: none
-
-stages:
-  - validation
-  - pages
