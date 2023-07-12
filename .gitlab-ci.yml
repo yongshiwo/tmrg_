@@ -24,6 +24,7 @@ pages:
     - pip install mkdocs==${MKDOCS_VERSION} mkdocs-material==${MATERIAL_VERSION} mkdocs-static-i18n==${I18NSTATIC_VERSION}
     - if [[ -f requirements.txt ]]; then pip install -r requirements.txt; fi;
     - mkdir -p public/$CI_COMMIT_BRANCH
+    - sed -i 's@site_url: https://mosaix.docs.cern.ch/@site_url: https://mosaix.docs.cern.ch/$CI_COMMIT_BRANCH@' mkdocs.yml
     - mkdocs build -d public/$CI_COMMIT_BRANCH
   - if [[ -f _redirects ]]; then cp _redirects public/$CI_COMMIT_BRANCH; fi;
   artifacts:
