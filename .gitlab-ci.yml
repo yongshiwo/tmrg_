@@ -13,27 +13,8 @@ variables:
   I18NSTATIC_VERSION: '0.47'
 stages:
 - ".pre"
-- validation
 - pages
 - ".post"
-validation:
-  image: registry.cern.ch/docker.io/library/python:3.9-slim-bullseye
-  stage: validation
-  script:
-  - apt update && apt install -y git subversion
-  - pip install --upgrade pip setuptools wheel
-  - pip install mkdocs==${MKDOCS_VERSION} mkdocs-material==${MATERIAL_VERSION} mkdocs-static-i18n==${I18NSTATIC_VERSION}
-  - if [[ -f requirements.txt ]]; then pip install -r requirements.txt; fi;
-  - mkdocs build -d public
-  rules:
-  - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    when: never
-  - if: "$CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH"
-    when: always
-  artifacts:
-    paths:
-    - public
-    expire_in: 1 hour
 pages:
   image: registry.cern.ch/docker.io/library/python:3.9-slim-bullseye
   stage: pages
@@ -42,12 +23,10 @@ pages:
     - pip install --upgrade pip setuptools wheel
     - pip install mkdocs==${MKDOCS_VERSION} mkdocs-material==${MATERIAL_VERSION} mkdocs-static-i18n==${I18NSTATIC_VERSION}
     - if [[ -f requirements.txt ]]; then pip install -r requirements.txt; fi;
-    - mkdocs build -d public
-  - if [[ -f _redirects ]]; then cp _redirects public; fi;
+    - mkdir -p public/$CI_COMMIT_BRANCH
+    - mkdocs build -d public/$CI_COMMIT_BRANCH
+  - if [[ -f _redirects ]]; then cp _redirects public/$CI_COMMIT_BRANCH; fi;
   artifacts:
     paths:
     - public
     expire_in: 1 hour
-  rules:
-  - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
-    when: always
