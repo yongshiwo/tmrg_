@@ -182,7 +182,9 @@ There are 4 main actions: Create, Checkout, Checkin, Cancel
 
 ## Documentation contribution guidelines
 
-A `MkDocs` page exists for the MOSAIX chip: https://www.cern.ch/mosaix
+- The website for the documentation is located in https://www.cern.ch/mosaix
+- Access is managed by e-group: `mosaix-doc-users`, users can register [here](http://simba3.web.cern.ch/simba3/SelfSubscription.aspx?userHasAccount=true&groupName=mosaix-doc-users)
+- The documentation uses `MkDocs`  for the MOSAIX chip:
 
 - Access to the documentation is done via e-group: mosaix-doc-users
 
