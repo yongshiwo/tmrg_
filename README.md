@@ -2,6 +2,9 @@
 
 MOnolithic Stitched Active pIXel
 
+Documentation: https://cern.ch/mosaix
+e-group for access:
+
 # How to get started (CERN)
 
 ## Sanity checks
@@ -180,6 +183,8 @@ There are 4 main actions: Create, Checkout, Checkin, Cancel
 ## Documentation contribution guidelines
 
 A `MkDocs` page exists for the MOSAIX chip: https://www.cern.ch/mosaix
+
+- Access to the documentation is done via e-group: mosaix-doc-users
 
 - The documentation is written in Markdown and is located in folder [docs](/docs)
 - The entry point is [index.md](/docs/index.md)
