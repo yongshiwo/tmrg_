@@ -177,6 +177,14 @@ There are 4 main actions: Create, Checkout, Checkin, Cancel
 ## Digital workflow guidelines
 *TBD*
 
+## Documentation contribution guidelines
+
+A `MkDocs` page exists for the MOSAIX chip: https://www.cern.ch/mosaix
+
+- The documentation is written in Markdown and is located in folder [docs](/docs)
+- The entry point is [index.md](/docs/index.md)
+
+
 ## Links of Interest:
 - to be added
 
