@@ -19,11 +19,11 @@ pages:
   image: registry.cern.ch/docker.io/library/python:3.9-slim-bullseye
   stage: pages
   script:
-  - - apt update && apt install -y git subversion
+  - - apt update && apt install -y git subversion wget
     - pip install --upgrade pip setuptools wheel
     - pip install mkdocs==${MKDOCS_VERSION} mkdocs-material==${MATERIAL_VERSION} mkdocs-static-i18n==${I18NSTATIC_VERSION}
     - if [[ -f requirements.txt ]]; then pip install -r requirements.txt; fi;
-    - $(curl -kLSs $CI_PAGES_URL/content.tar.gz -O prev_content.tar.gz || exit 0;);
+    - $(wget --no-check-certificate $CI_PAGES_URL/content.tar.gz -O prev_content.tar.gz || exit 0;);
     - mkdir -p public/$CI_COMMIT_BRANCH
     - "sed -i 's@site_url: https://mosaix.docs.cern.ch/@site_url: https://mosaix.docs.cern.ch/$CI_COMMIT_BRANCH@' mkdocs.yml"
     - '[ -f prev_content.tar.gz ] && tar -xzf prev_content.tar.gz public/'
