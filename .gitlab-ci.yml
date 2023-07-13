@@ -32,6 +32,7 @@ pages:
     - mkdocs build -d public/$CI_COMMIT_BRANCH
     - mv docs/_redirects .
     - tar -zcf content.tar.gz public/
+    - ls -ltra
     - mv content.tar.gz public/.
   - if [[ -f _redirects ]]; then cp _redirects public; fi;
   artifacts:
