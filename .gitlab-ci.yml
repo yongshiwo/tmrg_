@@ -25,7 +25,6 @@ pages:
     - if [[ -f requirements.txt ]]; then pip install -r requirements.txt; fi;
     - $(wget --no-check-certificate $CI_PAGES_URL/content.tar.gz -O prev_content.tar.gz || exit 0;);
     - ls -ltra
-    - '[ -f prev_content.tar.gz ] && tar -xzf prev_content.tar.gz public/'
     - mkdir -p public/$CI_COMMIT_BRANCH
     - "sed -i 's@site_url: https://mosaix.docs.cern.ch/@site_url: https://mosaix.docs.cern.ch/$CI_COMMIT_BRANCH@' mkdocs.yml"
     - mkdocs build -d public/$CI_COMMIT_BRANCH
