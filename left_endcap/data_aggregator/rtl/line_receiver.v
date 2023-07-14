@@ -51,7 +51,7 @@ module line_receiver (
     input [3:0] init_phase_ch3_i,
     input [3:0] prbs_cnt_i,
     input       prbs_mode_i,
-    input       prbs_on_i,
+    input [3:0] prbs_on_i,
 
     // Data outputs:
     output [15:0] data_o,
@@ -61,8 +61,8 @@ module line_receiver (
     output [3:0] locked_phase_ch1_o,
     output [3:0] locked_phase_ch2_o,
     output [3:0] locked_phase_ch3_o,
-    output [3:0] prbs_error_cnt_o,
-    output prbs_valid_o,
+    output [3:0] prbs_error_o,
+    output [3:0] prbs_valid_o,
 
     // Status outputs:
     output [3:0] channel_locked_o
@@ -194,6 +194,7 @@ module line_receiver (
   // -------------------------------------------------------------------------------------------------------------------------------------------------------- //
   prbs_checker prbs_checker (
       .clk_i(clk_160_des),
+      .rst_i(reset_channels_i),
       .ch0_data_i(serial_data_aligned[0]),
       .ch1_data_i(serial_data_aligned[1]),
       .ch2_data_i(serial_data_aligned[2]),
@@ -202,7 +203,7 @@ module line_receiver (
       .prbs_mode_i(prbs_mode_i),
       .prbs_on_i(prbs_on_i),
       .prbs_valid_o(prbs_valid_o),
-      .prbs_error_cnt_o(prbs_error_cnt_o)
+      .prbs_error_o(prbs_error_o)
   );
 
   // -------------------------------------------------------------------------------------------------------------------------------------------------------- //

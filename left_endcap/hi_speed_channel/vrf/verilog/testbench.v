@@ -40,10 +40,11 @@ module testbench;
   reg gwt_startup_enable;
 
   //serializers
-  parameter IdleWord = 16'hA5A5;
-  parameter WordWidth = 16;
+  parameter IdleWord = 8'hA5;
+  parameter WordWidth = 8;
   reg [WordWidth-1:0] ser_data_in[24];
   wire [23:0] ser_data_out;
+  wire [5:0] cnt_sr[24];
 
   // deserializer
   parameter FEC12WIDTH = 128;
@@ -55,7 +56,9 @@ module testbench;
   // prbs
   reg [3:0] prbs_cnt;
   reg [5:0] prbs_mode;
-  reg [5:0] prbs_on;
+  reg [23:0] prbs_on_sr;
+  reg [23:0] prbs_valid;
+  wire [7:0] prbs_word[24];
 
   integer j;
   genvar i;
@@ -67,9 +70,24 @@ module testbench;
       ) sr (
           .clk_160_i(clk160sr),
           .rst_i(rst),
+          .prbs_on_i(prbs_on_sr[i]),
+          .prbs_word_i(prbs_word[i]),
           .channel_locked_i(channel_locked[i]),
           .data_i(ser_data_in[i]),
-          .data_o(ser_data_out[i])
+          .data_o(ser_data_out[i]),
+          .cnt_o(cnt_sr[i])
+      );
+    end
+  endgenerate
+
+  generate
+    for (i = 0; i < 24; i = i + 1) begin : g_prbs
+      prbs_gen prbs_gen (
+          .clk_i(clk160sr),
+          .rst_i(rst),
+          .prbs_on_i(prbs_on_sr[i]),
+          .cnt_i(cnt_sr[i]),
+          .prbs_o(prbs_word[i])
       );
     end
   endgenerate
@@ -138,14 +156,14 @@ module testbench;
       .sc_prbs_cnt_lr4_i(prbs_cnt),
       .sc_prbs_cnt_lr5_i(prbs_cnt),
       .sc_prbs_mode_i(prbs_mode),
-      .sc_prbs_on_i(prbs_on),
-      .sc_prbs_error_cnt_lr0_o(),
-      .sc_prbs_error_cnt_lr1_o(),
-      .sc_prbs_error_cnt_lr2_o(),
-      .sc_prbs_error_cnt_lr3_o(),
-      .sc_prbs_error_cnt_lr4_o(),
-      .sc_prbs_error_cnt_lr5_o(),
-      .sc_prbs_valid_o()
+      .sc_prbs_on_i(prbs_on_sr),
+      .sc_prbs_error_lr0_o(),
+      .sc_prbs_error_lr1_o(),
+      .sc_prbs_error_lr2_o(),
+      .sc_prbs_error_lr3_o(),
+      .sc_prbs_error_lr4_o(),
+      .sc_prbs_error_lr5_o(),
+      .sc_prbs_valid_o(prbs_valid)
   );
 `endif
 
@@ -190,10 +208,6 @@ module testbench;
     uplink_interleaver_bypass = 1;
     uplink_test_pattern = 4'd0;
     uplink_constant_test_pattern = 32'd1;
-
-    prbs_cnt = 4'hF;
-    prbs_mode = 6'd0;
-    prbs_on = 6'd0;
 
     // data
     /*
@@ -410,9 +424,19 @@ module testbench;
     #3000ns;
     rst = 0;
 
+
     #10us;
     $display("Test PASSED");
     $finish;
+  end
+
+  initial begin
+    prbs_cnt   = 4'hF;
+    prbs_mode  = 6'd0;
+    prbs_on_sr = 0;
+
+    @(posedge channel_locked[0]);
+    prbs_on_sr = 23'h00_0003;
   end
 
   initial begin
@@ -428,14 +452,12 @@ module testbench;
   end
 
   // checking if all enabled channels send data
-  property data_avail_prop(signal_i, signal_o);
-    @(posedge clk40) (signal_i |-> ##[1:700] signal_o);
+  property data_avail_prop(clk_i, signal_i, signal_o);
+    @(posedge clk_i) (signal_i |-> ##[1:700] signal_o);
   endproperty
 
-  initial begin
-    assert property (data_avail_prop(channel_locked[0], data_avail))
-    else $error("No data trasmitted");
-  end
+  assert property (data_avail_prop(clk40, channel_locked[0], data_avail))
+  else $error("No data trasmitted");
 
   task static data_check(input reg data_avail, input reg [23:0] enable, input reg [23:0] locked,
                          input reg [127:0] data_in, input reg [127:0] data_out);
@@ -443,6 +465,10 @@ module testbench;
     if (locked != 24'hFFFFFF) $error("Not all channels locked!");
     if (data_avail) if (data_out !== data_in) $error("Data comparing FAILED!");
   endtask
+
+  // prbs check
+  assert property (data_avail_prop(clk160sr, prbs_on_sr[0], prbs_valid[0]))
+  else $error("prbs do not match");
 
   // - - - - - - - - - - - - Timing annotation section - - - - - - - - - - - - -
 `ifdef NETLIST
@@ -472,24 +498,30 @@ module testbench;
 endmodule
 
 module serializer #(
-    parameter WordWidth = 16,
-    parameter IdleWord  = 16'hA5A5
+    parameter WordWidth = 8,
+    parameter IdleWord  = 8'hA5
 ) (
     input wire clk_160_i,
     input wire rst_i,
     input wire channel_locked_i,
+    input wire prbs_on_i,
+    input wire [WordWidth-1:0] prbs_word_i,
     input wire [WordWidth-1:0] data_i,
-    output wire data_o
+    output wire data_o,
+    output wire [5:0] cnt_o
 );
 
   reg [WordWidth-1:0] data_d = 0;
   reg [WordWidth-1:0] data_init = 0;
   assign data_o = data_d[WordWidth-1];
   reg [5:0] cnt = 0;
+  assign cnt_o = cnt;
 
   always @(*) begin
-    if (channel_locked_i) data_init <= data_i;
-    else data_init <= IdleWord;
+    if (channel_locked_i) begin
+      if (prbs_on_i) data_init <= prbs_word_i;
+      else data_init <= data_i;
+    end else data_init <= IdleWord;
   end
 
   always @(posedge clk_160_i) begin
@@ -509,6 +541,26 @@ module serializer #(
       end
     end
   end
+endmodule
+
+module prbs_gen #(
+) (
+    input wire clk_i,
+    input wire rst_i,
+    input wire prbs_on_i,
+    output wire [5:0] cnt_i,
+    output wire [7:0] prbs_o
+);
+
+  reg [7:0] prbs;
+  assign prbs_o = prbs;
+
+  always @(posedge clk_i) begin
+    if (rst_i || !prbs_on_i) prbs <= #1{8'b11111111};
+    else if (cnt_i != 0) prbs <= #1 prbs;
+    else prbs <= #1{prbs[6:0], prbs[7] ^ prbs[5] ^ prbs[4] ^ prbs[3]};
+  end
+
 endmodule
 
 module deserializer #(
@@ -557,3 +609,10 @@ module deserializer #(
     end
   end
 endmodule
+
+function static [7:0] next_prbs;  // prbs word generator
+  input [7:0] prbs_i;
+  begin
+    next_prbs = {prbs_i[6:0], prbs_i[7] ^ prbs_i[5] ^ prbs_i[4] ^ prbs_i[3]};
+  end
+endfunction

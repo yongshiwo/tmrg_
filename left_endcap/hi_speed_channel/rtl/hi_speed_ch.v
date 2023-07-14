@@ -70,13 +70,13 @@ module hi_speed_ch (
     input [3:0] sc_prbs_cnt_lr4_i,
     input [3:0] sc_prbs_cnt_lr5_i,
     input [5:0] sc_prbs_mode_i,
-    input [5:0] sc_prbs_on_i,
-    output [3:0] sc_prbs_error_cnt_lr0_o,
-    output [3:0] sc_prbs_error_cnt_lr1_o,
-    output [3:0] sc_prbs_error_cnt_lr2_o,
-    output [3:0] sc_prbs_error_cnt_lr3_o,
-    output [3:0] sc_prbs_error_cnt_lr4_o,
-    output [3:0] sc_prbs_error_cnt_lr5_o,
+    input [23:0] sc_prbs_on_i,
+    output [3:0] sc_prbs_error_lr0_o,
+    output [3:0] sc_prbs_error_lr1_o,
+    output [3:0] sc_prbs_error_lr2_o,
+    output [3:0] sc_prbs_error_lr3_o,
+    output [3:0] sc_prbs_error_lr4_o,
+    output [3:0] sc_prbs_error_lr5_o,
     output [5:0] sc_prbs_valid_o
 );
 
@@ -162,12 +162,12 @@ module hi_speed_ch (
       .prbs_cnt_lr5_i(sc_prbs_cnt_lr5_i),
       .prbs_mode_i(sc_prbs_mode_i),
       .prbs_on_i(sc_prbs_on_i),
-      .prbs_error_cnt_lr0_o(sc_prbs_error_cnt_lr0_o),
-      .prbs_error_cnt_lr1_o(sc_prbs_error_cnt_lr1_o),
-      .prbs_error_cnt_lr2_o(sc_prbs_error_cnt_lr2_o),
-      .prbs_error_cnt_lr3_o(sc_prbs_error_cnt_lr3_o),
-      .prbs_error_cnt_lr4_o(sc_prbs_error_cnt_lr4_o),
-      .prbs_error_cnt_lr5_o(sc_prbs_error_cnt_lr5_o),
+      .prbs_error_lr0_o(sc_prbs_error_lr0_o),
+      .prbs_error_lr1_o(sc_prbs_error_lr1_o),
+      .prbs_error_lr2_o(sc_prbs_error_lr2_o),
+      .prbs_error_lr3_o(sc_prbs_error_lr3_o),
+      .prbs_error_lr4_o(sc_prbs_error_lr4_o),
+      .prbs_error_lr5_o(sc_prbs_error_lr5_o),
       .prbs_valid_o(sc_prbs_valid_o)
   );
 
