@@ -4,6 +4,7 @@
  *                                                                                  *
  *  History:                                                                        *
  *  2023/07/06 Piotr Dorosz    : Created                                            *
+ *  2023/07/26 Piotr Dorosz    : Added power-up scheme, watchdog and timeout manager*
  ***********************************************************************************/
 
 module hi_speed_ch (
@@ -13,10 +14,7 @@ module hi_speed_ch (
     input clk_80_i,
     input clk_160_i,
     input clk_320_i,
-    input rst_data_aggr_i,
-    input rst_gwt_d_i,
-    input rst_gwt_fifo_i,
-    input rst_gwt_a_i,
+    input rst_i,
 
     // data flow
     input [23:0] data_i,
@@ -24,6 +22,13 @@ module hi_speed_ch (
     output data_bar_o,
 
     // slow control registers
+    input sc_watchdog_enable_i,
+    output [4:0] sc_wdg_count_o,
+    input sc_timeout_manager_enable_i,
+    input [4:0] sc_timeout_count_dll_gwt_psi_i,
+    input [7:0] sc_timeout_count_dll_data_agg_i,
+    output [4:0] sc_timeout_count_gwt_psi_o,
+    output [7:0] sc_timeout_count_data_agg_o,
     input sc_data_gating_enable_i,
     input sc_enable_re_init_i,
     input [23:0] sc_enable_channel_i,
@@ -77,8 +82,37 @@ module hi_speed_ch (
     output [3:0] sc_prbs_error_lr3_o,
     output [3:0] sc_prbs_error_lr4_o,
     output [3:0] sc_prbs_error_lr5_o,
-    output [5:0] sc_prbs_valid_o
+    output [23:0] sc_prbs_valid_o
 );
+
+  parameter FSM_RESET_SERIALIZER = 3'b000;
+  parameter FSM_WAIT_FOR_SERIALIZER = 3'b001;
+  parameter FSM_RESET_DATA_AGGR = 3'b010;
+  parameter FSM_WAIT_FOR_DATA_AGGR = 3'b011;
+  parameter FSM_READY = 3'b100;
+  reg [2:0] state;
+
+  wire en_wdg;
+  reg en_wdg_fsm;
+  assign en_wdg = en_wdg_fsm && sc_watchdog_enable_i;
+
+  // resets
+  wire rst_dll_gwt_psi_wdg;
+  wire rst_dll_gwt_psi_to;
+  reg rst_dll_gwt_psi;
+  wire rst_dll_data_agg_wdg;
+  wire rst_dll_data_agg_to;
+  reg rst_dll_data_agg;
+
+  reg rst_gwt_d;
+  reg rst_gwt_a;
+  reg rst_gwt_fifo;
+  reg rst_data_aggr_lr0;
+  reg rst_data_aggr_lr1;
+  reg rst_data_aggr_lr2;
+  reg rst_data_aggr_lr3;
+  reg rst_data_aggr_lr4;
+  reg rst_data_aggr_lr5;
 
   // data_aggregator
   wire [15:0] data_aligned_lr0;
@@ -96,7 +130,6 @@ module hi_speed_ch (
   // gwt-psi
   wire gwt_dll_lock;
   assign sc_gwt_dll_locked_o = gwt_dll_lock;
-
 
   data_aggregator data_aggregator (
       .clk_40fsm_i(clk_40fsm_i),
@@ -123,12 +156,12 @@ module hi_speed_ch (
       .enable_channel_lr3_i(sc_enable_channel_i[15:12]),
       .enable_channel_lr4_i(sc_enable_channel_i[19:16]),
       .enable_channel_lr5_i(sc_enable_channel_i[23:20]),
-      .reset_channels_lr0_i(rst_data_aggr_i),
-      .reset_channels_lr1_i(rst_data_aggr_i),
-      .reset_channels_lr2_i(rst_data_aggr_i),
-      .reset_channels_lr3_i(rst_data_aggr_i),
-      .reset_channels_lr4_i(rst_data_aggr_i),
-      .reset_channels_lr5_i(rst_data_aggr_i),
+      .reset_channels_lr0_i(rst_data_aggr_lr0),
+      .reset_channels_lr1_i(rst_data_aggr_lr1),
+      .reset_channels_lr2_i(rst_data_aggr_lr2),
+      .reset_channels_lr3_i(rst_data_aggr_lr3),
+      .reset_channels_lr4_i(rst_data_aggr_lr4),
+      .reset_channels_lr5_i(rst_data_aggr_lr5),
       .train_channel_lr0_i(sc_train_channel_lr0_i),
       .train_channel_lr1_i(sc_train_channel_lr1_i),
       .train_channel_lr2_i(sc_train_channel_lr2_i),
@@ -195,10 +228,10 @@ module hi_speed_ch (
   gwt_psi_wrapper gwt_psi_wrapper (
       .clk_gwt_psi_ref_40M_i(clk_40_i),  // 40M reference for GWT serializer
       .clk_fifo_wr_320M_i(clk_320_i),  // fifo write clk at 320M
-      .data_32b_320M_i(data_fec_320),  // fifo data to be written
-      .reset_digital_i(rst_gwt_d_i),  // this has to be done better
-      .reset_fifo_i(rst_gwt_fifo_i),  // this has to be done better
-      .reset_analog_core_i(rst_gwt_a_i),  // this has to be done better
+      .data_32b_320M_i(data_fec_320),
+      .reset_digital_i(rst_gwt_d),
+      .reset_fifo_i(rst_gwt_fifo),
+      .reset_analog_core_i(rst_gwt_a),
       .gwt_psi_enable(sc_gwt_psi_enable_i),
       .dll_lock_threshold_i(sc_dll_lock_threshold_i),
       .dll_confirm_count_select_i(sc_dll_confirm_count_select_i),
@@ -208,10 +241,115 @@ module hi_speed_ch (
       .data_out_bar_o(data_bar_o)
   );
 
+  // watchdog and timeout
+  // watchdog: if any lock goes down for more than 1 clock period it resets the appropriate module and restarts power-up procedure from that point
+  // timeout: if any lock does not assert for a longer period of time it restarts the power-up procedure from that point
+  // areset -> resets everything
+  // reset -> resets everything except watchdog and timeout_manager
 
-  /* control logic for data_aggregator lock and gwt-psi lock
-// ...
-*/
+  watchdog watchdog (
+      .clk_i(clk_40fsm_i),
+      .rst_i(rst_i),  // areset
+      .enable_i(en_wdg),
+      .lock_dll_gwt_psi_i(gwt_dll_lock),
+      .lock_dll_data_agg_i(channel_locked),
+      .wdg_count_o(sc_wdg_count_o),
+      .rst_dll_gwt_psi_o(rst_dll_gwt_psi_wdg),  // reset
+      .rst_dll_data_agg_o(rst_dll_data_agg_wdg)  // reset
+  );
 
+  timeout_manager timeout_manager (
+      .clk_i(clk_40fsm_i),
+      .rst_i(rst_i),  // areset
+      .enable_i(sc_timeout_manager_enable_i),
+      .lock_dll_gwt_psi_i(gwt_dll_lock),
+      .lock_dll_data_agg_i(channel_locked),
+      .count_dll_gwt_psi_i(sc_timeout_count_dll_gwt_psi_i),
+      .count_dll_data_agg_i(sc_timeout_count_dll_data_agg_i),
+      .timeout_count_gwt_psi_o(sc_timeout_count_gwt_psi_o),
+      .timeout_count_data_agg_o(sc_timeout_count_data_agg_o),
+      .rst_dll_gwt_psi_o(rst_dll_gwt_psi_to),  // reset
+      .rst_dll_data_agg_o(rst_dll_data_agg_to)  // reset
+  );
 
+  //resets from timeout manager and watchdog
+  always @* begin
+    if (rst_dll_gwt_psi_wdg || rst_dll_gwt_psi_to) begin
+      rst_dll_gwt_psi  = 1;
+      rst_dll_data_agg = 1;
+    end else if (rst_dll_data_agg_wdg || rst_dll_data_agg_to) begin
+      rst_dll_gwt_psi  = 0;
+      rst_dll_data_agg = 1;
+    end else begin
+      rst_dll_gwt_psi  = 0;
+      rst_dll_data_agg = 0;
+    end
+  end
+
+  // Power-up state machine
+  always @(posedge clk_40fsm_i) begin
+    rst_gwt_d <= #1 1;
+    rst_gwt_fifo <= #1 1;
+    rst_gwt_a <= #1 1;
+    rst_data_aggr_lr0 <= #1 0;
+    rst_data_aggr_lr1 <= #1 0;
+    rst_data_aggr_lr2 <= #1 0;
+    rst_data_aggr_lr3 <= #1 0;
+    rst_data_aggr_lr4 <= #1 0;
+    rst_data_aggr_lr5 <= #1 0;
+    en_wdg_fsm <= #1 0;
+    if (rst_i) begin
+      state <= #1 FSM_RESET_SERIALIZER;
+      rst_gwt_d <= #1 0;
+      rst_gwt_fifo <= #1 0;
+      rst_gwt_a <= #1 0;
+      rst_data_aggr_lr0 <= #1 1;
+      rst_data_aggr_lr1 <= #1 1;
+      rst_data_aggr_lr2 <= #1 1;
+      rst_data_aggr_lr3 <= #1 1;
+      rst_data_aggr_lr4 <= #1 1;
+      rst_data_aggr_lr5 <= #1 1;
+    end else begin
+      case (state)
+        FSM_RESET_SERIALIZER: begin
+          state <= #1 FSM_WAIT_FOR_SERIALIZER;
+          rst_gwt_d <= #1 0;
+          rst_gwt_fifo <= #1 0;
+          rst_gwt_a <= #1 0;
+        end
+        FSM_WAIT_FOR_SERIALIZER: begin
+          if (gwt_dll_lock) state <= #1 FSM_RESET_DATA_AGGR;
+          else if (rst_dll_gwt_psi) state <= #1 FSM_RESET_SERIALIZER;
+          else state <= #1 FSM_WAIT_FOR_SERIALIZER;
+        end
+        FSM_RESET_DATA_AGGR: begin
+          state <= #1 FSM_WAIT_FOR_DATA_AGGR;
+          if (channel_locked[23:20] != 4'hF) rst_data_aggr_lr5 <= #1 1;
+          if (channel_locked[19:16] != 4'hF) rst_data_aggr_lr4 <= #1 1;
+          if (channel_locked[15:12] != 4'hF) rst_data_aggr_lr3 <= #1 1;
+          if (channel_locked[11:8] != 4'hF) rst_data_aggr_lr2 <= #1 1;
+          if (channel_locked[7:4] != 4'hF) rst_data_aggr_lr1 <= #1 1;
+          if (channel_locked[3:0] != 4'hF) rst_data_aggr_lr0 <= #1 1;
+        end
+        FSM_WAIT_FOR_DATA_AGGR: begin
+          if (channel_locked == 24'hFF_FFFF) state <= #1 FSM_READY;
+          else if (rst_dll_data_agg) state <= #1 FSM_RESET_DATA_AGGR;
+          else state <= #1 FSM_WAIT_FOR_DATA_AGGR;
+        end
+        FSM_READY: begin
+          en_wdg_fsm <= #1 1;
+          if (rst_dll_gwt_psi) state <= #1 FSM_RESET_SERIALIZER;
+          else if (rst_dll_data_agg) state <= #1 FSM_RESET_DATA_AGGR;
+          else state <= #1 FSM_READY;
+        end
+        default: begin
+          en_wdg_fsm <= #1 1;
+          if (rst_dll_gwt_psi) state <= #1 FSM_RESET_SERIALIZER;
+          else if (rst_dll_data_agg) state <= #1 FSM_RESET_DATA_AGGR;
+          else state <= #1 FSM_READY;
+        end
+      endcase
+    end
+
+  end
 endmodule

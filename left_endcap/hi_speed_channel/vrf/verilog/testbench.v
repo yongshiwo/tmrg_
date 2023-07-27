@@ -21,7 +21,6 @@ module testbench;
   reg clk40, clk80, clk160, clk320, clk5G12, clk10G24;
   reg clk160sr;
   reg rst;
-  reg rst_gwt;
   reg [1:0] track_mode;
   reg [23:0] enable_channel;
   reg [3:0] train_channel;
@@ -103,13 +102,17 @@ module testbench;
       .clk_80_i(clk80),
       .clk_160_i(clk160),
       .clk_320_i(clk320),
-      .rst_data_aggr_i(rst),
-      .rst_gwt_d_i(rst_gwt),
-      .rst_gwt_fifo_i(rst_gwt),
-      .rst_gwt_a_i(rst_gwt),
+      .rst_i(rst),
       .data_i(data_from_rsu),
       .data_o(data_off_chip),
       .data_bar_o(n_data_off_chip),
+      .sc_watchdog_enable_i(1'b1),
+      .sc_wdg_count_o(),
+      .sc_timeout_manager_enable_i(1'b1),
+      .sc_timeout_count_dll_gwt_psi_i(5'b1_1110),
+      .sc_timeout_count_dll_data_agg_i(8'b1111_1110),
+      .sc_timeout_count_gwt_psi_o(),
+      .sc_timeout_count_data_agg_o(),
       .sc_data_gating_enable_i(1'b1),
       .sc_enable_re_init_i(1'b1),
       .sc_enable_channel_i(enable_channel),
@@ -408,7 +411,6 @@ module testbench;
     clk5G12 = 0;
     clk10G24 = 0;
     rst = 1;
-    rst_gwt = 0;
 
     dll_lock_threshold = 6'd0;
     dll_confirm_count_select = 2'd0;
@@ -418,12 +420,8 @@ module testbench;
     dll_confirm_count_select = 2'd1;
     gwt_startup_enable = 1;
 
-    repeat (10) @(negedge clk40);
-    rst_gwt = 1;
-
     #3000ns;
     rst = 0;
-
 
     #10us;
     $display("Test PASSED");
