@@ -319,7 +319,6 @@ module hi_speed_ch (
         end
         FSM_WAIT_FOR_SERIALIZER: begin
           if (gwt_dll_lock) state <= #1 FSM_RESET_DATA_AGGR;
-          else if (rst_dll_gwt_psi) state <= #1 FSM_RESET_SERIALIZER;
           else state <= #1 FSM_WAIT_FOR_SERIALIZER;
         end
         FSM_RESET_DATA_AGGR: begin
@@ -333,7 +332,6 @@ module hi_speed_ch (
         end
         FSM_WAIT_FOR_DATA_AGGR: begin
           if (channel_locked == 24'hFF_FFFF) state <= #1 FSM_READY;
-          else if (rst_dll_data_agg) state <= #1 FSM_RESET_DATA_AGGR;
           else state <= #1 FSM_WAIT_FOR_DATA_AGGR;
         end
         FSM_READY: begin
