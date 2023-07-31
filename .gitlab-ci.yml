@@ -1,7 +1,7 @@
 ---
 ".job-image": gitlab-registry.cern.ch/linuxsupport/cc7-base
 ".job-script":
-- apt update && apt install -y git subversion
+- yum update && yum install git subversion
 - pip install --upgrade pip setuptools wheel
 - pip install mkdocs==${MKDOCS_VERSION} mkdocs-material==${MATERIAL_VERSION} mkdocs-static-i18n==${I18NSTATIC_VERSION}
 - if [[ -f requirements.txt ]]; then pip install -r requirements.txt; fi;
@@ -19,7 +19,7 @@ pages:
   image: gitlab-registry.cern.ch/linuxsupport/cc7-base
   stage: pages
   script:
-  - - apt update && apt install -y git subversion wget auth-get-sso-cookie
+  - - yum update && yum install git subversion wget auth-get-sso-cookie
     - pip install --upgrade pip setuptools wheel
     - pip install mkdocs==${MKDOCS_VERSION} mkdocs-material==${MATERIAL_VERSION} mkdocs-static-i18n==${I18NSTATIC_VERSION}
     - if [[ -f requirements.txt ]]; then pip install -r requirements.txt; fi;
