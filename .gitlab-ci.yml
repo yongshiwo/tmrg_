@@ -15,6 +15,7 @@ pages:
     - pip install --upgrade pip setuptools wheel
     - pip install mkdocs==${MKDOCS_VERSION} mkdocs-material==${MATERIAL_VERSION} mkdocs-static-i18n==${I18NSTATIC_VERSION}
     - if [[ -f requirements.txt ]]; then pip install -r requirements.txt; fi;
+    - kinit mosaix@CERN.CH
     - echo ${MOSAIX_SERVICE_ACCOUNT_PASSWORD} | kinit mosaix@CERN.CH
     - echo $SHELL
     - git clone https://:@gitlab.cern.ch:8443/authzsvc/tools/auth-get-sso-cookie.git
