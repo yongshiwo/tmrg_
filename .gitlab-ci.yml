@@ -12,20 +12,15 @@ pages:
   stage: pages
   script:
   - - uname -v
+    - echo $SHELL
     - export DEBIAN_FRONTEND=noninteractive
     - apt-get update -y
-    - apt-get --no-install-recommends install -y kinit krb5-user libkrb5-dev
+    - apt-get --no-install-recommends install -y kinit krb5-user libkrb5-dev git subversion curl
     - echo ${MOSAIX_SERVICE_ACCOUNT_PASSWORD} | kinit mosaix@CERN.CH
     - klist
-    - apt update && apt install -y git subversion curl
     - pip install --upgrade pip setuptools wheel
     - pip install mkdocs==${MKDOCS_VERSION} mkdocs-material==${MATERIAL_VERSION} mkdocs-static-i18n==${I18NSTATIC_VERSION}
     - if [[ -f requirements.txt ]]; then pip install -r requirements.txt; fi;
-    - ls -ltr
-    - compgen -ac
-    - kinit mosaix@CERN.CH
-    - echo ${MOSAIX_SERVICE_ACCOUNT_PASSWORD} | kinit mosaix@CERN.CH
-    - echo $SHELL
     - git clone https://:@gitlab.cern.ch:8443/authzsvc/tools/auth-get-sso-cookie.git
     - pip install -e auth-get-sso-cookie
     - auth-get-sso-cookie -u https://mosaix.docs.cern.ch -o cookies.txt
