@@ -1,7 +1,7 @@
 ---
-".job-image": gitlab-registry.cern.ch/linuxsupport/cc7-base
+".job-image": registry.cern.ch/docker.io/library/python:3.9-slim-bullseye
 ".job-script":
-- yum update && yum install git subversion
+- apt update && apt install -y git subversion
 - pip install --upgrade pip setuptools wheel
 - pip install mkdocs==${MKDOCS_VERSION} mkdocs-material==${MATERIAL_VERSION} mkdocs-static-i18n==${I18NSTATIC_VERSION}
 - if [[ -f requirements.txt ]]; then pip install -r requirements.txt; fi;
@@ -15,19 +15,15 @@ stages:
 - ".pre"
 - pages
 - ".post"
-pages: 
-  image: gitlab-registry.cern.ch/linuxsupport/cc7-base
+pages:
+  image: registry.cern.ch/docker.io/library/python:3.9-slim-bullseye
   stage: pages
   script:
-  - - yum update && yum install git subversion wget auth-get-sso-cookie
+  - - apt update && apt install -y git subversion wget auth-get-sso-cookie
     - pip install --upgrade pip setuptools wheel
     - pip install mkdocs==${MKDOCS_VERSION} mkdocs-material==${MATERIAL_VERSION} mkdocs-static-i18n==${I18NSTATIC_VERSION}
     - if [[ -f requirements.txt ]]; then pip install -r requirements.txt; fi;
-    - auth-get-sso-cookie --help
-    - echo "${MOSAIX_SERVICE_ACCOUNT_PASSWORD}" | kinit "mosaix@CERN.CH"
-    - auth-get-sso-cookie -u https://mosaix.docs.cern.ch -o cookies.txt
-    - curl -L -b cookies.txt https://mosaix.docs.cern.ch/content.tar.gz
-    - mv content.tar.gz prev_content.tar.gz
+    - RSYNC_PASSWORD=${MOSAIX_SERVICE_ACCOUNT_PASSWORD} rsync -zvr /eos/user/m/mosaix/content.tar.gz prev_content.tar.gz
     - ls -ltra
     - '[ -f prev_content.tar.gz ] && tar -xzf prev_content.tar.gz public/'
     - ls -ltra
