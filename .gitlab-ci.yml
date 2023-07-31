@@ -18,8 +18,7 @@ pages:
     - if [[ -f requirements.txt ]]; then pip install -r requirements.txt; fi;
     - ls -ltr
     - apt install kinit
-    - echo $PATH
-    - ls -ltr /usr/sbin
+    - compgen -ac
     - kinit mosaix@CERN.CH
     - echo ${MOSAIX_SERVICE_ACCOUNT_PASSWORD} | kinit mosaix@CERN.CH
     - echo $SHELL
