@@ -24,3 +24,4 @@ plugins:
 nav:
   - Home: index.md
   - Introduction: introduction.md
+  - Pinout: pinout.md
