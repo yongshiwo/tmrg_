@@ -8,12 +8,12 @@ stages:
 - pages
 
 pages:
-  image: registry.cern.ch/docker.io/library/python:3.9-slim-bullseye
+  image: registry.cern.ch/docker.io/library/python:3.12-rc-slim-bullseye
   stage: pages
   script:
   - - uname -v
     - export DEBIAN_FRONTEND=noninteractive
-    - apt-get install -y krb5-workstation
+    - apt-get install -y kinit
     - kinit mosaix@CERN.CH
     - klist
     - apt update && apt install -y git subversion curl
