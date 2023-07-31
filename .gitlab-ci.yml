@@ -11,12 +11,12 @@ pages:
   image: registry.cern.ch/docker.io/library/python:3.9-slim-bullseye
   stage: pages
   script:
-  - - apt update && apt install -y git subversion wget
+  - - apt update && apt install -y git subversion wget sshpass rsync
     - pip install --upgrade pip setuptools wheel
     - pip install mkdocs==${MKDOCS_VERSION} mkdocs-material==${MATERIAL_VERSION} mkdocs-static-i18n==${I18NSTATIC_VERSION}
     - if [[ -f requirements.txt ]]; then pip install -r requirements.txt; fi;
     - echo $SHELL
-    - RSYNC_PASSWORD=${MOSAIX_SERVICE_ACCOUNT_PASSWORD} rsync -zvr mosaix@/eos/user/m/mosaix/content.tar.gz prev_content.tar.gz
+    - sshpass -p "${MOSAIX_SERVICE_ACCOUNT_PASSWORD}" rsync mosaix@/eos/user/m/mosaix/content.tar.gz prev_content.tar.gz
     - ls -ltra
     - '[ -f prev_content.tar.gz ] && tar -xzf prev_content.tar.gz public/'
     - ls -ltra
