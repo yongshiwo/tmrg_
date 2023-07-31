@@ -28,7 +28,7 @@ build_doc:
     - '[ -f prev_content.tar.gz ] && tar -xzf prev_content.tar.gz public/'
     - ls -ltra
     - mkdir -p public/$CI_COMMIT_BRANCH
-    - "sed -i 's@site_url: https://mosaix.docs.cern.ch/@site_url: https://mosaix.docs.cern.ch/$CI_COMMIT_BRANCH@' mkdocs.yml"
+    - "sed -i 's@site_url: https://mosaix.docs.cern.ch/@site_url: https://mosaix.docs.cern.ch/'\"$CI_COMMIT_BRANCH\"'@' mkdocs.yml"
     - mkdocs build -d public/$CI_COMMIT_BRANCH
     - mv docs/_redirects .
     - tar -zcf content.tar.gz public/
