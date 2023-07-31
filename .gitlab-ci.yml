@@ -1,5 +1,5 @@
 ---
-".job-image": registry.cern.ch/docker.io/library/python:3.9-slim-bullseye
+".job-image": registry.cern.ch/centos/python-38-centos7
 ".job-script":
 - apt update && apt install -y git subversion
 - pip install --upgrade pip setuptools wheel
@@ -15,15 +15,14 @@ stages:
 - ".pre"
 - pages
 - ".post"
-pages:
-  image: registry.cern.ch/docker.io/library/python:3.9-slim-bullseye
+pages: 
+  image: registry.cern.ch/centos/python-38-centos7
   stage: pages
   script:
   - - apt update && apt install -y git subversion wget auth-get-sso-cookie
     - pip install --upgrade pip setuptools wheel
     - pip install mkdocs==${MKDOCS_VERSION} mkdocs-material==${MATERIAL_VERSION} mkdocs-static-i18n==${I18NSTATIC_VERSION}
     - if [[ -f requirements.txt ]]; then pip install -r requirements.txt; fi;
-    - auth-get-sso-cookie --help
     - auth-get-sso-cookie --help
     - echo "${MOSAIX_SERVICE_ACCOUNT_PASSWORD}" | kinit "mosaix@CERN.CH"
     - auth-get-sso-cookie -u https://mosaix.docs.cern.ch -o cookies.txt
