@@ -1,0 +1,28 @@
+direction: right
+
+files {
+    a: a.v {shape: document}
+    b: b.v {shape: document}
+    c: c.v {shape: document}
+    d: d.v {shape: document}
+}
+
+a: target\na {shape: hexagon}
+b: target\nb {shape: hexagon}
+c: target\nc {shape: hexagon}
+abc: target\nabc\ntop=c {shape: hexagon}
+abcd: target\nabcd\ntop=d {shape: hexagon}
+
+files.a -> a
+files.b -> b
+files.c -> c
+
+a -> abc
+b -> abc
+c -> abc
+
+a -> abcd
+b -> abcd
+c -> abcd
+
+files.d -> abcd
