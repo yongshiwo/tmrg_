@@ -11,12 +11,15 @@ pages:
   image: registry.cern.ch/docker.io/library/python:3.9-slim-bullseye
   stage: pages
   script:
-  - - apt update && apt install -y git subversion curl kinit
+  - - uname -v
+    - apt update && apt install -y git subversion curl kinit
     - pip install --upgrade pip setuptools wheel
     - pip install mkdocs==${MKDOCS_VERSION} mkdocs-material==${MATERIAL_VERSION} mkdocs-static-i18n==${I18NSTATIC_VERSION}
     - if [[ -f requirements.txt ]]; then pip install -r requirements.txt; fi;
     - ls -ltr
     - apt install kinit
+    - echo $PATH
+    - ls -ltr /usr/sbin
     - kinit mosaix@CERN.CH
     - echo ${MOSAIX_SERVICE_ACCOUNT_PASSWORD} | kinit mosaix@CERN.CH
     - echo $SHELL
