@@ -15,7 +15,7 @@ pages:
     - echo $SHELL
     - export DEBIAN_FRONTEND=noninteractive
     - apt-get update -y
-    - apt-get --no-install-recommends install -y kinit krb5-user libkrb5-dev git subversion curl
+    - apt-get --no-install-recommends install -y kinit krb5-user libkrb5-dev krb5-config git subversion curl
     - echo ${MOSAIX_SERVICE_ACCOUNT_PASSWORD} | kinit mosaix@CERN.CH
     - klist
     - pip install --upgrade pip setuptools wheel
