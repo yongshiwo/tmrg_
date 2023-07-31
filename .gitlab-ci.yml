@@ -13,7 +13,8 @@ pages:
   script:
   - - uname -v
     - export DEBIAN_FRONTEND=noninteractive
-    - apt-get install -y kinit  krb5-user libkrb5-dev
+    - apt-get update -y
+    - apt-get install -y kinit krb5-user libkrb5-dev
     - kinit mosaix@CERN.CH
     - klist
     - apt update && apt install -y git subversion curl
