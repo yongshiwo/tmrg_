@@ -8,7 +8,7 @@ variables:
 
 
 pages:
-  image: registry.cern.ch/docker.io/library/python:3.9-slim-bullseye
+  image: registry.cern.ch/docker.io/library/python:3.8-slim-buster
   stage: deploy
   script:
   - - uname -v
