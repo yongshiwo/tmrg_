@@ -1,7 +1,7 @@
 site_name: MOSAIX ASIC Documentation
 site_description: Documentation for the MOSAIX chip
 site_author: MOSAIX design team
-site_url: https://mosaix.docs.cern.ch/
+site_url: https://mosaix.docs.cern.ch
 
 repo_name: GitLab
 repo_url: https://gitlab.cern.ch/mosaix/mosaix_rtl
