@@ -1,34 +1,3 @@
-variables:
-  GIT_SUBMODULE_STRATEGY: none
-  MKDOCS_VERSION: 1.3.1
-  MATERIAL_VERSION: 8.5.3
-  I18NSTATIC_VERSION: '0.47'
-
-stages:
-- build_doc
-
-build_doc:
-  image: registry.cern.ch/docker.io/library/python:3.8-slim-buster
-  stage: build_doc
-  script:
-  - - uname -v
-    - echo $SHELL
-    - export DEBIAN_FRONTEND=noninteractive
-    - apt-get update -y
-    - apt-get --no-install-recommends install -y kinit krb5-user libkrb5-dev krb5-config gcc git subversion curl tree
-    - echo ${MOSAIX_SERVICE_ACCOUNT_PASSWORD} | kinit mosaix@CERN.CH
-    - klist
-    - pip install --upgrade pip setuptools wheel
-    - pip install mkdocs==${MKDOCS_VERSION} mkdocs-material==${MATERIAL_VERSION} mkdocs-static-i18n==${I18NSTATIC_VERSION}
-    - if [[ -f requirements.txt ]]; then pip install -r requirements.txt; fi;
-    - git clone https://mosaix:${MOSAIX_SERVICE_ACCOUNT_PASSWORD}@gitlab.cern.ch:8443/authzsvc/tools/auth-get-sso-cookie.git
-    - pip install -e auth-get-sso-cookie
-    - auth-get-sso-cookie -u https://mosaix.docs.cern.ch -o cookies.txt
-    - curl -L -b cookies.txt https://mosaix.docs.cern.ch/content.tar.gz -o prev_content.tar.gz
-    - mkdocs build -d public
-    - echo "hi!" > public/hi.txt
-    - tree public
-  artifacts:
-    paths:
-    - public
-    expire_in: 1 week
+include:
+    - project: 'authoring/documentation/mkdocs-ci'
+      file: 'mkdocs-gitlab-pages.gitlab-ci.yml'
