@@ -26,9 +26,6 @@ build_doc:
     - auth-get-sso-cookie -u https://mosaix.docs.cern.ch -o cookies.txt
     - curl -L -b cookies.txt https://mosaix.docs.cern.ch/content.tar.gz -o prev_content.tar.gz
     - mkdocs build -d public
-    - tar -zcf content.tar.gz public/
-    - ls -ltra
-    - mv content.tar.gz public/.
     - echo "hi!" > public/hi.txt
     - tree public
   artifacts:
