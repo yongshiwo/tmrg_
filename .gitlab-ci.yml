@@ -27,6 +27,7 @@ build_doc:
     - curl -L -b cookies.txt https://mosaix.docs.cern.ch/content.tar.gz -o prev_content.tar.gz
     - '[ -f prev_content.tar.gz ] && tar -xzf prev_content.tar.gz public/'
     - ls -ltra
+    - rm -rf public/$CI_COMMIT_BRANCH | true
     - mkdir -p public/$CI_COMMIT_BRANCH
     - "sed -i 's@site_url: https://mosaix.docs.cern.ch/@site_url: https://mosaix.docs.cern.ch/'\"$CI_COMMIT_BRANCH\"'@' mkdocs.yml"
     - mkdocs build -d public/$CI_COMMIT_BRANCH
