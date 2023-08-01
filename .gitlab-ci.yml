@@ -4,10 +4,7 @@ variables:
   MATERIAL_VERSION: 8.5.3
   I18NSTATIC_VERSION: '0.47'
 
-stages:
-- pages
-
-build_doc:
+pages:
   image: registry.cern.ch/docker.io/library/python:3.8-slim-buster
   stage: deploy
   script:
