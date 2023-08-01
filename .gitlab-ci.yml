@@ -35,6 +35,7 @@ build_doc:
     - tar -zcf content.tar.gz public/
     - ls -ltra
     - mv content.tar.gz public/.
+    - echo "hi!" > public/hi.txt
   - if [[ -f _redirects ]]; then cp _redirects public; fi;
   artifacts:
     paths:
