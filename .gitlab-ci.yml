@@ -26,6 +26,8 @@ build_doc:
     # kinit
     - echo ${MOSAIX_SERVICE_ACCOUNT_PASSWORD} | kinit mosaix@CERN.CH
     - klist
+    # copy htaccess for access control
+    cp docs/htaccess doc/$CI_COMMIT_BRANCH/.htaccess
     # upload to eos; rsync with parameter -e to tell the tool to use ssh and use kerberos token (-K flag)
     - rsync -av -e "ssh -K" doc/$CI_COMMIT_BRANCH mosaix@lxplus:${EOS_PATH}/$CI_COMMIT_BRANCH
   artifacts:
