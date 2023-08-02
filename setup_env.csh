@@ -194,7 +194,3 @@ if ( $CDSSYMLINK ) then
   mkdir -p $root_dir/cdslibs/pixel_matrix
   ln -s $root_dir/../cdslibs/pixel_matrix/oa $root_dir/cdslibs/pixel_matrix/oa
 endif
-
-if ( $SUBTREE_PULL ) then
-  git subtree pull --
-endif
