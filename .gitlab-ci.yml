@@ -20,9 +20,11 @@ lint:
     - apt-get update -y
     - apt-get --no-install-recommends install -y git subversion
     - pip install --upgrade pip setuptools wheel
-    - /bin/tcsh setup_env.csh --nogui --install_venv
-    - /bin/tcsh venv/bin/activate.csh
-    - pre-commit run --all-files --show-diff-on-failure
+    - echo "source setup_env.csh --nogui --install_venv" > setup_env
+    - echo "source venv/bin/activate.csh" >> setup_env
+    - echo "pre-commit run --all-files --show-diff-on-failure" >> setup_env
+    - chmod u+x setup_env
+    - ./setup_env
 
 build_doc:
   image: registry.cern.ch/docker.io/library/python:3.8-slim-buster
