@@ -25,3 +25,6 @@ nav:
   - Home: index.md
   - Introduction: introduction.md
   - Pinout: pinout.md
+  - Left endcap:
+    - lec.md
+    - Block diagram: lec_block_diagram.md
