@@ -20,8 +20,9 @@ lint:
     - apt-get update -y
     - apt-get --no-install-recommends install -y git subversion tcsh wget
     - pip install --upgrade pip setuptools wheel
-    - source setup_env.csh --nogui --install_venv
-    - source venv/bin/activate.csh
+    - ./setup_env.csh --nogui --install_venv
+    - chmod u+x venv/bin/activate.csh
+    - ./venv/bin/activate.csh
     - pre-commit run --all-files --show-diff-on-failure
 
 build_doc:
