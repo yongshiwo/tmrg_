@@ -3,35 +3,37 @@ variables:
   MKDOCS_VERSION: 1.3.1
   MATERIAL_VERSION: 8.5.3
   I18NSTATIC_VERSION: '0.47'
-
-pages:
+  EOS_PATH: /eos/project/m/mosaix-doc/www
+  SSH_OPTIONS: -o StrictHostKeyChecking=no -o GSSAPIAuthentication=yes -o GSSAPITrustDNS=yes -o GSSAPIDelegateCredentials=yes
+  
+build_doc:
   image: registry.cern.ch/docker.io/library/python:3.8-slim-buster
-  stage: deploy
+  stage: build
   script:
+    # Get machine info
   - - uname -v
     - echo $SHELL
+    # Install necessary packages and updates
     - export DEBIAN_FRONTEND=noninteractive
     - apt-get update -y
-    - apt-get --no-install-recommends install -y kinit krb5-user libkrb5-dev krb5-config gcc git subversion curl
-    - echo ${MOSAIX_SERVICE_ACCOUNT_PASSWORD} | kinit mosaix@CERN.CH
-    - klist
+    - apt-get --no-install-recommends install -y kinit krb5-user libkrb5-dev krb5-config gcc git subversion rsync ssh
     - pip install --upgrade pip setuptools wheel
+    # Install mkdocs
     - pip install mkdocs==${MKDOCS_VERSION} mkdocs-material==${MATERIAL_VERSION} mkdocs-static-i18n==${I18NSTATIC_VERSION}
-    - git clone https://mosaix:${MOSAIX_SERVICE_ACCOUNT_PASSWORD}@gitlab.cern.ch:8443/authzsvc/tools/auth-get-sso-cookie.git
-    - pip install -e auth-get-sso-cookie
-    - auth-get-sso-cookie -u https://mosaix.docs.cern.ch -o cookies.txt
-    - curl -L -b cookies.txt https://mosaix.docs.cern.ch/content.tar.gz -o prev_content.tar.gz
-    - tar -xzf prev_content.tar.gz public/
-    - ls -ltra
-    - rm -rf public/$CI_COMMIT_BRANCH | true
-    - mkdir -p public/$CI_COMMIT_BRANCH
-    - "sed -i 's@site_url: https://mosaix.docs.cern.ch@site_url: https://mosaix.docs.cern.ch/'\"$CI_COMMIT_BRANCH\"'@' mkdocs.yml"
-    - mkdocs build -d public/$CI_COMMIT_BRANCH
-    - mv docs/_redirects public/_redirects
-    - tar -zcf content.tar.gz public/
-    - ls -ltra
-    - mv content.tar.gz public/.
+    # Build documentation
+    - mkdir -p build_doc/$CI_COMMIT_BRANCH
+    - "sed -i 's@site_url: https://mosaixdocs.docs.cern.ch@site_url: https://mosaixdocs.docs.cern.ch/'\"$CI_COMMIT_BRANCH\"'@' mkdocs.yml"
+    - mkdocs build -d build_doc/$CI_COMMIT_BRANCH
+    # kinit
+    - echo "${MOSAIX_SERVICE_ACCOUNT_PASSWORD}" | kinit -f mosaix@CERN.CH
+    - klist
+    # copy htaccess for access control
+    - cp docs/htaccess build_doc/$CI_COMMIT_BRANCH/.htaccess
+    # upload to eos 
+    - ssh ${SSH_OPTIONS} mosaix@lxplus "rm -rf ${EOS_PATH}/$CI_COMMIT_BRANCH"
+    - scp -r ${SSH_OPTIONS} build_doc/$CI_COMMIT_BRANCH mosaix@lxplus:${EOS_PATH}/.
+
   artifacts:
     paths:
-    - public
+    - build_doc
     expire_in: 1 hour
