@@ -21,19 +21,19 @@ build_doc:
     # Install mkdocs
     - pip install mkdocs==${MKDOCS_VERSION} mkdocs-material==${MATERIAL_VERSION} mkdocs-static-i18n==${I18NSTATIC_VERSION}
     # Build documentation
-    - mkdir -p doc/$CI_COMMIT_BRANCH
+    - mkdir -p build_doc/$CI_COMMIT_BRANCH
     - "sed -i 's@site_url: https://mosaixdocs.docs.cern.ch@site_url: https://mosaixdocs.docs.cern.ch/'\"$CI_COMMIT_BRANCH\"'@' mkdocs.yml"
-    - mkdocs build -d doc/$CI_COMMIT_BRANCH
+    - mkdocs build -d build_doc/$CI_COMMIT_BRANCH
     # kinit
     - echo "${MOSAIX_SERVICE_ACCOUNT_PASSWORD}" | kinit -f mosaix@CERN.CH
     - klist
     # copy htaccess for access control
-    - cp docs/htaccess doc/$CI_COMMIT_BRANCH/.htaccess
+    - cp docs/htaccess build_doc/$CI_COMMIT_BRANCH/.htaccess
     # upload to eos 
     - ssh ${SSH_OPTIONS} mosaix@lxplus "rm -rf ${EOS_PATH}/$CI_COMMIT_BRANCH"
-    - scp -r ${SSH_OPTIONS} doc/$CI_COMMIT_BRANCH mosaix@lxplus:${EOS_PATH}/.
+    - scp -r ${SSH_OPTIONS} build_doc/$CI_COMMIT_BRANCH mosaix@lxplus:${EOS_PATH}/.
 
   artifacts:
     paths:
-    - public
+    - build_doc
     expire_in: 1 hour
