@@ -192,5 +192,5 @@ endif
 
 if ( $CDSSYMLINK ) then
   mkdir -p $root_dir/cdslibs/pixel_matrix
-  ln -s $root_dir/../cdslibs/pixel_matrix/oa $root_dir/cdslibs/pixel_matrix/oa
+  ln -sf $root_dir/../cdslibs/pixel_matrix/oa $root_dir/cdslibs/pixel_matrix/oa
 endif
