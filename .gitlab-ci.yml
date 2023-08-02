@@ -27,7 +27,7 @@ lint:
 
 build_doc:
   image: registry.cern.ch/docker.io/library/python:3.8-slim-buster
-  stage: build
+  stage: build_doc
   script:
     # Get machine info
   - - uname -v
