@@ -31,9 +31,9 @@ build_doc:
     - cp docs/htaccess doc/$CI_COMMIT_BRANCH/.htaccess
     # validate lxplus's SSH key
     - touch hi2.txt
-    - scp ${SSH_OPTIONS} hi2.txt mosaix@lxplus:${EOS_PATH}
+    - scp -r ${SSH_OPTIONS} hi2.txt mosaix@lxplus:${EOS_PATH}
     # upload to eos; rsync with parameter -e to tell the tool to use ssh and use kerberos token (-K flag)
-    - ssh -o ${SSH_OPTIONS} mosaix@lxplus "cd ${EOS_PATH}/;ls -ltra"
+    - ssh ${SSH_OPTIONS} mosaix@lxplus "cd ${EOS_PATH}/;ls -ltra"
     - rsync -av -e "ssh -K -o ${SSH_OPTIONS}" doc/$CI_COMMIT_BRANCH mosaix@lxplus:${EOS_PATH}/$CI_COMMIT_BRANCH
   artifacts:
     paths:
