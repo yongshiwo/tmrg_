@@ -6,6 +6,25 @@ variables:
   EOS_PATH: /eos/project/m/mosaix-doc/www
   SSH_OPTIONS: -o StrictHostKeyChecking=no -o GSSAPIAuthentication=yes -o GSSAPITrustDNS=yes -o GSSAPIDelegateCredentials=yes
   
+stages:
+    - lint
+    - build_doc
+
+lint:
+  image: registry.cern.ch/docker.io/library/python:3.8-slim-buster
+  stage: lint
+  script:
+  - - uname -v
+    - echo $SHELL
+    # Install necessary packages and updates
+    - export DEBIAN_FRONTEND=noninteractive
+    - apt-get update -y
+    - apt-get --no-install-recommends install -y git subversion
+    - pip install --upgrade pip setuptools wheel
+    - source setup_env.csh --nogui --install_venv
+    - source venv/bin/activate.csh
+    - pre-commit run --all-files --show-diff-on-failure
+
 build_doc:
   image: registry.cern.ch/docker.io/library/python:3.8-slim-buster
   stage: build
