@@ -20,7 +20,10 @@ lint:
     - apt-get update -y
     - apt-get --no-install-recommends install -y git subversion
     - pip install --upgrade pip setuptools wheel
+    - ./setup_env.csh --nogui --install_venv
+    - source venv/bin/activate.csh
     - echo "#!/bin/sh" > setup_env
+    - echo "echo $SHELL" >> setup_env
     - echo "source setup_env.csh --nogui --install_venv" >> setup_env
     - echo "source venv/bin/activate.csh" >> setup_env
     - echo "pre-commit run --all-files --show-diff-on-failure" >> setup_env
