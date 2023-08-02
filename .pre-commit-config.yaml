@@ -3,7 +3,8 @@ exclude:  |
         .*/impl/scripts/dist.py$|
         .*/impl/scripts/flow/.*|
         .*/tmr-impl/scripts/dist.py$|
-        .*/tmr-impl/scripts/flow/.*
+        .*/tmr-impl/scripts/flow/.*|
+        .*/tools/.*        
     )$
 
 repos:
