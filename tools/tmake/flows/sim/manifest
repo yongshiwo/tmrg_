@@ -1,0 +1,19 @@
+from tmake import flow
+
+flow(
+    name="sim",
+    desc="tmake builtin simulator support",
+    rules=["vrf"],
+    simulators=[("ius", "Cadence Incisive"),
+                ("icarus", "Icarus Verilog"),
+                ("xcelium", "Cadence Xcelium"),
+                ("vcs", "Synopsys VCS"),
+                ("questa", "Mentor Questa"),
+               ],
+    simulation_frameworks=[("cocotb", "Coroutine based cosimulation testbench environment"),
+                           ("uvm", "Universal Verification Methodology environment"),],
+    work_dir="work",
+    output_dir="",
+    run_cmd="run.py",
+    options={}
+)

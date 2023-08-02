@@ -1,0 +1,21 @@
+<IfVersion >= 2.3>
+# This section contains the Apache configuration directives used in the new webeos
+# infrastructure running Apache 2.4 on CC7
+
+AuthType openid-connect
+Require claim cern_roles:viewer-mosaix-doc-users
+</IfVersion>
+
+<IfVersion < 2.3>
+# This section contains the Apache configuration directives used in the legacy webeos
+# infrastructure running Apache 2.2 on SLC6
+# It can be removed after December 2020 when https://cern.service-now.com/service-portal/?id=outage&n=OTG0059516 is complete.
+
+SSLRequireSSL # The modules only work using HTTPS
+AuthType shibboleth
+ShibRequireSession On
+ShibRequireAll On
+ShibExportAssertion Off
+Require valid-user
+Require ADFS_GROUP mosaix-doc-users
+</IfVersion>

@@ -162,13 +162,6 @@ if ( $INSTALL_VENV ) then
   echo "setenv CERN_MIC_TJ65_COMMON $root_dir/../CERN_MIC_TJ65_COMMON"  >> venv/bin/activate.csh
   echo "setenv PROJ_ROOT_FOLDER $root_dir/.."  >> venv/bin/activate.csh
 
-  # Initialize submodules
-  echo "[info] Initializing git submodules..."
-  rm -rf tools/tpsco65isc_base && git submodule update --init -- tools/tpsco65isc_base
-  rm -rf tools/tmake && git submodule update --init -- tools/tmake
-  rm -rf tools/tmrg && git submodule update --init -- tools/tmrg
-  rm -rf tools/tmake_tpsco65isc_flowkit && git submodule update --init -- tools/tmake_tpsco65isc_flowkit
-
   # load submodules ontho the python env
   echo "[info] Installing python packages..."
   venv/bin/pip install -e tools/tmake
@@ -199,5 +192,5 @@ endif
 
 if ( $CDSSYMLINK ) then
   mkdir -p $root_dir/cdslibs/pixel_matrix
-  ln -s $root_dir/../cdslibs/pixel_matrix/oa $root_dir/cdslibs/pixel_matrix/oa
+  ln -sf $root_dir/../cdslibs/pixel_matrix/oa $root_dir/cdslibs/pixel_matrix/oa
 endif

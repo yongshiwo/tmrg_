@@ -1,0 +1,8 @@
+*.egg-info/
+__pycache__/
+htmlcov/
+public/
+venv/
+.coverage
+coverage.xml
+pytest.xml
