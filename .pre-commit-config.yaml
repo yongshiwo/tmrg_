@@ -4,7 +4,7 @@ exclude:  |
         .*/impl/scripts/flow/.*|
         .*/tmr-impl/scripts/dist.py$|
         .*/tmr-impl/scripts/flow/.*|
-        .tools/.*
+        tools/.*
     )$
 
 repos:
