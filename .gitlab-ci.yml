@@ -4,7 +4,7 @@ variables:
   I18NSTATIC_VERSION: '0.47'
   EOS_PATH: /eos/project/m/mosaix-doc/www
   SSH_OPTIONS: -o StrictHostKeyChecking=no -o GSSAPIAuthentication=yes -o GSSAPITrustDNS=yes -o GSSAPIDelegateCredentials=yes
-  
+
 stages:
     - lint
     - build_doc
@@ -47,7 +47,7 @@ build_doc:
     - klist
     # copy htaccess for access control
     - cp docs/htaccess build_doc/$CI_COMMIT_BRANCH/.htaccess
-    # upload to eos 
+    # upload to eos
     - ssh ${SSH_OPTIONS} mosaix@lxplus "rm -rf ${EOS_PATH}/$CI_COMMIT_BRANCH"
     - scp -r ${SSH_OPTIONS} build_doc/$CI_COMMIT_BRANCH mosaix@lxplus:${EOS_PATH}/.
 
