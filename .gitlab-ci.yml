@@ -4,7 +4,8 @@ variables:
   MATERIAL_VERSION: 8.5.3
   I18NSTATIC_VERSION: '0.47'
   EOS_PATH: /eos/user/m/mosaix/mosiaxdoc-www
-  SSH_RSYNC_OPTIONS: StrictHostKeyChecking=no 
+  SSH_OPTIONS: -o StrictHostKeyChecking=no -o GSSAPIAuthentication=yes -o GSSAPITrustDNS=yes -o GSSAPIDelegateCredentials=yes
+  
 build_doc:
   image: registry.cern.ch/docker.io/library/python:3.8-slim-buster
   stage: deploy
@@ -29,12 +30,11 @@ build_doc:
     # copy htaccess for access control
     - cp docs/htaccess doc/$CI_COMMIT_BRANCH/.htaccess
     # validate lxplus's SSH key
-    - 'echo "lxplus ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDTA/5AzXgbkSapknIPDoEePTM1PzIBSiyDnpZihdDXKzm8UdXxCDJLUVjBwc1JfBjnaXPEeBKZDuozDss/m98m5qQu+s2Dks000V8cUFTU+BFotzRWX0jWSBpmzse0477b40X2XCPqX0Cqfx9yHdkuMlyF0kJRxXgsGTcwzwbmvqNHJdHHYJJz93hGpBhYMREcDN5VOxXz6Ack3X7xfF29xaC91oOAqq75O11LXF5Y4kAeN9kDG8o6Zsqk4c5at5aqWqzZfnnVtGjhkgU2Mt5aKwptaFMe0Z3ys/zZM4SnsE9NfompnnWsiKk2y09UvrbzuYPWLt43Fp3+IFqRJvBX" > ~/.ssh/known_hosts'
-    # tell SSH to forward Kerberos credentials so lxplus can access AFS/EOS on behalf of the user
-    - 'echo -e "Host *\n\tGSSAPIDelegateCredentials yes\n\tGSSAPITrustDNS yes\n\n" > ~/.ssh/config'
+    - touch hi2.txt
+    - scp ${SSH_OPTIONS} hi2.txt mosaix@lxplus:${EOS_PATH}
     # upload to eos; rsync with parameter -e to tell the tool to use ssh and use kerberos token (-K flag)
-    - ssh -o ${SSH_RSYNC_OPTIONS} mosaix@lxplus "cd ${EOS_PATH}/;ls -ltra"
-    - rsync -av -e "ssh -K -o ${SSH_RSYNC_OPTIONS}" doc/$CI_COMMIT_BRANCH mosaix@lxplus:${EOS_PATH}/$CI_COMMIT_BRANCH
+    - ssh -o ${SSH_OPTIONS} mosaix@lxplus "cd ${EOS_PATH}/;ls -ltra"
+    - rsync -av -e "ssh -K -o ${SSH_OPTIONS}" doc/$CI_COMMIT_BRANCH mosaix@lxplus:${EOS_PATH}/$CI_COMMIT_BRANCH
   artifacts:
     paths:
     - public
