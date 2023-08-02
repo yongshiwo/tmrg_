@@ -24,11 +24,12 @@ build_doc:
     - "sed -i 's@site_url: https://mosaixdocs.docs.cern.ch@site_url: https://mosaixdocs.docs.cern.ch/'\"$CI_COMMIT_BRANCH\"'@' mkdocs.yml"
     - mkdocs build -d doc/$CI_COMMIT_BRANCH
     # kinit
-    - echo ${MOSAIX_SERVICE_ACCOUNT_PASSWORD} | kinit mosaix@CERN.CH
+    - echo "${MOSAIX_SERVICE_ACCOUNT_PASSWORD}" | kinit -f mosaix@CERN.CH
     - klist
     # copy htaccess for access control
     - cp docs/htaccess doc/$CI_COMMIT_BRANCH/.htaccess
     # upload to eos; rsync with parameter -e to tell the tool to use ssh and use kerberos token (-K flag)
+    - ssh mosaix@lxplus "cd ${EOS_PATH}/;ls -ltra"
     - rsync -av -e "ssh -K -o ${SSH_RSYNC_OPTIONS}" doc/$CI_COMMIT_BRANCH mosaix@lxplus:${EOS_PATH}/$CI_COMMIT_BRANCH
   artifacts:
     paths:
