@@ -28,8 +28,12 @@ lint:
     - ls -ltr venv/bin
     - cat venv/bin/activate
     - echo $PYTHONHOME
+    - echo $VIRTUAL_ENV
+    - echo $PS1
     - source venv/bin/activate
     - echo $PYTHONHOME
+    - echo $VIRTUAL_ENV
+    - echo $PS1
     - which python
     - which python3
     - pre-commit install
