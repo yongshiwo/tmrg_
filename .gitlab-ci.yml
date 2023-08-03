@@ -10,7 +10,7 @@ stages:
     - build_doc
 
 lint:
-  image: registry.cern.ch/docker.io/library/python:3.8-slim-buster
+  image: registry.cern.ch/docker.io/library/python:3.8-slim-bullseye
   stage: lint
   script:
   - - uname -v
@@ -22,7 +22,7 @@ lint:
     - pip install --upgrade pip setuptools wheel
     - ./setup_env.csh --nogui --install_venv
     - cat venv/bin/activate
-    - source venv/bin/activate
+    - . venv/bin/activate
     - pylint
     - pre-commit install
     - pre-commit run --all-files --show-diff-on-failure
