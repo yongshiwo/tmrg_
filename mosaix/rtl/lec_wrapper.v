@@ -23,6 +23,7 @@
 `timescale 1ps / 1ps
 
 module lec_wrapper (
+    // differential IOs
     output wire [2:0] HSDATATOP_p_o,
     output wire [2:0] HSDATATOP_n_o,
     input wire PMWR_p_i,
