@@ -24,6 +24,7 @@ lint:
     - ./setup_env.csh --nogui --install_venv
     - cat venv/bin/activate
     - source venv/bin/activate
+    - pre-commit install
     - pre-commit run --all-files --show-diff-on-failure
 
 build_doc:
