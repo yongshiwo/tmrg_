@@ -171,7 +171,7 @@ if ( $INSTALL_VENV ) then
   venv/bin/pip install -e tools/tmrg
   venv/bin/pip install pylint
 
-  # pre-commit should be loaded everytime env is loaded
+  # pre-commit should be loaded everytime venv is loaded
   echo "pre-commit install"  >> venv/bin/activate.csh
   echo "pre-commit install"  >> venv/bin/activate
 
