@@ -19,25 +19,9 @@ lint:
     - export DEBIAN_FRONTEND=noninteractive
     - apt-get update -y
     - apt-get --no-install-recommends install -y git subversion tcsh wget
-    - which python
-    - which python3
-    - python --version
     - ./setup_env.csh --nogui --install_venv
-    - which python
-    - which python3
-    - ls -ltr venv/bin
     - cat venv/bin/activate
-    - echo $PYTHONHOME
-    - echo $VIRTUAL_ENV
-    - echo $PS1
     - source venv/bin/activate
-    - echo $PYTHONHOME
-    - echo $VIRTUAL_ENV
-    - echo $PS1
-    - echo $PATH
-    - which python
-    - which python3
-    - pre-commit install
     - pre-commit run --all-files --show-diff-on-failure
 
 build_doc:
