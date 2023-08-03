@@ -25,6 +25,7 @@ lint:
     - which python
     - which python3
     - ls -ltr venv/bin
+    - cat venv/bin/activate
     - source venv/bin/activate
     - which python
     - which python3
