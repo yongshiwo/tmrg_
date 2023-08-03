@@ -26,7 +26,9 @@ lint:
     - which python3
     - ls -ltr venv/bin
     - cat venv/bin/activate
+    - echo $PYTHONHOME
     - source venv/bin/activate
+    - echo $PYTHONHOME
     - which python
     - which python3
     - pre-commit install
