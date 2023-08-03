@@ -22,7 +22,8 @@ lint:
     - pip install --upgrade pip setuptools wheel
     - tcsh
     - ./setup_env.csh --nogui --install_venv
-    - . venv/bin/activate
+    - cat venv/bin/activate
+    - source venv/bin/activate
     - pre-commit run --all-files --show-diff-on-failure
 
 build_doc:
