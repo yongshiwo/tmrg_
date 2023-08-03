@@ -34,6 +34,7 @@ lint:
     - echo $PYTHONHOME
     - echo $VIRTUAL_ENV
     - echo $PS1
+    - echo $PATH
     - which python
     - which python3
     - pre-commit install
