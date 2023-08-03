@@ -188,7 +188,7 @@ module sbb_buffer_wrapper #(
   assign sbb_pmaddr_local_p_o = sbb_addr;
   assign sbb_pmaddr_local_p_o = ~sbb_addr;
 
-  // slow control to configure drivers?
+  // slow control to configure drivers? Top1Bottom0 parameter is to help set with the address
   // pm_slowcontrol pm_slowcontrol_inst ();
 
 endmodule
