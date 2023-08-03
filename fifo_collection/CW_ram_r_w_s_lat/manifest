@@ -1,0 +1,39 @@
+"""
+chipware fifos
+"""
+
+from tmake import use, target, env, test, load
+
+load("../../tools/flows/tmake_tpsco65isc_flowkit")   # load the flow external to tmake repo
+use("tpsco65isc_flowkit")                         # use the loaded flow
+load("../../tools/tpsco65isc_base/tmake_tpsco65isc") # load tpsco65isc library manifest
+
+use("sim")
+
+for lib_name, lib_suffix in [
+                                ["CERN_STD_8T_1P2V_LVT", "_8T"],
+                                ["TPS65ISC_STD_12T_1P2V_LVT", "_LVT_12T"],
+                                ["STD_13T_DFM_1P2V_LVT", "_DFM_13T"],
+                            ]:
+
+    target(
+        name="CW_ram_r_w_s_lat" + lib_suffix,
+        top="CW_ram_r_w_s_lat",
+        rtl_files=[
+            "rtl/CW_ram_r_w_s_lat.v",
+        ],
+        libs=[lib_name]
+    )
+
+    env(
+        name="CW_ram_r_w_s_lat_base_env" + lib_suffix,
+        target="CW_ram_r_w_s_lat" + lib_suffix,
+        vrf_files=["vrf/verilog/testbench.v"]
+    )
+
+    test(
+        name="CW_ram_r_w_s_lat_sanity_check" + lib_suffix,
+        includes=["CW_ram_r_w_s_lat_base_env" + lib_suffix],
+        vrf_files=[],
+        default_sim="xcelium"
+    )
