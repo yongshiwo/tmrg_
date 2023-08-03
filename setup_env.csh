@@ -154,8 +154,8 @@ if ( $INSTALL_VENV ) then
   tar xf verible*.tar.gz
   rm -rf verible*.tar.gz*
   cd $root_dir
-  echo "setenv PATH $root_dir/tools/verible/verible-v0.0-2884-g42c9491b/bin:"$PATH >> venv/bin/activate.csh
-  echo "export PATH=$root_dir/tools/verible/verible-v0.0-2884-g42c9491b/bin:"$PATH >> venv/bin/activate
+  echo "setenv PATH $root_dir/tools/verible/verible-v0.0-2884-g42c9491b/bin:"'$PATH' >> venv/bin/activate.csh
+  echo "export PATH=$root_dir/tools/verible/verible-v0.0-2884-g42c9491b/bin:"'$PATH' >> venv/bin/activate
 
   # inject project variables in venv script
   echo "setenv CERN_MIC_TJ65_PDK $root_dir/../CERN_MIC_TJ65_PDK"  >> venv/bin/activate.csh
@@ -172,8 +172,8 @@ if ( $INSTALL_VENV ) then
   venv/bin/pip install pylint
 
   # pre-commit should be loaded everytime env is loaded
-  #echo "pre-commit install"  >> venv/bin/activate.csh
-  #echo "pre-commit install"  >> venv/bin/activate
+  echo "pre-commit install"  >> venv/bin/activate.csh
+  echo "pre-commit install"  >> venv/bin/activate
 
 endif
 
