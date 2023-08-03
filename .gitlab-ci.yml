@@ -58,4 +58,3 @@ build_doc:
     - changes:
       - docs/**/*
       - mkdocs.yml
-
