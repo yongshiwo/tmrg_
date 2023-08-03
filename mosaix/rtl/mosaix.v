@@ -174,6 +174,7 @@ module mosaix #(
   endgenerate
 
   rec_wrapper rec_wrapper_inst (
+      // top mosaix
       .t_sbb_addr_p_i(t_sbb_addr_p),
       .t_sbb_addr_n_i(t_sbb_addr_n),
       .t_sbb_clk_p_i(t_sbb_clk_p),
@@ -201,6 +202,7 @@ module mosaix #(
       .t_sbb_pmrd_p_o(t_sbb_pmrd_p),
       .t_sbb_pmrd_n_o(t_sbb_pmrd_n),
 
+      // bottom mosaix
       .b_sbb_addr_p_i(t_sbb_addr_p),
       .b_sbb_addr_n_i(t_sbb_addr_n),
       .b_sbb_clk_p_i(t_sbb_clk_p),
