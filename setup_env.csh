@@ -145,7 +145,6 @@ if ( $INSTALL_VENV ) then
   venv/bin/pip install --upgrade pip
   venv/bin/pip install --upgrade setuptools
   venv/bin/pip install pre-commit
-  venv/bin/pre-commit install
 
   # install verible
   rm -rf tools/verible
@@ -171,6 +170,11 @@ if ( $INSTALL_VENV ) then
   venv/bin/pip install -e tools/tmake
   venv/bin/pip install -e tools/tmrg
   venv/bin/pip install pylint
+
+  # pre-commit should be loaded everytime env is loaded
+  echo "pre-commit install"  >> venv/bin/activate.csh
+  echo "pre-commit install"  >> venv/bin/activate
+
 endif
 
 
