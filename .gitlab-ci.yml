@@ -19,6 +19,8 @@ lint:
     - export DEBIAN_FRONTEND=noninteractive
     - apt-get update -y
     - apt-get --no-install-recommends install -y git subversion tcsh wget
+    - which python
+    - which python3
     - ./setup_env.csh --nogui --install_venv
     - ls -ltr venv/bin
     - source venv/bin/activate
