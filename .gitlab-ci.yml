@@ -22,8 +22,12 @@ lint:
     - which python
     - which python3
     - ./setup_env.csh --nogui --install_venv
+    - which python
+    - which python3
     - ls -ltr venv/bin
     - source venv/bin/activate
+    - which python
+    - which python3
     - pre-commit install
     - pre-commit run --all-files --show-diff-on-failure
 
