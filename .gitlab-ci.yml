@@ -23,7 +23,7 @@ lint:
     - ./setup_env.csh --nogui --install_venv
     - ls -ltr venv/bin
     - cat venv/bin/activate
-    - . venv/bin/activate
+    - call .venv/bin/activate
     - pylint
     - pre-commit install
     - pre-commit run --all-files --show-diff-on-failure
