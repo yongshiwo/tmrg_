@@ -10,7 +10,7 @@ stages:
     - build_doc
 
 lint:
-  image: registry.cern.ch/docker.io/library/python:3.8-slim-buster
+  image: registry.cern.ch/docker.io/library/python:3.8-slim-bullseye
   stage: lint
   script:
   - - uname -v
@@ -19,8 +19,8 @@ lint:
     - export DEBIAN_FRONTEND=noninteractive
     - apt-get update -y
     - apt-get --no-install-recommends install -y git subversion tcsh wget
-    - pip install --upgrade pip setuptools wheel
     - ./setup_env.csh --nogui --install_venv
+    - cat venv/bin/activate
     - source venv/bin/activate
     - pre-commit run --all-files --show-diff-on-failure
 
@@ -50,8 +50,11 @@ build_doc:
     # upload to eos
     - ssh ${SSH_OPTIONS} mosaix@lxplus "rm -rf ${EOS_PATH}/$CI_COMMIT_BRANCH"
     - scp -r ${SSH_OPTIONS} build_doc/$CI_COMMIT_BRANCH mosaix@lxplus:${EOS_PATH}/.
-
   artifacts:
     paths:
     - build_doc
     expire_in: 1 hour
+  rules:
+    - changes:
+      - docs/**/*
+      - mkdocs.yml

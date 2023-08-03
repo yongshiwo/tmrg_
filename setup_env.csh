@@ -141,11 +141,10 @@ if ( $INSTALL_VENV ) then
   endif
 
   rm -rf venv
-  python3 -m venv venv
+  python -m venv venv
   venv/bin/pip install --upgrade pip
   venv/bin/pip install --upgrade setuptools
   venv/bin/pip install pre-commit
-  venv/bin/pre-commit install
 
   # install verible
   rm -rf tools/verible
@@ -155,18 +154,27 @@ if ( $INSTALL_VENV ) then
   tar xf verible*.tar.gz
   rm -rf verible*.tar.gz*
   cd $root_dir
-  echo 'setenv PATH $root_dir/tools/verible/verible-v0.0-2884-g42c9491b/bin:$PATH' >> venv/bin/activate.csh
+  echo "setenv PATH $root_dir/tools/verible/verible-v0.0-2884-g42c9491b/bin:"'$PATH' >> venv/bin/activate.csh
+  echo "export PATH=$root_dir/tools/verible/verible-v0.0-2884-g42c9491b/bin:"'$PATH' >> venv/bin/activate
 
   # inject project variables in venv script
   echo "setenv CERN_MIC_TJ65_PDK $root_dir/../CERN_MIC_TJ65_PDK"  >> venv/bin/activate.csh
   echo "setenv CERN_MIC_TJ65_COMMON $root_dir/../CERN_MIC_TJ65_COMMON"  >> venv/bin/activate.csh
   echo "setenv PROJ_ROOT_FOLDER $root_dir/.."  >> venv/bin/activate.csh
+  echo "export CERN_MIC_TJ65_PDK=$root_dir/../CERN_MIC_TJ65_PDK"  >> venv/bin/activate
+  echo "export CERN_MIC_TJ65_COMMON=$root_dir/../CERN_MIC_TJ65_COMMON"  >> venv/bin/activate
+  echo "export PROJ_ROOT_FOLDER=$root_dir/.."  >> venv/bin/activate
 
   # load submodules ontho the python env
   echo "[info] Installing python packages..."
   venv/bin/pip install -e tools/tmake
   venv/bin/pip install -e tools/tmrg
   venv/bin/pip install pylint
+
+  # pre-commit should be loaded everytime venv is loaded
+  echo "pre-commit install"  >> venv/bin/activate.csh
+  echo "pre-commit install"  >> venv/bin/activate
+
 endif
 
 
