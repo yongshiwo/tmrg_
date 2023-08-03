@@ -156,11 +156,15 @@ if ( $INSTALL_VENV ) then
   rm -rf verible*.tar.gz*
   cd $root_dir
   echo 'setenv PATH $root_dir/tools/verible/verible-v0.0-2884-g42c9491b/bin:$PATH' >> venv/bin/activate.csh
+  echo 'export PATH=$root_dir/tools/verible/verible-v0.0-2884-g42c9491b/bin:$PATH' >> venv/bin/activate
 
   # inject project variables in venv script
   echo "setenv CERN_MIC_TJ65_PDK $root_dir/../CERN_MIC_TJ65_PDK"  >> venv/bin/activate.csh
   echo "setenv CERN_MIC_TJ65_COMMON $root_dir/../CERN_MIC_TJ65_COMMON"  >> venv/bin/activate.csh
   echo "setenv PROJ_ROOT_FOLDER $root_dir/.."  >> venv/bin/activate.csh
+  echo "export CERN_MIC_TJ65_PDK=$root_dir/../CERN_MIC_TJ65_PDK"  >> venv/bin/activate
+  echo "export CERN_MIC_TJ65_COMMON=$root_dir/../CERN_MIC_TJ65_COMMON"  >> venv/bin/activate
+  echo "export PROJ_ROOT_FOLDER=$root_dir/.."  >> venv/bin/activate
 
   # load submodules ontho the python env
   echo "[info] Installing python packages..."
