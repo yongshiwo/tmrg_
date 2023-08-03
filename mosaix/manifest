@@ -1,0 +1,170 @@
+"""
+Simple example for running simulations/implementation in TPSCO65ISC technology
+Demonstrates the use of environments for reuse of verification components
+As well as the use of different verification frameworks
+"""
+
+from tmake import use, target, env, test, load
+
+load("../../tools/flows/tmake_tpsco65isc_flowkit")   # load the flow external to tmake repo
+use("tpsco65isc_flowkit")                            # use the loaded flow
+load("../../tools/tpsco65isc_base/tmake_tpsco65isc") # load tpsco65isc library manifest
+load("../pixel_matrix")                              # Pixel matrix library user library
+use("tmrg")
+use("sim")
+
+# ####################################################################################
+# RTL definitions for simulation and implementation
+tru_rtl_files = [
+  "rtl/tru.v",
+  "rtl/serializer.v",
+  "rtl/rru.v",
+  "rtl/rru_sm.v",
+  "rtl/rru_pixel_addr_encoding.v",
+  "rtl/fifo_wrapper.v",
+]
+
+cw_fifo_rtl = [
+  "../../cw_fifos_collection/CW_fifo_s1_sf/rtl/CW_fifo_s1_sf.v",
+  "../../cw_fifos_collection/CW_fifo_s1_sf/rtl/CW_fifoctl_s1_sf.v",
+  "../../cw_fifos_collection/CW_fifo_s1_sf/rtl/CW_ram_r_w_s_dff.v",
+]
+
+rtl_fifo_rtl = [
+  "../../scfifo/scfifo_ff/rtl/counter.sv",
+  "../../scfifo/scfifo_ff/rtl/ffbased_ram.sv",
+  "../../scfifo/scfifo_ff/rtl/register.sv",
+  "../../scfifo/scfifo_ff/rtl/scfifo.sv",
+]
+
+rsu_rtl_files = [
+  "rtl/pixel_matrix_wrapper.v",
+]
+
+pixel_matrix_rtl_files = [
+  "../pixel_matrix/rtl/defines.v",
+  "../pixel_matrix/rtl/pe_and_seri_top.v",
+  "../pixel_matrix/rtl/pe_and_seri.v",
+  "../pixel_matrix/rtl/pe_for_seri.v",
+  "../pixel_matrix/rtl/pixel_matrix.v",
+  ]
+
+periphery_rtl_files = [
+  "rtl/periphery.v",
+  "rtl/sbb_interfaces.v",
+  "rtl/sbb_tx_wrapper.v",
+  "rtl/sbb_rx_wrapper.v",
+  "rtl/detach_logic.v",
+  "rtl/clk_div.v",
+  "rtl/reset_sync.v",
+  "rtl/async_sync.v",
+  "rtl/async_counter.v",
+  "rtl/frame_pulse_generator.v",
+  "rtl/tru.v",
+  "rtl/serializer.v",
+  "rtl/rru.v",
+  "rtl/rru_sm.v",
+  "rtl/rru_pixel_addr_encoding.v",
+  "rtl/fifo_wrapper.v",
+  "rtl/poorsman_sc.v",
+  "../../scfifo/scfifo_ff/rtl/counter.sv",
+  "../../scfifo/scfifo_ff/rtl/ffbased_ram.sv",
+  "../../scfifo/scfifo_ff/rtl/register.sv",
+  "../../scfifo/scfifo_ff/rtl/scfifo.sv",
+]
+
+# ####################################################################################
+# Floorplan studies;
+# This generates floorplan files for the "pixel_matrix";
+# The unit bias and pixel_matrix macro cells as blackboxes
+# and generate the necessary files (abstract, liberty, oa) with the correct pin positioning
+# and power planning
+
+# ####################################################################################
+# Top Readout Unit implementation studies
+
+target(
+    name="tru",
+    top="tru",
+    rtl_files=tru_rtl_files+rtl_fifo_rtl,
+    libs=[
+      "TPS65ISC_STD_12T_1P2V_LVT",
+    ]
+)
+env(
+    name="tru_base_env",
+    target="tru",
+    vrf_files=[],
+)
+test(
+    name="compilation_test",
+    includes=["tru_base_env"],
+    vrf_files=["vrf/verilog/compilation_test.v"],
+    default_sim="xcelium"
+)
+
+test(
+    name="sanity_test",
+    includes=["tru_base_env"],
+    vrf_files=["vrf/verilog/tru_sanity_test.v"],
+    default_sim="xcelium"
+)
+
+# #####################################################################
+# Periphery implementation studies
+
+target(
+    name="periphery",
+    top="periphery",
+    rtl_files=periphery_rtl_files,
+    libs=[
+      "TPS65ISC_STD_12T_1P2V_LVT",
+    ]
+)
+
+env(
+    name="periphery_base_env",
+    target="periphery",
+    vrf_files=[],
+)
+
+test(
+    name="compilation_test",
+    includes=["periphery_base_env"],
+    vrf_files=["vrf/verilog/compilation_test.v"],
+    default_sim="xcelium"
+)
+
+test(
+    name="sanity_test",
+    includes=["periphery_base_env"],
+    vrf_libs=["pixel_matrix_model"],
+    vrf_files=["vrf/verilog/periphery_sanity_test.v"],
+    default_sim="xcelium"
+)
+
+
+# #####################################################################
+# Async counter studies
+
+target(
+    name="async_counter",
+    top="async_counter",
+    rtl_files=["rtl/async_counter.v"],
+    libs=[
+      "TPS65ISC_STD_12T_1P2V_LVT",
+    ]
+)
+
+env(
+    name="async_counter_base_env",
+    target="async_counter",
+    vrf_files=[],
+)
+
+test(
+    name="compilation_test",
+    includes=["async_counter_base_env"],
+    vrf_files=["vrf/verilog/compilation_test.v"],
+    default_sim="xcelium"
+)
