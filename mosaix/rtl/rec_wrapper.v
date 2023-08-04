@@ -84,21 +84,21 @@ module rec_wrapper (
   // all inputs are to connected to dummy load for load balancing
   // all outputs are to be tied
   reg sbb_scrd = 1'b0;
-  assign t_sbb_scrd_p_o = t_sbb_scrd;
-  assign t_sbb_scrd_n_o = ~t_sbb_scrd;
-  assign b_sbb_scrd_p_o = t_sbb_scrd;
-  assign b_sbb_scrd_n_o = ~t_sbb_scrd;
+  assign t_sbb_scrd_p_o = sbb_scrd;
+  assign t_sbb_scrd_n_o = ~sbb_scrd;
+  assign b_sbb_scrd_p_o = sbb_scrd;
+  assign b_sbb_scrd_n_o = ~sbb_scrd;
 
   reg [144-1:0] sbb_tx_data = 0;
-  assign t_sbb_tx_data_p_o = t_sbb_tx_data;
-  assign t_sbb_tx_data_p_o = t_sbb_tx_data;
-  assign b_sbb_tx_data_n_o = ~t_sbb_tx_data;
-  assign b_sbb_tx_data_n_o = ~t_sbb_tx_data;
+  assign t_sbb_tx_data_p_o = sbb_tx_data;
+  assign t_sbb_tx_data_p_o = sbb_tx_data;
+  assign b_sbb_tx_data_n_o = ~sbb_tx_data;
+  assign b_sbb_tx_data_n_o = ~sbb_tx_data;
 
-  reg t_sbb_pmrd = 1'b0;
-  assign t_sbb_pmrd_p_o = t_sbb_pmrd;
-  assign t_sbb_pmrd_p_o = t_sbb_pmrd;
-  assign b_sbb_pmrd_n_o = ~t_sbb_pmrd;
-  assign b_sbb_pmrd_n_o = ~t_sbb_pmrd;
+  reg sbb_pmrd = 1'b0;
+  assign t_sbb_pmrd_p_o = sbb_pmrd;
+  assign t_sbb_pmrd_p_o = sbb_pmrd;
+  assign b_sbb_pmrd_n_o = ~sbb_pmrd;
+  assign b_sbb_pmrd_n_o = ~sbb_pmrd;
 
 endmodule
