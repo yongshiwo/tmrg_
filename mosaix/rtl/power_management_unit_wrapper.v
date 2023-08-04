@@ -50,6 +50,10 @@ module power_management_unit_wrapper #(
   // ////////////////////////////////////////////////////////////////
   // sbb-rx-interface
   // unsure if this will be macro, std-cell compatible, .., etc
+
+  // to replace code by the module below:
+  sbb_pm_interfaces sbb_pm_interfaces_inst ();
+
   sbb_rx_wrapper sbb_addr_0_inst (
       .diff_p_i(sbb_addr_p_i[0]),
       .diff_n_i(sbb_addr_n_i[0]),
