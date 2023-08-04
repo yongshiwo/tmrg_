@@ -141,7 +141,7 @@ if ( $INSTALL_VENV ) then
   endif
 
   rm -rf venv
-  python -m venv venv
+  python3 -m venv venv
   venv/bin/pip install --upgrade pip
   venv/bin/pip install --upgrade setuptools
   venv/bin/pip install pre-commit
