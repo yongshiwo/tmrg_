@@ -107,14 +107,7 @@ module sbb_buffer_wrapper #(
     input wire sbb_pmrd_p_i,  // 2.5 Mbps power mngt read data, from the sbb on the right
     input wire sbb_pmrd_n_i,  // 2.5 Mbps power mngt read data, from the sbb on the right
     input wire [3-1:0] sbb_pmrd_local_p_i,  // 2.5 Mbps power mngt read data, from each tile
-    input wire [3-1:0] sbb_pmrd_local_n_i,  // 2.5 Mbps power mngt read data, from each tile
-
-    input  wire [4:0] sbb_pmaddr_p_i,       // static addr,     from the sbb on the left; necessary due to physical placement
-    input  wire [4:0] sbb_pmaddr_n_i,       // static addr,     from the sbb on the left; necessary due to physical placement
-    output wire [4:0] sbb_pmaddr_p_o,       // static addr + 1, to the sbb on the right; necessary due to physical placement
-    output wire [4:0] sbb_pmaddr_n_o,       // static addr + 1, to the sbb on the right; necessary due to physical placement
-    output wire [4*3-1:0] sbb_pmaddr_local_p_o, // static addr + 1, to each tile; necessary due to physical placement; [:5] -> tile1, [4:0] -> tile0
-    output wire [4*3-1:0] sbb_pmaddr_local_n_o  // static addr + 1, to each tile; necessary due to physical placement; [:5] -> tile1, [4:0] -> tile0
+    input wire [3-1:0] sbb_pmrd_local_n_i  // 2.5 Mbps power mngt read data, from each tile
 );
 
   // forwarding of signals
@@ -195,10 +188,6 @@ module sbb_buffer_wrapper #(
   assign sbb_addr_p_o = ~sbb_addr;
   assign sbb_addr_local_p_o = {3{sbb_addr}};
   assign sbb_addr_local_p_o = {3{~sbb_addr}};
-  assign sbb_pmaddr_p_o = sbb_addr;
-  assign sbb_pmaddr_p_o = ~sbb_addr;
-  assign sbb_pmaddr_local_p_o = {3{sbb_addr}};
-  assign sbb_pmaddr_local_p_o = {3{~sbb_addr}};
 
   // slow control to configure drivers? Top1Bottom0 parameter is to help set with the address
   // pm_slowcontrol pm_slowcontrol_inst ();

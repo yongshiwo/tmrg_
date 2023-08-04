@@ -55,8 +55,8 @@ module rsu (
     input wire t_sbb_scrd_n_i,  // slow control write, from the sbb on the right
     output wire [72-1:0] t_sbb_tx_data_p_o,  // 72x 160Mbps link, to the sbb on the left
     output wire [72-1:0] t_sbb_tx_data_n_o,  // 72x 160Mbps link, to the sbb on the left
-    input wire [72-1-3:0] t_sbb_tx_data_p_i,  // 72x -3 160Mbps link, from the sbb on the right
-    input wire [72-1-3:0] t_sbb_tx_data_n_i,  // 72x -3 160Mbps link, from the sbb on the right
+    input wire [72-1:0] t_sbb_tx_data_p_i,  // 72x -3 160Mbps link, from the sbb on the right
+    input wire [72-1:0] t_sbb_tx_data_n_i,  // 72x -3 160Mbps link, from the sbb on the right
     input wire t_sbb_pmclk_p_i,  // 2.5 MHz power mngt clk, from the sbb on the left
     input wire t_sbb_pmclk_n_i,  // 2.5 MHz power mngt clk, from the sbb on the left
     output wire t_sbb_pmclk_p_o,  // 2.5 MHz power mngt clk, to the sbb on the right
@@ -73,10 +73,6 @@ module rsu (
     output wire t_sbb_pmrd_n_o,  // 2.5 Mbps power mngt read data, to the sbb on the left
     input wire t_sbb_pmrd_p_i,  // 2.5 Mbps power mngt read data, from the sbb on the right
     input wire t_sbb_pmrd_n_i,  // 2.5 Mbps power mngt read data, from the sbb on the right
-    input  wire [4:0] t_sbb_pmaddr_p_i,       // static addr,     from the sbb on the left; necessary due to physical placement
-    input  wire [4:0] t_sbb_pmaddr_n_i,       // static addr,     from the sbb on the left; necessary due to physical placement
-    output wire [4:0] t_sbb_pmaddr_p_o,       // static addr + 1, to the sbb on the right; necessary due to physical placement
-    output wire [4:0] t_sbb_pmaddr_n_o,       // static addr + 1, to the sbb on the right; necessary due to physical placement
 
     input wire [4:0] b_sbb_addr_p_i,  // static addr,     from the sbb on the left
     input wire [4:0] b_sbb_addr_n_i,  // static addr,     from the sbb on the left
@@ -108,8 +104,8 @@ module rsu (
     input wire b_sbb_scrd_n_i,  // slow control write, from the sbb on the right
     output wire [72-1:0] b_sbb_tx_data_p_o,  // 72x 160Mbps link, to the sbb on the left
     output wire [72-1:0] b_sbb_tx_data_n_o,  // 72x 160Mbps link, to the sbb on the left
-    input wire [70-3-1:0] b_sbb_tx_data_p_i,  // 72x -3 160Mbps link, from the sbb on the right
-    input wire [70-3-1:0] b_sbb_tx_data_n_i,  // 72x -3 160Mbps link, from the sbb on the right
+    input wire [72-1:0] b_sbb_tx_data_p_i,  // 72x -3 160Mbps link, from the sbb on the right
+    input wire [72-1:0] b_sbb_tx_data_n_i,  // 72x -3 160Mbps link, from the sbb on the right
     input wire b_sbb_pmclk_p_i,  // 2.5 MHz power mngt clk, from the sbb on the left
     input wire b_sbb_pmclk_n_i,  // 2.5 MHz power mngt clk, from the sbb on the left
     output wire b_sbb_pmclk_p_o,  // 2.5 MHz power mngt clk, to the sbb on the right
@@ -125,11 +121,7 @@ module rsu (
     output wire b_sbb_pmrd_p_o,  // 2.5 Mbps power mngt read data, to the sbb on the left
     output wire b_sbb_pmrd_n_o,  // 2.5 Mbps power mngt read data, to the sbb on the left
     input wire b_sbb_pmrd_p_i,  // 2.5 Mbps power mngt read data, from the sbb on the right
-    input wire b_sbb_pmrd_n_i,  // 2.5 Mbps power mngt read data, from the sbb on the right
-    input  wire [4:0] b_sbb_pmaddr_p_i,       // static addr,     from the sbb on the left; necessary due to physical placement
-    input  wire [4:0] b_sbb_pmaddr_n_i,       // static addr,     from the sbb on the left; necessary due to physical placement
-    output wire [4:0] b_sbb_pmaddr_p_o,       // static addr + 1, to the sbb on the right; necessary due to physical placement
-    output wire [4:0] b_sbb_pmaddr_n_o        // static addr + 1, to the sbb on the right; necessary due to physical placement
+    input wire b_sbb_pmrd_n_i  // 2.5 Mbps power mngt read data, from the sbb on the right
 );
 
   // stitched backbone wire definitions
@@ -207,12 +199,6 @@ module rsu (
   wire [4-1:0] sbb_pmrd_i_n;
   wire [4*3-1:0] sbb_pmrd_local_p;
   wire [4*3-1:0] sbb_pmrd_local_n;
-  wire [4*5-1:0] sbb_pmaddr_i_p;
-  wire [4*5-1:0] sbb_pmaddr_i_n;
-  wire [4*5-1:0] sbb_pmaddr_o_p;
-  wire [4*5-1:0] sbb_pmaddr_o_n;
-  wire [4*3*5-1:0] sbb_pmaddr_local_p;
-  wire [4*3*5-1:0] sbb_pmaddr_local_n;
 
   // sensor tile wire definitions
   wire [12*5-1:0] addr_local_p;
@@ -231,8 +217,6 @@ module rsu (
   wire [12-1:0] scrd_local_n;
   wire [12-1:0] tx_data_local_p;
   wire [12-1:0] tx_data_local_n;
-  wire [12*5-1:0] pmaddr_local_p;
-  wire [12*5-1:0] pmaddr_local_n;
   wire [12-1:0] pmclk_local_p;
   wire [12-1:0] pmclk_local_n;
   wire [12-1:0] pmrstb_local_p;
@@ -241,6 +225,9 @@ module rsu (
   wire [12-1:0] pmwr_local_n;
   wire [12-1:0] pmrd_local_p;
   wire [12-1:0] pmrd_local_n;
+  wire [12-1:0] imon_pad_io;
+  wire [12-1:0] vmon_pad_io;
+  wire [12-1:0] vref_pad_io;
 
   // stitched backbone wrapper module definition
   `define SBB_BUFFER_WRAPPER(mname, index) \
@@ -289,10 +276,10 @@ module rsu (
         .sbb_scrd_n_i(sbb_scrd_i_n[index]),\
         .sbb_scrd_local_p_i(sbb_scrd_local_p[3*index+2:3*index]),\
         .sbb_scrd_local_n_i(sbb_scrd_local_n[3*index+2:3*index]),\
-        .sbb_tx_data_p_o(sbb_tx_data_o_p[index]),\
-        .sbb_tx_data_n_o(sbb_tx_data_o_n[index]),\
-        .sbb_tx_data_p_i(sbb_tx_data_i_p[index]),\
-        .sbb_tx_data_n_i(sbb_tx_data_i_n[index]),\
+        .sbb_tx_data_p_o(sbb_tx_data_o_p[72*(index+0)+71:72*(index+0)]),\
+        .sbb_tx_data_n_o(sbb_tx_data_o_n[72*(index+0)+71:72*(index+0)]),\
+        .sbb_tx_data_p_i(sbb_tx_data_i_p[(72-3)*(index+0)+(71-3):(72-3)*(index+0)]),\
+        .sbb_tx_data_n_i(sbb_tx_data_i_n[(72-3)*(index+0)+(71-3):(72-3)*(index+0)]),\
         .sbb_tx_data_local_p_i(sbb_tx_data_local_p[3*index+2:3*index]),\
         .sbb_tx_data_local_n_i(sbb_tx_data_local_n[3*index+2:3*index]),\
         .sbb_pmclk_p_i(sbb_pmclk_i_p[index]),\
@@ -318,19 +305,14 @@ module rsu (
         .sbb_pmrd_p_i(sbb_pmrd_i_p[index]),\
         .sbb_pmrd_n_i(sbb_pmrd_i_n[index]),\
         .sbb_pmrd_local_p_i(sbb_pmrd_local_p[3*index+2:3*index]),\
-        .sbb_pmrd_local_n_i(sbb_pmrd_local_n[3*index+2:3*index]),\
-        .sbb_pmaddr_p_i(sbb_pmaddr_i_p[index]),\
-        .sbb_pmaddr_n_i(sbb_pmaddr_i_n[index]),\
-        .sbb_pmaddr_p_o(sbb_pmaddr_o_p[index]),\
-        .sbb_pmaddr_n_o(sbb_pmaddr_o_n[index]),\
-        .sbb_pmaddr_local_p_o(sbb_pmaddr_local_p[3*index+2:3*index]),\
-        .sbb_pmaddr_local_n_o(sbb_pmaddr_local_n[3*index+2:3*index])\
+        .sbb_pmrd_local_n_i(sbb_pmrd_local_n[3*index+2:3*index])\
     );
 
   // sensor tile module definition
   `define SENSOR_TILE(mname, index, nr_double_columns, nr_rows, fifo_depth) \
     mname #(\
       .SensorTileIndex(index),\
+      .Top1Bottom0(index < 6),\
       .NumbersOfDoubleColumns(nr_double_columns),\
       .NumbersOfRows(nr_rows),\
       .FifoDepth(fifo_depth)\
@@ -359,8 +341,9 @@ module rsu (
       .sbb_pmwr_n_i(pmwr_local_n[index]),\
       .sbb_pmrd_p_o(pmrd_local_p[index]),\
       .sbb_pmrd_n_o(pmrd_local_n[index]),\
-      .sbb_pmaddr_p_i(pmaddr_local_p[5*index+4:5*index]),\
-      .sbb_pmaddr_n_i(pmaddr_local_n[5*index+4:5*index])\
+      .imon_pad_io(imon_pad_io[index]),\
+      .vmon_pad_io(vmon_pad_io[index]),\
+      .vref_pad_io(vref_pad_io[index])\
     );
 
   `SENSOR_TILE(sensor_tile, 0, 32, 512, 100)
@@ -410,8 +393,6 @@ module rsu (
   assign sbb_pmwr_i_n[0] = t_sbb_pmwr_n_i;  // comes from block input
   assign sbb_pmrd_i_p[0] = sbb_pmrd_o_p[1];  // comes from sbb1
   assign sbb_pmrd_i_n[0] = sbb_pmrd_o_n[1];  // comes from sbb1
-  assign sbb_pmrd_local_p[2:0] = pmaddr_local_p[2:0];  // comes from tiles 2-0
-  assign sbb_pmrd_local_n[2:0] = pmaddr_local_n[2:0];  // comes from tiles 2-0
 
   // wire assignments - sbb 1, inputs
   assign sbb_addr_i_p[9:5] = sbb_addr_o_p[4:0];  // comes from sbb0
@@ -442,8 +423,6 @@ module rsu (
   assign sbb_pmwr_i_n[1] = sbb_pmwr_o_n[0];  // comes from sbb0
   assign sbb_pmrd_i_p[0] = t_sbb_pmrd_p_i;  // comes from block input
   assign sbb_pmrd_i_n[0] = t_sbb_pmrd_n_i;  // comes from block input
-  assign sbb_pmrd_local_p[5:3] = pmaddr_local_p[5:3];  // comes from tiles 5-3
-  assign sbb_pmrd_local_n[5:3] = pmaddr_local_n[5:3];  // comes from tiles 5-3
 
   // wire assignments - sbb 2, inputs
   assign sbb_addr_i_p[14:10] = b_sbb_addr_p_i;  // comes from block input
@@ -474,8 +453,6 @@ module rsu (
   assign sbb_pmwr_i_n[3] = b_sbb_pmwr_n_i;  // comes from block input
   assign sbb_pmrd_i_p[2] = sbb_pmrd_o_p[3];  // comes from sbb3
   assign sbb_pmrd_i_n[2] = sbb_pmrd_o_n[3];  // comes from sbb3
-  assign sbb_pmrd_local_p[8:6] = pmaddr_local_p[8:6];  // comes from tiles 8-6
-  assign sbb_pmrd_local_n[8:6] = pmaddr_local_n[8:6];  // comes from tiles 8-6
 
   // wire assignments - sbb 3, inputs
   assign sbb_addr_i_p[19:15] = sbb_addr_o_p[14:10];  // comes from sbb2
@@ -506,8 +483,6 @@ module rsu (
   assign sbb_pmwr_i_n[3] = sbb_pmwr_o_n[2];  // comes from sbb2
   assign sbb_pmrd_i_p[3] = b_sbb_pmrd_p_i;  // comes from block input
   assign sbb_pmrd_i_n[3] = b_sbb_pmrd_n_i;  // comes from block input
-  assign sbb_pmrd_local_p[11:9] = pmaddr_local_p[11:9];  // comes from tiles 1-9
-  assign sbb_pmrd_local_n[11:9] = pmaddr_local_n[11:9];  // comes from tiles 1-9
 
   // wire assignments - tile 12-0, inputs
   assign clk_local_p = sbb_clk_local_p;
@@ -528,8 +503,6 @@ module rsu (
   assign pmrstb_local_n = sbb_pmrstb_local_n;
   assign pmwr_local_p = sbb_pmwr_local_p;
   assign pmwr_local_n = sbb_pmwr_local_n;
-  assign pmaddr_local_p = sbb_pmaddr_local_p;
-  assign pmaddr_local_n = sbb_pmaddr_local_n;
 
   // wire assignments, block outputs
   assign t_sbb_addr_p_o = sbb_addr_o_p[9:5];  // from sbb 1
@@ -548,8 +521,6 @@ module rsu (
   assign t_sbb_scrd_n_o = sbb_scrd_o_n[0];  // from sbb 0
   assign t_sbb_tx_data_p_o = sbb_tx_data_o_p[0];  // from sbb 0
   assign t_sbb_tx_data_n_o = sbb_tx_data_o_n[0];  // from sbb 0
-  assign t_sbb_pmaddr_p_o = sbb_pmaddr_o_p[1];  // from sbb 1
-  assign t_sbb_pmaddr_n_o = sbb_pmaddr_o_n[1];  // from sbb 1
   assign t_sbb_pmclk_p_o = sbb_pmclk_o_p[1];  // from sbb 1
   assign t_sbb_pmclk_n_o = sbb_pmclk_o_n[1];  // from sbb 1
   assign t_sbb_pmrstb_p_o = sbb_pmrstb_o_p[1];  // from sbb 1
@@ -575,8 +546,6 @@ module rsu (
   assign b_sbb_scrd_n_o = sbb_scrd_o_n[2];  // from sbb 2
   assign b_sbb_tx_data_p_o = sbb_tx_data_o_p[2];  // from sbb 2
   assign b_sbb_tx_data_n_o = sbb_tx_data_o_n[2];  // from sbb 2
-  assign b_sbb_pmaddr_p_o = sbb_pmaddr_o_p[3];  // from sbb 3
-  assign b_sbb_pmaddr_n_o = sbb_pmaddr_o_n[3];  // from sbb 3
   assign b_sbb_pmclk_p_o = sbb_pmclk_o_p[3];  // from sbb 3
   assign b_sbb_pmclk_n_o = sbb_pmclk_o_n[3];  // from sbb 3
   assign b_sbb_pmrstb_p_o = sbb_pmrstb_o_p[3];  // from sbb 3
