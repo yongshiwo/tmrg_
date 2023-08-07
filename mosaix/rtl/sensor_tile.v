@@ -98,10 +98,10 @@ module sensor_tile #(
   //  - includes reset synchronizer
   //  - includes slow control for the power management
   //  - includes address decoding, forwarded to the entire tile (unit bias + periphery)
-  power_management_unit_wrapper #(
+  pm_unit #(
       .Top1Bottom0(Top1Bottom0),
       .SensorTileIndex(SensorTileIndex)
-  ) power_management_unit_wrapper_inst (
+  ) pm_unit_inst (
       .sbb_addr_p_i  (sbb_addr_p_i),
       .sbb_addr_n_i  (sbb_addr_n_i),
       .tile_addr_o   (tile_addr_ubias_side),  // {rsu(4b), top_bottom(1b), tile(2b)}
@@ -119,7 +119,7 @@ module sensor_tile #(
   // unit bias
   //  - includes unit bias macrocell + bandgap
   //  - includes slow control
-  unit_bias_wrapper unit_bias_wrapper_inst (
+  unit_bias unit_bias_inst (
       .tile_addr_i(tile_addr_ubias_side),
       .scclk_i(ubias_scclk_ubias_side),
       .scrst_i(ubias_scrst_ubias_side),
@@ -146,14 +146,18 @@ module sensor_tile #(
 
       // missing pixle controller inouts
 
-      .ubias_scrd_per_side_o(ubias_scrd_per_side),
-      .ubias_scwr_per_side_i(ubias_scwr_per_side),
+      .tile_addr_ubias_side_i(tile_addr_ubias_side),
+      .tile_addr_per_side_o  (tile_addr_per_side),
+      .ubias_scrd_per_side_o (ubias_scrd_per_side),
+      .ubias_scwr_per_side_i (ubias_scwr_per_side),
       .ubias_scclk_per_side_i(ubias_scclk_per_side),
-      .ubias_scrd_ubias_side_i(ubias_scrd_ubias_side),
-      .ubias_scwr_ubias_side_o(ubias_scwr_ubias_side),
-      .ubias_scclk_ubias_side_o(ubias_scclk_ubias_side)
-  );
+      .ubias_scrst_per_side_i(ubias_scrst_per_side),
 
+      .ubias_scrd_ubias_side_i (ubias_scrd_ubias_side),
+      .ubias_scwr_ubias_side_o (ubias_scwr_ubias_side),
+      .ubias_scclk_ubias_side_o(ubias_scclk_ubias_side),
+      .ubias_scrst_ubias_side_o(ubias_scrst_ubias_side)
+  );
 
   // ////////////////////////////////////////////////////////////////
   // Periphery
@@ -179,7 +183,7 @@ module sensor_tile #(
       .sbb_tx_data_n_o(sbb_tx_data_n_o),
 
       .ubias_scclk_o(ubias_scclk_per_side),
-      .ubias_rst_i  (ubias_scrst_per_side),
+      .ubias_scrst_o(ubias_scrst_per_side),
       .ubias_scwr_o (ubias_scwr_per_side),
       .ubias_scrd_i (ubias_scrd_per_side),
 
@@ -190,6 +194,5 @@ module sensor_tile #(
       .pe_pixel_addr_i(pe_pixel_addr),
       .pe_valid_hit_i(pe_valid_hit)
   );
-
 
 endmodule

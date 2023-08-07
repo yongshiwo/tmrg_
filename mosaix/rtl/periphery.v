@@ -27,7 +27,7 @@ module periphery #(
     parameter AddrBitWidth           = $clog2(NumbersOfRows) + 1,
     parameter FifoDepth              = 100
 ) (
-    input wire [6:0] tile_addr_i,
+    input wire [7:0] tile_addr_i,
 
     // interface with sbb is differential
     input  wire sbb_clk_p_i,     // 160 MHz clock, differential
@@ -46,7 +46,7 @@ module periphery #(
     output wire sbb_tx_data_n_o, //
 
     output wire ubias_scclk_o,  // these interface the unit bias
-    output wire ubias_rst_i,    // these interface the unit bias
+    output wire ubias_scrst_o,  // these interface the unit bias
     output wire ubias_scwr_o,   // these interface the unit bias
     input  wire ubias_scrd_i,   // these interface the unit bias
 
@@ -63,7 +63,7 @@ module periphery #(
   wire sbb_clk;
   wire sbb_rst_bar;
   wire sbb_sync;
-  wire ssb_scclk;
+  wire sbb_scclk;
   wire sbb_scwr;
   wire sbb_scrd;
   wire sbb_tx_data;
@@ -87,7 +87,7 @@ module periphery #(
       .sbb_clk_o(sbb_clk),
       .sbb_rst_bar_o(sbb_rst_bar),
       .sbb_sync_o(sbb_sync),
-      .ssb_scclk_o(ssb_scclk),
+      .sbb_scclk_o(sbb_scclk),
       .sbb_scwr_o(sbb_scwr),
       .sbb_scrd_i(sbb_scrd),
       .sbb_tx_data_i(sbb_tx_data)
@@ -175,7 +175,7 @@ module periphery #(
       .pe_pixel_addr_i(pe_pixel_addr_i),
       .pe_valid_hit_i(pe_valid_hit_i),
 
-      .tx_data_o(tx_data),
+      .tx_data_o(sbb_tx_data),
 
       .cfg_wr_base_clk_rate_i(cfg_wr_base_clk_rate),
       .cfg_ro_intg_window_counter_i(cfg_ro_intg_window_counter[7:0]),
@@ -188,24 +188,30 @@ module periphery #(
   assign sc_periphery_endpoint_address = {tile_addr_i, 1'b1};
   wire sbb_scrd_periphery_endpoint;
   /* Waiting for Adi and Ioannis
-  sc_periphery_endpoint sc_periphery_endpoint(
+  sc_periphery_endpoint sc_periphery_endpoint_inst (
     .slow_control_address(sc_periphery_endpoint_address), //{rsu(5b), top_bottom(1b), tile(2b), endpoint_id(1b)}
     .slow_control_bcast_address(),
     .slow_control_bcast_enable(1'b1),  //If 0 then endpoint doesn't participate in broadcast
-    .slow_control_clk(ssb_scclk),
+    .slow_control_clk(sbb_scclk),
     .slow_control_rst(rst),
     .slow_control_wr(sbb_scwr),
     .slow_control_rd(sbb_scrd)
   );
   */
+  // tmp
+  assign sbb_scrd_periphery_endpoint = 0;
+  assign cfg_wr_base_clk_rate = 0;
+  assign cfg_wr_intg_window_mode = 0;
+  assign cfg_wr_intg_window_gen_counter_threshold = 'h0F;
+  assign cfg_rru_mode = 0;
+
   // or'ing of sc_periphery_endpoint and sc_ubias_endpoint
   assign sbb_scrd = sbb_scrd_periphery_endpoint | ubias_scrd_i;
 
   // ubias interface
-  assign ubias_scclk_o  = ssb_scclk;
-  assign ubias_rst_i    = rst;
-  assign ubias_scwr_o   = sbb_scwr;
-  assign ubias_scrd_i   = sbb_scrd;
+  assign ubias_scclk_o = sbb_scclk;
+  assign ubias_scrst_o = rst;
+  assign ubias_scwr_o = sbb_scwr;
 
   // ////////////////////////////////////////////////////////////////
   // matrix controller block

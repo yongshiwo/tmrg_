@@ -21,22 +21,16 @@
 ********************************************************************************/
 
 `timescale 1ps / 1ps
-module unit_bias_wrapper (
-    input wire [6:0] tile_addr_i,
-    input wire scclk_i,
-    input wire scrst_i,
-    input wire scwr_i,
-    output wire scrd_o,
+module unit_bias_analog_wrapper (
     inout wire imon_io,
     inout wire vmon_io,
     inout wire vref_io
 );
 
   // unit bias macrocell
+  // unit_bias_analog_wrapper unit_bias_analog_wrapper.v
   pulldown (imon_io);
   pulldown (vmon_io);
   pulldown (vref_io);
-
-  // unit bias slow control
 
 endmodule

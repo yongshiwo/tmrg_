@@ -49,7 +49,7 @@ module fifo_wrapper #(
   // tmrg default do_not_triplicate
 
   wire rst_n = ~rst_i;
-  /*
+
   scfifo #(
       .FIFO_DEPTH(depth),
       .BIT_WIDTH (width)
@@ -67,5 +67,5 @@ module fifo_wrapper #(
       .error(error)
   );
   assign almost_empty = empty;
-*/
+
 endmodule

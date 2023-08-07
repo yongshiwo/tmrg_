@@ -13,26 +13,20 @@ module periphery_sanity_test;
     localparam Clk160MPeriod         =     6_250;
     localparam Clk2M5Period          =   400_000;
 
-    reg [3:0] tile_addr; // set by cell abutment at the tile level ({top_bottom(0-1), tile_addr(1-6)})
+    reg [7:0] tile_addr; // set by cell abutment at the tile level ({top_bottom(0-1), tile_addr(1-6)})
 
     // interface with sbb is differential
     reg [3:0] sbb_addr;  // static addr
     reg sbb_clk;     // 160 MHz clock, differential
     reg sbb_rst_bar; // quasi-static; reset bar
     reg sbb_sync;    // very slow clock (>1us); async
+    reg sbb_scclk;
     reg sbb_scwr;    //
     wire sbb_scrd;    //
     wire sbb_tx_data; //
 
-    reg auxpad_detach;  // these come from the aux pads
-    reg auxpad_clk;     // these come from the aux pads
-    reg auxpad_rst_bar; // these come from the aux pads
-    reg auxpad_sync;    // these come from the aux pads
-    reg auxpad_scwr;    // these come from the aux pads
-    wire auxpad_scrd;    // these come from the aux pads
-    wire auxpad_tx_data; // these come from the aux pads
-
     reg ubias_scrd;     // these interface the unit bias
+    wire ubias_scrst;
     wire ubias_scwr;     // these interface the unit bias
     wire ubias_scclk;    // these interface the unit bias
 
@@ -52,34 +46,27 @@ module periphery_sanity_test;
         .NumbersOfDoubleColumns(NumbersOfDoubleColumns),
         .NumbersOfRows(NumbersOfRows),
         .AddrBitWidth(AddrBitWidth),
-        .NumberOfRRUs(NumberOfRRUs),
         .FifoDepth(FifoDepth)
     )
   `endif
     dut (
         .tile_addr_i(tile_addr),
-        .sbb_addr_p_i(sbb_addr),
-        .sbb_addr_n_i(~sbb_addr),
         .sbb_clk_p_i(sbb_clk),
         .sbb_clk_n_i(~sbb_clk),
         .sbb_rst_bar_p_i(sbb_rst_bar),
         .sbb_rst_bar_n_i(~sbb_rst_bar),
         .sbb_sync_p_i(sbb_sync),
         .sbb_sync_n_i(~sbb_sync),
+        .sbb_scclk_p_i(sbb_scclk),
+        .sbb_scclk_n_i(~sbb_scclk),
         .sbb_scwr_p_i(sbb_scwr),
         .sbb_scwr_n_i(~sbb_scwr),
         .sbb_scrd_p_o(sbb_scrd),
         .sbb_scrd_n_o(),
         .sbb_tx_data_p_o(sbb_tx_data),
         .sbb_tx_data_n_o(),
-        .auxpad_detach_i(auxpad_detach),
-        .auxpad_clk_i(auxpad_clk),
-        .auxpad_rst_bar_i(auxpad_rst_bar),
-        .auxpad_sync_i(auxpad_sync),
-        .auxpad_scwr_i(auxpad_scwr),
-        .auxpad_scrd_o(auxpad_scrd),
-        .auxpad_tx_data_o(auxpad_tx_data),
         .ubias_scrd_i(ubias_scrd),
+        .ubias_scrst_o(ubias_scrst),
         .ubias_scwr_o(ubias_scwr),
         .ubias_scclk_o(ubias_scclk),
         .pe_frame_pulse_o(pe_frame_pulse),
@@ -92,7 +79,7 @@ module periphery_sanity_test;
 `endif
 
   // pixel matrix model
-  pixel_matrix #(
+  pixel_matrix_skeleton #(
     .NumbersOfDoubleColumns(NumbersOfDoubleColumns),
     .NumbersOfRows(NumbersOfRows)
   ) pixel_matrix_inst (
@@ -127,11 +114,6 @@ module periphery_sanity_test;
     sbb_addr = 4;
     sbb_rst_bar = 0;
     sbb_scwr = 0;
-    auxpad_detach = 0;
-    auxpad_clk = 0;
-    auxpad_rst_bar = 0;
-    auxpad_sync = 0;
-    auxpad_scwr = 0;
     ubias_scrd = 0;
 
     // release reset

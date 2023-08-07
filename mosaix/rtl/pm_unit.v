@@ -16,12 +16,12 @@
 **                                                                             *
 **                                                                             *
 **  History:                                                                   *
-**  2023/08/03 Pedro Leitao    : Created                                       *
+**  2023/08/03 Pedro Leitao    : Created power mngt unit                       *
 **                                                                             *
 ********************************************************************************/
 
 `timescale 1ps / 1ps
-module power_management_unit_wrapper #(
+module pm_unit #(
     parameter SensorTileIndex = 0,
     parameter Top1Bottom0     = 1
 
@@ -113,6 +113,7 @@ module power_management_unit_wrapper #(
 
   // slow control
   // pm_endpoint pm_endpoint_inst();
+  assign sbb_pmrd = 0;
 
   // power switches macrocell
   pm_power_switches_wrapper pm_power_switches_wrapper_inst ();

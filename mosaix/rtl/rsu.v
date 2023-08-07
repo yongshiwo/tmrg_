@@ -346,17 +346,17 @@ module rsu (
       .vref_pad_io(vref_pad_io[index])\
     );
 
-  `SENSOR_TILE(sensor_tile, 0, 32, 512, 100)
-  `SENSOR_TILE(sensor_tile, 1, 32, 512, 100)
-  `SENSOR_TILE(sensor_tile, 2, 32, 512, 100)
-  `SENSOR_TILE(sensor_tile, 3, 32, 512, 100)
-  `SENSOR_TILE(sensor_tile, 4, 32, 512, 100)
-  `SENSOR_TILE(sensor_tile, 5, 32, 512, 100)
-  `SENSOR_TILE(sensor_tile, 6, 32, 512, 100)
-  `SENSOR_TILE(sensor_tile, 7, 32, 512, 100)
-  `SENSOR_TILE(sensor_tile, 8, 32, 512, 100)
-  `SENSOR_TILE(sensor_tile, 9, 32, 512, 100)
-  `SENSOR_TILE(sensor_tile, 10, 32, 512, 100)
+  `SENSOR_TILE(sensor_tile_dummy, 0, 32, 512, 100)
+  `SENSOR_TILE(sensor_tile_dummy, 1, 32, 512, 100)
+  `SENSOR_TILE(sensor_tile_dummy, 2, 32, 512, 100)
+  `SENSOR_TILE(sensor_tile_dummy, 3, 32, 512, 100)
+  `SENSOR_TILE(sensor_tile_dummy, 4, 32, 512, 100)
+  `SENSOR_TILE(sensor_tile_dummy, 5, 32, 512, 100)
+  `SENSOR_TILE(sensor_tile_dummy, 6, 32, 512, 100)
+  `SENSOR_TILE(sensor_tile_dummy, 7, 32, 512, 100)
+  `SENSOR_TILE(sensor_tile_dummy, 8, 32, 512, 100)
+  `SENSOR_TILE(sensor_tile_dummy, 9, 32, 512, 100)
+  `SENSOR_TILE(sensor_tile_dummy, 10, 32, 512, 100)
   `SENSOR_TILE(sensor_tile, 11, 32, 512, 100)
 
   `SBB_BUFFER_WRAPPER(sbb_buffer_wrapper, 0)
