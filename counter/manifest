@@ -1,0 +1,44 @@
+"""
+Simple example for running simulations/implementation in TPSCO65ISC technology
+Demonstrates the use of environments for reuse of verification components
+As well as the use of different verification frameworks
+"""
+
+from tmake import use, target, env, test, load
+
+load("../tools/tmake_tpsco65isc_flowkit")   # load the flow external to tmake repo
+use("tpsco65isc_flowkit")                         # use the loaded flow
+load("../tools/tpsco65isc_base/tmake_tpsco65isc") # load tpsco65isc library manifest
+
+use("tmrg")
+use("sim")
+
+for lib_name, lib_suffix in [
+    ["CERN_STD_8T_1P2V_LVT", "_8T"],
+    ["TPS65ISC_STD_12T_1P2V_LVT", "_LVT_12T"],
+    ["TPS65ISC_STD_12T_1P2V_SLVT", "_SLVT_12T"],
+    ["tps65isc_std_13t_lvt", "_LVT_13T"],
+    ["tps65isc_std_13t_slvt", "_SLVT_13T"],
+    ["STD_13T_DFM_1P2V_LVT", "_DFM_13T"],
+    ["tps65fs390isc", "_22T_33V"]
+]:
+
+    target(
+        name="counter" + lib_suffix,
+        top="counter",
+        rtl_files=["rtl/counter.v"],
+        libs=[lib_name]
+    )
+
+    env(
+        name="counter_base_env" + lib_suffix,
+        target="counter" + lib_suffix,
+        vrf_files=["vrf/verilog/counterWrapper.v"]
+    )
+
+    test(
+        name="sanity_test",
+        includes=["counter_base_env" + lib_suffix],
+        vrf_files=["vrf/verilog/sanity_test.v"],
+        default_sim="xcelium"
+    )
