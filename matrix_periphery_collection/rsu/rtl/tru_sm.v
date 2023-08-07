@@ -1,0 +1,250 @@
+/* *****************************************************************************
+ *  ER2SC                                                                      *
+ *  Copyright (C) 2023 ER2SC design team, CERN                                 *
+ *                                                                             *
+ *  This IP block is free for HEP experiments and other scientific research    *
+ *  purposes. Commercial exploitation of a chip containing the IP is not       *
+ *  permitted.  You can not redistribute the IP without written permission     *
+ *  from the authors. Any modifications of the IP have to be communicated back *
+ *  to the authors. The use of the IP should be acknowledged in publications,  *
+ *  public presentations, user manual, and other documents.                    *
+ *                                                                             *
+ *  This IP is distributed in the hope that it will be useful, but WITHOUT ANY *
+ *  WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS  *
+ *  FOR A PARTICULAR PURPOSE.                                                  *
+ *                                                                             *
+ *                                                                             *
+ *  History:                                                                   *
+ *  2023/07/10 Manuel Viqueira    : Created                                    *
+ *  2023/07/20 Manuel Viqueira Rodriguez    : rru working for both modes of operation. Send always region header and trailer.  *
+ *  2023/07/27 Manuel Viqueira Rodriguez    : New protocol implemented.        *
+ *                                                                             *
+ ******************************************************************************/
+`timescale 1ps / 1ps
+
+
+module tru_sm #(
+    parameter NumberOfRRUs = 3
+) (
+    input wire clk_i,
+    input wire rst_i,
+    input wire [NumberOfRRUs-1:0] rru_tx_data_valid_i,
+    input wire [NumberOfRRUs*17-1:0] rru_tx_data_16b_i,
+    input wire tx_data_load_word_i,
+    input wire [7:0] checksum_i,
+
+    output wire start_checksum_o,
+    output wire [NumberOfRRUs-1:0] rru_tx_data_load_o,
+    output wire [15:0] tx_data_16b_o
+);
+  // tmrg default triplicate
+
+  // signals
+  reg [15:0] tx_data_16b_next;
+  reg [NumberOfRRUs-1:0] rru_tx_data_load_next;
+  reg [($clog2(NumberOfRRUs)-1):0] region_beign_read, region_beign_read_next;
+  reg [($clog2(NumberOfRRUs)-1):0] region_beign_read_following, region_beign_read_following_next;
+  reg [7:0] frame_counter_read, frame_counter_read_next;
+  reg start_checksum_next;
+  reg complete, complete_following;
+  reg tx_data_load_word_delayed;
+  reg change_region, change_region_next;
+  reg change_region_complete, change_region_complete_next;
+  reg [1:0] sm_state, sm_state_next;
+  reg [(NumberOfRRUs-1):0] region_complete, region_complete_next;
+  reg [(NumberOfRRUs-1):0] rru_tx_data_load_reg;
+
+  reg [15:0] tx_data_16b_reg;
+  reg start_checksum_reg;
+  reg [(NumberOfRRUs):0] region_checked;
+  reg data_lost;
+
+  //////////////////////////////
+  // States of sm statemachine for TRU
+  localparam Idle = 0;
+  localparam RegionHeader = 1;
+  localparam Data = 2;
+
+
+  wire [1:0] control_bits = rru_tx_data_16b_i[16+region_beign_read*17-:2];
+
+  // Top TRU fsm
+  always @* begin
+
+    start_checksum_next = 1;
+    change_region_next = 0;
+    rru_tx_data_load_next = 0;
+    tx_data_16b_next = 16'hBEEF;
+    region_complete_next = region_complete;
+    frame_counter_read_next = frame_counter_read;
+    data_lost = 1'b0;
+
+    case (sm_state)
+      Idle: begin
+        start_checksum_next  = 0;
+        region_complete_next = 0;
+
+        if (!(rru_tx_data_valid_i == 0)) begin
+          frame_counter_read_next = frame_counter_read + 1;
+          //analize which regions are empty to skip them
+          for (int i = 0; i < NumberOfRRUs; i++) begin
+            if (rru_tx_data_16b_i[16+i*17-:2] == 2'b11) begin
+              region_complete_next[i] = 1;
+              if (rru_tx_data_16b_i[i*17+:1] == 1'b1) data_lost = 1'b1;
+            end
+          end
+          start_checksum_next   = 0;
+          rru_tx_data_load_next = region_complete_next;
+          if (&region_complete_next) begin
+            sm_state_next = Idle;
+            tx_data_16b_next = {`MSBTILEHEADER, frame_counter_read, 4'b0001, data_lost};
+          end else begin
+            sm_state_next = RegionHeader;
+            change_region_next = 1;
+            tx_data_16b_next = {`MSBTILEHEADER, frame_counter_read, 4'b0000, data_lost};
+          end
+        end else begin
+          sm_state_next = Idle;
+          tx_data_16b_next = 16'hBEEF;
+        end
+      end
+
+      RegionHeader: begin
+        tx_data_16b_next = {`MSBREGIONHEADER, region_beign_read, 11'b00000000000};
+        sm_state_next = Data;
+      end
+
+      Data: begin
+        rru_tx_data_load_next = {{(NumberOfRRUs - 1) {1'b0}}, 1'b1} << region_beign_read;
+        if (control_bits == 2'b01) begin
+          region_complete_next[region_beign_read] = 1'b1;
+          if (&(region_complete | rru_tx_data_load_next)) begin
+            tx_data_16b_next = {
+              `MSBTILETRAILER, checksum_i, 4'b0000, rru_tx_data_16b_i[region_beign_read*17+:1]
+            };
+            sm_state_next = Idle;
+          end else begin
+            tx_data_16b_next = {
+              `MSBREGIONHEADER,
+              region_beign_read_following,
+              10'b0000000000,
+              rru_tx_data_16b_i[region_beign_read*17+:1]
+            };
+            change_region_next = 1;
+            sm_state_next = Data;
+          end
+        end else begin
+          tx_data_16b_next = {1'b0, rru_tx_data_16b_i[region_beign_read*17+:15]};
+          sm_state_next = Data;
+        end
+
+      end
+
+
+      default: sm_state_next = Idle;
+    endcase
+  end
+
+
+
+  //Selection of the region to be read. Note how it goes in order and goes one step back at the end of the frame, when the counter reach the number of regions
+  always @* begin
+
+    region_beign_read_next = region_beign_read;
+    region_beign_read_following_next = region_beign_read_following;
+
+
+    complete = 0;
+    complete_following = 0;
+
+    if (change_region && !change_region_complete) begin
+      change_region_complete_next = 1;
+
+      //Next frame starting, increase frame counter and read previous region to avoid reading always in same order
+      if (!(|region_complete)) begin
+        if (region_beign_read == 0) begin
+          region_beign_read_next = (NumberOfRRUs - 1);
+          region_beign_read_following_next = 0;
+        end else begin
+          region_beign_read_next = region_beign_read - 1;
+          region_beign_read_following_next = region_beign_read;
+        end
+      end  //Continue reading the frame in the following region
+      else begin
+
+        for (int j = 0; j < NumberOfRRUs; j++) begin
+          region_checked = j + region_beign_read + 1;
+          if (region_checked >= NumberOfRRUs) region_checked = region_checked - NumberOfRRUs;
+          if (!region_complete[region_checked]) begin
+            if (!complete) begin
+              region_beign_read_next = region_checked;
+              complete = 1;
+            end else if (!complete_following) begin
+              region_beign_read_following_next = region_checked;
+              complete_following = 1;
+            end
+          end
+        end
+
+
+      end
+    end else if (!change_region) change_region_complete_next = 0;
+
+  end
+
+
+  always @(posedge clk_i) begin
+    if (rst_i) begin
+      tx_data_16b_reg <= #1 0;
+      rru_tx_data_load_reg <= #1 0;
+
+      region_beign_read <= #1 0;
+      region_beign_read_following <= #1 0;
+      start_checksum_reg <= #1 0;
+      frame_counter_read <= #1 0;
+
+      region_complete <= #1 0;
+      sm_state <= #1 Idle;
+
+      change_region <= #1 0;
+
+      change_region_complete <= #1 0;
+
+    end else begin
+
+      region_complete <= #1 region_complete_next;
+      tx_data_load_word_delayed <= #1 tx_data_load_word_i;
+      region_beign_read <= #1 region_beign_read_next;
+      region_beign_read_following <= #1 region_beign_read_following_next;
+
+      change_region_complete <= #1 change_region_complete_next;
+
+      if (tx_data_load_word_i) begin
+        change_region <= #1 change_region_next;
+
+        tx_data_16b_reg <= #1 tx_data_16b_next;
+        rru_tx_data_load_reg <= #1 rru_tx_data_load_next;
+
+
+        start_checksum_reg <= #1 start_checksum_next;
+        frame_counter_read <= #1 frame_counter_read_next;
+        sm_state <= #1 sm_state_next;
+
+      end
+    end
+  end
+
+  //Output controls
+  assign start_checksum_o = start_checksum_reg;
+  assign tx_data_16b_o = tx_data_16b_reg;
+
+  //Generate control of rru_tx_data_load_o, to be togled only after tx_data_load_word togle
+  genvar k;
+
+  generate
+    for (k = 0; k < (NumberOfRRUs); k++) begin : gen_rru_tx_and
+      assign rru_tx_data_load_o[k] = rru_tx_data_load_reg[k] && tx_data_load_word_delayed;
+    end
+  endgenerate
+
+endmodule
