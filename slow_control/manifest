@@ -1,15 +1,34 @@
 """Memory map collaterals - generated files"""
 import os
-from tmake import target
+from tmake import target, test, use
+
+use("sim")
 
 endpoints = [f.split('.')[0] for f in os.listdir('rdl')]
 
+target(
+    name="slow_control_phy",
+    top="slow_control_phy",
+    rtl_files=[
+        "rtl/slow_control_phy.sv",
+    ],
+)
+
 for e in endpoints:
     target(
-        name=e,
+        name=e+"_endpoint",
+        top=e+"_endpoint",
         rtl_files=[
-            "rtl/slow_control_serdes.sv",
             "rtl/gen/"+e+"_regs.sv",
             "rtl/gen/"+e+"_endpoint.sv",
+            "rtl/slow_control_serdes.sv",
+        ],
+    )
+    test(
+        name="debug_test",
+        target=e+"_endpoint",
+        default_sim="xcelium",
+        vrf_files=[
+            "rtl/slow_control_phy.sv", #This is a hack to avoid creating testbench for each target
         ],
     )

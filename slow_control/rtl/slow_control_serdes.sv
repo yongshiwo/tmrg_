@@ -48,7 +48,7 @@ module slow_control_serdes #(
 
   //Auxially functions
   function static bit is_broadcast();
-      if(broadcast_enable) begin
+      if(bcast_enable) begin
         return (rx.dev_addr == bcast_address);
       end else begin
           return 1'b0;
@@ -99,8 +99,8 @@ module slow_control_serdes #(
   always_comb begin
     rd       = tx_en ? rx[TXN_WIDTH-1] : 1'b0;
     rf_wen   = is_valid_write();
-    rf_wdata = is_valid_write() ? rx.data : {DATA_W{1'b0}};
-    rf_addr  =   is_valid_txn() ? rx.addr : {ADDR_W{1'b0}};
+    rf_wdata = is_valid_write() ? rx.data     : {DATA_W{1'b0}};
+    rf_addr  =   is_valid_txn() ? rx.reg_addr : {ADDR_W{1'b0}};
   end
 
 endmodule
