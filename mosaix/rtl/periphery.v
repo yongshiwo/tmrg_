@@ -36,6 +36,8 @@ module periphery #(
     input  wire sbb_rst_bar_n_i, // quasi-static, reset bar
     input  wire sbb_sync_p_i,    // very slow clock (>1us), async
     input  wire sbb_sync_n_i,    // very slow clock (>1us), async
+    input  wire sbb_scclk_p_i,   // 2.5 MHz slow control clock
+    input  wire sbb_scclk_n_i,   // 2.5 MHz slow control clock
     input  wire sbb_scwr_p_i,    //
     input  wire sbb_scwr_n_i,    //
     output wire sbb_scrd_p_o,    //
@@ -61,6 +63,7 @@ module periphery #(
   wire sbb_clk;
   wire sbb_rst_bar;
   wire sbb_sync;
+  wire ssb_scclk;
   wire sbb_scwr;
   wire sbb_scrd;
   wire sbb_tx_data;
@@ -73,6 +76,8 @@ module periphery #(
       .sbb_rst_bar_n_i(sbb_rst_bar_n_i),
       .sbb_sync_p_i(sbb_sync_p_i),
       .sbb_sync_n_i(sbb_sync_n_i),
+      .sbb_scclk_p_i(sbb_scclk_p_i),
+      .sbb_scclk_n_i(sbb_scclk_n_i),
       .sbb_scwr_p_i(sbb_scwr_p_i),
       .sbb_scwr_n_i(sbb_scwr_n_i),
       .sbb_scrd_p_o(sbb_scrd_p_o),
@@ -82,6 +87,7 @@ module periphery #(
       .sbb_clk_o(sbb_clk),
       .sbb_rst_bar_o(sbb_rst_bar),
       .sbb_sync_o(sbb_sync),
+      .ssb_scclk_o(ssb_scclk),
       .sbb_scwr_o(sbb_scwr),
       .sbb_scrd_i(sbb_scrd),
       .sbb_tx_data_i(sbb_tx_data)
@@ -93,7 +99,6 @@ module periphery #(
   assign rst_bar = sbb_rst_bar;
   wire sync;
   assign sync = sbb_sync;
-
 
   // ////////////////////////////////////////////////////////////////
   // clk'ing
@@ -176,39 +181,38 @@ module periphery #(
       .cfg_ro_intg_window_counter_i(cfg_ro_intg_window_counter[7:0]),
       .cfg_rru_mode_i(cfg_rru_mode)
   );
-  /*
+
   // ////////////////////////////////////////////////////////////////
   // sc_endpoint
-  // poorsman oversample sync
-  reg [1:0] rx_s;
-  always @(negedge clk_base) begin
-    rx_s <= #1{rx_s, scwr};
-  end
-
-  wire [7:0] sc_addr;
-  assign sc_addr = {sbb_addr, tile_addr_i};
-  poorsman_sc sc_endpoint_periphery (
-      .sc_addr_i(sc_addr),
-      .sc_rst_i (rst),
-      .sc_clk_i (scclk),
-      .sc_wr_i  (rx_s[1]),
-      .sc_rd_o  (scrd_periphery),
-
-      .cfg_wr_base_clk_rate_o(cfg_wr_base_clk_rate),
-      .cfg_wr_intg_window_mode_o(cfg_wr_intg_window_mode),
-      .cfg_wr_intg_window_gen_counter_threshold_o(cfg_wr_intg_window_gen_counter_threshold),
-      .cfg_rru_mode_o(cfg_rru_mode)
+  wire [8:0] sc_periphery_endpoint_address;
+  assign sc_periphery_endpoint_address = {tile_addr_i, 1'b1};
+  wire sbb_scrd_periphery_endpoint;
+  /* Waiting for Adi and Ioannis
+  sc_periphery_endpoint sc_periphery_endpoint(
+    .slow_control_address(sc_periphery_endpoint_address), //{rsu(5b), top_bottom(1b), tile(2b), endpoint_id(1b)}
+    .slow_control_bcast_address(),
+    .slow_control_bcast_enable(1'b1),  //If 0 then endpoint doesn't participate in broadcast
+    .slow_control_clk(ssb_scclk),
+    .slow_control_rst(rst),
+    .slow_control_wr(sbb_scwr),
+    .slow_control_rd(sbb_scrd)
   );
+  */
+  // or'ing of sc_periphery_endpoint and sc_ubias_endpoint
+  assign sbb_scrd = sbb_scrd_periphery_endpoint | ubias_scrd_i;
+
+  // ubias interface
+  assign ubias_scclk_o  = ssb_scclk;
+  assign ubias_rst_i    = rst;
+  assign ubias_scwr_o   = sbb_scwr;
+  assign ubias_scrd_i   = sbb_scrd;
 
   // ////////////////////////////////////////////////////////////////
   // matrix controller block
   // it controls the PULSE_EN, MASK, etc
 
   // ////////////////////////////////////////////////////////////////
+  // testout?
+  //assign testout = 0
 
-  // ////////////////////////////////////////////////////////////////
-  // testout
-  assign testout = 0
-
-*/
 endmodule

@@ -28,6 +28,8 @@ module sbb_per_interfaces (
     input  wire sbb_rst_bar_n_i,
     input  wire sbb_sync_p_i,
     input  wire sbb_sync_n_i,
+    input  wire sbb_scclk_p_i,    // 2.5 MHz slow control clock
+    input  wire sbb_scclk_n_i,    // 2.5 MHz slow control clock
     input  wire sbb_scwr_p_i,
     input  wire sbb_scwr_n_i,
     output wire sbb_scrd_p_o,
@@ -38,6 +40,7 @@ module sbb_per_interfaces (
     output wire sbb_clk_o,
     output wire sbb_rst_bar_o,
     output wire sbb_sync_o,
+    output wire sbb_scclk_o,
     output wire sbb_scwr_o,
     input  wire sbb_scrd_i,
     input  wire sbb_tx_data_i
@@ -58,12 +61,16 @@ module sbb_per_interfaces (
       .diff_n_i(sbb_sync_n_i),
       .se_o(sbb_sync_o)
   );
+  sbb_rx_wrapper sbb_scclk_rx (
+      .diff_p_i(sbb_scclk_p_i),
+      .diff_n_i(sbb_scclk_n_i),
+      .se_o(sbb_scclk_o)
+  );
   sbb_rx_wrapper sbb_scwr_rx (
       .diff_p_i(sbb_scwr_p_i),
       .diff_n_i(sbb_scwr_n_i),
       .se_o(sbb_scwr_o)
   );
-
   sbb_tx_wrapper sbb_sbb_scrd_tx (
       .se_i(sbb_scrd_i),
       .diff_p_o(sbb_scrd_p_o),

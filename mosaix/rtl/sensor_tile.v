@@ -65,7 +65,7 @@ module sensor_tile #(
 
   // ////////////////////////////////////////////////////////////////
   // Wires
-  wire [6:0] tile_addr_per_side, tile_addr_ubias_side;  // {rsu(4b), top_bottom(1b), tile(2b)}
+  wire [7:0] tile_addr_per_side, tile_addr_ubias_side;  // {rsu(4b), top_bottom(1b), tile(2b)}
 
   wire ubias_scclk_per_side, ubias_scclk_ubias_side;
   wire ubias_scrst_per_side, ubias_scrst_ubias_side;
@@ -130,10 +130,10 @@ module sensor_tile #(
       .vref_io(vref_io)
   );
 
-  /*
   // ////////////////////////////////////////////////////////////////
   // pixel matrix
   pixel_matrix_wrapper #(
+      .SensorTileIndex(SensorTileIndex),
       .NumbersOfDoubleColumns(NumbersOfDoubleColumns),
       .NumbersOfRows(NumbersOfRows)
   ) pixel_matrix_wrapper_inst (
@@ -144,6 +144,8 @@ module sensor_tile #(
       .pe_pixel_addr_o(pe_pixel_addr), // pixel addr per PE. `AddrBitWidth` addr with depth of `NumbersOfDoubleColumns`
       .pe_valid_hit_o(pe_valid_hit),  // high if there is data
 
+      // missing pixle controller inouts
+
       .ubias_scrd_per_side_o(ubias_scrd_per_side),
       .ubias_scwr_per_side_i(ubias_scwr_per_side),
       .ubias_scclk_per_side_i(ubias_scclk_per_side),
@@ -151,7 +153,6 @@ module sensor_tile #(
       .ubias_scwr_ubias_side_o(ubias_scwr_ubias_side),
       .ubias_scclk_ubias_side_o(ubias_scclk_ubias_side)
   );
-*/
 
 
   // ////////////////////////////////////////////////////////////////
@@ -168,6 +169,8 @@ module sensor_tile #(
       .sbb_rst_bar_n_i(sbb_rst_bar_n_i),
       .sbb_sync_p_i(sbb_sync_p_i),
       .sbb_sync_n_i(sbb_sync_n_i),
+      .sbb_scclk_p_i(sbb_scclk_p_i),
+      .sbb_scclk_n_i(sbb_scclk_n_i),
       .sbb_scwr_p_i(sbb_scwr_p_i),
       .sbb_scwr_n_i(sbb_scwr_n_i),
       .sbb_scrd_p_o(sbb_scrd_p_o),

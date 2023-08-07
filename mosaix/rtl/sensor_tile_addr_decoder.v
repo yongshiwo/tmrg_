@@ -26,7 +26,7 @@ module sensor_tile_addr_decoder #(
     parameter SensorTileIndex = 0   // 0'd - 11'd (4 bits)
 ) (
     input  wire [4:0] qrsu_addr_i,  // 0'd - 23'd
-    output wire [6:0] tile_addr_o   // {rsu(4b), top_bottom(1b), tile(2b)}
+    output wire [7:0] tile_addr_o   // {rsu(5b), top_bottom(1b), tile(2b)}
 );
   // tmrg default triplicate
 

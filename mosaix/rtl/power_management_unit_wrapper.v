@@ -28,7 +28,7 @@ module power_management_unit_wrapper #(
 ) (
     input  wire [4:0] sbb_addr_p_i,  // static addr; this is quarter rsu address
     input  wire [4:0] sbb_addr_n_i,  // static addr; this is quarter rsu address
-    output wire [6:0] tile_addr_o,
+    output wire [7:0] tile_addr_o,
 
     input wire sbb_pmclk_p_i,  // power mngt
     input wire sbb_pmclk_n_i,  // power mngt
@@ -108,7 +108,7 @@ module power_management_unit_wrapper #(
       .SensorTileIndex(SensorTileIndex)
   ) sensor_tile_addr_decoder_inst (
       .qrsu_addr_i(sbb_addr),
-      .tile_addr_o(tile_addr_o)  // {rsu(4b), top_bottom(1b), tile(2b)}
+      .tile_addr_o(tile_addr_o)  // {rsu(5b), top_bottom(1b), tile(2b)}
   );
 
   // slow control
