@@ -1,0 +1,15 @@
+"""Memory map collaterals - generated files"""
+import os
+from tmake import target
+
+endpoints = [f.split('.')[0] for f in os.listdir('rdl')]
+
+for e in endpoints:
+    target(
+        name=e,
+        rtl_files=[
+            "rtl/slow_control_serdes.sv",
+            "rtl/gen/"+e+"_regs.sv",
+            "rtl/gen/"+e+"_endpoint.sv",
+        ],
+    )
