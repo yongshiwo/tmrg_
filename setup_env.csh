@@ -173,6 +173,7 @@ if ( $INSTALL_VENV ) then
   venv/bin/pip install -e tools/tmrg
   venv/bin/pip install pylint
   venv/bin/pip install mako
+  venv/bin/pip install systemrdl-compiler
 
   # pre-commit should be loaded everytime venv is loaded
   echo "pre-commit install"  >> venv/bin/activate.csh
