@@ -148,14 +148,13 @@ module periphery #(
       .frame_pulse_counter_o(cfg_ro_intg_window_counter),
       .frame_pulse_o(frame_pulse)
   );
-  /*
+
   // ////////////////////////////////////////////////////////////////
   // top readout unit (includes regional readout unit)
   wire cfg_rru_mode;  // 0 -> frame crop, 1 -> frame drop
   tru #(
       .NumbersOfDoubleColumns(NumbersOfDoubleColumns),
       .NumbersOfRows(NumbersOfRows),
-      .NumberOfRRUs(NumberOfRRUs),
       .FifoDepth(FifoDepth)
   ) tru (
       .clk_base_i(clk_base),
@@ -177,7 +176,7 @@ module periphery #(
       .cfg_ro_intg_window_counter_i(cfg_ro_intg_window_counter[7:0]),
       .cfg_rru_mode_i(cfg_rru_mode)
   );
-
+  /*
   // ////////////////////////////////////////////////////////////////
   // sc_endpoint
   // poorsman oversample sync
