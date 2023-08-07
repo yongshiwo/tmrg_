@@ -23,6 +23,9 @@ for e in endpoints:
             "rtl/gen/"+e+"_endpoint.sv",
             "rtl/slow_control_serdes.sv",
         ],
+        rtl_incdirs=[
+            "rtl/gen",
+        ],
     )
     test(
         name="debug_test",
