@@ -1,0 +1,25 @@
+addrmap sc_tile_bias {
+    name = "Unit bias endpoint registers in tile (SC bus)";
+    default sw = rw;
+    default hw = r;
+    default regwidth = 16;
+
+    <% for( $n = 1; $n <= 8; $n += 1 ) { %>
+    reg {
+        field {
+            desc = "Dummy RW registers";
+        } f = 16'h0;
+    } rw_<%=$n%>;
+    <% } %>
+
+    <% for( $n = 1; $n <= 8; $n += 1 ) { %>
+    reg {
+        field {
+            sw = r;
+            hw = rw;
+            desc = "Dummy RO registers";
+        } f[15:0];
+    } ro_<%=$n%>;
+    <% } %>
+
+};
