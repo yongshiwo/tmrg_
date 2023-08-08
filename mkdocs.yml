@@ -28,3 +28,8 @@ nav:
   - Left endcap:
     - lec.md
     - Block diagram: lec_block_diagram.md
+  - Slow Control:
+    - Overview: slow_control_overview.md
+    - Endpoint Register Map:
+        - SC LEC: gen/sc_lec_regs.md
+        - PM LEC: gen/pm_lec_regs.md
