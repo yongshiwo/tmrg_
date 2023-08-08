@@ -287,7 +287,7 @@ module hi_speed_ch (
   end
 
   // Power-up state machine
-  always @(posedge clk_40fsm_i) begin
+  always @(posedge clk_40fsm_i or rst_i) begin
     rst_gwt_d <= #1 1;
     rst_gwt_fifo <= #1 1;
     rst_gwt_a <= #1 1;
@@ -323,12 +323,12 @@ module hi_speed_ch (
         end
         FSM_RESET_DATA_AGGR: begin
           state <= #1 FSM_WAIT_FOR_DATA_AGGR;
-          if (channel_locked[23:20] != 4'hF) rst_data_aggr_lr5 <= #1 1;
-          if (channel_locked[19:16] != 4'hF) rst_data_aggr_lr4 <= #1 1;
-          if (channel_locked[15:12] != 4'hF) rst_data_aggr_lr3 <= #1 1;
-          if (channel_locked[11:8] != 4'hF) rst_data_aggr_lr2 <= #1 1;
-          if (channel_locked[7:4] != 4'hF) rst_data_aggr_lr1 <= #1 1;
-          if (channel_locked[3:0] != 4'hF) rst_data_aggr_lr0 <= #1 1;
+          if (channel_locked[23:20] !== 4'hF) rst_data_aggr_lr5 <= #1 1;
+          if (channel_locked[19:16] !== 4'hF) rst_data_aggr_lr4 <= #1 1;
+          if (channel_locked[15:12] !== 4'hF) rst_data_aggr_lr3 <= #1 1;
+          if (channel_locked[11:8] !== 4'hF) rst_data_aggr_lr2 <= #1 1;
+          if (channel_locked[7:4] !== 4'hF) rst_data_aggr_lr1 <= #1 1;
+          if (channel_locked[3:0] !== 4'hF) rst_data_aggr_lr0 <= #1 1;
         end
         FSM_WAIT_FOR_DATA_AGGR: begin
           if (channel_locked == 24'hFF_FFFF) state <= #1 FSM_READY;

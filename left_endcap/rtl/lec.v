@@ -98,13 +98,13 @@ module lec (
 
   assign t_sbb_scrd = t_sbb_scrd_p_i;  // to be replaced by proper buffer
   assign t_sbb_pmrd = t_sbb_pmrd_p_i;  // to be replaced by proper buffer
-  assign t_sbb_tx_data[2] = t_sbb_tx_data_p_i[71:49];  // to be replaced by proper buffer
-  assign t_sbb_tx_data[1] = t_sbb_tx_data_p_i[48:24];  // to be replaced by proper buffer
+  assign t_sbb_tx_data[2] = t_sbb_tx_data_p_i[71:48];  // to be replaced by proper buffer
+  assign t_sbb_tx_data[1] = t_sbb_tx_data_p_i[47:24];  // to be replaced by proper buffer
   assign t_sbb_tx_data[0] = t_sbb_tx_data_p_i[23:0];  // to be replaced by proper buffer
   assign b_sbb_scrd = b_sbb_scrd_p_i;  // to be replaced by proper buffer
   assign b_sbb_pmrd = b_sbb_pmrd_p_i;  // to be replaced by proper buffer
-  assign b_sbb_tx_data[2] = b_sbb_tx_data_p_i[71:49];  // to be replaced by proper buffer
-  assign b_sbb_tx_data[1] = b_sbb_tx_data_p_i[48:24];  // to be replaced by proper buffer
+  assign b_sbb_tx_data[2] = b_sbb_tx_data_p_i[71:48];  // to be replaced by proper buffer
+  assign b_sbb_tx_data[1] = b_sbb_tx_data_p_i[47:24];  // to be replaced by proper buffer
   assign b_sbb_tx_data[0] = b_sbb_tx_data_p_i[23:0];  // to be replaced by proper buffer
 
   // SINGLE_END_TO_DIFF
@@ -154,7 +154,6 @@ module lec (
   assign b_sbb_pmrstb_p_o = GRSTB;  // to be replaced by proper buffer
   assign b_sbb_pmwr_p_o = b_sbb_pmwr;  // to be replaced by proper buffer
 
-  // TOP MOSAIX ######################################################################
   wire TOP_CLK;
   wire TOP_RSTB;
   wire t_rst;
@@ -163,57 +162,28 @@ module lec (
   wire TOP_SCWR;
   wire TOP_PMRD;
   wire TOP_SCRD;
+  wire BOT_CLK;
+  wire BOT_RSTB;
+  wire b_rst;
+  wire BOT_SYNC;
+  wire BOT_PMWR;
+  wire BOT_SCWR;
+  wire BOT_PMRD;
+  wire BOT_SCRD;
 
-  assign TOP_CLK  = GCLK;
+  assign TOP_CLK = GCLK;
   assign TOP_RSTB = GRSTB;
   assign TOP_SYNC = SYNC;
   assign TOP_PMWR = PMWR;
   assign TOP_SCWR = SCWR;
+  assign BOT_CLK = GCLK;
+  assign BOT_RSTB = GRSTB;
+  assign BOT_SYNC = SYNC;
+  assign BOT_PMWR = PMWR;
+  assign BOT_SCWR = SCWR;
 
-  reset_sync top_reset_sync (  //async reset sync release
-      .clk_i(TOP_CLK),
-      .async_reset_b_i(TOP_RSTB),
-      .sync_reset_o(t_rst)
-  );
-
-  // CLOCK_DIVIDER
-  wire t_clk_pm_sc, t_clk_sc, t_clk40fsm, t_clk40, t_clk80, t_clk160, t_clk320;
-
-  clock_manager top_clock_manager (
-      .clk_i(TOP_CLK),
-      .rst_i(t_rst),
-      .sbb_clk_o(t_sbb_clk),
-      .clk_pm_sc_o(t_clk_pm_sc),
-      .clk_sc_o(t_clk_sc),
-      .clk40fsm_o(t_clk40fsm),
-      .clk40_o(t_clk40),
-      .clk80_o(t_clk80),
-      .clk160_o(t_clk160),
-      .clk320_o(t_clk320)
-  );
-
-  // SLOW CONTROL
-  /*
-pm_slow_control top_pm_slow_control (
-    .clk_i(TOP_CLK),
-    .rst_i(t_rst),
-    .wr_i(TOP_PMWR),
-    .rd_o(TOP_PMRD),
-    .clk_o(t_sbb_pmclk),
-    .wr_o(t_sbb_pmwr),
-    .rd_i(t_sbb_pmrd)
-);
-
-slow_control top_slow_control (
-    .clk_i(TOP_CLK),
-    .rst_i(t_rst),
-    .wr_i(TOP_SCWR),
-    .rd_o(TOP_SCRD),
-    .clk_o(t_sbb_scclk),
-    .wr_o(t_sbb_scwr),
-    .rd_i(t_sbb_scrd)
-);
-*/
+  assign PMRD = TOP_PMRD || BOT_PMRD;
+  assign SCRD = TOP_SCRD || BOT_SCRD;
 
   // CONFIGURATION REGISTERS
   wire [2:0] t_sc_watchdog_en;
@@ -223,7 +193,7 @@ slow_control top_slow_control (
   wire [4:0] t_sc_timeout_count_dll_gwt_psi_get[3];
   wire [7:0] t_sc_timeout_count_dll_data_agg_set[3];
   wire [7:0] t_sc_timeout_count_dll_data_agg_get[3];
-  wire [2:0] t_sc_data_gating_e;
+  wire [2:0] t_sc_data_gating_en;
   wire [2:0] t_sc_re_init_en;
   wire [23:0] t_sc_enable_channel[3];
   wire [1:0] t_sc_track_mode_lr0[3];
@@ -278,51 +248,245 @@ slow_control top_slow_control (
   wire [3:0] t_sc_prbs_error_lr4[3];
   wire [3:0] t_sc_prbs_error_lr5[3];
   wire [23:0] t_sc_prbs_valid[3];
+  wire [2:0] b_sc_watchdog_en;
+  wire [4:0] b_sc_wdg_cnt[3];
+  wire [2:0] b_sc_timeout_en;
+  wire [4:0] b_sc_timeout_count_dll_gwt_psi_set[3];
+  wire [4:0] b_sc_timeout_count_dll_gwt_psi_get[3];
+  wire [7:0] b_sc_timeout_count_dll_data_agg_set[3];
+  wire [7:0] b_sc_timeout_count_dll_data_agg_get[3];
+  wire [2:0] b_sc_data_gating_en;
+  wire [2:0] b_sc_re_init_en;
+  wire [23:0] b_sc_enable_channel[3];
+  wire [1:0] b_sc_track_mode_lr0[3];
+  wire [1:0] b_sc_track_mode_lr1[3];
+  wire [1:0] b_sc_track_mode_lr2[3];
+  wire [1:0] b_sc_track_mode_lr3[3];
+  wire [1:0] b_sc_track_mode_lr4[3];
+  wire [1:0] b_sc_track_mode_lr5[3];
+  wire [3:0] b_sc_train_channel_lr0[3];
+  wire [3:0] b_sc_train_channel_lr1[3];
+  wire [3:0] b_sc_train_channel_lr2[3];
+  wire [3:0] b_sc_train_channel_lr3[3];
+  wire [3:0] b_sc_train_channel_lr4[3];
+  wire [3:0] b_sc_train_channel_lr5[3];
+  wire [15:0] b_sc_phase_set_lr0[3];
+  wire [15:0] b_sc_phase_set_lr1[3];
+  wire [15:0] b_sc_phase_set_lr2[3];
+  wire [15:0] b_sc_phase_set_lr3[3];
+  wire [15:0] b_sc_phase_set_lr4[3];
+  wire [15:0] b_sc_phase_set_lr5[3];
+  wire [15:0] b_sc_phase_get_lr0[3];
+  wire [15:0] b_sc_phase_get_lr1[3];
+  wire [15:0] b_sc_phase_get_lr2[3];
+  wire [15:0] b_sc_phase_get_lr3[3];
+  wire [15:0] b_sc_phase_get_lr4[3];
+  wire [15:0] b_sc_phase_get_lr5[3];
+  wire [23:0] b_sc_channel_locked[3];
+  wire [2:0] b_sc_uplink_scrambler_bypass;
+  wire [2:0] b_sc_uplink_scrambler_rst;
+  wire [2:0] b_uplink_scrambler_rst;
+  wire [2:0] b_sc_uplink_fec_bypass;
+  wire [2:0] b_sc_uplink_interleaver_bypass;
+  wire [3:0] b_sc_uplink_test_pattern[3];
+  wire [31:0] b_sc_uplink_constant_test_pattern[3];
+  wire [2:0] b_sc_gwt_psi_en;
+  wire [5:0] b_sc_dll_lock_threshold[3];
+  wire [1:0] b_sc_dll_confirm_count_select[3];
+  wire [2:0] b_sc_gwt_startup_enable;
+  wire [2:0] b_sc_gwt_dll_locked;
+  wire [3:0] b_sc_prbs_cnt_lr0[3];
+  wire [3:0] b_sc_prbs_cnt_lr1[3];
+  wire [3:0] b_sc_prbs_cnt_lr2[3];
+  wire [3:0] b_sc_prbs_cnt_lr3[3];
+  wire [3:0] b_sc_prbs_cnt_lr4[3];
+  wire [3:0] b_sc_prbs_cnt_lr5[3];
+  wire [5:0] b_sc_prbs_mode[3];
+  wire [23:0] b_sc_prbs_on[3];
+  wire [3:0] b_sc_prbs_error_lr0[3];
+  wire [3:0] b_sc_prbs_error_lr1[3];
+  wire [3:0] b_sc_prbs_error_lr2[3];
+  wire [3:0] b_sc_prbs_error_lr3[3];
+  wire [3:0] b_sc_prbs_error_lr4[3];
+  wire [3:0] b_sc_prbs_error_lr5[3];
+  wire [23:0] b_sc_prbs_valid[3];
 
   assign t_sc_watchdog_en = 3'b111;
   assign t_sc_timeout_en = 3'b111;
-  assign t_sc_timeout_count_dll_gwt_psi_set[3] = {3{5'b1_1110}};
-  assign t_sc_timeout_count_dll_data_agg_set[3] = {3{8'b1111_1110}};
+  assign t_sc_timeout_count_dll_gwt_psi_set = {3{5'b1_1110}};
+  assign t_sc_timeout_count_dll_data_agg_set = {3{8'b1111_1110}};
   assign t_sc_data_gating_en = 3'b111;
   assign t_sc_re_init_en = 3'b111;
-  assign t_sc_enable_channel[3] = {3{24'hFF_FFFF}};
-  assign t_sc_track_mode_lr0[3] = {3{2'b01}};
-  assign t_sc_track_mode_lr1[3] = {3{2'b01}};
-  assign t_sc_track_mode_lr2[3] = {3{2'b01}};
-  assign t_sc_track_mode_lr3[3] = {3{2'b01}};
-  assign t_sc_track_mode_lr4[3] = {3{2'b01}};
-  assign t_sc_track_mode_lr5[3] = {3{2'b01}};
-  assign t_sc_train_channel_lr0[3] = {3{4'b0000}};
-  assign t_sc_train_channel_lr1[3] = {3{4'b0000}};
-  assign t_sc_train_channel_lr2[3] = {3{4'b0000}};
-  assign t_sc_train_channel_lr3[3] = {3{4'b0000}};
-  assign t_sc_train_channel_lr4[3] = {3{4'b0000}};
-  assign t_sc_train_channel_lr5[3] = {3{4'b0000}};
-  assign t_sc_phase_set_lr0[3] = {3{16'b0010_0010_0010_0010}};
-  assign t_sc_phase_set_lr1[3] = {3{16'b0010_0010_0010_0010}};
-  assign t_sc_phase_set_lr2[3] = {3{16'b0010_0010_0010_0010}};
-  assign t_sc_phase_set_lr3[3] = {3{16'b0010_0010_0010_0010}};
-  assign t_sc_phase_set_lr4[3] = {3{16'b0010_0010_0010_0010}};
-  assign t_sc_phase_set_lr5[3] = {3{16'b0010_0010_0010_0010}};
+  assign t_sc_enable_channel = {3{24'hFF_FFFF}};
+  assign t_sc_track_mode_lr0 = {3{2'b01}};
+  assign t_sc_track_mode_lr1 = {3{2'b01}};
+  assign t_sc_track_mode_lr2 = {3{2'b01}};
+  assign t_sc_track_mode_lr3 = {3{2'b01}};
+  assign t_sc_track_mode_lr4 = {3{2'b01}};
+  assign t_sc_track_mode_lr5 = {3{2'b01}};
+  assign t_sc_train_channel_lr0 = {3{4'b0000}};
+  assign t_sc_train_channel_lr1 = {3{4'b0000}};
+  assign t_sc_train_channel_lr2 = {3{4'b0000}};
+  assign t_sc_train_channel_lr3 = {3{4'b0000}};
+  assign t_sc_train_channel_lr4 = {3{4'b0000}};
+  assign t_sc_train_channel_lr5 = {3{4'b0000}};
+  assign t_sc_phase_set_lr0 = {3{16'b0010_0010_0010_0010}};
+  assign t_sc_phase_set_lr1 = {3{16'b0010_0010_0010_0010}};
+  assign t_sc_phase_set_lr2 = {3{16'b0010_0010_0010_0010}};
+  assign t_sc_phase_set_lr3 = {3{16'b0010_0010_0010_0010}};
+  assign t_sc_phase_set_lr4 = {3{16'b0010_0010_0010_0010}};
+  assign t_sc_phase_set_lr5 = {3{16'b0010_0010_0010_0010}};
   assign t_sc_uplink_scrambler_bypass = 3'b111;
   assign t_sc_uplink_scrambler_rst = 3'b000;
-  assign t_uplink_scrambler_rst = t_sc_uplink_scrambler_rst || {3{TOP_RSTB}};
+  assign t_uplink_scrambler_rst[0] = t_sc_uplink_scrambler_rst[0] || t_rst;
+  assign t_uplink_scrambler_rst[1] = t_sc_uplink_scrambler_rst[1] || t_rst;
+  assign t_uplink_scrambler_rst[2] = t_sc_uplink_scrambler_rst[2] || t_rst;
   assign t_sc_uplink_fec_bypass = 3'b111;
   assign t_sc_uplink_interleaver_bypass = 3'b111;
-  assign t_sc_uplink_test_pattern[3] = {3{4'b0000}};
-  assign t_sc_uplink_constant_test_pattern[3] = {3{32'd1}};
+  assign t_sc_uplink_test_pattern = {3{4'b0000}};
+  assign t_sc_uplink_constant_test_pattern = {3{32'd1}};
   assign t_sc_gwt_psi_en = 3'b111;
-  assign t_sc_dll_lock_threshold[3] = {3{6'd10}};
-  assign t_sc_dll_confirm_count_select[3] = {3{2'd1}};
+  assign t_sc_dll_lock_threshold = {3{6'd10}};
+  assign t_sc_dll_confirm_count_select = {3{2'd1}};
   assign t_sc_gwt_startup_enable = 3'b111;
-  assign t_sc_prbs_cnt_lr0[3] = {3{4'hF}};
-  assign t_sc_prbs_cnt_lr1[3] = {3{4'hF}};
-  assign t_sc_prbs_cnt_lr2[3] = {3{4'hF}};
-  assign t_sc_prbs_cnt_lr3[3] = {3{4'hF}};
-  assign t_sc_prbs_cnt_lr4[3] = {3{4'hF}};
-  assign t_sc_prbs_cnt_lr5[3] = {3{4'hF}};
-  assign t_sc_prbs_mode[3] = {3{6'd0}};
-  assign t_sc_prbs_on[3] = {3{24'd0}};
+  assign t_sc_prbs_cnt_lr0 = {3{4'hF}};
+  assign t_sc_prbs_cnt_lr1 = {3{4'hF}};
+  assign t_sc_prbs_cnt_lr2 = {3{4'hF}};
+  assign t_sc_prbs_cnt_lr3 = {3{4'hF}};
+  assign t_sc_prbs_cnt_lr4 = {3{4'hF}};
+  assign t_sc_prbs_cnt_lr5 = {3{4'hF}};
+  assign t_sc_prbs_mode = {3{6'd0}};
+  assign t_sc_prbs_on = {3{24'd0}};
+  assign b_sc_watchdog_en = 3'b111;
+  assign b_sc_timeout_en = 3'b111;
+  assign b_sc_timeout_count_dll_gwt_psi_set = {3{5'b1_1110}};
+  assign b_sc_timeout_count_dll_data_agg_set = {3{8'b1111_1110}};
+  assign b_sc_data_gating_en = 3'b111;
+  assign b_sc_re_init_en = 3'b111;
+  assign b_sc_enable_channel = {3{24'hFF_FFFF}};
+  assign b_sc_track_mode_lr0 = {3{2'b01}};
+  assign b_sc_track_mode_lr1 = {3{2'b01}};
+  assign b_sc_track_mode_lr2 = {3{2'b01}};
+  assign b_sc_track_mode_lr3 = {3{2'b01}};
+  assign b_sc_track_mode_lr4 = {3{2'b01}};
+  assign b_sc_track_mode_lr5 = {3{2'b01}};
+  assign b_sc_train_channel_lr0 = {3{4'b0000}};
+  assign b_sc_train_channel_lr1 = {3{4'b0000}};
+  assign b_sc_train_channel_lr2 = {3{4'b0000}};
+  assign b_sc_train_channel_lr3 = {3{4'b0000}};
+  assign b_sc_train_channel_lr4 = {3{4'b0000}};
+  assign b_sc_train_channel_lr5 = {3{4'b0000}};
+  assign b_sc_phase_set_lr0 = {3{16'b0010_0010_0010_0010}};
+  assign b_sc_phase_set_lr1 = {3{16'b0010_0010_0010_0010}};
+  assign b_sc_phase_set_lr2 = {3{16'b0010_0010_0010_0010}};
+  assign b_sc_phase_set_lr3 = {3{16'b0010_0010_0010_0010}};
+  assign b_sc_phase_set_lr4 = {3{16'b0010_0010_0010_0010}};
+  assign b_sc_phase_set_lr5 = {3{16'b0010_0010_0010_0010}};
+  assign b_sc_uplink_scrambler_bypass = 3'b111;
+  assign b_sc_uplink_scrambler_rst = 3'b000;
+  assign b_uplink_scrambler_rst[0] = b_sc_uplink_scrambler_rst[0] || b_rst;
+  assign b_uplink_scrambler_rst[1] = b_sc_uplink_scrambler_rst[1] || b_rst;
+  assign b_uplink_scrambler_rst[2] = b_sc_uplink_scrambler_rst[2] || b_rst;
+  assign b_sc_uplink_fec_bypass = 3'b111;
+  assign b_sc_uplink_interleaver_bypass = 3'b111;
+  assign b_sc_uplink_test_pattern = {3{4'b0000}};
+  assign b_sc_uplink_constant_test_pattern = {3{32'd1}};
+  assign b_sc_gwt_psi_en = 3'b111;
+  assign b_sc_dll_lock_threshold = {3{6'd10}};
+  assign b_sc_dll_confirm_count_select = {3{2'd1}};
+  assign b_sc_gwt_startup_enable = 3'b111;
+  assign b_sc_prbs_cnt_lr0 = {3{4'hF}};
+  assign b_sc_prbs_cnt_lr1 = {3{4'hF}};
+  assign b_sc_prbs_cnt_lr2 = {3{4'hF}};
+  assign b_sc_prbs_cnt_lr3 = {3{4'hF}};
+  assign b_sc_prbs_cnt_lr4 = {3{4'hF}};
+  assign b_sc_prbs_cnt_lr5 = {3{4'hF}};
+  assign b_sc_prbs_mode = {3{6'd0}};
+  assign b_sc_prbs_on = {3{24'd0}};
+
+  // CLOCK_DIVIDER
+  wire t_clk_pm_sc, t_clk_sc, t_clk40fsm, t_clk40, t_clk80, t_clk160, t_clk320;
+  wire b_clk_pm_sc, b_clk_sc, b_clk40fsm, b_clk40, b_clk80, b_clk160, b_clk320;
+
+  reset_sync top_reset_sync (  //async reset sync release
+      .clk_i(TOP_CLK),
+      .async_reset_b_i(TOP_RSTB),
+      .sync_reset_o(t_rst)
+  );
+
+  reset_sync bottom_reset_sync (  //async reset sync release
+      .clk_i(BOT_CLK),
+      .async_reset_b_i(BOT_RSTB),
+      .sync_reset_o(b_rst)
+  );
+
+  clock_manager top_clock_manager (
+      .clk_i(TOP_CLK),
+      .rst_i(t_rst),
+      .sbb_clk_o(t_sbb_clk),
+      .clk_pm_sc_o(t_clk_pm_sc),
+      .clk_sc_o(t_clk_sc),
+      .clk40fsm_o(t_clk40fsm),
+      .clk40_o(t_clk40),
+      .clk80_o(t_clk80),
+      .clk160_o(t_clk160),
+      .clk320_o(t_clk320)
+  );
+
+  clock_manager bottom_clock_manager (
+      .clk_i(BOT_CLK),
+      .rst_i(b_rst),
+      .sbb_clk_o(b_sbb_clk),
+      .clk_pm_sc_o(b_clk_pm_sc),
+      .clk_sc_o(b_clk_sc),
+      .clk40fsm_o(b_clk40fsm),
+      .clk40_o(b_clk40),
+      .clk80_o(b_clk80),
+      .clk160_o(b_clk160),
+      .clk320_o(b_clk320)
+  );
+
+  /*
+  pm_slow_control top_pm_slow_control (
+      .clk_i(TOP_CLK),
+      .rst_i(t_rst),
+      .wr_i(TOP_PMWR),
+      .rd_o(TOP_PMRD),
+      .clk_o(t_sbb_pmclk),
+      .wr_o(t_sbb_pmwr),
+      .rd_i(t_sbb_pmrd)
+  );
+
+  slow_control top_slow_control (
+      .clk_i(TOP_CLK),
+      .rst_i(t_rst),
+      .wr_i(TOP_SCWR),
+      .rd_o(TOP_SCRD),
+      .clk_o(t_sbb_scclk),
+      .wr_o(t_sbb_scwr),
+      .rd_i(t_sbb_scrd)
+  );
+
+  pm_slow_control bottom_pm_slow_control (
+      .clk_i(BOT_CLK),
+      .rst_i(b_rst),
+      .wr_i(BOT_PMWR),
+      .rd_o(BOT_PMRD),
+      .clk_o(b_sbb_pmclk),
+      .wr_o(b_sbb_pmwr),
+      .rd_i(b_sbb_pmrd)
+  );
+
+  slow_control bottom_slow_control (
+      .clk_i(BOT_CLK),
+      .rst_i(b_rst),
+      .wr_i(BOT_SCWR),
+      .rd_o(BOT_SCRD),
+      .clk_o(b_sbb_scclk),
+      .wr_o(b_sbb_scwr),
+      .rd_i(b_sbb_scrd)
+  );
+  */
 
   genvar i;
   generate
@@ -402,176 +566,6 @@ slow_control top_slow_control (
     end
   endgenerate
 
-  // BOTTOM MOSAIX ######################################################################
-  wire BOT_CLK;
-  wire BOT_RSTB;
-  wire b_rst;
-  wire BOT_SYNC;
-  wire BOT_PMWR;
-  wire BOT_SCWR;
-  wire BOT_PMRD;
-  wire BOT_SCRD;
-
-  assign BOT_CLK  = GCLK;
-  assign BOT_RSTB = GRSTB;
-  assign BOT_SYNC = SYNC;
-  assign BOT_PMWR = PMWR;
-  assign BOT_SCWR = SCWR;
-
-  reset_sync bottom_reset_sync (  //async reset sync release
-      .clk_i(BOT_CLK),
-      .async_reset_b_i(BOT_RSTB),
-      .sync_reset_o(t_rst)
-  );
-
-  // CLOCK_DIVIDER
-  wire b_clk_pm_sc, b_clk_sc, b_clk40fsm, b_clk40, b_clk80, b_clk160, b_clk320;
-
-  clock_manager bottom_clock_manager (
-      .clk_i(BOT_CLK),
-      .rst_i(b_rst),
-      .sbb_clk_o(b_sbb_clk),
-      .clk_pm_sc_o(b_clk_pm_sc),
-      .clk_sc_o(b_clk_sc),
-      .clk40fsm_o(b_clk40fsm),
-      .clk40_o(b_clk40),
-      .clk80_o(b_clk80),
-      .clk160_o(b_clk160),
-      .clk320_o(b_clk320)
-  );
-
-  // SLOW CONTROL
-  /*
-pm_slow_control bottom_pm_slow_control (
-    .clk_i(BOT_CLK),
-    .rst_i(b_rst),
-    .wr_i(BOT_PMWR),
-    .rd_o(BOT_PMRD),
-    .clk_o(b_sbb_pmclk),
-    .wr_o(b_sbb_pmwr),
-    .rd_i(b_sbb_pmrd)
-);
-
-slow_control bottom_slow_control (
-    .clk_i(BOT_CLK),
-    .rst_i(b_rst),
-    .wr_i(BOT_SCWR),
-    .rd_o(BOT_SCRD),
-    .clk_o(b_sbb_scclk),
-    .wr_o(b_sbb_scwr),
-    .rd_i(b_sbb_scrd)
-);
-*/
-
-  // CONFIGURATION REGISTERS
-  wire [2:0] b_sc_watchdog_en;
-  wire [4:0] b_sc_wdg_cnt[3];
-  wire [2:0] b_sc_timeout_en;
-  wire [4:0] b_sc_timeout_count_dll_gwt_psi_set[3];
-  wire [4:0] b_sc_timeout_count_dll_gwt_psi_get[3];
-  wire [7:0] b_sc_timeout_count_dll_data_agg_set[3];
-  wire [7:0] b_sc_timeout_count_dll_data_agg_get[3];
-  wire [2:0] b_sc_data_gating_e;
-  wire [2:0] b_sc_re_init_en;
-  wire [23:0] b_sc_enable_channel[3];
-  wire [1:0] b_sc_track_mode_lr0[3];
-  wire [1:0] b_sc_track_mode_lr1[3];
-  wire [1:0] b_sc_track_mode_lr2[3];
-  wire [1:0] b_sc_track_mode_lr3[3];
-  wire [1:0] b_sc_track_mode_lr4[3];
-  wire [1:0] b_sc_track_mode_lr5[3];
-  wire [3:0] b_sc_train_channel_lr0[3];
-  wire [3:0] b_sc_train_channel_lr1[3];
-  wire [3:0] b_sc_train_channel_lr2[3];
-  wire [3:0] b_sc_train_channel_lr3[3];
-  wire [3:0] b_sc_train_channel_lr4[3];
-  wire [3:0] b_sc_train_channel_lr5[3];
-  wire [15:0] b_sc_phase_set_lr0[3];
-  wire [15:0] b_sc_phase_set_lr1[3];
-  wire [15:0] b_sc_phase_set_lr2[3];
-  wire [15:0] b_sc_phase_set_lr3[3];
-  wire [15:0] b_sc_phase_set_lr4[3];
-  wire [15:0] b_sc_phase_set_lr5[3];
-  wire [15:0] b_sc_phase_get_lr0[3];
-  wire [15:0] b_sc_phase_get_lr1[3];
-  wire [15:0] b_sc_phase_get_lr2[3];
-  wire [15:0] b_sc_phase_get_lr3[3];
-  wire [15:0] b_sc_phase_get_lr4[3];
-  wire [15:0] b_sc_phase_get_lr5[3];
-  wire [23:0] b_sc_channel_locked[3];
-  wire [2:0] b_sc_uplink_scrambler_bypass;
-  wire [2:0] b_sc_uplink_scrambler_rst;
-  wire [2:0] b_uplink_scrambler_rst;
-  wire [2:0] b_sc_uplink_fec_bypass;
-  wire [2:0] b_sc_uplink_interleaver_bypass;
-  wire [3:0] b_sc_uplink_test_pattern[3];
-  wire [31:0] b_sc_uplink_constant_test_pattern[3];
-  wire [2:0] b_sc_gwt_psi_en;
-  wire [5:0] b_sc_dll_lock_threshold[3];
-  wire [1:0] b_sc_dll_confirm_count_select[3];
-  wire [2:0] b_sc_gwt_startup_enable;
-  wire [2:0] b_sc_gwt_dll_locked;
-  wire [3:0] b_sc_prbs_cnt_lr0[3];
-  wire [3:0] b_sc_prbs_cnt_lr1[3];
-  wire [3:0] b_sc_prbs_cnt_lr2[3];
-  wire [3:0] b_sc_prbs_cnt_lr3[3];
-  wire [3:0] b_sc_prbs_cnt_lr4[3];
-  wire [3:0] b_sc_prbs_cnt_lr5[3];
-  wire [5:0] b_sc_prbs_mode[3];
-  wire [23:0] b_sc_prbs_on[3];
-  wire [3:0] b_sc_prbs_error_lr0[3];
-  wire [3:0] b_sc_prbs_error_lr1[3];
-  wire [3:0] b_sc_prbs_error_lr2[3];
-  wire [3:0] b_sc_prbs_error_lr3[3];
-  wire [3:0] b_sc_prbs_error_lr4[3];
-  wire [3:0] b_sc_prbs_error_lr5[3];
-  wire [23:0] b_sc_prbs_valid[3];
-
-  assign b_sc_watchdog_en = 3'b111;
-  assign b_sc_timeout_en = 3'b111;
-  assign b_sc_timeout_count_dll_gwt_psi_set[3] = {3{5'b1_1110}};
-  assign b_sc_timeout_count_dll_data_agg_set[3] = {3{8'b1111_1110}};
-  assign b_sc_data_gating_en = 3'b111;
-  assign b_sc_re_init_en = 3'b111;
-  assign b_sc_enable_channel[3] = {3{24'hFF_FFFF}};
-  assign b_sc_track_mode_lr0[3] = {3{2'b01}};
-  assign b_sc_track_mode_lr1[3] = {3{2'b01}};
-  assign b_sc_track_mode_lr2[3] = {3{2'b01}};
-  assign b_sc_track_mode_lr3[3] = {3{2'b01}};
-  assign b_sc_track_mode_lr4[3] = {3{2'b01}};
-  assign b_sc_track_mode_lr5[3] = {3{2'b01}};
-  assign b_sc_train_channel_lr0[3] = {3{4'b0000}};
-  assign b_sc_train_channel_lr1[3] = {3{4'b0000}};
-  assign b_sc_train_channel_lr2[3] = {3{4'b0000}};
-  assign b_sc_train_channel_lr3[3] = {3{4'b0000}};
-  assign b_sc_train_channel_lr4[3] = {3{4'b0000}};
-  assign b_sc_train_channel_lr5[3] = {3{4'b0000}};
-  assign b_sc_phase_set_lr0[3] = {3{16'b0010_0010_0010_0010}};
-  assign b_sc_phase_set_lr1[3] = {3{16'b0010_0010_0010_0010}};
-  assign b_sc_phase_set_lr2[3] = {3{16'b0010_0010_0010_0010}};
-  assign b_sc_phase_set_lr3[3] = {3{16'b0010_0010_0010_0010}};
-  assign b_sc_phase_set_lr4[3] = {3{16'b0010_0010_0010_0010}};
-  assign b_sc_phase_set_lr5[3] = {3{16'b0010_0010_0010_0010}};
-  assign b_sc_uplink_scrambler_bypass = 3'b111;
-  assign b_sc_uplink_scrambler_rst = 3'b000;
-  assign b_uplink_scrambler_rst = b_sc_uplink_scrambler_rst || {3{BOT_RSTB}};
-  assign b_sc_uplink_fec_bypass = 3'b111;
-  assign b_sc_uplink_interleaver_bypass = 3'b111;
-  assign b_sc_uplink_test_pattern[3] = {3{4'b0000}};
-  assign b_sc_uplink_constant_test_pattern[3] = {3{32'd1}};
-  assign b_sc_gwt_psi_en = 3'b111;
-  assign b_sc_dll_lock_threshold[3] = {3{6'd10}};
-  assign b_sc_dll_confirm_count_select[3] = {3{2'd1}};
-  assign b_sc_gwt_startup_enable = 3'b111;
-  assign b_sc_prbs_cnt_lr0[3] = {3{4'hF}};
-  assign b_sc_prbs_cnt_lr1[3] = {3{4'hF}};
-  assign b_sc_prbs_cnt_lr2[3] = {3{4'hF}};
-  assign b_sc_prbs_cnt_lr3[3] = {3{4'hF}};
-  assign b_sc_prbs_cnt_lr4[3] = {3{4'hF}};
-  assign b_sc_prbs_cnt_lr5[3] = {3{4'hF}};
-  assign b_sc_prbs_mode[3] = {3{6'd0}};
-  assign b_sc_prbs_on[3] = {3{24'd0}};
-
   generate
     for (i = 0; i < 3; i = i + 1) begin : g_b_hsch
       hi_speed_ch hi_speed_ch (
@@ -648,12 +642,7 @@ slow_control bottom_slow_control (
       );
     end
   endgenerate
-
-  assign PMRD = TOP_PMRD || BOT_PMRD;
-  assign SCRD = TOP_SCRD || BOT_SCRD;
-
 endmodule
-
 
 module reset_sync (  //async reset sync release
     input  wire clk_i,
@@ -678,7 +667,6 @@ module reset_sync (  //async reset sync release
   wire reset_internal = sreg[2];
   wire reset_internal_voted = reset_internal;
   assign sync_reset_o = reset_internal_voted;
-
 endmodule
 
 module clock_manager (
@@ -694,20 +682,29 @@ module clock_manager (
     output wire clk320_o
 );
 
-  reg [3:0] cnt;
+  reg [2:0] cnt;
+  wire rst_risedge;
+  reg rst_resampled;
+  reg rst_delay;
 
   always @(posedge clk_i) begin
-    if (rst_i) cnt = 0;
+    rst_resampled <= #1 rst_i;
+    rst_delay <= #1 rst_resampled;
+  end
+
+  assign rst_risedge = rst_resampled & ~rst_delay;
+
+  always @(posedge clk_i) begin
+    if (rst_risedge) cnt = 0;
     else cnt <= #1 cnt + 1;
   end
 
-  assign clk320_o = cnt[0];
-  assign clk160_o = cnt[1];
-  assign clk80_o = cnt[2];
-  assign clk40_o = cnt[3];
-  assign clk40fsm_o = cnt[3];
-  assign clk_pm_sc_o = cnt[3];
-  assign clk_sc_o = cnt[3];
-  assign sbb_clk_o = cnt[1];
-
+  assign clk320_o = !clk_i;
+  assign clk160_o = !cnt[0];
+  assign clk80_o = !cnt[1];
+  assign clk40_o = !cnt[2];
+  assign clk40fsm_o = !cnt[2];
+  assign clk_pm_sc_o = !cnt[2];
+  assign clk_sc_o = !cnt[2];
+  assign sbb_clk_o = !cnt[0];
 endmodule

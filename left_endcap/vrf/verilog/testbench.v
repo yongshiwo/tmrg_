@@ -14,11 +14,13 @@ module testbench;
   parameter ClkPeriod40 = 25_000_000;
 
   reg clk40, clk80, clk160, clk320, clk5G12, clk10G24;
-  reg clk160sr;
-  reg rst;
+  reg  clk160sr;
+  reg  rst;
+  wire rst_b;
+  assign rst_b = !rst;
   wire [143:0] data_from_rsu;
-  wire [5:0] data_off_chip;
-  wire [143:0] channel_locked;
+  wire [  5:0] data_off_chip;
+  reg  [143:0] channel_locked;
 
   //serializers
   parameter IdleWord = 8'hA5;
@@ -75,15 +77,15 @@ module testbench;
 
 `else
   lec lec (
-      .HSDATATOP_p_o(),
+      .HSDATATOP_p_o(data_off_chip[5:3]),
       .HSDATATOP_n_o(),
       .PMWR_p_i(),
       .PMWR_n_i(),
       .PMRD_p_o(),
       .PMRD_n_o(),
-      .GCLK_p_i(),
+      .GCLK_p_i(clk320),
       .GCLK_n_i(),
-      .GRSTB_p_i(),
+      .GRSTB_p_i(rst_b),
       .GRSTB_n_i(),
       .SYNC_p_i(),
       .SYNC_n_i(),
@@ -91,7 +93,7 @@ module testbench;
       .SCWR_n_i(),
       .SCRD_p_o(),
       .SCRD_n_o(),
-      .HSDATABOT_p_o(),
+      .HSDATABOT_p_o(data_off_chip[2:0]),
       .HSDATABOT_n_o(),
 
       // top mosaix connections
@@ -109,7 +111,7 @@ module testbench;
       .t_sbb_scwr_n_o(),
       .t_sbb_scrd_p_i(),
       .t_sbb_scrd_n_i(),
-      .t_sbb_tx_data_p_i(),
+      .t_sbb_tx_data_p_i(data_from_rsu[143:72]),
       .t_sbb_tx_data_n_i(),
       .t_sbb_pmaddr_p_o(),
       .t_sbb_pmaddr_n_o(),
@@ -137,7 +139,7 @@ module testbench;
       .b_sbb_scwr_n_o(),
       .b_sbb_scrd_p_i(),
       .b_sbb_scrd_n_i(),
-      .b_sbb_tx_data_p_i(),
+      .b_sbb_tx_data_p_i(data_from_rsu[71:0]),
       .b_sbb_tx_data_n_i(),
       .b_sbb_pmaddr_p_o(),
       .b_sbb_pmaddr_n_o(),
@@ -161,7 +163,7 @@ module testbench;
           .rst_i(rst),
           .data_i(data_off_chip[i]),
           .data_word_i(fec_word_encoded),
-          .channel_locked_i(channel_locked),
+          .channel_locked_i(channel_locked[23:0]),
           .data_o(data_deserialized[i]),
           .data_avail_o(data_avail[i])
       );
@@ -357,12 +359,18 @@ module testbench;
     clk320 = 0;
     clk5G12 = 0;
     clk10G24 = 0;
+    rst = 0;
+    channel_locked = 144'd0;
+    @(posedge clk40);
     rst = 1;
 
     #3000ns;
     rst = 0;
 
-    #10us;
+    #8us;
+    channel_locked = 144'hFFFF_FFFF_FFFF_FFFF_FFFF_FFFF_FFFF_FFFF_FFFF;
+
+    #3us;
     $display("Test PASSED");
     $finish;
   end
