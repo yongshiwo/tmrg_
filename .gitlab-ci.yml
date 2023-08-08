@@ -55,7 +55,7 @@ build_doc:
     paths:
     - build_doc
     expire_in: 1 hour
-  #rules:
-  #  - changes:
-  #    - docs/**/*
-  #    - mkdocs.yml
+  rules:
+    - changes:
+      - docs/**/*
+      - mkdocs.yml
