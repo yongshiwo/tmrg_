@@ -296,10 +296,10 @@ module mosaix (
       .b_sbb_pmwr_n_i(b_sbb_pmwr_n[index]),\
       .b_sbb_pmwr_p_o(b_sbb_pmwr_p[index+1]),\
       .b_sbb_pmwr_n_o(b_sbb_pmwr_n[index+1]),\
-      .b_sbb_pmrd_p_o(b_sbb_pmrd_p[index+1]),\
-      .b_sbb_pmrd_n_o(b_sbb_pmrd_n[index+1]),\
-      .b_sbb_pmrd_p_i(b_sbb_pmrd_p[index]),\
-      .b_sbb_pmrd_n_i(b_sbb_pmrd_n[index])\
+      .b_sbb_pmrd_p_o(b_sbb_pmrd_p[index]),\
+      .b_sbb_pmrd_n_o(b_sbb_pmrd_n[index]),\
+      .b_sbb_pmrd_p_i(b_sbb_pmrd_p[index+1]),\
+      .b_sbb_pmrd_n_i(b_sbb_pmrd_n[index+1])\
     );
 
   `RSU(0)

@@ -171,8 +171,8 @@ module rsu (
   wire [4*3-1:0] sbb_scrd_local_n;
   wire [4*72-1:0] sbb_tx_data_o_p;
   wire [4*72-1:0] sbb_tx_data_o_n;
-  wire [4*72-1-3:0] sbb_tx_data_i_p;
-  wire [4*72-1-3:0] sbb_tx_data_i_n;
+  wire [4*72-1:0] sbb_tx_data_i_p;
+  wire [4*72-1:0] sbb_tx_data_i_n;
   wire [12-1:0] sbb_tx_data_local_p;
   wire [12-1:0] sbb_tx_data_local_n;
   wire [4-1:0] sbb_pmclk_i_p;
@@ -201,33 +201,33 @@ module rsu (
   wire [4*3-1:0] sbb_pmrd_local_n;
 
   // sensor tile wire definitions
-  wire [12*5-1:0] addr_local_p;
-  wire [12*5-1:0] addr_local_n;
-  wire [12-1:0] clk_local_p;
-  wire [12-1:0] clk_local_n;
-  wire [12-1:0] rst_bar_local_p;
-  wire [12-1:0] rst_bar_local_n;
-  wire [12-1:0] sync_local_p;
-  wire [12-1:0] sync_local_n;
-  wire [12-1:0] scclk_local_p;
-  wire [12-1:0] scclk_local_n;
-  wire [12-1:0] scwr_local_p;
-  wire [12-1:0] scwr_local_n;
-  wire [12-1:0] scrd_local_p;
-  wire [12-1:0] scrd_local_n;
-  wire [12-1:0] tx_data_local_p;
-  wire [12-1:0] tx_data_local_n;
-  wire [12-1:0] pmclk_local_p;
-  wire [12-1:0] pmclk_local_n;
-  wire [12-1:0] pmrstb_local_p;
-  wire [12-1:0] pmrstb_local_n;
-  wire [12-1:0] pmwr_local_p;
-  wire [12-1:0] pmwr_local_n;
-  wire [12-1:0] pmrd_local_p;
-  wire [12-1:0] pmrd_local_n;
-  wire [12-1:0] imon_pad_io;
-  wire [12-1:0] vmon_pad_io;
-  wire [12-1:0] vref_pad_io;
+  wire [4*3*5-1:0] addr_local_p;
+  wire [4*3*5-1:0] addr_local_n;
+  wire [4*3-1:0] clk_local_p;
+  wire [4*3-1:0] clk_local_n;
+  wire [4*3-1:0] rst_bar_local_p;
+  wire [4*3-1:0] rst_bar_local_n;
+  wire [4*3-1:0] sync_local_p;
+  wire [4*3-1:0] sync_local_n;
+  wire [4*3-1:0] scclk_local_p;
+  wire [4*3-1:0] scclk_local_n;
+  wire [4*3-1:0] scwr_local_p;
+  wire [4*3-1:0] scwr_local_n;
+  wire [4*3-1:0] scrd_local_p;
+  wire [4*3-1:0] scrd_local_n;
+  wire [4*3-1:0] tx_data_local_p;
+  wire [4*3-1:0] tx_data_local_n;
+  wire [4*3-1:0] pmclk_local_p;
+  wire [4*3-1:0] pmclk_local_n;
+  wire [4*3-1:0] pmrstb_local_p;
+  wire [4*3-1:0] pmrstb_local_n;
+  wire [4*3-1:0] pmwr_local_p;
+  wire [4*3-1:0] pmwr_local_n;
+  wire [4*3-1:0] pmrd_local_p;
+  wire [4*3-1:0] pmrd_local_n;
+  wire [4*3-1:0] imon_pad_io;
+  wire [4*3-1:0] vmon_pad_io;
+  wire [4*3-1:0] vref_pad_io;
 
   // stitched backbone wrapper module definition
   `define SBB_BUFFER_WRAPPER(mname, index) \
@@ -238,8 +238,8 @@ module rsu (
         .sbb_addr_n_i(sbb_addr_i_n[5*index+4:5*index]),\
         .sbb_addr_p_o(sbb_addr_o_p[5*index+4:5*index]),\
         .sbb_addr_n_o(sbb_addr_o_n[5*index+4:5*index]),\
-        .sbb_addr_local_p_o(sbb_addr_local_p[12*index+11:12*index]),\
-        .sbb_addr_local_n_o(sbb_addr_local_n[12*index+11:12*index]),\
+        .sbb_addr_local_p_o(sbb_addr_local_p[15*index+14:15*index]),\
+        .sbb_addr_local_n_o(sbb_addr_local_n[15*index+14:15*index]),\
         .sbb_clk_p_i(sbb_clk_i_p[index]),\
         .sbb_clk_n_i(sbb_clk_i_n[index]),\
         .sbb_clk_p_o(sbb_clk_o_p[index]),\
@@ -276,10 +276,10 @@ module rsu (
         .sbb_scrd_n_i(sbb_scrd_i_n[index]),\
         .sbb_scrd_local_p_i(sbb_scrd_local_p[3*index+2:3*index]),\
         .sbb_scrd_local_n_i(sbb_scrd_local_n[3*index+2:3*index]),\
-        .sbb_tx_data_p_o(sbb_tx_data_o_p[72*(index+0)+71:72*(index+0)]),\
-        .sbb_tx_data_n_o(sbb_tx_data_o_n[72*(index+0)+71:72*(index+0)]),\
-        .sbb_tx_data_p_i(sbb_tx_data_i_p[(72-3)*(index+0)+(71-3):(72-3)*(index+0)]),\
-        .sbb_tx_data_n_i(sbb_tx_data_i_n[(72-3)*(index+0)+(71-3):(72-3)*(index+0)]),\
+        .sbb_tx_data_p_o(sbb_tx_data_o_p[72*index+71:72*index]),\
+        .sbb_tx_data_n_o(sbb_tx_data_o_n[72*index+71:72*index]),\
+        .sbb_tx_data_p_i(sbb_tx_data_i_p[72*index+71:72*index]),\
+        .sbb_tx_data_n_i(sbb_tx_data_i_n[72*index+71:72*index]),\
         .sbb_tx_data_local_p_i(sbb_tx_data_local_p[3*index+2:3*index]),\
         .sbb_tx_data_local_n_i(sbb_tx_data_local_n[3*index+2:3*index]),\
         .sbb_pmclk_p_i(sbb_pmclk_i_p[index]),\
@@ -346,7 +346,7 @@ module rsu (
       .vref_pad_io(vref_pad_io[index])\
     );
 
-  `SENSOR_TILE(sensor_tile_dummy, 0, 32, 512, 100)
+  `SENSOR_TILE(sensor_tile, 0, 32, 512, 100)
   `SENSOR_TILE(sensor_tile_dummy, 1, 32, 512, 100)
   `SENSOR_TILE(sensor_tile_dummy, 2, 32, 512, 100)
   `SENSOR_TILE(sensor_tile_dummy, 3, 32, 512, 100)
@@ -357,7 +357,7 @@ module rsu (
   `SENSOR_TILE(sensor_tile_dummy, 8, 32, 512, 100)
   `SENSOR_TILE(sensor_tile_dummy, 9, 32, 512, 100)
   `SENSOR_TILE(sensor_tile_dummy, 10, 32, 512, 100)
-  `SENSOR_TILE(sensor_tile, 11, 32, 512, 100)
+  `SENSOR_TILE(sensor_tile_dummy, 11, 32, 512, 100)
 
   `SBB_BUFFER_WRAPPER(sbb_buffer_wrapper, 0)
   `SBB_BUFFER_WRAPPER(sbb_buffer_wrapper, 1)
@@ -381,8 +381,8 @@ module rsu (
   assign sbb_scrd_i_n[0] = sbb_scrd_o_n[1];  // comes from sbb1
   assign sbb_scrd_local_p[2:0] = scrd_local_p[2:0];  // comes from tiles 2-0
   assign sbb_scrd_local_n[2:0] = scrd_local_n[2:0];  // comes from tiles 2-0
-  assign sbb_tx_data_i_p[1*(72-3)-1:0*(72-3)] = sbb_tx_data_o_p[2*(72-3)-1:1*(72-3)];  // comes from sbb1
-  assign sbb_tx_data_i_n[1*(72-3)-1:0*(72-3)] = sbb_tx_data_o_n[2*(72-3)-1:1*(72-3)];  // comes from sbb1
+  assign sbb_tx_data_i_p[72*0+71:72*0] = sbb_tx_data_o_p[72*1+71:72*1];  // comes from sbb1
+  assign sbb_tx_data_i_n[72*0+71:72*0] = sbb_tx_data_o_n[72*1+71:72*1];  // comes from sbb1
   assign sbb_tx_data_local_p[2:0] = tx_data_local_p[2:0];  // comes from tiles 2-0
   assign sbb_tx_data_local_n[2:0] = tx_data_local_n[2:0];  // comes from tiles 2-0
   assign sbb_pmclk_i_p[0] = t_sbb_pmclk_p_i;  // comes from block input
@@ -411,8 +411,8 @@ module rsu (
   assign sbb_scrd_i_n[1] = t_sbb_scrd_n_i;  // comes from input
   assign sbb_scrd_local_p[5:3] = scrd_local_p[5:3];  // comes from tiles 5-3
   assign sbb_scrd_local_n[5:3] = scrd_local_n[5:3];  // comes from tiles 5-3
-  assign sbb_tx_data_i_p[2*(72-3)-1:1*(72-3)] = t_sbb_tx_data_p_i;  // comes from block input
-  assign sbb_tx_data_i_n[2*(72-3)-1:1*(72-3)] = t_sbb_tx_data_n_i;  // comes from block input
+  assign sbb_tx_data_i_p[72*1+71:72*1] = t_sbb_tx_data_p_i;  // comes from block input
+  assign sbb_tx_data_i_n[72*1+71:72*1] = t_sbb_tx_data_n_i;  // comes from block input
   assign sbb_tx_data_local_p[5:3] = tx_data_local_p[5:3];  // comes from tiles 5-3
   assign sbb_tx_data_local_n[5:3] = tx_data_local_n[5:3];  // comes from tiles 5-3
   assign sbb_pmclk_i_p[1] = sbb_pmclk_o_p[0];  // comes from sbb0
@@ -441,8 +441,8 @@ module rsu (
   assign sbb_scrd_i_n[2] = sbb_scrd_o_n[3];  // comes from sbb3
   assign sbb_scrd_local_p[8:6] = scrd_local_p[8:6];  // comes from tiles 8-6
   assign sbb_scrd_local_n[8:6] = scrd_local_n[8:6];  // comes from tiles 8-6
-  assign sbb_tx_data_i_p[3*(72-3)-1:2*(72-3)] = sbb_tx_data_o_p[4*(72-3)-1:3*(72-3)];  // comes from sbb3
-  assign sbb_tx_data_i_n[3*(72-3)-1:2*(72-3)] = sbb_tx_data_o_n[4*(72-3)-1:3*(72-3)];  // comes from sbb3
+  assign sbb_tx_data_i_p[72*2+71:72*2] = sbb_tx_data_o_p[72*3+71:72*3];  // comes from sbb3
+  assign sbb_tx_data_i_n[72*2+71:72*2] = sbb_tx_data_o_n[72*3+71:72*3];  // comes from sbb3
   assign sbb_tx_data_local_p[8:6] = tx_data_local_p[8:6];  // comes from tiles 8-6
   assign sbb_tx_data_local_n[8:6] = tx_data_local_n[8:6];  // comes from tiles 8-6
   assign sbb_pmclk_i_p[3] = b_sbb_pmclk_p_i;  // comes from block input
@@ -471,8 +471,8 @@ module rsu (
   assign sbb_scrd_i_n[3] = b_sbb_scrd_n_i;  // comes from input
   assign sbb_scrd_local_p[11:9] = scrd_local_p[11:9];  // comes from tiles 11-9
   assign sbb_scrd_local_n[11:9] = scrd_local_n[11:9];  // comes from tiles 11-9
-  assign sbb_tx_data_i_p[4*(72-3)-1:3*(72-3)] = b_sbb_tx_data_p_i;  // comes from block input
-  assign sbb_tx_data_i_n[4*(72-3)-1:3*(72-3)] = b_sbb_tx_data_n_i;  // comes from block input
+  assign sbb_tx_data_i_p[72*3+71:72*3] = b_sbb_tx_data_p_i;  // comes from block input
+  assign sbb_tx_data_i_n[72*3+71:72*3] = b_sbb_tx_data_n_i;  // comes from block input
   assign sbb_tx_data_local_p[11:9] = tx_data_local_p[11:9];  // comes from tiles 11-9
   assign sbb_tx_data_local_n[11:9] = tx_data_local_n[11:9];  // comes from tiles 11-9
   assign sbb_pmclk_i_p[3] = sbb_pmclk_o_p[2];  // comes from sbb2
@@ -519,8 +519,8 @@ module rsu (
   assign t_sbb_scwr_n_o = sbb_scwr_o_n[1];  // from sbb 1
   assign t_sbb_scrd_p_o = sbb_scrd_o_p[0];  // from sbb 0
   assign t_sbb_scrd_n_o = sbb_scrd_o_n[0];  // from sbb 0
-  assign t_sbb_tx_data_p_o = sbb_tx_data_o_p[0];  // from sbb 0
-  assign t_sbb_tx_data_n_o = sbb_tx_data_o_n[0];  // from sbb 0
+  assign t_sbb_tx_data_p_o = sbb_tx_data_o_p[72*0+71:72*0];  // from sbb 0
+  assign t_sbb_tx_data_n_o = sbb_tx_data_o_n[72*0+71:72*0];  // from sbb 0
   assign t_sbb_pmclk_p_o = sbb_pmclk_o_p[1];  // from sbb 1
   assign t_sbb_pmclk_n_o = sbb_pmclk_o_n[1];  // from sbb 1
   assign t_sbb_pmrstb_p_o = sbb_pmrstb_o_p[1];  // from sbb 1
@@ -544,8 +544,8 @@ module rsu (
   assign b_sbb_scwr_n_o = sbb_scwr_o_n[3];  // from sbb 3
   assign b_sbb_scrd_p_o = sbb_scrd_o_p[2];  // from sbb 2
   assign b_sbb_scrd_n_o = sbb_scrd_o_n[2];  // from sbb 2
-  assign b_sbb_tx_data_p_o = sbb_tx_data_o_p[2];  // from sbb 2
-  assign b_sbb_tx_data_n_o = sbb_tx_data_o_n[2];  // from sbb 2
+  assign b_sbb_tx_data_p_o = sbb_tx_data_o_p[72*2+71:72*2];  // from sbb 2
+  assign b_sbb_tx_data_n_o = sbb_tx_data_o_n[72*2+71:72*2];  // from sbb 2
   assign b_sbb_pmclk_p_o = sbb_pmclk_o_p[3];  // from sbb 3
   assign b_sbb_pmclk_n_o = sbb_pmclk_o_n[3];  // from sbb 3
   assign b_sbb_pmrstb_p_o = sbb_pmrstb_o_p[3];  // from sbb 3

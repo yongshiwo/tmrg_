@@ -29,8 +29,8 @@ module sbb_buffer_wrapper #(
     input wire [4:0] sbb_addr_n_i,  // static addr,     from the sbb on the left
     output wire [4:0] sbb_addr_p_o,  // static addr + 1, to the sbb on the right
     output wire [4:0] sbb_addr_n_o,  // static addr + 1, to the sbb on the right
-    output wire [3*4-1:0] sbb_addr_local_p_o,  // static addr + 1, to each tile; [:5] -> tile1, [4:0] -> tile0
-    output wire [3*4-1:0] sbb_addr_local_n_o,  // static addr + 1, to each tile; [:5] -> tile1, [4:0] -> tile0
+    output wire [3*5-1:0] sbb_addr_local_p_o,  // static addr + 1, to each tile; [:5] -> tile1, [4:0] -> tile0
+    output wire [3*5-1:0] sbb_addr_local_n_o,  // static addr + 1, to each tile; [:5] -> tile1, [4:0] -> tile0
 
     input  wire         sbb_clk_p_i,        // 160 MHz clock, from the sbb on the left
     input  wire         sbb_clk_n_i,        // 160 MHz clock, from the sbb on the left
@@ -74,12 +74,12 @@ module sbb_buffer_wrapper #(
     input  wire [3-1:0] sbb_scrd_local_p_i,  // slow control read, from each tile
     input  wire [3-1:0] sbb_scrd_local_n_i,  // slow control read, from each tile
 
-    output wire [  72-1:0] sbb_tx_data_p_o,        // 72x 160Mbps link, to the sbb on the left
-    output wire [  72-1:0] sbb_tx_data_n_o,        // 72x 160Mbps link, to the sbb on the left
-    input  wire [72-3-1:0] sbb_tx_data_p_i,        // 72x -3 160Mbps link, from the sbb on the right
-    input  wire [72-3-1:0] sbb_tx_data_n_i,        // 72x -3 160Mbps link, from the sbb on the right
-    input  wire [   3-1:0] sbb_tx_data_local_p_i,  // 160Mbps link, from each tile
-    input  wire [   3-1:0] sbb_tx_data_local_n_i,  // 160Mbps link, from each tile
+    output wire [72-1:0] sbb_tx_data_p_o,        // 72x 160Mbps link, to the sbb on the left
+    output wire [72-1:0] sbb_tx_data_n_o,        // 72x 160Mbps link, to the sbb on the left
+    input  wire [72-1:0] sbb_tx_data_p_i,        // 72x160Mbps link, from the sbb on the right
+    input  wire [72-1:0] sbb_tx_data_n_i,        // 72x160Mbps link, from the sbb on the right
+    input  wire [ 3-1:0] sbb_tx_data_local_p_i,  // 160Mbps link, from each tile
+    input  wire [ 3-1:0] sbb_tx_data_local_n_i,  // 160Mbps link, from each tile
 
     input  wire         sbb_pmclk_p_i,        // 2.5 MHz power mngt clk, from the sbb on the left
     input  wire         sbb_pmclk_n_i,        // 2.5 MHz power mngt clk, from the sbb on the left
@@ -178,16 +178,16 @@ module sbb_buffer_wrapper #(
 
   end
 
-  assign tx_data = sbb_tx_data_p_i & tx_data_enable;
-  assign sbb_tx_data_p_o = {tx_data, sbb_tx_data_local_p_i};
-  assign sbb_tx_data_n_o = {~tx_data, sbb_tx_data_local_n_i};
+  assign tx_data = sbb_tx_data_p_i[72-3-1:0] & tx_data_enable;
+  assign sbb_tx_data_p_o = {sbb_tx_data_p_i, sbb_tx_data_local_p_i};
+  assign sbb_tx_data_n_o = {~sbb_tx_data_p_i, sbb_tx_data_local_n_i};
 
   // address incrementer; should it be its own block?
   assign sbb_addr = sbb_addr_p_i + 1;
   assign sbb_addr_p_o = sbb_addr;
-  assign sbb_addr_p_o = ~sbb_addr;
+  assign sbb_addr_n_o = ~sbb_addr;
   assign sbb_addr_local_p_o = {3{sbb_addr}};
-  assign sbb_addr_local_p_o = {3{~sbb_addr}};
+  assign sbb_addr_local_n_o = {3{~sbb_addr}};
 
   // slow control to configure drivers? Top1Bottom0 parameter is to help set with the address
   // pm_slowcontrol pm_slowcontrol_inst ();

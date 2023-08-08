@@ -144,7 +144,7 @@ test(
 )
 
 # #####################################################################
-# mosaix studies
+# mosaix chip
 for view in ["_skeleton"]:
     if view == "_skeleton":
         target(
@@ -152,11 +152,10 @@ for view in ["_skeleton"]:
             top="mosaix",
             rtl_files=mosaix_rtl_files,
             includes=[
-                "periphery",
+                "sensor_tile",
             ],
             libs=[
                 "TPS65ISC_STD_12T_1P2V_LVT",
-                "pixel_matrix_skeleton",
             ],
         )
         env(
@@ -172,5 +171,11 @@ for view in ["_skeleton"]:
         name="compilation_test",
         includes=["mosaix" + view + "_base_env"],
         vrf_files=["vrf/verilog/compilation_test.v"],
+        default_sim="xcelium",
+    )
+    test(
+        name="sanity_test",
+        includes=["mosaix" + view + "_base_env"],
+        vrf_files=["vrf/verilog/mosaix_sanity_test.v"],
         default_sim="xcelium",
     )
