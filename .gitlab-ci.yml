@@ -14,7 +14,7 @@ lint:
   stage: lint
   script:
   - - uname -v
-    - echo $SHELL
+    - echo ${SHELL}
     # Install necessary packages and updates
     - export DEBIAN_FRONTEND=noninteractive
     - apt-get update -y
@@ -30,7 +30,7 @@ build_doc:
   script:
     # Get machine info
   - - uname -v
-    - echo $SHELL
+    - echo ${SHELL}
     # Install necessary packages and updates
     - export DEBIAN_FRONTEND=noninteractive
     - apt-get update -y
@@ -39,18 +39,18 @@ build_doc:
     # Install mkdocs
     - pip install mkdocs==${MKDOCS_VERSION} mkdocs-material==${MATERIAL_VERSION} mkdocs-static-i18n==${I18NSTATIC_VERSION}
     # Build documentation
-    - mkdir -p build_doc/$CI_COMMIT_BRANCH
-    - "sed -i 's@site_url: https://mosaixdocs.docs.cern.ch@site_url: https://mosaixdocs.docs.cern.ch/'\"$CI_COMMIT_BRANCH\"'@' mkdocs.yml"
-    - mkdocs build -d build_doc/$CI_COMMIT_BRANCH
+    - mkdir -p build_doc/${CI_COMMIT_BRANCH}
+    - "sed -i 's@site_url: https://mosaixdocs.docs.cern.ch@site_url: https://mosaixdocs.docs.cern.ch/'\"${CI_COMMIT_BRANCH}\"'@' mkdocs.yml"
+    - mkdocs build -d build_doc/${CI_COMMIT_BRANCH}
     # kinit
     - echo "${MOSAIX_SERVICE_ACCOUNT_PASSWORD}" | kinit -f mosaix@CERN.CH
     - klist
     # copy htaccess for access control
-    - cp docs/htaccess build_doc/$CI_COMMIT_BRANCH/.htaccess
+    - cp docs/htaccess build_doc/${CI_COMMIT_BRANCH}/.htaccess
     # upload to eos
-    - ssh ${SSH_OPTIONS} mosaix@lxplus "rm -rf ${EOS_PATH}/$CI_COMMIT_BRANCH"
-    - ssh ${SSH_OPTIONS} mosaix@lxplus "mkdir -p ${EOS_PATH}/$CI_COMMIT_BRANCH"
-    - scp -r ${SSH_OPTIONS} build_doc/$CI_COMMIT_BRANCH mosaix@lxplus:${EOS_PATH}/.
+    - ssh ${SSH_OPTIONS} mosaix@lxplus "rm -rf ${EOS_PATH}/${CI_COMMIT_BRANCH}"
+    - ssh ${SSH_OPTIONS} mosaix@lxplus "mkdir -p ${EOS_PATH}/${CI_COMMIT_BRANCH}"
+    - scp -r ${SSH_OPTIONS} build_doc/${CI_COMMIT_BRANCH} mosaix@lxplus:${EOS_PATH}/.
   artifacts:
     paths:
     - build_doc
