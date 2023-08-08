@@ -32,4 +32,8 @@ nav:
     - Overview: slow_control_overview.md
     - Endpoint Register Map:
         - SC LEC: gen/sc_lec_regs.md
+        - SC Tile Bias: gen/sc_tile_bias_regs.md
+        - SC Tile Periphery: gen/sc_tile_periphery_regs.md
         - PM LEC: gen/pm_lec_regs.md
+        - PM Tile: gen/pm_tile_regs.md
+        - PM SBB: gen/pm_sbb_regs.md
