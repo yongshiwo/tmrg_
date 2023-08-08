@@ -17,8 +17,8 @@
                 line += '<td>'+str(f['msb'])+'</td>'
             else:
                 line += '<td>['+str(f['msb'])+':'+str(f['lsb'])+']</td>'
-            if f['reset']:
-                line += '<td>'+'0x{:x}'.format(r["reset"])+'</td>'
+            if str(f['reset']) != "None":
+                line += '<td>'+'0x{:x}'.format(f["reset"])+'</td>'
             else:
                 line += '<td></td>'
             line += '<td>'+f['desc']+'</td>'

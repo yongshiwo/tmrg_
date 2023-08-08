@@ -13,14 +13,14 @@
   </tr>
 </thead>
 <tbody>
-  <tr><td rowspan="1">rw_1</td><td rowspan="1">rw</td><td rowspan="1">0x0</td><td>f</td><td>0</td><td></td><td>Dummy RW registers</td></tr>
-  <tr><td rowspan="1">rw_2</td><td rowspan="1">rw</td><td rowspan="1">0x1</td><td>f</td><td>0</td><td></td><td>Dummy RW registers</td></tr>
-  <tr><td rowspan="1">rw_3</td><td rowspan="1">rw</td><td rowspan="1">0x2</td><td>f</td><td>0</td><td></td><td>Dummy RW registers</td></tr>
-  <tr><td rowspan="1">rw_4</td><td rowspan="1">rw</td><td rowspan="1">0x3</td><td>f</td><td>0</td><td></td><td>Dummy RW registers</td></tr>
-  <tr><td rowspan="1">rw_5</td><td rowspan="1">rw</td><td rowspan="1">0x4</td><td>f</td><td>0</td><td></td><td>Dummy RW registers</td></tr>
-  <tr><td rowspan="1">rw_6</td><td rowspan="1">rw</td><td rowspan="1">0x5</td><td>f</td><td>0</td><td></td><td>Dummy RW registers</td></tr>
-  <tr><td rowspan="1">rw_7</td><td rowspan="1">rw</td><td rowspan="1">0x6</td><td>f</td><td>0</td><td></td><td>Dummy RW registers</td></tr>
-  <tr><td rowspan="1">rw_8</td><td rowspan="1">rw</td><td rowspan="1">0x7</td><td>f</td><td>0</td><td></td><td>Dummy RW registers</td></tr>
+  <tr><td rowspan="1">rw_1</td><td rowspan="1">rw</td><td rowspan="1">0x0</td><td>f</td><td>0</td><td>0x0</td><td>Dummy RW registers</td></tr>
+  <tr><td rowspan="1">rw_2</td><td rowspan="1">rw</td><td rowspan="1">0x1</td><td>f</td><td>0</td><td>0x0</td><td>Dummy RW registers</td></tr>
+  <tr><td rowspan="1">rw_3</td><td rowspan="1">rw</td><td rowspan="1">0x2</td><td>f</td><td>0</td><td>0x0</td><td>Dummy RW registers</td></tr>
+  <tr><td rowspan="1">rw_4</td><td rowspan="1">rw</td><td rowspan="1">0x3</td><td>f</td><td>0</td><td>0x0</td><td>Dummy RW registers</td></tr>
+  <tr><td rowspan="1">rw_5</td><td rowspan="1">rw</td><td rowspan="1">0x4</td><td>f</td><td>0</td><td>0x0</td><td>Dummy RW registers</td></tr>
+  <tr><td rowspan="1">rw_6</td><td rowspan="1">rw</td><td rowspan="1">0x5</td><td>f</td><td>0</td><td>0x0</td><td>Dummy RW registers</td></tr>
+  <tr><td rowspan="1">rw_7</td><td rowspan="1">rw</td><td rowspan="1">0x6</td><td>f</td><td>0</td><td>0x0</td><td>Dummy RW registers</td></tr>
+  <tr><td rowspan="1">rw_8</td><td rowspan="1">rw</td><td rowspan="1">0x7</td><td>f</td><td>0</td><td>0x0</td><td>Dummy RW registers</td></tr>
   <tr><td rowspan="1">ro_1</td><td rowspan="1">r</td><td rowspan="1">0x8</td><td>f</td><td>[15:0]</td><td></td><td>Dummy RO registers</td></tr>
   <tr><td rowspan="1">ro_2</td><td rowspan="1">r</td><td rowspan="1">0x9</td><td>f</td><td>[15:0]</td><td></td><td>Dummy RO registers</td></tr>
   <tr><td rowspan="1">ro_3</td><td rowspan="1">r</td><td rowspan="1">0xa</td><td>f</td><td>[15:0]</td><td></td><td>Dummy RO registers</td></tr>
