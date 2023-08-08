@@ -4,22 +4,34 @@ addrmap sc_tile_periphery {
     default hw = r;
     default regwidth = 16;
 
-    <% for( $n = 1; $n <= 8; $n += 1 ) { %>
     reg {
         field {
-            desc = "Dummy RW registers";
-        } f = 16'h0;
-    } rw_<%=$n%>;
-    <% } %>
+            desc = "Sets the base clock frequency in the periphery, of which the hits are written and read from the matrix. 1'b0: 20 MHz; 1'b1: 40 MHz.";
+        } base_clk_rate[1] = 1'b0;
+    } clock_config;
 
-    <% for( $n = 1; $n <= 8; $n += 1 ) { %>
+
+    reg {
+        field {
+            desc = "Sets the mode that the matrix hits are readout. 1'b0: frame crop; 1'b1: frame drop.";
+        } rru_mode[1] = 1'b0;
+    } readout_config;
+
+    reg {
+        field {
+            desc = "Sets the integration window mode. 0'b0: Generates a frame pulse on SYNC's rising edge; 1'b1: Generates a self-timed frame pulse when `frame_pulse_threshold` value is reached.";
+        } intg_window_mode[1] = 1'b0;
+        field {
+            desc = "Sets the `frame_pulse_threshold` value.";
+        } intg_window_gen_counter_threshold[15] = 15'h7F00;
+    } integration_window_config;
+
     reg {
         field {
             sw = r;
             hw = rw;
-            desc = "Dummy RO registers";
-        } f[15:0];
-    } ro_<%=$n%>;
-    <% } %>
+            desc = "Integration window counter (16 bits); resetable via slow control command XX";
+        } intg_window_counter[16];
+    } integration_window_readout;
 
 };

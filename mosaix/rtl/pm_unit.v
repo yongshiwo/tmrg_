@@ -111,9 +111,27 @@ module pm_unit #(
       .tile_addr_o(tile_addr_o)  // {rsu(5b), top_bottom(1b), tile(2b)}
   );
 
-  // slow control
-  // pm_endpoint pm_endpoint_inst();
-  assign sbb_pmrd = 0;
+  // ////////////////////////////////////////////////////////////////
+  // reset synchronizer
+  // accepts async reset-low, generates sync-release reset high
+  wire rst;
+  reset_sync reset_sync_clk (
+      .clk_i(sbb_pmclk),
+      .async_reset_b_i(rst_bar),
+      .sync_reset_o(rst)
+  );
+
+  // ////////////////////////////////////////////////////////////////
+  // slow control - carbon copy from mosaix_rtl/slow_control/rtl/gen/pm_tile_endpoint_inst.svh
+  `include "pm_tile_endpoint_inst.svh"
+
+  assign pm_tile_address       = {tile_addr_o, 1'b0};
+  assign pm_tile_bcast_address = {tile_addr_o, 1'b0};
+  assign pm_tile_bcast_enable  = 1'b1;
+  assign pm_tile_clk           = sbb_pmclk;
+  assign pm_tile_rst           = rst;
+  assign pm_tile_wr            = sbb_pmwr;
+  assign sbb_pmrd              = pm_tile_rd;
 
   // power switches macrocell
   pm_power_switches_wrapper pm_power_switches_wrapper_inst ();
