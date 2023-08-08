@@ -2,8 +2,10 @@ variables:
   MKDOCS_VERSION: 1.3.1
   MATERIAL_VERSION: 8.5.3
   I18NSTATIC_VERSION: '0.47'
-  EOS_PATH: /eos/project/m/mosaix-doc/www
+  EOS_PATH: /eos/project/m/mosaix-doc/www-2
   SSH_OPTIONS: -o StrictHostKeyChecking=no -o GSSAPIAuthentication=yes -o GSSAPITrustDNS=yes -o GSSAPIDelegateCredentials=yes
+  LXPLUS_HOST: lxplus
+  BRANCH_NAME: $CI_COMMIT_REF_NAME
 
 stages:
     - lint
@@ -31,6 +33,7 @@ build_doc:
     # Get machine info
   - - uname -v
     - echo ${SHELL}
+    - echo ${BRANCH_NAME}
     # Install necessary packages and updates
     - export DEBIAN_FRONTEND=noninteractive
     - apt-get update -y
@@ -39,18 +42,16 @@ build_doc:
     # Install mkdocs
     - pip install mkdocs==${MKDOCS_VERSION} mkdocs-material==${MATERIAL_VERSION} mkdocs-static-i18n==${I18NSTATIC_VERSION}
     # Build documentation
-    - mkdir -p build_doc/${CI_COMMIT_BRANCH}
-    - "sed -i 's@site_url: https://mosaixdocs.docs.cern.ch@site_url: https://mosaixdocs.docs.cern.ch/'\"${CI_COMMIT_BRANCH}\"'@' mkdocs.yml"
-    - mkdocs build -d build_doc/${CI_COMMIT_BRANCH}
+    - mkdir -p build_doc/${BRANCH_NAME}
+    - "sed -i 's@site_url: https://mosaixdocs.docs.cern.ch@site_url: https://mosaixdocs.docs.cern.ch/'\"${BRANCH_NAME}\"'@' mkdocs.yml"
+    - mkdocs build -d build_doc/${BRANCH_NAME}
     # kinit
     - echo "${MOSAIX_SERVICE_ACCOUNT_PASSWORD}" | kinit -f mosaix@CERN.CH
     - klist
     # copy htaccess for access control
-    - cp docs/htaccess build_doc/${CI_COMMIT_BRANCH}/.htaccess
+    - cp docs/htaccess build_doc/${BRANCH_NAME}/.htaccess
     # upload to eos
-    - ssh ${SSH_OPTIONS} mosaix@lxplus "rm -rf ${EOS_PATH}/${CI_COMMIT_BRANCH}"
-    - ssh ${SSH_OPTIONS} mosaix@lxplus "mkdir -p ${EOS_PATH}/${CI_COMMIT_BRANCH}"
-    - scp -r ${SSH_OPTIONS} build_doc/${CI_COMMIT_BRANCH} mosaix@lxplus:${EOS_PATH}/.
+    - rsync -av -e "ssh -K ${SSH_OPTIONS}" build_doc/${BRANCH_NAME} mosaix@${LXPLUS_HOST}:${EOS_PATH}/.
   artifacts:
     paths:
     - build_doc
