@@ -49,12 +49,13 @@ build_doc:
     - cp docs/htaccess build_doc/$CI_COMMIT_BRANCH/.htaccess
     # upload to eos
     - ssh ${SSH_OPTIONS} mosaix@lxplus "rm -rf ${EOS_PATH}/$CI_COMMIT_BRANCH"
+    - ssh ${SSH_OPTIONS} mosaix@lxplus "mkdir -p ${EOS_PATH}/$CI_COMMIT_BRANCH"
     - scp -r ${SSH_OPTIONS} build_doc/$CI_COMMIT_BRANCH mosaix@lxplus:${EOS_PATH}/.
   artifacts:
     paths:
     - build_doc
     expire_in: 1 hour
-  rules:
-    - changes:
-      - docs/**/*
-      - mkdocs.yml
+  #rules:
+  #  - changes:
+  #    - docs/**/*
+  #    - mkdocs.yml
