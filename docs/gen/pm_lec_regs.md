@@ -1,3 +1,5 @@
+
+
 <table>
 <thead>
   <tr>
@@ -6,40 +8,27 @@
     <th>Register Address</th>
     <th>Field Name</th>
     <th>Field Offset</th>
+    <th>Reset Value</th>
     <th>Description</th>
   </tr>
 </thead>
 <tbody>
-  <tr>
-    <td rowspan="2">Reg 0</td>
-    <td rowspan="2">RW</td>
-    <td rowspan="2">0x00</td>
-    <td>F0</td>
-    <td>[15:1]</td>
-    <td>Dummy field 0</td>
-  </tr>
-  <tr>
-    <td>F1</td>
-    <td>0</td>
-    <td>Dummy field 1</td>
-  </tr>
-  <tr>
-    <td rowspan="3">Reg 0</td>
-    <td rowspan="3">RW</td>
-    <td rowspan="3">0x00</td>
-    <td>F0</td>
-    <td>[15:8]</td>
-    <td>Dummy field 0</td>
-  </tr>
-  <tr>
-    <td>F1</td>
-    <td>[7:5]</td>
-    <td>Dummy field 1</td>
-  </tr>
-  <tr>
-    <td>F2</td>
-    <td>[4:1]</td>
-    <td>Dummy Field 2</td>
-  </tr>
+  <tr><td rowspan="1">rw_1</td><td rowspan="1">rw</td><td rowspan="1">0x0</td><td>f</td><td>0</td><td></td><td>Dummy RW registers</td></tr>
+  <tr><td rowspan="1">rw_2</td><td rowspan="1">rw</td><td rowspan="1">0x1</td><td>f</td><td>0</td><td></td><td>Dummy RW registers</td></tr>
+  <tr><td rowspan="1">rw_3</td><td rowspan="1">rw</td><td rowspan="1">0x2</td><td>f</td><td>0</td><td></td><td>Dummy RW registers</td></tr>
+  <tr><td rowspan="1">rw_4</td><td rowspan="1">rw</td><td rowspan="1">0x3</td><td>f</td><td>0</td><td></td><td>Dummy RW registers</td></tr>
+  <tr><td rowspan="1">rw_5</td><td rowspan="1">rw</td><td rowspan="1">0x4</td><td>f</td><td>0</td><td></td><td>Dummy RW registers</td></tr>
+  <tr><td rowspan="1">rw_6</td><td rowspan="1">rw</td><td rowspan="1">0x5</td><td>f</td><td>0</td><td></td><td>Dummy RW registers</td></tr>
+  <tr><td rowspan="1">rw_7</td><td rowspan="1">rw</td><td rowspan="1">0x6</td><td>f</td><td>0</td><td></td><td>Dummy RW registers</td></tr>
+  <tr><td rowspan="1">rw_8</td><td rowspan="1">rw</td><td rowspan="1">0x7</td><td>f</td><td>0</td><td></td><td>Dummy RW registers</td></tr>
+  <tr><td rowspan="1">ro_1</td><td rowspan="1">r</td><td rowspan="1">0x8</td><td>f</td><td>[15:0]</td><td></td><td>Dummy RO registers</td></tr>
+  <tr><td rowspan="1">ro_2</td><td rowspan="1">r</td><td rowspan="1">0x9</td><td>f</td><td>[15:0]</td><td></td><td>Dummy RO registers</td></tr>
+  <tr><td rowspan="1">ro_3</td><td rowspan="1">r</td><td rowspan="1">0xa</td><td>f</td><td>[15:0]</td><td></td><td>Dummy RO registers</td></tr>
+  <tr><td rowspan="1">ro_4</td><td rowspan="1">r</td><td rowspan="1">0xb</td><td>f</td><td>[15:0]</td><td></td><td>Dummy RO registers</td></tr>
+  <tr><td rowspan="1">ro_5</td><td rowspan="1">r</td><td rowspan="1">0xc</td><td>f</td><td>[15:0]</td><td></td><td>Dummy RO registers</td></tr>
+  <tr><td rowspan="1">ro_6</td><td rowspan="1">r</td><td rowspan="1">0xd</td><td>f</td><td>[15:0]</td><td></td><td>Dummy RO registers</td></tr>
+  <tr><td rowspan="1">ro_7</td><td rowspan="1">r</td><td rowspan="1">0xe</td><td>f</td><td>[15:0]</td><td></td><td>Dummy RO registers</td></tr>
+  <tr><td rowspan="1">ro_8</td><td rowspan="1">r</td><td rowspan="1">0xf</td><td>f</td><td>[15:0]</td><td></td><td>Dummy RO registers</td></tr>
+
 </tbody>
 </table>
