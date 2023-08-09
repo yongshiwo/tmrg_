@@ -169,7 +169,6 @@ for view in ["_skeleton"]:
             name="mosaix" + view + "_base_env",
             target="mosaix" + view,
             vrf_files=[
-            "rtl/sensor_tile_dummy.v",
             ],
         )
 

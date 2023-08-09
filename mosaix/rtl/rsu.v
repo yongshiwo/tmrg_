@@ -230,8 +230,8 @@ module rsu (
   wire [4*3-1:0] vref_pad_io;
 
   // stitched backbone wrapper module definition
-  `define SBB_BUFFER_WRAPPER(mname, index) \
-    mname #(\
+  `define SBB_BUFFER_WRAPPER(index) \
+    sbb_buffer_wrapper #(\
         .Top1Bottom0(index == 0 | index == 1)\
     ) sbb_buffer_wrapper_inst_``index (\
         .sbb_addr_p_i(sbb_addr_i_p[5*index+4:5*index]),\
@@ -309,8 +309,8 @@ module rsu (
     );
 
   // sensor tile module definition
-  `define SENSOR_TILE(mname, index, nr_double_columns, nr_rows, fifo_depth) \
-    mname #(\
+  `define SENSOR_TILE(index, nr_double_columns, nr_rows, fifo_depth) \
+    sensor_tile #(\
       .SensorTileIndex(index),\
       .Top1Bottom0(index < 6),\
       .NumbersOfDoubleColumns(nr_double_columns),\
@@ -346,23 +346,23 @@ module rsu (
       .vref_pad_io(vref_pad_io[index])\
     );
 
-  `SENSOR_TILE(sensor_tile, 0, 32, 512, 100)
-  `SENSOR_TILE(sensor_tile_dummy, 1, 32, 512, 100)
-  `SENSOR_TILE(sensor_tile_dummy, 2, 32, 512, 100)
-  `SENSOR_TILE(sensor_tile_dummy, 3, 32, 512, 100)
-  `SENSOR_TILE(sensor_tile_dummy, 4, 32, 512, 100)
-  `SENSOR_TILE(sensor_tile_dummy, 5, 32, 512, 100)
-  `SENSOR_TILE(sensor_tile_dummy, 6, 32, 512, 100)
-  `SENSOR_TILE(sensor_tile_dummy, 7, 32, 512, 100)
-  `SENSOR_TILE(sensor_tile_dummy, 8, 32, 512, 100)
-  `SENSOR_TILE(sensor_tile_dummy, 9, 32, 512, 100)
-  `SENSOR_TILE(sensor_tile_dummy, 10, 32, 512, 100)
-  `SENSOR_TILE(sensor_tile_dummy, 11, 32, 512, 100)
+  `SENSOR_TILE(0, 32, 512, 100)
+  `SENSOR_TILE(1, 32, 512, 100)
+  `SENSOR_TILE(2, 32, 512, 100)
+  `SENSOR_TILE(3, 32, 512, 100)
+  `SENSOR_TILE(4, 32, 512, 100)
+  `SENSOR_TILE(5, 32, 512, 100)
+  `SENSOR_TILE(6, 32, 512, 100)
+  `SENSOR_TILE(7, 32, 512, 100)
+  `SENSOR_TILE(8, 32, 512, 100)
+  `SENSOR_TILE(9, 32, 512, 100)
+  `SENSOR_TILE(10, 32, 512, 100)
+  `SENSOR_TILE(11, 32, 512, 100)
 
-  `SBB_BUFFER_WRAPPER(sbb_buffer_wrapper, 0)
-  `SBB_BUFFER_WRAPPER(sbb_buffer_wrapper, 1)
-  `SBB_BUFFER_WRAPPER(sbb_buffer_wrapper, 2)
-  `SBB_BUFFER_WRAPPER(sbb_buffer_wrapper, 3)
+  `SBB_BUFFER_WRAPPER(0)
+  `SBB_BUFFER_WRAPPER(1)
+  `SBB_BUFFER_WRAPPER(2)
+  `SBB_BUFFER_WRAPPER(3)
 
   // wire assignments - sbb 0, inputs
   assign sbb_addr_i_p[4:0] = t_sbb_addr_p_i;  // comes from block input
