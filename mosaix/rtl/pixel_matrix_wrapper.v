@@ -85,22 +85,22 @@ module pixel_matrix_wrapper #(
     if (SensorTileIndex == 5) begin : gen_top_tile_5
       `PIXEL_MATRIX_INST(pixel_matrix_skeleton, NumbersOfDoubleColumns, NumbersOfRows)
     end
-    if (SensorTileIndex == 6) begin : gen_top_tile_6
+    if (SensorTileIndex == 6) begin : gen_bot_tile_6
       `PIXEL_MATRIX_INST(pixel_matrix_skeleton, NumbersOfDoubleColumns, NumbersOfRows)
     end
-    if (SensorTileIndex == 7) begin : gen_top_tile_7
+    if (SensorTileIndex == 7) begin : gen_bot_tile_7
       `PIXEL_MATRIX_INST(pixel_matrix_skeleton, NumbersOfDoubleColumns, NumbersOfRows)
     end
-    if (SensorTileIndex == 8) begin : gen_top_tile_8
+    if (SensorTileIndex == 8) begin : gen_bot_tile_8
       `PIXEL_MATRIX_INST(pixel_matrix_skeleton, NumbersOfDoubleColumns, NumbersOfRows)
     end
-    if (SensorTileIndex == 9) begin : gen_top_tile_9
+    if (SensorTileIndex == 9) begin : gen_bot_tile_9
       `PIXEL_MATRIX_INST(pixel_matrix_skeleton, NumbersOfDoubleColumns, NumbersOfRows)
     end
-    if (SensorTileIndex == 10) begin : gen_top_tile_10
+    if (SensorTileIndex == 10) begin : gen_bot_tile_10
       `PIXEL_MATRIX_INST(pixel_matrix_skeleton, NumbersOfDoubleColumns, NumbersOfRows)
     end
-    if (SensorTileIndex == 11) begin : gen_top_tile_11
+    if (SensorTileIndex == 11) begin : gen_bot_tile_11
       `PIXEL_MATRIX_INST(pixel_matrix_skeleton, NumbersOfDoubleColumns, NumbersOfRows)
     end
   endgenerate
