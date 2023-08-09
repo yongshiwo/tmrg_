@@ -14,8 +14,10 @@
   logic cfg_rw_rw_4__f;
   logic cfg_rw_rw_5__f;
   logic cfg_rw_rw_6__f;
-  logic cfg_rw_rw_7__f;
-  logic cfg_rw_rw_8__f;
+  logic [1:0] cfg_rw_rw_mf__f0;
+  logic [1:0] cfg_rw_rw_mf__f1;
+  logic [1:0] cfg_rw_rw_mf__f2;
+  logic [3:0] cfg_wo_wo__cmd;
   logic [15:0] cfg_ro_ro_1__f;
   logic [15:0] cfg_ro_ro_2__f;
   logic [15:0] cfg_ro_ro_3__f;
@@ -32,8 +34,10 @@
     .cfg_rw_rw_4__f (cfg_rw_rw_4__f),
     .cfg_rw_rw_5__f (cfg_rw_rw_5__f),
     .cfg_rw_rw_6__f (cfg_rw_rw_6__f),
-    .cfg_rw_rw_7__f (cfg_rw_rw_7__f),
-    .cfg_rw_rw_8__f (cfg_rw_rw_8__f),
+    .cfg_rw_rw_mf__f0 (cfg_rw_rw_mf__f0),
+    .cfg_rw_rw_mf__f1 (cfg_rw_rw_mf__f1),
+    .cfg_rw_rw_mf__f2 (cfg_rw_rw_mf__f2),
+    .cfg_wo_wo__cmd (cfg_wo_wo__cmd),
     .cfg_ro_ro_1__f (cfg_ro_ro_1__f),
     .cfg_ro_ro_2__f (cfg_ro_ro_2__f),
     .cfg_ro_ro_3__f (cfg_ro_ro_3__f),
