@@ -8,8 +8,10 @@ module sc_tile_bias_regs (
   output logic cfg_rw_rw_4__f,
   output logic cfg_rw_rw_5__f,
   output logic cfg_rw_rw_6__f,
-  output logic cfg_rw_rw_7__f,
-  output logic cfg_rw_rw_8__f,
+  output logic [1:0] cfg_rw_rw_mf__f0,
+  output logic [1:0] cfg_rw_rw_mf__f1,
+  output logic [1:0] cfg_rw_rw_mf__f2,
+  output logic [3:0] cfg_wo_wo__cmd,
   input  logic [15:0] cfg_ro_ro_1__f,
   input  logic [15:0] cfg_ro_ro_2__f,
   input  logic [15:0] cfg_ro_ro_3__f,
@@ -154,43 +156,26 @@ module sc_tile_bias_regs (
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: rw_7 address:7'h6
-  logic reg_rw_7_wen;
-  logic [0:0] reg_rw_7_q;
-  logic [0:0] reg_rw_7_rst;
+  // Register: rw_mf address:7'h6
+  logic reg_rw_mf_wen;
+  logic [5:0] reg_rw_mf_q;
+  logic [5:0] reg_rw_mf_rst;
 
-  assign reg_rw_7_wen = wen_i & (adr_i == 7'h6);
+  assign reg_rw_mf_wen = wen_i & (adr_i == 7'h6);
 
-  assign reg_rw_7_rst[0:0] = 1'h0;
+  assign reg_rw_mf_rst[1:0] = 2'h0;
+  assign reg_rw_mf_rst[3:2] = 2'h1;
+  assign reg_rw_mf_rst[5:4] = 2'h2;
 
-  assign cfg_rw_rw_7__f = reg_rw_7_q[0:0];
-
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
-      reg_rw_7_q <= reg_rw_7_rst;
-    end else begin
-      reg_rw_7_q <= reg_rw_7_wen ? dat_i[0:0] : reg_rw_7_q;
-    end
-  end
-  ////////////////////////////////////////////////////////////////////////////
-
-  ////////////////////////////////////////////////////////////////////////////
-  // Register: rw_8 address:7'h7
-  logic reg_rw_8_wen;
-  logic [0:0] reg_rw_8_q;
-  logic [0:0] reg_rw_8_rst;
-
-  assign reg_rw_8_wen = wen_i & (adr_i == 7'h7);
-
-  assign reg_rw_8_rst[0:0] = 1'h0;
-
-  assign cfg_rw_rw_8__f = reg_rw_8_q[0:0];
+  assign cfg_rw_rw_mf__f0 = reg_rw_mf_q[1:0];
+  assign cfg_rw_rw_mf__f1 = reg_rw_mf_q[3:2];
+  assign cfg_rw_rw_mf__f2 = reg_rw_mf_q[5:4];
 
   always @(posedge clk or posedge rst) begin
     if (rst) begin
-      reg_rw_8_q <= reg_rw_8_rst;
+      reg_rw_mf_q <= reg_rw_mf_rst;
     end else begin
-      reg_rw_8_q <= reg_rw_8_wen ? dat_i[0:0] : reg_rw_8_q;
+      reg_rw_mf_q <= reg_rw_mf_wen ? dat_i[5:0] : reg_rw_mf_q;
     end
   end
   ////////////////////////////////////////////////////////////////////////////
@@ -255,8 +240,8 @@ module sc_tile_bias_regs (
       7'h3: data_read_mux = {15'h0, reg_rw_4_q};
       7'h4: data_read_mux = {15'h0, reg_rw_5_q};
       7'h5: data_read_mux = {15'h0, reg_rw_6_q};
-      7'h6: data_read_mux = {15'h0, reg_rw_7_q};
-      7'h7: data_read_mux = {15'h0, reg_rw_8_q};
+      7'h6: data_read_mux = {10'h0, reg_rw_mf_q};
+      7'h7: data_read_mux = {12'h0, reg_wo_q};
       7'h8: data_read_mux = reg_ro_1_q;
       7'h9: data_read_mux = reg_ro_2_q;
       7'ha: data_read_mux = reg_ro_3_q;
