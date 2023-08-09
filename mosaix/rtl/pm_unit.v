@@ -50,54 +50,22 @@ module pm_unit #(
   // ////////////////////////////////////////////////////////////////
   // sbb-rx-interface
   // unsure if this will be macro, std-cell compatible, .., etc
-
-  // to replace code by the module below:
-  sbb_pm_interfaces sbb_pm_interfaces_inst ();
-
-  sbb_rx_wrapper sbb_addr_0_inst (
-      .diff_p_i(sbb_addr_p_i[0]),
-      .diff_n_i(sbb_addr_n_i[0]),
-      .se_o(sbb_addr[0])
-  );
-  sbb_rx_wrapper sbb_addr_1_inst (
-      .diff_p_i(sbb_addr_p_i[1]),
-      .diff_n_i(sbb_addr_n_i[1]),
-      .se_o(sbb_addr[1])
-  );
-  sbb_rx_wrapper sbb_addr_2_inst (
-      .diff_p_i(sbb_addr_p_i[2]),
-      .diff_n_i(sbb_addr_n_i[2]),
-      .se_o(sbb_addr[2])
-  );
-  sbb_rx_wrapper sbb_addr_3_inst (
-      .diff_p_i(sbb_addr_p_i[3]),
-      .diff_n_i(sbb_addr_n_i[3]),
-      .se_o(sbb_addr[3])
-  );
-  sbb_rx_wrapper sbb_addr_4_inst (
-      .diff_p_i(sbb_addr_p_i[4]),
-      .diff_n_i(sbb_addr_n_i[4]),
-      .se_o(sbb_addr[4])
-  );
-  sbb_rx_wrapper sbb_pmclk_inst (
-      .diff_p_i(sbb_pmclk_p_i),
-      .diff_n_i(sbb_pmclk_n_i),
-      .se_o(sbb_pmclk)
-  );
-  sbb_rx_wrapper sbb_pmrstb_inst (
-      .diff_p_i(sbb_pmrstb_p_i),
-      .diff_n_i(sbb_pmrstb_n_i),
-      .se_o(sbb_pmrstb)
-  );
-  sbb_rx_wrapper sbb_pmwr_inst (
-      .diff_p_i(sbb_pmwr_p_i),
-      .diff_n_i(sbb_pmwr_n_i),
-      .se_o(sbb_pmwr)
-  );
-  sbb_tx_wrapper sbb_pmrd_inst (
-      .se_i(sbb_pmrd),
-      .diff_p_o(sbb_pmrd_p_o),
-      .diff_n_o(sbb_pmrd_n_o)
+  sbb_pm_interfaces sbb_pm_interfaces_inst (
+      .sbb_addr_p_i(sbb_addr_p_i),
+      .sbb_addr_n_i(sbb_addr_n_i),
+      .sbb_addr_o(sbb_addr),
+      .sbb_pmclk_p_i(sbb_pmclk_p_i),
+      .sbb_pmclk_n_i(sbb_pmclk_n_i),
+      .sbb_pmclk_o(sbb_pmclk),
+      .sbb_pmrstb_p_i(sbb_pmrstb_p_i),
+      .sbb_pmrstb_n_i(sbb_pmrstb_n_i),
+      .sbb_pmrstb_o(sbb_pmrstb),
+      .sbb_pmwr_p_i(sbb_pmwr_p_i),
+      .sbb_pmwr_n_i(sbb_pmwr_n_i),
+      .sbb_pmwr_o(sbb_pmwr),
+      .sbb_pmrd_i(sbb_pmrd),
+      .sbb_pmrd_p_o(sbb_pmrd_p_o),
+      .sbb_pmrd_n_o(sbb_pmrd_n_o)
   );
 
   // ////////////////////////////////////////////////////////////////
