@@ -33,55 +33,7 @@ module unit_bias (
 );
 
   // slow control, carbon copy from mosaix_rtl/slow_control/rtl/gen/sc_tile_bias_endpoint_inst.svh
-  wire [8:0] sc_tile_bias_address;
-  wire [8:0] sc_tile_bias_bcast_address;
-  wire sc_tile_bias_bcast_enable;
-  wire sc_tile_bias_clk;
-  wire sc_tile_bias_rst;
-  wire sc_tile_bias_wr;
-  wire sc_tile_bias_rd;
-  wire cfg_rw_rw_1__f;
-  wire cfg_rw_rw_2__f;
-  wire cfg_rw_rw_3__f;
-  wire cfg_rw_rw_4__f;
-  wire cfg_rw_rw_5__f;
-  wire cfg_rw_rw_6__f;
-  wire cfg_rw_rw_7__f;
-  wire cfg_rw_rw_8__f;
-  wire [15:0] cfg_ro_ro_1__f;
-  wire [15:0] cfg_ro_ro_2__f;
-  wire [15:0] cfg_ro_ro_3__f;
-  wire [15:0] cfg_ro_ro_4__f;
-  wire [15:0] cfg_ro_ro_5__f;
-  wire [15:0] cfg_ro_ro_6__f;
-  wire [15:0] cfg_ro_ro_7__f;
-  wire [15:0] cfg_ro_ro_8__f;
-
-  sc_tile_bias_endpoint sc_tile_bias_endpoint (
-      .cfg_rw_rw_1__f            (cfg_rw_rw_1__f),
-      .cfg_rw_rw_2__f            (cfg_rw_rw_2__f),
-      .cfg_rw_rw_3__f            (cfg_rw_rw_3__f),
-      .cfg_rw_rw_4__f            (cfg_rw_rw_4__f),
-      .cfg_rw_rw_5__f            (cfg_rw_rw_5__f),
-      .cfg_rw_rw_6__f            (cfg_rw_rw_6__f),
-      .cfg_rw_rw_7__f            (cfg_rw_rw_7__f),
-      .cfg_rw_rw_8__f            (cfg_rw_rw_8__f),
-      .cfg_ro_ro_1__f            (cfg_ro_ro_1__f),
-      .cfg_ro_ro_2__f            (cfg_ro_ro_2__f),
-      .cfg_ro_ro_3__f            (cfg_ro_ro_3__f),
-      .cfg_ro_ro_4__f            (cfg_ro_ro_4__f),
-      .cfg_ro_ro_5__f            (cfg_ro_ro_5__f),
-      .cfg_ro_ro_6__f            (cfg_ro_ro_6__f),
-      .cfg_ro_ro_7__f            (cfg_ro_ro_7__f),
-      .cfg_ro_ro_8__f            (cfg_ro_ro_8__f),
-      .slow_control_address      (sc_tile_bias_address),
-      .slow_control_bcast_address(sc_tile_bias_bcast_address),
-      .slow_control_bcast_enable (sc_tile_bias_bcast_enable),
-      .slow_control_clk          (sc_tile_bias_clk),
-      .slow_control_rst          (sc_tile_bias_rst),
-      .slow_control_wr           (sc_tile_bias_wr),
-      .slow_control_rd           (sc_tile_bias_rd)
-  );
+  `include "sc_tile_bias_endpoint_inst.svh"
 
   assign sc_tile_bias_address       = {tile_addr_i, 1'b0};
   assign sc_tile_bias_bcast_address = {tile_addr_i, 1'b0};

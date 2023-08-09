@@ -117,7 +117,7 @@ module pm_unit #(
   wire rst;
   reset_sync reset_sync_clk (
       .clk_i(sbb_pmclk),
-      .async_reset_b_i(rst_bar),
+      .async_reset_b_i(sbb_pmrstb),
       .sync_reset_o(rst)
   );
 

@@ -143,19 +143,26 @@ module sbb_buffer_wrapper #(
   assign sbb_pmclk_n_o = sbb_pmclk_n_i;
   assign sbb_pmclk_local_p_o = {3{sbb_pmclk_p_i}};
   assign sbb_pmclk_local_n_o = {3{sbb_pmclk_n_i}};
+  wire sbb_pmclk;
+  assign sbb_pmclk = sbb_pmclk_p_i;
 
   assign sbb_pmrstb_p_o = sbb_pmrstb_p_i;
   assign sbb_pmrstb_n_o = sbb_pmrstb_n_i;
   assign sbb_pmrstb_local_p_o = {3{sbb_pmrstb_p_i}};
   assign sbb_pmrstb_local_n_o = {3{sbb_pmrstb_n_i}};
+  wire sbb_pmrstb;
+  assign sbb_pmrstb = sbb_pmrstb_p_i;
 
   assign sbb_pmwr_p_o = sbb_pmwr_p_i;
   assign sbb_pmwr_n_o = sbb_pmwr_n_i;
   assign sbb_pmwr_local_p_o = {3{sbb_pmwr_p_i}};
   assign sbb_pmwr_local_n_o = {3{sbb_pmwr_n_i}};
+  wire sbb_pmwr;
+  assign sbb_pmwr = sbb_pmwr_p_i;
 
-  assign sbb_pmrd_p_o = sbb_pmrd_p_i | (|sbb_pmrd_local_p_i);
-  assign sbb_pmrd_n_o = sbb_pmrd_n_i | (|sbb_pmrd_local_n_i);
+  wire sbb_pmrd;
+  assign sbb_pmrd_p_o = sbb_pmrd_p_i | (|sbb_pmrd_local_p_i) | sbb_pmrd;
+  assign sbb_pmrd_n_o = sbb_pmrd_n_i | (|sbb_pmrd_local_n_i) | ~sbb_pmrd;
 
   // enable drivers depending on the addr
   // as the address changes, we will require less drivers
@@ -189,7 +196,27 @@ module sbb_buffer_wrapper #(
   assign sbb_addr_local_p_o = {3{sbb_addr}};
   assign sbb_addr_local_n_o = {3{~sbb_addr}};
 
+  // ////////////////////////////////////////////////////////////////
+  // reset synchronizer
+  // accepts async reset-low, generates sync-release reset high
+  wire rst;
+  reset_sync reset_sync_clk (
+      .clk_i(sbb_pmclk),
+      .async_reset_b_i(sbb_pmrstb),
+      .sync_reset_o(rst)
+  );
+
+  // ////////////////////////////////////////////////////////////////
   // slow control to configure drivers? Top1Bottom0 parameter is to help set with the address
-  // pm_slowcontrol pm_slowcontrol_inst ();
+  // sc_endpoint - carbon copy from mosaix_rtl/slow_control/rtl/gen/pm_sbb_endpoint_inst.svh
+  `include "pm_sbb_endpoint_inst.svh"
+
+  assign pm_sbb_address = {sbb_addr, 2'b00, 1'b1};
+  assign pm_sbb_bcast_address = {sbb_addr, 2'b00, 1'b1};
+  assign pm_sbb_bcast_enable = 1'b1;
+  assign pm_sbb_clk = sbb_pmclk;
+  assign pm_sbb_rst = rst;
+  assign pm_sbb_wr = sbb_pmwr;
+  assign sbb_pmrd = pm_sbb_rd;
 
 endmodule

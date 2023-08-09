@@ -52,11 +52,12 @@ module periphery #(
 
     output wire [NumbersOfDoubleColumns-1:0] pe_frame_pulse_o,  // frame pulse
     output wire [NumbersOfDoubleColumns-1:0] pe_pixel_reset_bar_o,  // clear pixel per submatrix
-    output wire [NumbersOfDoubleColumns-1:0] pe_clear_intg_o,      // global integration FF clear, level sensitive
-    output wire [NumbersOfDoubleColumns-1:0] pe_clear_ro_o,        // global readout FF clear, level sensitive
+    output wire [NumbersOfDoubleColumns-1:0] pe_clear_intg_o,       // global integration FF clear, level sensitive
+    output wire [NumbersOfDoubleColumns-1:0] pe_clear_ro_o,         // global readout FF clear, level sensitive
     input  wire [NumbersOfDoubleColumns*AddrBitWidth-1:0]  pe_pixel_addr_i,      // pixel addr per PE. `AddrBitWidth` addr with depth of `NumberOfRRUs*NumbersOfPePerPixelMatrix`
     input wire [NumbersOfDoubleColumns-1:0] pe_valid_hit_i  // high if there is data
 );
+
   // wire definitions
   wire rst;
 
@@ -98,35 +99,7 @@ module periphery #(
 
   // ////////////////////////////////////////////////////////////////
   // sc_endpoint - carbon copy from mosaix_rtl/slow_control/rtl/gen/sc_tile_periphery_endpoint_inst.svh
-
-
-  wire [8:0] sc_tile_periphery_address;
-  wire [8:0] sc_tile_periphery_bcast_address;
-  wire sc_tile_periphery_bcast_enable;
-  wire sc_tile_periphery_clk;
-  wire sc_tile_periphery_rst;
-  wire sc_tile_periphery_wr;
-  wire sc_tile_periphery_rd;
-  wire cfg_rw_clock_config__base_clk_rate;
-  wire cfg_rw_readout_config__rru_mode;
-  wire cfg_rw_integration_window_config__intg_window_mode;
-  wire [14:0] cfg_rw_integration_window_config__intg_window_gen_counter_threshold;
-  wire [15:0] cfg_ro_integration_window_readout__intg_window_counter;
-
-  sc_tile_periphery_endpoint sc_tile_periphery_endpoint (
-      .cfg_rw_clock_config__base_clk_rate(cfg_rw_clock_config__base_clk_rate),
-      .cfg_rw_readout_config__rru_mode(cfg_rw_readout_config__rru_mode),
-      .cfg_rw_integration_window_config__intg_window_mode (cfg_rw_integration_window_config__intg_window_mode),
-      .cfg_rw_integration_window_config__intg_window_gen_counter_threshold (cfg_rw_integration_window_config__intg_window_gen_counter_threshold),
-      .cfg_ro_integration_window_readout__intg_window_counter (cfg_ro_integration_window_readout__intg_window_counter),
-      .slow_control_address(sc_tile_periphery_address),
-      .slow_control_bcast_address(sc_tile_periphery_bcast_address),
-      .slow_control_bcast_enable(sc_tile_periphery_bcast_enable),
-      .slow_control_clk(sc_tile_periphery_clk),
-      .slow_control_rst(sc_tile_periphery_rst),
-      .slow_control_wr(sc_tile_periphery_wr),
-      .slow_control_rd(sc_tile_periphery_rd)
-  );
+  `include "sc_tile_periphery_endpoint_inst.svh"
 
   assign sc_tile_periphery_address = {tile_addr_i, 1'b1};
   assign sc_tile_periphery_bcast_address = {tile_addr_i, 1'b1};
@@ -142,7 +115,6 @@ module periphery #(
   assign ubias_scclk_o = sbb_scclk;
   assign ubias_scrst_o = rst;
   assign ubias_scwr_o = sbb_scwr;
-
 
   // ////////////////////////////////////////////////////////////////
 
@@ -237,9 +209,12 @@ module periphery #(
   // ////////////////////////////////////////////////////////////////
   // matrix controller block
   // it controls the PULSE_EN, MASK, etc
-
-  // ////////////////////////////////////////////////////////////////
-  // testout?
-  //assign testout = 0
+  matrix_controller #(
+      .NumbersOfDoubleColumns(NumbersOfDoubleColumns),
+      .NumbersOfRows(NumbersOfRows)
+  ) matrix_controller_inst (
+      .clk(clk_base),
+      .rst(rst)
+  );
 
 endmodule

@@ -5,11 +5,13 @@ mosaix manifest
 from tmake import use, target, env, test, load
 
 load("../tools/tmake_tpsco65isc_flowkit")         # load the flow external to tmake repo
-use("tpsco65isc_flowkit")                            # use the loaded flow
 load("../tools/tpsco65isc_base/tmake_tpsco65isc") # load tpsco65isc library manifest
-load("../pixel_matrices/pixel_matrix_skeleton")                     # Pixel matrix skeleton
-load("../fifos_collection/scfifo_ff")                     # flip-flop based fifo
-load("../fifos_collection/scfifo_lat")                     # latched based fifo
+load("../pixel_matrices/pixel_matrix_skeleton")   # Pixel matrix skeleton
+load("../fifos_collection/scfifo_ff")             # flip-flop based fifo
+load("../fifos_collection/scfifo_lat")            # latched based fifo
+load("../slow_control")
+
+use("tpsco65isc_flowkit")                            # use the loaded flow
 use("tmrg")
 use("sim")
 
@@ -32,6 +34,7 @@ periphery_rtl_files = [
   "rtl/rru_pixel_addr_encoding.v",
   "rtl/fifo_wrapper.v",
   "rtl/serializer.v",
+  "rtl/matrix_controller.v",
 ]
 
 sensor_tile_rtl_files = [
@@ -86,6 +89,7 @@ target(
   rtl_files=periphery_rtl_files,
   includes=[
     "scfifo_ff",
+    "sc_tile_periphery_endpoint",
   ],
   libs=[
     "TPS65ISC_STD_12T_1P2V_LVT",
@@ -119,6 +123,9 @@ target(
   includes=[
     "periphery",
     "pixel_matrix_skeleton",
+    "pm_tile_endpoint",
+    "sc_tile_bias_endpoint",
+    "pm_sbb_endpoint",
   ],
   libs=[
     "TPS65ISC_STD_12T_1P2V_LVT",
