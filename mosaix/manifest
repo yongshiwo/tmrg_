@@ -146,7 +146,6 @@ test(
   name="sanity_test",
   includes=["sensor_tile_base_env"],
   vrf_files=["vrf/verilog/sensor_tile_sanity_test.v"],
-  vrf_libs=["pixel_matrix_skeleton"],
   default_sim="xcelium"
 )
 
