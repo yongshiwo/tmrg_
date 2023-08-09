@@ -7,8 +7,8 @@
 // Unit            : sc_tile_periphery_regs_pkg
 // File            : sc_tile_periphery_regs_pkg.sv
 //----------------------------------------------------------------------
-// Created by      : apulli
-// Creation Date   : 8/9/23 5:14 PM
+// 
+// 
 //----------------------------------------------------------------------
 // Title           : gen
 //

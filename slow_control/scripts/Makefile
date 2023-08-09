@@ -9,6 +9,7 @@ RTL_FILES_EP_INST	= $(addprefix $(SLOW_CONTROL_DIR)/rtl/gen/, $(addsuffix _endpo
 MD_FILES			= $(addprefix $(MOSAIX_GIT_ROOT)/docs/gen/, $(addsuffix _regs.md, $(ENDPOINTS)))
 UVM_CSV_FILES		= $(addprefix $(SLOW_CONTROL_DIR)/.work/, $(addsuffix _regs.csv, $(ENDPOINTS)))
 UVM_REG_FILES		= $(addprefix $(SLOW_CONTROL_DIR)/vrf/uvm/gen/, $(addsuffix _regs_pkg.sv, $(ENDPOINTS)))
+ALL_FILES			= $(JSON_FILES) $(RTL_FILES_EP) $(RTL_FILES_REG) $(RTL_FILES_EP_INST) $(MD_FILES) $(UVM_CSV_FILES) $(UVM_REG_FILES)
 
 RENDER_PY			= $(SLOW_CONTROL_DIR)/scripts/render.py
 RDL2JSON_PY			= $(SLOW_CONTROL_DIR)/scripts/rdl2json.py
@@ -53,9 +54,14 @@ $(SLOW_CONTROL_DIR)/.work/%_regs.csv: $(SLOW_CONTROL_DIR)/.work/%.json $(SLOW_CO
 $(SLOW_CONTROL_DIR)/vrf/uvm/gen/%_regs_pkg.sv: $(SLOW_CONTROL_DIR)/.work/%_regs.csv
 	\mkdir -p $(SLOW_CONTROL_DIR)/vrf/uvm/gen/
 	$(VREGUVM) -block $*_reg_block -csvin $< -uvmout $@ -autoinstance
+	\sed -i 's/Creation Date.*//' $@
+	\sed -i 's/Created by.*//' $@
+
+check_latest:
+	git diff --exit-code --name-only $(ALL_FILES)
 
 clean:
-	\rm $(JSON_FILES) $(RTL_FILES_EP) $(RTL_FILES_REG) $(RTL_FILES_EP_INST) $(MD_FILES) $(UVM_CSV_FILES) $(UVM_REG_FILES)
+	\rm $(ALL_FILES)
 
 debug:
 	echo $(RDL_FILES)
