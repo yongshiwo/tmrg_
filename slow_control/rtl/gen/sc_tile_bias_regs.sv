@@ -11,7 +11,7 @@ module sc_tile_bias_regs (
   output logic [1:0] cfg_rw_rw_mf__f0,
   output logic [1:0] cfg_rw_rw_mf__f1,
   output logic [1:0] cfg_rw_rw_mf__f2,
-  output logic [3:0] cfg_wo_wo__cmd,
+  output logic [3:0] cfg_rw_wo__cmd,
   input  logic [15:0] cfg_ro_ro_1__f,
   input  logic [15:0] cfg_ro_ro_2__f,
   input  logic [15:0] cfg_ro_ro_3__f,
@@ -176,6 +176,27 @@ module sc_tile_bias_regs (
       reg_rw_mf_q <= reg_rw_mf_rst;
     end else begin
       reg_rw_mf_q <= reg_rw_mf_wen ? dat_i[5:0] : reg_rw_mf_q;
+    end
+  end
+  ////////////////////////////////////////////////////////////////////////////
+
+  ////////////////////////////////////////////////////////////////////////////
+  // Register: wo address:7'h7
+  logic reg_wo_wen;
+  logic [3:0] reg_wo_q;
+  logic [3:0] reg_wo_rst;
+
+  assign reg_wo_wen = wen_i & (adr_i == 7'h7);
+
+  assign reg_wo_rst[3:0] = 4'hd;
+
+  assign cfg_rw_wo__cmd = reg_wo_q[3:0];
+
+  always @(posedge clk or posedge rst) begin
+    if (rst) begin
+      reg_wo_q <= reg_wo_rst;
+    end else begin
+      reg_wo_q <= reg_wo_wen ? dat_i[3:0] : reg_wo_q;
     end
   end
   ////////////////////////////////////////////////////////////////////////////

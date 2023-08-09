@@ -26,8 +26,6 @@ addrmap sc_tile_bias {
 
     reg {
         field {
-            sw = w;
-            hw = r;
             desc = "Dummy Command register";
         } cmd[4] = 4'hD;
     } wo;
