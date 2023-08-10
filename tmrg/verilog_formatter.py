@@ -110,7 +110,7 @@ class VerilogFormatter:
         return oStr
 
     def _format_porthdr(self, tokens, i=""):
-        return self._formatIoHdr(tokens, sep=", ", end="")
+        return self._formatIoHdr(tokens, sep=",\n  ", end="")
 
     def _format_portbody(self, tokens, i=""):
         return self._formatIoHdr(tokens, sep=";\n", end=";\n")
@@ -143,23 +143,6 @@ class VerilogFormatter:
     def _format_release(self, tokens, i=""):
         release = str(tokens[0])
         return "%s%s %s;\n" % (i, release, self.format(tokens.get("lvalue")[0]))
-
-    def _format_netDecl3(self, tokens, i=""):
-        oStr = i
-        type = str(tokens.get("kind"))
-        attributes = self.format(tokens.get("attributes"))
-
-        packed = " "
-        for r in tokens.get("packed_ranges"):
-            packed += self.format(r) + " "
-
-        delay = self.format(tokens.get("delay"))
-        ports = tokens.get("assignments")
-
-        for port in ports:
-            port_str = self.format(port)
-            oStr += "%s %s %s%s%s;\n" % (type, attributes, packed, delay, port_str)
-        return oStr
 
     def _format_netdeclwassign(self, tokens, i="", ending=";\n"):
         oStr = ""
@@ -273,7 +256,7 @@ class VerilogFormatter:
                i + "else" +\
                bodyElse
         return oStr
-        
+
     def _format_generate(self, tokens, i=""):
         oStr = ""
         oStr = "\n"+i
@@ -519,7 +502,6 @@ class VerilogFormatter:
         return ostr
 
     def _format_functionDecl(self, tokens, i=""):
-        
         oStr = "%s%s %s %s %s%s\n" % (i, tokens[0], self.format(tokens[1]), self.format(tokens[2]), tokens[3], tokens[4])
         for item in tokens[5]:
             oStr += i + "\t" + self.format(item)
@@ -536,8 +518,11 @@ class VerilogFormatter:
             oStr += " #(\n  "
             sep = ""
             for p in header.get("parameterList"):
-                _range = self.format(p.get("range_or_size"))
-                oStr += "%sparameter %s %s" % (sep, _range, self.format(p.get("paramAssgnmt")))
+                _range = ""
+                if "range_or_size" in p:
+                    _range = self.format(p.get("range_or_size")[0]) + " "
+
+                oStr += "%sparameter %s%s" % (sep, _range, self.format(p.get("paramAssgnmt")))
                 sep = ",\n  "
             oStr += "\n)"
         sep = ""
@@ -600,13 +585,9 @@ class VerilogFormatter:
 
     def _format_paramAssgnmt(self, tokens, i=""):
         id = self.format(tokens.get("name")[0])
-
-        size = ""
-        if len(tokens.get("range_or_size")):
-            size = self.format(tokens.get("range_or_size")[0]) + " "
-
         val = self.format(tokens.get("expr@value"))
-        oStr = "%s%s = %s" % (id, size, val)
+
+        oStr = "%s = %s" % (id, val)
         return oStr.rstrip()
 
     def _format_paramdecl(self, tokens, i=""):
@@ -616,14 +597,14 @@ class VerilogFormatter:
             pre += self.format(tokens.get("attrs")) + " "
         if "type" in tokens:
             pre += self.format(tokens.get("type")) + " "
-        if "range" in tokens:
-            pre += self.format(tokens.get("range")) + " "
+        if "range_or_size" in tokens:
+            pre += self.format(tokens.get("range_or_size")[0]) + " "
 
         for p in tokens.get("params"):
             pname = self.format(p.get("name")[0])
 
             size = ""
-            if len(p.get("range_or_size")):
+            if "range_or_size" in p:
                 size = self.format(p.get("range_or_size")[0]) + " "
 
             oStr += tokens[0]+" %s%s%s =" % (pre, pname, size)
@@ -677,8 +658,9 @@ class VerilogFormatter:
 
     def _format_netdecl(self, tokens, i=""):
         label = ""
-        if "standard" in tokens.keys():
+        if "standard" in tokens:
             label = tokens.get("standard").get("kind")[0]
+
             if "attrs" in tokens.get("standard"):
                 label += " " + tokens.get("standard").get("attrs")
         else:
