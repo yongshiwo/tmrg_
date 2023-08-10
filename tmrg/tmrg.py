@@ -907,7 +907,7 @@ class TMR(VerilogElaborator):
                         raise ErrorMessage(
                             "Error during slicing. Module '%s' should have directive 'do_not_touch'" % modName)
 
-                if moduleItem.getName() == "netDecl3":
+                if moduleItem.getName() == "netDeclWAssign":
                     if len(ids["right"]) == 1 and len(ids["left"]) == 1:
                         for net, netVoted in self.voting_nets:
                             if netVoted in ids["left"] and net in ids["right"]:
@@ -921,7 +921,6 @@ class TMR(VerilogElaborator):
                     net = self.modules[moduleName]["nets"][voteNet]
 
                     _range = " ".join([i["range"] for i in net["packed_ranges"]])
-                    _len = " + ".join([i["len"] for i in net["packed_ranges"]]) if _range else "1"
 
                     _o = voteNet+"Voted"
                     _err = voteNet+"TmrError"
@@ -941,18 +940,28 @@ class TMR(VerilogElaborator):
                     portsToAddVoted.append(_b)
                     portsToAddVoted.append(_c)
                     portsToAdd.append(voteNet)
+
+                    _len = LinearExpression(1)
+                    for i in net["packed_ranges"]:
+                        _len *= i["len"]
+
                     width = ""
-                    if _len != "1":
+                    if _len != 1:
                         width += "#(.WIDTH(%s)) " % _len
+
                     majorityVoterCell = "majorityVoter"+self.options.common_cells_postfix
                     if "majority_voter_cell" in self.modules[moduleName]["constraints"]:
                         majorityVoterCell = self.modules[moduleName]["constraints"]["majority_voter_cell"]
                     newModuleItems.append(self.vp.moduleInstantiation.parseString(majorityVoterCell+" %s%s (.inA(%s), .inB(%s), .inC(%s), .out(%s));" %
                                                                                   (width, inst, _a, _b, _c, _o))[0])
                     self.__voterPresent = True
+
             slice[1] = newModuleItems
+            if (len(portsToAdd) or len(portsToAddVoted)) and "ports" not in slice[0]:
+                slice[0]["ports"] = []
+
             for port in portsToAdd + portsToAddVoted:
-                slice[0][3].append(self.vp.port.parseString(port)[0])
+                slice[0]["ports"].append(self.vp.port.parseString(port)[0])
 
         # generate wrapper
         wrapper = tokens.deepcopy()
@@ -1077,6 +1086,8 @@ class TMR(VerilogElaborator):
         _type = "wire"
         if item["is_custom_type"]:
             _type += " " + item["type"]
+        elif item["attributes"]:
+            _type += " " + item["attributes"]
 
         _range = " ".join([i["range"] for i in item["packed_ranges"]])
 
@@ -1095,7 +1106,6 @@ class TMR(VerilogElaborator):
             _arange = " "+_arange
 
         addWires = item["addWires"]
-        attributes = item["attributes"]
 
         if voter_not_fanout:
             if addWires == "output":
@@ -1103,7 +1113,7 @@ class TMR(VerilogElaborator):
                 resPre.append(self.vp.netDecl.parseString("%s %s%s%s;" % (_type, _range, _o, _arange))[0])
 
             elif addWires == "input":
-                logging.debug("Adding input %s %s, %s , %s" % (_type, _a, _b, _c))
+                logging.debug("Adding input %s %s, %s, %s" % (_type, _a, _b, _c))
                 resPre.append(self.vp.netDecl.parseString("%s %s%s%s;" % (_type, _range, _a, _arange))[0])
                 resPre.append(self.vp.netDecl.parseString("%s %s%s%s;" % (_type, _range, _b, _arange))[0])
                 resPre.append(self.vp.netDecl.parseString("%s %s%s%s;" % (_type, _range, _c, _arange))[0])
@@ -1120,13 +1130,13 @@ class TMR(VerilogElaborator):
         else:
             if addWires == "output":
                 logging.debug("Adding output %s %s, %s , %s" % (_type, _a, _b, _c))
-                resPre.append(self.vp.netDecl.parseString("%s %s %s %s %s;" % (_type, attributes, _range, _a, _arange))[0])
-                resPre.append(self.vp.netDecl.parseString("%s %s %s %s %s;" % (_type, attributes, _range, _b, _arange))[0])
-                resPre.append(self.vp.netDecl.parseString("%s %s %s %s %s;" % (_type, attributes, _range, _c, _arange))[0])
+                resPre.append(self.vp.netDecl.parseString("%s %s %s %s;" % (_type, _range, _a, _arange))[0])
+                resPre.append(self.vp.netDecl.parseString("%s %s %s %s;" % (_type, _range, _b, _arange))[0])
+                resPre.append(self.vp.netDecl.parseString("%s %s %s %s;" % (_type, _range, _c, _arange))[0])
 
             elif addWires == "input":
                 logging.debug("Adding input %s %s" % (_type, _in))
-                resPre.append(self.vp.netDecl.parseString("%s %s %s %s %s;" % (_type, attributes, _range, _in, _arange))[0])
+                resPre.append(self.vp.netDecl.parseString("%s %s %s %s;" % (_type, _range, _in, _arange))[0])
 
             cell = "fanout" + self.options.common_cells_postfix
             if "fanout_cell" in self.current_module["constraints"]:
@@ -1215,25 +1225,26 @@ class TMR(VerilogElaborator):
         tokens[1] = moduleBody
 
         logging.debug("- module header "+"- "*42)
+
         # triplicate module header | add tmr signals
+        newports = ParseResults([], name="")
         if "ports" in header:
             ports = header.get("ports")
-            newports = ParseResults([], name=ports.getName())
             for port in ports:
                 newports.extend(self.__triplicate(port))
 
-            if self.current_module["constraints"]["tmrErrorOut"]:
-                groups = set(self.current_module["voters"].keys()) | set(self.current_module["tmrErrNets"].keys())
-                for group in sorted(groups):
-                    newport = "tmrError%s" % group
-                    if self.current_module["portMode"] == "ANSI":
-                        newport = self.vp.portHdr.parseString("output %s" % newport)[0]
-                        newports.append(newport)
-                    else:
-                        newports.append(newport)
-                    logging.debug("Port %s" % (newport))
+        if self.current_module["constraints"]["tmrErrorOut"]:
+            groups = set(self.current_module["voters"].keys()) | set(self.current_module["tmrErrNets"].keys())
+            for group in sorted(groups):
+                newport = "tmrError%s" % group
+                if self.current_module["portMode"] == "ANSI":
+                    newport = self.vp.portHdr.parseString("output %s" % newport)[0]
+                    newports.append(newport)
+                else:
+                    newports.append(newport)
+                logging.debug("Port %s" % (newport))
 
-            header["ports"] = newports
+        header["ports"] = newports
 
         logging.debug("- voters & fanouts  "+"- "*40)
         groups = set(self.current_module["voters"].keys()) | set(self.current_module["tmrErrNets"].keys())
@@ -1270,14 +1281,18 @@ class TMR(VerilogElaborator):
                     if not self.current_module["constraints"]["tmrErrorOut"]:
                         moduleBody.insert(0, self.vp.netDecl.parseString("wire tmrError%s;" % group)[0])
                         logging.debug("Adding wire tmrError%s;" % group)
+
                 sep = ""
                 asgnStr = "assign tmrError%s=" % group
+
                 if len(errSignals):
                     for signal in sorted(errSignals):
                         signalRaw = signal[:-len("TmrError"+group)]
+
                         if "tmr_error_exclude" in self.current_module["constraints"] and signalRaw in self.current_module["constraints"]["tmr_error_exclude"]:
                             logging.debug("Removing signal '%s' from tmrError", signal)
                             continue
+
                         asgnStr += sep+signal
                         sep = "|"
                 else:
@@ -1763,7 +1778,7 @@ class TMR(VerilogElaborator):
                     "type" : "wire",
                     "is_custom_type" : False,
                     "attributes" : "",
-                    "packed_ranges": [], 
+                    "packed_ranges": [],
                     "unpacked_ranges": []
                 }
             self.modules[module]["constraints"]["tmrErrorOut"] = tmrErrOut

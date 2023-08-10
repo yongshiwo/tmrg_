@@ -185,7 +185,7 @@ class VerilogParser:
         unsupported_log95  = MatchFirst(map(Keyword, "ifnone".split()))
         unsupported_log21  = MatchFirst(map(Keyword, "incdir pulsestyle_ondetect cell pulsestyle_onevent config instance endconfig liblist showcancelled library use noshowcancelled".split()))
         unsupported_svlog  = MatchFirst(map(Keyword, """
-accept_on export ref alias extends restrict extern final s_always first_match s_eventually assert foreach s_nexttime assume forkjoin s_until before globals_until_with bind iff sequence bins ignore_bins binsof illegal_bins implies solve break import inside chandle checker interface class intersect super clocking join_any sync_accept_on join_none sync_reject_on constraint let tagged context local this throughout cover timeprecision covergroup matches timeunit coverpoint modport type cross new dist nexttime union do null unique endchecker package unique0 endclass packed until endclocking priority until_with endgroup program untypted endinterface property var endpackage protected virtual endprogram pure void endproperty rand wait_order endsequence randc enum randcase wildcard eventually randsequence with expect reject_on within 
+accept_on export ref alias extends restrict extern final s_always first_match s_eventually assert foreach s_nexttime assume forkjoin s_until before globals_until_with bind iff sequence bins ignore_bins binsof illegal_bins implies solve break import inside chandle checker interface class intersect super clocking join_any sync_accept_on join_none sync_reject_on constraint let tagged context local this throughout cover timeprecision covergroup matches timeunit coverpoint modport type cross new dist nexttime union do null unique endchecker package unique0 endclass packed until endclocking priority until_with endgroup program untypted endinterface property var endpackage protected virtual endprogram pure void endproperty rand wait_order endsequence randc enum randcase wildcard eventually randsequence with expect reject_on within
         """.split()))
 
 
@@ -196,7 +196,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         custom_type = ~valid_keywords + Word(alphas + '_', alphanums + '_')
 
         types = Group (
-                Group(self.data_types | self.net_types).setResultsName("kind") + 
+                Group(self.data_types | self.net_types).setResultsName("kind") +
                 Optional(modifiers).setResultsName("attrs")
             ).setResultsName("standard") | Group (
                 custom_type.setResultsName("custom_type")
@@ -275,7 +275,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         eventControl = Group( "@" + eventExpr ).setName("eventCtrl").setResultsName("eventCtrl")
 
         # Delays
-        delayArg = ( 
+        delayArg = (
                      Regex(r"[0-9]+(\.[0-9]+)?(fs|ps|ns|us|ms|s)?") |
                      number |
                      Word(alphanums+"$_") | #identifier ^
@@ -293,7 +293,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         self.nbAssgnmt = Group(lvalue + Suppress("<=") + Optional(Group(delayOrEventControl).setResultsName("delayOrEventControl")) + Group(self.expr).setResultsName("expr@rvalue")).setResultsName("nbassignment")
 
-        paramAssgnmt = Group( Group(identifier).setResultsName("name") + Group(Optional(self.size|self.range)).setResultsName("range_or_size") + Suppress("=") + Group(self.expr).setResultsName("expr@value" )).setResultsName("paramAssgnmt")
+        paramAssgnmt = Group( Group(identifier).setResultsName("name") + Suppress("=") + Group(self.expr).setResultsName("expr@value" )).setResultsName("paramAssgnmt")
 
         self.comp_directive = Group(Suppress(self.forbidden_char+"__COMP_DIRECTIVE") + CharsNotIn(";") + Suppress(self.semi)).setResultsName("comp_directive")
 
@@ -303,13 +303,13 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                                     Group(delimitedList(attr_spec)) +
                                     "*)"
                                   ).setResultsName("attribute_instance")
-        
+
         regIdentifier = Group( Group(identifier).setResultsName("name") + Group(ZeroOrMore(self.range | self.size)).setResultsName("unpacked_ranges")).setResultsName("identifier")
-        
+
         parameterDecl      = Group( "parameter" +
                                     Optional(modifiers.setResultsName("attrs")) +
                                     Optional(self.data_types.setResultsName("type")) +
-                                    Optional(self.range) +
+                                    Optional(Group(self.size|self.range).setResultsName("range_or_size")) +
                                     Group(delimitedList( paramAssgnmt)).setResultsName("params") +
                                     Suppress(self.semi)
                                   ).setResultsName("paramDecl")
@@ -317,7 +317,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         localParameterDecl = Group("localparam" +
                                     Optional(modifiers.setResultsName("attrs")) +
                                     Optional(self.data_types.setResultsName("type")) +
-                                    Optional(self.range) +
+                                    Optional(Group(self.size|self.range).setResultsName("range_or_size")) +
                                     Group(delimitedList(paramAssgnmt)).setResultsName("params") +
                                     Suppress(self.semi)
                                   ).setResultsName("localparamDecl")
@@ -338,7 +338,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         port = (
             directions.setResultsName("dir") + delimitedList(
             Group(
-                Optional(Group(self.data_types | self.net_types)).setResultsName("kind") + 
+                Optional(Group(self.data_types | self.net_types)).setResultsName("kind") +
                 Optional(modifiers).setResultsName("attrs") +
                 Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
                 Group( delimitedList( regIdentifier )).setResultsName("identifiers")
@@ -795,18 +795,18 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         portExpr = portRef | Group( "{" + delimitedList( portRef ) + "}" ).setResultsName("portNotAnsiList")
         self.port = Group(portExpr | Group( ( "." + identifier + "(" + portExpr + ")" ) ).setResultsName("explicitConn") ).setResultsName("port")
 
-        moduleHdr = Group ( oneOf("module macromodule") + 
+        moduleHdr = Group ( oneOf("module macromodule") +
             identifier.setResultsName("id@moduleName") +
             Optional(
                 Suppress("#") +
                 Suppress("(") +
                 Group(delimitedList (
                     Group(
-                        Optional(Suppress("parameter")) + 
-                        Optional(self.range) +
+                        Optional(Suppress("parameter")) +
+                        Optional(Group(self.size|self.range).setResultsName("range_or_size")) +
                         paramAssgnmt
                     )
-                )).setResultsName("parameterList") + 
+                )).setResultsName("parameterList") +
                 Suppress(")")
             ) +
             Optional(
