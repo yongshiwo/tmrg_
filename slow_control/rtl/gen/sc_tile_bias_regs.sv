@@ -11,7 +11,6 @@ module sc_tile_bias_regs (
   output logic [1:0] cfg_rw_rw_mf__f0,
   output logic [1:0] cfg_rw_rw_mf__f1,
   output logic [1:0] cfg_rw_rw_mf__f2,
-  output logic [3:0] cfg_wo_wo__cmd,
   input  logic [15:0] cfg_ro_ro_1__f,
   input  logic [15:0] cfg_ro_ro_2__f,
   input  logic [15:0] cfg_ro_ro_3__f,
@@ -182,49 +181,49 @@ module sc_tile_bias_regs (
 
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: ro_1 address:7'h8
+  // Register: ro_1 address:7'h7
   logic [15:0] reg_ro_1_q;
   assign reg_ro_1_q[15:0] = cfg_ro_ro_1__f;
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: ro_2 address:7'h9
+  // Register: ro_2 address:7'h8
   logic [15:0] reg_ro_2_q;
   assign reg_ro_2_q[15:0] = cfg_ro_ro_2__f;
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: ro_3 address:7'ha
+  // Register: ro_3 address:7'h9
   logic [15:0] reg_ro_3_q;
   assign reg_ro_3_q[15:0] = cfg_ro_ro_3__f;
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: ro_4 address:7'hb
+  // Register: ro_4 address:7'ha
   logic [15:0] reg_ro_4_q;
   assign reg_ro_4_q[15:0] = cfg_ro_ro_4__f;
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: ro_5 address:7'hc
+  // Register: ro_5 address:7'hb
   logic [15:0] reg_ro_5_q;
   assign reg_ro_5_q[15:0] = cfg_ro_ro_5__f;
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: ro_6 address:7'hd
+  // Register: ro_6 address:7'hc
   logic [15:0] reg_ro_6_q;
   assign reg_ro_6_q[15:0] = cfg_ro_ro_6__f;
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: ro_7 address:7'he
+  // Register: ro_7 address:7'hd
   logic [15:0] reg_ro_7_q;
   assign reg_ro_7_q[15:0] = cfg_ro_ro_7__f;
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: ro_8 address:7'hf
+  // Register: ro_8 address:7'he
   logic [15:0] reg_ro_8_q;
   assign reg_ro_8_q[15:0] = cfg_ro_ro_8__f;
   ////////////////////////////////////////////////////////////////////////////
@@ -241,15 +240,14 @@ module sc_tile_bias_regs (
       7'h4: data_read_mux = {15'h0, reg_rw_5_q};
       7'h5: data_read_mux = {15'h0, reg_rw_6_q};
       7'h6: data_read_mux = {10'h0, reg_rw_mf_q};
-      7'h7: data_read_mux = {12'h0, reg_wo_q};
-      7'h8: data_read_mux = reg_ro_1_q;
-      7'h9: data_read_mux = reg_ro_2_q;
-      7'ha: data_read_mux = reg_ro_3_q;
-      7'hb: data_read_mux = reg_ro_4_q;
-      7'hc: data_read_mux = reg_ro_5_q;
-      7'hd: data_read_mux = reg_ro_6_q;
-      7'he: data_read_mux = reg_ro_7_q;
-      7'hf: data_read_mux = reg_ro_8_q;
+      7'h7: data_read_mux = reg_ro_1_q;
+      7'h8: data_read_mux = reg_ro_2_q;
+      7'h9: data_read_mux = reg_ro_3_q;
+      7'ha: data_read_mux = reg_ro_4_q;
+      7'hb: data_read_mux = reg_ro_5_q;
+      7'hc: data_read_mux = reg_ro_6_q;
+      7'hd: data_read_mux = reg_ro_7_q;
+      7'he: data_read_mux = reg_ro_8_q;
       default: data_read_mux = 16'hDEAD;
     endcase
   assign dat_o = data_read_mux;
