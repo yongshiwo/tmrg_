@@ -69,11 +69,18 @@ class LinearExpression:
     def __str__(self):
         if self.is_int:
             return str(self.value)
-        
+
         if self.to_add != 0:
             return "(%s %s %d)" % (self.value, "+" if self.to_add > 0 else "-", abs(self.to_add))
 
-        return self.value
+        # Only alpha, can safely return without parentheses
+        if self.value.isalpha():
+            return self.value
+
+        if self.value[0] == "(" and self.value[-1] == ")" and self.value.count("(", 1, -1) == self.value.count(")", 1, -1):
+            return self.value
+
+        return "(" + self.value + ")"
 
     def __repr__(self):
         return str(self)
@@ -199,9 +206,11 @@ class LinearExpression:
 
     def __abs__(self):
         if self.is_int:
-            return LinearExpression( abs(self.value))
+            return LinearExpression( abs(self.value) )
 
-        return LinearExpression( "( (" + self.value + ">0) ? " + self.value + " : -(" + self.value + ") )" )
+        self_str = str(self)
+
+        return LinearExpression( "( (" + self_str + ">0) ? " + self_str + " : -" + self_str + " )" )
 
     def __le__(self, other):
         if not isinstance(other, LinearExpression):
@@ -455,7 +464,7 @@ class VerilogElaborator():
             if "standard" in field:
                 _atrs = field.get("standard").get("attrs") if "attrs" in field else ""
                 _type = field.get("standard").get("kind")[0]
-                packed_ranges = self.__elaborate_packed(field.get("packed_ranges"))
+                packed_ranges = self.__elaborate_ranges(field.get("packed_ranges"))
             else:
                 _atrs = ""
                 _type = field.get("custom")[0]
@@ -478,7 +487,7 @@ class VerilogElaborator():
                     "len"   : _len,
                     "from"  : _from,
                     "to"    : LinearExpression(0)
-                }] + self.__elaborate_packed(field.get("packed_ranges"))
+                }] + self.__elaborate_ranges(field.get("packed_ranges"))
                 custom = True
 
             size = LinearExpression(1)
@@ -490,7 +499,7 @@ class VerilogElaborator():
                     "atrs": _atrs,
                     "type": field[0],
                     "packed_ranges" : packed_ranges,
-                    "unpacked_ranges" : self.__elaborate_unpacked(reg.get("unpacked_ranges")),
+                    "unpacked_ranges" : self.__elaborate_ranges(reg.get("unpacked_ranges")),
                     "size" : size
                 }
 
@@ -503,17 +512,17 @@ class VerilogElaborator():
         self.current_module["structs"][tokens.get("name")] = self.__structdecl(tokens)
 
     def _elaborate_netdecl(self, tokens):
-        _atrs = None
+        _atrs = ""
         _type = None
         packed_ranges = []
 
         custom = False
         if "standard" in tokens:
-            _atrs = tokens.get("standard").get("attrs") if "attrs" in tokens else ""
+            if "attrs" in tokens.get("standard"):
+                _atrs = tokens.get("standard").get("attrs")
+
             _type = tokens.get("standard").get("kind")[0]
-            packed_ranges = self.__elaborate_packed(tokens.get("packed_ranges"))
         else:
-            _atrs = ""
             _type = tokens.get("custom")[0]
 
             if _type not in self.current_module["structs"]:
@@ -521,7 +530,7 @@ class VerilogElaborator():
 
             custom = True
 
-        packed_ranges = self.__elaborate_packed(tokens.get("packed_ranges"))
+        packed_ranges = self.__elaborate_ranges(tokens.get("packed_ranges"))
 
         for identifier in tokens.get("identifiers"):
             name = identifier.get("name")[0]
@@ -530,7 +539,7 @@ class VerilogElaborator():
                     "attributes": _atrs,
                     "type": str(_type),
                     "packed_ranges" : packed_ranges,
-                    "unpacked_ranges" : self.__elaborate_unpacked(identifier.get("unpacked_ranges")),
+                    "unpacked_ranges" : self.__elaborate_ranges(identifier.get("unpacked_ranges")),
                     "is_custom_type" : custom
                 }
                 logging.debug("netdecl: Adding net %s: %s" % (name, self.current_module["nets"][name]))
@@ -573,77 +582,48 @@ class VerilogElaborator():
         for t in tokens[1:]:
             self._elaborate(t)
 
-    def __elaborate_packed(self, tokens):
-        packed_ranges = []
+    def __elaborate_ranges(self, tokens):
+        ranges = []
 
         if not tokens:
             return []
 
         for r in tokens:
-            _dir  = r.get("dir")[0] ;# First character out of ": -: +:" is ": - +"
-            _from = LinearExpression(self.vf.format(r.get("expr@from")))
-            _to   = LinearExpression(self.vf.format(r.get("expr@to")))
-
-            if _dir != ":":
-                _len = _to_int+1
-                _range = "[ %s %s %s ]" % (_from, r.get("dir"), _to)
-            else:
-                _len = abs(_from - _to) + 1
-                _range = "[ %s : %s ]" % (_from, _to)
-
-            packed_ranges.append({
-                "range" : _range,
-                "len"   : _len,
-                "from"  : _from,
-                "to"    : _to
-            })
-
-        return packed_ranges
-
-    def __elaborate_unpacked(self, tokens):
-        unpacked_ranges = []
-
-        if not tokens:
-            return []
-
-        for r in tokens:
-            # this part decodes declarations using size: name [M]
-            if r.getName() == "size":
-                _array_len = self.vf.format(r[0])
-                _array_from = 0
-                _array_to = "%s -1" % (_array_len)
-                _array_range = "[%s : %s]" % (_array_from, _array_to)
-
-                unpacked_ranges.append({
-                    "range" : _array_range,
-                    "len"   : _array_len,
-                    "from"  : _array_from,
-                    "to"    : _array_to
-                })
-
-            # this part decodes declarations using range: name [N:M]
-            elif r.getName() == "range":
+            if r.getName() == "range":
                 _dir  = r.get("dir")[0] ;# First character out of ": -: +:" is ": - +"
                 _from = LinearExpression(self.vf.format(r.get("expr@from")))
                 _to   = LinearExpression(self.vf.format(r.get("expr@to")))
 
                 if _dir != ":":
                     _len = _to_int+1
-                    _range = "[ %s %s %s ]" % (_from, r.get("dir"), _to)
+                    _range = "[%s %s %s]" % (_from, r.get("dir"), _to)
                 else:
                     _len = abs(_from - _to) + 1
-                    _range = "[ %s : %s ]" % (_from, _to)
+                    _range = "[%s : %s]" % (_from, _to)
 
-                unpacked_ranges.append({
+                ranges.append({
                     "range" : _range,
                     "len"   : _len,
                     "from"  : _from,
                     "to"    : _to
                 })
-            else:
-                raise TypeError("Unsupported unpacked range type: %s" % r.getName())
+            elif r.getName() == "size":
+                _len = LinearExpression(self.vf.format(r[0]))
+                _from = 0
+                _to = _len - 1
+                _range = "[%s : %s]" % (_from, _to)
 
-        return unpacked_ranges
+                ranges.append({
+                    "range" : _range,
+                    "len"   : _len,
+                    "from"  : _from,
+                    "to"    : _to
+                })
+
+            else:
+                raise TypeError("Unknown range type: %s" % r.getName())
+
+        return ranges
 
     def _get_port_type(self, tokens):
         _type = "wire"
@@ -654,7 +634,7 @@ class VerilogElaborator():
             custom = True
         elif "standard" in tokens.keys():
             _s = tokens.get("standard")
-            _type = _s.get("kind")[0] if "kind" in _s else "wire"
+            _type = _s.get("kind")[0][0] if "kind" in _s else "wire"
 
         return custom, _type
 
@@ -666,17 +646,17 @@ class VerilogElaborator():
             standard = tokens.get("standard")
             _atrs  = self.vf.format(standard.get("attrs")) if "attrs" in standard.keys() else ""
             _identifiers = standard.get("identifiers")
-            packed_ranges = self.__elaborate_packed(standard.get("packed_ranges"))
+            packed_ranges = self.__elaborate_ranges(standard.get("packed_ranges"))
         elif "untyped" in tokens.keys():
             untyped = tokens.get("untyped")
             _atrs  = ""
             _identifiers = untyped.get("identifiers")
-            packed_ranges = self.__elaborate_packed(untyped.get("packed_ranges"))
+            packed_ranges = self.__elaborate_ranges(untyped.get("packed_ranges"))
         else:
             _atrs = ""
             if "custom" in tokens.keys():
                 _identifiers = tokens.get("custom").get("identifiers")
-                packed_ranges = self.__elaborate_packed(tokens.get("custom").get("packed_ranges"))
+                packed_ranges = self.__elaborate_ranges(tokens.get("custom").get("packed_ranges"))
             else:
                 _identifiers = tokens.get("identifiers")
 
@@ -689,7 +669,7 @@ class VerilogElaborator():
                 "io" : {
                     "attributes": _atrs,
                     "packed_ranges" : packed_ranges,
-                    "unpacked_ranges" : self.__elaborate_unpacked(identifier.get("unpacked_ranges")),
+                    "unpacked_ranges" : self.__elaborate_ranges(identifier.get("unpacked_ranges")),
                     "type": tokens.get("dir")
                 },
                 "net" : {
@@ -697,7 +677,7 @@ class VerilogElaborator():
                     "type": type,
                     "is_custom_type": is_custom,
                     "packed_ranges" : packed_ranges,
-                    "unpacked_ranges" : self.__elaborate_unpacked(identifier.get("unpacked_ranges"))
+                    "unpacked_ranges" : self.__elaborate_ranges(identifier.get("unpacked_ranges"))
                 }
             }
 
@@ -743,7 +723,7 @@ class VerilogElaborator():
 
     def _elaborate_netdecl1(self, tokens):
         _atrs = self.vf.format(tokens.get("attributes"))
-        packed = self.__elaborate_packed(tokens.get("packed_ranges"))
+        packed = self.__elaborate_ranges(tokens.get("packed_ranges"))
         type = tokens.get("kind")[0]
         for net in tokens.get("identifiers"):
             name = net.get("name")[0]
@@ -751,7 +731,7 @@ class VerilogElaborator():
                 "attributes": _atrs,
                 "type": "wire",
                 "packed_ranges": packed,
-                "unpacked_ranges": self.__elaborate_unpacked(net.get("unpacked_ranges"))
+                "unpacked_ranges": self.__elaborate_ranges(net.get("unpacked_ranges"))
             }
             logging.debug("netdecl1: Adding net: %s" % self.current_module["nets"][name])
             if _len != "1":
@@ -801,7 +781,7 @@ class VerilogElaborator():
             _type = tokens.get("custom")[0]
             custom = True
 
-        packed_ranges = self.__elaborate_packed(tokens.get("packed_ranges"))
+        packed_ranges = self.__elaborate_ranges(tokens.get("packed_ranges"))
 
         for assignment in tokens.get("assignments"):
             ids = self.getLeftRightHandSide(assignment)
