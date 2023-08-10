@@ -13,22 +13,11 @@
   </tr>
 </thead>
 <tbody>
-  <tr><td rowspan="1">rw_1</td><td rowspan="1">rw</td><td rowspan="1">0x0</td><td>f</td><td>0</td><td>0x0</td><td>Dummy RW registers</td></tr>
-  <tr><td rowspan="1">rw_2</td><td rowspan="1">rw</td><td rowspan="1">0x1</td><td>f</td><td>0</td><td>0x0</td><td>Dummy RW registers</td></tr>
-  <tr><td rowspan="1">rw_3</td><td rowspan="1">rw</td><td rowspan="1">0x2</td><td>f</td><td>0</td><td>0x0</td><td>Dummy RW registers</td></tr>
-  <tr><td rowspan="1">rw_4</td><td rowspan="1">rw</td><td rowspan="1">0x3</td><td>f</td><td>0</td><td>0x0</td><td>Dummy RW registers</td></tr>
-  <tr><td rowspan="1">rw_5</td><td rowspan="1">rw</td><td rowspan="1">0x4</td><td>f</td><td>0</td><td>0x0</td><td>Dummy RW registers</td></tr>
-  <tr><td rowspan="1">rw_6</td><td rowspan="1">rw</td><td rowspan="1">0x5</td><td>f</td><td>0</td><td>0x0</td><td>Dummy RW registers</td></tr>
-  <tr><td rowspan="1">rw_7</td><td rowspan="1">rw</td><td rowspan="1">0x6</td><td>f</td><td>0</td><td>0x0</td><td>Dummy RW registers</td></tr>
-  <tr><td rowspan="1">rw_8</td><td rowspan="1">rw</td><td rowspan="1">0x7</td><td>f</td><td>0</td><td>0x0</td><td>Dummy RW registers</td></tr>
-  <tr><td rowspan="1">ro_1</td><td rowspan="1">r</td><td rowspan="1">0x8</td><td>f</td><td>[15:0]</td><td></td><td>Dummy RO registers</td></tr>
-  <tr><td rowspan="1">ro_2</td><td rowspan="1">r</td><td rowspan="1">0x9</td><td>f</td><td>[15:0]</td><td></td><td>Dummy RO registers</td></tr>
-  <tr><td rowspan="1">ro_3</td><td rowspan="1">r</td><td rowspan="1">0xa</td><td>f</td><td>[15:0]</td><td></td><td>Dummy RO registers</td></tr>
-  <tr><td rowspan="1">ro_4</td><td rowspan="1">r</td><td rowspan="1">0xb</td><td>f</td><td>[15:0]</td><td></td><td>Dummy RO registers</td></tr>
-  <tr><td rowspan="1">ro_5</td><td rowspan="1">r</td><td rowspan="1">0xc</td><td>f</td><td>[15:0]</td><td></td><td>Dummy RO registers</td></tr>
-  <tr><td rowspan="1">ro_6</td><td rowspan="1">r</td><td rowspan="1">0xd</td><td>f</td><td>[15:0]</td><td></td><td>Dummy RO registers</td></tr>
-  <tr><td rowspan="1">ro_7</td><td rowspan="1">r</td><td rowspan="1">0xe</td><td>f</td><td>[15:0]</td><td></td><td>Dummy RO registers</td></tr>
-  <tr><td rowspan="1">ro_8</td><td rowspan="1">r</td><td rowspan="1">0xf</td><td>f</td><td>[15:0]</td><td></td><td>Dummy RO registers</td></tr>
+  <tr><td rowspan="1">clock_config</td><td rowspan="1">rw</td><td rowspan="1">0x0</td><td>base_clk_rate</td><td>0</td><td>0x0</td><td>Sets the base clock frequency in the periphery, of which the hits are written and read from the matrix. 1'b0: 20 MHz; 1'b1: 40 MHz.</td></tr>
+  <tr><td rowspan="1">readout_config</td><td rowspan="1">rw</td><td rowspan="1">0x1</td><td>rru_mode</td><td>0</td><td>0x0</td><td>Sets the mode that the matrix hits are readout. 1'b0: frame crop; 1'b1: frame drop.</td></tr>
+  <tr><td rowspan="2">integration_window_config</td><td rowspan="2">rw</td><td rowspan="2">0x2</td><td>intg_window_mode</td><td>0</td><td>0x0</td><td>Sets the integration window mode. 0'b0: Generates a frame pulse on SYNC's rising edge; 1'b1: Generates a self-timed frame pulse when `frame_pulse_threshold` value is reached.</td></tr>
+  <tr><td>intg_window_gen_counter_threshold</td><td>[15:1]</td><td>0x7f00</td><td>Sets the `frame_pulse_threshold` value.</td></tr>
+  <tr><td rowspan="1">integration_window_readout</td><td rowspan="1">r</td><td rowspan="1">0x3</td><td>intg_window_counter</td><td>[15:0]</td><td></td><td>Integration window counter (16 bits); resetable via slow control command XX</td></tr>
 
 </tbody>
 </table>
