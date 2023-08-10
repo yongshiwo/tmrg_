@@ -200,7 +200,7 @@ class LinearExpression:
         if self.is_int:
             return LinearExpression( abs(self.value))
 
-        return LinearExpression( "( (" + self.value + ">0) ? " + self.value + " : -" + self.value + " )" )
+        return LinearExpression( "( (" + self.value + ">0) ? " + self.value + " : -(" + self.value + ") )" )
 
     def __le__(self, other):
         if not isinstance(other, LinearExpression):
@@ -365,7 +365,7 @@ class VerilogElaborator():
                             logging.debug("%s is an instance name. Assuming %s is a hierarchical reference. Leaving it untouched." % (netname, fullname))
 
                         else:
-                            logging.warning("%s cannot be recognized as neither parameter, macro, or hierarchical reference. Leaving it untouched." % fullname)
+                            logging.info("%s cannot be recognized as neither parameter, macro, or hierarchical reference. Leaving it untouched." % fullname)
 
                         return res
 
@@ -516,7 +516,7 @@ class VerilogElaborator():
             _type = tokens.get("custom")[0]
 
             if _type not in self.current_module["structs"]:
-                raise TypeError("Unknown net type `%s`. Cannot proceed!" % _type)
+                raise ErrorMessage("Unknown net type `%s`. Cannot proceed!" % _type)
 
             custom = True
 
@@ -666,6 +666,11 @@ class VerilogElaborator():
             _atrs  = self.vf.format(standard.get("attrs")) if "attrs" in standard.keys() else ""
             _identifiers = standard.get("identifiers")
             packed_ranges = self.__elaborate_packed(standard.get("packed_ranges"))
+        elif "untyped" in tokens.keys():
+            untyped = tokens.get("untyped")
+            _atrs  = ""
+            _identifiers = untyped.get("identifiers")
+            packed_ranges = self.__elaborate_packed(untyped.get("packed_ranges"))
         else:
             _atrs = ""
             if "custom" in tokens.keys():
@@ -702,7 +707,6 @@ class VerilogElaborator():
                 self.current_module["nets"][name] = self.lastANSIPort["net"]
                 logging.debug("generic_port: Adding net %s: %s" % (name, self.current_module["nets"][name]))
 
-
     def _elaborate_porthdr(self, tokens):
         if self.current_module["portMode"] == "non-ANSI":
             self.current_module["portMode"] = "ANSI"
@@ -713,14 +717,28 @@ class VerilogElaborator():
     def _elaborate_portbody(self, tokens):
         self.__elaborate_generic_port(tokens)
 
-    def _elaborate_port(self, tokens):
-        if self.current_module["portMode"] == "ANSI":
-            name = tokens[0][0]
-            if not name in self.current_module["nets"]:
-                self.current_module["io"][name] = copy.deepcopy(self.lastANSIPort["io"])
-            if not name in self.current_module["nets"]:
-                self.current_module["nets"][name] = copy.deepcopy(self.lastANSIPort["net"])
-                logging.debug("port: Adding net: %s" % self.current_module["nets"][name])
+    def _elaborate_portnotansi(self, tokens):
+        if not self.current_module["portMode"] == "ANSI":
+            return
+
+        # Net declaration is only performed when ports are in ANSI mode.
+        # Otherwise they are declared later in the module mody.
+
+        name = tokens.get("identifier").get("name")[0]
+
+        if not name in self.current_module["nets"]:
+            self.current_module["io"][name] = copy.deepcopy(self.lastANSIPort["io"])
+
+        if not name in self.current_module["nets"]:
+            self.current_module["nets"][name] = copy.deepcopy(self.lastANSIPort["net"])
+            logging.debug("port: Adding net: %s" % self.current_module["nets"][name])
+
+    def _elaborate_portnotansilist(self, tokens):
+        if not self.current_module["portMode"] == "ANSI":
+            return
+
+        for i in tokens:
+            self._elaborate(i)
 
     def _elaborate_netdecl1(self, tokens):
         _atrs = self.vf.format(tokens.get("attributes"))
@@ -752,25 +770,21 @@ class VerilogElaborator():
             }
             logging.debug("assignment_with_declaration: Adding net: %s" % self.current_module["nets"][name])
 
-    def _elaborate_localparamdecl(self, tokens):
-        _range = self.vf.format(tokens[1])
-        _len = self.__getLenStr(tokens[1])
-        _from = self.__getFromStr(tokens[1])
-        _to = self.__getToStr(tokens[1])
-        for param in tokens[4]:
-            pname = param[0][0]
-            pval = self.vf.format(param[0][1:])
+    def _elaborate_localparamdecl(self, tokens, type="localparam"):
+        _range = ""
+        _len   = ""
+        if "range" in tokens:
+            _range = self.vf.format(tokens.get("range"))
+            _len = self.__getLenStr(tokens.get("range"))
+
+        for param in tokens.get("params"):
+            pname = param.get("name")[0]
+            pval = self.vf.format(param.get("expr@value"))
             logging.debug("Parameter %s = %s" % (pname, pval))
-            self.current_module["params"][pname] = {"value": pval, "range": _range, "len": _len, "type": "localparam"}
+            self.current_module["params"][pname] = {"value": pval, "range": _range, "len": _len, "type": type}
 
     def _elaborate_paramdecl(self, tokens):
-        _range = self.vf.format(tokens[1])
-        _len = self.__getLenStr(tokens[1])
-        for param in tokens[4]:
-            pname = param[0][0]
-            pval = self.vf.format(param[0][1:])
-            logging.debug("Parameter %s = %s" % (pname, pval))
-            self.current_module["params"][pname] = {"value": pval, "range": _range, "len": _len, "type": "param"}
+        self._elaborate_localparamdecl(tokens, type="param")
 
     def _elaborate_netDeclWAssign(self, tokens):
         _atrs = None
@@ -786,7 +800,7 @@ class VerilogElaborator():
             _type = tokens.get("custom")[0]
             custom = True
 
-        packed_ranges = self.__elaborate_unpacked(tokens.get("packed_ranges"))
+        packed_ranges = self.__elaborate_packed(tokens.get("packed_ranges"))
 
         for assignment in tokens.get("assignments"):
             ids = self.getLeftRightHandSide(assignment)
@@ -1128,8 +1142,6 @@ class VerilogElaborator():
                 if item.getName() == "module":
                     moduleHdr = item[0]
                     moduleName = moduleHdr[1]
-                    moduleParams = moduleHdr[2]
-                    modulePorts = moduleHdr[3]
                     logging.debug("")
                     logging.debug("= "*50)
                     logging.info("Module %s (%s)" % (moduleName, fname))
@@ -1137,14 +1149,18 @@ class VerilogElaborator():
                     self.current_module = {"instances": {}, "nets": {}, "name": moduleName, "io": {}, "constraints": {"dnt": False},
                                            "instantiated": 0, "file": fname, "fanouts": {}, "voters": {}, "params": {}, "portMode": "non-ANSI",
                                            "tmrErrNets": {}, "structs" : self.structs}
-                    for param in moduleParams:
-                        pname = param[1][0]
-                        pval = self.vf.format(param[1][1])
-                        logging.debug("Parameter %s = %s" % (pname, pval))
-                        self.current_module["params"][pname] = {"value": pval, "range": "", "len": "", "type": "param"}
 
-                    for port in modulePorts:
-                        self._elaborate(port)
+                    if "parameterList" in moduleHdr:
+                        for param in moduleHdr.get("parameterList"):
+                            param = param.get("paramAssgnmt")
+                            pname = param.get("name")[0]
+                            pval = self.vf.format(param.get("expr@value"))
+                            logging.debug("Parameter %s = %s" % (pname, pval))
+                            self.current_module["params"][pname] = {"value": pval, "range": "", "len": "", "type": "param"}
+
+                    if "ports" in moduleHdr:
+                        for port in moduleHdr.get("ports"):
+                            self._elaborate(port)
 
                     for moduleItem in item[1]:
                         self._elaborate(moduleItem)
@@ -1167,8 +1183,6 @@ class VerilogElaborator():
                     continue
                 moduleHdr = module[0]
                 moduleName = moduleHdr[1]
-                moduleParams = moduleHdr[2]
-                modulePorts = moduleHdr[3]
                 auto_inferred = False
 
                 if moduleName.endswith("TMR"):
@@ -1183,14 +1197,16 @@ class VerilogElaborator():
                 logging.debug("= "*50)
                 self.current_module = {"instances": {}, "nets": {}, "name": moduleName, "io": {}, "constraints": {}, "instantiated": 0, "file": fname, "fanouts": {}, "voters": {}, "lib": fname, "portMode": "non-ANSI", "params": {}, "structs" : self.structs}
 
-                for param in moduleParams:
-                    pname = param[0]
-                    pval = self.vf.format(param[1])
-                    logging.debug("Parameter %s = %s" % (pname, pval))
-                    self.current_module["params"][pname] = {"value": pval, "range": "", "len": "", "type": "param"}
+                if "parameterList" in moduleHdr:
+                    for param in moduleHdr.get("parameterList"):
+                        pname = param[0]
+                        pval = self.vf.format(param[1])
+                        logging.debug("Parameter %s = %s" % (pname, pval))
+                        self.current_module["params"][pname] = {"value": pval, "range": "", "len": "", "type": "param"}
 
-                for port in modulePorts:
-                    self._elaborate(port)
+                if "ports" in moduleHdr:
+                    for port in moduleHdr.get("ports"):
+                        self._elaborate(port)
 
                 for moduleItem in module[1]:
                     self._elaborate(moduleItem)

@@ -41,7 +41,7 @@ def test_tmrg_stats(tmrg, capfd):
 
 def test_tmrg_warning_left_hand_side_concatenation(tmrg, capfd):
     assert not tmrg([file_in_test_dir("verilog/leftSideConcatenation.v")])
-    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Unsupported syntax : concatenation on left hand side of the assignment", "Output may be incorrect."])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Unsupported syntax : concat on left hand side of the assignment ({r1,r2} = din).", "Output may be incorrect."])
 
 def test_tmrg_hierahical(tmrg, capfd):
     assert not tmrg([file_in_test_dir("verilog/hier/m1.v"), file_in_test_dir("verilog/hier/m2.v"), file_in_test_dir("verilog/hier/m3.v"), file_in_test_dir("verilog/hier/m4.v"), file_in_test_dir("verilog/hier/m5.v"), file_in_test_dir("verilog/hier/top.v")])
