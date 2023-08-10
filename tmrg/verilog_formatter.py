@@ -585,9 +585,12 @@ class VerilogFormatter:
 
     def _format_paramAssgnmt(self, tokens, i=""):
         id = self.format(tokens.get("name")[0])
+        range_or_size = ""
+        if "range_or_size" in tokens:
+            range_or_size = " " + self.format(tokens.get("range_or_size")[0])
         val = self.format(tokens.get("expr@value"))
 
-        oStr = "%s = %s" % (id, val)
+        oStr = "%s%s = %s" % (id, range_or_size, val)
         return oStr.rstrip()
 
     def _format_paramdecl(self, tokens, i=""):
@@ -597,17 +600,17 @@ class VerilogFormatter:
             pre += self.format(tokens.get("attrs")) + " "
         if "type" in tokens:
             pre += self.format(tokens.get("type")) + " "
-        if "range_or_size" in tokens:
-            pre += self.format(tokens.get("range_or_size")[0]) + " "
+        if "range" in tokens:
+            pre += self.format(tokens.get("range")) + " "
 
         for p in tokens.get("params"):
             pname = self.format(p.get("name")[0])
 
-            size = ""
+            range_or_size = ""
             if "range_or_size" in p:
-                size = self.format(p.get("range_or_size")[0]) + " "
+                range_or_size = " " + self.format(p.get("range_or_size")[0])
 
-            oStr += tokens[0]+" %s%s%s =" % (pre, pname, size)
+            oStr += tokens[0]+" %s%s%s = " % (pre, pname, range_or_size)
             oStr += self.format(p.get("expr@value"))+";\n"
 
         return oStr
