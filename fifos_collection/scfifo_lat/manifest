@@ -1,0 +1,43 @@
+"""
+scfifo_lat using latches - MOSS
+"""
+
+from tmake import use, target, env, test, load
+
+load("../../tools/tmake_tpsco65isc_flowkit")   # load the flow external to tmake repo
+use("tpsco65isc_flowkit")                            # use the loaded flow
+load("../../tools/tpsco65isc_base/tmake_tpsco65isc") # load tpsco65isc library manifest
+
+use("sim")
+use("tmrg")
+
+for lib_name, lib_suffix in [
+                                ["TPS65ISC_STD_12T_1P2V_LVT", ""],
+                                ["CERN_STD_8T_1P2V_LVT", "_8T"],
+                                ["TPS65ISC_STD_12T_1P2V_LVT", "_LVT_12T"],
+                                ["STD_13T_DFM_1P2V_LVT", "_DFM_13T"],
+                            ]:
+
+    target(
+        name="scfifo_lat" + lib_suffix,
+        top="scfifo",
+        rtl_files=["rtl/counter.sv",
+                   "rtl/labased_ram.sv",
+                   "rtl/register.sv",
+                   "rtl/scfifo.sv",],
+        libs=[lib_name]
+    )
+
+    env(
+        name="scfifo_lat_base_env" + lib_suffix,
+        target="scfifo_lat" + lib_suffix,
+        vrf_files=["vrf/tb_scfifo.sv"]
+    )
+
+    test(
+        name="lat-based_fifo_test" + lib_suffix,
+        includes=["scfifo_lat_base_env" + lib_suffix],
+        vrf_files=[],
+        vrf_options={"xcelium":["+access+r"]},
+        default_sim="xcelium"
+    )

@@ -1,0 +1,47 @@
+<%
+    pins = []
+    pin_names = []
+    for r in registers:
+        for f in r["fields"]:
+            if r["type"] == "rw":
+                p_name = "cfg_rw_"+r["name"]+"__"+f["name"]
+            elif r["type"] == "r":
+                p_name = "cfg_ro_"+r["name"]+"__"+f["name"]
+            elif r["type"] == "w":
+                p_name = "cfg_wo_"+r["name"]+"__"+f["name"]
+
+            if f["msb"] == f["lsb"]:
+                p_type = "logic "
+            else:
+                p_type = "logic ["+str(f["msb"]-f["lsb"])+":0] "
+
+            pins.append(p_type+p_name)
+            pin_names.append(p_name)
+
+
+%>
+//This is a generated file
+
+  logic [8:0] ${name}_address;
+  logic [8:0] ${name}_bcast_address;
+  logic ${name}_bcast_enable;
+  logic ${name}_clk;
+  logic ${name}_rst;
+  logic ${name}_wr;
+  logic ${name}_rd;
+%for p in pins:
+  ${p};
+%endfor
+
+  ${name}_endpoint ${name}_endpoint (
+%for p in pin_names:
+    .${p} (${p}),
+%endfor
+    .slow_control_address       (${name}_address),
+    .slow_control_bcast_address (${name}_bcast_address),
+    .slow_control_bcast_enable  (${name}_bcast_enable),
+    .slow_control_clk           (${name}_clk),
+    .slow_control_rst           (${name}_rst),
+    .slow_control_wr            (${name}_wr),
+    .slow_control_rd            (${name}_rd)
+  );

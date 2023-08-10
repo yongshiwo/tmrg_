@@ -1,3 +1,8 @@
 venv
 cdslibs
 tools/verible
+verification
+implementation
+slow_control/.work
+slow_control/config
+slow_control/verification
