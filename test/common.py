@@ -36,7 +36,7 @@ def syntax_check(file_name, cmds=["iverilog","verible-verilog-syntax"]):
         p = subprocess.Popen((cmd % file_name).split() , stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         stdout, stderr = p.communicate()
         success[i] = (not int(p.returncode)) and (not stdout.decode('utf8'))
-    assert True in success
+    assert True in success, "Syntax check failed for %s" % file_name
 
 #
 # Helper functions

@@ -214,6 +214,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         identifier2 = Regex(r"\\\S+").setParseAction(lambda t:t[0][1:]).setName("escapedIdent")
         #identifier = ~valid_keywords + (identifier1 | identifier2)
         identifier = ~(directions | self.data_types | self.net_types) + (identifier1 | identifier2)
+        identifier_unsafe = identifier1 | identifier2
 
         hexnums = nums + "abcdefABCDEF" + "_?"
         base = Regex("[bBoOdDhH]{0,1}").setName("base")
@@ -228,7 +229,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         self.expr = Forward()
 
         # References to registers or nets
-        self.range = Group( Suppress("[") + Group(self.expr).setResultsName("expr@from") + Optional(oneOf(": +: -:")).setResultsName("dir") + Group(self.expr).setResultsName("expr@to") + Suppress("]")).setResultsName("range")
+        self.range = Group( Suppress("[") + Group(self.expr).setResultsName("expr@from") + oneOf(": +: -:").setResultsName("dir") + Group(self.expr).setResultsName("expr@to") + Suppress("]")).setResultsName("range")
         self.size = Group( Suppress("[") + Group(self.expr) + Suppress("]")).setResultsName("size")
         self.field = Group(Suppress(".") + identifier).setResultsName("field_ref")
         regReference  = Group( Group(identifier).setResultsName("name") + Group(ZeroOrMore(self.range | self.size | self.field)).setResultsName("range_or_field") ).setResultsName("reg_reference")
@@ -255,7 +256,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                        "||  <  <=  >  >=  &  |  ^  ^~  ~^  >>  << ** <<< >>>" ).setName("binop")
         inlineIfExpr= Group( Group(primary) + Suppress(Literal("?")) + Group(self.expr) + Suppress(Literal(":")) + Group(self.expr) ).setResultsName("inlineIfExpr")
 
-        cast = (identifier | "(" + self.expr + ")" | number) + "'" + "(" + self.expr + ")"
+        cast = (identifier_unsafe | "(" + self.expr + ")" | number) + "'" + "(" + self.expr + ")"
         self.expr << (
                       ( unop + self.expr ) |  # must be first!
                       inlineIfExpr | cast |
@@ -291,7 +292,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         self.nbAssgnmt = Group(lvalue + Suppress("<=") + Optional(Group(delayOrEventControl).setResultsName("delayOrEventControl")) + Group(self.expr).setResultsName("expr@rvalue")).setResultsName("nbassignment")
 
-        paramAssgnmt = Group(  identifier + Group(Optional(self.size|self.range)) + Suppress("=") + Group(self.expr) ).setResultsName("paramAssgnmt")
+        paramAssgnmt = Group( Group(identifier).setResultsName("name") + Group(Optional(self.size|self.range)).setResultsName("range_or_size") + Suppress("=") + Group(self.expr).setResultsName("expr@value" )).setResultsName("paramAssgnmt")
 
         self.comp_directive = Group(Suppress(self.forbidden_char+"__COMP_DIRECTIVE") + CharsNotIn(";") + Suppress(self.semi)).setResultsName("comp_directive")
 
@@ -305,19 +306,19 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         regIdentifier = Group( Group(identifier).setResultsName("name") + Group(ZeroOrMore(self.range | self.size)).setResultsName("unpacked_ranges")).setResultsName("identifier")
         
         parameterDecl      = Group( "parameter" +
-                                    Group(Optional(modifiers)) +
-                                    Group(Optional(self.data_types)) +
-                                    Group(Optional(self.range)) +
-                                    Group(delimitedList( Group(paramAssgnmt))) +
+                                    Optional(modifiers.setResultsName("attrs")) +
+                                    Optional(self.data_types.setResultsName("type")) +
+                                    Optional(self.range) +
+                                    Group(delimitedList( paramAssgnmt)).setResultsName("params") +
                                     Suppress(self.semi)
                                   ).setResultsName("paramDecl")
 
         localParameterDecl = Group("localparam" +
-                                   Group(Optional(modifiers)) +
-                                   Group(Optional(self.data_types)) +
-                                   Group(Optional(self.range)) +
-                                   Group(delimitedList(Group(paramAssgnmt))) +
-                                   Suppress(self.semi)
+                                    Optional(modifiers.setResultsName("attrs")) +
+                                    Optional(self.data_types.setResultsName("type")) +
+                                    Optional(self.range) +
+                                    Group(delimitedList(paramAssgnmt)).setResultsName("params") +
+                                    Suppress(self.semi)
                                   ).setResultsName("localparamDecl")
 
         """
@@ -336,7 +337,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         port = (
             directions.setResultsName("dir") + delimitedList(
             Group(
-                Group(self.data_types | self.net_types).setResultsName("kind") + 
+                Optional(Group(self.data_types | self.net_types)).setResultsName("kind") + 
                 Optional(modifiers).setResultsName("attrs") +
                 Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
                 Group( delimitedList( regIdentifier )).setResultsName("identifiers")
@@ -344,8 +345,10 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                 custom_type.setResultsName("custom_type") +
                 Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
                 Group( delimitedList( regIdentifier )).setResultsName("identifiers")
-            ).setResultsName("custom") |
+            ).setResultsName("custom") | Group(
+                Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
                 Group( delimitedList( regIdentifier )).setResultsName("identifiers")
+            ).setResultsName("untyped")
         ))
 
         self.portHdr  = Group(port).setName("portHdr").setResultsName("portHdr")
@@ -372,12 +375,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                 Group( delimitedList( self.assignment ) ).setResultsName("assignments")
                 ).setResultsName("netDeclWAssign")
 
-        self.netDeclWAssign = Group(
-                types +
-                Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
-                Group(Optional( delay )).setResultsName("delay") +
-                Group( delimitedList( self.assignment ) ).setResultsName("assignments") +
-                Suppress(self.semi)).setResultsName("netDeclWAssign")
+        self.netDeclWAssign = self.netDeclWAssignInline + Suppress(self.semi)
 
         timeDecl = Group( "time" + delimitedList( regIdentifier ) + self.semi ).setResultsName("timeDecl")
         strength0 = oneOf("supply0  strong0  pull0  weak0  highz0")
@@ -673,7 +671,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         tmrg=Suppress(self.forbidden_char+"tmrg")
 
-        self.directive_doNotTriplicate  = Group( tmrg + Suppress("do_not_triplicate") + OneOrMore(identifier)                + Suppress(self.semi)).setResultsName("directive_do_not_triplicate")
+        self.directive_doNotTriplicate  = Group( tmrg + Suppress("do_not_triplicate") + OneOrMore(identifier_unsafe)         + Suppress(self.semi)).setResultsName("directive_do_not_triplicate")
         self.directive_triplicate       = Group( tmrg + Suppress("triplicate")        + OneOrMore(identifier)                + Suppress(self.semi)).setResultsName("directive_triplicate")
         self.directive_default          = Group( tmrg + Suppress("default")           + oneOf("triplicate do_not_triplicate")+ Suppress(self.semi)).setResultsName("directive_default")
         self.directive_tmr_error        = Group( tmrg + Suppress("tmr_error")         + oneOf("true false")                  + Suppress(self.semi)).setResultsName("directive_tmr_error")
@@ -715,7 +713,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         generate_module_loop_statement = Group( Suppress(for_) +
             Suppress("(")  +
-            Group(Optional(self.assignment|self.netDeclWAssignInline|self.genVarDeclInline)).setResultsName("for1") +
+            Group(Optional(self.assignment|self.genVarDeclInline|self.netDeclWAssignInline)).setResultsName("for1") +
             Suppress(self.semi) +
             Group(self.expr).setResultsName("expr@for2") +
             Suppress(self.semi) +
@@ -792,34 +790,32 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         x||= <task>
         x||= <function>
         """
-        portRef = regReference
-        portExpr = portRef | Group( "{" + delimitedList( portRef ) + "}" )
+        portRef = Group(Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") + regIdentifier).setResultsName("portNotAnsi")
+        portExpr = portRef | Group( "{" + delimitedList( portRef ) + "}" ).setResultsName("portNotAnsiList")
         self.port = Group(portExpr | Group( ( "." + identifier + "(" + portExpr + ")" ) ).setResultsName("explicitConn") ).setResultsName("port")
-
-        portlist = Group(Optional(
-            Suppress("(") +
-            Optional(
-                delimitedList(self.portHdr) | # ANSI
-                delimitedList(self.port)      # Non-ANSI
-            ) +
-            Suppress(")")
-        )).setResultsName("ports")
 
         moduleHdr = Group ( oneOf("module macromodule") + 
             identifier.setResultsName("id@moduleName") +
-            Group(Optional(
-                Suppress("#")+
+            Optional(
+                Suppress("#") +
                 Suppress("(") +
-                delimitedList(
+                Group(delimitedList (
                     Group(
                         Optional(Suppress("parameter")) + 
-                        Group(Optional( self.range )) +
+                        Optional(self.range) +
                         paramAssgnmt
                     )
-                ) + 
+                )).setResultsName("parameterList") + 
                 Suppress(")")
-            )) +
-            portlist +
+            ) +
+            Optional(
+                Suppress("(") +
+                Optional(Group(
+                    delimitedList(self.portHdr) | # ANSI
+                    delimitedList(self.port)      # Non-ANSI
+                ).setResultsName("ports")) +
+                Suppress(")")
+            ) +
             Suppress(self.semi) ).setName("moduleHdr").setResultsName("moduleHdr")
 
         self.endmodule = Keyword("endmodule").setResultsName("endModule")
