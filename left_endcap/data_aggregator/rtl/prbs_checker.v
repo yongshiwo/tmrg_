@@ -92,7 +92,7 @@ module prbs_check_channel (
   end
 
   always @(negedge clk_i) begin
-    if (prbs_on_i && (data == 8'hFF)) start_cnt = 1;
+    if (prbs_on_i && (data == 8'hFF)) start_cnt <= #1 1;
   end
 
   always @(*) begin
@@ -106,13 +106,15 @@ module prbs_check_channel (
       start_cnt <= #1 0;
       prbs_error <= #1 0;
       prbs_cnt <= #1 0;
+      data_store <= #1 0;
+      next_prbs_tmp <= #1 8'hFF;
     end else if (start_cnt) begin
       if (!cnt) begin
         if (prbs_cnt == prbs_cnt_i) prbs_valid = 1;
         cnt <= #1 cnt + 1;
         prbs_cnt <= #1 prbs_cnt + 1;
-        data_store <= #1 data_next;
-        if (data_next != next_prbs_tmp) prbs_error <= #1 1;
+        data_store <= #1 data;
+        if (data != next_prbs_tmp) prbs_error <= #1 1;
       end else if (cnt < 7) begin
         cnt <= #1 cnt + 1;
       end else begin

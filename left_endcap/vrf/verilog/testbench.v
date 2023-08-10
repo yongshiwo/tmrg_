@@ -12,27 +12,29 @@
 module testbench;
 
   parameter ClkPeriod40 = 25_000_000;
-
   reg clk40, clk80, clk160, clk320, clk5G12, clk10G24;
-  reg  clk160sr;
-  reg  rst;
-  wire rst_b;
-  assign rst_b = !rst;
-  wire [143:0] data_from_rsu;
+  wire clk320_n;
+  assign clk320_n = !clk320;
+  reg clk160sr;
+  reg rst;
+  wire rst_b, rst_b_n;
+  assign rst_b   = !rst;
+  assign rst_b_n = rst;
+  wire [143:0] data_from_rsu, data_from_rsu_n;
+  assign data_from_rsu_n = ~data_from_rsu;
   wire [  5:0] data_off_chip;
   reg  [143:0] channel_locked;
 
   //serializers
   parameter IdleWord = 8'hA5;
   parameter WordWidth = 8;
-  reg [WordWidth-1:0] ser_data_in[144];
+  reg [3:0] ser_data_in[144];
+  wire [95:0] ser_data_grouped[6];
+  wire [95:0] data_grouped[6];
   wire [5:0] cnt_sr[144];
 
   // deserializer
   parameter FEC12WIDTH = 128;
-  reg [FEC12WIDTH-1:0] fec_word;
-  reg [FEC12WIDTH-1:0] fec_word_encoded;
-  wire [FEC12WIDTH-1:0] data_deserialized[6];
   wire [5:0] data_avail;
 
   // prbs
@@ -53,7 +55,7 @@ module testbench;
           .prbs_on_i(prbs_on_sr[i]),
           .prbs_word_i(prbs_word[i]),
           .channel_locked_i(channel_locked[i]),
-          .data_i(ser_data_in[i]),
+          .data_i({ser_data_in[i], ser_data_in[i]}),
           .data_o(data_from_rsu[i]),
           .cnt_o(cnt_sr[i])
       );
@@ -72,7 +74,6 @@ module testbench;
     end
   endgenerate
 
-
 `ifdef TMR
 
 `else
@@ -84,9 +85,9 @@ module testbench;
       .PMRD_p_o(),
       .PMRD_n_o(),
       .GCLK_p_i(clk320),
-      .GCLK_n_i(),
+      .GCLK_n_i(clk320_n),
       .GRSTB_p_i(rst_b),
-      .GRSTB_n_i(),
+      .GRSTB_n_i(rst_b_n),
       .SYNC_p_i(),
       .SYNC_n_i(),
       .SCWR_p_i(),
@@ -112,7 +113,7 @@ module testbench;
       .t_sbb_scrd_p_i(),
       .t_sbb_scrd_n_i(),
       .t_sbb_tx_data_p_i(data_from_rsu[143:72]),
-      .t_sbb_tx_data_n_i(),
+      .t_sbb_tx_data_n_i(data_from_rsu_n[143:72]),
       .t_sbb_pmaddr_p_o(),
       .t_sbb_pmaddr_n_o(),
       .t_sbb_pmclk_p_o(),
@@ -140,7 +141,7 @@ module testbench;
       .b_sbb_scrd_p_i(),
       .b_sbb_scrd_n_i(),
       .b_sbb_tx_data_p_i(data_from_rsu[71:0]),
-      .b_sbb_tx_data_n_i(),
+      .b_sbb_tx_data_n_i(data_from_rsu_n[71:0]),
       .b_sbb_pmaddr_p_o(),
       .b_sbb_pmaddr_n_o(),
       .b_sbb_pmclk_p_o(),
@@ -162,9 +163,9 @@ module testbench;
           .clk_i(clk5G12),
           .rst_i(rst),
           .data_i(data_off_chip[i]),
-          .data_word_i(fec_word_encoded),
-          .channel_locked_i(channel_locked[23:0]),
-          .data_o(data_deserialized[i]),
+          .data_word_i(ser_data_grouped[i]),
+          .channel_locked_i(24'hFF_FFFF),
+          .data_o(data_grouped[i]),
           .data_avail_o(data_avail[i])
       );
     end
@@ -188,170 +189,8 @@ module testbench;
   initial begin
 
     // data
-    ser_data_in = {144{16'h4444}};
-
-    fec_word = {
-      2'b10,  // Header
-      2'b11,  // txIC
-      2'b11,  // txEC
-      2'b00,
-      ser_data_in[23][3:0],
-      ser_data_in[22][3:0],
-      ser_data_in[21][3:0],
-      ser_data_in[20][3:0],
-      ser_data_in[19][3:0],
-      ser_data_in[18][3:0],
-      ser_data_in[17][3:0],
-      ser_data_in[16][3:0],
-      ser_data_in[15][3:0],
-      ser_data_in[14][3:0],
-      ser_data_in[13][3:0],
-      ser_data_in[12][3:0],
-      ser_data_in[11][3:0],
-      ser_data_in[10][3:0],
-      ser_data_in[9][3:0],
-      ser_data_in[8][3:0],
-      ser_data_in[7][3:0],
-      ser_data_in[6][3:0],
-      ser_data_in[5][3:0],
-      ser_data_in[4][3:0],
-      ser_data_in[3][3:0],
-      ser_data_in[2][3:0],
-      ser_data_in[1][3:0],
-      ser_data_in[0][3:0],
-      {24{1'b0}}
-    };
-
-    fec_word_encoded = {
-      fec_word[127],
-      fec_word[125],
-      fec_word[123],
-      fec_word[121],
-      fec_word[119],
-      fec_word[117],
-      fec_word[115],
-      fec_word[113],
-      fec_word[126],
-      fec_word[124],
-      fec_word[122],
-      fec_word[120],
-      fec_word[118],
-      fec_word[116],
-      fec_word[114],
-      fec_word[112],
-      fec_word[111],
-      fec_word[109],
-      fec_word[107],
-      fec_word[105],
-      fec_word[103],
-      fec_word[101],
-      fec_word[99],
-      fec_word[97],
-      fec_word[110],
-      fec_word[108],
-      fec_word[106],
-      fec_word[104],
-      fec_word[102],
-      fec_word[100],
-      fec_word[98],
-      fec_word[96],
-      fec_word[95],
-      fec_word[93],
-      fec_word[91],
-      fec_word[89],
-      fec_word[87],
-      fec_word[85],
-      fec_word[83],
-      fec_word[81],
-      fec_word[94],
-      fec_word[92],
-      fec_word[90],
-      fec_word[88],
-      fec_word[86],
-      fec_word[84],
-      fec_word[82],
-      fec_word[80],
-      fec_word[79],
-      fec_word[77],
-      fec_word[75],
-      fec_word[73],
-      fec_word[71],
-      fec_word[69],
-      fec_word[67],
-      fec_word[65],
-      fec_word[78],
-      fec_word[76],
-      fec_word[74],
-      fec_word[72],
-      fec_word[70],
-      fec_word[68],
-      fec_word[66],
-      fec_word[64],
-      fec_word[63],
-      fec_word[61],
-      fec_word[59],
-      fec_word[57],
-      fec_word[55],
-      fec_word[53],
-      fec_word[51],
-      fec_word[49],
-      fec_word[62],
-      fec_word[60],
-      fec_word[58],
-      fec_word[56],
-      fec_word[54],
-      fec_word[52],
-      fec_word[50],
-      fec_word[48],
-      fec_word[47],
-      fec_word[45],
-      fec_word[43],
-      fec_word[41],
-      fec_word[39],
-      fec_word[37],
-      fec_word[35],
-      fec_word[33],
-      fec_word[46],
-      fec_word[44],
-      fec_word[42],
-      fec_word[40],
-      fec_word[38],
-      fec_word[36],
-      fec_word[34],
-      fec_word[32],
-      fec_word[31],
-      fec_word[29],
-      fec_word[27],
-      fec_word[25],
-      fec_word[23],
-      fec_word[21],
-      fec_word[19],
-      fec_word[17],
-      fec_word[30],
-      fec_word[28],
-      fec_word[26],
-      fec_word[24],
-      fec_word[22],
-      fec_word[20],
-      fec_word[18],
-      fec_word[16],
-      fec_word[15],
-      fec_word[13],
-      fec_word[11],
-      fec_word[9],
-      fec_word[7],
-      fec_word[5],
-      fec_word[3],
-      fec_word[1],
-      fec_word[14],
-      fec_word[12],
-      fec_word[10],
-      fec_word[8],
-      fec_word[6],
-      fec_word[4],
-      fec_word[2],
-      fec_word[0]
-    };
+    ser_data_in = {144{8'h44}};
+    prbs_on_sr = 144'h0000_0000_0000_0000_0000_0000_0000_0000_0000;
 
     clk40 = 0;  // when starts from "1", pll in gwt-psi does not start (to be investigated)
     clk80 = 0;
@@ -381,6 +220,36 @@ module testbench;
     $finish;
   end
 
+  // checking if data sent to lec is matching the data coming back
+  always @(posedge data_avail) begin
+    @(posedge clk5G12) #100fs;
+    data_check(data_avail, data_grouped, ser_data_grouped);
+  end
+
+  // checking if all enabled channels send data
+  property data_avail_prop(clk_i, signal_o);
+    @(posedge clk_i) (##[1:500] signal_o);
+  endproperty
+
+  generate
+    for (genvar i = 0; i < 6; i++) begin : g_data_avail
+      initial begin
+        assert property (data_avail_prop(clk40, data_avail[i]))
+        else $error("No data CH%d", i);
+      end
+    end
+  endgenerate
+
+  task static data_check(input reg [5:0] data_avail, input reg [95:0] data_grouped[6],
+                         input reg [95:0] ser_data_grouped[6]);
+    integer i;
+    for (i = 0; i < 6; i = i + 1) begin
+      if ((data_avail[i] === 1) && (data_grouped[i] !== ser_data_grouped[i]))
+        $error("Data comparing in channel %d FAILED!", i);
+    end
+  endtask
+
+
   // - - - - - - - - - - - - Timing annotation section - - - - - - - - - - - - -
 `ifdef NETLIST
   initial
@@ -405,6 +274,168 @@ module testbench;
   end
 `endif
 `endif
+
+  assign ser_data_grouped[5] = {
+    ser_data_in[143][3:0],
+    ser_data_in[142][3:0],
+    ser_data_in[141][3:0],
+    ser_data_in[140][3:0],
+    ser_data_in[139][3:0],
+    ser_data_in[138][3:0],
+    ser_data_in[137][3:0],
+    ser_data_in[136][3:0],
+    ser_data_in[135][3:0],
+    ser_data_in[134][3:0],
+    ser_data_in[133][3:0],
+    ser_data_in[132][3:0],
+    ser_data_in[131][3:0],
+    ser_data_in[130][3:0],
+    ser_data_in[129][3:0],
+    ser_data_in[128][3:0],
+    ser_data_in[127][3:0],
+    ser_data_in[126][3:0],
+    ser_data_in[125][3:0],
+    ser_data_in[124][3:0],
+    ser_data_in[123][3:0],
+    ser_data_in[122][3:0],
+    ser_data_in[121][3:0],
+    ser_data_in[120][3:0]
+  };
+
+  assign ser_data_grouped[4] = {
+    ser_data_in[119][3:0],
+    ser_data_in[118][3:0],
+    ser_data_in[117][3:0],
+    ser_data_in[116][3:0],
+    ser_data_in[115][3:0],
+    ser_data_in[114][3:0],
+    ser_data_in[113][3:0],
+    ser_data_in[112][3:0],
+    ser_data_in[111][3:0],
+    ser_data_in[110][3:0],
+    ser_data_in[109][3:0],
+    ser_data_in[108][3:0],
+    ser_data_in[107][3:0],
+    ser_data_in[106][3:0],
+    ser_data_in[105][3:0],
+    ser_data_in[104][3:0],
+    ser_data_in[103][3:0],
+    ser_data_in[102][3:0],
+    ser_data_in[101][3:0],
+    ser_data_in[100][3:0],
+    ser_data_in[99][3:0],
+    ser_data_in[98][3:0],
+    ser_data_in[97][3:0],
+    ser_data_in[96][3:0]
+  };
+
+  assign ser_data_grouped[3] = {
+    ser_data_in[95][3:0],
+    ser_data_in[94][3:0],
+    ser_data_in[93][3:0],
+    ser_data_in[92][3:0],
+    ser_data_in[91][3:0],
+    ser_data_in[90][3:0],
+    ser_data_in[89][3:0],
+    ser_data_in[88][3:0],
+    ser_data_in[87][3:0],
+    ser_data_in[86][3:0],
+    ser_data_in[85][3:0],
+    ser_data_in[84][3:0],
+    ser_data_in[83][3:0],
+    ser_data_in[82][3:0],
+    ser_data_in[81][3:0],
+    ser_data_in[80][3:0],
+    ser_data_in[79][3:0],
+    ser_data_in[78][3:0],
+    ser_data_in[77][3:0],
+    ser_data_in[76][3:0],
+    ser_data_in[75][3:0],
+    ser_data_in[74][3:0],
+    ser_data_in[73][3:0],
+    ser_data_in[72][3:0]
+  };
+
+  assign ser_data_grouped[2] = {
+    ser_data_in[71][3:0],
+    ser_data_in[70][3:0],
+    ser_data_in[69][3:0],
+    ser_data_in[68][3:0],
+    ser_data_in[67][3:0],
+    ser_data_in[66][3:0],
+    ser_data_in[65][3:0],
+    ser_data_in[64][3:0],
+    ser_data_in[63][3:0],
+    ser_data_in[62][3:0],
+    ser_data_in[61][3:0],
+    ser_data_in[60][3:0],
+    ser_data_in[59][3:0],
+    ser_data_in[58][3:0],
+    ser_data_in[57][3:0],
+    ser_data_in[56][3:0],
+    ser_data_in[55][3:0],
+    ser_data_in[54][3:0],
+    ser_data_in[53][3:0],
+    ser_data_in[52][3:0],
+    ser_data_in[51][3:0],
+    ser_data_in[50][3:0],
+    ser_data_in[49][3:0],
+    ser_data_in[48][3:0]
+  };
+
+  assign ser_data_grouped[1] = {
+    ser_data_in[47][3:0],
+    ser_data_in[46][3:0],
+    ser_data_in[45][3:0],
+    ser_data_in[44][3:0],
+    ser_data_in[43][3:0],
+    ser_data_in[42][3:0],
+    ser_data_in[41][3:0],
+    ser_data_in[40][3:0],
+    ser_data_in[39][3:0],
+    ser_data_in[38][3:0],
+    ser_data_in[37][3:0],
+    ser_data_in[36][3:0],
+    ser_data_in[35][3:0],
+    ser_data_in[34][3:0],
+    ser_data_in[33][3:0],
+    ser_data_in[32][3:0],
+    ser_data_in[31][3:0],
+    ser_data_in[30][3:0],
+    ser_data_in[29][3:0],
+    ser_data_in[28][3:0],
+    ser_data_in[27][3:0],
+    ser_data_in[26][3:0],
+    ser_data_in[25][3:0],
+    ser_data_in[24][3:0]
+  };
+
+  assign ser_data_grouped[0] = {
+    ser_data_in[23][3:0],
+    ser_data_in[22][3:0],
+    ser_data_in[21][3:0],
+    ser_data_in[20][3:0],
+    ser_data_in[19][3:0],
+    ser_data_in[18][3:0],
+    ser_data_in[17][3:0],
+    ser_data_in[16][3:0],
+    ser_data_in[15][3:0],
+    ser_data_in[14][3:0],
+    ser_data_in[13][3:0],
+    ser_data_in[12][3:0],
+    ser_data_in[11][3:0],
+    ser_data_in[10][3:0],
+    ser_data_in[9][3:0],
+    ser_data_in[8][3:0],
+    ser_data_in[7][3:0],
+    ser_data_in[6][3:0],
+    ser_data_in[5][3:0],
+    ser_data_in[4][3:0],
+    ser_data_in[3][3:0],
+    ser_data_in[2][3:0],
+    ser_data_in[1][3:0],
+    ser_data_in[0][3:0]
+  };
 
 endmodule
 
@@ -475,55 +506,246 @@ module prbs_gen #(
 endmodule
 
 module deserializer #(
-    parameter WordWidth = 16
+    parameter WordWidth = 128
 ) (
     input wire clk_i,
     input wire rst_i,
     input wire data_i,
-    input wire [WordWidth-1:0] data_word_i,
+    input wire [95:0] data_word_i,
     input wire [23:0] channel_locked_i,
-    output wire [WordWidth-1:0] data_o,
+    output wire [95:0] data_o,
     output wire data_avail_o
 );
 
   reg [WordWidth-1:0] data_d = 0, data_d_next;
-  reg [8:0] cnt = 0;
-  reg start_cnt;
   reg data_avail_d = 0;
+  reg [WordWidth-1:0] fec_word_decoded;
+  reg fec_match;
+  reg [3:0] data_per_channel[24];
+  reg [15:0] data_per_channel_16b[24];
+  reg [15:0] data_per_channel_16b_fix[24];
+  reg [95:0] data_per_channel_16b_fix_grouped;
 
-  assign data_o = data_d;
+  integer i;
+
+  assign data_o = data_per_channel_16b_fix_grouped;
   assign data_avail_o = data_avail_d;
+
+  //De-serializer
+  always @(*) begin
+    data_d_next = {data_i, data_d[WordWidth-1:1]};
+    fec_word_decoded = fec_decoded(data_d);
+  end
 
   always @(posedge clk_i) begin
     if (rst_i) data_d <= #1{WordWidth{1'b0}};
     else data_d <= #1 data_d_next;
   end
 
-  always @(*) begin
-    data_d_next = {data_i, data_d[WordWidth-1:1]};
-    if ((channel_locked_i == 24'hFFFFFF) && (data_d == data_word_i)) start_cnt = 1;
-  end
-
+  //Identifying FEC frames:
+  //fec_word = {
+  //  2'b10,  // Header
+  //  2'b11,  // txIC
+  //  2'b11,  // txEC
+  //  2'b00,
+  //  data[95:0], // 24ch x 4bits
+  //  {24{1'b0}}
+  //};
   always @(posedge clk_i) begin
     if (rst_i) begin
-      cnt <= #1 0;
-      data_avail_d <= #1 0;
-      start_cnt = 0;
-    end else if (start_cnt) begin
-      if (cnt < WordWidth - 2) begin
-        cnt <= #1 cnt + 1;
-        data_avail_d <= #1 0;
-      end else begin
-        cnt <= #1 0;
-        data_avail_d <= #1 1;
+      fec_match <= #1 0;
+      data_per_channel <= #1{24{4'd0}};
+      data_per_channel_16b <= #1{24{16'd0}};
+    end else if ((fec_word_decoded[127:120] == 8'b1011_1100) && (fec_word_decoded[23:0] == 24'h00_0000))
+      fec_match <= #1 1;
+    else fec_match <= #1 0;
+  end
+
+  always @(*) begin
+    if ((fec_word_decoded[127:120] == 8'b1011_1100) && (fec_word_decoded[23:0] == 24'h00_0000)) begin
+      for (i = 0; i < 24; i = i + 1) begin
+        data_per_channel[i] <= #1 fec_word_decoded[24+(4*(i))+:4];
       end
     end
   end
+
+  //Forming 16bits word
+  always @(posedge clk_i) begin
+    if (fec_match) begin
+      for (i = 0; i < 24; i = i + 1) begin
+        data_per_channel_16b[i] <= #1{data_per_channel[i], data_per_channel_16b[i][15:4]};
+      end
+    end
+  end
+
+  //Correcting the bit placement if it is skewed within a word
+  always @(*) begin
+    for (i = 0; i < 24; i = i + 1) begin
+      if (data_per_channel_16b[i] == {4{data_word_i[4*(i)+:4]}}) begin
+        data_per_channel_16b_fix[i] = data_per_channel_16b[i];
+        data_avail_d <= #1 1;
+      end else if (data_per_channel_16b[i] == {data_word_i[4*(i)+:1], {3{data_word_i[4*(i)+:4]}},data_word_i[4*(i)+:3]}) begin
+        data_per_channel_16b_fix[i] = {data_per_channel_16b[i][14:0], data_per_channel_16b[i][15]};
+        data_avail_d <= #1 1;
+      end else if (data_per_channel_16b[i] == {data_word_i[4*(i)+:2], {3{data_word_i[4*(i)+:4]}} ,data_word_i[4*(i)+:2]}) begin
+        data_per_channel_16b_fix[i] = {
+          data_per_channel_16b[i][13:0], data_per_channel_16b[i][15:14]
+        };
+        data_avail_d <= #1 1;
+      end else if (data_per_channel_16b[i] == {data_word_i[4*(i)+:3], {3{data_word_i[4*(i)+:4]}}, data_word_i[4*(i)+:1]}) begin
+        data_per_channel_16b_fix[i] = {
+          data_per_channel_16b[i][12:0], data_per_channel_16b[i][15:13]
+        };
+        data_avail_d <= #1 1;
+      end else data_avail_d <= #1 0;
+    end
+
+    for (i = 0; i < 24; i = i + 1) begin
+      data_per_channel_16b_fix_grouped[4*(i)+:4] = data_per_channel_16b_fix[i][3:0];
+    end
+  end
+
 endmodule
 
 function static [7:0] next_prbs;  // prbs word generator
   input [7:0] prbs_i;
   begin
     next_prbs = {prbs_i[6:0], prbs_i[7] ^ prbs_i[5] ^ prbs_i[4] ^ prbs_i[3]};
+  end
+endfunction
+
+function static [127:0] fec_decoded;
+  input [127:0] fec_word_encoded;
+  begin
+    fec_decoded = {
+      fec_word_encoded[15],  //15
+      fec_word_encoded[7],  //14
+      fec_word_encoded[14],  //13
+      fec_word_encoded[6],  //12
+      fec_word_encoded[13],
+      fec_word_encoded[5],
+      fec_word_encoded[12],
+      fec_word_encoded[4],
+      fec_word_encoded[11],
+      fec_word_encoded[3],
+      fec_word_encoded[10],
+      fec_word_encoded[2],
+      fec_word_encoded[9],
+      fec_word_encoded[1],  //2
+      fec_word_encoded[8],  //1
+      fec_word_encoded[0],  //0
+      fec_word_encoded[31],  //31
+      fec_word_encoded[23],  //30
+      fec_word_encoded[30],  //29
+      fec_word_encoded[22],  //28
+      fec_word_encoded[29],
+      fec_word_encoded[21],
+      fec_word_encoded[28],
+      fec_word_encoded[20],
+      fec_word_encoded[27],
+      fec_word_encoded[19],
+      fec_word_encoded[26],
+      fec_word_encoded[18],
+      fec_word_encoded[25],
+      fec_word_encoded[17],
+      fec_word_encoded[24],
+      fec_word_encoded[16],  //16
+      fec_word_encoded[47],  //47
+      fec_word_encoded[39],  //46
+      fec_word_encoded[46],  //45
+      fec_word_encoded[38],  //44
+      fec_word_encoded[45],
+      fec_word_encoded[37],
+      fec_word_encoded[44],
+      fec_word_encoded[36],
+      fec_word_encoded[43],
+      fec_word_encoded[35],
+      fec_word_encoded[42],
+      fec_word_encoded[34],
+      fec_word_encoded[41],
+      fec_word_encoded[33],
+      fec_word_encoded[40],
+      fec_word_encoded[32],  //32
+      fec_word_encoded[63],  //63
+      fec_word_encoded[55],  //62
+      fec_word_encoded[62],  //61
+      fec_word_encoded[54],  //60
+      fec_word_encoded[61],
+      fec_word_encoded[53],
+      fec_word_encoded[60],
+      fec_word_encoded[52],
+      fec_word_encoded[59],
+      fec_word_encoded[51],
+      fec_word_encoded[58],
+      fec_word_encoded[50],
+      fec_word_encoded[57],
+      fec_word_encoded[49],
+      fec_word_encoded[56],
+      fec_word_encoded[48],  //48
+      fec_word_encoded[79],  //79
+      fec_word_encoded[71],  //78
+      fec_word_encoded[78],  //77
+      fec_word_encoded[70],  //76
+      fec_word_encoded[77],
+      fec_word_encoded[69],
+      fec_word_encoded[76],
+      fec_word_encoded[68],
+      fec_word_encoded[75],
+      fec_word_encoded[67],  //70
+      fec_word_encoded[74],
+      fec_word_encoded[66],
+      fec_word_encoded[73],
+      fec_word_encoded[65],
+      fec_word_encoded[72],  //65
+      fec_word_encoded[64],  //64
+      fec_word_encoded[95],  //95
+      fec_word_encoded[87],  //94
+      fec_word_encoded[94],  //93
+      fec_word_encoded[86],  //92
+      fec_word_encoded[93],  //91
+      fec_word_encoded[85],  //90
+      fec_word_encoded[92],  //89
+      fec_word_encoded[84],  //88
+      fec_word_encoded[91],
+      fec_word_encoded[83],  //86
+      fec_word_encoded[90],
+      fec_word_encoded[82],  //84
+      fec_word_encoded[89],
+      fec_word_encoded[81],  //82
+      fec_word_encoded[88],
+      fec_word_encoded[80],  //80
+      fec_word_encoded[111],  //111
+      fec_word_encoded[103],  //110
+      fec_word_encoded[110],  //109
+      fec_word_encoded[102],  //108
+      fec_word_encoded[109],  //107
+      fec_word_encoded[101],  //106
+      fec_word_encoded[108],  //105
+      fec_word_encoded[100],  //104
+      fec_word_encoded[107],  //103
+      fec_word_encoded[99],  //102
+      fec_word_encoded[106],  //101
+      fec_word_encoded[98],  //100
+      fec_word_encoded[105],  //99
+      fec_word_encoded[97],  //98
+      fec_word_encoded[104],  //97
+      fec_word_encoded[96],  //96
+      fec_word_encoded[127],  //127
+      fec_word_encoded[119],  //126
+      fec_word_encoded[126],  //125
+      fec_word_encoded[118],  //124
+      fec_word_encoded[125],  //123
+      fec_word_encoded[117],  //122
+      fec_word_encoded[124],  //121
+      fec_word_encoded[116],  //120
+      fec_word_encoded[123],  // 119
+      fec_word_encoded[115],  //118
+      fec_word_encoded[122],  //117
+      fec_word_encoded[114],  //116
+      fec_word_encoded[121],  //115
+      fec_word_encoded[113],  //114
+      fec_word_encoded[120],  //113
+      fec_word_encoded[112]  //112
+    };
   end
 endfunction
