@@ -1,3 +1,5 @@
+#!/usr/bin/env python2
+# -*- coding: utf-8 -*-
 import sys
 """
 if sys.version_info[0] >= 3:
