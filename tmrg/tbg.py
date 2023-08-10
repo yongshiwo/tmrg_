@@ -67,48 +67,78 @@ class TBG(TMR):
             # initial declaration
             for ioName in sorted(self.modules[module]["io"]):
                 io = self.modules[module]["io"][ioName]
+                packed_ranges_str   = " ".join([k["range"] for k in io["packed_ranges"]])
+                unpacked_ranges_str = " ".join([k["range"] for k in io["unpacked_ranges"]])
+
                 if io["type"] == "input":
-                    oStr += "  reg %s %s;\n" % (io["range"], ioName)
+                    oStr += "  reg %s %s %s;\n" % (packed_ranges_str, ioName, unpacked_ranges_str)
+
                     if ioName.lower().find("clk") >= 0 or ioName.lower().find("clock") >= 0:
                         clocks.append(ioName)
                     if ioName.lower().find("rst") >= 0 or ioName.lower().find("reset") >= 0:
                         resets.append(ioName)
+
                 elif io["type"] == "output":
-                    oStr += "  wire %s %s;\n" % (io["range"], ioName)
+                    oStr += "  wire %s %s %s;\n" % (packed_ranges_str, ioName, unpacked_ranges_str)
+
                 else:
-                    logging.warning("Unsuported IO type: %s" % io["type"])
+                    logging.warning("Unsupported IO type: %s" % io["type"])
 
             oStr += "\n// - - - - - - - - - - - - - Device Under Test section - - - - - - - - - - - -\n"
             oStr += "\n`ifdef TMR\n"
             # initial declaration
             for ioName in sorted(self.modules[module]["io"]):
-                if self.modules[module]["nets"][ioName]["tmr"]:
-                    io = self.modules[module]["io"][ioName]
-                    if io["type"] == "input":
-                        oStr += "  // fanout for %s\n" % (ioName)
-                        for ext in self.EXT:
-                            oStr += "  wire %s %s%s=%s;\n" % (io["range"], ioName, ext, ioName)
-                    elif io["type"] == "output":
-                        oStr += "  // voter for %s\n" % (ioName)
-                        for ext in self.EXT:
-                            oStr += "  wire %s %s%s;\n" % (io["range"], ioName, ext)
-                        oStr += "  wire %stmrErr;\n" % (ioName)
+                if not self.modules[module]["nets"][ioName]["tmr"]:
+                    continue
 
-                        _len = self.modules[module]["nets"][ioName]["len"]
-                        width = ""
-                        if _len != "1":
-                            width += "#(.WIDTH(%s)) " % _len
+                io = self.modules[module]["io"][ioName]
+                packed_ranges_str   = " ".join([k["range"] for k in io["packed_ranges"]])
+                unpacked_ranges_str = " ".join([k["range"] for k in io["unpacked_ranges"]])
 
-                        oStr += "  %s %s%s (\n" % (voterCell, width, ioName+"Voter")
-                        oStr += "    .inA(%sA),\n" % (ioName)
-                        oStr += "    .inB(%sB),\n" % (ioName)
-                        oStr += "    .inC(%sC),\n" % (ioName)
-                        oStr += "    .out(%s),\n" % (ioName)
-                        oStr += "    .tmrErr(%stmrErr)\n" % (ioName)
-                        oStr += "  );\n"
+                if io["type"] == "input":
+                    oStr += "  // fanout for %s\n" % (ioName)
+                    for ext in self.EXT:
+                        oStr += "  wire %s %s%s %s=%s;\n" % (packed_ranges_str, ioName, ext, unpacked_ranges_str, ioName)
+                elif io["type"] == "output":
+                    oStr += "  // voter for %s\n" % (ioName)
+                    for ext in self.EXT:
+                        oStr += "  wire %s %s%s %s;\n" % (packed_ranges_str, ioName, ext, unpacked_ranges_str)
+                    oStr += "  wire %stmrErr;\n" % (ioName)
+                    
+                    width = ""
+                    _len = LinearExpression(1)
+                    for i in self.modules[module]["nets"][ioName]["packed_ranges"]:
+                        _len *= i["len"]
 
-                    else:
-                        logging.warning("Unsuported IO type: %s" % io["type"])
+                    if _len != "1":
+                        width += "#(.WIDTH(%s)) " % _len
+
+                    indent = "  "
+                    for i, unpacked_range in enumerate(io["unpacked_ranges"]):
+                        varname = "gen_%s%d" % (ioName, i)
+                        oStr += indent + "genvar %s;\n" % varname
+
+                        _start = "((%s>%s) ? %s : %s )" % (unpacked_range["from"], unpacked_range["to"], unpacked_range["to"], unpacked_range["from"])
+                        _stop  = "((%s>%s) ? %s : %s )" % (unpacked_range["from"], unpacked_range["to"], unpacked_range["from"], unpacked_range["to"])
+                        _for   = "%sfor(%s=%s; %s <= %s; %s=%s+1) begin : %s_fanout\n" % (indent, varname, _start, varname, _stop, varname, varname, varname)
+
+                        oStr += _for + "\n"
+                        indent += "  "
+
+                    oStr += indent+"%s %s%s (\n" % (voterCell, width, ioName+"Voter")
+                    oStr += indent+"  .inA(%sA),\n" % (ioName)
+                    oStr += indent+"  .inB(%sB),\n" % (ioName)
+                    oStr += indent+"  .inC(%sC),\n" % (ioName)
+                    oStr += indent+"  .out(%s),\n" % (ioName)
+                    oStr += indent+"  .tmrErr(%stmrErr)\n" % (ioName)
+                    oStr += indent+");\n"
+
+                    for i in range(len(io["unpacked_ranges"])):
+                        indent = indent[:-2]
+                        oStr += "%send\n" % indent
+
+                else:
+                    logging.warning("Unsupported IO type: %s" % io["type"])
 
             # dut tmr instantiation
             oStr += "  %sTMR%s DUT (\n" % (module, parameters)
@@ -212,7 +242,8 @@ class TBG(TMR):
                             oStr += "      %s=1;\n" % (ioName)
                             resetsRelease = "      %s=0;\n" % (ioName)
                     else:
-                        oStr += "      %s=0;\n" % (ioName)
+                        if not io["unpacked_ranges"]:
+                            oStr += "      %s=0;\n" % (ioName)
             if len(resetsRelease):
                 oStr += "      #10_000\n"+resetsRelease
             oStr += "`ifdef SEE\n"
