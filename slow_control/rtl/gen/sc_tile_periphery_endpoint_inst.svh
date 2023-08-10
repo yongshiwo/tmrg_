@@ -8,40 +8,18 @@
   logic sc_tile_periphery_rst;
   logic sc_tile_periphery_wr;
   logic sc_tile_periphery_rd;
-  logic cfg_rw_rw_1__f;
-  logic cfg_rw_rw_2__f;
-  logic cfg_rw_rw_3__f;
-  logic cfg_rw_rw_4__f;
-  logic cfg_rw_rw_5__f;
-  logic cfg_rw_rw_6__f;
-  logic cfg_rw_rw_7__f;
-  logic cfg_rw_rw_8__f;
-  logic [15:0] cfg_ro_ro_1__f;
-  logic [15:0] cfg_ro_ro_2__f;
-  logic [15:0] cfg_ro_ro_3__f;
-  logic [15:0] cfg_ro_ro_4__f;
-  logic [15:0] cfg_ro_ro_5__f;
-  logic [15:0] cfg_ro_ro_6__f;
-  logic [15:0] cfg_ro_ro_7__f;
-  logic [15:0] cfg_ro_ro_8__f;
+  logic cfg_rw_clock_config__base_clk_rate;
+  logic cfg_rw_readout_config__rru_mode;
+  logic cfg_rw_integration_window_config__intg_window_mode;
+  logic [14:0] cfg_rw_integration_window_config__intg_window_gen_counter_threshold;
+  logic [15:0] cfg_ro_integration_window_readout__intg_window_counter;
 
   sc_tile_periphery_endpoint sc_tile_periphery_endpoint (
-    .cfg_rw_rw_1__f (cfg_rw_rw_1__f),
-    .cfg_rw_rw_2__f (cfg_rw_rw_2__f),
-    .cfg_rw_rw_3__f (cfg_rw_rw_3__f),
-    .cfg_rw_rw_4__f (cfg_rw_rw_4__f),
-    .cfg_rw_rw_5__f (cfg_rw_rw_5__f),
-    .cfg_rw_rw_6__f (cfg_rw_rw_6__f),
-    .cfg_rw_rw_7__f (cfg_rw_rw_7__f),
-    .cfg_rw_rw_8__f (cfg_rw_rw_8__f),
-    .cfg_ro_ro_1__f (cfg_ro_ro_1__f),
-    .cfg_ro_ro_2__f (cfg_ro_ro_2__f),
-    .cfg_ro_ro_3__f (cfg_ro_ro_3__f),
-    .cfg_ro_ro_4__f (cfg_ro_ro_4__f),
-    .cfg_ro_ro_5__f (cfg_ro_ro_5__f),
-    .cfg_ro_ro_6__f (cfg_ro_ro_6__f),
-    .cfg_ro_ro_7__f (cfg_ro_ro_7__f),
-    .cfg_ro_ro_8__f (cfg_ro_ro_8__f),
+    .cfg_rw_clock_config__base_clk_rate (cfg_rw_clock_config__base_clk_rate),
+    .cfg_rw_readout_config__rru_mode (cfg_rw_readout_config__rru_mode),
+    .cfg_rw_integration_window_config__intg_window_mode (cfg_rw_integration_window_config__intg_window_mode),
+    .cfg_rw_integration_window_config__intg_window_gen_counter_threshold (cfg_rw_integration_window_config__intg_window_gen_counter_threshold),
+    .cfg_ro_integration_window_readout__intg_window_counter (cfg_ro_integration_window_readout__intg_window_counter),
     .slow_control_address       (sc_tile_periphery_address),
     .slow_control_bcast_address (sc_tile_periphery_bcast_address),
     .slow_control_bcast_enable  (sc_tile_periphery_bcast_enable),
