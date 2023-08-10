@@ -30,7 +30,7 @@ def test_plag_invalid_option(plag, capfd):
 def test_plag_error_in_verilog(plag, capfd):
     file_name = os.path.join(os.path.dirname(__file__), "verilog/verilogError.v")
     assert plag([file_name])
-    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Error during parsing"])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Unknown net type `reg2`. Cannot proceed!"])
 
 def test_plag_config_does_not_exist(plag, capfd):
     assert plag([file_in_test_dir("netlist/accTMR.v"), '-l', file_in_test_dir("libs/tcbn65lp.v"), '-c', 'do_not_exists'])
