@@ -513,12 +513,29 @@ class VerilogFormatter:
         return ostr
 
     def _format_functionDecl(self, tokens, i=""):
-        oStr = "%s%s %s %s %s%s\n" % (i, tokens[0], self.format(tokens[1]), self.format(tokens[2]), tokens[3], tokens[4])
-        for item in tokens[5]:
+        header = []
+        if "lifetime" in tokens:
+            header.append(tokens.get("lifetime")[0])
+
+        if "return_type" in tokens:
+            header.append(tokens.get("return_type")[0])
+
+        if "return_range" in tokens:
+            header.append(self.format(tokens.get("return_range")))
+
+        header = " ".join(header)
+        if header:
+            header += " "
+
+        oStr = "function " + header + tokens.get("name")[0] + ";\n"
+
+        for item in tokens.get("tfDecl"):
             oStr += i + "\t" + self.format(item)
-        for item in tokens[6]:
+
+        for item in tokens.get("statements"):
             oStr += i + "\t" + self.format(item)
-        oStr += "\n%s%s\n" % (i, tokens[7])
+
+        oStr += "\n" + i + "endfunction\n"
         return oStr
 
     def _format_Module(self, tokens, i=""):
@@ -527,15 +544,27 @@ class VerilogFormatter:
         oStr = "module %s" % modname
         if "parameterList" in header:
             oStr += " #(\n  "
-            sep = ""
+            defs = []
             for p in header.get("parameterList"):
-                _range = ""
-                if "range_or_size" in p:
-                    _range = self.format(p.get("range_or_size")[0]) + " "
+                label = []
+                if "attrs" in p:
+                    label.append(self.format(p.get("attrs")[0]))
 
-                oStr += "%sparameter %s%s" % (sep, _range, self.format(p.get("paramAssgnmt")))
-                sep = ",\n  "
-            oStr += "\n)"
+                if "type" in p:
+                    label.append(self.format(p.get("type")[0]))
+
+                if "range_or_size" in p:
+                    label.append(self.format(p.get("range_or_size")[0]))
+
+                label = " ".join(label)
+                if label:
+                    label += " "
+
+                for sp in p.get("params"):
+                    defs.append("    parameter %s%s" % (label, self.format(sp)))
+
+            oStr += ",\n".join(defs) + "\n)"
+
         sep = ""
         if "ports" in header:
             ports = header.get("ports")
@@ -581,6 +610,9 @@ class VerilogFormatter:
         for t in tokens:
             oStr += self.format(t)
         return oStr
+
+    def _format_return(self, tokens, i=""):
+        return "return " + self.format(tokens.get("expr"))
 
     def _format_Delay(self, tokens, i=""):
         oStr = ""
