@@ -58,6 +58,30 @@ module periphery #(
     input wire [NumbersOfDoubleColumns-1:0] pe_valid_hit_i  // high if there is data
 );
 
+  // ////////////////////////////////////////////////////////////////
+  // tmrg contraints
+  // tmrg default triplicate
+  // tmrg do_not_triplicate sbb_clk_p_i
+  // tmrg do_not_triplicate sbb_clk_n_i
+  // tmrg do_not_triplicate sbb_rst_bar_p_i
+  // tmrg do_not_triplicate sbb_rst_bar_n_i
+  // tmrg do_not_triplicate sbb_sync_p_i
+  // tmrg do_not_triplicate sbb_sync_n_i
+  // tmrg do_not_triplicate sbb_scclk_p_i
+  // tmrg do_not_triplicate sbb_scclk_n_i
+  // tmrg do_not_triplicate sbb_scwr_p_i
+  // tmrg do_not_triplicate sbb_scwr_n_i
+  // tmrg do_not_triplicate sbb_scrd_p_o
+  // tmrg do_not_triplicate sbb_scrd_n_o
+  // tmrg do_not_triplicate sbb_tx_data_p_o
+  // tmrg do_not_triplicate sbb_tx_data_n_o
+  // tmrg do_not_triplicate pe_frame_pulse_o
+  // tmrg do_not_triplicate pe_pixel_reset_bar_o
+  // tmrg do_not_triplicate pe_clear_intg_o
+  // tmrg do_not_triplicate pe_clear_ro_o
+  // tmrg do_not_triplicate pe_pixel_addr_i
+  // tmrg do_not_triplicate pe_valid_hit_i
+
   // wire definitions
   wire rst;
 
