@@ -1105,11 +1105,11 @@ class VerilogElaborator():
 
                     if "parameterList" in moduleHdr:
                         for param in moduleHdr.get("parameterList"):
-                            param = param.get("paramAssgnmt")
-                            pname = param.get("name")[0]
-                            pval = self.vf.format(param.get("expr@value"))
-                            logging.debug("Parameter %s = %s" % (pname, pval))
-                            self.current_module["params"][pname] = {"value": pval, "range": "", "len": "", "type": "param"}
+                            for single_param in param.get("params"):
+                                pname = single_param.get("name")[0]
+                                pval = self.vf.format(single_param.get("expr@value"))
+                                logging.debug("Parameter %s = %s" % (pname, pval))
+                                self.current_module["params"][pname] = {"value": pval, "range": "", "len": "", "type": "param"}
 
                     if "ports" in moduleHdr:
                         for port in moduleHdr.get("ports"):

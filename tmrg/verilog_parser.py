@@ -188,11 +188,12 @@ class VerilogParser:
 accept_on export ref alias extends restrict extern final s_always first_match s_eventually assert foreach s_nexttime assume forkjoin s_until before globals_until_with bind iff sequence bins ignore_bins binsof illegal_bins implies solve break import inside chandle checker interface class intersect super clocking join_any sync_accept_on join_none sync_reject_on constraint let tagged context local this throughout cover timeprecision covergroup matches timeunit coverpoint modport type cross new dist nexttime union do null unique endchecker package unique0 endclass packed until endclocking priority until_with endgroup program untypted endinterface property var endpackage protected virtual endprogram pure void endproperty rand wait_order endsequence randc enum randcase wildcard eventually randsequence with expect reject_on within
         """.split()))
 
-
         self.forbidden_char = "¤"
         reserved_tmrg = Keyword(self.forbidden_char+"__COMP_DIRECTIVE")
 
-        valid_keywords = directions | self.data_types | self.net_types | modifiers | strength | unsupported_log95 | unsupported_log21 | unsupported_svlog | reserved_tmrg
+        non_type = MatchFirst(map(Keyword, "return"))
+
+        valid_keywords = directions | self.data_types | self.net_types | modifiers | strength | unsupported_log95 | unsupported_log21 | unsupported_svlog | reserved_tmrg | non_type
         custom_type = ~valid_keywords + Word(alphas + '_', alphanums + '_')
 
         # primitives
@@ -206,7 +207,6 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         identBody = alphanums+"$_"
         identifier1 = Regex( r"\.?`?["+identLead+"]["+identBody+"]*(\.["+identLead+"]["+identBody+"]*)*").setName("baseIdent")
         identifier2 = Regex(r"\\\S+").setParseAction(lambda t:t[0][1:]).setName("escapedIdent")
-        #identifier = ~valid_keywords + (identifier1 | identifier2)
         identifier = ~(directions | self.data_types | self.net_types) + (identifier1 | identifier2)
         identifier_unsafe = identifier1 | identifier2
 
@@ -427,6 +427,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Group( force + self.assignment + self.semi ).setResultsName("force") |\
             Group( self.directive_synopsys_case )| \
             Group( release + lvalue + self.semi ).setResultsName("release") |\
+            Group(Suppress("return") + Group(self.expr).setResultsName("expr") + self.semi).setResultsName("return") |\
             Group( Suppress(begin) + Suppress(Literal(":")) + blockName + ZeroOrMore( blockDecl ) + ZeroOrMore( self.stmt ) + Suppress(end) + Optional(Suppress(Literal(":") + blockName))).setResultsName("beginEndLabel") |\
             self.comp_directive |\
             attribute_instance |
@@ -480,22 +481,20 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             self.netDecl
             ).setResultsName("tfDecl")
 
-        lifetime = oneOf("static automatic")
         functionDecl = Group(
-            "function" + Group(Optional(lifetime)) + Group(Optional( self.range | "integer" | "real" )) + identifier + self.semi +
-            Group( OneOrMore( tfDecl ) ) +
-            Group( ZeroOrMore( self.stmt ) ) +
-            "endfunction"
+            Suppress("function") +
+            Optional(Group(oneOf("static automatic")).setResultsName("lifetime")) +
+            Optional(Group(self.data_types).setResultsName("return_type")) +
+            Optional(self.range.setResultsName("return_range")) +
+            Group(identifier).setResultsName("name") +
+            Optional(
+                Suppress("(") + Suppress(")")
+            ) +
+            self.semi +
+            Group( ZeroOrMore( tfDecl ) ).setResultsName("tfDecl") +
+            Group( ZeroOrMore( self.stmt ) ).setResultsName("statements") +
+            Suppress("endfunction")
             ).setResultsName("functionDecl")
-
-        self.netDecl2 = Group(Keyword("trireg").setResultsName("kind") +
-                              Group(ZeroOrMore(modifiers)).setResultsName("attributes") +
-                              Group(ZeroOrMore(strength)).setResultsName("strength") +
-                              Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
-                              Group(Optional( delay )).setResultsName("delay") +
-                              Group( delimitedList(  identifier ) ).setResultsName("identifiers") +
-                              Suppress(self.semi)
-                              ).setResultsName("netDecl2")
 
         self.structDecl = Group(
                 "typedef struct packed" +
@@ -728,7 +727,6 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             localParameterDecl |
             self.portBody |
             self.continuousAssign |
-            self.netDecl2 |
             self.genVarDecl |
             package_import_declaration |
             timeDecl |
@@ -803,8 +801,10 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                 Group(delimitedList (
                     Group(
                         Optional(Suppress("parameter")) +
+                        Optional(modifiers.setResultsName("attrs")) +
+                        Optional(self.data_types.setResultsName("type")) +
                         Optional(Group(self.size|self.range).setResultsName("range_or_size")) +
-                        paramAssgnmt
+                        Group(delimitedList(paramAssgnmt)).setResultsName("params")
                     )
                 )).setResultsName("parameterList") +
                 Suppress(")")
