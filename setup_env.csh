@@ -206,3 +206,20 @@ if ( $CDSSYMLINK ) then
   mkdir -p $root_dir/cdslibs/pixel_matrix
   ln -sf $root_dir/../cdslibs/pixel_matrix/oa $root_dir/cdslibs/pixel_matrix/oa
 endif
+
+if ( $UPDATE_TMRG ) then
+
+  setenv mpath tools/tmrg
+  setenv mname tmrg
+  setenv murl  ssh://git@gitlab.cern.ch:7999/tmrg/tmrg.git
+  setenv mbranch structs_wip
+  git submodule deinit $mpath
+  git rm -r --cached $mpath
+  rm -rf $mpath
+  git commit -m "Removed $mpath submodule"
+  git remote add -f $mname $murl
+  git subtree add --prefix $mpath $mname $mbranch --squash
+  git commit -a -m "$mname cleaned up"
+  git fetch $murl $mbranch
+
+endif
