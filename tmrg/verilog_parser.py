@@ -195,13 +195,6 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         valid_keywords = directions | self.data_types | self.net_types | modifiers | strength | unsupported_log95 | unsupported_log21 | unsupported_svlog | reserved_tmrg
         custom_type = ~valid_keywords + Word(alphas + '_', alphanums + '_')
 
-        types = Group (
-                Group(self.data_types | self.net_types).setResultsName("kind") +
-                Optional(modifiers).setResultsName("attrs")
-            ).setResultsName("standard") | Group (
-                custom_type.setResultsName("custom_type")
-            ).setResultsName("custom")
-
         # primitives
         self.semi = Literal(";")
         self.lpar = Literal("(")
@@ -322,31 +315,31 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                                     Suppress(self.semi)
                                   ).setResultsName("localparamDecl")
 
-        """
-        apaterno: This is not working unfortunately. Had to switch to a more verbose formulation
 
-        port = (
-            directions.setResultsName("dir") + (
-                Optional(
-                    types +
-                    Group(ZeroOrMore(self.range)).setResultsName("packed_ranges")
+        typed_declaration = (
+                (
+                    (
+                        Optional(Group(self.net_types).setResultsName("net_type")) +
+                        Group(self.data_types).setResultsName("standard_type")
+                    ) | Group(self.net_types).setResultsName("net_type")
                 ) +
-                Group( delimitedList( regIdentifier )).setResultsName("identifiers")
-            )
-        )
-        """
-        port = (
-            directions.setResultsName("dir") + delimitedList(
-            Group(
-                Optional(Group(self.data_types | self.net_types)).setResultsName("kind") +
                 Optional(modifiers).setResultsName("attrs") +
                 Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
                 Group( delimitedList( regIdentifier )).setResultsName("identifiers")
-            ).setResultsName("standard") | Group(
+            ) | (
+                Optional(Group(self.net_types).setResultsName("net_type")) +
                 custom_type.setResultsName("custom_type") +
+                Optional(modifiers).setResultsName("attrs") +
                 Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
                 Group( delimitedList( regIdentifier )).setResultsName("identifiers")
-            ).setResultsName("custom") | Group(
+            )
+
+        port = (
+            directions.setResultsName("dir") + delimitedList(
+            Group(
+                typed_declaration
+            ).setResultsName("typed") | Group(
+                Optional(modifiers).setResultsName("attrs") +
                 Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
                 Group( delimitedList( regIdentifier )).setResultsName("identifiers")
             ).setResultsName("untyped")
@@ -355,26 +348,32 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         self.portHdr  = Group(port).setName("portHdr").setResultsName("portHdr")
         self.portBody = Group(port + Suppress(self.semi) ).setName("portBody").setResultsName("portBody")
 
-        self.regDecl = Group( (self.net_types | self.data_types).setResultsName("type") +
-                              Group(Optional(modifiers)).setResultsName("attributes") +
-                              Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
-                              Group( delimitedList( regIdentifier )).setResultsName("identifiers") +
-                              Suppress(self.semi)
-                            ).setName("regDecl").setResultsName("regDecl")
-
         self.netDecl = Group(
-                types +
-                Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
-                Group( delimitedList( regIdentifier )).setResultsName("identifiers") +
+                typed_declaration +
                 Suppress(self.semi)
         ).setResultsName("netDecl")
 
-        self.netDeclWAssignInline = Group(
-                types +
+        self.netDeclWAssignInline = (
+            Group(
+                (
+                    (
+                        Optional(Group(self.net_types).setResultsName("net_type")) +
+                        Group(self.data_types).setResultsName("standard_type")
+                    ) | Group(self.net_types).setResultsName("net_type")
+                ) +
+                Optional(modifiers).setResultsName("attrs") +
                 Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
                 Group(Optional( delay )).setResultsName("delay") +
                 Group( delimitedList( self.assignment ) ).setResultsName("assignments")
-                ).setResultsName("netDeclWAssign")
+            ).setResultsName("netDeclWAssign") | Group(
+                Optional(Group(self.net_types).setResultsName("net_type")) +
+                custom_type.setResultsName("custom_type") +
+                Optional(modifiers).setResultsName("attrs") +
+                Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
+                Group(Optional( delay )).setResultsName("delay") +
+                Group( delimitedList( self.assignment ) ).setResultsName("assignments")
+            ).setResultsName("netDeclWAssign")
+        )
 
         self.netDeclWAssign = self.netDeclWAssignInline + Suppress(self.semi)
 
@@ -684,7 +683,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         self.directive_translate        = Group( tmrg + Suppress("translate")       + oneOf("on off")+ Suppress(self.semi)).setResultsName("directive_translate")
         self.directive_majority_voter_cell  = Group( tmrg + Suppress("majority_voter_cell")  + OneOrMore(identifier) + Suppress(self.semi)).setResultsName("directive_majority_voter_cell")
         self.directive_fanout_cell      = Group( tmrg + Suppress("fanout_cell")  + OneOrMore(identifier) + Suppress(self.semi)).setResultsName("directive_fanout_cell")
-
+        self.directive_vote             = Group( tmrg + Suppress("vote") + OneOrMore(identifier) + Suppress(self.semi)).setResultsName("directive_vote")
 
         package_import_item = Group(identifier + "::" + (identifier | "*")).setResultsName("package_import_item")
         package_import_declaration = Group(Keyword("import") + Group(delimitedList(package_import_item)) + Suppress(self.semi)).setResultsName("package_import_declaration")
@@ -757,6 +756,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             self.directive_translate |
             self.directive_majority_voter_cell  |
             self.directive_fanout_cell  |
+            self.directive_vote  |
             self.moduleInstantiation |
             generate_module_loop_statement |
             generate_if_else_statement |
@@ -826,7 +826,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                  self.endmodule +
                  Group(Optional(":" + identifier)) ).setName("module").setResultsName("module")
 
-        udpDecl = self.portBody | self.regDecl
+        udpDecl = self.portBody | self.netDecl
         udpInitVal = (Regex("1'[bB][01xX]") | Regex("[01xX]")).setName("udpInitVal")
         udpInitialStmt = Group( "initial" +
             identifier + "=" + udpInitVal + self.semi ).setName("udpInitialStmt")

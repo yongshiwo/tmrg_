@@ -219,7 +219,7 @@ class LinearExpression:
         if self.is_int and other.is_int:
             return self.value <= other.value
 
-        raise TypeError("Cannot compare non-integer types.")
+        raise ErrorMessage("Cannot compare non-integer types.")
 
     def __lt__(self, other):
         if not isinstance(other, LinearExpression):
@@ -228,7 +228,7 @@ class LinearExpression:
         if self.is_int and other.is_int:
             return self.value < other.value
 
-        raise TypeError("Cannot compare non-integer types.")
+        raise ErrorMessage("Cannot compare non-integer types.")
 
     def __eq__(self, other):
         if not isinstance(other, LinearExpression):
@@ -259,7 +259,7 @@ class LinearExpression:
         if self.is_int and other.is_int:
             return self.value >= other.value
 
-        raise TypeError("Cannot compare non-integer types.")
+        raise ErrorMessage("Cannot compare non-integer types.")
 
     def __gt__(self, other):
         if not isinstance(other, LinearExpression):
@@ -268,7 +268,7 @@ class LinearExpression:
         if self.is_int and other.is_int:
             return self.value > other.value
 
-        raise TypeError("Cannot compare non-integer types.")
+        raise ErrorMessage("Cannot compare non-integer types.")
 
 class ErrorMessage(BaseException):
     def __init__(self, s):
@@ -412,15 +412,18 @@ class VerilogElaborator():
                 logging.error("Unsupported syntax : %s on left hand side of the assignment (%s). " % (lvalue.getName(), str(self.vf.format(t))))
                 logging.error("Output may be incorrect.")
 
-        # Register declaration with assignment
+        # Register declaration
         elif name in ("netdecl"):
             for tt in t.get("identifiers"):
                 res["left"].add(tt.get("name")[0])
 
-        # Net declaration
-        elif name in ("netdecl1"):
-            for tt in t[4]:
-                res["left"].add(tt[0])
+        # Register declaration w/ assignment
+        elif name in ("netdeclwassign"):
+            for tt in t.get("assignments"):
+                lvalue = tt.get("lvalue")[0]
+                if lvalue.getName() == "reg_reference":
+                    res["left"].add(lvalue.get("name")[0])
+                    res["right"].update(_extractID(tt.get("expr@rvalue")))
 
         # Register reference
         elif name == "reg_reference":
@@ -458,16 +461,17 @@ class VerilogElaborator():
         res["fields"] = {}
         total_size = LinearExpression(0)
         for field in fields:
-            _atrs = None
-            _type = None
+            _atrs = ""
+            if "attrs" in field:
+                _atrs = field.get("attrs")
 
-            if "standard" in field:
-                _atrs = field.get("standard").get("attrs") if "attrs" in field else ""
-                _type = field.get("standard").get("kind")[0]
+            packed_ranges = []
+            _type = None
+            if "standard_type" in field:
+                _type = field.get("standard_type")[0]
                 packed_ranges = self.__elaborate_ranges(field.get("packed_ranges"))
             else:
-                _atrs = ""
-                _type = field.get("custom")[0]
+                _type = field.get("custom_type")[0]
 
                 _structs = None
                 if hasattr(self, "current_module"):
@@ -476,7 +480,7 @@ class VerilogElaborator():
                     _structs = self.structs
 
                 if _type not in _structs:
-                    raise TypeError("Unknown net type `%s`. Cannot proceed!" % _type)
+                    raise ErrorMessage("Unknown net type `%s`. Available types: `%s`. Cannot proceed!" % (_type, ", ".join(_structs.keys())))
 
                 _len = _structs[_type]["total_size"]
                 _from = _len - 1
@@ -509,24 +513,22 @@ class VerilogElaborator():
         return res
 
     def _elaborate_structdecl(self, tokens):
-        self.current_module["structs"][tokens.get("name")] = self.__structdecl(tokens)
+        self.current_module["structs"][tokens.get("id")[0]] = self.__structdecl(tokens)
 
     def _elaborate_netdecl(self, tokens):
         _atrs = ""
-        _type = None
-        packed_ranges = []
+        if "attrs" in tokens:
+            _atrs = tokens.get("attrs")
 
+        _type = "wire"
         custom = False
-        if "standard" in tokens:
-            if "attrs" in tokens.get("standard"):
-                _atrs = tokens.get("standard").get("attrs")
-
-            _type = tokens.get("standard").get("kind")[0]
-        else:
-            _type = tokens.get("custom")[0]
+        if "standard_type" in tokens:
+            _type = tokens.get("standard_type")[0]
+        elif "custom_type" in tokens:
+            _type = tokens.get("custom_type")[0]
 
             if _type not in self.current_module["structs"]:
-                raise ErrorMessage("Unknown net type `%s`. Cannot proceed!" % _type)
+                raise ErrorMessage("Unknown net type `%s`. Available types: `%s`. Cannot proceed!" % (_type, ", ".join(list(self.current_module["structs"].keys()))))
 
             custom = True
 
@@ -566,17 +568,17 @@ class VerilogElaborator():
                 continue
 
             if field_parsed:
-                raise ValueError("Nested fields are not supported yet.")
+                raise ErrorMessage("Nested fields are not supported yet.")
 
             field_parsed = True
 
             if self.current_module["nets"][netname]["type"] not in self.current_module["structs"]:
-                raise ValueError("Trying to access field %s of %s, which is not a struct" % (field, netname))
+                raise ErrorMessage("Trying to access field %s of %s, which is not a struct" % (field, netname))
 
             fields = self.current_module["structs"][self.current_module["nets"][netname]["type"]]["fields"]
 
             if field not in fields:
-                raise ValueError("Field %s is not a field of struct %s. Available fields are: %s" % (field, netname, fields))
+                raise ErrorMessage("Field %s is not a field of struct %s. Available fields are: %s" % (field, netname, fields))
 
     def _elaborate_always(self, tokens):
         for t in tokens[1:]:
@@ -621,50 +623,39 @@ class VerilogElaborator():
                 })
 
             else:
-                raise TypeError("Unknown range type: %s" % r.getName())
+                raise ErrorMessage("Unknown range type: %s" % r.getName())
 
         return ranges
 
-    def _get_port_type(self, tokens):
-        _type = "wire"
-        custom = False
-
-        if "custom" in tokens.keys():
-            _type = tokens.get("custom").get("custom_type")[0]
-            custom = True
-        elif "standard" in tokens.keys():
-            _s = tokens.get("standard")
-            _type = _s.get("kind")[0][0] if "kind" in _s else "wire"
-
-        return custom, _type
-
     def __elaborate_generic_port(self, tokens):
-        _atrs = ""
         _identifiers = None
-        packed_ranges = []
-        if "standard" in tokens.keys():
-            standard = tokens.get("standard")
-            _atrs  = self.vf.format(standard.get("attrs")) if "attrs" in standard.keys() else ""
-            _identifiers = standard.get("identifiers")
-            packed_ranges = self.__elaborate_ranges(standard.get("packed_ranges"))
-        elif "untyped" in tokens.keys():
-            untyped = tokens.get("untyped")
-            _atrs  = ""
-            _identifiers = untyped.get("identifiers")
-            packed_ranges = self.__elaborate_ranges(untyped.get("packed_ranges"))
-        else:
-            _atrs = ""
-            if "custom" in tokens.keys():
-                _identifiers = tokens.get("custom").get("identifiers")
-                packed_ranges = self.__elaborate_ranges(tokens.get("custom").get("packed_ranges"))
-            else:
-                _identifiers = tokens.get("identifiers")
+        _atrs = ""
+        _type = "wire"
+        is_custom = False
+        key = "untyped"
+
+        if "typed" in tokens:
+            typed = tokens.get("typed")
+            if "standard_type" in typed:
+                _type = typed.get("standard_type")[0]
+            elif "custom_type" in typed:
+                _type = typed.get("custom_type")[0]
+                is_custom = True
+
+            key = "typed"
+
+
+        if "attrs" in tokens.get(key):
+            _atrs  = self.vf.format(tokens.get(key).get("attrs"))
+
+        _identifiers = tokens.get(key).get("identifiers")
+        packed_ranges = self.__elaborate_ranges(tokens.get(key).get("packed_ranges"))
 
         details = ""
 
         for identifier in _identifiers:
             name = identifier.get("name")[0]
-            is_custom, type = self._get_port_type(tokens)
+
             self.lastANSIPort = {
                 "io" : {
                     "attributes": _atrs,
@@ -674,7 +665,7 @@ class VerilogElaborator():
                 },
                 "net" : {
                     "attributes": _atrs,
-                    "type": type,
+                    "type": _type,
                     "is_custom_type": is_custom,
                     "packed_ranges" : packed_ranges,
                     "unpacked_ranges" : self.__elaborate_ranges(identifier.get("unpacked_ranges"))
@@ -721,24 +712,6 @@ class VerilogElaborator():
         for i in tokens:
             self._elaborate(i)
 
-    def _elaborate_netdecl1(self, tokens):
-        _atrs = self.vf.format(tokens.get("attributes"))
-        packed = self.__elaborate_ranges(tokens.get("packed_ranges"))
-        type = tokens.get("kind")[0]
-        for net in tokens.get("identifiers"):
-            name = net.get("name")[0]
-            self.current_module["nets"][name] = {
-                "attributes": _atrs,
-                "type": "wire",
-                "packed_ranges": packed,
-                "unpacked_ranges": self.__elaborate_ranges(net.get("unpacked_ranges"))
-            }
-            logging.debug("netdecl1: Adding net: %s" % self.current_module["nets"][name])
-            if _len != "1":
-                details = "(range:%s len:%s)" % (_range, _len)
-            else:
-                details = ""
-
     def _elaborate_assignment_with_declaration(self, tokens):
         type = tokens.get("type") if "type" in tokens.keys() else "wire"
         if type != "genvar":
@@ -768,17 +741,16 @@ class VerilogElaborator():
         self._elaborate_localparamdecl(tokens, type="param")
 
     def _elaborate_netDeclWAssign(self, tokens):
-        _atrs = None
-        _type = None
-        packed_ranges = []
+        _atrs = ""
+        if "attrs" in tokens:
+            _atrs = tokens.get("attrs")
 
+        _type = "wire"
         custom = False
-        if "standard" in tokens:
-            _atrs = tokens.get("standard").get("attrs") if "attrs" in tokens else ""
-            _type = tokens.get("standard").get("kind")[0]
-        else:
-            _atrs = ""
-            _type = tokens.get("custom")[0]
+        if "standard_type" in tokens:
+            _type = tokens.get("standard_type")[0]
+        elif "custom_type" in tokens:
+            _type = tokens.get("custom_type")[0]
             custom = True
 
         packed_ranges = self.__elaborate_ranges(tokens.get("packed_ranges"))
@@ -1332,7 +1304,7 @@ class VerilogElaborator():
     @staticmethod
     def split_name(name):
         if not isinstance(name, str):
-            raise TypeError("%s is not a string!" % name)
+            raise ErrorMessage("%s is not a string!" % name)
 
         splitted = name.split(".")
 

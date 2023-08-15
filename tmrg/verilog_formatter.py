@@ -66,20 +66,21 @@ class VerilogFormatter:
         dir = str(tokens.get("dir"))
 
         key = "untyped"
-        if "standard" in tokens.keys():
-            _standard = tokens.get("standard")
+        if "typed" in tokens:
+            typed = tokens.get("typed")
 
-            if "kind" in _standard.keys():
-                spec.append(self.format(_standard.get("kind")[0]))
+            if "net_type" in typed:
+                spec.append(self.format(typed.get("net_type")[0]))
 
-            if "attrs" in _standard.keys():
-                spec.append(self.format(tokens.get("standard").get("attrs")))
+            if "standard_type" in typed:
+                spec.append(self.format(typed.get("standard_type")[0]))
+            elif "custom_type" in typed:
+                spec.append(self.format(typed.get("custom_type")[0]))
 
-            key = "standard"
-        elif "custom" in tokens:
-            spec = [self.format(tokens.get("custom").get("custom_type")[0])]
+            key = "typed"
 
-            key = "custom"
+        if "attrs" in tokens.get(key):
+            spec.append(self.format(tokens.get(key).get("attrs")))
 
         for r in tokens.get(key).get("packed_ranges"):
             spec.append(self.format(r))
@@ -88,13 +89,7 @@ class VerilogFormatter:
         if spec:
             spec += " "
 
-        _identifiers = None
-        if "standard" in tokens:
-            _identifiers = tokens.get("standard").get("identifiers")
-        elif "custom" in tokens:
-            _identifiers = tokens.get("custom").get("identifiers")
-        else:
-            _identifiers = tokens.get("untyped").get("identifiers")
+        _identifiers = tokens.get(key).get("identifiers")
 
         oStr = []
         for port in _identifiers:
@@ -144,18 +139,56 @@ class VerilogFormatter:
         release = str(tokens[0])
         return "%s%s %s;\n" % (i, release, self.format(tokens.get("lvalue")[0]))
 
-    def _format_netdeclwassign(self, tokens, i="", ending=";\n"):
-        oStr = ""
-        label = ""
-        if "standard" in tokens.keys():
-            label = tokens.get("standard").get("kind")[0]
-            if "attrs" in tokens.get("standard"):
-                label += " " + tokens.get("standard").get("attrs")
+    def _format_netdecl(self, tokens, i=""):
+        label = []
+        if "net_type" in tokens:
+            label.append(tokens.get("net_type")[0])
 
-            for r in tokens.get("packed_ranges"):
-                label += " " + self.format(r)
-        else:
-            label = tokens.get("custom").get("custom_type")[0]
+        if "standard_type" in tokens:
+            label.append(tokens.get("standard_type")[0])
+        elif "custom_type" in tokens:
+            label.append(tokens.get("custom_type")[0])
+
+        if "attrs" in tokens:
+            label.append(tokens.get("attrs"))
+
+        for r in tokens.get("packed_ranges"):
+            label.append(self.format(r))
+
+        label = " ".join(label)
+        if label:
+            label += " "
+
+        oStr = ""
+        for port in tokens.get("identifiers"):
+            unpacked = ""
+            for r in port.get("unpacked_ranges"):
+                unpacked += " " + self.format(r)
+
+            oStr += "%s%s%s;\n" % (label, port.get("name")[0], unpacked)
+        return oStr
+
+    def _format_netdeclwassign(self, tokens, i="", ending=";\n"):
+        label = []
+        if "net_type" in tokens:
+            label.append(tokens.get("net_type")[0])
+
+        if "standard_type" in tokens:
+            label.append(tokens.get("standard_type")[0])
+        elif "custom_type" in tokens:
+            label.append(tokens.get("custom_type")[0])
+
+        if "attrs" in tokens:
+            label.append(tokens.get("attrs"))
+
+        for r in tokens.get("packed_ranges"):
+            label.append(self.format(r))
+
+        label = " ".join(label)
+        if label:
+            label += " "
+
+        oStr = ""
 
         for assignment in tokens.get("assignments"):
             assignment_str = self._format_assignment(assignment)
@@ -180,27 +213,6 @@ class VerilogFormatter:
             if port_str != "":
                 port_str = " "+port_str
             oStr += "%s %s%s;\n" % (real, port_name, port_str)
-        return oStr
-
-    def _format_netDecl1(self, tokens, i=""):
-        oStr = i
-        nettype = str(tokens[0])
-        sign = self.format(tokens[1])
-        range = self.format(tokens[2])
-        delay = self.format(tokens[3])
-        if sign != "":
-            sign += " "
-        if range != "":
-            range += " "
-        if delay != "":
-            delay += " "
-        ports = tokens[4]
-        for port in ports:
-            r = ""
-            if len(port) > 1:
-                r = " " + self.format(port[1:])
-            port_str = self.format(port)
-            oStr += "%s %s%s%s%s%s;\n" % (nettype, sign, range, delay, port_str, r)
         return oStr
 
     def _format_genVarDecl(self, tokens, i=""):
@@ -635,67 +647,28 @@ class VerilogFormatter:
     def _format_to(self, tokens, i=""):
         return self._format_Expr(tokens)
 
-    def _format_RegDecl(self, tokens, i=""):
-        oStr = ""
-        label = str(tokens.get("type"))
-        attributes = self.format(tokens.get("attributes"))
-
-        packed = " "
-        for r in tokens.get("packed_ranges"):
-            packed += self.format(r) + " "
-
-        for port in tokens.get("identifiers"):
-            unpacked = ""
-            for r in port.get("unpacked_ranges"):
-                unpacked += self.format(r)
-
-            oStr += "%s %s %s%s%s;\n" % (label, attributes, packed, port.get("name")[0], unpacked)
-        return oStr
-
-    def _format_customDecl(self, tokens, i=""):
-        oStr = ""
-        label = tokens.get("custom_type")[0]
-        for var in tokens.get("identifiers"):
-            oStr += "%s %s;\n" % (label, self.format(var[0]))
-        return oStr
-
-    def _format_netdecl(self, tokens, i=""):
-        label = ""
-        if "standard" in tokens:
-            label = tokens.get("standard").get("kind")[0]
-
-            if "attrs" in tokens.get("standard"):
-                label += " " + tokens.get("standard").get("attrs")
-        else:
-            label = tokens.get("custom").get("custom_type")[0]
-
-        for r in tokens.get("packed_ranges"):
-            label += " " + self.format(r)
-
-        label += " "
-
-        oStr = ""
-        for port in tokens.get("identifiers"):
-            unpacked = ""
-            for r in port.get("unpacked_ranges"):
-                unpacked += " " + self.format(r)
-
-            oStr += "%s%s%s;\n" % (label, port.get("name")[0], unpacked)
-        return oStr
-
     def _format_structDecl(self, tokens, i=""):
         oStr = tokens[0] + " { \n"
 
         for field in tokens[1]:
-            if "standard" in field.keys():
-                label = field.get("standard").get("kind")[0]
-                if "attrs" in field.get("standard"):
-                    label += " " + field.get("standard").get("attrs")
+            label = []
+            if "net_type" in field:
+                label.append(field.get("net_type")[0])
+
+            if "standard_type" in field:
+                label.append(field.get("standard_type")[0])
             else:
-                label = field.get("custom").get("custom_type")[0]
+                label.append(field.get("custom_type")[0])
+
+            if "attrs" in field:
+                label.append(field.get("attrs"))
 
             for r in field.get("packed_ranges"):
-                label += " " + self.format(r)
+                label.append(self.format(r))
+
+            label = " ".join(label)
+            if label:
+                label += " "
 
             for port in field.get("identifiers"):
                 r = self.format(port.get("name")[0])
