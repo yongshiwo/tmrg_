@@ -10,6 +10,7 @@ load("../pixel_matrices/pixel_matrix_skeleton")   # Pixel matrix skeleton
 load("../fifos_collection/scfifo_ff")             # flip-flop based fifo
 load("../fifos_collection/scfifo_lat")            # latched based fifo
 load("../slow_control")
+load("../left_endcap")
 
 use("tpsco65isc_flowkit")                            # use the loaded flow
 use("tmrg")
@@ -159,6 +160,7 @@ for view in ["_skeleton"]:
             rtl_files=mosaix_rtl_files,
             includes=[
                 "sensor_tile",
+                "lec",
             ],
             libs=[
                 "TPS65ISC_STD_12T_1P2V_LVT",

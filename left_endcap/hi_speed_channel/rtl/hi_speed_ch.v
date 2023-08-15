@@ -23,7 +23,6 @@ module hi_speed_ch (
 
     // slow control registers
     input sc_watchdog_enable_i,
-    output [4:0] sc_wdg_count_o,
     input sc_timeout_manager_enable_i,
     input [4:0] sc_timeout_count_dll_gwt_psi_i,
     input [7:0] sc_timeout_count_dll_data_agg_i,
@@ -68,14 +67,9 @@ module hi_speed_ch (
     input [1:0] sc_dll_confirm_count_select_i,
     input sc_startup_enable_i,
     output sc_gwt_dll_locked_o,
-    input [3:0] sc_prbs_cnt_lr0_i,
-    input [3:0] sc_prbs_cnt_lr1_i,
-    input [3:0] sc_prbs_cnt_lr2_i,
-    input [3:0] sc_prbs_cnt_lr3_i,
-    input [3:0] sc_prbs_cnt_lr4_i,
-    input [3:0] sc_prbs_cnt_lr5_i,
+    input [3:0] sc_prbs_cnt_i,
     input [5:0] sc_prbs_mode_i,
-    input [23:0] sc_prbs_on_i,
+    input [5:0] sc_prbs_on_i,
     output [3:0] sc_prbs_error_lr0_o,
     output [3:0] sc_prbs_error_lr1_o,
     output [3:0] sc_prbs_error_lr2_o,
@@ -187,12 +181,7 @@ module hi_speed_ch (
       .locked_phase_lr4_o(sc_phase_get_lr4_o),
       .locked_phase_lr5_o(sc_phase_get_lr5_o),
       .channel_locked_o(channel_locked),
-      .prbs_cnt_lr0_i(sc_prbs_cnt_lr0_i),
-      .prbs_cnt_lr1_i(sc_prbs_cnt_lr1_i),
-      .prbs_cnt_lr2_i(sc_prbs_cnt_lr2_i),
-      .prbs_cnt_lr3_i(sc_prbs_cnt_lr3_i),
-      .prbs_cnt_lr4_i(sc_prbs_cnt_lr4_i),
-      .prbs_cnt_lr5_i(sc_prbs_cnt_lr5_i),
+      .prbs_cnt_i(sc_prbs_cnt_i),
       .prbs_mode_i(sc_prbs_mode_i),
       .prbs_on_i(sc_prbs_on_i),
       .prbs_error_lr0_o(sc_prbs_error_lr0_o),
@@ -253,7 +242,6 @@ module hi_speed_ch (
       .enable_i(en_wdg),
       .lock_dll_gwt_psi_i(gwt_dll_lock),
       .lock_dll_data_agg_i(channel_locked),
-      .wdg_count_o(sc_wdg_count_o),
       .rst_dll_gwt_psi_o(rst_dll_gwt_psi_wdg),  // reset
       .rst_dll_data_agg_o(rst_dll_data_agg_wdg)  // reset
   );

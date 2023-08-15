@@ -51,7 +51,7 @@ module line_receiver (
     input [3:0] init_phase_ch3_i,
     input [3:0] prbs_cnt_i,
     input       prbs_mode_i,
-    input [3:0] prbs_on_i,
+    input       prbs_on_i,
 
     // Data outputs:
     output [15:0] data_o,

@@ -80,14 +80,9 @@ module data_aggregator (
     output [23:0] channel_locked_o,
 
     // prbs config
-    input  [ 3:0] prbs_cnt_lr0_i,
-    input  [ 3:0] prbs_cnt_lr1_i,
-    input  [ 3:0] prbs_cnt_lr2_i,
-    input  [ 3:0] prbs_cnt_lr3_i,
-    input  [ 3:0] prbs_cnt_lr4_i,
-    input  [ 3:0] prbs_cnt_lr5_i,
+    input  [ 3:0] prbs_cnt_i,
     input  [ 5:0] prbs_mode_i,
-    input  [23:0] prbs_on_i,
+    input  [ 5:0] prbs_on_i,
     output [ 3:0] prbs_error_lr0_o,
     output [ 3:0] prbs_error_lr1_o,
     output [ 3:0] prbs_error_lr2_o,
@@ -240,22 +235,6 @@ module data_aggregator (
   assign prbs_error_lr1_o = prbs_error[1];
   assign prbs_error_lr0_o = prbs_error[0];
 
-  wire [3:0] prbs_cnt[5:0];
-  assign prbs_cnt[5] = prbs_cnt_lr5_i;
-  assign prbs_cnt[4] = prbs_cnt_lr4_i;
-  assign prbs_cnt[3] = prbs_cnt_lr3_i;
-  assign prbs_cnt[2] = prbs_cnt_lr2_i;
-  assign prbs_cnt[1] = prbs_cnt_lr1_i;
-  assign prbs_cnt[0] = prbs_cnt_lr0_i;
-
-  wire [3:0] prbs_on[5:0];
-  assign prbs_on[5] = prbs_on_i[23:20];
-  assign prbs_on[4] = prbs_on_i[19:16];
-  assign prbs_on[3] = prbs_on_i[15:12];
-  assign prbs_on[2] = prbs_on_i[11:8];
-  assign prbs_on[1] = prbs_on_i[7:4];
-  assign prbs_on[0] = prbs_on_i[3:0];
-
   wire [3:0] prbs_valid[5:0];
   assign prbs_valid_o[23:20] = prbs_valid[5];
   assign prbs_valid_o[19:16] = prbs_valid[4];
@@ -289,9 +268,9 @@ module data_aggregator (
           .locked_phase_ch2_o(locked_phase_ch2[i]),
           .locked_phase_ch3_o(locked_phase_ch3[i]),
           .channel_locked_o(channel_locked[i]),
-          .prbs_cnt_i(prbs_cnt[i]),
+          .prbs_cnt_i(prbs_cnt_i),
           .prbs_mode_i(prbs_mode_i[i]),
-          .prbs_on_i(prbs_on[i]),
+          .prbs_on_i(prbs_on_i[i]),
           .prbs_error_o(prbs_error[i]),
           .prbs_valid_o(prbs_valid[i])
       );

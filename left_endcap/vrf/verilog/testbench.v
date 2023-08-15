@@ -46,7 +46,7 @@ module testbench;
   genvar i;
   generate
     for (i = 0; i < 144; i = i + 1) begin : g_sr
-      serializer #(
+      tb_lec_serializer #(
           .WordWidth(WordWidth),
           .IdleWord (IdleWord)
       ) sr (
@@ -64,7 +64,7 @@ module testbench;
 
   generate
     for (i = 0; i < 144; i = i + 1) begin : g_prbs
-      prbs_gen prbs_gen (
+      tb_lec_prbs_gen prbs_gen (
           .clk_i(clk160sr),
           .rst_i(rst),
           .prbs_on_i(prbs_on_sr[i]),
@@ -114,8 +114,6 @@ module testbench;
       .t_sbb_scrd_n_i(),
       .t_sbb_tx_data_p_i(data_from_rsu[143:72]),
       .t_sbb_tx_data_n_i(data_from_rsu_n[143:72]),
-      .t_sbb_pmaddr_p_o(),
-      .t_sbb_pmaddr_n_o(),
       .t_sbb_pmclk_p_o(),
       .t_sbb_pmclk_n_o(),
       .t_sbb_pmrstb_p_o(),
@@ -142,8 +140,6 @@ module testbench;
       .b_sbb_scrd_n_i(),
       .b_sbb_tx_data_p_i(data_from_rsu[71:0]),
       .b_sbb_tx_data_n_i(data_from_rsu_n[71:0]),
-      .b_sbb_pmaddr_p_o(),
-      .b_sbb_pmaddr_n_o(),
       .b_sbb_pmclk_p_o(),
       .b_sbb_pmclk_n_o(),
       .b_sbb_pmrstb_p_o(),
@@ -157,7 +153,7 @@ module testbench;
 
   generate
     for (i = 0; i < 6; i = i + 1) begin : g_dsr
-      deserializer #(
+      tb_lec_deserializer #(
           .WordWidth(FEC12WIDTH)
       ) dsr (
           .clk_i(clk5G12),
@@ -439,7 +435,7 @@ module testbench;
 
 endmodule
 
-module serializer #(
+module tb_lec_serializer #(
     parameter WordWidth = 8,
     parameter IdleWord  = 8'hA5
 ) (
@@ -485,7 +481,7 @@ module serializer #(
   end
 endmodule
 
-module prbs_gen #(
+module tb_lec_prbs_gen #(
 ) (
     input wire clk_i,
     input wire rst_i,
@@ -505,7 +501,7 @@ module prbs_gen #(
 
 endmodule
 
-module deserializer #(
+module tb_lec_deserializer #(
     parameter WordWidth = 128
 ) (
     input wire clk_i,
@@ -557,6 +553,7 @@ module deserializer #(
       data_per_channel <= #1{24{4'd0}};
       data_per_channel_16b <= #1{24{16'd0}};
     end else if ((fec_word_decoded[127:120] == 8'b1011_1100) && (fec_word_decoded[23:0] == 24'h00_0000))
+      //end else if ((fec_word_decoded[127:120] == 8'b1011_1111) && (fec_word_decoded[23:0] == 24'h00_0000))
       fec_match <= #1 1;
     else fec_match <= #1 0;
   end
