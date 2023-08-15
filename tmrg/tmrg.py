@@ -989,21 +989,30 @@ class TMR(VerilogElaborator):
                     logging.info("Instantiating voter %s" % inst)
                     net = self.modules[moduleName]["nets"][voteNet]
 
-                    _range = " ".join([i["range"] for i in net["packed_ranges"]])
-
                     _o = voteNet+"Voted"
                     _err = voteNet+"TmrError"
                     _a = voteNet+"A"
                     _b = voteNet+"B"
                     _c = voteNet+"C"
-                    newModuleItems.insert(0, self.vp.portBody.parseString("input %s %s;" % (_range, _a))[0])
-                    newModuleItems.insert(0, self.vp.portBody.parseString("input %s %s;" % (_range, _b))[0])
-                    newModuleItems.insert(0, self.vp.portBody.parseString("input %s %s;" % (_range, _c))[0])
-                    newModuleItems.insert(0, self.vp.portBody.parseString("output %s %s;" % (_range, voteNet))[0])
-                    newModuleItems.insert(0, self.vp.netDecl.parseString("wire %s %s;" % (_range, _o))[0])
-                    wrapperWires.insert  (0, self.vp.netDecl.parseString("wire %s %s;" % (_range, _a))[0])
-                    wrapperWires.insert  (0, self.vp.netDecl.parseString("wire %s %s;" % (_range, _b))[0])
-                    wrapperWires.insert  (0, self.vp.netDecl.parseString("wire %s %s;" % (_range, _c))[0])
+                    _type = net["type"]
+
+                    _range = " ".join([i["range"] for i in net["packed_ranges"]])
+                    _arange = " ".join([i["range"] for i in net["unpacked_ranges"]])
+
+                    if _range:
+                        _range += " "
+
+                    if _arange:
+                        _arange = " "+_arange
+
+                    newModuleItems.insert(0, self.vp.portBody.parseString("input  %s%s%s;" % (_range, _a, _arange))[0])
+                    newModuleItems.insert(0, self.vp.portBody.parseString("input  %s%s%s;" % (_range, _b, _arange))[0])
+                    newModuleItems.insert(0, self.vp.portBody.parseString("input  %s%s%s;" % (_range, _c, _arange))[0])
+                    newModuleItems.insert(0, self.vp.portBody.parseString("output %s%s%s;" % (_range, voteNet, _arange))[0])
+                    newModuleItems.insert(0, self.vp.netDecl.parseString("%s %s%s%s;" % (_type, _range, _o, _arange))[0])
+                    wrapperWires.insert  (0, self.vp.netDecl.parseString("%s %s%s%s;" % (_type, _range, _a, _arange))[0])
+                    wrapperWires.insert  (0, self.vp.netDecl.parseString("%s %s%s%s;" % (_type, _range, _b, _arange))[0])
+                    wrapperWires.insert  (0, self.vp.netDecl.parseString("%s %s%s%s;" % (_type, _range, _c, _arange))[0])
 
                     portsToAddVoted.append(_a)
                     portsToAddVoted.append(_b)
@@ -1018,11 +1027,53 @@ class TMR(VerilogElaborator):
                     if _len != 1:
                         width += "#(.WIDTH(%s)) " % _len
 
-                    majorityVoterCell = "majorityVoter"+self.options.common_cells_postfix
+                    cell = "majorityVoter"+self.options.common_cells_postfix
                     if "majority_voter_cell" in self.modules[moduleName]["constraints"]:
-                        majorityVoterCell = self.modules[moduleName]["constraints"]["majority_voter_cell"]
-                    newModuleItems.append(self.vp.moduleInstantiation.parseString(majorityVoterCell+" %s%s (.inA(%s), .inB(%s), .inC(%s), .out(%s));" %
-                                                                                  (width, inst, _a, _b, _c, _o))[0])
+                        cell = self.modules[moduleName]["constraints"]["majority_voter_cell"]
+
+                    genstr = ""
+                    index_str = ""
+
+                    if net["unpacked_ranges"]:
+                        genstr = "generate\n"
+                        indent = ""
+
+                        for i, unpacked_range in enumerate(net["unpacked_ranges"]):
+                            varname = "gen_%s%d" % (voteNet, i)
+                            genvar = "genvar %s;\n" % varname
+                            index_str += "["+varname+"]"
+
+                            resPost.append(self.vp.genVarDecl.parseString(genvar)[0])
+
+                            _start = "((%s>%s) ? %s : %s )" % (unpacked_range["from"], unpacked_range["to"], unpacked_range["to"], unpacked_range["from"])
+                            _stop  = "((%s>%s) ? %s : %s )" % (unpacked_range["from"], unpacked_range["to"], unpacked_range["from"], unpacked_range["to"])
+                            _for   = "%sfor(%s=%s; %s <= %s; %s=%s+1) begin : %s_fanout\n" % (indent, varname, _start, varname, _stop, varname, varname, varname)
+
+                            genstr += _for + "\n"
+                            indent += "  "
+
+                        genstr += indent + cell + " %s%s (\n" % (width, inst)
+                        genstr += indent + "  .inA(%s%s),\n" % (_a, index_str)
+                        genstr += indent + "  .inB(%s%s),\n" % (_b, index_str)
+                        genstr += indent + "  .inC(%s%s),\n" % (_c, index_str)
+                        genstr += indent + "  .out(%s%s),\n" % (_o, index_str)
+                        genstr += indent + "  .tmrErr(%s)\n"   % (_err)
+
+                        genstr += indent + ");\n"
+
+                        for i in range(len(net["unpacked_ranges"])):
+                            indent = indent[:-2]
+                            genstr += "%send\n" % indent
+
+                        genstr += "endgenerate"
+
+                        newModuleItems.append(self.vp.generate.parseString(genstr)[0])
+
+                    else:
+                        newModuleItems.append(self.vp.moduleInstantiation.parseString(
+                            cell + " %s%s (\n  .inA(%s),\n  .inB(%s),\n  .inC(%s),\n  .out(%s),\n  .tmrErr(%s)\n);" % (width, inst, _a, _b, _c, _o, _err)
+                        )[0])
+
                     self.__voterPresent = True
 
             slice[1] = newModuleItems
@@ -1216,6 +1267,7 @@ class TMR(VerilogElaborator):
         if _size != 1:
             width += "#(.WIDTH(%s)) " % _size
 
+        index_str = ""
         if item["unpacked_ranges"]:
             genstr = "generate\n"
             indent = ""
@@ -1223,6 +1275,7 @@ class TMR(VerilogElaborator):
             for i, unpacked_range in enumerate(item["unpacked_ranges"]):
                 varname = "gen_%s%d" % (name, i)
                 genvar = "genvar %s;\n" % varname
+                index_str += "["+varname+"]"
 
                 resPost.append(self.vp.genVarDecl.parseString(genvar)[0])
 
@@ -1235,16 +1288,16 @@ class TMR(VerilogElaborator):
 
             genstr += indent + cell + " %s%s (\n" % (width, name)
             if voter_not_fanout:
-                genstr += indent + "  .inA(%s[%s]),\n" % (_a, varname)
-                genstr += indent + "  .inB(%s[%s]),\n" % (_b, varname)
-                genstr += indent + "  .inC(%s[%s]),\n" % (_c, varname)
-                genstr += indent + "  .out(%s[%s]),\n" % (_o, varname)
+                genstr += indent + "  .inA(%s%s),\n" % (_a, index_str)
+                genstr += indent + "  .inB(%s%s),\n" % (_b, index_str)
+                genstr += indent + "  .inC(%s%s),\n" % (_c, index_str)
+                genstr += indent + "  .out(%s%s),\n" % (_o, index_str)
                 genstr += indent + "  .tmrErr(%s)\n"   % (_err)
             else:
-                genstr += indent + "  .in(%s[%s]),\n"   % (_in, varname)
-                genstr += indent + "  .outA(%s[%s]),\n" % (_a, varname)
-                genstr += indent + "  .outB(%s[%s]),\n" % (_b, varname)
-                genstr += indent + "  .outC(%s[%s])\n"  % (_c, varname)
+                genstr += indent + "  .in(%s%s),\n"   % (_in, index_str)
+                genstr += indent + "  .outA(%s%s),\n" % (_a, index_str)
+                genstr += indent + "  .outB(%s%s),\n" % (_b, index_str)
+                genstr += indent + "  .outC(%s%s)\n"  % (_c, index_str)
 
             genstr += indent + ");\n"
 
@@ -1256,8 +1309,6 @@ class TMR(VerilogElaborator):
 
             resPost.append(self.vp.generate.parseString(genstr)[0])
         else:  # normal item
-            genstr = ""
-
             if voter_not_fanout:
                 resPost.append(self.vp.moduleInstantiation.parseString(
                     cell + " %s%s (\n  .inA(%s),\n  .inB(%s),\n  .inC(%s),\n  .out(%s),\n  .tmrErr(%s)\n);" % (width, name, _a, _b, _c, _o, _err)

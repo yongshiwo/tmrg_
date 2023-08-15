@@ -719,7 +719,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Suppress(self.semi) +
             Group(Optional(self.assignment | self.incr_decr)).setResultsName("for3") +
             Suppress(")") +
-            generate_module_named_block
+            Group(self.moduleOrGenerateItemOrNamed).setResultsName("generateStmt") #generate_module_named_block
         ).setResultsName("generate_module_loop_statement")
 
         self.moduleOrGenerateItem << (
