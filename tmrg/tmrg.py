@@ -252,6 +252,14 @@ class TMR(VerilogElaborator):
 
         return tokens
 
+    def __triplicate_directive_vote(self, tokens):
+
+        ids = tokens[1:]
+        for i in ids:
+            self.voting_nets.append((False, i))
+
+        return []
+
     def __triplicate_directive_triplicate(self, tokens):
         return []
 
@@ -378,6 +386,62 @@ class TMR(VerilogElaborator):
             result.append(cpy)
         return result
 
+    def __special_continuousassign(self, tokens):
+        assigns = tokens.get("assignments")
+        if len(assigns) != 1:
+            logging.debug("More than 1 assigns")
+            return False
+
+        right = assigns[0].get("expr@rvalue")
+
+        if len(right) != 1 or not (isinstance(right[0], str) or isinstance(right[0], ParseResults) and right[0].getName() == "reg_reference"):
+            logging.debug("We have %d elements on the RHS. right[0] is of type: %s" % (len(right), str(type(right[0])) if not isinstance(right[0], ParseResults) else right[0].getName()))
+            return False
+
+        left  = self.vf.format(assigns[0].get("lvalue")[0])
+        right = self.vf.format(right)
+
+        if not len(self.voting_nets):
+            return False
+
+        if not (right, left) in self.voting_nets:
+            logging.debug("(%s, %s) not among the %d voting nets" % (right, left, len(self.voting_nets)))
+
+            if (False, left) in self.voting_nets:
+                logging.debug("Detected %s as the unvoted counterpart of voted net %s" % (right, left))
+                self.voting_nets.remove( (False, left) )
+                self.voting_nets.append( (right, left) )
+            else:
+                logging.debug("(False, %s) not among the %d voting nets" % (left, len(self.voting_nets)))
+                return False
+
+        bits = " ".join([str(i["len"]) for i in self.current_module["nets"][right]["packed_ranges"]])
+        logging.info("TMR voting %s -> %s (bits: %s)" % (right, left, bits))
+
+        a = right+self.EXT[0]
+        b = right+self.EXT[1]
+        c = right+self.EXT[2]
+        for ext in self.EXT:
+            voterInstName = "%sVoter%s" % (left, ext)
+            name_voted = "%s%s" % (left, ext)
+            netErrorName = "%sTmrError%s" % (left, ext)
+            self._addVoterExtended(voterInstName=voterInstName,
+                inA=a,
+                inB=b,
+                inC=c,
+                out=name_voted,
+                tmrError=netErrorName,
+                type=self.current_module["nets"][right]["type"],
+                is_custom_type=self.current_module["nets"][right]["is_custom_type"],
+                attributes=self.current_module["nets"][right]["attributes"],
+                packed_ranges=self.current_module["nets"][right]["packed_ranges"],
+                unpacked_ranges=self.current_module["nets"][right]["unpacked_ranges"],
+                group=ext,
+                addWires=""
+            )
+
+        return True
+
     def __triplicate_continuousassign(self, tokens):
         # check if the module needs triplication
         ids = self.getLeftRightHandSide(tokens)
@@ -387,6 +451,11 @@ class TMR(VerilogElaborator):
         logging.debug("      Left :"+" ".join(sorted(ids["left"])))
         logging.debug("      Right:"+" ".join(sorted(ids["right"])))
         logging.debug("      TMR  :"+str(tmr))
+
+        # Is special assignment to be translated to voted?
+        special = self.__special_continuousassign(tokens)
+        if special:
+            return []
 
         if not tmr:
             logging.info("Adding voters, if needed, for signals: " + " ".join(ids["right"]))
@@ -1086,7 +1155,8 @@ class TMR(VerilogElaborator):
         _type = "wire"
         if item["is_custom_type"]:
             _type += " " + item["type"]
-        elif item["attributes"]:
+
+        if item["attributes"]:
             _type += " " + item["attributes"]
 
         _range = " ".join([i["range"] for i in item["packed_ranges"]])
@@ -1109,7 +1179,7 @@ class TMR(VerilogElaborator):
 
         if voter_not_fanout:
             if addWires == "output":
-                logging.debug("Adding output %s %s" % (_type, _o))
+                logging.debug("Adding output %s %s%s%s;" % (_type, _range, _o, _arange))
                 resPre.append(self.vp.netDecl.parseString("%s %s%s%s;" % (_type, _range, _o, _arange))[0])
 
             elif addWires == "input":
@@ -1255,14 +1325,20 @@ class TMR(VerilogElaborator):
                     resPre, resPost, resErr = self.__addVoterOrFanout(True, voter_name, group)
 
                     for k in resPre:
-                        moduleBody.insert(0, k)
+                        loc = 0
+                        if k.getName() == "netDecl" and "custom_type" in k:
+                            _type = k.get("custom_type")[0]
+                            for i,t in enumerate(moduleBody):
+                                if t.getName() == "structDecl" and t.get("id")[0] == _type:
+                                    loc = i+1
+
+                        moduleBody.insert(loc, k)
 
                     for k in resPost:
                         moduleBody.append(k)
 
                     for k in resErr:
                         errSignals.add(k)
-
 
             if group in sorted(self.current_module["tmrErrNets"]):
                 errSignals = errSignals | self.current_module["tmrErrNets"][group]
@@ -1342,10 +1418,7 @@ class TMR(VerilogElaborator):
         return [tokens]
 
     def __triplicate_portbody(self, tokens):
-        key = None
-        for key in ["custom", "standard", "untyped"]:
-            if key in tokens.keys():
-                break
+        key = "typed" if "typed" in tokens else "untyped"
 
         ids = tokens.get(key).get("identifiers")
 
@@ -1904,17 +1977,23 @@ class TMR(VerilogElaborator):
         self.voting_nets = []
         for module in sorted(self.modules):
             logging.info("Module %s" % module)
-            for net1 in self.modules[module]["nets"]:
+            for net in self.modules[module]["nets"]:
                 # Look for voting nets...
-                net2 = net1+"Voted"
-                if not net2 in self.modules[module]["nets"]:
+                netVoted = net+"Voted"
+                netUnvoted = net+"Unvoted"
+
+                if netVoted in self.modules[module]["nets"]:
+                    netUnvoted = net
+                elif netUnvoted in self.modules[module]["nets"]:
+                    netVoted = net
+                else:
                     continue
 
-                self.voting_nets.append((net1, net2))
-                logging.info("Full voting detected for nets %s -> %s" % (net1, net2))
-                if not self.modules[module]["nets"][net1]["tmr"] or not self.modules[module]["nets"][net2]["tmr"]:
+                self.voting_nets.append((netUnvoted, netVoted))
+                logging.info("Full voting detected for nets %s -> %s" % (netUnvoted, netVoted))
+                if not self.modules[module]["nets"][netUnvoted]["tmr"] or not self.modules[module]["nets"][netVoted]["tmr"]:
                     logging.warning("Nets for full voting should be triplicated! (%s:%s, %s:%s)" % (
-                        net1, self.modules[module]["nets"][net1]["tmr"], net2, self.modules[module]["nets"][net2]["tmr"]))
+                        netUnvoted, self.modules[module]["nets"][netUnvoted]["tmr"], netVoted, self.modules[module]["nets"][netVoted]["tmr"]))
 
         if len(self.voting_nets):
             logging.info("Voting present (%d nets)" % (len(self.voting_nets)))
