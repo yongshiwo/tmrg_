@@ -248,7 +248,7 @@ class VerilogFormatter:
         genvar_cond = self.format(tokens.get("expr@for2"))
         genvar_assignment = self.format(tokens.get("for3")[0])
         oStr = i+"for(%s;%s;%s)\n" % (genvar_decl_assignment, genvar_cond, genvar_assignment)
-        oStr += self.format(tokens.get("generate_module_named_block"), i=i+"\t")
+        oStr += self.format(tokens.get("generateStmt")[0], i=i+"\t")
         return oStr
 
     def _format_generate_if_statement(self, tokens, i=""):
@@ -257,7 +257,6 @@ class VerilogFormatter:
         oStr = i + "if %s" % genvar_cond + \
                body
         return oStr
-
 
     def _format_generate_if_else_statement(self, tokens, i=""):
         genvar_cond = self.format(tokens[0])
