@@ -65,7 +65,7 @@ class SEE(VerilogElaborator):
                         res.append(prefix+net)
                     else:
                         for k in depths:
-                            for i in range(k[0], k[1]+1):
+                            for i in range(int(k[0]), int(k[1]+1)):
                                 res.append(prefix+net+"[%d]" % i)
             else:
                 # in other case we loop over hierarchy
