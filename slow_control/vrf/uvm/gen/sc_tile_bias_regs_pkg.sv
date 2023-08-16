@@ -37,7 +37,7 @@ package sc_tile_bias_regs_pkg;
    class ro_1_reg extends uvm_reg;
       `uvm_object_utils(ro_1_reg)
 
-      uvm_reg_field f; // Dummy RO registers
+      uvm_reg_field f; 
 
 
       // Function: new
@@ -66,7 +66,7 @@ package sc_tile_bias_regs_pkg;
    class ro_2_reg extends uvm_reg;
       `uvm_object_utils(ro_2_reg)
 
-      uvm_reg_field f; // Dummy RO registers
+      uvm_reg_field f; 
 
 
       // Function: new
@@ -95,7 +95,7 @@ package sc_tile_bias_regs_pkg;
    class ro_3_reg extends uvm_reg;
       `uvm_object_utils(ro_3_reg)
 
-      uvm_reg_field f; // Dummy RO registers
+      uvm_reg_field f; 
 
 
       // Function: new
@@ -124,7 +124,7 @@ package sc_tile_bias_regs_pkg;
    class ro_4_reg extends uvm_reg;
       `uvm_object_utils(ro_4_reg)
 
-      uvm_reg_field f; // Dummy RO registers
+      uvm_reg_field f; 
 
 
       // Function: new
@@ -153,7 +153,7 @@ package sc_tile_bias_regs_pkg;
    class ro_5_reg extends uvm_reg;
       `uvm_object_utils(ro_5_reg)
 
-      uvm_reg_field f; // Dummy RO registers
+      uvm_reg_field f; 
 
 
       // Function: new
@@ -182,7 +182,7 @@ package sc_tile_bias_regs_pkg;
    class ro_6_reg extends uvm_reg;
       `uvm_object_utils(ro_6_reg)
 
-      uvm_reg_field f; // Dummy RO registers
+      uvm_reg_field f; 
 
 
       // Function: new
@@ -211,7 +211,7 @@ package sc_tile_bias_regs_pkg;
    class ro_7_reg extends uvm_reg;
       `uvm_object_utils(ro_7_reg)
 
-      uvm_reg_field f; // Dummy RO registers
+      uvm_reg_field f; 
 
 
       // Function: new
@@ -240,7 +240,7 @@ package sc_tile_bias_regs_pkg;
    class ro_8_reg extends uvm_reg;
       `uvm_object_utils(ro_8_reg)
 
-      uvm_reg_field f; // Dummy RO registers
+      uvm_reg_field f; 
 
 
       // Function: new
@@ -269,7 +269,7 @@ package sc_tile_bias_regs_pkg;
    class rw_1_reg extends uvm_reg;
       `uvm_object_utils(rw_1_reg)
 
-      rand uvm_reg_field f; // Dummy RW registers
+      rand uvm_reg_field f; 
 
 
       // Function: new
@@ -298,7 +298,7 @@ package sc_tile_bias_regs_pkg;
    class rw_2_reg extends uvm_reg;
       `uvm_object_utils(rw_2_reg)
 
-      rand uvm_reg_field f; // Dummy RW registers
+      rand uvm_reg_field f; 
 
 
       // Function: new
@@ -327,7 +327,7 @@ package sc_tile_bias_regs_pkg;
    class rw_3_reg extends uvm_reg;
       `uvm_object_utils(rw_3_reg)
 
-      rand uvm_reg_field f; // Dummy RW registers
+      rand uvm_reg_field f; 
 
 
       // Function: new
@@ -356,7 +356,7 @@ package sc_tile_bias_regs_pkg;
    class rw_4_reg extends uvm_reg;
       `uvm_object_utils(rw_4_reg)
 
-      rand uvm_reg_field f; // Dummy RW registers
+      rand uvm_reg_field f; 
 
 
       // Function: new
@@ -385,7 +385,7 @@ package sc_tile_bias_regs_pkg;
    class rw_5_reg extends uvm_reg;
       `uvm_object_utils(rw_5_reg)
 
-      rand uvm_reg_field f; // Dummy RW registers
+      rand uvm_reg_field f; 
 
 
       // Function: new
@@ -414,7 +414,7 @@ package sc_tile_bias_regs_pkg;
    class rw_6_reg extends uvm_reg;
       `uvm_object_utils(rw_6_reg)
 
-      rand uvm_reg_field f; // Dummy RW registers
+      rand uvm_reg_field f; 
 
 
       // Function: new
@@ -443,9 +443,9 @@ package sc_tile_bias_regs_pkg;
    class rw_mf_reg extends uvm_reg;
       `uvm_object_utils(rw_mf_reg)
 
-      rand uvm_reg_field f2; // Dummy Field 2
-      rand uvm_reg_field f1; // Dummy Field 1
-      rand uvm_reg_field f0; // Dummy Field 0
+      rand uvm_reg_field f2; 
+      rand uvm_reg_field f1; 
+      rand uvm_reg_field f0; 
 
 
       // Function: new
@@ -465,35 +465,6 @@ package sc_tile_bias_regs_pkg;
          f2.configure(this, 2, 4, "RW", 0, 2'b10, 1, 1, 0);
          f1.configure(this, 2, 2, "RW", 0, 2'b01, 1, 1, 0);
          f0.configure(this, 2, 0, "RW", 0, 2'b00, 1, 1, 0);
-      endfunction
-   endclass
-
-
-
-   //--------------------------------------------------------------------
-   // Class: wo_reg
-   // 
-   //--------------------------------------------------------------------
-
-   class wo_reg extends uvm_reg;
-      `uvm_object_utils(wo_reg)
-
-      rand uvm_reg_field cmd; // Dummy Command register
-
-
-      // Function: new
-      // 
-      function new(string name = "wo_reg");
-         super.new(name, 16, UVM_NO_COVERAGE);
-      endfunction
-
-
-      // Function: build
-      // 
-      virtual function void build();
-         cmd = uvm_reg_field::type_id::create("cmd");
-
-         cmd.configure(this, 4, 0, "WO", 0, 4'hd, 1, 1, 0);
       endfunction
    endclass
 
@@ -519,7 +490,6 @@ package sc_tile_bias_regs_pkg;
       rand rw_5_reg rw_5; 
       rand rw_6_reg rw_6; 
       rand rw_mf_reg rw_mf; 
-      rand wo_reg wo; 
       rand ro_1_reg ro_1; 
       rand ro_2_reg ro_2; 
       rand ro_3_reg ro_3; 
@@ -570,10 +540,6 @@ package sc_tile_bias_regs_pkg;
          rw_mf.configure(this);
          rw_mf.build();
 
-         wo = wo_reg::type_id::create("wo");
-         wo.configure(this);
-         wo.build();
-
          ro_1 = ro_1_reg::type_id::create("ro_1");
          ro_1.configure(this);
          ro_1.build();
@@ -616,15 +582,14 @@ package sc_tile_bias_regs_pkg;
          sc_tile_bias_reg_block_map.add_reg(rw_5, 'h4, "RW");
          sc_tile_bias_reg_block_map.add_reg(rw_6, 'h5, "RW");
          sc_tile_bias_reg_block_map.add_reg(rw_mf, 'h6, "RW");
-         sc_tile_bias_reg_block_map.add_reg(wo, 'h7, "WO");
-         sc_tile_bias_reg_block_map.add_reg(ro_1, 'h8, "RO");
-         sc_tile_bias_reg_block_map.add_reg(ro_2, 'h9, "RO");
-         sc_tile_bias_reg_block_map.add_reg(ro_3, 'ha, "RO");
-         sc_tile_bias_reg_block_map.add_reg(ro_4, 'hb, "RO");
-         sc_tile_bias_reg_block_map.add_reg(ro_5, 'hc, "RO");
-         sc_tile_bias_reg_block_map.add_reg(ro_6, 'hd, "RO");
-         sc_tile_bias_reg_block_map.add_reg(ro_7, 'he, "RO");
-         sc_tile_bias_reg_block_map.add_reg(ro_8, 'hf, "RO");
+         sc_tile_bias_reg_block_map.add_reg(ro_1, 'h7, "RO");
+         sc_tile_bias_reg_block_map.add_reg(ro_2, 'h8, "RO");
+         sc_tile_bias_reg_block_map.add_reg(ro_3, 'h9, "RO");
+         sc_tile_bias_reg_block_map.add_reg(ro_4, 'ha, "RO");
+         sc_tile_bias_reg_block_map.add_reg(ro_5, 'hb, "RO");
+         sc_tile_bias_reg_block_map.add_reg(ro_6, 'hc, "RO");
+         sc_tile_bias_reg_block_map.add_reg(ro_7, 'hd, "RO");
+         sc_tile_bias_reg_block_map.add_reg(ro_8, 'he, "RO");
 
          lock_model();
       endfunction

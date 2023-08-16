@@ -30,19 +30,19 @@ package sc_tile_periphery_regs_pkg;
 
 
    //--------------------------------------------------------------------
-   // Class: ro_1_reg
+   // Class: clock_config_reg
    // 
    //--------------------------------------------------------------------
 
-   class ro_1_reg extends uvm_reg;
-      `uvm_object_utils(ro_1_reg)
+   class clock_config_reg extends uvm_reg;
+      `uvm_object_utils(clock_config_reg)
 
-      uvm_reg_field f; // Dummy RO registers
+      rand uvm_reg_field base_clk_rate; 
 
 
       // Function: new
       // 
-      function new(string name = "ro_1_reg");
+      function new(string name = "clock_config_reg");
          super.new(name, 16, UVM_NO_COVERAGE);
       endfunction
 
@@ -50,28 +50,29 @@ package sc_tile_periphery_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
+         base_clk_rate = uvm_reg_field::type_id::create("base_clk_rate");
 
-         f.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         base_clk_rate.configure(this, 1, 0, "RW", 0, 1'b0, 1, 1, 0);
       endfunction
    endclass
 
 
 
    //--------------------------------------------------------------------
-   // Class: ro_2_reg
+   // Class: integration_window_config_reg
    // 
    //--------------------------------------------------------------------
 
-   class ro_2_reg extends uvm_reg;
-      `uvm_object_utils(ro_2_reg)
+   class integration_window_config_reg extends uvm_reg;
+      `uvm_object_utils(integration_window_config_reg)
 
-      uvm_reg_field f; // Dummy RO registers
+      rand uvm_reg_field intg_window_gen_counter_threshold; 
+      rand uvm_reg_field intg_window_mode; 
 
 
       // Function: new
       // 
-      function new(string name = "ro_2_reg");
+      function new(string name = "integration_window_config_reg");
          super.new(name, 16, UVM_NO_COVERAGE);
       endfunction
 
@@ -79,28 +80,30 @@ package sc_tile_periphery_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
+         intg_window_gen_counter_threshold = uvm_reg_field::type_id::create("intg_window_gen_counter_threshold");
+         intg_window_mode = uvm_reg_field::type_id::create("intg_window_mode");
 
-         f.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         intg_window_gen_counter_threshold.configure(this, 15, 1, "RW", 0, 15'b111111100000000, 1, 1, 0);
+         intg_window_mode.configure(this, 1, 0, "RW", 0, 1'b0, 1, 1, 0);
       endfunction
    endclass
 
 
 
    //--------------------------------------------------------------------
-   // Class: ro_3_reg
+   // Class: integration_window_readout_reg
    // 
    //--------------------------------------------------------------------
 
-   class ro_3_reg extends uvm_reg;
-      `uvm_object_utils(ro_3_reg)
+   class integration_window_readout_reg extends uvm_reg;
+      `uvm_object_utils(integration_window_readout_reg)
 
-      uvm_reg_field f; // Dummy RO registers
+      uvm_reg_field intg_window_counter; 
 
 
       // Function: new
       // 
-      function new(string name = "ro_3_reg");
+      function new(string name = "integration_window_readout_reg");
          super.new(name, 16, UVM_NO_COVERAGE);
       endfunction
 
@@ -108,28 +111,28 @@ package sc_tile_periphery_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
+         intg_window_counter = uvm_reg_field::type_id::create("intg_window_counter");
 
-         f.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         intg_window_counter.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
       endfunction
    endclass
 
 
 
    //--------------------------------------------------------------------
-   // Class: ro_4_reg
+   // Class: readout_config_reg
    // 
    //--------------------------------------------------------------------
 
-   class ro_4_reg extends uvm_reg;
-      `uvm_object_utils(ro_4_reg)
+   class readout_config_reg extends uvm_reg;
+      `uvm_object_utils(readout_config_reg)
 
-      uvm_reg_field f; // Dummy RO registers
+      rand uvm_reg_field rru_mode; 
 
 
       // Function: new
       // 
-      function new(string name = "ro_4_reg");
+      function new(string name = "readout_config_reg");
          super.new(name, 16, UVM_NO_COVERAGE);
       endfunction
 
@@ -137,357 +140,9 @@ package sc_tile_periphery_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
+         rru_mode = uvm_reg_field::type_id::create("rru_mode");
 
-         f.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
-      endfunction
-   endclass
-
-
-
-   //--------------------------------------------------------------------
-   // Class: ro_5_reg
-   // 
-   //--------------------------------------------------------------------
-
-   class ro_5_reg extends uvm_reg;
-      `uvm_object_utils(ro_5_reg)
-
-      uvm_reg_field f; // Dummy RO registers
-
-
-      // Function: new
-      // 
-      function new(string name = "ro_5_reg");
-         super.new(name, 16, UVM_NO_COVERAGE);
-      endfunction
-
-
-      // Function: build
-      // 
-      virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
-
-         f.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
-      endfunction
-   endclass
-
-
-
-   //--------------------------------------------------------------------
-   // Class: ro_6_reg
-   // 
-   //--------------------------------------------------------------------
-
-   class ro_6_reg extends uvm_reg;
-      `uvm_object_utils(ro_6_reg)
-
-      uvm_reg_field f; // Dummy RO registers
-
-
-      // Function: new
-      // 
-      function new(string name = "ro_6_reg");
-         super.new(name, 16, UVM_NO_COVERAGE);
-      endfunction
-
-
-      // Function: build
-      // 
-      virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
-
-         f.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
-      endfunction
-   endclass
-
-
-
-   //--------------------------------------------------------------------
-   // Class: ro_7_reg
-   // 
-   //--------------------------------------------------------------------
-
-   class ro_7_reg extends uvm_reg;
-      `uvm_object_utils(ro_7_reg)
-
-      uvm_reg_field f; // Dummy RO registers
-
-
-      // Function: new
-      // 
-      function new(string name = "ro_7_reg");
-         super.new(name, 16, UVM_NO_COVERAGE);
-      endfunction
-
-
-      // Function: build
-      // 
-      virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
-
-         f.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
-      endfunction
-   endclass
-
-
-
-   //--------------------------------------------------------------------
-   // Class: ro_8_reg
-   // 
-   //--------------------------------------------------------------------
-
-   class ro_8_reg extends uvm_reg;
-      `uvm_object_utils(ro_8_reg)
-
-      uvm_reg_field f; // Dummy RO registers
-
-
-      // Function: new
-      // 
-      function new(string name = "ro_8_reg");
-         super.new(name, 16, UVM_NO_COVERAGE);
-      endfunction
-
-
-      // Function: build
-      // 
-      virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
-
-         f.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
-      endfunction
-   endclass
-
-
-
-   //--------------------------------------------------------------------
-   // Class: rw_1_reg
-   // 
-   //--------------------------------------------------------------------
-
-   class rw_1_reg extends uvm_reg;
-      `uvm_object_utils(rw_1_reg)
-
-      rand uvm_reg_field f; // Dummy RW registers
-
-
-      // Function: new
-      // 
-      function new(string name = "rw_1_reg");
-         super.new(name, 16, UVM_NO_COVERAGE);
-      endfunction
-
-
-      // Function: build
-      // 
-      virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
-
-         f.configure(this, 1, 0, "RW", 0, 1'b0, 1, 1, 0);
-      endfunction
-   endclass
-
-
-
-   //--------------------------------------------------------------------
-   // Class: rw_2_reg
-   // 
-   //--------------------------------------------------------------------
-
-   class rw_2_reg extends uvm_reg;
-      `uvm_object_utils(rw_2_reg)
-
-      rand uvm_reg_field f; // Dummy RW registers
-
-
-      // Function: new
-      // 
-      function new(string name = "rw_2_reg");
-         super.new(name, 16, UVM_NO_COVERAGE);
-      endfunction
-
-
-      // Function: build
-      // 
-      virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
-
-         f.configure(this, 1, 0, "RW", 0, 1'b0, 1, 1, 0);
-      endfunction
-   endclass
-
-
-
-   //--------------------------------------------------------------------
-   // Class: rw_3_reg
-   // 
-   //--------------------------------------------------------------------
-
-   class rw_3_reg extends uvm_reg;
-      `uvm_object_utils(rw_3_reg)
-
-      rand uvm_reg_field f; // Dummy RW registers
-
-
-      // Function: new
-      // 
-      function new(string name = "rw_3_reg");
-         super.new(name, 16, UVM_NO_COVERAGE);
-      endfunction
-
-
-      // Function: build
-      // 
-      virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
-
-         f.configure(this, 1, 0, "RW", 0, 1'b0, 1, 1, 0);
-      endfunction
-   endclass
-
-
-
-   //--------------------------------------------------------------------
-   // Class: rw_4_reg
-   // 
-   //--------------------------------------------------------------------
-
-   class rw_4_reg extends uvm_reg;
-      `uvm_object_utils(rw_4_reg)
-
-      rand uvm_reg_field f; // Dummy RW registers
-
-
-      // Function: new
-      // 
-      function new(string name = "rw_4_reg");
-         super.new(name, 16, UVM_NO_COVERAGE);
-      endfunction
-
-
-      // Function: build
-      // 
-      virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
-
-         f.configure(this, 1, 0, "RW", 0, 1'b0, 1, 1, 0);
-      endfunction
-   endclass
-
-
-
-   //--------------------------------------------------------------------
-   // Class: rw_5_reg
-   // 
-   //--------------------------------------------------------------------
-
-   class rw_5_reg extends uvm_reg;
-      `uvm_object_utils(rw_5_reg)
-
-      rand uvm_reg_field f; // Dummy RW registers
-
-
-      // Function: new
-      // 
-      function new(string name = "rw_5_reg");
-         super.new(name, 16, UVM_NO_COVERAGE);
-      endfunction
-
-
-      // Function: build
-      // 
-      virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
-
-         f.configure(this, 1, 0, "RW", 0, 1'b0, 1, 1, 0);
-      endfunction
-   endclass
-
-
-
-   //--------------------------------------------------------------------
-   // Class: rw_6_reg
-   // 
-   //--------------------------------------------------------------------
-
-   class rw_6_reg extends uvm_reg;
-      `uvm_object_utils(rw_6_reg)
-
-      rand uvm_reg_field f; // Dummy RW registers
-
-
-      // Function: new
-      // 
-      function new(string name = "rw_6_reg");
-         super.new(name, 16, UVM_NO_COVERAGE);
-      endfunction
-
-
-      // Function: build
-      // 
-      virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
-
-         f.configure(this, 1, 0, "RW", 0, 1'b0, 1, 1, 0);
-      endfunction
-   endclass
-
-
-
-   //--------------------------------------------------------------------
-   // Class: rw_7_reg
-   // 
-   //--------------------------------------------------------------------
-
-   class rw_7_reg extends uvm_reg;
-      `uvm_object_utils(rw_7_reg)
-
-      rand uvm_reg_field f; // Dummy RW registers
-
-
-      // Function: new
-      // 
-      function new(string name = "rw_7_reg");
-         super.new(name, 16, UVM_NO_COVERAGE);
-      endfunction
-
-
-      // Function: build
-      // 
-      virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
-
-         f.configure(this, 1, 0, "RW", 0, 1'b0, 1, 1, 0);
-      endfunction
-   endclass
-
-
-
-   //--------------------------------------------------------------------
-   // Class: rw_8_reg
-   // 
-   //--------------------------------------------------------------------
-
-   class rw_8_reg extends uvm_reg;
-      `uvm_object_utils(rw_8_reg)
-
-      rand uvm_reg_field f; // Dummy RW registers
-
-
-      // Function: new
-      // 
-      function new(string name = "rw_8_reg");
-         super.new(name, 16, UVM_NO_COVERAGE);
-      endfunction
-
-
-      // Function: build
-      // 
-      virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
-
-         f.configure(this, 1, 0, "RW", 0, 1'b0, 1, 1, 0);
+         rru_mode.configure(this, 1, 0, "RW", 0, 1'b0, 1, 1, 0);
       endfunction
    endclass
 
@@ -506,22 +161,10 @@ package sc_tile_periphery_regs_pkg;
    class sc_tile_periphery_reg_block extends uvm_reg_block;
       `uvm_object_utils(sc_tile_periphery_reg_block)
 
-      rand rw_1_reg rw_1; 
-      rand rw_2_reg rw_2; 
-      rand rw_3_reg rw_3; 
-      rand rw_4_reg rw_4; 
-      rand rw_5_reg rw_5; 
-      rand rw_6_reg rw_6; 
-      rand rw_7_reg rw_7; 
-      rand rw_8_reg rw_8; 
-      rand ro_1_reg ro_1; 
-      rand ro_2_reg ro_2; 
-      rand ro_3_reg ro_3; 
-      rand ro_4_reg ro_4; 
-      rand ro_5_reg ro_5; 
-      rand ro_6_reg ro_6; 
-      rand ro_7_reg ro_7; 
-      rand ro_8_reg ro_8; 
+      rand clock_config_reg clock_config; 
+      rand readout_config_reg readout_config; 
+      rand integration_window_config_reg integration_window_config; 
+      rand integration_window_readout_reg integration_window_readout; 
 
       uvm_reg_map sc_tile_periphery_reg_block_map; 
 
@@ -536,89 +179,29 @@ package sc_tile_periphery_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         rw_1 = rw_1_reg::type_id::create("rw_1");
-         rw_1.configure(this);
-         rw_1.build();
+         clock_config = clock_config_reg::type_id::create("clock_config");
+         clock_config.configure(this);
+         clock_config.build();
 
-         rw_2 = rw_2_reg::type_id::create("rw_2");
-         rw_2.configure(this);
-         rw_2.build();
+         readout_config = readout_config_reg::type_id::create("readout_config");
+         readout_config.configure(this);
+         readout_config.build();
 
-         rw_3 = rw_3_reg::type_id::create("rw_3");
-         rw_3.configure(this);
-         rw_3.build();
+         integration_window_config = integration_window_config_reg::type_id::create("integration_window_config");
+         integration_window_config.configure(this);
+         integration_window_config.build();
 
-         rw_4 = rw_4_reg::type_id::create("rw_4");
-         rw_4.configure(this);
-         rw_4.build();
-
-         rw_5 = rw_5_reg::type_id::create("rw_5");
-         rw_5.configure(this);
-         rw_5.build();
-
-         rw_6 = rw_6_reg::type_id::create("rw_6");
-         rw_6.configure(this);
-         rw_6.build();
-
-         rw_7 = rw_7_reg::type_id::create("rw_7");
-         rw_7.configure(this);
-         rw_7.build();
-
-         rw_8 = rw_8_reg::type_id::create("rw_8");
-         rw_8.configure(this);
-         rw_8.build();
-
-         ro_1 = ro_1_reg::type_id::create("ro_1");
-         ro_1.configure(this);
-         ro_1.build();
-
-         ro_2 = ro_2_reg::type_id::create("ro_2");
-         ro_2.configure(this);
-         ro_2.build();
-
-         ro_3 = ro_3_reg::type_id::create("ro_3");
-         ro_3.configure(this);
-         ro_3.build();
-
-         ro_4 = ro_4_reg::type_id::create("ro_4");
-         ro_4.configure(this);
-         ro_4.build();
-
-         ro_5 = ro_5_reg::type_id::create("ro_5");
-         ro_5.configure(this);
-         ro_5.build();
-
-         ro_6 = ro_6_reg::type_id::create("ro_6");
-         ro_6.configure(this);
-         ro_6.build();
-
-         ro_7 = ro_7_reg::type_id::create("ro_7");
-         ro_7.configure(this);
-         ro_7.build();
-
-         ro_8 = ro_8_reg::type_id::create("ro_8");
-         ro_8.configure(this);
-         ro_8.build();
+         integration_window_readout = integration_window_readout_reg::type_id::create("integration_window_readout");
+         integration_window_readout.configure(this);
+         integration_window_readout.build();
 
          sc_tile_periphery_reg_block_map = create_map("sc_tile_periphery_reg_block_map", 'h0, 2, UVM_LITTLE_ENDIAN, 1);
          default_map = sc_tile_periphery_reg_block_map;
 
-         sc_tile_periphery_reg_block_map.add_reg(rw_1, 'h0, "RW");
-         sc_tile_periphery_reg_block_map.add_reg(rw_2, 'h1, "RW");
-         sc_tile_periphery_reg_block_map.add_reg(rw_3, 'h2, "RW");
-         sc_tile_periphery_reg_block_map.add_reg(rw_4, 'h3, "RW");
-         sc_tile_periphery_reg_block_map.add_reg(rw_5, 'h4, "RW");
-         sc_tile_periphery_reg_block_map.add_reg(rw_6, 'h5, "RW");
-         sc_tile_periphery_reg_block_map.add_reg(rw_7, 'h6, "RW");
-         sc_tile_periphery_reg_block_map.add_reg(rw_8, 'h7, "RW");
-         sc_tile_periphery_reg_block_map.add_reg(ro_1, 'h8, "RO");
-         sc_tile_periphery_reg_block_map.add_reg(ro_2, 'h9, "RO");
-         sc_tile_periphery_reg_block_map.add_reg(ro_3, 'ha, "RO");
-         sc_tile_periphery_reg_block_map.add_reg(ro_4, 'hb, "RO");
-         sc_tile_periphery_reg_block_map.add_reg(ro_5, 'hc, "RO");
-         sc_tile_periphery_reg_block_map.add_reg(ro_6, 'hd, "RO");
-         sc_tile_periphery_reg_block_map.add_reg(ro_7, 'he, "RO");
-         sc_tile_periphery_reg_block_map.add_reg(ro_8, 'hf, "RO");
+         sc_tile_periphery_reg_block_map.add_reg(clock_config, 'h0, "RW");
+         sc_tile_periphery_reg_block_map.add_reg(readout_config, 'h1, "RW");
+         sc_tile_periphery_reg_block_map.add_reg(integration_window_config, 'h2, "RW");
+         sc_tile_periphery_reg_block_map.add_reg(integration_window_readout, 'h3, "RO");
 
          lock_model();
       endfunction

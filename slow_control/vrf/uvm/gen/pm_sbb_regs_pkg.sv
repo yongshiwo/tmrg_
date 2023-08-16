@@ -37,7 +37,7 @@ package pm_sbb_regs_pkg;
    class ro_1_reg extends uvm_reg;
       `uvm_object_utils(ro_1_reg)
 
-      uvm_reg_field f; // Dummy RO registers
+      uvm_reg_field f; 
 
 
       // Function: new
@@ -66,7 +66,7 @@ package pm_sbb_regs_pkg;
    class ro_2_reg extends uvm_reg;
       `uvm_object_utils(ro_2_reg)
 
-      uvm_reg_field f; // Dummy RO registers
+      uvm_reg_field f; 
 
 
       // Function: new
@@ -95,7 +95,7 @@ package pm_sbb_regs_pkg;
    class ro_3_reg extends uvm_reg;
       `uvm_object_utils(ro_3_reg)
 
-      uvm_reg_field f; // Dummy RO registers
+      uvm_reg_field f; 
 
 
       // Function: new
@@ -124,7 +124,7 @@ package pm_sbb_regs_pkg;
    class ro_4_reg extends uvm_reg;
       `uvm_object_utils(ro_4_reg)
 
-      uvm_reg_field f; // Dummy RO registers
+      uvm_reg_field f; 
 
 
       // Function: new
@@ -153,7 +153,7 @@ package pm_sbb_regs_pkg;
    class ro_5_reg extends uvm_reg;
       `uvm_object_utils(ro_5_reg)
 
-      uvm_reg_field f; // Dummy RO registers
+      uvm_reg_field f; 
 
 
       // Function: new
@@ -182,7 +182,7 @@ package pm_sbb_regs_pkg;
    class ro_6_reg extends uvm_reg;
       `uvm_object_utils(ro_6_reg)
 
-      uvm_reg_field f; // Dummy RO registers
+      uvm_reg_field f; 
 
 
       // Function: new
@@ -211,7 +211,7 @@ package pm_sbb_regs_pkg;
    class ro_7_reg extends uvm_reg;
       `uvm_object_utils(ro_7_reg)
 
-      uvm_reg_field f; // Dummy RO registers
+      uvm_reg_field f; 
 
 
       // Function: new
@@ -240,7 +240,7 @@ package pm_sbb_regs_pkg;
    class ro_8_reg extends uvm_reg;
       `uvm_object_utils(ro_8_reg)
 
-      uvm_reg_field f; // Dummy RO registers
+      uvm_reg_field f; 
 
 
       // Function: new
@@ -269,7 +269,7 @@ package pm_sbb_regs_pkg;
    class rw_1_reg extends uvm_reg;
       `uvm_object_utils(rw_1_reg)
 
-      rand uvm_reg_field f; // Dummy RW registers
+      rand uvm_reg_field f; 
 
 
       // Function: new
@@ -298,7 +298,7 @@ package pm_sbb_regs_pkg;
    class rw_2_reg extends uvm_reg;
       `uvm_object_utils(rw_2_reg)
 
-      rand uvm_reg_field f; // Dummy RW registers
+      rand uvm_reg_field f; 
 
 
       // Function: new
@@ -327,7 +327,7 @@ package pm_sbb_regs_pkg;
    class rw_3_reg extends uvm_reg;
       `uvm_object_utils(rw_3_reg)
 
-      rand uvm_reg_field f; // Dummy RW registers
+      rand uvm_reg_field f; 
 
 
       // Function: new
@@ -356,7 +356,7 @@ package pm_sbb_regs_pkg;
    class rw_4_reg extends uvm_reg;
       `uvm_object_utils(rw_4_reg)
 
-      rand uvm_reg_field f; // Dummy RW registers
+      rand uvm_reg_field f; 
 
 
       // Function: new
@@ -385,7 +385,7 @@ package pm_sbb_regs_pkg;
    class rw_5_reg extends uvm_reg;
       `uvm_object_utils(rw_5_reg)
 
-      rand uvm_reg_field f; // Dummy RW registers
+      rand uvm_reg_field f; 
 
 
       // Function: new
@@ -414,7 +414,7 @@ package pm_sbb_regs_pkg;
    class rw_6_reg extends uvm_reg;
       `uvm_object_utils(rw_6_reg)
 
-      rand uvm_reg_field f; // Dummy RW registers
+      rand uvm_reg_field f; 
 
 
       // Function: new
@@ -443,7 +443,7 @@ package pm_sbb_regs_pkg;
    class rw_7_reg extends uvm_reg;
       `uvm_object_utils(rw_7_reg)
 
-      rand uvm_reg_field f; // Dummy RW registers
+      rand uvm_reg_field f; 
 
 
       // Function: new
@@ -472,7 +472,7 @@ package pm_sbb_regs_pkg;
    class rw_8_reg extends uvm_reg;
       `uvm_object_utils(rw_8_reg)
 
-      rand uvm_reg_field f; // Dummy RW registers
+      rand uvm_reg_field f; 
 
 
       // Function: new
