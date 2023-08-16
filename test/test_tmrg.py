@@ -250,6 +250,7 @@ class TestTmrgOnSingleSystemVerilogFile():
             "systemverilog/blocking_procedural_assignment_shiftllequal.sv",
             "systemverilog/blocking_procedural_assignment_shiftrequal.sv",
             "systemverilog/blocking_procedural_assignment_shiftrrequal.sv",
+            "systemverilog/structs_01.sv",
         ]
     )
 
