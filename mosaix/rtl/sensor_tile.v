@@ -144,7 +144,7 @@ module sensor_tile #(
       .pe_pixel_addr_o(pe_pixel_addr), // pixel addr per PE. `AddrBitWidth` addr with depth of `NumbersOfDoubleColumns`
       .pe_valid_hit_o(pe_valid_hit),  // high if there is data
 
-      // missing pixle controller inouts
+      // missing pixel controller inouts
 
       .tile_addr_ubias_side_i(tile_addr_ubias_side),
       .tile_addr_per_side_o  (tile_addr_per_side),

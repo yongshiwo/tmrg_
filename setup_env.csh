@@ -145,6 +145,7 @@ if ( $INSTALL_VENV ) then
   venv/bin/pip install --upgrade pip
   venv/bin/pip install --upgrade setuptools
   venv/bin/pip install pre-commit
+  venv/bin/pip install numpy
 
   # install verible
   rm -rf tools/verible

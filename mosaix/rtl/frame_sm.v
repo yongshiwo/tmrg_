@@ -22,8 +22,7 @@
 `timescale 1ps / 1ps
 
 module frame_sm #(
-    parameter NumberOfRRUs = 3,
-    parameter NumbersOfPePerPixelMatrix = 32
+    parameter NumberOfRRUs = 3
 ) (
     input wire clk_i,
     input wire rst_i,

@@ -19,6 +19,8 @@ use("sim")
 # RTL definitions for simulation and implementation
 
 periphery_rtl_files = [
+  "rtl/defines.v",
+
   "rtl/periphery.v",
   "rtl/sbb_per_interfaces.v",
   "rtl/sbb_tx_wrapper.v",
@@ -31,6 +33,13 @@ periphery_rtl_files = [
   "rtl/tru.v",
   "rtl/rru.v",
   "rtl/rru_sm.v",
+
+  "rtl/checksum_gen.v",
+  "rtl/frame_sm.v",
+  "rtl/tru_sm.v",
+  "rtl/frame_counter.v",
+
+
   "rtl/rru_pixel_addr_encoding.v",
   "rtl/fifo_wrapper.v",
   "rtl/serializer.v",
@@ -93,6 +102,7 @@ target(
   ],
   libs=[
     "TPS65ISC_STD_12T_1P2V_LVT",
+    "pixel_matrix_skeleton",
   ]
 )
 env(
@@ -112,6 +122,14 @@ test(
   vrf_files=["vrf/verilog/periphery_sanity_test.v"],
   vrf_libs=["pixel_matrix_skeleton"],
   default_sim="xcelium"
+)
+test(
+    name="physics_data_test",
+    includes=["periphery_base_env"],
+    vrf_incdirs=["vrf/verilog"],
+    vrf_files=["vrf/verilog/physics_data_test.v"],
+    vrf_libs=["pixel_matrix_skeleton"],
+    default_sim="xcelium"
 )
 
 # #####################################################################
