@@ -117,17 +117,10 @@ module lec (
   // LEC interfaces, diff2se and se2diff
   wire PMWR;
   wire PMRD;
-  wire TOP_PMRD;
-  wire BOT_PMRD;
   wire GCLK;
   wire GRSTB;
   wire SCWR;
   wire SCRD;
-  wire TOP_SCRD;
-  wire BOT_SCRD;
-
-  assign PMRD = TOP_PMRD || BOT_PMRD;
-  assign SCRD = TOP_SCRD || BOT_SCRD;
 
   wire clk160;
   wire lec_scclk;
@@ -246,25 +239,25 @@ module lec (
   slow_control_phy #(
       .IDLE_SIZE(8)
   ) pm_phy (
-      .rst_n(GRSTB),
+      .rst_n(!GRSTB), // signal polarity or the description has to be changed (as of now reset is active high!)
       .clk_i(clk160),
-      .wr_i (PMWR),       // manchester encoded input to the ASIC
-      .rd_o (PMRD),       // manchester encoded output of the ASIC
+      .wr_i(PMWR),  // manchester encoded input to the ASIC
+      .rd_o(PMRD),  // manchester encoded output of the ASIC
       .clk_o(lec_pmclk),  // clock recovered from manchester input data
-      .wr_o (lec_pmwr),   // recovered NRZ data
-      .rd_i (lec_pmrd)    // NRZ response data from endpoint. this must be manchester encoded
+      .wr_o(lec_pmwr),  // recovered NRZ data
+      .rd_i(lec_pmrd)  // NRZ response data from endpoint. this must be manchester encoded
   );
 
   slow_control_phy #(
       .IDLE_SIZE(8)
   ) sc_phy (
-      .rst_n(GRSTB),
+      .rst_n(!GRSTB), // signal polarity or the description has to be changed (as of now reset is active high!)
       .clk_i(clk160),
-      .wr_i (SCWR),       // manchester encoded input to the ASIC
-      .rd_o (SCRD),       // manchester encoded output of the ASIC
+      .wr_i(SCWR),  // manchester encoded input to the ASIC
+      .rd_o(SCRD),  // manchester encoded output of the ASIC
       .clk_o(lec_scclk),  // clock recovered from manchester input data
-      .wr_o (lec_scwr),   // recovered NRZ data
-      .rd_i (lec_scrd)    // NRZ response data from endpoint. this must be manchester encoded
+      .wr_o(lec_scwr),  // recovered NRZ data
+      .rd_i(lec_scrd)  // NRZ response data from endpoint. this must be manchester encoded
   );
 
   half_lec top_lec (
@@ -331,7 +324,7 @@ module half_lec (
   `include "sc_lec_endpoint_inst.svh"
 
   assign sc_lec_address = {4'd13, top1_bottom0_i, 3'b000, 1'b1};
-  assign sc_lec_bcast_address = {4'd13, top1_bottom0_i, 3'b000, 1'b1};
+  assign sc_lec_bcast_address = {4'd13, 1'b0, 3'b000, 1'b1};
   assign sc_lec_bcast_enable = 1'b0;
   assign sc_lec_clk = sc_clk_i;
   assign sc_lec_rst = rst_i;
@@ -578,9 +571,6 @@ endmodule
 module clock_manager (
     input wire clk_i,  // 320 MHz
     input wire rst_i,
-    output wire sbb_clk_o,
-    output wire clk_pm_sc_o,
-    output wire clk_sc_o,
     output wire clk40fsm_o,
     output wire clk40_o,
     output wire clk80_o,
@@ -610,7 +600,4 @@ module clock_manager (
   assign clk80_o = !cnt[1];
   assign clk40_o = !cnt[2];
   assign clk40fsm_o = !cnt[2];
-  assign clk_pm_sc_o = !cnt[2];
-  assign clk_sc_o = !cnt[2];
-  assign sbb_clk_o = !cnt[0];
 endmodule

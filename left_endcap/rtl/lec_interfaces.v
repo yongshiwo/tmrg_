@@ -113,6 +113,11 @@ module lec_interfaces (
       .diff_n_i(SCWR_n_i),
       .se_o(SCWR_o)
   );
+  sbb_tx_wrapper SCRD_tx (
+      .se_i(SCRD_i),
+      .diff_p_o(SCRD_p_o),
+      .diff_n_o(SCRD_n_o)
+  );
 
   wire sbb_clk_p, sbb_clk_n;
   assign t_sbb_clk_p_o = sbb_clk_p;
@@ -161,8 +166,8 @@ module lec_interfaces (
   );
   sbb_tx_wrapper sbb_pmclk_tx (
       .se_i(sbb_pmclk_i),
-      .diff_p_o(sbb_pmclk_p_o),
-      .diff_n_o(sbb_pmclk_n_o)
+      .diff_p_o(sbb_pmclk_p),
+      .diff_n_o(sbb_pmclk_n)
   );
   sbb_tx_wrapper sbb_pmwr_tx (
       .se_i(sbb_pmwr_i),
