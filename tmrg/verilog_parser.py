@@ -326,7 +326,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                 Optional(modifiers).setResultsName("attrs") +
                 Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
                 Group( delimitedList( regIdentifier )).setResultsName("identifiers")
-            ) | (
+            ) ^ (
                 Optional(Group(self.net_types).setResultsName("net_type")) +
                 custom_type.setResultsName("custom_type") +
                 Optional(modifiers).setResultsName("attrs") +
