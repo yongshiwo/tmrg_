@@ -61,7 +61,7 @@ check_latest:
 	git diff --exit-code --name-only $(ALL_FILES)
 
 clean:
-	\rm $(ALL_FILES)
+	\rm -f $(ALL_FILES)
 
 debug:
 	echo $(RDL_FILES)
