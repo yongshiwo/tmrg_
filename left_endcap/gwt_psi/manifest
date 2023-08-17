@@ -22,7 +22,7 @@ model_files = [
     "model/GWTSerializer.sv",
     "model/poorsman_pll.v",
 ]
-print(rtl_files + model_files)
+
 target(
     name="gwt_psi",
     top="gwt_psi",
@@ -37,35 +37,31 @@ env(
 )
 
 test(
-    name="gwt_spi_sanity_check_test",
+    name="sanity_test",
     includes=["gwt_psi_base_env"],
     vrf_files=["vrf/verilog/testbench.v"],
     default_sim="xcelium"
 )
 
 # library creation for top integration
-CREATE_LIB = False
-if CREATE_LIB:
-    for model in ["model"]:
-        try:
-            if "model" in model:
-                v_files = rtl_files
-                l_files = {
-                    "MAX":   "liberty/pixel_matrix_max.lib",
-                    "MIN":   "liberty/pixel_matrix_min.lib",
-                    "TYP":   "liberty/pixel_matrix_typ.lib",
-                    "SKEW1": "liberty/pixel_matrix_skew1.lib",
-                    "SKEW2": "liberty/pixel_matrix_skew2.lib",
-                }
-            lib(
-                name= "pixel_matrix_" + model,
-                v_files=v_files,
-                lib_files=l_files,
-                layout_info="oa/pixel_matrix"
-            )
-        except (
-                exceptions.TmakeFileError,
-                exceptions.TmakeManifestError,
-                FileNotFoundError,
-                ) as e_str:
-            logging.warning("Unable to create lib '%s' (%s)", "pixel_matrix_" + model , str(e_str))
+try:
+    v_files = rtl_files
+    l_files = {
+        "MAX":   "liberty/gwt_psi_max.lib",
+        "MIN":   "liberty/gwt_psi_min.lib",
+        "TYP":   "liberty/gwt_psi_typ.lib",
+        "SKEW1": "liberty/gwt_psi_skew1.lib",
+        "SKEW2": "liberty/gwt_psi_skew2.lib",
+    }
+    lib(
+        name= "gwt_psi",
+        v_files=v_files,
+        lib_files=l_files,
+        layout_info="oa/gwt_psi"
+    )
+except (
+        exceptions.TmakeFileError,
+        exceptions.TmakeManifestError,
+        FileNotFoundError,
+        ) as e_str:
+    logging.warning("Unable to create lib '%s' (%s)", "gwt_psi" , str(e_str))

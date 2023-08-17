@@ -44,6 +44,5 @@ test(
     name="readout_test",
     includes=["data_aggregator_base_env"],
     vrf_files=["vrf/verilog/testbench.v"],
-    vrf_options={"xcelium":["+access+r"]},
     default_sim="xcelium"
 )
