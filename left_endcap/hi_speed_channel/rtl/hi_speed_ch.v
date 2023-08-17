@@ -1,11 +1,26 @@
-/* **********************************************************************************
- *  MOSAIX                                                                          *
- *  Copyright (C) 2023 MOSAIX design team, CERN                                     *
- *                                                                                  *
- *  History:                                                                        *
- *  2023/07/06 Piotr Dorosz    : Created                                            *
- *  2023/07/26 Piotr Dorosz    : Added power-up scheme, watchdog and timeout manager*
- ***********************************************************************************/
+/*******************************************************************************
+**  MOSAIX                                                                     *
+**  Copyright (C) 2023 MOSAIX design team, CERN                                *
+**  www.cern.ch/mosaix                                                         *
+**                                                                             *
+**  This IP block is free for HEP experiments and other scientific research    *
+**  purposes. Commercial exploitation of a chip containing the IP is not       *
+**  permitted.  You can not redistribute the IP without written permission     *
+**  from the authors. Any modifications of the IP have to be communicated back *
+**  to the authors. The use of the IP should be acknowledged in publications,  *
+**  public presentations, user manual, and other documents.                    *
+**                                                                             *
+**  This IP is distributed in the hope that it will be useful, but WITHOUT ANY *
+**  WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS  *
+**  FOR A PARTICULAR PURPOSE.                                                  *
+**                                                                             *
+**                                                                             *
+**  History:                                                                   *
+**  2023/07/06 Piotr Dorosz    : Created                                       *
+**  2023/07/26 Piotr Dorosz    : Added power-up scheme                         *
+**                                                                             *
+********************************************************************************/
+`timescale 1ps / 1ps
 
 module hi_speed_ch (
     // control signals
@@ -275,17 +290,7 @@ module hi_speed_ch (
   end
 
   // Power-up state machine
-  always @(posedge clk_40fsm_i or rst_i) begin
-    rst_gwt_d <= #1 1;
-    rst_gwt_fifo <= #1 1;
-    rst_gwt_a <= #1 1;
-    rst_data_aggr_lr0 <= #1 0;
-    rst_data_aggr_lr1 <= #1 0;
-    rst_data_aggr_lr2 <= #1 0;
-    rst_data_aggr_lr3 <= #1 0;
-    rst_data_aggr_lr4 <= #1 0;
-    rst_data_aggr_lr5 <= #1 0;
-    en_wdg_fsm <= #1 0;
+  always @(posedge clk_40fsm_i or posedge rst_i) begin
     if (rst_i) begin
       state <= #1 FSM_RESET_SERIALIZER;
       rst_gwt_d <= #1 0;
@@ -298,6 +303,16 @@ module hi_speed_ch (
       rst_data_aggr_lr4 <= #1 1;
       rst_data_aggr_lr5 <= #1 1;
     end else begin
+      rst_gwt_d <= #1 1;
+      rst_gwt_fifo <= #1 1;
+      rst_gwt_a <= #1 1;
+      rst_data_aggr_lr0 <= #1 0;
+      rst_data_aggr_lr1 <= #1 0;
+      rst_data_aggr_lr2 <= #1 0;
+      rst_data_aggr_lr3 <= #1 0;
+      rst_data_aggr_lr4 <= #1 0;
+      rst_data_aggr_lr5 <= #1 0;
+      en_wdg_fsm <= #1 0;
       case (state)
         FSM_RESET_SERIALIZER: begin
           state <= #1 FSM_WAIT_FOR_SERIALIZER;

@@ -96,8 +96,8 @@ module prbs_check_channel (
   reg start_cnt;
   reg [2:0] cnt;
   reg [3:0] prbs_cnt;
-  reg [3:0] prbs_error;
-  reg [3:0] prbs_valid;
+  reg prbs_error;
+  reg prbs_valid;
 
   assign prbs_error_o = prbs_error;
 
@@ -107,7 +107,7 @@ module prbs_check_channel (
   end
 
   always @(negedge clk_i) begin
-    if (prbs_on_i && (data == 8'hFF)) start_cnt <= #1 1;
+    if (prbs_on_i && (data == 8'hFF)) start_cnt <= #1 1'b1;
   end
 
   always @(*) begin
@@ -116,24 +116,24 @@ module prbs_check_channel (
 
   always @(negedge clk_i) begin
     if (rst_i) begin
-      cnt <= #1 0;
-      prbs_valid <= #1 0;
-      start_cnt <= #1 0;
-      prbs_error <= #1 0;
-      prbs_cnt <= #1 0;
-      data_store <= #1 0;
+      cnt <= #1 3'd0;
+      prbs_valid <= #1 1'b0;
+      start_cnt <= #1 1'b0;
+      prbs_error <= #1 1'b0;
+      prbs_cnt <= #1 4'd0;
+      data_store <= #1 8'd0;
       next_prbs_tmp <= #1 8'hFF;
     end else if (start_cnt) begin
       if (!cnt) begin
-        if (prbs_cnt == prbs_cnt_i) prbs_valid = 1;
-        cnt <= #1 cnt + 1;
-        prbs_cnt <= #1 prbs_cnt + 1;
+        if (prbs_cnt == prbs_cnt_i) prbs_valid <= #1 1'b1;
+        cnt <= #1 cnt + 1'b1;
+        prbs_cnt <= #1 prbs_cnt + 1'b1;
         data_store <= #1 data;
-        if (data != next_prbs_tmp) prbs_error <= #1 1;
+        if (data != next_prbs_tmp) prbs_error <= #1 1'b1;
       end else if (cnt < 7) begin
-        cnt <= #1 cnt + 1;
+        cnt <= #1 cnt + 1'b1;
       end else begin
-        cnt <= #1 0;
+        cnt <= #1 3'd0;
         next_prbs_tmp <= #1 next_prbs(data_store);
       end
     end
