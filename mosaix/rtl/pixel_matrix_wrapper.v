@@ -36,7 +36,14 @@ module pixel_matrix_wrapper #(
     output wire [NumbersOfDoubleColumns-1:0] pe_valid_hit_o,  // high if there is data
 
     // configuration of MASK and PULSE_EN
-    // MISSING
+    input wire [NumbersOfDoubleColumns-1:0] cfg_cdata_i,  // configuration data
+    input wire cfg_sel_pulse_en_i,  // select pulse_en latch
+    input wire cfg_sel_mask_i,  // select mask latch
+    input wire [$clog2(
+NumbersOfRows
+)-1:0] cfg_row_addr_i,  // row address where cfg_sel has to be applied
+    input wire [2*NumbersOfDoubleColumns-1:0] cfg_col_sel_i,  // col select for configuration
+    input wire [NumbersOfDoubleColumns-1:0] cmd_pulse_i,  // pulse command
 
     // buffering of ubias slow control
     output wire [7:0] tile_addr_per_side_o,
@@ -65,12 +72,18 @@ module pixel_matrix_wrapper #(
       .NumbersOfDoubleColumns(n_dcol),\
       .NumbersOfRows(n_rows)\
   ) pixel_matrix_inst (\
-      .pe_frame_pulse_i(pe_frame_pulse_i),\
-      .pe_pixel_reset_bar_i(pe_pixel_reset_bar_i),\
-      .pe_clear_intg_i(pe_clear_intg_i),\
-      .pe_clear_ro_i(pe_clear_ro_i),\
-      .pe_pixel_addr_o(pe_pixel_addr_o),\
-      .pe_valid_hit_o(pe_valid_hit_o)\
+      .pe_frame_pulse_i       (pe_frame_pulse_i),\
+      .pe_pixel_reset_bar_i   (pe_pixel_reset_bar_i),\
+      .pe_clear_intg_i        (pe_clear_intg_i),\
+      .pe_clear_ro_i          (pe_clear_ro_i),\
+      .pe_pixel_addr_o        (pe_pixel_addr_o),\
+      .pe_valid_hit_o         (pe_valid_hit_o),\
+      .cfg_cdata_i            (cfg_cdata_i),\
+      .cfg_sel_pulse_en_i     (cfg_sel_pulse_en_i),\
+      .cfg_sel_mask_i         (cfg_sel_mask_i),\
+      .cfg_row_addr_i         (cfg_row_addr_i),\
+      .cfg_col_sel_i          (cfg_col_sel_i),\
+      .cmd_pulse_i            (cmd_pulse_i)\
   );\
 
   // this is a macrocell. To be replaced accordingly, depending on the geographical location (eg, SensorTileIndex)
