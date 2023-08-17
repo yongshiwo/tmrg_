@@ -1,0 +1,41 @@
+"""HL Pixel Matrix model (useful for fast simulations)"""
+import logging
+from tmake import use, target, test, lib, exceptions
+use("sim")
+
+target(
+    name="pixel_matrix_hl_model",
+    top="pixel_matrix_hl_model",
+    rtl_files=[
+        "rtl/model/pixel_matrix_hl_model.sv",
+    ],
+)
+
+test(
+    name="debug_test",
+    target="pixel_matrix_hl_model",
+    default_sim="xcelium",
+    vrf_files=[
+        "vrf/debug_test.sv",
+    ],
+)
+
+# library creation for top integration
+try:
+    v_files = ["rtl/model/pixel_matrix_hl_model.sv"]
+    l_files = {
+        "MAX":   "liberty/pixel_matrix_hl_model_max.lib",
+        "MIN":   "liberty/pixel_matrix_hl_model_min.lib",
+        "TYP":   "liberty/pixel_matrix_hl_model_typ.lib",
+        "SKEW1": "liberty/pixel_matrix_hl_model_skew1.lib",
+        "SKEW2": "liberty/pixel_matrix_hl_model_skew2.lib",
+    }
+
+    lib(
+        name= "pixel_matrix_hl_model",
+        v_files=v_files,
+        lib_files=l_files,
+        layout_info="oa/pixel_matrix_hl_model"
+    )
+except (exceptions.TmakeFileError, exceptions.TmakeManifestError, FileNotFoundError) as e_str:
+    logging.warning("Unable to create lib '%s' (%s)", "pixel_matrix_hl_model" , str(e_str))
