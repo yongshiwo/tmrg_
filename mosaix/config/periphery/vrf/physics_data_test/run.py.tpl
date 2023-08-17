@@ -255,12 +255,12 @@ NR_FRAMES = 50  # Depends on text file generated
 
 
 STIMULI_INJECT_FORCE_HIT = Template(
-    """force    physics_data_test.pixel_matrix.gen_pixel_double_column[${dcol}].double_column.gen_pixels[${row}].pixel_${left_right}.i_hit = 1;
+    """force `PIX_INJ_PATH_${left_right}(${row}, ${dcol}) = 1;
 """
 )
 
 STIMULI_INJECT_RELEASE_HIT = Template(
-    """release  physics_data_test.pixel_matrix.gen_pixel_double_column[${dcol}].double_column.gen_pixels[${row}].pixel_${left_right}.i_hit;
+    """release  `PIX_INJ_PATH_${left_right}(${row}, ${dcol});
 """
 )
 
@@ -324,7 +324,7 @@ with open(DEST_FILE, "w") as outfile_:
                             )
                             row = random.randrange(0, NR_ROWS)
                             left_right, left_right_bin = random.choice(
-                                [["left", 0], ["right", 1]]
+                                [["LEFT", 0], ["RIGHT", 1]]
                             )
                             if dcol not in hits:
                                 hits[dcol] = {}

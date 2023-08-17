@@ -7,6 +7,19 @@
 `define MSBTILETRAILER 3'b111
 `define MSBREGIONHEADER 3'b100
 
+`ifdef PIXEL_MATRIX_MODEL_SKELETON
+  `define PIXEL_MATRIX_MODEL pixel_matrix_skeleton
+  `define PIX_INJ_PATH_LEFT(r,dc)  physics_data_test.pixel_matrix.gen_pixel_double_column[dc].double_column.gen_pixels[r].pixel_left.i_hit
+  `define PIX_INJ_PATH_RIGHT(r,dc) physics_data_test.pixel_matrix.gen_pixel_double_column[dc].double_column.gen_pixels[r].pixel_left.i_hit
+`elsif PIXEL_MATRIX_MODEL_HL_MODEL
+  `define PIXEL_MATRIX_MODEL pixel_matrix_hl_model
+  `define PIX_INJ_PATH_LEFT(r,dc)  physics_data_test.pixel_matrix.disc_out[r][2*dc]
+  `define PIX_INJ_PATH_RIGHT(r,dc) physics_data_test.pixel_matrix.disc_out[r][2*dc+1]
+`else
+  `define PIXEL_MATRIX_MODEL pixel_matrix_skeleton
+  `define PIX_INJ_PATH_LEFT(r,dc)  physics_data_test.pixel_matrix.gen_pixel_double_column[dc].double_column.gen_pixels[r].pixel_left.i_hit
+  `define PIX_INJ_PATH_RIGHT(r,dc) physics_data_test.pixel_matrix.gen_pixel_double_column[dc].double_column.gen_pixels[r].pixel_left.i_hit
+`endif
 module physics_data_test;
 
 
@@ -87,7 +100,7 @@ module physics_data_test;
 `endif
 
   // pixel matrix model
-  pixel_matrix_skeleton #(
+  `PIXEL_MATRIX_MODEL #(
     .NumbersOfDoubleColumns(NumbersOfDoubleColumns),
     .NumbersOfRows(NumbersOfRows)
   ) pixel_matrix (

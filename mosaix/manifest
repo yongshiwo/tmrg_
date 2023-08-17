@@ -129,7 +129,7 @@ test(
     includes=["periphery_base_env"],
     vrf_incdirs=["vrf/verilog"],
     vrf_files=["vrf/verilog/physics_data_test.v"],
-    vrf_libs=["pixel_matrix_skeleton"],
+    vrf_libs=["pixel_matrix_skeleton", "pixel_matrix_hl_model"],
     default_sim="xcelium"
 )
 
