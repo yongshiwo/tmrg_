@@ -52,6 +52,14 @@ module pixel_matrix_wrapper #(
     output wire ubias_scrst_ubias_side_o
 );
 
+`ifdef PIXEL_MATRIX_HL_MODEL
+  `define PIXEL_MATRIX_MODULE pixel_matrix_hl_model
+`elsif PIXEL_MATRIX_SKELETON
+  `define PIXEL_MATRIX_MODULE pixel_matrix_skeleton
+`else
+  `define PIXEL_MATRIX_MODULE pixel_matrix_hl_model
+`endif
+
   `define PIXEL_MATRIX_INST(mname, n_dcol, n_rows)\
     mname #(\
       .NumbersOfDoubleColumns(n_dcol),\
@@ -68,40 +76,40 @@ module pixel_matrix_wrapper #(
   // this is a macrocell. To be replaced accordingly, depending on the geographical location (eg, SensorTileIndex)
   generate
     if (SensorTileIndex == 0) begin : gen_top_tile_0
-      `PIXEL_MATRIX_INST(pixel_matrix_skeleton, NumbersOfDoubleColumns, NumbersOfRows)
+      `PIXEL_MATRIX_INST(`PIXEL_MATRIX_MODULE, NumbersOfDoubleColumns, NumbersOfRows)
     end
     if (SensorTileIndex == 1) begin : gen_top_tile_1
-      `PIXEL_MATRIX_INST(pixel_matrix_skeleton, NumbersOfDoubleColumns, NumbersOfRows)
+      `PIXEL_MATRIX_INST(`PIXEL_MATRIX_MODULE, NumbersOfDoubleColumns, NumbersOfRows)
     end
     if (SensorTileIndex == 2) begin : gen_top_tile_2
-      `PIXEL_MATRIX_INST(pixel_matrix_skeleton, NumbersOfDoubleColumns, NumbersOfRows)
+      `PIXEL_MATRIX_INST(`PIXEL_MATRIX_MODULE, NumbersOfDoubleColumns, NumbersOfRows)
     end
     if (SensorTileIndex == 3) begin : gen_top_tile_3
-      `PIXEL_MATRIX_INST(pixel_matrix_skeleton, NumbersOfDoubleColumns, NumbersOfRows)
+      `PIXEL_MATRIX_INST(`PIXEL_MATRIX_MODULE, NumbersOfDoubleColumns, NumbersOfRows)
     end
     if (SensorTileIndex == 4) begin : gen_top_tile_4
-      `PIXEL_MATRIX_INST(pixel_matrix_skeleton, NumbersOfDoubleColumns, NumbersOfRows)
+      `PIXEL_MATRIX_INST(`PIXEL_MATRIX_MODULE, NumbersOfDoubleColumns, NumbersOfRows)
     end
     if (SensorTileIndex == 5) begin : gen_top_tile_5
-      `PIXEL_MATRIX_INST(pixel_matrix_skeleton, NumbersOfDoubleColumns, NumbersOfRows)
+      `PIXEL_MATRIX_INST(`PIXEL_MATRIX_MODULE, NumbersOfDoubleColumns, NumbersOfRows)
     end
     if (SensorTileIndex == 6) begin : gen_bot_tile_6
-      `PIXEL_MATRIX_INST(pixel_matrix_skeleton, NumbersOfDoubleColumns, NumbersOfRows)
+      `PIXEL_MATRIX_INST(`PIXEL_MATRIX_MODULE, NumbersOfDoubleColumns, NumbersOfRows)
     end
     if (SensorTileIndex == 7) begin : gen_bot_tile_7
-      `PIXEL_MATRIX_INST(pixel_matrix_skeleton, NumbersOfDoubleColumns, NumbersOfRows)
+      `PIXEL_MATRIX_INST(`PIXEL_MATRIX_MODULE, NumbersOfDoubleColumns, NumbersOfRows)
     end
     if (SensorTileIndex == 8) begin : gen_bot_tile_8
-      `PIXEL_MATRIX_INST(pixel_matrix_skeleton, NumbersOfDoubleColumns, NumbersOfRows)
+      `PIXEL_MATRIX_INST(`PIXEL_MATRIX_MODULE, NumbersOfDoubleColumns, NumbersOfRows)
     end
     if (SensorTileIndex == 9) begin : gen_bot_tile_9
-      `PIXEL_MATRIX_INST(pixel_matrix_skeleton, NumbersOfDoubleColumns, NumbersOfRows)
+      `PIXEL_MATRIX_INST(`PIXEL_MATRIX_MODULE, NumbersOfDoubleColumns, NumbersOfRows)
     end
     if (SensorTileIndex == 10) begin : gen_bot_tile_10
-      `PIXEL_MATRIX_INST(pixel_matrix_skeleton, NumbersOfDoubleColumns, NumbersOfRows)
+      `PIXEL_MATRIX_INST(`PIXEL_MATRIX_MODULE, NumbersOfDoubleColumns, NumbersOfRows)
     end
     if (SensorTileIndex == 11) begin : gen_bot_tile_11
-      `PIXEL_MATRIX_INST(pixel_matrix_skeleton, NumbersOfDoubleColumns, NumbersOfRows)
+      `PIXEL_MATRIX_INST(`PIXEL_MATRIX_MODULE, NumbersOfDoubleColumns, NumbersOfRows)
     end
   endgenerate
 
