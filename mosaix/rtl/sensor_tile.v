@@ -79,6 +79,13 @@ module sensor_tile #(
   wire [NumbersOfDoubleColumns*AddrBitWidth-1:0]  pe_pixel_addr;      // pixel addr per PE. `AddrBitWidth` addr with depth of `NumberOfRRUs*NumbersOfPePerPixelMatrix`
   wire [NumbersOfDoubleColumns-1:0] pe_valid_hit;  // high if there is data
 
+  wire [NumbersOfDoubleColumns-1:0] cfg_cdata;  // configuration data
+  wire cfg_sel_pulse_en;  // select pulse_en latch
+  wire cfg_sel_mask;  // select mask latch
+  wire [$clog2(NumbersOfRows)-1:0] cfg_row_addr;  // row address where cfg_sel has to be applied
+  wire [2*NumbersOfDoubleColumns-1:0] cfg_col_sel;  // col select for configuration
+  wire [NumbersOfDoubleColumns-1:0] cmd_pulse;  // pulse command
+
   // ////////////////////////////////////////////////////////////////
   // aux pads
   sensor_tile_aux_pads sensor_tile_aux_pads_inst (
@@ -144,7 +151,13 @@ module sensor_tile #(
       .pe_pixel_addr_o(pe_pixel_addr), // pixel addr per PE. `AddrBitWidth` addr with depth of `NumbersOfDoubleColumns`
       .pe_valid_hit_o(pe_valid_hit),  // high if there is data
 
-      // missing pixel controller inouts
+      // missing pixle controller inouts
+      .cfg_cdata_i       (cfg_cdata),
+      .cfg_sel_pulse_en_i(cfg_sel_pulse_en),
+      .cfg_sel_mask_i    (cfg_sel_mask),
+      .cfg_row_addr_i    (cfg_row_addr),
+      .cfg_col_sel_i     (cfg_col_sel),
+      .cmd_pulse_i       (cmd_pulse),
 
       .tile_addr_ubias_side_i(tile_addr_ubias_side),
       .tile_addr_per_side_o  (tile_addr_per_side),

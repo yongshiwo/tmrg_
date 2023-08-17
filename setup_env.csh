@@ -190,8 +190,7 @@ if ( $INIT_SOS ) then
     cd tools/tpsco65isc_base && source cern.modules.europractice.csh && cd $root_dir
     cd ..
     soscmd newworkarea CERNSRV05 CERN_MIC_MOSAIX . -LCACHED
-    soscmd populate CERN_MIC_TJ65_PDK
-    mkdir -p workspace
+    soscmd populate .
     touch workspace/cds.priv.lib
     cd $root_dir
 endif

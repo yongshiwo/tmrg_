@@ -32,10 +32,17 @@ module pixel_matrix_skeleton #(
     input wire [NumbersOfDoubleColumns-1:0] pe_clear_intg_i, // global integration FF clear, level sensitive
     input wire [NumbersOfDoubleColumns-1:0] pe_clear_ro_i,   // global readout FF clear, level sensitive
     output wire [NumbersOfDoubleColumns*AddrBitWidth-1:0] pe_pixel_addr_o, // pixel addr per PE. `AddrBitWidth` addr with depth of `NumbersOfDoubleColumns`
-    output wire [NumbersOfDoubleColumns-1:0] pe_valid_hit_o  // high if there is data
+    output wire [NumbersOfDoubleColumns-1:0] pe_valid_hit_o,  // high if there is data
 
     // configuration of MASK and PULSE_EN
-    // MISSING
+    input wire [NumbersOfDoubleColumns-1:0] cfg_cdata_i,  // configuration data
+    input wire cfg_sel_pulse_en_i,  // select pulse_en latch
+    input wire cfg_sel_mask_i,  // select mask latch
+    input wire [$clog2(
+NumbersOfRows
+)-1:0] cfg_row_addr_i,  // row address where cfg_sel has to be applied
+    input wire [2*NumbersOfDoubleColumns-1:0] cfg_col_sel_i,  // col select for configuration
+    input wire [NumbersOfDoubleColumns-1:0] cmd_pulse_i  // pulse command
 );
 
   genvar i_dcol;
