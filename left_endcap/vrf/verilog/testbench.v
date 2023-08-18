@@ -251,9 +251,8 @@ module testbench;
     clk320 = 0;
     clk5G12 = 0;
     clk10G24 = 0;
-    rst = 0;
     channel_locked = 144'd0;
-    @(posedge clk40);
+
     rst = 1;
 
     tb_t_sbb_scrd_p = 0;

@@ -334,6 +334,16 @@ module half_lec (
     output wire sc_rd_o
 );
 
+  reg [3:0] rst_d;
+  integer i;
+  // this is to keep the reset of hi_speed_channels longer than of clock_manager
+  always @(posedge clk40fsm_i) begin
+    rst_d[3] <= #1 rst_i;
+    for (i = 0; i < 3; i = i + 1) begin
+      rst_d[i] <= #1 rst_d[i+1];
+    end
+  end
+
   // ////////////////////////////////////////////////////////////////
   // sc_endpoint - carbon copy from mosaix_rtl/slow_control/rtl/gen/sc_lec_endpoint_inst.svh
   `include "sc_lec_endpoint_inst.svh"
@@ -342,7 +352,7 @@ module half_lec (
   assign sc_lec_bcast_address = {4'd13, 1'b0, 3'b000, 1'b1};
   assign sc_lec_bcast_enable = 1'b0;
   assign sc_lec_clk = sc_clk_i;
-  assign sc_lec_rst = rst_i;
+  assign sc_lec_rst = rst_d[0];
   assign sc_lec_wr = sc_wr_i;
   assign sc_rd_o = sc_lec_rd;
 
@@ -352,9 +362,9 @@ module half_lec (
   assign sbb_tx_data[0] = data_i[23:0];
 
   wire [2:0] uplink_scrambler_rst;
-  assign uplink_scrambler_rst[0] = cfg_rw_hsch1_cfg__uplink_scrambler_rst || rst_i;
-  assign uplink_scrambler_rst[1] = cfg_rw_hsch2_cfg__uplink_scrambler_rst || rst_i;
-  assign uplink_scrambler_rst[2] = cfg_rw_hsch3_cfg__uplink_scrambler_rst || rst_i;
+  assign uplink_scrambler_rst[0] = cfg_rw_hsch1_cfg__uplink_scrambler_rst || rst_d[0];
+  assign uplink_scrambler_rst[1] = cfg_rw_hsch2_cfg__uplink_scrambler_rst || rst_d[0];
+  assign uplink_scrambler_rst[2] = cfg_rw_hsch3_cfg__uplink_scrambler_rst || rst_d[0];
 
   hi_speed_ch hi_speed_ch0 (
       .clk_40fsm_i(clk40fsm_i),
@@ -362,7 +372,7 @@ module half_lec (
       .clk_80_i(clk80_i),
       .clk_160_i(clk160_i),
       .clk_320_i(clk320_i),
-      .rst_i(rst_i),
+      .rst_i(rst_d[0]),
       .data_i(sbb_tx_data[0]),
       .data_o(data_o[0]),
       .data_bar_o(data_o_n[0]),
@@ -437,7 +447,7 @@ module half_lec (
       .clk_80_i(clk80_i),
       .clk_160_i(clk160_i),
       .clk_320_i(clk320_i),
-      .rst_i(rst_i),
+      .rst_i(rst_d[0]),
       .data_i(sbb_tx_data[1]),
       .data_o(data_o[1]),
       .data_bar_o(data_o_n[1]),
@@ -512,7 +522,7 @@ module half_lec (
       .clk_80_i(clk80_i),
       .clk_160_i(clk160_i),
       .clk_320_i(clk320_i),
-      .rst_i(rst_i),
+      .rst_i(rst_d[0]),
       .data_i(sbb_tx_data[2]),
       .data_o(data_o[2]),
       .data_bar_o(data_o_n[2]),
@@ -594,19 +604,9 @@ module clock_manager (
 );
 
   reg [2:0] cnt;
-  wire rst_risedge;
-  reg rst_resampled;
-  reg rst_delay;
 
   always @(posedge clk_i) begin
-    rst_resampled <= #1 rst_i;
-    rst_delay <= #1 rst_resampled;
-  end
-
-  assign rst_risedge = rst_resampled & ~rst_delay;
-
-  always @(posedge clk_i) begin
-    if (rst_risedge) cnt <= #1 3'd0;
+    if (rst_i) cnt <= #1 3'd0;
     else cnt <= #1 cnt + 3'd1;
   end
 
