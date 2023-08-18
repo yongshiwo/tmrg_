@@ -1,12 +1,5 @@
 `timescale 1ps / 1ps
 
-//Define backbone protocol values
-`define MSBDATA 1'b0
-`define MSBIDLE 3'b101
-`define MSBTILEHEADER 3'b110
-`define MSBTILETRAILER 3'b111
-`define MSBREGIONHEADER 3'b100
-
 `ifdef PIXEL_MATRIX_MODEL_SKELETON
   `define PIXEL_MATRIX_MODEL pixel_matrix_skeleton
   `define PIX_INJ_PATH_LEFT(r,dc)  physics_data_test.pixel_matrix.gen_pixel_double_column[dc].double_column.gen_pixels[r].pixel_left.i_hit
@@ -33,6 +26,13 @@ module physics_data_test;
     localparam Clk2usPer             = 2_010_000;
     localparam Clk160MPeriod         =     6_250;
     localparam Clk2M5Period          =   400_000;
+
+    //Communication link word parameters
+    localparam MSBData = 1'b0;
+    localparam MSBidle = 3'b101;
+    localparam MSBTileHeader = 3'b110;
+    localparam MSBTileTrailer = 3'b111;
+    localparam MSBRegionHeader = 3'b100;
 
     reg [7:0] tile_addr; // set by cell abutment at the tile level ({top_bottom(0-1), tile_addr(1-6)})
 
@@ -320,10 +320,10 @@ module physics_data_test;
     forever begin
       repeat(16) @(negedge clk160); @(posedge clk160);
       rec_data_rs = rec_data;
-      rx_reg_header = (rec_data_rs[15:13] == `MSBREGIONHEADER);
-      rx_tile_trailer = (rec_data_rs[15:13] == `MSBTILETRAILER);
-      rx_tile_header = (rec_data_rs[15:13] == `MSBTILEHEADER);
-      rx_data = (rec_data_rs[15] == `MSBDATA);
+      rx_reg_header = (rec_data_rs[15:13] == MSBRegionHeader);
+      rx_tile_trailer = (rec_data_rs[15:13] == MSBTileTrailer);
+      rx_tile_header = (rec_data_rs[15:13] == MSBTileHeader);
+      rx_data = (rec_data_rs[15] == MSBData);
 
       if (rx_tile_header == 1) begin
         data_counter = 0;

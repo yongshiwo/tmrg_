@@ -65,7 +65,7 @@ module tru #(
 
   // ///////////////////////////////////////////////////////////////////////////////////////////////
   // Regional Readout Unit
-  wire [NumberOfRRUs*17-1:0] rru_tx_data_16b;
+  wire [NumberOfRRUs*17-1:0] rru_tx_data_17b;
   reg [NumberOfRRUs-1:0] rru_tx_data_load;
   wire [NumberOfRRUs-1:0] rru_tx_data_valid;
 
@@ -129,7 +129,7 @@ module tru #(
           .pe_frame_pulse_o(pe_frame_pulse_o[start_addr+:nr_dbl_col]),\
           .tx_data_load_word_i(rru_tx_data_load[index]),\
           .tx_data_valid_o(rru_tx_data_valid[index]),\
-          .tx_data_16b_o(rru_tx_data_16b[index*17+:17]),\
+          .tx_data_17b_o(rru_tx_data_17b[index*17+:17]),\
           .cfg_rru_mode_i(cfg_rru_mode_i)\
       );
 
@@ -152,7 +152,7 @@ module tru #(
       .clk_i(clk_base_i),
       .rst_i(rst_i),
       .rru_tx_data_valid_i(rru_tx_data_valid),
-      .rru_tx_data_16b_i(rru_tx_data_16b),
+      .rru_tx_data_17b_i(rru_tx_data_17b),
       .tx_data_load_word_i(tx_data_load_word),
       .checksum_i(checksum),
 

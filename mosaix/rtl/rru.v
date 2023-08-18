@@ -55,7 +55,7 @@ module rru #(
 
     input wire tx_data_load_word_i,
     output wire tx_data_valid_o,
-    output wire [16:0] tx_data_16b_o
+    output wire [16:0] tx_data_17b_o
 );
   // tmrg default triplicate
   // tmrg do_not_triplicate clk_base_fifo_i
@@ -112,7 +112,7 @@ module rru #(
 
       .tx_data_load_word_i(tx_data_load_word_i),
       .tx_data_valid_o(tx_data_valid_o),
-      .tx_data_16b_o(tx_data_16b_o)
+      .tx_data_17b_o(tx_data_17b_o)
   );
 
 endmodule

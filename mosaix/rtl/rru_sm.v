@@ -49,7 +49,7 @@ module rru_sm #(
 
     input wire tx_data_load_word_i,
     output wire tx_data_valid_o,
-    output wire [16:0] tx_data_16b_o,
+    output wire [16:0] tx_data_17b_o,
 
     output wire [NumbersOfDoubleColumns-1:0] pe_frame_pulse_o,  // gated frame pulse to the PE
     output wire [NumbersOfDoubleColumns-1:0] pe_pixel_reset_o,  // gated pixel_reset pulse to PE
@@ -261,7 +261,7 @@ module rru_sm #(
       .almost_full(fifo_almost_full),
       .full(fifo_full),
       .error(fifo_error),
-      .data_out(tx_data_16b_o)
+      .data_out(tx_data_17b_o)
   );
 
   assign tx_data_valid_o = ~fifo_empty;
