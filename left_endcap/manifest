@@ -1,0 +1,46 @@
+"""
+Left endcap logic
+"""
+from tmake import use, target, env, test, load
+
+load("../tools/tmake_tpsco65isc_flowkit")   # load the flow external to tmake repo
+use("tpsco65isc_flowkit")                         # use the loaded flow
+load("../tools/tpsco65isc_base/tmake_tpsco65isc") # load tpsco65isc library manifest
+load("hi_speed_channel")
+load("../slow_control")
+
+use("tmrg")
+use("sim")
+
+rtl_files = [
+    "rtl/lec.v",
+    "rtl/lec_interfaces.v",
+    "../mosaix/rtl/sbb_rx_wrapper.v",
+    "../mosaix/rtl/sbb_tx_wrapper.v",
+    "../mosaix/rtl/reset_sync.v",
+]
+
+target(
+    name="lec",
+    top="lec",
+    rtl_files=rtl_files,
+    includes=[
+            "hi_speed_ch",
+            "sc_lec_endpoint",
+            "slow_control_phy",
+            ],
+    libs=["TPS65ISC_STD_12T_1P2V_LVT"]
+)
+
+env(
+    name="lec_base_env",
+    target="lec",
+    vrf_files=[]
+)
+
+test(
+    name="sanity_test",
+    includes=["lec_base_env"],
+    vrf_files=["vrf/verilog/testbench.v"],
+    default_sim="xcelium"
+)

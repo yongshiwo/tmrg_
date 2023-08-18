@@ -11,6 +11,7 @@ load("../pixel_matrices/pixel_matrix_hl_model")   # Pixel matrix high level mode
 load("../fifos_collection/scfifo_ff")             # flip-flop based fifo
 load("../fifos_collection/scfifo_lat")            # latched based fifo
 load("../slow_control")
+load("../left_endcap")
 
 use("tpsco65isc_flowkit")                            # use the loaded flow
 use("tmrg")
