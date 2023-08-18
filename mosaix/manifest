@@ -7,6 +7,7 @@ from tmake import use, target, env, test, load
 load("../tools/tmake_tpsco65isc_flowkit")         # load the flow external to tmake repo
 load("../tools/tpsco65isc_base/tmake_tpsco65isc") # load tpsco65isc library manifest
 load("../pixel_matrices/pixel_matrix_skeleton")   # Pixel matrix skeleton
+load("../pixel_matrices/pixel_matrix_hl_model")   # Pixel matrix high level model
 load("../fifos_collection/scfifo_ff")             # flip-flop based fifo
 load("../fifos_collection/scfifo_lat")            # latched based fifo
 load("../slow_control")
@@ -130,6 +131,7 @@ target(
   libs=[
     "TPS65ISC_STD_12T_1P2V_LVT",
     "pixel_matrix_skeleton",
+    "pixel_matrix_hl_model",
   ]
 )
 env(
@@ -152,37 +154,34 @@ test(
 
 # #####################################################################
 # mosaix chip
-for view in ["_skeleton"]:
-    if view == "_skeleton":
-        target(
-            name="mosaix" + view,
-            top="mosaix",
-            rtl_files=mosaix_rtl_files,
-            includes=[
-                "sensor_tile",
-                "lec",
-            ],
-            libs=[
-                "TPS65ISC_STD_12T_1P2V_LVT",
-            ],
-        )
-        env(
-            name="mosaix" + view + "_base_env",
-            target="mosaix" + view,
-            vrf_files=[
-            ],
-        )
+target(
+    name="mosaix",
+    top="mosaix",
+    rtl_files=mosaix_rtl_files,
+    includes=[
+        "sensor_tile",
+    ],
+    libs=[
+        "TPS65ISC_STD_12T_1P2V_LVT",
+    ],
+)
+env(
+    name="mosaix_base_env",
+    target="mosaix",
+    vrf_files=[
+    ],
+)
 
-    # Tests
-    test(
-        name="compilation_test",
-        includes=["mosaix" + view + "_base_env"],
-        vrf_files=["vrf/verilog/compilation_test.v"],
-        default_sim="xcelium",
-    )
-    test(
-        name="sanity_test",
-        includes=["mosaix" + view + "_base_env"],
-        vrf_files=["vrf/verilog/mosaix_sanity_test.v"],
-        default_sim="xcelium",
-    )
+# Tests
+test(
+    name="compilation_test",
+    includes=["mosaix_base_env"],
+    vrf_files=["vrf/verilog/compilation_test.v"],
+    default_sim="xcelium",
+)
+test(
+    name="sanity_test",
+    includes=["mosaix_base_env"],
+    vrf_files=["vrf/verilog/mosaix_sanity_test.v"],
+    default_sim="xcelium",
+)
