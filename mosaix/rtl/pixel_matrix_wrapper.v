@@ -36,7 +36,14 @@ module pixel_matrix_wrapper #(
     output wire [NumbersOfDoubleColumns-1:0] pe_valid_hit_o,  // high if there is data
 
     // configuration of MASK and PULSE_EN
-    // MISSING
+    input wire [NumbersOfDoubleColumns-1:0] cfg_cdata_i,  // configuration data
+    input wire cfg_sel_pulse_en_i,  // select pulse_en latch
+    input wire cfg_sel_mask_i,  // select mask latch
+    input wire [$clog2(
+NumbersOfRows
+)-1:0] cfg_row_addr_i,  // row address where cfg_sel has to be applied
+    input wire [2*NumbersOfDoubleColumns-1:0] cfg_col_sel_i,  // col select for configuration
+    input wire [NumbersOfDoubleColumns-1:0] cmd_pulse_i,  // pulse command
 
     // buffering of ubias slow control
     output wire [7:0] tile_addr_per_side_o,
@@ -52,56 +59,70 @@ module pixel_matrix_wrapper #(
     output wire ubias_scrst_ubias_side_o
 );
 
+`ifdef PIXEL_MATRIX_HL_MODEL
+  `define PIXEL_MATRIX_MODULE pixel_matrix_hl_model
+`elsif PIXEL_MATRIX_SKELETON
+  `define PIXEL_MATRIX_MODULE pixel_matrix_skeleton
+`else
+  `define PIXEL_MATRIX_MODULE pixel_matrix_hl_model
+`endif
+
   `define PIXEL_MATRIX_INST(mname, n_dcol, n_rows)\
     mname #(\
       .NumbersOfDoubleColumns(n_dcol),\
       .NumbersOfRows(n_rows)\
   ) pixel_matrix_inst (\
-      .pe_frame_pulse_i(pe_frame_pulse_i),\
-      .pe_pixel_reset_bar_i(pe_pixel_reset_bar_i),\
-      .pe_clear_intg_i(pe_clear_intg_i),\
-      .pe_clear_ro_i(pe_clear_ro_i),\
-      .pe_pixel_addr_o(pe_pixel_addr_o),\
-      .pe_valid_hit_o(pe_valid_hit_o)\
+      .pe_frame_pulse_i       (pe_frame_pulse_i),\
+      .pe_pixel_reset_bar_i   (pe_pixel_reset_bar_i),\
+      .pe_clear_intg_i        (pe_clear_intg_i),\
+      .pe_clear_ro_i          (pe_clear_ro_i),\
+      .pe_pixel_addr_o        (pe_pixel_addr_o),\
+      .pe_valid_hit_o         (pe_valid_hit_o),\
+      .cfg_cdata_i            (cfg_cdata_i),\
+      .cfg_sel_pulse_en_i     (cfg_sel_pulse_en_i),\
+      .cfg_sel_mask_i         (cfg_sel_mask_i),\
+      .cfg_row_addr_i         (cfg_row_addr_i),\
+      .cfg_col_sel_i          (cfg_col_sel_i),\
+      .cmd_pulse_i            (cmd_pulse_i)\
   );\
 
   // this is a macrocell. To be replaced accordingly, depending on the geographical location (eg, SensorTileIndex)
   generate
     if (SensorTileIndex == 0) begin : gen_top_tile_0
-      `PIXEL_MATRIX_INST(pixel_matrix_skeleton, NumbersOfDoubleColumns, NumbersOfRows)
+      `PIXEL_MATRIX_INST(`PIXEL_MATRIX_MODULE, NumbersOfDoubleColumns, NumbersOfRows)
     end
     if (SensorTileIndex == 1) begin : gen_top_tile_1
-      `PIXEL_MATRIX_INST(pixel_matrix_skeleton, NumbersOfDoubleColumns, NumbersOfRows)
+      `PIXEL_MATRIX_INST(`PIXEL_MATRIX_MODULE, NumbersOfDoubleColumns, NumbersOfRows)
     end
     if (SensorTileIndex == 2) begin : gen_top_tile_2
-      `PIXEL_MATRIX_INST(pixel_matrix_skeleton, NumbersOfDoubleColumns, NumbersOfRows)
+      `PIXEL_MATRIX_INST(`PIXEL_MATRIX_MODULE, NumbersOfDoubleColumns, NumbersOfRows)
     end
     if (SensorTileIndex == 3) begin : gen_top_tile_3
-      `PIXEL_MATRIX_INST(pixel_matrix_skeleton, NumbersOfDoubleColumns, NumbersOfRows)
+      `PIXEL_MATRIX_INST(`PIXEL_MATRIX_MODULE, NumbersOfDoubleColumns, NumbersOfRows)
     end
     if (SensorTileIndex == 4) begin : gen_top_tile_4
-      `PIXEL_MATRIX_INST(pixel_matrix_skeleton, NumbersOfDoubleColumns, NumbersOfRows)
+      `PIXEL_MATRIX_INST(`PIXEL_MATRIX_MODULE, NumbersOfDoubleColumns, NumbersOfRows)
     end
     if (SensorTileIndex == 5) begin : gen_top_tile_5
-      `PIXEL_MATRIX_INST(pixel_matrix_skeleton, NumbersOfDoubleColumns, NumbersOfRows)
+      `PIXEL_MATRIX_INST(`PIXEL_MATRIX_MODULE, NumbersOfDoubleColumns, NumbersOfRows)
     end
     if (SensorTileIndex == 6) begin : gen_bot_tile_6
-      `PIXEL_MATRIX_INST(pixel_matrix_skeleton, NumbersOfDoubleColumns, NumbersOfRows)
+      `PIXEL_MATRIX_INST(`PIXEL_MATRIX_MODULE, NumbersOfDoubleColumns, NumbersOfRows)
     end
     if (SensorTileIndex == 7) begin : gen_bot_tile_7
-      `PIXEL_MATRIX_INST(pixel_matrix_skeleton, NumbersOfDoubleColumns, NumbersOfRows)
+      `PIXEL_MATRIX_INST(`PIXEL_MATRIX_MODULE, NumbersOfDoubleColumns, NumbersOfRows)
     end
     if (SensorTileIndex == 8) begin : gen_bot_tile_8
-      `PIXEL_MATRIX_INST(pixel_matrix_skeleton, NumbersOfDoubleColumns, NumbersOfRows)
+      `PIXEL_MATRIX_INST(`PIXEL_MATRIX_MODULE, NumbersOfDoubleColumns, NumbersOfRows)
     end
     if (SensorTileIndex == 9) begin : gen_bot_tile_9
-      `PIXEL_MATRIX_INST(pixel_matrix_skeleton, NumbersOfDoubleColumns, NumbersOfRows)
+      `PIXEL_MATRIX_INST(`PIXEL_MATRIX_MODULE, NumbersOfDoubleColumns, NumbersOfRows)
     end
     if (SensorTileIndex == 10) begin : gen_bot_tile_10
-      `PIXEL_MATRIX_INST(pixel_matrix_skeleton, NumbersOfDoubleColumns, NumbersOfRows)
+      `PIXEL_MATRIX_INST(`PIXEL_MATRIX_MODULE, NumbersOfDoubleColumns, NumbersOfRows)
     end
     if (SensorTileIndex == 11) begin : gen_bot_tile_11
-      `PIXEL_MATRIX_INST(pixel_matrix_skeleton, NumbersOfDoubleColumns, NumbersOfRows)
+      `PIXEL_MATRIX_INST(`PIXEL_MATRIX_MODULE, NumbersOfDoubleColumns, NumbersOfRows)
     end
   endgenerate
 
