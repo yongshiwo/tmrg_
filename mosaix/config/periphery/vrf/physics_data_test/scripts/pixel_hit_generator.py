@@ -11,10 +11,6 @@ STROBE_RATE = 1e5  # strobe frequency (Hz), equivalent to 2 us integration perio
 STROBE_LENGTH = 1.0 / STROBE_RATE  # in s
 NSTROBES = 50
 
-MODE_OF_OPERATION = (
-    0  # Chose between mode of operation 0 = "Frame_crop" or 1 = "Frame_drop"
-)
-
 #### Parameters of LHC:
 
 ## Beam parameters

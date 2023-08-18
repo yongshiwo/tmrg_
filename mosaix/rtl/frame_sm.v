@@ -23,9 +23,7 @@
 
 `timescale 1ps / 1ps
 
-module frame_sm #(
-    parameter NumberOfRRUs = 3
-) (
+module frame_sm (
     input wire clk_i,
     input wire rst_i,
 
@@ -33,7 +31,7 @@ module frame_sm #(
     input wire [3:0] frame_counter_i,
     input wire cfg_rru_mode_i,  // 0 -> frame crop, 1 -> frame drop
 
-    input wire [(NumberOfRRUs-1):0] any_valid_hit_region_i,  // any valid hit in the entire power unit
+    input wire [2:0] any_valid_hit_region_i,  // any valid hit in the entire power unit
 
     output wire [3:0] commited_frame_o,
 

@@ -76,7 +76,7 @@ module sensor_tile #(
   wire [NumbersOfDoubleColumns-1:0] pe_pixel_reset_bar;  // clear pixel per submatrix
   wire [NumbersOfDoubleColumns-1:0] pe_clear_intg;      // global integration FF clear, level sensitive
   wire [NumbersOfDoubleColumns-1:0] pe_clear_ro;  // global readout FF clear, level sensitive
-  wire [NumbersOfDoubleColumns*AddrBitWidth-1:0]  pe_pixel_addr;      // pixel addr per PE. `AddrBitWidth` addr with depth of `NumberOfRRUs*NumbersOfPePerPixelMatrix`
+  wire [NumbersOfDoubleColumns*AddrBitWidth-1:0]  pe_pixel_addr;      // pixel addr per PE. `AddrBitWidth` addr with depth of 3*NumbersOfPePerPixelMatrix`
   wire [NumbersOfDoubleColumns-1:0] pe_valid_hit;  // high if there is data
 
   wire [NumbersOfDoubleColumns-1:0] cfg_cdata;  // configuration data

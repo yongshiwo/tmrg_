@@ -9,7 +9,6 @@ DEST_FILE = "../../../../vrf/verilog/physics_data_test.stimuli"
 
 NR_REGIONS = 3  # This value is only used to calculate the average of hits in a region, as the sensitive area will be different depending on the number of regions
 NR_DOUBLE_COLUMNS = 26  # Number of columns per region
-TRIAL = 0
 INTEGRATION_PERIOD = 10  # Integration period in us
 NR_ROWS = 427
 ADDR_BIT_WIDTH = 10
@@ -113,10 +112,6 @@ with open(DEST_FILE, "w") as outfile_:
                 # Write stimuli
                 # ###################################
 
-                # check that it is empty
-                # if MODE_OF_OPERATION == 0:
-                #    outfile_.write(STIMULI_CHECK_EMPTY_MATRIX)
-
                 outfile_.write(STIMULI_CLK_POSEDGE)
 
                 dcol_check = 0x0
@@ -207,10 +202,6 @@ with open(DEST_FILE, "w") as outfile_:
         # ###################################
         # Write stimuli
         # ###################################
-
-        # check that it is empty
-        # if MODE_OF_OPERATION == 0:
-        #    outfile_.write(STIMULI_CHECK_EMPTY_MATRIX)
 
         outfile_.write(STIMULI_CLK_POSEDGE)
 

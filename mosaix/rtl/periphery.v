@@ -54,7 +54,7 @@ module periphery #(
     output wire [NumbersOfDoubleColumns-1:0] pe_pixel_reset_bar_o,  // clear pixel per submatrix
     output wire [NumbersOfDoubleColumns-1:0] pe_clear_intg_o,       // global integration FF clear, level sensitive
     output wire [NumbersOfDoubleColumns-1:0] pe_clear_ro_o,         // global readout FF clear, level sensitive
-    input  wire [NumbersOfDoubleColumns*AddrBitWidth-1:0]  pe_pixel_addr_i,      // pixel addr per PE. `AddrBitWidth` addr with depth of `NumberOfRRUs*NumbersOfPePerPixelMatrix`
+    input  wire [NumbersOfDoubleColumns*AddrBitWidth-1:0]  pe_pixel_addr_i,      // pixel addr per PE. `AddrBitWidth` addr with depth of 3*NumbersOfPePerPixelMatrix`
     input wire [NumbersOfDoubleColumns-1:0] pe_valid_hit_i  // high if there is data
 );
 

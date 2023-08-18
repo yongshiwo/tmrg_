@@ -19,9 +19,8 @@ module physics_data_test;
     parameter NumbersOfDoubleColumns = 78;
     parameter NumbersOfRows          = 427;
     parameter AddrBitWidth           = $clog2(NumbersOfRows) + 1;
-    parameter NumberOfRRUs           = 3;
     parameter FifoDepth              = 128;
-    parameter ModeOfOperation        = 0;
+    parameter ModeOfOperation        = 1;
 
     localparam Clk2usPer             = 2_010_000;
     localparam Clk160MPeriod         =     6_250;
@@ -55,7 +54,7 @@ module physics_data_test;
     wire [NumbersOfDoubleColumns-1:0]               pe_pixel_reset_bar; // clear pixel per submatrix
     wire [NumbersOfDoubleColumns-1:0]               pe_clear_intg;      // global integration FF clear; level sensitive
     wire [NumbersOfDoubleColumns-1:0]               pe_clear_ro;        // global readout FF clear; level sensitive
-    wire [NumbersOfDoubleColumns*AddrBitWidth-1:0]  pe_pixel_addr;      // pixel addr per PE. `AddrBitWidth` addr with depth of `NumberOfRRUs*NumbersOfPePerPixelMatrix`
+    wire [NumbersOfDoubleColumns*AddrBitWidth-1:0]  pe_pixel_addr;      // pixel addr per PE. `AddrBitWidth` addr with depth of 3*NumbersOfPePerPixelMatrix`
     wire [NumbersOfDoubleColumns-1:0]               pe_valid_hit;        // high if there is data
 
 `ifdef TMR
@@ -165,7 +164,7 @@ module physics_data_test;
   int fd_data_in;
   parameter string DATA_IN_TXT = {"pixel_hits.txt"};
   integer input_data;
-  integer num_pixel_hits [NumberOfRRUs] [$];
+  integer num_pixel_hits [3] [$];
   int i;
 
   reg initial_strobe;
@@ -236,7 +235,7 @@ module physics_data_test;
 
 
          //Read all values of the different regions
-         for (i = 0; i < NumberOfRRUs; i = i + 1) begin
+         for (i = 0; i < 3; i = i + 1) begin
             $fscanf(fd_data_in, "%0d", input_data);
             num_pixel_hits[i].push_back(input_data);
          end
@@ -282,7 +281,7 @@ module physics_data_test;
 
   reg [1:0] last_region_header;
 
-  reg [NumberOfRRUs-1:0] region_header_sent;
+  reg [2:0] region_header_sent;
 
   reg [7:0] last_strobe_count;
 
@@ -343,7 +342,7 @@ module physics_data_test;
            $warning("WARNING: Integration period %d was skipped", last_strobe_count);
         else begin
            empty = 1;
-           for (i = 0; i < NumberOfRRUs; i = i + 1) begin
+           for (i = 0; i < 3; i = i + 1) begin
              if (num_pixel_hits[i][0] > 0)
                 empty = 0;
            end
@@ -354,7 +353,7 @@ module physics_data_test;
         end
 
 
-        for (i = 0; i < NumberOfRRUs; i = i + 1) begin
+        for (i = 0; i < 3; i = i + 1) begin
            num_pixel_hits[i].pop_front();
         end
 
@@ -419,7 +418,7 @@ module physics_data_test;
       if (rx_reg_header)
         region_header_sent [rec_data_rs[12:11]] = 1;
       else begin
-        for (i = 0; i < NumberOfRRUs; i = i + 1) begin
+        for (i = 0; i < 3; i = i + 1) begin
               if (region_header_sent [i] == 0)
              num_pixel_hits[i].pop_front();
             end

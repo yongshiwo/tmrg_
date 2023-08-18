@@ -32,9 +32,8 @@ module tru #(
     parameter FifoDepth = 100,
 
     parameter AddrBitWidth = $clog2(NumbersOfRows) + 1,
-    parameter NumberOfRRUs = 3,
-    parameter NumbersOfDoubleColumnsPerRRU = NumbersOfDoubleColumns / NumberOfRRUs,
-    parameter NumbersOfDoubleColumnsExtraInLastRRU = NumbersOfDoubleColumns - NumbersOfDoubleColumnsPerRRU*NumberOfRRUs
+    parameter NumbersOfDoubleColumnsPerRRU = NumbersOfDoubleColumns / 3,
+    parameter NumbersOfDoubleColumnsExtraInLastRRU = NumbersOfDoubleColumns - NumbersOfDoubleColumnsPerRRU*3
 ) (
     // inouts
     input wire clk_base_i,  // clk40M or clk20M
@@ -46,7 +45,7 @@ module tru #(
     output wire [NumbersOfDoubleColumns-1:0] pe_pixel_reset_bar_o,  // clear pixel per submatrix
     output wire [NumbersOfDoubleColumns-1:0] pe_clear_intg_o, // global integration FF clear, level sensitive
     output wire [NumbersOfDoubleColumns-1:0] pe_clear_ro_o,   // global readout FF clear, level sensitive
-    input  wire [NumbersOfDoubleColumns*AddrBitWidth-1:0] pe_pixel_addr_i, // pixel addr per PE. `AddrBitWidth` addr with depth of `NumberOfRRUs*NumbersOfPePerPixelMatrix`
+    input  wire [NumbersOfDoubleColumns*AddrBitWidth-1:0] pe_pixel_addr_i, // pixel addr per PE. `AddrBitWidth` addr with depth of 3*NumbersOfPePerPixelMatrix`
     input wire [NumbersOfDoubleColumns-1:0] pe_valid_hit_i,  // high if there is data
     output wire tx_data_o,  // output serialized data at 160 Mbps
 
@@ -65,11 +64,11 @@ module tru #(
 
   // ///////////////////////////////////////////////////////////////////////////////////////////////
   // Regional Readout Unit
-  wire [NumberOfRRUs*17-1:0] rru_tx_data_17b;
-  reg [NumberOfRRUs-1:0] rru_tx_data_load;
-  wire [NumberOfRRUs-1:0] rru_tx_data_valid;
+  wire [3*17-1:0] rru_tx_data_17b;
+  reg [2:0] rru_tx_data_load;
+  wire [2:0] rru_tx_data_valid;
 
-  wire [NumberOfRRUs-1:0] any_valid_hit_region;
+  wire [2:0] any_valid_hit_region;
 
   wire [3:0] frame_counter_wire;
   wire frame_counter_overflow;
@@ -98,7 +97,7 @@ module tru #(
 
   genvar i;
   generate
-    for (i = 0; i < NumberOfRRUs; i = i + 1) begin : gen_rru_inst
+    for (i = 0; i < 3; i = i + 1) begin : gen_rru_inst
 
       // Regional Readout Unit State Machine (or packet formatter?)
       assign any_valid_hit_region[i] = |pe_valid_hit_i[(i*NumbersOfDoubleColumnsPerRRU)+:NumbersOfDoubleColumnsPerRRU];  // aka fast-or
@@ -145,10 +144,7 @@ module tru #(
   wire start_checksum;
   wire [7:0] checksum;
 
-  tru_sm #(
-      .NumberOfRRUs(NumberOfRRUs)
-
-  ) tru_sm (
+  tru_sm tru_sm (
       .clk_i(clk_base_i),
       .rst_i(rst_i),
       .rru_tx_data_valid_i(rru_tx_data_valid),
@@ -164,9 +160,7 @@ module tru #(
 
   // ///////////////////////////////////////////////////////////////////////////////////////////////
   // Frame FSM, control pixel matrix integration or read drop
-  frame_sm #(
-      .NumberOfRRUs(NumberOfRRUs)
-  ) frame_sm (
+  frame_sm frame_sm (
       .clk_i(clk_base_i),
       .rst_i(rst_i),
       .frame_pulse_i(frame_pulse_i),
