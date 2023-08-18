@@ -28,7 +28,10 @@ module sbb_tx_wrapper (
     output wire diff_n_o
 );
 
-  assign #(1: 2: 3) diff_p_o = se_i;
-  assign #(1: 2: 3) diff_n_o = ~se_i;
+  sbb_tx sbb_tx (
+      .se_i(se_i),
+      .diff_p_o(diff_p_o),
+      .diff_n_o(diff_n_o)
+  );
 
 endmodule

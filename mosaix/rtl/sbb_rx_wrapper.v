@@ -27,6 +27,10 @@ module sbb_rx_wrapper (
     output wire se_o
 );
 
-  assign #(1: 2: 3) se_o = diff_p_i == ~diff_n_i ? diff_p_i : 1'bx;
+  sbb_rx sbb_rx (
+      .diff_p_i(diff_p_i),
+      .diff_n_i(diff_n_i),
+      .se_o(se_o)
+  );
 
 endmodule
