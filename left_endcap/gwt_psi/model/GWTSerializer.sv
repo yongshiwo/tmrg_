@@ -30,7 +30,7 @@ wire [15:0] sel ;
     parameter delay_phase_14 = 15*delay_phase;
     parameter delay_phase_15 = 16*delay_phase;
 
-    always @ (clk or negedge reset) begin
+    always @ (clk) begin
         if (reset == 1'b0)    begin
             clk_phase <= 16'b0000000000000000;
         end
