@@ -16,6 +16,7 @@ module poorsman_pll (
 
   parameter BasePeriodFs = 25_000_000.0;
 
+  /*
   realtime ref_clk_posedge;
   initial ref_clk_posedge = 0;
   realtime ref_clk_period;
@@ -35,6 +36,11 @@ module poorsman_pll (
   reg clk10G24;
   initial clk10G24 = 0;
   always #(uptick_clk_period / 2) clk10G24 = !clk10G24;
+  */
+
+  reg clk10G24;
+  initial clk10G24 = 0;
+  always #(BasePeriodFs / 512) clk10G24 = !clk10G24;
 
   reg [7:0] clk_div;
   initial clk_div = ~0;
