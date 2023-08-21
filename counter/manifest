@@ -14,6 +14,7 @@ use("tmrg")
 use("sim")
 
 for lib_name, lib_suffix in [
+    ["TPS65ISC_STD_12T_1P2V_LVT", ""],
     ["CERN_STD_8T_1P2V_LVT", "_8T"],
     ["TPS65ISC_STD_12T_1P2V_LVT", "_LVT_12T"],
     ["TPS65ISC_STD_12T_1P2V_SLVT", "_SLVT_12T"],
