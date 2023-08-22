@@ -1,3 +1,0 @@
-all:
-	@./scripts/regression.py
-
