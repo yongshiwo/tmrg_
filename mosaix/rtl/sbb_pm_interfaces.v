@@ -40,7 +40,11 @@ module sbb_pm_interfaces (
 
     input  wire sbb_pmrd_i,
     output wire sbb_pmrd_p_o,
-    output wire sbb_pmrd_n_o
+    output wire sbb_pmrd_n_o,
+
+    inout wire ibias_io,
+    input wire [4:0] sbb_tx_cal_i,
+    input wire [NBuffers-1:0] en_i  // d2s or s2d enable
 );
 
   sbb_rx_wrapper sbb_addr_0_inst (

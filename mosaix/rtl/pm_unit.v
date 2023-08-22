@@ -48,8 +48,7 @@ module pm_unit #(
   wire sbb_pmrd;
 
   // ////////////////////////////////////////////////////////////////
-  // sbb-rx-interface
-  // unsure if this will be macro, std-cell compatible, .., etc
+  // sbb interfaces
   sbb_pm_interfaces sbb_pm_interfaces_inst (
       .sbb_addr_p_i(sbb_addr_p_i),
       .sbb_addr_n_i(sbb_addr_n_i),
