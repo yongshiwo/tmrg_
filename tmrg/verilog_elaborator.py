@@ -29,6 +29,8 @@ import shutil
 import zipfile
 import mmap
 import time
+import hashlib
+import pickle
 try:
     import ConfigParser as cp
 except:
@@ -799,10 +801,10 @@ class VerilogElaborator():
             self.current_module["constraints"][net] = True
 
     def _elaborate_directive_do_not_touch(self, tokens):
-        if len(tokens) == 1:
+        if len(tokens) == 0:
             self.current_module["constraints"]["dnt"] = True
         else:
-            self.current_module["constraints"]["dntinst"] = tokens[1:]
+            self.current_module["constraints"]["dntinst"] = tokens
 
     def _elaborate_directive_slicing(self, tokens):
         self.current_module["constraints"]["slicing"] = True
@@ -844,23 +846,23 @@ class VerilogElaborator():
         :param tokens: tokens to be parsed
         :return:
         """
-        if isinstance(tokens, ParseResults):
-            if len(tokens) == 0:
-                return
+        if not isinstance(tokens, ParseResults):
+            logging.debug("Unable to elaborate tokens of type %s: %s" % (str(type(tokens)), tokens))
+            return
 
-            name = str(tokens.getName()).lower()
-            offset = name.find("@")
-            if offset != -1:
-                name = name[0:offset]
+        name = str(tokens.getName()).lower()
+        offset = name.find("@")
+        if offset != -1:
+            name = name[0:offset]
 
-            logging.debug("[%-20s] len:%2d  str:'%s' >" % (name, len(tokens), str(tokens)[:80]))
-            if name in self.elaborator:
-                self.elaborator[name](tokens)
-            else:
-                logging.debug("No elaborator for %s" % name)
-                if len(tokens):
-                    for t in tokens:
-                        self._elaborate(t)
+        logging.debug("[%-20s] len:%2d  str:'%s' >" % (name, len(tokens), str(tokens)[:80]))
+        if name in self.elaborator:
+            self.elaborator[name](tokens)
+        else:
+            logging.debug("No elaborator for %s" % name)
+            if len(tokens):
+                for t in tokens:
+                    self._elaborate(t)
 
     def exc(self):
         exc_type, exc_value, exc_traceback = sys.exc_info()
@@ -899,6 +901,37 @@ class VerilogElaborator():
         self.files[fname] = tokens
 
     def addLibFile(self, fname):
+        try:
+            f_raw = open(fname, "rb")
+        except Exception as e:
+            raise e
+
+        basename = os.path.basename(fname)
+        lib_hash = hashlib.md5(f_raw.read()).hexdigest()
+
+        if os.path.exists(fname+".x"):
+            f_cmp = open(fname+".x", "rb")
+
+            try:
+                tmp = pickle.load(f_cmp)
+            except: #pickle.UnpicklingError
+                f_cmp.close()
+                logging.info("Unable to unpickle from compiled library `%s`. Reading from source" % basename)
+            else:
+                try:
+                    key = list(tmp.keys())[0]
+                except:
+                    logging.info("Library `%s` is malformed. Reading from source" % basename)
+                else:
+                    if key != lib_hash:
+                        logging.info("Library checksum check failed for `%s`. Expected %s, got %s. Reading from source" % (basename, lib_hash, key))
+                    else:
+                        logging.info("Read pre-compiled library `%s`" % basename)
+                        self.libs[fname] = tmp[key]
+                        return
+        else:
+            logging.info("Library `%s` has not been compiled. Reading from source" % basename)
+
         if self.options.generateBugReport:
             bn = os.path.basename(fname)
             fcopy = os.path.join(self.options.bugReportDir, bn)
@@ -911,6 +944,14 @@ class VerilogElaborator():
             self.linesTotal += lines
             self.statsFilesParsed += 1
         self.libs[fname] = tokens
+
+        try:
+            f_cmp = open(fname+".x", "wb")
+        except:
+            logging.info("Cannot compile library %s. Cannot open file for writing" % basename)
+        else:
+            pickle.dump({lib_hash : tokens}, f_cmp)
+            f_cmp.close()
 
     def __getLenStr(self, toks):
         if not toks or len(toks) < 2:
@@ -1261,7 +1302,7 @@ class VerilogElaborator():
             if "lib" in self.modules[module]:
                 continue
             if self.modules[module]["instantiated"] == 0:
-                self._printHierary(module)
+                self._printHierarchy(module)
                 self.topModule = module
                 self.topFile = self.modules[module]["file"]
                 tops += 1
@@ -1287,19 +1328,24 @@ class VerilogElaborator():
             print("Elaboration time : %.3f s " % elaborate_time)
             print("-"*80)
 
-    def _printHierary(self, topModule):
-        def _printH(module, i=""):
+    def _printHierarchy(self, topModule):
+        def _printH(module, i="", done=[]):
             i += "  |"
             for instName in self.modules[module]["instances"]:
                 inst = self.modules[module]["instances"][instName]["instance"]
                 if inst in self.modules:
                     logging.info(i+"- "+instName+":"+inst)
-                    _printH(inst, i)
+                    if id(inst) in done:
+                        continue
+                    else:
+                        done.append(id(inst))
+                        _printH(inst, i, done)
                 else:
                     logging.info(i+"- [!] "+instName+":"+inst)
 
         logging.info("[%s]" % topModule)
-        _printH(topModule)
+        done = []
+        _printH(topModule, "", done)
 
     @staticmethod
     def split_name(name):

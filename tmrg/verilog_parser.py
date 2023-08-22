@@ -674,13 +674,13 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         self.directive_triplicate       = Group( tmrg + Suppress("triplicate")        + OneOrMore(identifier)                + Suppress(self.semi)).setResultsName("directive_triplicate")
         self.directive_default          = Group( tmrg + Suppress("default")           + oneOf("triplicate do_not_triplicate")+ Suppress(self.semi)).setResultsName("directive_default")
         self.directive_tmr_error        = Group( tmrg + Suppress("tmr_error")         + oneOf("true false")                  + Suppress(self.semi)).setResultsName("directive_tmr_error")
-        self.directive_tmr_error_exclude= Group( tmrg + Suppress("tmr_error_exclude") + OneOrMore(identifier)                + Suppress(self.semi)).setResultsName("directive_tmr_error_exclude")
-        self.directive_do_not_touch     = Group( tmrg + ("do_not_touch") + ZeroOrMore(identifier) + Suppress(self.semi)).setResultsName("directive_do_not_touch")
+        self.directive_tmr_error_excl   = Group( tmrg + Suppress("tmr_error_exclude") + OneOrMore(identifier)                + Suppress(self.semi)).setResultsName("directive_tmr_error_exclude")
+        self.directive_do_not_touch     = Group( tmrg + Suppress("do_not_touch") + ZeroOrMore(identifier) + Suppress(self.semi)).setResultsName("directive_do_not_touch")
         self.directive_seu_set          = Group( tmrg + Suppress("seu_set") + identifier + Suppress(self.semi)).setResultsName("directive_seu_set")
         self.directive_seu_reset        = Group( tmrg + Suppress("seu_reset") + identifier +  Suppress(self.semi)).setResultsName("directive_seu_reset")
-        self.directive_slicing          = Group( tmrg + ("slicing") + Suppress(self.semi)).setResultsName("directive_slicing")
+        self.directive_slicing          = Group( tmrg + Suppress("slicing") + Suppress(self.semi)).setResultsName("directive_slicing")
         self.directive_translate        = Group( tmrg + Suppress("translate")       + oneOf("on off")+ Suppress(self.semi)).setResultsName("directive_translate")
-        self.directive_majority_voter_cell  = Group( tmrg + Suppress("majority_voter_cell")  + OneOrMore(identifier) + Suppress(self.semi)).setResultsName("directive_majority_voter_cell")
+        self.directive_maj_voter_cell   = Group( tmrg + Suppress("majority_voter_cell")  + OneOrMore(identifier) + Suppress(self.semi)).setResultsName("directive_majority_voter_cell")
         self.directive_fanout_cell      = Group( tmrg + Suppress("fanout_cell")  + OneOrMore(identifier) + Suppress(self.semi)).setResultsName("directive_fanout_cell")
         self.directive_vote             = Group( tmrg + Suppress("vote") + OneOrMore(identifier) + Suppress(self.semi)).setResultsName("directive_vote")
 
@@ -745,14 +745,14 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             self.directive_triplicate |
             self.directive_default |
             self.directive_tmr_error |
-            self.directive_tmr_error_exclude |
+            self.directive_tmr_error_excl |
             self.directive_do_not_touch |
             self.directive_seu_set |
             self.directive_seu_reset |
             self.comp_directive |
             self.directive_slicing |
             self.directive_translate |
-            self.directive_majority_voter_cell  |
+            self.directive_maj_voter_cell  |
             self.directive_fanout_cell  |
             self.directive_vote  |
             self.moduleInstantiation |
@@ -865,11 +865,19 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         verilogbnf.ignore( cppStyleComment )
 
         self.verilogbnf=verilogbnf
-
-        self.tmrgDirective = (Suppress('//') + "tmrg" + restOfLine).setResultsName("directive")
+        self.tmrgDirective = (Suppress('//') + Suppress("tmrg") + restOfLine).setResultsName("directive")
         def tmrgDirectiveAction(toks):
-            toks=map(str.strip,toks)
-            return self.forbidden_char+" ".join(toks)+ ";"
+            toks = toks[0].split()
+
+            if toks[0] not in [
+                    "do_not_triplicate", "triplicate", "default", "tmr_error",
+                    "tmr_error_exclude", "do_not_touch", "seu_set", "seu_reset",
+                    "slicing", "translate", "majority_voter_cell", "fanout_cell", "vote"
+                ]:
+                logging.warning("Unsupported tmrg directive: %s. Ignoring it." % toks[0])
+                return ""
+
+            return self.forbidden_char + "tmrg " + " ".join(toks) + ";"
         self.tmrgDirective.setParseAction(tmrgDirectiveAction)
 
         self.synopsysDirective = (Suppress('//') + "synopsys" + restOfLine).setResultsName("synopsysDirective")
