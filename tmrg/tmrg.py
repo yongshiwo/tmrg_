@@ -1122,7 +1122,8 @@ class TMR(VerilogElaborator):
                     logging.debug(portstr)
 
                 else: # if port.getName() == "portHdr"
-                    for id in port.get("identifiers"):
+                    ids = port.get("typed").get("identifiers") if "typed" in port else port.get("untyped").get("identifiers")
+                    for id in ids:
                         portName = id.get("name")[0]
                         portList.append(portName)
 
@@ -1177,6 +1178,7 @@ class TMR(VerilogElaborator):
             newModuleItems.append(self.vp.moduleInstantiation.parseString(
                 "%s %s(%s);" % (modName, instName, portStr))[0])
 
+        wrapper[0][1] = str(moduleName)+"TMR"
         wrapper[1] = newModuleItems
 
         result.append(slice)
