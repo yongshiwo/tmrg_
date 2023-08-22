@@ -1,114 +1,83 @@
-variables:
-  MKDOCS_VERSION: 1.3.1
-  MATERIAL_VERSION: 8.5.3
-  I18NSTATIC_VERSION: '0.47'
-  EOS_PATH: /eos/project/m/mosaix-doc/www-2
-  SSH_OPTIONS: -o StrictHostKeyChecking=no -o GSSAPIAuthentication=yes -o GSSAPITrustDNS=yes -o GSSAPIDelegateCredentials=yes
-  LXPLUS_HOST: lxplus
-  BRANCH_NAME: $CI_COMMIT_REF_NAME
-
-# Print machine's information
-before_script:
-- - uname -v
-  - echo ${SHELL}
-  - pwd
-  - ls -ltr
-  - cat /etc/os-release
-
-# CI stages
 stages:
-    - lint
-    - test
-    - build_doc
+  - test
+  - doc_build
+  - doc_deploy
+  - release
 
-# linting / pre-commit hooks
-lint:
-  image: registry.cern.ch/docker.io/library/python:3.8-slim-bullseye
-  stage: lint
-  script:
-  - - export DEBIAN_FRONTEND=noninteractive
-    - apt-get update -y
-    - apt-get --no-install-recommends install -y git subversion tcsh wget
-    - ./setup_env.csh --nogui --install_venv
-    - source venv/bin/activate
-    - pre-commit run --all-files --show-diff-on-failure
-
-#2023-08-17 PedroLeitao : we have dropped support for questa, sticking only with xcelium
-#regression-questa:
-#  stage: test
-#  tags:
-#    - edavmgar02
-#  script:
-#    - mkdir -p logs
-#    - /bin/tcsh setup_env.csh --nogui --install_venv
-#    - source venv/bin/activate
-#    - ./scripts/regression.py -c 6 -s questa --zero-warnings -r generic
-#  artifacts:
-#    expire_in: 1 week
-#    when: always
-#    paths:
-#      - logs/
-
-# verilog regression using xcelium
-regression-xcelium:
+.regression_template: &regression
   stage: test
-  tags:
-    - edavmgar02
   script:
-    - mkdir -p logs
-    - /bin/tcsh setup_env.csh --nogui --install_venv
+    - source test/create_venv.sh
     - source venv/bin/activate
-    - ./scripts/regression.py -c 2 -s xcelium --zero-warnings -r generic
+    - python -m pytest -v
   artifacts:
-    expire_in: 1 week
-    when: always
-    paths:
-      - logs/
+    reports:
+      junit: pytest.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage.xml
 
-# verilog regression using xcelium-uvm
-regression-uvm:
-  stage: test
+regression_ubuntu18_python2:
+  image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_ubuntu18
+  <<: *regression
+
+regression_ubuntu20_python3:
+  image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_ubuntu20
+  <<: *regression
+
+doc_build_not_master:
+   stage: doc_build
+   image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_doc
+   script:
+        - cd doc
+        - make latexpdf
+        - make html
+   except:
+        - master
+
+doc_build_master:
+   stage: doc_build
+   image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_doc
+   script:
+        - cd doc
+        - make latexpdf
+        - make html
+        - mv build/html/ ../public
+        - mv build/latex/tmrg.pdf ../public
+        - cd ../
+        - ./tmrg/release.py
+        - mv tmrg.tgz public/
+   artifacts:
+     paths:
+       - public
+     expire_in: 1 hour
+   only:
+     - master
+
+deployment:
+  stage: doc_deploy
+  only:
+    - master
+  image: gitlab-registry.cern.ch/ci-tools/ci-web-deployer:latest
+  script:
+  - deploy-eos
+  before_script: []
+  after_script: []
+
+# coverage regexp : ^\[INFO\s+\]\s+\|\s+\TOTAL\s+\d+\s+\d+\s+(\d+\%)
+
+# NOTE: SUPER_SECRET_TOKEN needs to be set as CI variable (**NOT PROTECTED** but **MASKED**)
+release:
+  image: gitlab-registry.cern.ch/tmrg/tmrg/pylint
+  stage: release
   when: manual
+  allow_failure: true
   tags:
-    - edavmgar02
+    - docker
+  only:
+    - tags
+  except:
+    variables:
+      - $CI_COMMIT_MESSAGE =~ /\[.*skip[ -]release.*\]/
   script:
-    - mkdir -p logs
-    - /bin/tcsh setup_env.csh --nogui --install_venv
-    - source venv/bin/activate
-    - ./scripts/regression.py -c 1 -s xcelium --zero-warnings -r uvm
-  artifacts:
-    expire_in: 1 week
-    when: always
-    paths:
-      - logs/
-
-# build documentation
-build_doc:
-  image: registry.cern.ch/docker.io/library/python:3.8-slim-buster
-  stage: build_doc
-  script:
-  - - export DEBIAN_FRONTEND=noninteractive
-    - apt-get update -y
-    - apt-get --no-install-recommends install -y kinit krb5-user libkrb5-dev krb5-config gcc git subversion rsync ssh
-    - pip install --upgrade pip setuptools wheel
-    # Install mkdocs
-    - pip install mkdocs==${MKDOCS_VERSION} mkdocs-material==${MATERIAL_VERSION} mkdocs-static-i18n==${I18NSTATIC_VERSION}
-    # Build documentation
-    - mkdir -p build_doc/${BRANCH_NAME}
-    - "sed -i 's@site_url: https://mosaixdocs.docs.cern.ch@site_url: https://mosaixdocs.docs.cern.ch/'\"${BRANCH_NAME}\"'@' mkdocs.yml"
-    - mkdocs build -d build_doc/${BRANCH_NAME}
-    # kinit
-    - echo "${MOSAIX_SERVICE_ACCOUNT_PASSWORD}" | kinit -f mosaix@CERN.CH
-    - klist
-    # copy htaccess for access control
-    - cp docs/htaccess build_doc/${BRANCH_NAME}/.htaccess
-    # upload to eos
-    - rsync -av -e "ssh -K ${SSH_OPTIONS}" build_doc/${BRANCH_NAME} mosaix@${LXPLUS_HOST}:${EOS_PATH}/.
-  artifacts:
-    paths:
-    - build_doc
-    expire_in: 1 hour
-  rules:
-    - changes:
-      - docs/**/*
-      - mkdocs.yml
+    - python3 ci_scripts/release/create_release.py --changelog CHANGELOG.md --project_id $CI_PROJECT_ID --private_token $SUPER_SECRET_TOKEN --tag_name $CI_COMMIT_REF_NAME
