@@ -1,0 +1,12 @@
+package lec_env_pkg;
+    import uvm_pkg::* ;
+
+    `include "uvm_macros.svh"
+
+    `include "lec_vsqr.sv"
+    `include "lec_env_cfg.sv"
+    `include "lec_env.sv"
+
+    `include "lec_base_seq.sv"
+
+endpackage
