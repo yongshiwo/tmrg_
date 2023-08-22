@@ -1,0 +1,21 @@
+direction: right
+
+target {
+    shape: hexagon
+}
+
+vrf {shape: circle}
+impl {shape: circle}
+impl-vrf {shape: circle}
+tmr {shape: circle}
+tmr-vrf {shape: circle}
+tmr-impl {shape: circle}
+tmr-impl-vrf {shape: circle}
+
+
+target -> vrf
+target -> impl -> impl-vrf
+target -> tmr -> tmr-vrf
+tmr -> tmr-impl -> tmr-impl-vrf
+
+

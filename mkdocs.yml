@@ -1,0 +1,35 @@
+site_name: tmake Documentation
+site_description: User guide and API reference for the tmake ASIC build system
+site_author: Stefan Biereigel
+site_url: https://tmake.docs.cern.ch/
+
+repo_name: GitLab
+repo_url: https://gitlab.cern.ch/tmake/tmake
+edit_uri: 'blob/master/docs'
+
+theme:
+  name: material
+  fonts: false
+
+extra_css:
+  - stylesheets/fonts.css
+
+markdown_extensions:
+  - attr_list
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences
+
+plugins:
+  - search
+
+nav:
+  - Home: index.md
+  - Introduction: introduction.md
+  - Quick Start: quickstart.md
+  - User Guide:
+    - Glossary: glossary.md
+    - Design Modeling: manifest_design_model.md
+    - Verification Modeling: manifest_verif_model.md

@@ -1,0 +1,10 @@
+import glob
+import os
+
+from tmake import load
+
+
+directories = glob.glob("./*/")
+for subdir in directories:
+	if os.path.exists(os.path.join(subdir, "manifest")):
+		load(os.path.basename(os.path.normpath(subdir)))
