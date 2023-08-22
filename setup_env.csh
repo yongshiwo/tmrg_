@@ -50,6 +50,8 @@ set INIT_SOS=0
 set LOAD=0
 set CDSSYMLINK=0
 set UPDATE_GITSUBTREES=0
+set CLUSTER=""
+
 
 # **************************************************************************** #
 # Argument selection
@@ -84,6 +86,17 @@ foreach i ( $* )
   endif
 end
 
+# Find out in which institute the script is being called
+
+if ($HOST =~ *.cern.ch) then
+  echo Found CERN cluster: $HOST
+  set CLUSTER="cern"
+endif
+
+if ($HOST =~ *.in2p3.fr) then
+  echo Found IPHC cluster: $HOST
+  set CLUSTER="iphc"
+endif
 
 if ( $NO_GUI == 0 ) then
     set INSTALL_VENV=0
@@ -196,8 +209,8 @@ if ( $INIT_SOS ) then
     echo "Populate SOS ..."
     deactivate || true
     source venv/bin/activate.csh
-    cd tools/tpsco65isc_base && source cern.modules.europractice.csh && cd $root_dir
-    cd ..
+    cd tools/tpsco65isc_base && source $CLUSTER.modules.europractice.csh
+    cd $root_dir/..
     soscmd newworkarea CERNSRV05 CERN_MIC_MOSAIX . -LCACHED
     soscmd populate .
     touch workspace/cds.priv.lib
@@ -208,7 +221,8 @@ if ( $LOAD ) then
     echo "[info] Loading tools ..."
     deactivate || true
     source venv/bin/activate.csh
-    cd tools/tpsco65isc_base && source cern.modules.europractice.csh && source cern.tpsco65isc.variables.csh && cd $root_dir
+    cd tools/tpsco65isc_base && source $CLUSTER.modules.europractice.csh && source tpsco65isc.variables.csh
+    cd $root_dir
 endif
 
 if ( $CDSSYMLINK ) then
