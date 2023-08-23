@@ -30,13 +30,16 @@
 alias Help "\\
     echo;\\
     echo 'Available options:';\\
-    echo '  [--nogui]              : Disables GUI.';\\
-    echo '  [--install_venv]       : Launches installation virtual environment.';\\
-    echo '  [--init_sos]           : Launches initialization of SOS workarea.';\\
-    echo '  [--load]               : Loads the design tools and PDK variables.';\\
-    echo '  [--cdslib_symlinks]    : Refreshes the cdslib symlinks for gitlab & SOS integration.';\\
-    echo '  [--update_gitsubtrees] : Updates the git subtress.';\\
-    echo '  [--help]               : Prints this help dialog.';\\
+    echo '  [--nogui]                         : Disables GUI.';\\
+    echo '  [--install_venv]                  : Launches installation virtual environment.';\\
+    echo '  [--init_sos]                      : Launches initialization of SOS workarea.';\\
+    echo '  [--load]                          : Loads the design tools and PDK variables.';\\
+    echo '  [--cdslib_symlinks]               : Refreshes the cdslib symlinks for gitlab & SOS integration.';\\
+    echo '  [--update_tmrg_subtree]           : Updates the tmrg git subtree.';\\
+    echo '  [--update_tmake_subtree]          : Updates the tmake git subtree.';\\
+    echo '  [--update_tpsco65iscbase_subtree] : Updates the tpsco65isc_base git subtree.';\\
+    echo '  [--update_tmakeflowkit_subtree]   : Updates the tmake_flowkit subtree.';\\
+    echo '  [--help]                          : Prints this help dialog.';\\
     echo\\
 "
 
@@ -49,9 +52,12 @@ set INSTALL_VENV=0
 set INIT_SOS=0
 set LOAD=0
 set CDSSYMLINK=0
-set UPDATE_GITSUBTREES=0
 set CLUSTER=""
 
+set UPDATE_TMRG_GITSUBTREE=0
+set UPDATE_TMAKE_GITSUBTREE=0
+set UPDATE_TPSCO65ISCBASE_GITSUBTREE=0
+set UPDATE_TMAKE_FLOWKIT_GITSUBTREE=0
 
 # **************************************************************************** #
 # Argument selection
@@ -76,8 +82,17 @@ foreach i ( $* )
   else if ("$i" == "--cdslib_symlinks") then
     set CDSSYMLINK=1
 
-  else if ("$i" == "--update_gitsubtrees") then
-    set UPDATE_GITSUBTREES=1
+  else if ("$i" == "--update_tmrg_subtree") then
+    set UPDATE_TMRG_GITSUBTREE=1
+
+  else if ("$i" == "--update_tmake_subtree") then
+    set UPDATE_TMAKE_GITSUBTREE=1
+
+  else if ("$i" == "--update_tpsco65iscbase_subtree") then
+    set UPDATE_TPSCO65ISCBASE_GITSUBTREE=1
+
+  else if ("$i" == "--update_tmakeflowkit_subtree") then
+    set UPDATE_TMAKE_FLOWKIT_GITSUBTREE=1
 
   else
     echo "Unknown option '$i'"
@@ -111,11 +126,10 @@ if ( $NO_GUI == 0 ) then
         --checklist \
         --column 'Select' \
         --column 'Action' \
-        1 "update_gitsubtrees" \
-        2 "install_venv" \
-        3 "init_sos" \
-        4 "load_tools+pdk" \
-        5 "refresh_cdslib_symlinks"`
+        1 "install_venv" \
+        2 "init_sos" \
+        3 "load_tools+pdk" \
+        4 "refresh_cdslib_symlinks"`
 
     echo $ACTIONS
 
@@ -135,10 +149,6 @@ if ( $NO_GUI == 0 ) then
 
       if ("$i" == "refresh_cdslib_symlinks") then
         set CDSSYMLINK=1
-      endif
-
-      if ("$i" == "update_gitsubtrees") then
-        set UPDATE_GITSUBTREES=1
       endif
 
     end
@@ -204,7 +214,6 @@ if ( $INSTALL_VENV ) then
 
 endif
 
-
 if ( $INIT_SOS ) then
     echo "Populate SOS ..."
     deactivate || true
@@ -230,8 +239,7 @@ if ( $CDSSYMLINK ) then
   ln -sf $root_dir/../cdslibs/pixel_matrix/oa $root_dir/cdslibs/pixel_matrix/oa
 endif
 
-if ( $UPDATE_GITSUBTREES ) then
-
+if ( $UPDATE_TPSCO65ISCBASE_GITSUBTREE ) then
   # tpsco65isc_base
   echo "updating 'tools/tpsco65isc_base' ..."
   set mpath=tools/tpsco65isc_base
@@ -245,7 +253,9 @@ if ( $UPDATE_GITSUBTREES ) then
   git subtree add --prefix $mpath $mname $mbranch --squash
   git commit -a -m "$mname cleaned up"
   git fetch $murl $mbranch
+endif
 
+if ( $UPDATE_TMAKE_GITSUBTREE ) then
   # tmake
   echo "updating 'tools/tmake' ..."
   set mpath=tools/tmake
@@ -260,7 +270,9 @@ if ( $UPDATE_GITSUBTREES ) then
   rm -rf tools/tmake/flows/tsmc*
   git commit -a -m "$mname cleaned up"
   git fetch $murl $mbranch
+endif
 
+if ( $UPDATE_TMRG_GITSUBTREE ) then
   # tmrg
   echo "updating 'tools/tmrg' ..."
   set mpath=tools/tmrg
@@ -274,7 +286,9 @@ if ( $UPDATE_GITSUBTREES ) then
   git subtree add --prefix $mpath $mname $mbranch --squash
   git commit -a -m "$mname cleaned up"
   git fetch $murl $mbranch
+endif
 
+if ( $UPDATE_TMAKE_FLOWKIT_GITSUBTREE ) then
   # tmake_tpsco65isc_flowkit
   echo "updating 'tools/tmake_tpsco65isc_flowkit' ..."
   set mpath=tools/tmake_tpsco65isc_flowkit
