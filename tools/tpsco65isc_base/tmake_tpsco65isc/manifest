@@ -19,7 +19,7 @@ def lib_dict(avmin="", avtyp="", avmax="", avskew1="", avskew2=""):
     }
     return libs
 
-required_system_env = ["CERN_MIC_TJ65_COMMON", "TPS_DIG_LIBS_LIBS"]
+required_system_env = ["CERN_MIC_TJ65_COMMON"]
 
 # definition of library path prefix
 REDIRECT_LIB = False
@@ -33,10 +33,8 @@ for env_var in required_system_env:
         break
 
 if REDIRECT_LIB:
-    TPS_DIG_LIBS_LIBS    = "tpsc65isc_stub/TPS_DIG_LIBS_LIBS/"
     CERN_MIC_TJ65_COMMON = "tpsc65isc_stub/CERN_MIC_TJ65_COMMON/"
 else:
-    TPS_DIG_LIBS_LIBS = os.environ['TPS_DIG_LIBS_LIBS'] + "/"
     CERN_MIC_TJ65_COMMON = os.environ['CERN_MIC_TJ65_COMMON'] + "/"
 
 v_8t_lvt = [
@@ -77,32 +75,32 @@ lib_8t_lvt = lib_dict(
         avskew2 = CERN_MIC_TJ65_COMMON + "cdslibs/CERN_STD_8T_1P2V_LVT/ccs/ccs_CERN_STD_8T_1P2V_LVT_SKEW2_PWELL_0.lib")
 
 lib_12t_lvt = lib_dict(
-        avmin = TPS_DIG_LIBS_LIBS + "12T_LVT_LIB/ccs/ccs_sc_12T_LVT_MIN.lib",
-        avtyp = TPS_DIG_LIBS_LIBS + "12T_LVT_LIB/ccs/ccs_sc_12T_LVT_TYP.lib",
-        avmax = TPS_DIG_LIBS_LIBS + "12T_LVT_LIB/ccs/ccs_sc_12T_LVT_MAX.lib",
-        avskew1 = TPS_DIG_LIBS_LIBS + "12T_LVT_LIB/ccs/ccs_sc_12T_LVT_SKEW1.lib",
-        avskew2 = TPS_DIG_LIBS_LIBS + "12T_LVT_LIB/ccs/ccs_sc_12T_LVT_SKEW2.lib")
+        avmin = CERN_MIC_TJ65_COMMON + "cdslibs/TPS65ISC_STD_12T_1P2V_LVT/real_TPS65ISC_STD_12T_1P2V_LVT/ccs/ccs_sc_12T_LVT_MIN.lib",
+        avtyp = CERN_MIC_TJ65_COMMON + "cdslibs/TPS65ISC_STD_12T_1P2V_LVT/real_TPS65ISC_STD_12T_1P2V_LVT/ccs/ccs_sc_12T_LVT_TYP.lib",
+        avmax = CERN_MIC_TJ65_COMMON + "cdslibs/TPS65ISC_STD_12T_1P2V_LVT/real_TPS65ISC_STD_12T_1P2V_LVT/ccs/ccs_sc_12T_LVT_MAX.lib",
+        avskew1 = CERN_MIC_TJ65_COMMON + "cdslibs/TPS65ISC_STD_12T_1P2V_LVT/real_TPS65ISC_STD_12T_1P2V_LVT/ccs/ccs_sc_12T_LVT_SKEW1.lib",
+        avskew2 = CERN_MIC_TJ65_COMMON + "cdslibs/TPS65ISC_STD_12T_1P2V_LVT/real_TPS65ISC_STD_12T_1P2V_LVT/ccs/ccs_sc_12T_LVT_SKEW2.lib")
 
 lib_12t_slvt = lib_dict(
-        avmin = TPS_DIG_LIBS_LIBS + "12T_SLVT_LIB/ccs/ccs_sc_12T_SLVT_MIN.lib",
-        avtyp = TPS_DIG_LIBS_LIBS + "12T_SLVT_LIB/ccs/ccs_sc_12T_SLVT_TYP.lib",
-        avmax = TPS_DIG_LIBS_LIBS + "12T_SLVT_LIB/ccs/ccs_sc_12T_SLVT_MAX.lib",
-        avskew1 = TPS_DIG_LIBS_LIBS + "12T_SLVT_LIB/ccs/ccs_sc_12T_SLVT_SKEW1.lib",
-        avskew2 = TPS_DIG_LIBS_LIBS + "12T_SLVT_LIB/ccs/ccs_sc_12T_SLVT_SKEW2.lib")
+        avmin = CERN_MIC_TJ65_COMMON + "cdslibs/TPS65ISC_STD_12T_1P2V_SLVT/real_TPS65ISC_STD_12T_1P2V_SLVT/ccs/ccs_sc_12T_SLVT_MIN.lib",
+        avtyp = CERN_MIC_TJ65_COMMON + "cdslibs/TPS65ISC_STD_12T_1P2V_SLVT/real_TPS65ISC_STD_12T_1P2V_SLVT/ccs/ccs_sc_12T_SLVT_TYP.lib",
+        avmax = CERN_MIC_TJ65_COMMON + "cdslibs/TPS65ISC_STD_12T_1P2V_SLVT/real_TPS65ISC_STD_12T_1P2V_SLVT/ccs/ccs_sc_12T_SLVT_MAX.lib",
+        avskew1 = CERN_MIC_TJ65_COMMON + "cdslibs/TPS65ISC_STD_12T_1P2V_SLVT/real_TPS65ISC_STD_12T_1P2V_SLVT/ccs/ccs_sc_12T_SLVT_SKEW1.lib",
+        avskew2 = CERN_MIC_TJ65_COMMON + "cdslibs/TPS65ISC_STD_12T_1P2V_SLVT/real_TPS65ISC_STD_12T_1P2V_SLVT/ccs/ccs_sc_12T_SLVT_SKEW2.lib")
 
 lib_13t_lvt = lib_dict(
-        avmin = TPS_DIG_LIBS_LIBS + "LVT_LIB/nldm_libs/sc_LVT_MIN.lib",
-        avtyp = TPS_DIG_LIBS_LIBS + "LVT_LIB/nldm_libs/sc_LVT_TYP.lib",
-        avmax = TPS_DIG_LIBS_LIBS + "LVT_LIB/nldm_libs/sc_LVT_MAX.lib",
-        avskew1 = TPS_DIG_LIBS_LIBS + "LVT_LIB/nldm_libs/sc_LVT_SKEW1.lib",
-        avskew2 = TPS_DIG_LIBS_LIBS + "LVT_LIB/nldm_libs/sc_LVT_SKEW2.lib")
+        avmin = CERN_MIC_TJ65_COMMON + "cdslibs/tps65isc_std_13t_lvt/nldm_libs/sc_LVT_MIN.lib",
+        avtyp = CERN_MIC_TJ65_COMMON + "cdslibs/tps65isc_std_13t_lvt/nldm_libs/sc_LVT_TYP.lib",
+        avmax = CERN_MIC_TJ65_COMMON + "cdslibs/tps65isc_std_13t_lvt/nldm_libs/sc_LVT_MAX.lib",
+        avskew1 = CERN_MIC_TJ65_COMMON + "cdslibs/tps65isc_std_13t_lvt/nldm_libs/sc_LVT_SKEW1.lib",
+        avskew2 = CERN_MIC_TJ65_COMMON + "cdslibs/tps65isc_std_13t_lvt/nldm_libs/sc_LVT_SKEW2.lib")
 
 lib_13t_slvt = lib_dict(
-        avmin = TPS_DIG_LIBS_LIBS + "SLVT_LIB/nldm_libs/sc_SLVT_MIN.lib",
-        avtyp = TPS_DIG_LIBS_LIBS + "SLVT_LIB/nldm_libs/sc_SLVT_TYP.lib",
-        avmax = TPS_DIG_LIBS_LIBS + "SLVT_LIB/nldm_libs/sc_SLVT_MAX.lib",
-        avskew1 = TPS_DIG_LIBS_LIBS + "SLVT_LIB/nldm_libs/sc_SLVT_SKEW1.lib",
-        avskew2 = TPS_DIG_LIBS_LIBS + "SLVT_LIB/nldm_libs/sc_SLVT_SKEW2.lib")
+        avmin = CERN_MIC_TJ65_COMMON + "cdslibs/tps65isc_std_13t_slvt/nldm_libs/sc_SLVT_MIN.lib",
+        avtyp = CERN_MIC_TJ65_COMMON + "cdslibs/tps65isc_std_13t_slvt/nldm_libs/sc_SLVT_TYP.lib",
+        avmax = CERN_MIC_TJ65_COMMON + "cdslibs/tps65isc_std_13t_slvt/nldm_libs/sc_SLVT_MAX.lib",
+        avskew1 = CERN_MIC_TJ65_COMMON + "cdslibs/tps65isc_std_13t_slvt/nldm_libs/sc_SLVT_SKEW1.lib",
+        avskew2 = CERN_MIC_TJ65_COMMON + "cdslibs/tps65isc_std_13t_slvt/nldm_libs/sc_SLVT_SKEW2.lib")
 
 lib_w60_np_6m2y_18v = lib_dict(
         avmin = CERN_MIC_TJ65_COMMON + "cdslibs/TPS65ISC_TPSCo_IO_LIB/W60_NP_6M2Y_18V_LIB/nldm/io_W60_NP_1p8v_MIN.lib",
@@ -129,11 +127,11 @@ lib_defs = [
         # 8 track
         {"name": "CERN_STD_8T_1P2V_LVT",  "v": v_8t_lvt,  "lib": lib_8t_lvt,  "phys": CERN_MIC_TJ65_COMMON + "/cdslibs/CERN_STD_8T_1P2V_LVT/oa/CERN_STD_8T_1P2V_LVT"},
         # 12 track
-        {"name": "TPS65ISC_STD_12T_1P2V_LVT",  "v": v_12t_lvt,  "lib": lib_12t_lvt,  "phys": TPS_DIG_LIBS_LIBS + "/12T_LVT_LIB/oa/TPS65ISC_STD_12T_1P2V_LVT"},
-        {"name": "TPS65ISC_STD_12T_1P2V_SLVT", "v": v_12t_slvt, "lib": lib_12t_slvt, "phys":  TPS_DIG_LIBS_LIBS + "/12T_SLVT_LIB/oa/TPS65ISC_STD_12T_1P2V_SLVT"},
+        {"name": "TPS65ISC_STD_12T_1P2V_LVT",  "v": v_12t_lvt,  "lib": lib_12t_lvt,  "phys": CERN_MIC_TJ65_COMMON + "cdslibs/TPS65ISC_STD_12T_1P2V_LVT/real_TPS65ISC_STD_12T_1P2V_LVT/oa/TPS65ISC_STD_12T_1P2V_LVT"},
+        {"name": "TPS65ISC_STD_12T_1P2V_SLVT", "v": v_12t_slvt, "lib": lib_12t_slvt, "phys": CERN_MIC_TJ65_COMMON + "cdslibs/TPS65ISC_STD_12T_1P2V_SLVT/real_TPS65ISC_STD_12T_1P2V_SLVT/oa/TPS65ISC_STD_12T_1P2V_SLVT"},
         # 13 track
-        {"name": "tps65isc_std_13t_lvt",  "v": v_13t_lvt,  "lib": lib_13t_lvt,  "phys": TPS_DIG_LIBS_LIBS + "/LVT_LIB/dfII/tps65isc_std_13t_lvt"},
-        {"name": "tps65isc_std_13t_slvt", "v": v_13t_slvt, "lib": lib_13t_slvt, "phys": TPS_DIG_LIBS_LIBS + "/SLVT_LIB/dfII/tps65isc_std_13t_slvt"},
+        {"name": "tps65isc_std_13t_lvt",  "v": v_13t_lvt,  "lib": lib_13t_lvt,  "phys": CERN_MIC_TJ65_COMMON + "cdslibs/tps65isc_std_13t_lvt/dfII/tps65isc_std_13t_lvt"},
+        {"name": "tps65isc_std_13t_slvt", "v": v_13t_slvt, "lib": lib_13t_slvt, "phys": CERN_MIC_TJ65_COMMON + "cdslibs/tps65isc_std_13t_slvt/dfII/tps65isc_std_13t_slvt"},
         # 13 track DFM
         {"name": "STD_13T_DFM_1P2V_LVT",  "v": v_dfm_13t_lvs,  "lib": lib_dfm_13t_lvs,  "phys": CERN_MIC_TJ65_COMMON + "/cdslibs/STD_13T_DFM_1P2V_LVT/real_std_13t_dfm_1p2v_lvt/oa/STD_13T_DFM_1P2V_LVT"},
         # 3.3V std cell lib
@@ -147,4 +145,3 @@ for lib_def in lib_defs:
         v_files=lib_def["v"],
         lib_files=lib_def["lib"],
         layout_info=lib_def["phys"])
-

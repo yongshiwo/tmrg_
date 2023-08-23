@@ -1,26 +1,28 @@
-#!/bin/tcsh -e
+#!/bin/tcsh
 
 # Argument parsings
 
-set cern=0
+set cluster=""
 set install=0
 set uninstall=0
-set update=0
-set load=0
+set update_sos=0
+set load_modules=0
+set load_tech=0
 set venv=0
 
 foreach i ( $* )
-  if ("$i" == "cern" ) then
-    set cern=1
 
-  else if ("$i" == "install" ) then
+  if ("$i" == "install" ) then
     set install=1
 
-  else if ("$i" == "update" ) then
-    set update=1
+  else if ("$i" == "update_sos" ) then
+    set update_sos=1
 
-  else if ("$i" == "load" ) then
-    set load=1
+  else if ("$i" == "load_modules" ) then
+    set load_modules=1
+
+  else if ("$i" == "load_tech" ) then
+    set load_tech=1
 
   else if ("$i" == "venv" ) then
     set venv=1
@@ -30,10 +32,20 @@ foreach i ( $* )
     exit 1
 
   endif
-
 end
 
-# Recipe
+# Find out in which institute the script is being called
+
+if ($HOST =~ *.cern.ch) then
+  echo Found CERN cluster: $HOST
+  set cluster="cern"
+endif
+
+if ($HOST =~ *.in2p3.fr) then
+  echo Found IPHC cluster: $HOST
+  set cluster="iphc"
+endif
+
 
 if ($venv) then
   rm -rf venv
@@ -45,8 +57,8 @@ if ($venv) then
   venv/bin/pre-commit install
 endif
 
-if ($cern) then
-  source cern.modules.europractice.csh
+if ($load_modules) then
+  source $custer.modules.europractice.csh
 endif
 
 if ($install) then
@@ -59,11 +71,11 @@ if ($uninstall) then
   rm -rf CERN_MIC_TJ65_COMMON
 endif
 
-if ($update) then
+if ($update_sos) then
   cd CERN_MIC_TJ65_PDK && soscmd update && cd -
   cd CERN_MIC_TJ65_COMMON && soscmd update && cd -
 endif
 
-if ($load) then
-  source cern.tpsco65isc.variables.csh
+if ($load_tech) then
+  source tpsco65isc.variables.csh
 endif
