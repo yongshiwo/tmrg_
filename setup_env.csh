@@ -302,8 +302,4 @@ if ( $UPDATE_TMAKE_FLOWKIT_GITSUBTREE ) then
   git subtree add --prefix $mpath $mname $mbranch --squash
   git commit -a -m "$mname cleaned up"
   git fetch $murl $mbranch
-
-  echo "* ************************************************************ *"
-  echo "It is necessary to rebuild 'venv' for changes to propagate."
-  echo "* ************************************************************ *"
 endif
