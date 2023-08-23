@@ -1,7 +1,8 @@
 """
 Left endcap logic
 """
-from tmake import use, target, env, test, load
+import logging
+from tmake import use, target, env, test, load, exceptions
 
 load("../tools/tmake_tpsco65isc_flowkit")   # load the flow external to tmake repo
 use("tpsco65isc_flowkit")                         # use the loaded flow
@@ -42,5 +43,31 @@ test(
     name="sanity_test",
     includes=["lec_base_env"],
     vrf_files=["vrf/verilog/testbench.v"],
+    vrf_defines=[
+                "RTL_SIM",
+            ],
     default_sim="xcelium"
 )
+
+try:
+    target(
+        name="lec_implementation",
+        top="lec_implementation",
+        rtl_files=["implementation/lec/impl/output/lec.v"],
+        libs=["TPS65ISC_STD_12T_1P2V_LVT"]
+    )
+
+    env(
+    name="lec_implementation_env",
+    target="lec_implementation",
+    vrf_files=[]
+    )
+
+    test(
+    name="sanity_test",
+    includes=["lec_implementation_env"],
+    vrf_files=["vrf/verilog/testbench.v"],
+    default_sim="xcelium"
+    )
+except exceptions.TmakeFileError as e_str:
+    logging.error("%s", str(e_str))

@@ -309,9 +309,9 @@ module testbench;
 `ifdef NETLIST
   initial
 `ifdef TMR
-  $sdf_annotate("lecTMR.sdf", lecTMR,, "sdf.log", "MINIMUM");
+  $sdf_annotate("lecTMR.sdf", dutTMR,, "sdf.log", "MINIMUM");
 `else
-  $sdf_annotate("lec.sdf", lec,, "sdf.log", "MINIMUM");
+  $sdf_annotate("lec.sdf", dut,, "sdf.log", "MINIMUM");
 `endif
 `endif
 
