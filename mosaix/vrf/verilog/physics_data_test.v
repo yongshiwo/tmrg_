@@ -33,6 +33,68 @@ module physics_data_test;
     localparam MSBTileTrailer = 3'b111;
     localparam MSBRegionHeader = 3'b100;
 
+    `ifdef TMR
+
+
+    reg [7:0] tile_addrA; // set by cell abutment at the tile level ({top_bottom(0-1), tile_addr(1-6)})
+    reg [7:0] tile_addrB; // set by cell abutment at the tile level ({top_bottom(0-1), tile_addr(1-6)})
+    reg [7:0] tile_addrC; // set by cell abutment at the tile level ({top_bottom(0-1), tile_addr(1-6)})
+
+    // interface with sbb is differential
+    reg [3:0] sbb_addrA;  // static addr
+    reg [3:0] sbb_addrB;  // static addr
+    reg [3:0] sbb_addrC;  // static addr
+    reg sbb_clk;     // 160 MHz clock, differential
+    reg sbb_rst_barA; // quasi-static; reset bar
+    reg sbb_rst_barB; // quasi-static; reset bar
+    reg sbb_rst_barC; // quasi-static; reset bar
+    reg sbb_sync;    // very slow clock (>1us); async
+    reg sbb_scclkA;
+    reg sbb_scclkB;
+    reg sbb_scclkC;
+    reg sbb_scwrA;    //
+    reg sbb_scwrB;    //
+    reg sbb_scwrC;    //
+    wire sbb_scrdA;    //
+    wire sbb_scrdB;    //
+    wire sbb_scrdC;    //
+    wire sbb_tx_dataA; //
+    wire sbb_tx_dataB; //
+    wire sbb_tx_dataC; //
+
+    reg ubias_scrdA;     // these interface the unit bias
+    reg ubias_scrdB;     // these interface the unit bias
+    reg ubias_scrdC;     // these interface the unit bias
+    wire ubias_scrstA;
+    wire ubias_scrstB;
+    wire ubias_scrstC;
+    wire ubias_scwrA;      // these interface the unit bias
+    wire ubias_scwrB;      // these interface the unit bias
+    wire ubias_scwrC;      // these interface the unit bias
+
+    wire ubias_scclkA;    // these interface the unit bias
+    wire ubias_scclkB;    // these interface the unit bias
+    wire ubias_scclkC;    // these interface the unit bias
+
+    wire [NumbersOfDoubleColumns-1:0]               pe_frame_pulseA;     // frame pulse
+    wire [NumbersOfDoubleColumns-1:0]               pe_frame_pulseB;     // frame pulse
+    wire [NumbersOfDoubleColumns-1:0]               pe_frame_pulseC;     // frame pulse
+    wire [NumbersOfDoubleColumns-1:0]               pe_pixel_reset_barA; // clear pixel per submatrix
+    wire [NumbersOfDoubleColumns-1:0]               pe_pixel_reset_barB; // clear pixel per submatrix
+    wire [NumbersOfDoubleColumns-1:0]               pe_pixel_reset_barC; // clear pixel per submatrix
+    wire [NumbersOfDoubleColumns-1:0]               pe_clear_intgA;     // global integration FF clear; level sensitive
+    wire [NumbersOfDoubleColumns-1:0]               pe_clear_intgB;     // global integration FF clear; level sensitive
+    wire [NumbersOfDoubleColumns-1:0]               pe_clear_intgC;     // global integration FF clear; level sensitive
+    wire [NumbersOfDoubleColumns-1:0]               pe_clear_roA;     // global readout FF clear; level sensitive
+    wire [NumbersOfDoubleColumns-1:0]               pe_clear_roB;     // global readout FF clear; level sensitive
+    wire [NumbersOfDoubleColumns-1:0]               pe_clear_roC;     // global readout FF clear; level sensitive
+    wire [NumbersOfDoubleColumns*AddrBitWidth-1:0]  pe_pixel_addr;     // pixel addr per PE. `AddrBitWidth` addr with depth of 3*NumbersOfPePerPixelMatrix`
+    wire [NumbersOfDoubleColumns-1:0]               pe_valid_hit;      // high if there is data
+
+
+
+    `else
+
     reg [7:0] tile_addr; // set by cell abutment at the tile level ({top_bottom(0-1), tile_addr(1-6)})
 
     // interface with sbb is differential
@@ -57,9 +119,101 @@ module physics_data_test;
     wire [NumbersOfDoubleColumns*AddrBitWidth-1:0]  pe_pixel_addr;      // pixel addr per PE. `AddrBitWidth` addr with depth of 3*NumbersOfPePerPixelMatrix`
     wire [NumbersOfDoubleColumns-1:0]               pe_valid_hit;        // high if there is data
 
-`ifdef TMR
+  `endif
 
-`else
+  `ifdef TMR
+
+    peripheryTMR
+    `ifndef NETLIST
+        #(
+        .NumbersOfDoubleColumns(NumbersOfDoubleColumns),
+        .NumbersOfRows(NumbersOfRows),
+        .AddrBitWidth(AddrBitWidth),
+        .FifoDepth(FifoDepth)
+    )
+    `endif
+    dut (
+        .tile_addr_iA(tile_addrA),
+    .tile_addr_iB(tile_addrB),
+    .tile_addr_iC(tile_addrC),
+        .sbb_clk_p_iA(sbb_clk),
+    .sbb_clk_p_iB(sbb_clk),
+    .sbb_clk_p_iC(sbb_clk),
+        .sbb_clk_n_iA(~sbb_clk),
+    .sbb_clk_n_iB(~sbb_clk),
+    .sbb_clk_n_iC(~sbb_clk),
+        .sbb_rst_bar_p_iA(sbb_rst_barA),
+    .sbb_rst_bar_p_iB(sbb_rst_barB),
+    .sbb_rst_bar_p_iC(sbb_rst_barC),
+        .sbb_rst_bar_n_iA(~sbb_rst_barA),
+    .sbb_rst_bar_n_iB(~sbb_rst_barB),
+    .sbb_rst_bar_n_iC(~sbb_rst_barC),
+        .sbb_sync_p_iA(sbb_sync),
+    .sbb_sync_p_iB(sbb_sync),
+    .sbb_sync_p_iC(sbb_sync),
+        .sbb_sync_n_iA(~sbb_sync),
+    .sbb_sync_n_iB(~sbb_sync),
+    .sbb_sync_n_iC(~sbb_sync),
+        .sbb_scclk_p_iA(sbb_scclkA),
+    .sbb_scclk_p_iB(sbb_scclkB),
+    .sbb_scclk_p_iC(sbb_scclkC),
+        .sbb_scclk_n_iA(~sbb_scclkA),
+    .sbb_scclk_n_iB(~sbb_scclkB),
+    .sbb_scclk_n_iC(~sbb_scclkC),
+        .sbb_scwr_p_iA(sbb_scwrA),
+    .sbb_scwr_p_iB(sbb_scwrB),
+    .sbb_scwr_p_iC(sbb_scwrC),
+        .sbb_scwr_n_iA(~sbb_scwrA),
+    .sbb_scwr_n_iB(~sbb_scwrB),
+    .sbb_scwr_n_iC(~sbb_scwrC),
+        .sbb_scrd_p_oA(sbb_scrdA),
+    .sbb_scrd_p_oB(sbb_scrdB),
+    .sbb_scrd_p_oC(sbb_scrdC),
+
+        .sbb_scrd_n_oA(),
+    .sbb_scrd_n_oB(),
+    .sbb_scrd_n_oC(),
+        .sbb_tx_data_p_oA(sbb_tx_dataA),
+    .sbb_tx_data_p_oB(sbb_tx_dataB),
+    .sbb_tx_data_p_oC(sbb_tx_dataC),
+        .sbb_tx_data_n_oA(),
+    .sbb_tx_data_n_oB(),
+    .sbb_tx_data_n_oC(),
+        .ubias_scrd_iA(ubias_scrdA),
+    .ubias_scrd_iB(ubias_scrdB),
+    .ubias_scrd_iC(ubias_scrdC),
+        .ubias_scrst_oA(ubias_scrstA),
+    .ubias_scrst_oB(ubias_scrstB),
+    .ubias_scrst_oC(ubias_scrstC),
+        .ubias_scwr_oA(ubias_scwrA),
+    .ubias_scwr_oB(ubias_scwrB),
+    .ubias_scwr_oC(ubias_scwrC),
+
+        .ubias_scclk_oA(ubias_scclkA),
+    .ubias_scclk_oB(ubias_scclkB),
+    .ubias_scclk_oC(ubias_scclkC),
+        .pe_frame_pulse_oA(pe_frame_pulseA),
+    .pe_frame_pulse_oB(pe_frame_pulseB),
+    .pe_frame_pulse_oC(pe_frame_pulseC),
+        .pe_pixel_reset_bar_oA(pe_pixel_reset_barA),
+    .pe_pixel_reset_bar_oB(pe_pixel_reset_barB),
+    .pe_pixel_reset_bar_oC(pe_pixel_reset_barC),
+
+        .pe_clear_intg_oA(pe_clear_intgA),
+    .pe_clear_intg_oB(pe_clear_intgB),
+    .pe_clear_intg_oC(pe_clear_intgC),
+        .pe_clear_ro_oA(pe_clear_roA),
+    .pe_clear_ro_oB(pe_clear_roB),
+    .pe_clear_ro_oC(pe_clear_roC),
+        .pe_pixel_addr_iA(pe_pixel_addr),
+    .pe_pixel_addr_iB(pe_pixel_addr),
+    .pe_pixel_addr_iC(pe_pixel_addr),
+        .pe_valid_hit_iA(pe_valid_hit),
+    .pe_valid_hit_iB(pe_valid_hit),
+    .pe_valid_hit_iC(pe_valid_hit)
+    );
+
+  `else
     periphery
     `ifndef NETLIST
         #(
@@ -68,7 +222,7 @@ module physics_data_test;
         .AddrBitWidth(AddrBitWidth),
         .FifoDepth(FifoDepth)
     )
-  `endif
+    `endif
     dut (
         .tile_addr_i(tile_addr),
         .sbb_clk_p_i(sbb_clk),
@@ -96,7 +250,7 @@ module physics_data_test;
         .pe_pixel_addr_i(pe_pixel_addr),
         .pe_valid_hit_i(pe_valid_hit)
     );
-`endif
+  `endif
 
   // pixel matrix model
   `PIXEL_MATRIX_MODEL #(
@@ -104,13 +258,25 @@ module physics_data_test;
     .NumbersOfRows(NumbersOfRows)
   ) pixel_matrix (
     // inouts
-    .pe_frame_pulse_i(pe_frame_pulse),  // frame pulse
-    .pe_pixel_reset_bar_i(pe_pixel_reset_bar),  // clear pixel per submatrix
-    .pe_clear_intg_i(pe_clear_intg), // global integration FF clear, level sensitive
-    .pe_clear_ro_i(pe_clear_ro),   // global readout FF clear, level sensitive
-    .pe_pixel_addr_o(pe_pixel_addr), // pixel addr per PE. `AddrBitWidth` addr with depth of `NumbersOfDoubleColumns`
-    .pe_valid_hit_o(pe_valid_hit)  // high if there is data
-);
+    `ifdef TMR
+      .pe_frame_pulse_i(pe_frame_pulseA),  // frame pulse
+      .pe_pixel_reset_bar_i(pe_pixel_reset_barA),  // clear pixel per submatrix
+      .pe_clear_intg_i(pe_clear_intgA), // global integration FF clear, level sensitive
+      .pe_clear_ro_i(pe_clear_roA),   // global readout FF clear, level sensitive
+      .pe_pixel_addr_o(pe_pixel_addr), // pixel addr per PE. `AddrBitWidth` addr with depth of `NumbersOfDoubleColumns`
+      .pe_valid_hit_o(pe_valid_hit)  // high if there is data
+
+    `else
+      .pe_frame_pulse_i(pe_frame_pulse),  // frame pulse
+      .pe_pixel_reset_bar_i(pe_pixel_reset_bar),  // clear pixel per submatrix
+      .pe_clear_intg_i(pe_clear_intg), // global integration FF clear, level sensitive
+      .pe_clear_ro_i(pe_clear_ro),   // global readout FF clear, level sensitive
+      .pe_pixel_addr_o(pe_pixel_addr), // pixel addr per PE. `AddrBitWidth` addr with depth of `NumbersOfDoubleColumns`
+      .pe_valid_hit_o(pe_valid_hit)  // high if there is data
+
+    `endif
+
+  );
 
   reg clk160;
   always #(Clk160MPeriod/2) clk160 = !clk160;
@@ -130,12 +296,6 @@ module physics_data_test;
 
   reg [15:0] sc_to_send;
 
-
-
-
-
-
-
   integer pe_addr=0;
   integer px_addr=0;
   integer tb_index=0;
@@ -145,17 +305,22 @@ module physics_data_test;
 
 
   //Assign values to mode selection
-  assign dut.cfg_wr_base_clk_rate = tb_index;
-  assign dut.cfg_wr_rru_mode = ModeOfOperation;
-  assign dut.cfg_wr_intg_window_mode = 0;
+  `ifdef TMR
+    assign dut.cfg_wr_base_clk_rateA = tb_index;
+    assign dut.cfg_wr_base_clk_rateB = tb_index;
+    assign dut.cfg_wr_base_clk_rateC = tb_index;
+    assign dut.cfg_wr_rru_modeA = ModeOfOperation;
+    assign dut.cfg_wr_rru_modeB = ModeOfOperation;
+    assign dut.cfg_wr_rru_modeC = ModeOfOperation;
+    assign dut.cfg_wr_intg_window_modeA = 0;
+    assign dut.cfg_wr_intg_window_modeB = 0;
+    assign dut.cfg_wr_intg_window_modeC = 0;
+  `else
+    assign dut.cfg_wr_base_clk_rate = tb_index;
+    assign dut.cfg_wr_rru_mode = ModeOfOperation;
+    assign dut.cfg_wr_intg_window_mode = 0;
 
-
-
-
-
-
-
-
+  `endif
 
 
 
@@ -174,18 +339,65 @@ module physics_data_test;
 
   initial begin
 
-      tile_addr = 3;
-      sbb_addr = 4;
-      sbb_rst_bar = 0;
-      sbb_scwr = 0;
-      ubias_scrd = 0;
+      `ifdef TMR
+
+        tile_addrA = 3;
+    tile_addrB = 3;
+    tile_addrC = 3;
+         sbb_addrA = 4;
+    sbb_addrB = 4;
+    sbb_addrC = 4;
+         sbb_rst_barA = 0;
+    sbb_rst_barB = 0;
+    sbb_rst_barC = 0;
+         sbb_scwrA = 0;
+    sbb_scwrB = 0;
+    sbb_scwrC = 0;
+         ubias_scrdA = 0;
+    ubias_scrdB = 0;
+    ubias_scrdC = 0;
+
+      `else
+
+         tile_addr = 3;
+         sbb_addr = 4;
+         sbb_rst_bar = 0;
+         sbb_scwr = 0;
+         ubias_scrd = 0;
+
+
+      `endif
+
+
       re_align = 0;
 
 
-      repeat (10) @(posedge clk160); #1;
-      sbb_rst_bar = 1;
+      repeat (100) @(posedge clk160); #1;
+      `ifdef TMR
+        sbb_rst_barA = 1;
+    sbb_rst_barB = 1;
+    sbb_rst_barC = 1;
 
-      @(posedge clk160); sbb_scwr = 0;
+      `else
+        sbb_rst_bar = 1;
+
+
+      `endif
+
+
+      @(posedge clk160);
+      `ifdef TMR
+        sbb_scwrA = 0;
+    sbb_scwrB = 0;
+    sbb_scwrC = 0;
+
+      `else
+        sbb_scwr = 0;
+
+
+      `endif
+
+
       repeat (500) @(posedge clk160);
 
       initial_strobe = 0;
@@ -224,8 +436,14 @@ module physics_data_test;
          `endif
 
 
-         if(initial_strobe == 0)
-           start_strobe = dut.cfg_ro_intg_window_counter[7:0];
+         if(initial_strobe == 0) begin
+           `ifdef TMR
+             start_strobe = dut.cfg_ro_intg_window_counterA[7:0];
+           `else
+             start_strobe = dut.cfg_ro_intg_window_counter[7:0];
+           `endif
+
+     end
 
          initial_strobe = 1;
 
@@ -288,7 +506,15 @@ module physics_data_test;
   reg comparing_start, first_tile_header;
 
   wire rec_idle = rx_idle;
-  always @(negedge clk160) rec_data <= #1 {rec_data, sbb_tx_data};
+  always @(negedge clk160)
+
+  `ifdef TMR
+     rec_data <= #1 {rec_data, sbb_tx_dataA};
+  `else
+     rec_data <= #1 {rec_data, sbb_tx_data};
+
+  `endif
+
   assign rx_idle = rec_data == 16'hBEEF;
 
 

@@ -1,9 +1,19 @@
 """ Generate stimuli for pixel matrix model physics data test  """
 import math
 import random
+import os
 import numpy as np
 
-# pylint: disable=consider-using-with, unused-variable
+# pylint: disable=consider-using-with, unused-variable, R0801
+
+# Files location
+MOSAIX_ROOT = os.getenv("MOSAIX_GIT_ROOT")
+VERIFICATION_ROOT = (
+    MOSAIX_ROOT + "/mosaix/verification/periphery/vrf/physics_data_test/"
+)
+
+PIXEL_HITS_FILE = VERIFICATION_ROOT + "pixel_hits.txt"
+
 
 #### Settings
 # cSTROBE_RATEs=[ int( 10e5), int( 5e5), int( 3.3e5), int( 2e5), int( 1e5)] # in s
@@ -200,7 +210,7 @@ def generate_event():
 
 #### write in file the randomly generator pixel hits
 
-f = open("pixel_hits.txt", "w", encoding="ascii")
+f = open(PIXEL_HITS_FILE, "w", encoding="ascii")
 
 for iStrobe in range(int(NSTROBES)):
     generate_event()

@@ -10,7 +10,7 @@ import shutil
 import xml.etree.ElementTree as ET
 
 # pylint: disable=line-too-long, unspecified-encoding, invalid-name, consider-using-f-string
-# pylint: disable=too-many-branches, too-many-statements, W0122, W0621, R0914, C0206, W0612, W0703
+# pylint: disable=too-many-branches, too-many-statements, W0122, W0621, R0914, C0206, W0612, W0703, R0801
 
 
 def cadence_pre_run_function():

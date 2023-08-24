@@ -16,7 +16,7 @@
 **                                                                             *
 **                                                                             *
 **  History:                                                                   *
-**  2023/07/10 Manuel Viqueira Rodriguez    : Created                   *
+**  2023/07/10 Manuel Viqueira Rodriguez    : Created                          *
 **  2023/07/27 Manuel Viqueira Rodriguez    : New protocol implemented.        *
 **                                                                             *
 ********************************************************************************/
@@ -80,7 +80,7 @@ module frame_sm (
 
           commited_frame_next = frame_counter_i + 1;
         end
-    //If a pulse come while nothing is being done, two cycles need to be wait to keep coordination with the Register clear for READ registers.
+        // If a pulse come while nothing is being done, two cycles need to be wait to keep coordination with the Register clear for READ registers.
         else if (frame_pulse_i && !cfg_rru_mode_i) begin
           sm_frame_count_state_next = Waiting;
         end else begin
@@ -89,7 +89,7 @@ module frame_sm (
 
       end
       Waiting: begin
-        //Skip 1 cycle.
+        // Skip 1 cycle.
         sm_frame_count_state_next = FramePulse;
 
 
@@ -115,25 +115,19 @@ module frame_sm (
           sm_frame_count_state_next = ClearingReadReg;
           pe_clear_ro_next = 1;
 
-        end
-        //else if (((any_valid_hit_region_i == 0) && (frame_counter_i == written_frame_counter ) ) && !cfg_rru_mode_i) begin
-        else if ((any_valid_hit_global == 0) && !cfg_rru_mode_i) begin
+        end else if ((any_valid_hit_global == 0) && !cfg_rru_mode_i) begin
           sm_frame_count_state_next = Idle;
-        end  //Need to add signal for knowing if all RRUs are in IDLE
-        //else if (((any_valid_hit_global_i == 0) && (frame_counter_i == written_frame_counter ) ) && cfg_rru_mode_i) begin
-        else if ((any_valid_hit_global == 0) && cfg_rru_mode_i) begin
+        end else if ((any_valid_hit_global == 0) && cfg_rru_mode_i) begin
           sm_frame_count_state_next = Idle;
         end else sm_frame_count_state_next = Reading;
 
       end
       ClearingReadReg: begin
-        //
         pe_clear_ro_next = 0;
         sm_frame_count_state_next = FramePulse;
 
       end
       ClearingIntgReg: begin
-        //
         pe_clear_intg_next = 0;
         sm_frame_count_state_next = Reading;
 

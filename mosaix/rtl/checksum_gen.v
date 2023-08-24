@@ -16,8 +16,8 @@
 **                                                                             *
 **                                                                             *
 **  History:                                                                   *
-**  2023/06/22 Manuel Viqueira Rodriguez    : Created                   *
-**  2023/07/20 Manuel Viqueira Rodriguez    : Code simplified               *
+**  2023/06/22 Manuel Viqueira Rodriguez    : Created                          *
+**  2023/07/20 Manuel Viqueira Rodriguez    : Code simplified                  *
 **                                                                             *
 ********************************************************************************/
 

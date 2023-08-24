@@ -1,10 +1,19 @@
 """ Inject stimuli into pixel matrix  """
 import random
+import os
 from string import Template
 
-# pylint: disable=line-too-long, unspecified-encoding, invalid-name, consider-using-f-string
+# pylint: disable=line-too-long, unspecified-encoding, invalid-name, consider-using-f-string, R0801
 
-DEST_FILE = "../../../../vrf/verilog/physics_data_test.stimuli"
+# Files location
+MOSAIX_ROOT = os.getenv("MOSAIX_GIT_ROOT")
+VRF_ROOT = MOSAIX_ROOT + "/mosaix/vrf/verilog/"
+VERIFICATION_ROOT = (
+    MOSAIX_ROOT + "/mosaix/verification/periphery/vrf/physics_data_test/"
+)
+
+STIMULI_FILE = VRF_ROOT + "physics_data_test.stimuli"
+PIXEL_HITS_FILE = VERIFICATION_ROOT + "pixel_hits.txt"
 
 
 NR_REGIONS = 3  # This value is only used to calculate the average of hits in a region, as the sensitive area will be different depending on the number of regions
@@ -61,13 +70,13 @@ if (pe_pixel_addr != {1'b0,9'd0}) $error("wrong 'pe_pixel_addr'");
 
 nr_of_hits = [0, 0, 0]
 
-with open(DEST_FILE, "w") as outfile_:
+with open(STIMULI_FILE, "w") as outfile_:
     outfile_.write("// Automatically generated. Edit at your own risk.\n")
 
     line_count = 0
 
     with open(
-        ("pixel_hits.txt"),
+        (PIXEL_HITS_FILE),
         "r",
     ) as a:
 

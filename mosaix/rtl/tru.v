@@ -18,10 +18,11 @@
 **  History:                                                                   *
 **  2023/04/04 Pedro Leitao    : Created                                       *
 **  2023/06/01 Pedro Leitao    : Fixed RO bandwidth to 160 Mbps                *
- *  2023/07/10 Manuel Viqueira Rodriguez    : Adding tru_sm                    *
- *  2023/07/20 Manuel Viqueira Rodriguez    : rru working for both modes of operation. Send always region header and trailer.  *
- *  2023/07/27 Manuel Viqueira Rodriguez    : New protocol implemented.        *
+**  2023/07/10 Manuel Viqueira Rodriguez    : Adding tru_sm                    *
+**  2023/07/20 Manuel Viqueira Rodriguez    : rru working for both modes of operation. Send always region header and trailer.  *
+**  2023/07/27 Manuel Viqueira Rodriguez    : New protocol implemented.        *
 **  2023/08/07 Pedro Leitao    : Replaced generates with defines               *
+**  2023/08/24 Manuel Viqueira Rodriguez    : Replaced defines with generates for tmr compatibility, substitude frame counter with async_counter *
 **                                                                             *
 ********************************************************************************/
 
@@ -70,7 +71,7 @@ module tru #(
 
   wire [2:0] any_valid_hit_region;
 
-  wire [3:0] frame_counter_wire;
+  wire [4:0] frame_counter;
   wire frame_counter_overflow;
 
   wire [3:0] commited_frame;
@@ -79,11 +80,13 @@ module tru #(
   reg [3:0] frame_counter_selection, frame_counter_delayed;
   reg frame_counter_overflow_selection, frame_counter_overflow_delayed;
 
+  wire tx_data_load_word;
+
   // Use delayed frame counter or not depending on the mode of operation.
   // This is required because the frame crop mode needs to send the register read clear previous to the frame pulse.
   always @(posedge clk_base_i) begin
     if (!cfg_rru_mode_i) begin
-      frame_counter_delayed <= #1 frame_counter_wire;
+      frame_counter_delayed <= #1 frame_counter[3:0];
       frame_counter_overflow_delayed <= #1 frame_counter_overflow;
     end else begin
       frame_counter_delayed <= #1 0;
@@ -91,52 +94,58 @@ module tru #(
     end
   end
 
-  assign frame_counter_selection = cfg_rru_mode_i ? frame_counter_wire : frame_counter_delayed;
+  assign frame_counter_selection = cfg_rru_mode_i ? frame_counter[3:0] : frame_counter_delayed;
   assign frame_counter_overflow_selection = cfg_rru_mode_i ? frame_counter_overflow : frame_counter_overflow_delayed;
 
 
   genvar i;
   generate
-    for (i = 0; i < 3; i = i + 1) begin : gen_rru_inst
+    for (i = 0; i < 3; i = i + 1) begin : gen_any_validhit_wire
 
       // Regional Readout Unit State Machine (or packet formatter?)
       assign any_valid_hit_region[i] = |pe_valid_hit_i[(i*NumbersOfDoubleColumnsPerRRU)+:NumbersOfDoubleColumnsPerRRU];  // aka fast-or
     end
   endgenerate
 
-  `define RRU_INST(index, start_addr, nr_dbl_col) rru #( \
-          .RRUAddr(index),\
-          .NumbersOfDoubleColumns(nr_dbl_col),\
-          .NumbersOfRows(NumbersOfRows),\
-          .FifoDepth(FifoDepth)\
-  ) rru_inst_``index (\
-          .clk_i(clk_base_i),\
-          .clk_base_fifo_i(clk_base_fifo_i),\
-          .rst_i(rst_i),\
-      .any_valid_hit_region_i(any_valid_hit_region[index]),\
-      .commited_frame_i(commited_frame),\
-      .frame_counter_i(frame_counter_selection),\
-          .frame_counter_overflow_i(frame_counter_overflow_selection),\
-          .pe_frame_pulse_global_i(pe_frame_pulse_global),\
-          .pe_clear_intg_global_i(pe_clear_intg_global),\
-          .pe_clear_ro_global_i(pe_clear_ro_global),\
-          .pe_pixel_reset_o(pe_pixel_reset[start_addr+:nr_dbl_col]),\
-          .pe_pixel_addr_i(pe_pixel_addr_i[start_addr*AddrBitWidth+:nr_dbl_col*AddrBitWidth]),\
-          .pe_valid_hit_i(pe_valid_hit_i[start_addr+:nr_dbl_col]),\
-          .pe_clear_intg_o(pe_clear_intg_o[start_addr+:nr_dbl_col]),\
-          .pe_clear_ro_o(pe_clear_ro_o[start_addr+:nr_dbl_col]),\
-          .pe_frame_pulse_o(pe_frame_pulse_o[start_addr+:nr_dbl_col]),\
-          .tx_data_load_word_i(rru_tx_data_load[index]),\
-          .tx_data_valid_o(rru_tx_data_valid[index]),\
-          .tx_data_17b_o(rru_tx_data_17b[index*17+:17]),\
-          .cfg_rru_mode_i(cfg_rru_mode_i)\
+  genvar j;
+  generate
+    for (j = 0; j < 3; j = j + 1) begin : gen_rru_inst
+
+      rru #(
+          .RRUAddr(j),
+          .NumbersOfDoubleColumns(NumbersOfDoubleColumns / 3),
+          .NumbersOfRows(NumbersOfRows),
+          .FifoDepth(FifoDepth)
+      ) rru_inst (
+          .clk_i(clk_base_i),
+          .clk_base_fifo_i(clk_base_fifo_i),
+          .rst_i(rst_i),
+          .any_valid_hit_region_i(any_valid_hit_region[j]),
+          .commited_frame_i(commited_frame),
+          .frame_counter_i(frame_counter_selection),
+          .frame_counter_overflow_i(frame_counter_overflow_selection),
+          .pe_frame_pulse_global_i(pe_frame_pulse_global),
+          .pe_clear_intg_global_i(pe_clear_intg_global),
+          .pe_clear_ro_global_i(pe_clear_ro_global),
+
+          .pe_pixel_reset_o(pe_pixel_reset[(j*(NumbersOfDoubleColumns/3))+:(NumbersOfDoubleColumns/3)]),
+          .pe_clear_ro_o(pe_clear_ro_o[(j*(NumbersOfDoubleColumns/3))+:(NumbersOfDoubleColumns/3)]),
+          .pe_pixel_addr_i(pe_pixel_addr_i[(j*(NumbersOfDoubleColumns/3)*AddrBitWidth)+:(NumbersOfDoubleColumns/3)*AddrBitWidth]),
+          .pe_valid_hit_i(pe_valid_hit_i[(j*(NumbersOfDoubleColumns/3))+:(NumbersOfDoubleColumns/3)]),
+          .pe_clear_intg_o(pe_clear_intg_o[(j*(NumbersOfDoubleColumns/3))+:(NumbersOfDoubleColumns/3)]),
+          .pe_frame_pulse_o(pe_frame_pulse_o[(j*(NumbersOfDoubleColumns/3))+:(NumbersOfDoubleColumns/3)]),
+
+
+          .tx_data_load_word_i(rru_tx_data_load[j]),
+          .tx_data_valid_o(rru_tx_data_valid[j]),
+          .tx_data_17b_o(rru_tx_data_17b[j*17+:17]),
+          .cfg_rru_mode_i(cfg_rru_mode_i)
       );
 
 
-  `RRU_INST(0, (0 * NumbersOfDoubleColumnsPerRRU), NumbersOfDoubleColumnsPerRRU)
-  `RRU_INST(1, (1 * NumbersOfDoubleColumnsPerRRU), NumbersOfDoubleColumnsPerRRU)
-  `RRU_INST(2, (2 * NumbersOfDoubleColumnsPerRRU),
-            (NumbersOfDoubleColumnsPerRRU + NumbersOfDoubleColumnsExtraInLastRRU))
+
+    end
+  endgenerate
 
   // ///////////////////////////////////////////////////////////////////////////////////////////////
   // Top readout FSM
@@ -166,7 +175,7 @@ module tru #(
       .frame_pulse_i(frame_pulse_i),
       .cfg_rru_mode_i(cfg_rru_mode_i),
 
-      .frame_counter_i(frame_counter_wire),
+      .frame_counter_i(frame_counter[3:0]),
       .any_valid_hit_region_i(any_valid_hit_region),  // any valid hit in the entire power unit
 
       .commited_frame_o(commited_frame),
@@ -180,15 +189,18 @@ module tru #(
 
   // ///////////////////////////////////////////////////////////////////////////////////////////////
   // Frame counter
-  frame_counter frame_counter (
-      .clk_i(clk_base_fifo_i),
-      .rst_i(rst_i),
-      .frame_pulse_i(frame_pulse_i),
-
-      .frame_counter_o(frame_counter_wire),
-      .frame_counter_overflow_o(frame_counter_overflow)
+  async_counter #(
+      .CounterBitWidth(5),
+      .CountHigh(1)
+  ) frame_counter_gen (
+      .clock_i (clk_base_fifo_i),
+      .reset_i (rst_i),
+      .signal_i(frame_pulse_i),
+      .count_o (frame_counter)
   );
 
+
+  assign frame_counter_overflow = frame_counter[4];
 
   wire load_xor = |rru_tx_data_load;
 
