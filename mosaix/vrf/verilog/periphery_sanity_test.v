@@ -3,9 +3,9 @@
 
 module periphery_sanity_test;
 
-    parameter NumbersOfDoubleColumns = 32;
-    parameter NumbersOfRows          = 512;
-    parameter AddrBitWidth           = $clog2(NumbersOfRows) + 1;
+    parameter NumberOfDoubleCols = 32;
+    parameter NumberOfRows          = 512;
+    parameter AddrBitWidth           = $clog2(NumberOfRows) + 1;
     parameter NumberOfRRUs           = 3;
     parameter FifoDepth              = 100;
 
@@ -30,12 +30,12 @@ module periphery_sanity_test;
     wire ubias_scwr;     // these interface the unit bias
     wire ubias_scclk;    // these interface the unit bias
 
-    wire [NumbersOfDoubleColumns-1:0]               pe_frame_pulse;     // frame pulse
-    wire [NumbersOfDoubleColumns-1:0]               pe_pixel_reset_bar; // clear pixel per submatrix
-    wire [NumbersOfDoubleColumns-1:0]               pe_clear_intg;      // global integration FF clear; level sensitive
-    wire [NumbersOfDoubleColumns-1:0]               pe_clear_ro;        // global readout FF clear; level sensitive
-    wire [NumbersOfDoubleColumns*AddrBitWidth-1:0]  pe_pixel_addr;      // pixel addr per PE. `AddrBitWidth` addr with depth of `NumberOfRRUs*NumbersOfPePerPixelMatrix`
-    wire [NumbersOfDoubleColumns-1:0]               pe_valid_hit;        // high if there is data
+    wire [NumberOfDoubleCols-1:0]               pe_frame_pulse;     // frame pulse
+    wire [NumberOfDoubleCols-1:0]               pe_pixel_reset_bar; // clear pixel per submatrix
+    wire [NumberOfDoubleCols-1:0]               pe_clear_intg;      // global integration FF clear; level sensitive
+    wire [NumberOfDoubleCols-1:0]               pe_clear_ro;        // global readout FF clear; level sensitive
+    wire [NumberOfDoubleCols*AddrBitWidth-1:0]  pe_pixel_addr;      // pixel addr per PE. `AddrBitWidth` addr with depth of `NumberOfRRUs*NumbersOfPePerPixelMatrix`
+    wire [NumberOfDoubleCols-1:0]               pe_valid_hit;        // high if there is data
 
 `ifdef TMR
 
@@ -43,8 +43,8 @@ module periphery_sanity_test;
     periphery
     `ifndef NETLIST
         #(
-        .NumbersOfDoubleColumns(NumbersOfDoubleColumns),
-        .NumbersOfRows(NumbersOfRows),
+        .NumberOfDoubleCols(NumbersOfDoubleColumns),
+        .NumberOfRows(NumbersOfRows),
         .AddrBitWidth(AddrBitWidth),
         .FifoDepth(FifoDepth)
     )
@@ -80,15 +80,15 @@ module periphery_sanity_test;
 
   // pixel matrix model
 pixel_matrix_hl_model #(
-    .NumbersOfDoubleColumns(NumbersOfDoubleColumns),
-    .NumbersOfRows(NumbersOfRows)
+    .NumberOfDoubleCols(NumbersOfDoubleColumns),
+    .NumberOfRows(NumbersOfRows)
   ) pixel_matrix_inst (
     // inouts
     .pe_frame_pulse_i(pe_frame_pulse),  // frame pulse
     .pe_pixel_reset_bar_i(pe_pixel_reset_bar),  // clear pixel per submatrix
     .pe_clear_intg_i(pe_clear_intg), // global integration FF clear, level sensitive
     .pe_clear_ro_i(pe_clear_ro),   // global readout FF clear, level sensitive
-    .pe_pixel_addr_o(pe_pixel_addr), // pixel addr per PE. `AddrBitWidth` addr with depth of `NumbersOfDoubleColumns`
+    .pe_pixel_addr_o(pe_pixel_addr), // pixel addr per PE. `AddrBitWidth` addr with depth of `NumberOfDoubleCols`
     .pe_valid_hit_o(pe_valid_hit)  // high if there is data
 );
 

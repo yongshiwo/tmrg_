@@ -191,8 +191,8 @@ module periphery #(
   // top readout unit (includes regional readout unit)
   wire cfg_wr_rru_mode;  // 0 -> frame crop, 1 -> frame drop
   tru #(
-      .NumbersOfDoubleColumns(NumberOfDoubleCols),
-      .NumbersOfRows(NumberOfRows),
+      .NumberOfDoubleCols(NumberOfDoubleCols),
+      .NumberOfRows(NumberOfRows),
       .FifoDepth(FifoDepth)
   ) tru (
       .clk_base_i(clk_base),
@@ -219,8 +219,8 @@ module periphery #(
   // matrix controller block
   // it controls the PULSE_EN, MASK, etc
   matrix_controller #(
-      .NumbersOfDoubleColumns(NumberOfDoubleCols),
-      .NumbersOfRows(NumberOfRows)
+      .NumberOfDoubleCols(NumberOfDoubleCols),
+      .NumberOfRows(NumberOfRows)
   ) matrix_controller_inst (
       .clk(clk_base),
       .rst(rst)

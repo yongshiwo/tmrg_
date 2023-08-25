@@ -3,8 +3,8 @@
 
 module mosaix_sanity_test;
 
-  localparam NumbersOfDoubleColumns = 32;
-  localparam NumbersOfRows = 512;
+  localparam NumberOfDoubleCols = 32;
+  localparam NumberOfRows = 512;
   localparam FifoDepth = 100;
   localparam SensorTileIndex = 4;
 
