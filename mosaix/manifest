@@ -6,7 +6,6 @@ from tmake import use, target, env, test, load
 
 load("../tools/tmake_tpsco65isc_flowkit")         # load the flow external to tmake repo
 load("../tools/tpsco65isc_base/tmake_tpsco65isc") # load tpsco65isc library manifest
-load("../pixel_matrices/pixel_matrix_skeleton")   # Pixel matrix skeleton
 load("../pixel_matrices/pixel_matrix_hl_model")   # Pixel matrix high level model
 load("../fifos_collection/scfifo_ff")             # flip-flop based fifo
 load("../fifos_collection/scfifo_lat")            # latched based fifo
@@ -112,7 +111,7 @@ test(
   name="sanity_test",
   includes=["periphery_base_env"],
   vrf_files=["vrf/verilog/periphery_sanity_test.v"],
-  vrf_libs=["pixel_matrix_skeleton"],
+  vrf_libs=["pixel_matrix_hl_model"],
   default_sim="xcelium"
 )
 
@@ -130,7 +129,6 @@ target(
   ],
   libs=[
     "TPS65ISC_STD_12T_1P2V_LVT",
-    "pixel_matrix_skeleton",
     "pixel_matrix_hl_model",
   ]
 )

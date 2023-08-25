@@ -79,7 +79,7 @@ module periphery_sanity_test;
 `endif
 
   // pixel matrix model
-  pixel_matrix_skeleton #(
+pixel_matrix_hl_model #(
     .NumbersOfDoubleColumns(NumbersOfDoubleColumns),
     .NumbersOfRows(NumbersOfRows)
   ) pixel_matrix_inst (
