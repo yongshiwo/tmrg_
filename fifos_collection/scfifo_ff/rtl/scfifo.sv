@@ -43,7 +43,7 @@ logic [$clog2(FIFO_DEPTH)-1:0] rd_pointer;
 logic [$clog2(FIFO_DEPTH)-1:0] wr_pointer;
 
 localparam [$clog2(FIFO_DEPTH):0] FULL_CNT  = FIFO_DEPTH;
-localparam [$clog2(FIFO_DEPTH):0] AFULL_CNT = FIFO_DEPTH -1;
+localparam [$clog2(FIFO_DEPTH):0] AFULL_CNT = FIFO_DEPTH -2;
 localparam EMPTY_CNT = {($clog2(FIFO_DEPTH)+1){1'b0}};
 
 //=============================================================================
