@@ -1,0 +1,30 @@
+// Automatically generated. Edit at your own risk.
+
+`ifdef TMR
+  @(posedge physics_data_test_no_sc.dut.frame_pulseA);
+`else
+  @(posedge physics_data_test_no_sc.dut.frame_pulse);
+`endif
+
+`ifdef TMR
+  @(negedge physics_data_test_no_sc.dut.frame_pulseA);
+`else
+  @(negedge physics_data_test_no_sc.dut.frame_pulse);
+`endif
+
+
+`ifdef TMR
+  @(posedge physics_data_test_no_sc.dut.frame_pulseA);
+`else
+  @(posedge physics_data_test_no_sc.dut.frame_pulse);
+`endif
+force    `PIX_INJ_PATH_LEFT(0, 0) = 1;
+
+
+`ifdef TMR
+  @(negedge physics_data_test_no_sc.dut.frame_pulseA);
+`else
+  @(negedge physics_data_test_no_sc.dut.frame_pulse);
+`endif
+
+release  `PIX_INJ_PATH_LEFT(0, 0);

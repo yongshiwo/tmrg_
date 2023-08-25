@@ -251,12 +251,12 @@ module physics_data_test_no_sc;
   ) pixel_matrix (
     // inouts
 
-       .perip_frame_i(),  // frame pulse
-       .perip_pix_rst_i(),  // clear pixel per submatrix
-       .perip_clr_int_i(), // global integration FF clear, level sensitive
-       .perip_clr_ro_i(),   // global readout FF clear, level sensitive
-       .perip_hit_row_addr_o(), // pixel addr per PE. `AddrBitWidth` addr with depth of `NumberOfDoubleCols`
-       .perip_hit_valid_o(),  // high if there is data
+       .perip_frame_i(perip_frame),  // frame pulse
+       .perip_pix_rst_i(perip_pix_rst),  // clear pixel per submatrix
+       .perip_clr_int_i(perip_clr_int), // global integration FF clear, level sensitive
+       .perip_clr_ro_i(perip_clr_ro),   // global readout FF clear, level sensitive
+       .perip_hit_row_addr_o(perip_hit_row_addr), // pixel addr per PE. `AddrBitWidth` addr with depth of `NumberOfDoubleCols`
+       .perip_hit_valid_o(perip_hit_valid),  // high if there is data
 
        .perip_pulse_cmd_i(0),
        .perip_dpulse_sel_i(0),
