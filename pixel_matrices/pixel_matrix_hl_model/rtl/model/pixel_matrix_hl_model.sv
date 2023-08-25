@@ -128,7 +128,7 @@ module pixel_matrix_hl_model #(
     //Integration register
     assign i_reg_q_b    = ~i_reg_q;
     assign i_reg_d      = i_reg_q_b;
-    assign i_reg_ck     = `MUX(i_reg_q_b, frame_b, disc_out_b); //TODO: Add support for dpulse
+    assign i_reg_ck     = ~(`MUX(i_reg_q_b, frame_b, disc_out_b)); //TODO: Add support for dpulse
 
     always @(i_reg_ck or clr_int_b) begin
         foreach(i_reg_q[row,col]) begin
@@ -144,7 +144,7 @@ module pixel_matrix_hl_model #(
     //Readout register
     assign r_reg_q_b    = ~r_reg_q;
     assign r_reg_d      = `NOR(i_reg_q_b, r_reg_q);
-    assign r_reg_ck     = `MUX(r_reg_q_b, pix_rst_b, frame_b);
+    assign r_reg_ck     = ~(`MUX(r_reg_q_b, pix_rst_b, frame_b));
 
     always @(r_reg_ck or clr_ro_b) begin
         foreach(r_reg_q[row,col]) begin
