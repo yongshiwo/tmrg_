@@ -51,10 +51,11 @@ module rru_sm #(
     output wire tx_data_valid_o,
     output wire [16:0] tx_data_17b_o,
 
-    output wire [NumberOfDoubleCols-1:0] pe_frame_pulse_o,  // gated frame pulse to the PE
-    output wire [NumberOfDoubleCols-1:0] pe_pixel_reset_o,  // gated pixel_reset pulse to PE
-    output wire [NumberOfDoubleCols-1:0] pe_clear_intg_o,  // gated general intg clear
-    output wire [NumberOfDoubleCols-1:0] pe_clear_ro_o  // gted generat ro clear
+    output wire [NumberOfDoubleCols-1:0] perip_frame_o,    // gated frame pulse to the PE
+    output wire [NumberOfDoubleCols-1:0] perip_pix_rst_o,  // gated pixel_reset pulse to PE
+    output wire [NumberOfDoubleCols-1:0] perip_clr_int_o,  // gated general intg clear
+    output wire [NumberOfDoubleCols-1:0] perip_clr_ro_o    // gted generat ro clear
+
 
 );
 
@@ -269,11 +270,11 @@ module rru_sm #(
   //assign written_frame_counter_current = (written_frame_counter + 1);
 
   //!fifo_almost_full was included to avoid 1 second glitchs due to the #1 delay of the signal pe_pixel_reset
-  assign pe_pixel_reset_o = (clk_i && !fifo_almost_full) ? pe_pixel_reset : 0;
+  assign perip_pix_rst_o = (clk_i && !fifo_almost_full) ? pe_pixel_reset : 0;
 
-  assign pe_clear_intg_o = {NumberOfDoubleCols{pe_clear_intg_global_i}};
-  assign pe_clear_ro_o = {NumberOfDoubleCols{pe_clear_ro_global_i}};
+  assign perip_clr_int_o = {NumberOfDoubleCols{pe_clear_intg_global_i}};
+  assign perip_clr_ro_o  = {NumberOfDoubleCols{pe_clear_ro_global_i}};
 
-  assign pe_frame_pulse_o = {NumberOfDoubleCols{pe_frame_pulse_global_i}};
+  assign perip_frame_o   = {NumberOfDoubleCols{pe_frame_pulse_global_i}};
 
 endmodule

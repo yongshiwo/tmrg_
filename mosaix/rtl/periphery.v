@@ -67,6 +67,17 @@ module periphery #(
     output wire [SColRowAddrBitW-1:0]                       perip_cfg_row_addr_o    // row address where cfg_pulse_en and cfg_mask have to be applied
 );
 
+  // ///////////////////////////////////////////////////////////////////////////////////////////////
+  // tmrg default triplicate
+  // tmrg do_not_triplicate clk_base_fifo_i
+  // tmrg do_not_triplicate pe_frame_pulse_o
+  // tmrg do_not_triplicate pe_pixel_reset_bar_o
+  // tmrg do_not_triplicate pe_clear_intg_o
+  // tmrg do_not_triplicate pe_clear_ro_o
+  // tmrg do_not_triplicate pe_frame_pulse_o
+  // tmrg do_not_triplicate pe_pixel_addr_i
+  // tmrg do_not_triplicate pe_valid_hit_i
+
   // wire definitions
   wire rst;
 
@@ -201,12 +212,12 @@ module periphery #(
       .rst_i(rst),
       .frame_pulse_i(frame_pulse),
 
-      .pe_frame_pulse_o(),
-      .pe_pixel_reset_bar_o(),
-      .pe_clear_intg_o(),
-      .pe_clear_ro_o(),
-      .pe_pixel_addr_i(),
-      .pe_valid_hit_i(),
+      .perip_frame_o(perip_frame_o),
+      .perip_pix_rst_o(perip_pix_rst_o),
+      .perip_clr_int_o(perip_clr_int_o),
+      .perip_clr_ro_o(perip_clr_ro_o),
+      .perip_hit_row_addr_i(perip_hit_row_addr_i),
+      .perip_hit_valid_i(perip_hit_valid_i),
 
       .tx_data_o(sbb_tx_data),
 

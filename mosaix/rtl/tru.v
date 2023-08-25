@@ -42,12 +42,12 @@ module tru #(
     input wire clk_ser_i,  // clk160M
     input wire rst_i,  // reset
     input wire frame_pulse_i,  // frame pulse
-    output wire [NumberOfDoubleCols-1:0] pe_frame_pulse_o,  // frame pulse
-    output wire [NumberOfDoubleCols-1:0] pe_pixel_reset_bar_o,  // clear pixel per submatrix
-    output wire [NumberOfDoubleCols-1:0] pe_clear_intg_o, // global integration FF clear, level sensitive
-    output wire [NumberOfDoubleCols-1:0] pe_clear_ro_o,   // global readout FF clear, level sensitive
-    input  wire [NumberOfDoubleCols*AddrBitWidth-1:0] pe_pixel_addr_i, // pixel addr per PE. `AddrBitWidth` addr with depth of 3*NumbersOfPePerPixelMatrix`
-    input wire [NumberOfDoubleCols-1:0] pe_valid_hit_i,  // high if there is data
+    output wire [NumberOfDoubleCols-1:0] perip_frame_o,  // frame pulse
+    output wire [NumberOfDoubleCols-1:0] perip_pix_rst_o,  // clear pixel per submatrix
+    output wire [NumberOfDoubleCols-1:0] perip_clr_int_o, // global integration FF clear, level sensitive
+    output wire [NumberOfDoubleCols-1:0] perip_clr_ro_o,   // global readout FF clear, level sensitive
+    input  wire [NumberOfDoubleCols*AddrBitWidth-1:0] perip_hit_row_addr_i, // pixel addr per PE. `AddrBitWidth` addr with depth of 3*NumbersOfPePerPixelMatrix`
+    input wire [NumberOfDoubleCols-1:0] perip_hit_valid_i,  // high if there is data
     output wire tx_data_o,  // output serialized data at 160 Mbps
 
     // configuration bits
@@ -56,12 +56,11 @@ module tru #(
     input wire cfg_rru_mode_i  // 0 -> frame crop, 1 -> frame drop
 );
 
+
   // ///////////////////////////////////////////////////////////////////////////////////////////////
   // tmrg default triplicate
   // tmrg do_not_triplicate clk_base_fifo_i
 
-  wire [NumberOfDoubleCols-1:0] pe_pixel_reset;
-  assign pe_pixel_reset_bar_o = ~pe_pixel_reset;
 
   // ///////////////////////////////////////////////////////////////////////////////////////////////
   // Regional Readout Unit
@@ -103,7 +102,7 @@ module tru #(
     for (i = 0; i < 3; i = i + 1) begin : gen_any_validhit_wire
 
       // Regional Readout Unit State Machine (or packet formatter?)
-      assign any_valid_hit_region[i] = |pe_valid_hit_i[(i*NumberOfDoubleColsPerRRU)+:NumberOfDoubleColsPerRRU];  // aka fast-or
+      assign any_valid_hit_region[i] = |perip_hit_valid_i[(i*NumberOfDoubleColsPerRRU)+:NumberOfDoubleColsPerRRU];  // aka fast-or
     end
   endgenerate
 
@@ -128,12 +127,14 @@ module tru #(
           .pe_clear_intg_global_i(pe_clear_intg_global),
           .pe_clear_ro_global_i(pe_clear_ro_global),
 
-          .pe_pixel_reset_o(pe_pixel_reset[(j*(NumberOfDoubleCols/3))+:(NumberOfDoubleCols/3)]),
-          .pe_clear_ro_o(pe_clear_ro_o[(j*(NumberOfDoubleCols/3))+:(NumberOfDoubleCols/3)]),
-          .pe_pixel_addr_i(pe_pixel_addr_i[(j*(NumberOfDoubleCols/3)*AddrBitWidth)+:(NumberOfDoubleCols/3)*AddrBitWidth]),
-          .pe_valid_hit_i(pe_valid_hit_i[(j*(NumberOfDoubleCols/3))+:(NumberOfDoubleCols/3)]),
-          .pe_clear_intg_o(pe_clear_intg_o[(j*(NumberOfDoubleCols/3))+:(NumberOfDoubleCols/3)]),
-          .pe_frame_pulse_o(pe_frame_pulse_o[(j*(NumberOfDoubleCols/3))+:(NumberOfDoubleCols/3)]),
+          .perip_frame_o(perip_frame_o[(j*(NumberOfDoubleCols/3))+:(NumberOfDoubleCols/3)]),
+          .perip_pix_rst_o(perip_pix_rst_o[(j*(NumberOfDoubleCols/3))+:(NumberOfDoubleCols/3)]),
+          .perip_clr_int_o(perip_clr_int_o[(j*(NumberOfDoubleCols/3))+:(NumberOfDoubleCols/3)]),
+          .perip_clr_ro_o(perip_clr_ro_o[(j*(NumberOfDoubleCols/3))+:(NumberOfDoubleCols/3)]),
+          .perip_hit_row_addr_i(perip_hit_row_addr_i[(j*(NumberOfDoubleCols/3)*AddrBitWidth)+:(NumberOfDoubleCols/3)*AddrBitWidth]),
+          .perip_hit_valid_i(perip_hit_valid_i[(j*(NumberOfDoubleCols/3))+:(NumberOfDoubleCols/3)]),
+
+
 
 
           .tx_data_load_word_i(rru_tx_data_load[j]),

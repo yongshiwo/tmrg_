@@ -1,24 +1,15 @@
 `timescale 1ps / 1ps
 
-`ifdef PIXEL_MATRIX_MODEL_SKELETON
-  `define PIXEL_MATRIX_MODEL pixel_matrix_skeleton
-  `define PIX_INJ_PATH_LEFT(r,dc)  physics_data_test_no_sc.pixel_matrix.gen_pixel_double_column[dc].double_column.gen_pixels[r].pixel_left.i_hit
-  `define PIX_INJ_PATH_RIGHT(r,dc) physics_data_test_no_sc.pixel_matrix.gen_pixel_double_column[dc].double_column.gen_pixels[r].pixel_left.i_hit
-`elsif PIXEL_MATRIX_MODEL_HL_MODEL
-  `define PIXEL_MATRIX_MODEL pixel_matrix_hl_model
-  `define PIX_INJ_PATH_LEFT(r,dc)  physics_data_test_no_sc.pixel_matrix.disc_out[r][2*dc]
-  `define PIX_INJ_PATH_RIGHT(r,dc) physics_data_test_no_sc.pixel_matrix.disc_out[r][2*dc+1]
-`else
-  `define PIXEL_MATRIX_MODEL pixel_matrix_skeleton
-  `define PIX_INJ_PATH_LEFT(r,dc)  physics_data_test_no_sc.pixel_matrix.gen_pixel_double_column[dc].double_column.gen_pixels[r].pixel_left.i_hit
-  `define PIX_INJ_PATH_RIGHT(r,dc) physics_data_test_no_sc.pixel_matrix.gen_pixel_double_column[dc].double_column.gen_pixels[r].pixel_left.i_hit
-`endif
+`define PIXEL_MATRIX_MODEL pixel_matrix_hl_model
+`define PIX_INJ_PATH_LEFT(r,dc)  physics_data_test.pixel_matrix.disc_out[r][2*dc]
+`define PIX_INJ_PATH_RIGHT(r,dc) physics_data_test.pixel_matrix.disc_out[r][2*dc+1]
+
 module physics_data_test_no_sc;
 
 
-    parameter NumbersOfDoubleColumns = 78;
-    parameter NumbersOfRows          = 427;
-    parameter AddrBitWidth           = $clog2(NumbersOfRows) + 1;
+    parameter NumberOfDoubleCols = 78;
+    parameter NumberOfRows          = 427;
+    parameter AddrBitWidth           = $clog2(NumberOfRows) + 1;
     parameter FifoDepth              = 128;
     parameter ModeOfOperation        = 1;
 
@@ -76,20 +67,20 @@ module physics_data_test_no_sc;
     wire ubias_scclkB;    // these interface the unit bias
     wire ubias_scclkC;    // these interface the unit bias
 
-    wire [NumbersOfDoubleColumns-1:0]               pe_frame_pulseA;     // frame pulse
-    wire [NumbersOfDoubleColumns-1:0]               pe_frame_pulseB;     // frame pulse
-    wire [NumbersOfDoubleColumns-1:0]               pe_frame_pulseC;     // frame pulse
-    wire [NumbersOfDoubleColumns-1:0]               pe_pixel_reset_barA; // clear pixel per submatrix
-    wire [NumbersOfDoubleColumns-1:0]               pe_pixel_reset_barB; // clear pixel per submatrix
-    wire [NumbersOfDoubleColumns-1:0]               pe_pixel_reset_barC; // clear pixel per submatrix
-    wire [NumbersOfDoubleColumns-1:0]               pe_clear_intgA;     // global integration FF clear; level sensitive
-    wire [NumbersOfDoubleColumns-1:0]               pe_clear_intgB;     // global integration FF clear; level sensitive
-    wire [NumbersOfDoubleColumns-1:0]               pe_clear_intgC;     // global integration FF clear; level sensitive
-    wire [NumbersOfDoubleColumns-1:0]               pe_clear_roA;     // global readout FF clear; level sensitive
-    wire [NumbersOfDoubleColumns-1:0]               pe_clear_roB;     // global readout FF clear; level sensitive
-    wire [NumbersOfDoubleColumns-1:0]               pe_clear_roC;     // global readout FF clear; level sensitive
-    wire [NumbersOfDoubleColumns*AddrBitWidth-1:0]  pe_pixel_addr;     // pixel addr per PE. `AddrBitWidth` addr with depth of 3*NumbersOfPePerPixelMatrix`
-    wire [NumbersOfDoubleColumns-1:0]               pe_valid_hit;      // high if there is data
+    wire [NumberOfDoubleCols-1:0]               perip_frameA;     // frame pulse
+    wire [NumberOfDoubleCols-1:0]               perip_frameB;     // frame pulse
+    wire [NumberOfDoubleCols-1:0]               perip_frameC;     // frame pulse
+    wire [NumberOfDoubleCols-1:0]               perip_pix_rstA; // clear pixel per submatrix
+    wire [NumberOfDoubleCols-1:0]               perip_pix_rstB; // clear pixel per submatrix
+    wire [NumberOfDoubleCols-1:0]               perip_pix_rstC; // clear pixel per submatrix
+    wire [NumberOfDoubleCols-1:0]               perip_clr_intA;     // global integration FF clear; level sensitive
+    wire [NumberOfDoubleCols-1:0]               perip_clr_intB;     // global integration FF clear; level sensitive
+    wire [NumberOfDoubleCols-1:0]               perip_clr_intC;     // global integration FF clear; level sensitive
+    wire [NumberOfDoubleCols-1:0]               perip_clr_roA;     // global readout FF clear; level sensitive
+    wire [NumberOfDoubleCols-1:0]               perip_clr_roB;     // global readout FF clear; level sensitive
+    wire [NumberOfDoubleCols-1:0]               perip_clr_roC;     // global readout FF clear; level sensitive
+    wire [NumberOfDoubleCols*AddrBitWidth-1:0]  perip_hit_row_addr;     // pixel addr per PE. `AddrBitWidth` addr with depth of 3*NumbersOfPePerPixelMatrix`
+    wire [NumberOfDoubleCols-1:0]               perip_hit_valid;      // high if there is data
 
 
 
@@ -112,12 +103,12 @@ module physics_data_test_no_sc;
     wire ubias_scwr;     // these interface the unit bias
     wire ubias_scclk;    // these interface the unit bias
 
-    wire [NumbersOfDoubleColumns-1:0]               pe_frame_pulse;     // frame pulse
-    wire [NumbersOfDoubleColumns-1:0]               pe_pixel_reset_bar; // clear pixel per submatrix
-    wire [NumbersOfDoubleColumns-1:0]               pe_clear_intg;      // global integration FF clear; level sensitive
-    wire [NumbersOfDoubleColumns-1:0]               pe_clear_ro;        // global readout FF clear; level sensitive
-    wire [NumbersOfDoubleColumns*AddrBitWidth-1:0]  pe_pixel_addr;      // pixel addr per PE. `AddrBitWidth` addr with depth of 3*NumbersOfPePerPixelMatrix`
-    wire [NumbersOfDoubleColumns-1:0]               pe_valid_hit;        // high if there is data
+    wire [NumberOfDoubleCols-1:0]               perip_frame;     // frame pulse
+    wire [NumberOfDoubleCols-1:0]               perip_pix_rst; // clear pixel per submatrix
+    wire [NumberOfDoubleCols-1:0]               perip_clr_int;      // global integration FF clear; level sensitive
+    wire [NumberOfDoubleCols-1:0]               perip_clr_ro;        // global readout FF clear; level sensitive
+    wire [NumberOfDoubleCols*AddrBitWidth-1:0]  perip_hit_row_addr;      // pixel addr per PE. `AddrBitWidth` addr with depth of 3*NumbersOfPePerPixelMatrix`
+    wire [NumberOfDoubleCols-1:0]               perip_hit_valid;        // high if there is data
 
   `endif
 
@@ -126,8 +117,8 @@ module physics_data_test_no_sc;
     periphery_no_scTMR
     `ifndef NETLIST
         #(
-        .NumbersOfDoubleColumns(NumbersOfDoubleColumns),
-        .NumbersOfRows(NumbersOfRows),
+        .NumberOfDoubleCols(NumberOfDoubleCols),
+        .NumberOfRows(NumberOfRows),
         .AddrBitWidth(AddrBitWidth),
         .FifoDepth(FifoDepth)
     )
@@ -192,33 +183,33 @@ module physics_data_test_no_sc;
         .ubias_scclk_oA(ubias_scclkA),
     .ubias_scclk_oB(ubias_scclkB),
     .ubias_scclk_oC(ubias_scclkC),
-        .pe_frame_pulse_oA(pe_frame_pulseA),
-    .pe_frame_pulse_oB(pe_frame_pulseB),
-    .pe_frame_pulse_oC(pe_frame_pulseC),
-        .pe_pixel_reset_bar_oA(pe_pixel_reset_barA),
-    .pe_pixel_reset_bar_oB(pe_pixel_reset_barB),
-    .pe_pixel_reset_bar_oC(pe_pixel_reset_barC),
+        .perip_frame_oA(perip_frameA),
+    .perip_frame_oB(perip_frameB),
+    .perip_frame_oC(perip_frameC),
+        .perip_pix_rst_oA(perip_pix_rstA),
+    .perip_pix_rst_oB(perip_pix_rstB),
+    .perip_pix_rst_oC(perip_pix_rstC),
 
-        .pe_clear_intg_oA(pe_clear_intgA),
-    .pe_clear_intg_oB(pe_clear_intgB),
-    .pe_clear_intg_oC(pe_clear_intgC),
-        .pe_clear_ro_oA(pe_clear_roA),
-    .pe_clear_ro_oB(pe_clear_roB),
-    .pe_clear_ro_oC(pe_clear_roC),
-        .pe_pixel_addr_iA(pe_pixel_addr),
-    .pe_pixel_addr_iB(pe_pixel_addr),
-    .pe_pixel_addr_iC(pe_pixel_addr),
-        .pe_valid_hit_iA(pe_valid_hit),
-    .pe_valid_hit_iB(pe_valid_hit),
-    .pe_valid_hit_iC(pe_valid_hit)
+        .perip_clr_int_oA(perip_clr_intA),
+    .perip_clr_int_oB(perip_clr_intB),
+    .perip_clr_int_oC(perip_clr_intC),
+        .perip_clr_ro_oA(perip_clr_roA),
+    .perip_clr_ro_oB(perip_clr_roB),
+    .perip_clr_ro_oC(perip_clr_roC),
+        .perip_hit_row_addr_iA(perip_hit_row_addr),
+    .perip_hit_row_addr_iB(perip_hit_row_addr),
+    .perip_hit_row_addr_iC(perip_hit_row_addr),
+        .perip_hit_valid_iA(perip_hit_valid),
+    .perip_hit_valid_iB(perip_hit_valid),
+    .perip_hit_valid_iC(perip_hit_valid)
     );
 
   `else
     periphery_no_sc
     `ifndef NETLIST
         #(
-        .NumbersOfDoubleColumns(NumbersOfDoubleColumns),
-        .NumbersOfRows(NumbersOfRows),
+        .NumberOfDoubleCols(NumberOfDoubleCols),
+        .NumberOfRows(NumberOfRows),
         .AddrBitWidth(AddrBitWidth),
         .FifoDepth(FifoDepth)
     )
@@ -243,38 +234,50 @@ module physics_data_test_no_sc;
         .ubias_scrst_o(ubias_scrst),
         .ubias_scwr_o(ubias_scwr),
         .ubias_scclk_o(ubias_scclk),
-        .pe_frame_pulse_o(pe_frame_pulse),
-        .pe_pixel_reset_bar_o(pe_pixel_reset_bar),
-        .pe_clear_intg_o(pe_clear_intg),
-        .pe_clear_ro_o(pe_clear_ro),
-        .pe_pixel_addr_i(pe_pixel_addr),
-        .pe_valid_hit_i(pe_valid_hit)
+        .perip_frame_o(perip_frame),
+        .perip_pix_rst_o(perip_pix_rst),
+        .perip_clr_int_o(perip_clr_int),
+        .perip_clr_ro_o(perip_clr_ro),
+        .perip_hit_row_addr_i(perip_hit_row_addr),
+        .perip_hit_valid_i(perip_hit_valid)
+
     );
   `endif
 
   // pixel matrix model
   `PIXEL_MATRIX_MODEL #(
-    .NumbersOfDoubleColumns(NumbersOfDoubleColumns),
-    .NumbersOfRows(NumbersOfRows)
+    .NumberOfDoubleCols(NumberOfDoubleCols),
+    .NumberOfRows(NumberOfRows)
   ) pixel_matrix (
     // inouts
-    `ifdef TMR
-      .pe_frame_pulse_i(pe_frame_pulseA),  // frame pulse
-      .pe_pixel_reset_bar_i(pe_pixel_reset_barA),  // clear pixel per submatrix
-      .pe_clear_intg_i(pe_clear_intgA), // global integration FF clear, level sensitive
-      .pe_clear_ro_i(pe_clear_roA),   // global readout FF clear, level sensitive
-      .pe_pixel_addr_o(pe_pixel_addr), // pixel addr per PE. `AddrBitWidth` addr with depth of `NumbersOfDoubleColumns`
-      .pe_valid_hit_o(pe_valid_hit)  // high if there is data
 
-    `else
-      .pe_frame_pulse_i(pe_frame_pulse),  // frame pulse
-      .pe_pixel_reset_bar_i(pe_pixel_reset_bar),  // clear pixel per submatrix
-      .pe_clear_intg_i(pe_clear_intg), // global integration FF clear, level sensitive
-      .pe_clear_ro_i(pe_clear_ro),   // global readout FF clear, level sensitive
-      .pe_pixel_addr_o(pe_pixel_addr), // pixel addr per PE. `AddrBitWidth` addr with depth of `NumbersOfDoubleColumns`
-      .pe_valid_hit_o(pe_valid_hit)  // high if there is data
+       .perip_frame_i(),  // frame pulse
+       .perip_pix_rst_i(),  // clear pixel per submatrix
+       .perip_clr_int_i(), // global integration FF clear, level sensitive
+       .perip_clr_ro_i(),   // global readout FF clear, level sensitive
+       .perip_hit_row_addr_o(), // pixel addr per PE. `AddrBitWidth` addr with depth of `NumberOfDoubleCols`
+       .perip_hit_valid_o(),  // high if there is data
 
-    `endif
+       .perip_pulse_cmd_i(0),
+       .perip_dpulse_sel_i(0),
+
+       .perip_cfg_data_i(0),
+       .perip_cfg_col_sel_i(0),
+       .perip_cfg_pulse_en_i(0),
+       .perip_cfg_mask_i(0),
+       .perip_cfg_row_addr_i(0),
+
+       .ubias_ibias_i(),
+       .ubias_ireset_i(),
+       .ubias_idb_i(),
+       .ubias_ibiasn_i(),
+       .ubias_vs_i(),
+       .ubias_vrcas_i(),
+       .ubias_vcasb_i(),
+       .ubias_vcasn_i(),
+       .ubias_vpulseh_i(),
+       .ubias_vpulsel_i()
+
 
   );
 
