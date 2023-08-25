@@ -140,6 +140,7 @@ target(
     rtl_files=mosaix_rtl_files,
     includes=[
         "sensor_tile",
+        "lec",
     ],
     libs=[
         "TPS65ISC_STD_12T_1P2V_LVT",
