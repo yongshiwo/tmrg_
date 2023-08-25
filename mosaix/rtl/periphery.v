@@ -54,17 +54,17 @@ module periphery #(
 
     output wire [NumberOfDoubleCols-1:0] perip_frame_o,  // frame pulse
     output wire [NumberOfDoubleCols-1:0] perip_pix_rst_o,  // clear pixel after readout
-    output wire [NumberOfDoubleCols-1:0]                    perip_clr_int_o,        // global integration FF clear, level sensitive
-    output wire [NumberOfDoubleCols-1:0]                    perip_clr_ro_o,         // global readout FF clear, level sensitive
-    input  wire [NumberOfDoubleCols*DColRowAddrBitW-1:0]    perip_hit_row_addr_i,   // row addr of pixel with a hti (1 per double col)
+    output wire [NumberOfDoubleCols-1:0] perip_clr_int_o,// global integration FF clear, level sensitive
+    output wire [NumberOfDoubleCols-1:0] perip_clr_ro_o, // global readout FF clear, level sensitive
+    input wire [NumberOfDoubleCols*DColRowAddrBitW-1:0] perip_hit_row_addr_i, // row addr of pixel with a hti (1 per double col)
     input wire [NumberOfDoubleCols-1:0] perip_hit_valid_i,  // high if there is data
     output wire [NumberOfDoubleCols-1:0] perip_pulse_cmd_o,  // Pulse command
     output wire perip_dpulse_sel_o,  // Pulse command drives dpulse instead of apulse
     output wire perip_cfg_data_o,  // configuration data
-    output wire [NumberOfCols-1:0]                          perip_cfg_col_sel_o,    // col address where configuration has to be applied
+    output wire [NumberOfCols-1:0] perip_cfg_col_sel_o, // col address where configuration has to be applied
     output wire perip_cfg_pulse_en_o,  // select pulse_en latch
     output wire perip_cfg_mask_o,  // select mask latch
-    output wire [SColRowAddrBitW-1:0]                       perip_cfg_row_addr_o    // row address where cfg_pulse_en and cfg_mask have to be applied
+    output wire [SColRowAddrBitW-1:0] perip_cfg_row_addr_o // row address where cfg_pulse_en and cfg_mask have to be applied
 );
 
   // wire definitions

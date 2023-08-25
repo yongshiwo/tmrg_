@@ -93,10 +93,6 @@ module sensor_tile #(
 
   wire [7:0] tile_addr_per_side, tile_addr_ubias_side;  // {rsu(4b), top_bottom(1b), tile(2b)}
 
-  wire ubias_scclk_per_side, ubias_scclk_ubias_side;
-  wire ubias_scrst_per_side, ubias_scrst_ubias_side;
-  wire ubias_scwr_per_side, ubias_scwr_ubias_side;
-  wire ubias_scrd_per_side, ubias_scrd_ubias_side;
   wire ubias_scclk;
   wire ubias_scrst;
   wire ubias_scwr;
@@ -209,10 +205,10 @@ module sensor_tile #(
       .sbb_tx_data_p_o(sbb_tx_data_p_o),
       .sbb_tx_data_n_o(sbb_tx_data_n_o),
 
-      .ubias_scclk_o(ubias_scclk_per_side),
-      .ubias_scrst_o(ubias_scrst_per_side),
-      .ubias_scwr_o (ubias_scwr_per_side),
-      .ubias_scrd_i (ubias_scrd_per_side),
+      .ubias_scclk_o(ubias_scclk),
+      .ubias_scrst_o(ubias_scrst),
+      .ubias_scwr_o (ubias_scwr),
+      .ubias_scrd_i (ubias_scrd),
 
       .perip_frame_o       (perip_frame),
       .perip_pix_rst_o     (perip_pix_rst),
