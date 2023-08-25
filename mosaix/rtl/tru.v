@@ -30,8 +30,8 @@ module tru #(
 
     parameter AddrBitWidth = $clog2(NumberOfRows) + 1,
     parameter NumberOfRRUs = 3,
-    parameter NumberOfDoubleColsPerRRU = NumbersOfDoubleColumns / NumberOfRRUs,
-    parameter NumberOfDoubleColsExtraInLastRRU = NumbersOfDoubleColumns - NumbersOfDoubleColumnsPerRRU*NumberOfRRUs
+    parameter NumberOfDoubleColsPerRRU = NumberOfDoubleCols / NumberOfRRUs,
+    parameter NumberOfDoubleColsExtraInLastRRU = NumberOfDoubleCols - NumberOfDoubleColsPerRRU*NumberOfRRUs
 ) (
     // inouts
     input wire clk_base_i,  // clk40M or clk20M
@@ -69,7 +69,7 @@ module tru #(
   `define RRU_INST(index, start_addr, nr_dbl_col) rru #( \
           .RRUAddr(index),\
           .NumberOfDoubleCols(nr_dbl_col),\
-          .NumberOfRows(NumbersOfRows),\
+          .NumberOfRows(NumberOfRows),\
           .FifoDepth(FifoDepth)\
   ) rru_inst_``index (\
           .clk_i(clk_base_i),\
@@ -89,10 +89,10 @@ module tru #(
           .cfg_rru_mode_i(cfg_rru_mode_i)\
       );
 
-  `RRU_INST(0, (0 * NumberOfDoubleColsPerRRU), NumbersOfDoubleColumnsPerRRU)
-  `RRU_INST(1, (1 * NumberOfDoubleColsPerRRU), NumbersOfDoubleColumnsPerRRU)
+  `RRU_INST(0, (0 * NumberOfDoubleColsPerRRU), NumberOfDoubleColsPerRRU)
+  `RRU_INST(1, (1 * NumberOfDoubleColsPerRRU), NumberOfDoubleColsPerRRU)
   `RRU_INST(2, (2 * NumberOfDoubleColsPerRRU),
-            (NumberOfDoubleColsPerRRU + NumbersOfDoubleColumnsExtraInLastRRU))
+            (NumberOfDoubleColsPerRRU + NumberOfDoubleColsExtraInLastRRU))
 
   // tini-tiny tru sm, really not what it should be
   wire tx_data_load_word;

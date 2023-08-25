@@ -61,8 +61,8 @@ module rru #(
   wire [15:0] pixel_addr_16b;
   wire [NumberOfDoubleCols-1:0] pe_column_reset;
   rru_pixel_addr_encoding #(
-      .NumberOfDoubleCols(NumbersOfDoubleColumns),
-      .NumberOfRows(NumbersOfRows)
+      .NumberOfDoubleCols(NumberOfDoubleCols),
+      .NumberOfRows(NumberOfRows)
   ) rru_pixel_addr_encoding (
       .valid_hit_i (valid_hit),
       .pixel_addr_i(pixel_addr),
@@ -76,7 +76,7 @@ module rru #(
   rru_sm #(
       .RRUAddr(RRUAddr),
       .FifoDepth(FifoDepth),
-      .NumberOfDoubleCols(NumbersOfDoubleColumns)
+      .NumberOfDoubleCols(NumberOfDoubleCols)
   ) rru_sm (
       .clk_i(clk_i),
       .clk_base_fifo_i(clk_base_fifo_i),

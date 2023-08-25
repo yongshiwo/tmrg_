@@ -43,8 +43,8 @@ module periphery_sanity_test;
     periphery
     `ifndef NETLIST
         #(
-        .NumberOfDoubleCols(NumbersOfDoubleColumns),
-        .NumberOfRows(NumbersOfRows),
+        .NumberOfDoubleCols(NumberOfDoubleCols),
+        .NumberOfRows(NumberOfRows),
         .AddrBitWidth(AddrBitWidth),
         .FifoDepth(FifoDepth)
     )
@@ -80,8 +80,8 @@ module periphery_sanity_test;
 
   // pixel matrix model
 pixel_matrix_hl_model #(
-    .NumberOfDoubleCols(NumbersOfDoubleColumns),
-    .NumberOfRows(NumbersOfRows)
+    .NumberOfDoubleCols(NumberOfDoubleCols),
+    .NumberOfRows(NumberOfRows)
   ) pixel_matrix_inst (
     // inouts
     .pe_frame_pulse_i(pe_frame_pulse),  // frame pulse

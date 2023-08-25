@@ -97,8 +97,8 @@ module sensor_tile_sanity_test;
   sensor_tile #(
       .SensorTileIndex(SensorTileIndex),
       .Top1Bottom0(SensorTileIndex < 6),
-      .NumberOfDoubleCols(NumbersOfDoubleColumns),
-      .NumberOfRows(NumbersOfRows),
+      .NumberOfDoubleCols(NumberOfDoubleCols),
+      .NumberOfRows(NumberOfRows),
       .FifoDepth(FifoDepth)
   ) dut (
       .sbb_addr_p_i(addr_local_p),

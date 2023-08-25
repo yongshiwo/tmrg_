@@ -8,7 +8,7 @@ module debug_test;
     logic [NumberOfDoubleCols-1:0]              pe_pixel_reset_bar_i;   // clear pixel per submatrix
     logic [NumberOfDoubleCols-1:0]              pe_clear_intg_i;        // global integration FF clear, level sensitive
     logic [NumberOfDoubleCols-1:0]              pe_clear_ro_i;          // global readout FF clear, level sensitive
-    logic [NumberOfDoubleCols*AddrBitWidth-1:0] pe_pixel_addr_o;        // pixel addr per PE. `AddrBitWidth` addr with depth of `NumbersOfDoubleColumns`
+    logic [NumberOfDoubleCols*AddrBitWidth-1:0] pe_pixel_addr_o;        // pixel addr per PE. `AddrBitWidth` addr with depth of `NumberOfDoubleCols`
     logic [NumberOfDoubleCols-1:0]              pe_valid_hit_o;         // high if there is data
     logic [NumberOfDoubleCols-1:0]              cfg_cdata_i;            // configuration data
     logic                                           cfg_sel_pulse_en_i;     // select pulse_en latch
@@ -18,8 +18,8 @@ module debug_test;
     logic [NumberOfDoubleCols-1:0]              cmd_pulse_i;            // pulse command
 
     pixel_matrix_hl_model #(
-        .NumberOfDoubleCols (NumbersOfDoubleColumns),
-        .NumberOfRows          (NumbersOfRows)
+        .NumberOfDoubleCols (NumberOfDoubleCols),
+        .NumberOfRows          (NumberOfRows)
     ) dut (
         .pe_frame_pulse_i       (pe_frame_pulse_i),
         .pe_pixel_reset_bar_i   (pe_pixel_reset_bar_i),
