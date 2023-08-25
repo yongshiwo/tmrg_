@@ -7,7 +7,7 @@ module sensor_tile_sanity_test;
   localparam NumberOfDoubleCols = 32;
   localparam NumberOfRows = 512;
   localparam FifoDepth = 100;
-  localparam SensorTileIndex = 4;
+  localparam SensorTileIndex = 0;
 
   localparam Clk2usPer = 2_010_000;
   localparam Clk160MPeriod = 6_250;
