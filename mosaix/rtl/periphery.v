@@ -22,10 +22,12 @@
 
 `timescale 1ps / 1ps
 module periphery #(
-    parameter NumbersOfDoubleColumns = 32,
-    parameter NumbersOfRows          = 512,
-    parameter AddrBitWidth           = $clog2(NumbersOfRows) + 1,
-    parameter FifoDepth              = 100
+    parameter FifoDepth          = 100,
+    parameter NumberOfCols       = 64,
+    parameter NumberOfRows       = 512,
+    parameter NumberOfDoubleCols = NumberOfCols / 2,
+    parameter DColRowAddrBitW    = $clog2(NumberOfRows) + 1,
+    parameter SColRowAddrBitW    = $clog2(NumberOfRows)
 ) (
     input wire [7:0] tile_addr_i,
 
@@ -50,12 +52,19 @@ module periphery #(
     output wire ubias_scwr_o,   // these interface the unit bias
     input  wire ubias_scrd_i,   // these interface the unit bias
 
-    output wire [NumbersOfDoubleColumns-1:0] pe_frame_pulse_o,  // frame pulse
-    output wire [NumbersOfDoubleColumns-1:0] pe_pixel_reset_bar_o,  // clear pixel per submatrix
-    output wire [NumbersOfDoubleColumns-1:0] pe_clear_intg_o,       // global integration FF clear, level sensitive
-    output wire [NumbersOfDoubleColumns-1:0] pe_clear_ro_o,         // global readout FF clear, level sensitive
-    input  wire [NumbersOfDoubleColumns*AddrBitWidth-1:0]  pe_pixel_addr_i,      // pixel addr per PE. `AddrBitWidth` addr with depth of 3*NumbersOfPePerPixelMatrix`
-    input wire [NumbersOfDoubleColumns-1:0] pe_valid_hit_i  // high if there is data
+    output wire [NumberOfDoubleCols-1:0] perip_frame_o,  // frame pulse
+    output wire [NumberOfDoubleCols-1:0] perip_pix_rst_o,  // clear pixel after readout
+    output wire [NumberOfDoubleCols-1:0]                    perip_clr_int_o,        // global integration FF clear, level sensitive
+    output wire [NumberOfDoubleCols-1:0]                    perip_clr_ro_o,         // global readout FF clear, level sensitive
+    input  wire [NumberOfDoubleCols*DColRowAddrBitW-1:0]    perip_hit_row_addr_i,   // row addr of pixel with a hti (1 per double col)
+    input wire [NumberOfDoubleCols-1:0] perip_hit_valid_i,  // high if there is data
+    output wire [NumberOfDoubleCols-1:0] perip_pulse_cmd_o,  // Pulse command
+    output wire perip_dpulse_sel_o,  // Pulse command drives dpulse instead of apulse
+    output wire perip_cfg_data_o,  // configuration data
+    output wire [NumberOfCols-1:0]                          perip_cfg_col_sel_o,    // col address where configuration has to be applied
+    output wire perip_cfg_pulse_en_o,  // select pulse_en latch
+    output wire perip_cfg_mask_o,  // select mask latch
+    output wire [SColRowAddrBitW-1:0]                       perip_cfg_row_addr_o    // row address where cfg_pulse_en and cfg_mask have to be applied
 );
 
   // wire definitions
@@ -182,8 +191,8 @@ module periphery #(
   // top readout unit (includes regional readout unit)
   wire cfg_wr_rru_mode;  // 0 -> frame crop, 1 -> frame drop
   tru #(
-      .NumbersOfDoubleColumns(NumbersOfDoubleColumns),
-      .NumbersOfRows(NumbersOfRows),
+      .NumberOfDoubleCols(NumberOfDoubleCols),
+      .NumberOfRows(NumberOfRows),
       .FifoDepth(FifoDepth)
   ) tru (
       .clk_base_i(clk_base),
@@ -192,12 +201,12 @@ module periphery #(
       .rst_i(rst),
       .frame_pulse_i(frame_pulse),
 
-      .pe_frame_pulse_o(pe_frame_pulse_o),
-      .pe_pixel_reset_bar_o(pe_pixel_reset_bar_o),
-      .pe_clear_intg_o(pe_clear_intg_o),
-      .pe_clear_ro_o(pe_clear_ro_o),
-      .pe_pixel_addr_i(pe_pixel_addr_i),
-      .pe_valid_hit_i(pe_valid_hit_i),
+      .pe_frame_pulse_o(),
+      .pe_pixel_reset_bar_o(),
+      .pe_clear_intg_o(),
+      .pe_clear_ro_o(),
+      .pe_pixel_addr_i(),
+      .pe_valid_hit_i(),
 
       .tx_data_o(sbb_tx_data),
 
@@ -210,8 +219,8 @@ module periphery #(
   // matrix controller block
   // it controls the PULSE_EN, MASK, etc
   matrix_controller #(
-      .NumbersOfDoubleColumns(NumbersOfDoubleColumns),
-      .NumbersOfRows(NumbersOfRows)
+      .NumberOfDoubleCols(NumberOfDoubleCols),
+      .NumberOfRows(NumberOfRows)
   ) matrix_controller_inst (
       .clk(clk_base),
       .rst(rst)

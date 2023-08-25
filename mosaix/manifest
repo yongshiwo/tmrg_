@@ -6,11 +6,11 @@ from tmake import use, target, env, test, load
 
 load("../tools/tmake_tpsco65isc_flowkit")         # load the flow external to tmake repo
 load("../tools/tpsco65isc_base/tmake_tpsco65isc") # load tpsco65isc library manifest
-load("../pixel_matrices/pixel_matrix_skeleton")   # Pixel matrix skeleton
 load("../pixel_matrices/pixel_matrix_hl_model")   # Pixel matrix high level model
 load("../fifos_collection/scfifo_ff")             # flip-flop based fifo
 load("../fifos_collection/scfifo_lat")            # latched based fifo
 load("../slow_control")
+load("../left_endcap")
 
 use("tpsco65isc_flowkit")                            # use the loaded flow
 use("tmrg")
@@ -138,7 +138,7 @@ test(
     includes=["tru_no_sc_base_env"],
     vrf_incdirs=["vrf/verilog"],
     vrf_files=["vrf/verilog/physics_data_test_no_sc.v"],
-    vrf_libs=["pixel_matrix_skeleton", "pixel_matrix_hl_model"],
+    vrf_libs=["pixel_matrix_hl_model"],
     default_sim="xcelium"
 )
 
@@ -156,33 +156,6 @@ target(
     "TPS65ISC_STD_12T_1P2V_LVT",
   ]
 )
-env(
-  name="periphery_base_env",
-  target="periphery",
-  vrf_files=[],
-)
-test(
-  name="compilation_test",
-  includes=["periphery_base_env"],
-  vrf_files=["vrf/verilog/compilation_test.v"],
-  default_sim="xcelium"
-)
-test(
-  name="sanity_test",
-  includes=["periphery_base_env"],
-  vrf_files=["vrf/verilog/periphery_sanity_test.v"],
-  vrf_libs=["pixel_matrix_skeleton"],
-  default_sim="xcelium"
-)
-test(
-    name="physics_data_test",
-    includes=["periphery_base_env"],
-    vrf_incdirs=["vrf/verilog"],
-    vrf_files=["vrf/verilog/physics_data_test.v"],
-    vrf_libs=["pixel_matrix_skeleton", "pixel_matrix_hl_model"],
-    default_sim="xcelium"
-)
-
 
 # #####################################################################
 # Sensor unit
@@ -198,7 +171,6 @@ target(
   ],
   libs=[
     "TPS65ISC_STD_12T_1P2V_LVT",
-    "pixel_matrix_skeleton",
     "pixel_matrix_hl_model",
   ]
 )
@@ -228,6 +200,7 @@ target(
     rtl_files=mosaix_rtl_files,
     includes=[
         "sensor_tile",
+        "lec",
     ],
     libs=[
         "TPS65ISC_STD_12T_1P2V_LVT",

@@ -22,12 +22,14 @@
 
 `timescale 1ps / 1ps
 module sensor_tile #(
-    parameter SensorTileIndex        = 0,
-    parameter Top1Bottom0            = 1,
-    parameter NumbersOfDoubleColumns = 32,
-    parameter NumbersOfRows          = 512,
-    parameter FifoDepth              = 100,
-    parameter AddrBitWidth           = $clog2(NumbersOfRows) + 1
+    parameter SensorTileIndex    = 0,
+    parameter Top1Bottom0        = 1,
+    parameter FifoDepth          = 100,
+    parameter NumberOfCols       = 64,
+    parameter NumberOfRows       = 512,
+    parameter NumberOfDoubleCols = NumberOfCols / 2,
+    parameter DColRowAddrBitW    = $clog2(NumberOfRows) + 1,
+    parameter SColRowAddrBitW    = $clog2(NumberOfRows)
 ) (
     // control
     input  wire [4:0] sbb_addr_p_i,     // static addr; this is quarter rsu address
@@ -65,26 +67,40 @@ module sensor_tile #(
 
   // ////////////////////////////////////////////////////////////////
   // Wires
+  wire [                NumberOfDoubleCols-1:0] perip_frame;
+  wire [                NumberOfDoubleCols-1:0] perip_pix_rst;
+  wire [                NumberOfDoubleCols-1:0] perip_clr_int;
+  wire [                NumberOfDoubleCols-1:0] perip_clr_ro;
+  wire [NumberOfDoubleCols*DColRowAddrBitW-1:0] perip_hit_row_addr;
+  wire [                NumberOfDoubleCols-1:0] perip_hit_valid;
+  wire [                NumberOfDoubleCols-1:0] perip_pulse_cmd;
+  wire                                          perip_dpulse_sel;
+  wire                                          perip_cfg_data;
+  wire [                      NumberOfCols-1:0] perip_cfg_col_sel;
+  wire                                          perip_cfg_pulse_en;
+  wire                                          perip_cfg_mask;
+  wire [                   SColRowAddrBitW-1:0] perip_cfg_row_addr;
+  wire [                NumberOfDoubleCols-1:0] ubias_ibias;
+  wire [                NumberOfDoubleCols-1:0] ubias_ireset;
+  wire [                NumberOfDoubleCols-1:0] ubias_idb;
+  wire [                NumberOfDoubleCols-1:0] ubias_ibiasn;
+  wire [                NumberOfDoubleCols-1:0] ubias_vs;
+  wire [                NumberOfDoubleCols-1:0] ubias_vrcas;
+  wire [                NumberOfDoubleCols-1:0] ubias_vcasb;
+  wire [                NumberOfDoubleCols-1:0] ubias_vcasn;
+  wire [                NumberOfDoubleCols-1:0] ubias_vpulseh;
+  wire [                NumberOfDoubleCols-1:0] ubias_vpulsel;
+
   wire [7:0] tile_addr_per_side, tile_addr_ubias_side;  // {rsu(4b), top_bottom(1b), tile(2b)}
 
   wire ubias_scclk_per_side, ubias_scclk_ubias_side;
   wire ubias_scrst_per_side, ubias_scrst_ubias_side;
   wire ubias_scwr_per_side, ubias_scwr_ubias_side;
   wire ubias_scrd_per_side, ubias_scrd_ubias_side;
-
-  wire [NumbersOfDoubleColumns-1:0] pe_frame_pulse;  // frame pulse
-  wire [NumbersOfDoubleColumns-1:0] pe_pixel_reset_bar;  // clear pixel per submatrix
-  wire [NumbersOfDoubleColumns-1:0] pe_clear_intg;      // global integration FF clear, level sensitive
-  wire [NumbersOfDoubleColumns-1:0] pe_clear_ro;  // global readout FF clear, level sensitive
-  wire [NumbersOfDoubleColumns*AddrBitWidth-1:0]  pe_pixel_addr;      // pixel addr per PE. `AddrBitWidth` addr with depth of 3*NumbersOfPePerPixelMatrix`
-  wire [NumbersOfDoubleColumns-1:0] pe_valid_hit;  // high if there is data
-
-  wire [NumbersOfDoubleColumns-1:0] cfg_cdata;  // configuration data
-  wire cfg_sel_pulse_en;  // select pulse_en latch
-  wire cfg_sel_mask;  // select mask latch
-  wire [$clog2(NumbersOfRows)-1:0] cfg_row_addr;  // row address where cfg_sel has to be applied
-  wire [2*NumbersOfDoubleColumns-1:0] cfg_col_sel;  // col select for configuration
-  wire [NumbersOfDoubleColumns-1:0] cmd_pulse;  // pulse command
+  wire ubias_scclk;
+  wire ubias_scrst;
+  wire ubias_scwr;
+  wire ubias_scrd;
 
   // ////////////////////////////////////////////////////////////////
   // aux pads
@@ -128,55 +144,53 @@ module sensor_tile #(
   //  - includes slow control
   unit_bias unit_bias_inst (
       .tile_addr_i(tile_addr_ubias_side),
-      .scclk_i(ubias_scclk_ubias_side),
-      .scrst_i(ubias_scrst_ubias_side),
-      .scwr_i(ubias_scwr_ubias_side),
-      .scrd_o(ubias_scrd_ubias_side),
+      .scclk_i(ubias_scclk),
+      .scrst_i(ubias_scrst),
+      .scwr_i(ubias_scwr),
+      .scrd_o(ubias_scrd),
       .imon_io(imon_io),
       .vmon_io(vmon_io),
       .vref_io(vref_io)
+      //TODO: add bias signals
   );
 
   // ////////////////////////////////////////////////////////////////
   // pixel matrix
   pixel_matrix_wrapper #(
       .SensorTileIndex(SensorTileIndex),
-      .NumbersOfDoubleColumns(NumbersOfDoubleColumns),
-      .NumbersOfRows(NumbersOfRows)
+      .NumberOfRows(NumberOfRows),
+      .NumberOfCols(NumberOfCols)
   ) pixel_matrix_wrapper_inst (
-      .pe_frame_pulse_i(pe_frame_pulse),  // frame pulse
-      .pe_pixel_reset_bar_i(pe_pixel_reset_bar),  // clear pixel per submatrix
-      .pe_clear_intg_i(pe_clear_intg),  // global integration FF clear, level sensitive
-      .pe_clear_ro_i(pe_clear_ro),  // global readout FF clear, level sensitive
-      .pe_pixel_addr_o(pe_pixel_addr), // pixel addr per PE. `AddrBitWidth` addr with depth of `NumbersOfDoubleColumns`
-      .pe_valid_hit_o(pe_valid_hit),  // high if there is data
-
-      // missing pixle controller inouts
-      .cfg_cdata_i       (cfg_cdata),
-      .cfg_sel_pulse_en_i(cfg_sel_pulse_en),
-      .cfg_sel_mask_i    (cfg_sel_mask),
-      .cfg_row_addr_i    (cfg_row_addr),
-      .cfg_col_sel_i     (cfg_col_sel),
-      .cmd_pulse_i       (cmd_pulse),
-
-      .tile_addr_ubias_side_i(tile_addr_ubias_side),
-      .tile_addr_per_side_o  (tile_addr_per_side),
-      .ubias_scrd_per_side_o (ubias_scrd_per_side),
-      .ubias_scwr_per_side_i (ubias_scwr_per_side),
-      .ubias_scclk_per_side_i(ubias_scclk_per_side),
-      .ubias_scrst_per_side_i(ubias_scrst_per_side),
-
-      .ubias_scrd_ubias_side_i (ubias_scrd_ubias_side),
-      .ubias_scwr_ubias_side_o (ubias_scwr_ubias_side),
-      .ubias_scclk_ubias_side_o(ubias_scclk_ubias_side),
-      .ubias_scrst_ubias_side_o(ubias_scrst_ubias_side)
+      .perip_frame_i       (perip_frame),
+      .perip_pix_rst_i     (perip_pix_rst),
+      .perip_clr_int_i     (perip_clr_int),
+      .perip_clr_ro_i      (perip_clr_ro),
+      .perip_hit_row_addr_o(perip_hit_row_addr),
+      .perip_hit_valid_o   (perip_hit_valid),
+      .perip_pulse_cmd_i   (perip_pulse_cmd),
+      .perip_dpulse_sel_i  (perip_dpulse_sel),
+      .perip_cfg_data_i    (perip_cfg_data),
+      .perip_cfg_col_sel_i (perip_cfg_col_sel),
+      .perip_cfg_pulse_en_i(perip_cfg_pulse_en),
+      .perip_cfg_mask_i    (perip_cfg_mask),
+      .perip_cfg_row_addr_i(perip_cfg_row_addr),
+      .ubias_ibias_i       (ubias_ibias),
+      .ubias_ireset_i      (ubias_ireset),
+      .ubias_idb_i         (ubias_idb),
+      .ubias_ibiasn_i      (ubias_ibiasn),
+      .ubias_vs_i          (ubias_vs),
+      .ubias_vrcas_i       (ubias_vrcas),
+      .ubias_vcasb_i       (ubias_vcasb),
+      .ubias_vcasn_i       (ubias_vcasn),
+      .ubias_vpulseh_i     (ubias_vpulseh),
+      .ubias_vpulsel_i     (ubias_vpulsel)
   );
 
   // ////////////////////////////////////////////////////////////////
   // Periphery
   periphery #(
-      .NumbersOfDoubleColumns(NumbersOfDoubleColumns),
-      .NumbersOfRows(NumbersOfRows),
+      .NumberOfCols(NumberOfCols),
+      .NumberOfRows(NumberOfRows),
       .FifoDepth(FifoDepth)
   ) periphery_inst (
       .tile_addr_i(tile_addr_per_side),
@@ -200,12 +214,19 @@ module sensor_tile #(
       .ubias_scwr_o (ubias_scwr_per_side),
       .ubias_scrd_i (ubias_scrd_per_side),
 
-      .pe_frame_pulse_o(pe_frame_pulse),
-      .pe_pixel_reset_bar_o(pe_pixel_reset_bar),
-      .pe_clear_intg_o(pe_clear_intg),
-      .pe_clear_ro_o(pe_clear_ro),
-      .pe_pixel_addr_i(pe_pixel_addr),
-      .pe_valid_hit_i(pe_valid_hit)
+      .perip_frame_o       (perip_frame),
+      .perip_pix_rst_o     (perip_pix_rst),
+      .perip_clr_int_o     (perip_clr_int),
+      .perip_clr_ro_o      (perip_clr_ro),
+      .perip_hit_row_addr_i(perip_hit_row_addr),
+      .perip_hit_valid_i   (perip_hit_valid),
+      .perip_pulse_cmd_o   (perip_pulse_cmd),
+      .perip_dpulse_sel_o  (perip_dpulse_sel),
+      .perip_cfg_data_o    (perip_cfg_data),
+      .perip_cfg_col_sel_o (perip_cfg_col_sel),
+      .perip_cfg_pulse_en_o(perip_cfg_pulse_en),
+      .perip_cfg_mask_o    (perip_cfg_mask),
+      .perip_cfg_row_addr_o(perip_cfg_row_addr)
   );
 
 endmodule

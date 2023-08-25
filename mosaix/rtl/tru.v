@@ -28,13 +28,13 @@
 
 `timescale 1ps / 1ps
 module tru #(
-    parameter NumbersOfDoubleColumns = 32,
-    parameter NumbersOfRows = 512,
+    parameter NumberOfDoubleCols = 32,
+    parameter NumberOfRows = 512,
     parameter FifoDepth = 100,
 
-    parameter AddrBitWidth = $clog2(NumbersOfRows) + 1,
-    parameter NumbersOfDoubleColumnsPerRRU = NumbersOfDoubleColumns / 3,
-    parameter NumbersOfDoubleColumnsExtraInLastRRU = NumbersOfDoubleColumns - NumbersOfDoubleColumnsPerRRU*3
+    parameter AddrBitWidth = $clog2(NumberOfRows) + 1,
+    parameter NumberOfDoubleColsPerRRU = NumberOfDoubleCols / 3,
+    parameter NumberOfDoubleColsExtraInLastRRU = NumberOfDoubleCols - NumberOfDoubleColsPerRRU * 3
 ) (
     // inouts
     input wire clk_base_i,  // clk40M or clk20M
@@ -42,12 +42,12 @@ module tru #(
     input wire clk_ser_i,  // clk160M
     input wire rst_i,  // reset
     input wire frame_pulse_i,  // frame pulse
-    output wire [NumbersOfDoubleColumns-1:0] pe_frame_pulse_o,  // frame pulse
-    output wire [NumbersOfDoubleColumns-1:0] pe_pixel_reset_bar_o,  // clear pixel per submatrix
-    output wire [NumbersOfDoubleColumns-1:0] pe_clear_intg_o, // global integration FF clear, level sensitive
-    output wire [NumbersOfDoubleColumns-1:0] pe_clear_ro_o,   // global readout FF clear, level sensitive
-    input  wire [NumbersOfDoubleColumns*AddrBitWidth-1:0] pe_pixel_addr_i, // pixel addr per PE. `AddrBitWidth` addr with depth of 3*NumbersOfPePerPixelMatrix`
-    input wire [NumbersOfDoubleColumns-1:0] pe_valid_hit_i,  // high if there is data
+    output wire [NumberOfDoubleCols-1:0] pe_frame_pulse_o,  // frame pulse
+    output wire [NumberOfDoubleCols-1:0] pe_pixel_reset_bar_o,  // clear pixel per submatrix
+    output wire [NumberOfDoubleCols-1:0] pe_clear_intg_o, // global integration FF clear, level sensitive
+    output wire [NumberOfDoubleCols-1:0] pe_clear_ro_o,   // global readout FF clear, level sensitive
+    input  wire [NumberOfDoubleCols*AddrBitWidth-1:0] pe_pixel_addr_i, // pixel addr per PE. `AddrBitWidth` addr with depth of 3*NumbersOfPePerPixelMatrix`
+    input wire [NumberOfDoubleCols-1:0] pe_valid_hit_i,  // high if there is data
     output wire tx_data_o,  // output serialized data at 160 Mbps
 
     // configuration bits
@@ -60,7 +60,7 @@ module tru #(
   // tmrg default triplicate
   // tmrg do_not_triplicate clk_base_fifo_i
 
-  wire [NumbersOfDoubleColumns-1:0] pe_pixel_reset;
+  wire [NumberOfDoubleCols-1:0] pe_pixel_reset;
   assign pe_pixel_reset_bar_o = ~pe_pixel_reset;
 
   // ///////////////////////////////////////////////////////////////////////////////////////////////
@@ -103,7 +103,7 @@ module tru #(
     for (i = 0; i < 3; i = i + 1) begin : gen_any_validhit_wire
 
       // Regional Readout Unit State Machine (or packet formatter?)
-      assign any_valid_hit_region[i] = |pe_valid_hit_i[(i*NumbersOfDoubleColumnsPerRRU)+:NumbersOfDoubleColumnsPerRRU];  // aka fast-or
+      assign any_valid_hit_region[i] = |pe_valid_hit_i[(i*NumberOfDoubleColsPerRRU)+:NumberOfDoubleColsPerRRU];  // aka fast-or
     end
   endgenerate
 
@@ -113,8 +113,8 @@ module tru #(
 
       rru #(
           .RRUAddr(j),
-          .NumbersOfDoubleColumns(NumbersOfDoubleColumns / 3),
-          .NumbersOfRows(NumbersOfRows),
+          .NumberOfDoubleCols(NumberOfDoubleCols / 3),
+          .NumberOfRows(NumberOfRows),
           .FifoDepth(FifoDepth)
       ) rru_inst (
           .clk_i(clk_base_i),
@@ -128,12 +128,12 @@ module tru #(
           .pe_clear_intg_global_i(pe_clear_intg_global),
           .pe_clear_ro_global_i(pe_clear_ro_global),
 
-          .pe_pixel_reset_o(pe_pixel_reset[(j*(NumbersOfDoubleColumns/3))+:(NumbersOfDoubleColumns/3)]),
-          .pe_clear_ro_o(pe_clear_ro_o[(j*(NumbersOfDoubleColumns/3))+:(NumbersOfDoubleColumns/3)]),
-          .pe_pixel_addr_i(pe_pixel_addr_i[(j*(NumbersOfDoubleColumns/3)*AddrBitWidth)+:(NumbersOfDoubleColumns/3)*AddrBitWidth]),
-          .pe_valid_hit_i(pe_valid_hit_i[(j*(NumbersOfDoubleColumns/3))+:(NumbersOfDoubleColumns/3)]),
-          .pe_clear_intg_o(pe_clear_intg_o[(j*(NumbersOfDoubleColumns/3))+:(NumbersOfDoubleColumns/3)]),
-          .pe_frame_pulse_o(pe_frame_pulse_o[(j*(NumbersOfDoubleColumns/3))+:(NumbersOfDoubleColumns/3)]),
+          .pe_pixel_reset_o(pe_pixel_reset[(j*(NumberOfDoubleCols/3))+:(NumberOfDoubleCols/3)]),
+          .pe_clear_ro_o(pe_clear_ro_o[(j*(NumberOfDoubleCols/3))+:(NumberOfDoubleCols/3)]),
+          .pe_pixel_addr_i(pe_pixel_addr_i[(j*(NumberOfDoubleCols/3)*AddrBitWidth)+:(NumberOfDoubleCols/3)*AddrBitWidth]),
+          .pe_valid_hit_i(pe_valid_hit_i[(j*(NumberOfDoubleCols/3))+:(NumberOfDoubleCols/3)]),
+          .pe_clear_intg_o(pe_clear_intg_o[(j*(NumberOfDoubleCols/3))+:(NumberOfDoubleCols/3)]),
+          .pe_frame_pulse_o(pe_frame_pulse_o[(j*(NumberOfDoubleCols/3))+:(NumberOfDoubleCols/3)]),
 
 
           .tx_data_load_word_i(rru_tx_data_load[j]),

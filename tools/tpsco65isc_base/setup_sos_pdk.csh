@@ -15,12 +15,5 @@ source setup_workdir.csh $pdk_dir
 # cached revisions by the cache server in the cache repository.
 soscmd newworkarea CERNSRV05 CERN_MIC_TJ65_PDK $pdk_dir -LCACHED
 cd $pdk_dir
-soscmd populate \
-    cad \
-    docs \
-    emir \
-    pdk_tps65isc_4.7.0 \
-    tech_files \
-    README \
-    ddk_tps65isc_cds_2.0.1
+soscmd populate .
 cd -

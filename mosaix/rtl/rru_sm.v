@@ -26,7 +26,7 @@
 module rru_sm #(
     parameter RRUAddr = 0,
     parameter FifoDepth = 72,
-    parameter NumbersOfDoubleColumns = 32
+    parameter NumberOfDoubleCols = 32
 ) (
     input wire clk_i,
     input wire clk_base_fifo_i,
@@ -42,7 +42,7 @@ module rru_sm #(
 
     input wire any_valid_hit_region_i,  // any valid hit inside the region
     input wire [15:0] pixel_addr_16b_i,  // resolved pixel hit addr
-    input wire [NumbersOfDoubleColumns-1:0] pe_to_clear_i,  // which PE to clear
+    input wire [NumberOfDoubleCols-1:0] pe_to_clear_i,  // which PE to clear
 
     input wire [3:0] frame_counter_i,  //frame counter
     input wire frame_counter_overflow_i,  //frame counter overflowing the counter size
@@ -51,10 +51,10 @@ module rru_sm #(
     output wire tx_data_valid_o,
     output wire [16:0] tx_data_17b_o,
 
-    output wire [NumbersOfDoubleColumns-1:0] pe_frame_pulse_o,  // gated frame pulse to the PE
-    output wire [NumbersOfDoubleColumns-1:0] pe_pixel_reset_o,  // gated pixel_reset pulse to PE
-    output wire [NumbersOfDoubleColumns-1:0] pe_clear_intg_o,  // gated general intg clear
-    output wire [NumbersOfDoubleColumns-1:0] pe_clear_ro_o  // gted generat ro clear
+    output wire [NumberOfDoubleCols-1:0] pe_frame_pulse_o,  // gated frame pulse to the PE
+    output wire [NumberOfDoubleCols-1:0] pe_pixel_reset_o,  // gated pixel_reset pulse to PE
+    output wire [NumberOfDoubleCols-1:0] pe_clear_intg_o,  // gated general intg clear
+    output wire [NumberOfDoubleCols-1:0] pe_clear_ro_o  // gted generat ro clear
 
 );
 
@@ -73,8 +73,8 @@ module rru_sm #(
   reg fifo_push, fifo_push_next;
   wire fifo_pushVoted = fifo_push_next;
 
-  reg [NumbersOfDoubleColumns-1:0] pe_pixel_reset, pe_pixel_reset_next;
-  wire [NumbersOfDoubleColumns-1:0] pe_pixel_resetVoted = pe_pixel_reset_next;
+  reg [NumberOfDoubleCols-1:0] pe_pixel_reset, pe_pixel_reset_next;
+  wire [NumberOfDoubleCols-1:0] pe_pixel_resetVoted = pe_pixel_reset_next;
 
   reg [3:0] written_frame_counter, written_frame_counter_next;
   reg [4:0] written_frame_counter_current;
@@ -271,9 +271,9 @@ module rru_sm #(
   //!fifo_almost_full was included to avoid 1 second glitchs due to the #1 delay of the signal pe_pixel_reset
   assign pe_pixel_reset_o = (clk_i && !fifo_almost_full) ? pe_pixel_reset : 0;
 
-  assign pe_clear_intg_o = {NumbersOfDoubleColumns{pe_clear_intg_global_i}};
-  assign pe_clear_ro_o = {NumbersOfDoubleColumns{pe_clear_ro_global_i}};
+  assign pe_clear_intg_o = {NumberOfDoubleCols{pe_clear_intg_global_i}};
+  assign pe_clear_ro_o = {NumberOfDoubleCols{pe_clear_ro_global_i}};
 
-  assign pe_frame_pulse_o = {NumbersOfDoubleColumns{pe_frame_pulse_global_i}};
+  assign pe_frame_pulse_o = {NumberOfDoubleCols{pe_frame_pulse_global_i}};
 
 endmodule
