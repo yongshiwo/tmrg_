@@ -508,6 +508,10 @@ def create_tmake_config():
             'set hdl_files "%s"\n'
             % " ".join("$TMAKE_DESIGN_VERILOG_FILES".rstrip().split())
         )
+        script.write(
+            'set hdl_include_dirs "%s"\n'
+            % " ".join("$TMAKE_INCLUDE_DIRS".rstrip().split())
+        )
 
         script.write('set lib_max "%s"\n' % ("$TMAKE_LIB_LIBERTY_FILES_MAX"))
         script.write('set lib_min "%s"\n' % ("$TMAKE_LIB_LIBERTY_FILES_MIN"))
