@@ -40,7 +40,7 @@ module tru #(
     input wire rst_i,  // reset
     input wire frame_pulse_i,  // frame pulse
     output wire [NumberOfDoubleCols-1:0] pe_frame_pulse_o,  // frame pulse
-    output wire [NumberOfDoubleCols-1:0] pe_pixel_reset_o,  // clear pixel per submatrix
+    output wire [NumberOfDoubleCols-1:0] pe_pixel_reset_bar_o,  // clear pixel per submatrix
     output wire [NumberOfDoubleCols-1:0] pe_clear_intg_o, // global integration FF clear, level sensitive
     output wire [NumberOfDoubleCols-1:0] pe_clear_ro_o,   // global readout FF clear, level sensitive
     input  wire [NumberOfDoubleCols*AddrBitWidth-1:0] pe_pixel_addr_i, // pixel addr per PE. `AddrBitWidth` addr with depth of `NumberOfRRUs*NumbersOfPePerPixelMatrix`
@@ -58,7 +58,7 @@ module tru #(
   // tmrg do_not_triplicate clk_base_fifo_i
 
   wire [NumberOfDoubleCols-1:0] pe_pixel_reset;
-  assign pe_pixel_reset_o = pe_pixel_reset;
+  assign pe_pixel_reset_bar_o = ~pe_pixel_reset;
 
   // ///////////////////////////////////////////////////////////////////////////////////////////////
   // Regional Readout Unit
