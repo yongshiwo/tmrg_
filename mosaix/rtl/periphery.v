@@ -141,6 +141,7 @@ module periphery #(
   wire clk_base_fifo;  // same as base clk, 40 MHz clock or 20 MHz, but targeted to the FIFOs
   wire cfg_wr_base_clk_rate;
   wire scclk;
+  assign cfg_wr_base_clk_rate = cfg_rw_clock_config__base_clk_rate;
   //tmrg do_not_triplicate clk_base_fifo
   clk_div clk_div_inst (
       .clk_i(clk160M),
@@ -175,8 +176,11 @@ module periphery #(
   // 1 -> Generates self frame pulse, when `frame_pulse_threshold_i` is reached
   wire frame_pulse;
   wire [15:0] cfg_ro_intg_window_counter;
+  assign cfg_ro_integration_window_readout__intg_window_counter = cfg_ro_intg_window_counter;
   wire cfg_wr_intg_window_mode;
+  assign cfg_wr_intg_window_mode = cfg_rw_integration_window_config__intg_window_mode;
   wire [14:0] cfg_wr_intg_window_gen_counter_threshold;
+  assign cfg_wr_intg_window_gen_counter_threshold = cfg_rw_integration_window_config__intg_window_gen_counter_threshold;
   frame_pulse_generator frame_pulse_generator (
       .clk_i(clk_base),
       .rst_i(rst),
@@ -190,6 +194,7 @@ module periphery #(
   // ////////////////////////////////////////////////////////////////
   // top readout unit (includes regional readout unit)
   wire cfg_wr_rru_mode;  // 0 -> frame crop, 1 -> frame drop
+  assign cfg_wr_rru_mode = cfg_rw_readout_config__rru_mode;
   tru #(
       .NumberOfDoubleCols(NumberOfDoubleCols),
       .NumberOfRows(NumberOfRows),
