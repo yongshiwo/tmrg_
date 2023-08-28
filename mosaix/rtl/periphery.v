@@ -52,19 +52,21 @@ module periphery #(
     output wire ubias_scwr_o,   // these interface the unit bias
     input  wire ubias_scrd_i,   // these interface the unit bias
 
-    output wire [NumberOfDoubleCols-1:0] perip_frame_o,  // frame pulse
-    output wire [NumberOfDoubleCols-1:0] perip_pix_rst_o,  // clear pixel after readout
-    output wire [NumberOfDoubleCols-1:0] perip_clr_int_o, // global integration FF clear, level sensitive
-    output wire [NumberOfDoubleCols-1:0] perip_clr_ro_o,  // global readout FF clear, level sensitive
-    input  wire [NumberOfDoubleCols*DColRowAddrBitW-1:0]    perip_hit_row_addr_i,   // row addr of pixel with a hti (1 per double col)
+    output wire [NumberOfDoubleCols-1:0] perip_frame_o,   // frame pulse
+    output wire [NumberOfDoubleCols-1:0] perip_pix_rst_o, // clear pixel after readout
+
+    output wire [NumberOfDoubleCols-1:0] perip_clr_int_o,// global integration FF clear, level sensitive
+    output wire [NumberOfDoubleCols-1:0] perip_clr_ro_o, // global readout FF clear, level sensitive
+    input wire [NumberOfDoubleCols*DColRowAddrBitW-1:0] perip_hit_row_addr_i, // row addr of pixel with a hti (1 per double col)
+
     input wire [NumberOfDoubleCols-1:0] perip_hit_valid_i,  // high if there is data
     output wire [NumberOfDoubleCols-1:0] perip_pulse_cmd_o,  // Pulse command
     output wire perip_dpulse_sel_o,  // Pulse command drives dpulse instead of apulse
     output wire perip_cfg_data_o,  // configuration data
-    output wire [NumberOfCols-1:0]                          perip_cfg_col_sel_o,    // col address where configuration has to be applied
+    output wire [NumberOfCols-1:0] perip_cfg_col_sel_o, // col address where configuration has to be applied
     output wire perip_cfg_pulse_en_o,  // select pulse_en latch
     output wire perip_cfg_mask_o,  // select mask latch
-    output wire [SColRowAddrBitW-1:0]                       perip_cfg_row_addr_o    // row address where cfg_pulse_en and cfg_mask have to be applied
+    output wire [SColRowAddrBitW-1:0] perip_cfg_row_addr_o // row address where cfg_pulse_en and cfg_mask have to be applied
 );
 
   // ///////////////////////////////////////////////////////////////////////////////////////////////
@@ -151,6 +153,7 @@ module periphery #(
   wire clk_base_fifo;  // same as base clk, 40 MHz clock or 20 MHz, but targeted to the FIFOs
   wire cfg_wr_base_clk_rate;
   wire scclk;
+  assign cfg_wr_base_clk_rate = cfg_rw_clock_config__base_clk_rate;
   //tmrg do_not_triplicate clk_base_fifo
   clk_div clk_div_inst (
       .clk_i(clk160M),
@@ -185,8 +188,11 @@ module periphery #(
   // 1 -> Generates self frame pulse, when `frame_pulse_threshold_i` is reached
   wire frame_pulse;
   wire [15:0] cfg_ro_intg_window_counter;
+  assign cfg_ro_integration_window_readout__intg_window_counter = cfg_ro_intg_window_counter;
   wire cfg_wr_intg_window_mode;
+  assign cfg_wr_intg_window_mode = cfg_rw_integration_window_config__intg_window_mode;
   wire [14:0] cfg_wr_intg_window_gen_counter_threshold;
+  assign cfg_wr_intg_window_gen_counter_threshold = cfg_rw_integration_window_config__intg_window_gen_counter_threshold;
   frame_pulse_generator frame_pulse_generator (
       .clk_i(clk_base),
       .rst_i(rst),
@@ -200,6 +206,7 @@ module periphery #(
   // ////////////////////////////////////////////////////////////////
   // top readout unit (includes regional readout unit)
   wire cfg_wr_rru_mode;  // 0 -> frame crop, 1 -> frame drop
+  assign cfg_wr_rru_mode = cfg_rw_readout_config__rru_mode;
   tru #(
       .NumberOfDoubleCols(NumberOfDoubleCols),
       .NumberOfRows(NumberOfRows),

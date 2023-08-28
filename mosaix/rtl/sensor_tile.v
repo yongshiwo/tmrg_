@@ -91,16 +91,12 @@ module sensor_tile #(
   wire [                NumberOfDoubleCols-1:0] ubias_vpulseh;
   wire [                NumberOfDoubleCols-1:0] ubias_vpulsel;
 
-  wire [7:0] tile_addr_per_side, tile_addr_ubias_side;  // {rsu(4b), top_bottom(1b), tile(2b)}
+  wire [                                   7:0] tile_addr;  // {rsu(4b), top_bottom(1b), tile(2b)}
 
-  wire ubias_scclk_per_side, ubias_scclk_ubias_side;
-  wire ubias_scrst_per_side, ubias_scrst_ubias_side;
-  wire ubias_scwr_per_side, ubias_scwr_ubias_side;
-  wire ubias_scrd_per_side, ubias_scrd_ubias_side;
-  wire ubias_scclk;
-  wire ubias_scrst;
-  wire ubias_scwr;
-  wire ubias_scrd;
+  wire                                          ubias_scclk;
+  wire                                          ubias_scrst;
+  wire                                          ubias_scwr;
+  wire                                          ubias_scrd;
 
   // ////////////////////////////////////////////////////////////////
   // aux pads
@@ -121,13 +117,14 @@ module sensor_tile #(
   //  - includes reset synchronizer
   //  - includes slow control for the power management
   //  - includes address decoding, forwarded to the entire tile (unit bias + periphery)
+  //  **- TODO: create new issue: the signals for the always-on power domain are all CMOS**
   pm_unit #(
       .Top1Bottom0(Top1Bottom0),
       .SensorTileIndex(SensorTileIndex)
   ) pm_unit_inst (
       .sbb_addr_p_i  (sbb_addr_p_i),
       .sbb_addr_n_i  (sbb_addr_n_i),
-      .tile_addr_o   (tile_addr_ubias_side),  // {rsu(4b), top_bottom(1b), tile(2b)}
+      .tile_addr_o   (tile_addr),  // {rsu(4b), top_bottom(1b), tile(2b)}
       .sbb_pmclk_p_i (sbb_pmclk_p_i),
       .sbb_pmclk_n_i (sbb_pmclk_n_i),
       .sbb_pmrstb_p_i(sbb_pmrstb_p_i),
@@ -143,7 +140,7 @@ module sensor_tile #(
   //  - includes unit bias macrocell + bandgap
   //  - includes slow control
   unit_bias unit_bias_inst (
-      .tile_addr_i(tile_addr_ubias_side),
+      .tile_addr_i(tile_addr),
       .scclk_i(ubias_scclk),
       .scrst_i(ubias_scrst),
       .scwr_i(ubias_scwr),
@@ -193,7 +190,7 @@ module sensor_tile #(
       .NumberOfRows(NumberOfRows),
       .FifoDepth(FifoDepth)
   ) periphery_inst (
-      .tile_addr_i(tile_addr_per_side),
+      .tile_addr_i(tile_addr),
       .sbb_clk_p_i(sbb_clk_p_i),
       .sbb_clk_n_i(sbb_clk_n_i),
       .sbb_rst_bar_p_i(sbb_rst_bar_p_i),
@@ -209,10 +206,10 @@ module sensor_tile #(
       .sbb_tx_data_p_o(sbb_tx_data_p_o),
       .sbb_tx_data_n_o(sbb_tx_data_n_o),
 
-      .ubias_scclk_o(ubias_scclk_per_side),
-      .ubias_scrst_o(ubias_scrst_per_side),
-      .ubias_scwr_o (ubias_scwr_per_side),
-      .ubias_scrd_i (ubias_scrd_per_side),
+      .ubias_scclk_o(ubias_scclk),
+      .ubias_scrst_o(ubias_scrst),
+      .ubias_scwr_o (ubias_scwr),
+      .ubias_scrd_i (ubias_scrd),
 
       .perip_frame_o       (perip_frame),
       .perip_pix_rst_o     (perip_pix_rst),

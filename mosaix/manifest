@@ -167,7 +167,6 @@ target(
     "periphery", # will eventually moved to `libs` once macrocell is defined
     "pm_tile_endpoint",
     "sc_tile_bias_endpoint",
-    "pm_sbb_endpoint",
   ],
   libs=[
     "TPS65ISC_STD_12T_1P2V_LVT",
@@ -201,6 +200,7 @@ target(
     includes=[
         "sensor_tile",
         "lec",
+        "pm_sbb_endpoint",
     ],
     libs=[
         "TPS65ISC_STD_12T_1P2V_LVT",

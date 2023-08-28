@@ -26,10 +26,10 @@ target(
     includes=[
             "data_aggregator",
             "lpgbtlink_tx",
-            "gwt_psi",
             ],
     libs=[
         "TPS65ISC_STD_12T_1P2V_LVT",
+        "gwt_psi",
         ]
 )
 
