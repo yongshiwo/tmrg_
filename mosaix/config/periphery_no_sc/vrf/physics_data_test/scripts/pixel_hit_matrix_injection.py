@@ -31,7 +31,7 @@ STIMULI_INJECT_FORCE_HIT = Template(
 )
 
 STIMULI_INJECT_RELEASE_HIT = Template(
-    """release  `PIX_INJ_PATH_${left_right}(${row}, ${dcol});
+    """force    `PIX_INJ_PATH_${left_right}(${row}, ${dcol}) = 0;
 """
 )
 
@@ -47,19 +47,11 @@ STIMULI_READ_HIT = Template(
 
 
 STIMULI_CLK_POSEDGE = """
-`ifdef TMR
-  @(posedge physics_data_test_no_sc.dut.frame_pulseA);
-`else
-  @(posedge physics_data_test_no_sc.dut.frame_pulse);
-`endif
+@(posedge physics_data_test_no_sc.dut.frame_pulse);
 """
 
 STIMULI_CLK_NEGEDGE = """
-`ifdef TMR
-  @(negedge physics_data_test_no_sc.dut.frame_pulseA);
-`else
-  @(negedge physics_data_test_no_sc.dut.frame_pulse);
-`endif
+@(negedge physics_data_test_no_sc.dut.frame_pulse);
 
 """
 

@@ -67,18 +67,10 @@ module physics_data_test_no_sc;
     wire ubias_scclkB;    // these interface the unit bias
     wire ubias_scclkC;    // these interface the unit bias
 
-    wire [NumberOfDoubleCols-1:0]               perip_frameA;     // frame pulse
-    wire [NumberOfDoubleCols-1:0]               perip_frameB;     // frame pulse
-    wire [NumberOfDoubleCols-1:0]               perip_frameC;     // frame pulse
-    wire [NumberOfDoubleCols-1:0]               perip_pix_rstA; // clear pixel per submatrix
-    wire [NumberOfDoubleCols-1:0]               perip_pix_rstB; // clear pixel per submatrix
-    wire [NumberOfDoubleCols-1:0]               perip_pix_rstC; // clear pixel per submatrix
-    wire [NumberOfDoubleCols-1:0]               perip_clr_intA;     // global integration FF clear; level sensitive
-    wire [NumberOfDoubleCols-1:0]               perip_clr_intB;     // global integration FF clear; level sensitive
-    wire [NumberOfDoubleCols-1:0]               perip_clr_intC;     // global integration FF clear; level sensitive
-    wire [NumberOfDoubleCols-1:0]               perip_clr_roA;     // global readout FF clear; level sensitive
-    wire [NumberOfDoubleCols-1:0]               perip_clr_roB;     // global readout FF clear; level sensitive
-    wire [NumberOfDoubleCols-1:0]               perip_clr_roC;     // global readout FF clear; level sensitive
+    wire [NumberOfDoubleCols-1:0]               perip_frame;     // frame pulse
+    wire [NumberOfDoubleCols-1:0]               perip_pix_rst; // clear pixel per submatrix
+    wire [NumberOfDoubleCols-1:0]               perip_clr_int;     // global integration FF clear; level sensitive
+    wire [NumberOfDoubleCols-1:0]               perip_clr_ro;     // global readout FF clear; level sensitive
     wire [NumberOfDoubleCols*AddrBitWidth-1:0]  perip_hit_row_addr;     // pixel addr per PE. `AddrBitWidth` addr with depth of 3*NumbersOfPePerPixelMatrix`
     wire [NumberOfDoubleCols-1:0]               perip_hit_valid;      // high if there is data
 
@@ -125,83 +117,71 @@ module physics_data_test_no_sc;
     `endif
     dut (
         .tile_addr_iA(tile_addrA),
-    .tile_addr_iB(tile_addrB),
-    .tile_addr_iC(tile_addrC),
+        .tile_addr_iB(tile_addrB),
+        .tile_addr_iC(tile_addrC),
         .sbb_clk_p_iA(sbb_clk),
-    .sbb_clk_p_iB(sbb_clk),
-    .sbb_clk_p_iC(sbb_clk),
+        .sbb_clk_p_iB(sbb_clk),
+        .sbb_clk_p_iC(sbb_clk),
         .sbb_clk_n_iA(~sbb_clk),
-    .sbb_clk_n_iB(~sbb_clk),
-    .sbb_clk_n_iC(~sbb_clk),
+        .sbb_clk_n_iB(~sbb_clk),
+        .sbb_clk_n_iC(~sbb_clk),
         .sbb_rst_bar_p_iA(sbb_rst_barA),
-    .sbb_rst_bar_p_iB(sbb_rst_barB),
-    .sbb_rst_bar_p_iC(sbb_rst_barC),
+        .sbb_rst_bar_p_iB(sbb_rst_barB),
+        .sbb_rst_bar_p_iC(sbb_rst_barC),
         .sbb_rst_bar_n_iA(~sbb_rst_barA),
-    .sbb_rst_bar_n_iB(~sbb_rst_barB),
-    .sbb_rst_bar_n_iC(~sbb_rst_barC),
+        .sbb_rst_bar_n_iB(~sbb_rst_barB),
+        .sbb_rst_bar_n_iC(~sbb_rst_barC),
         .sbb_sync_p_iA(sbb_sync),
-    .sbb_sync_p_iB(sbb_sync),
-    .sbb_sync_p_iC(sbb_sync),
+        .sbb_sync_p_iB(sbb_sync),
+        .sbb_sync_p_iC(sbb_sync),
         .sbb_sync_n_iA(~sbb_sync),
-    .sbb_sync_n_iB(~sbb_sync),
-    .sbb_sync_n_iC(~sbb_sync),
+        .sbb_sync_n_iB(~sbb_sync),
+        .sbb_sync_n_iC(~sbb_sync),
         .sbb_scclk_p_iA(sbb_scclkA),
-    .sbb_scclk_p_iB(sbb_scclkB),
-    .sbb_scclk_p_iC(sbb_scclkC),
+        .sbb_scclk_p_iB(sbb_scclkB),
+        .sbb_scclk_p_iC(sbb_scclkC),
         .sbb_scclk_n_iA(~sbb_scclkA),
-    .sbb_scclk_n_iB(~sbb_scclkB),
-    .sbb_scclk_n_iC(~sbb_scclkC),
+        .sbb_scclk_n_iB(~sbb_scclkB),
+        .sbb_scclk_n_iC(~sbb_scclkC),
         .sbb_scwr_p_iA(sbb_scwrA),
-    .sbb_scwr_p_iB(sbb_scwrB),
-    .sbb_scwr_p_iC(sbb_scwrC),
+        .sbb_scwr_p_iB(sbb_scwrB),
+        .sbb_scwr_p_iC(sbb_scwrC),
         .sbb_scwr_n_iA(~sbb_scwrA),
-    .sbb_scwr_n_iB(~sbb_scwrB),
-    .sbb_scwr_n_iC(~sbb_scwrC),
+        .sbb_scwr_n_iB(~sbb_scwrB),
+        .sbb_scwr_n_iC(~sbb_scwrC),
         .sbb_scrd_p_oA(sbb_scrdA),
-    .sbb_scrd_p_oB(sbb_scrdB),
-    .sbb_scrd_p_oC(sbb_scrdC),
+        .sbb_scrd_p_oB(sbb_scrdB),
+        .sbb_scrd_p_oC(sbb_scrdC),
 
         .sbb_scrd_n_oA(),
-    .sbb_scrd_n_oB(),
-    .sbb_scrd_n_oC(),
+        .sbb_scrd_n_oB(),
+        .sbb_scrd_n_oC(),
         .sbb_tx_data_p_oA(sbb_tx_dataA),
-    .sbb_tx_data_p_oB(sbb_tx_dataB),
-    .sbb_tx_data_p_oC(sbb_tx_dataC),
+        .sbb_tx_data_p_oB(sbb_tx_dataB),
+        .sbb_tx_data_p_oC(sbb_tx_dataC),
         .sbb_tx_data_n_oA(),
-    .sbb_tx_data_n_oB(),
-    .sbb_tx_data_n_oC(),
+        .sbb_tx_data_n_oB(),
+        .sbb_tx_data_n_oC(),
         .ubias_scrd_iA(ubias_scrdA),
-    .ubias_scrd_iB(ubias_scrdB),
-    .ubias_scrd_iC(ubias_scrdC),
+        .ubias_scrd_iB(ubias_scrdB),
+        .ubias_scrd_iC(ubias_scrdC),
         .ubias_scrst_oA(ubias_scrstA),
-    .ubias_scrst_oB(ubias_scrstB),
-    .ubias_scrst_oC(ubias_scrstC),
+        .ubias_scrst_oB(ubias_scrstB),
+        .ubias_scrst_oC(ubias_scrstC),
         .ubias_scwr_oA(ubias_scwrA),
-    .ubias_scwr_oB(ubias_scwrB),
-    .ubias_scwr_oC(ubias_scwrC),
+        .ubias_scwr_oB(ubias_scwrB),
+        .ubias_scwr_oC(ubias_scwrC),
 
         .ubias_scclk_oA(ubias_scclkA),
-    .ubias_scclk_oB(ubias_scclkB),
-    .ubias_scclk_oC(ubias_scclkC),
-        .perip_frame_oA(perip_frameA),
-    .perip_frame_oB(perip_frameB),
-    .perip_frame_oC(perip_frameC),
-        .perip_pix_rst_oA(perip_pix_rstA),
-    .perip_pix_rst_oB(perip_pix_rstB),
-    .perip_pix_rst_oC(perip_pix_rstC),
+        .ubias_scclk_oB(ubias_scclkB),
+        .ubias_scclk_oC(ubias_scclkC),
+        .perip_frame_o(perip_frame),
+        .perip_pix_rst_o(perip_pix_rst),
 
-        .perip_clr_int_oA(perip_clr_intA),
-    .perip_clr_int_oB(perip_clr_intB),
-    .perip_clr_int_oC(perip_clr_intC),
-        .perip_clr_ro_oA(perip_clr_roA),
-    .perip_clr_ro_oB(perip_clr_roB),
-    .perip_clr_ro_oC(perip_clr_roC),
-        .perip_hit_row_addr_iA(perip_hit_row_addr),
-    .perip_hit_row_addr_iB(perip_hit_row_addr),
-    .perip_hit_row_addr_iC(perip_hit_row_addr),
-        .perip_hit_valid_iA(perip_hit_valid),
-    .perip_hit_valid_iB(perip_hit_valid),
-    .perip_hit_valid_iC(perip_hit_valid)
+        .perip_clr_int_o(perip_clr_int),
+        .perip_clr_ro_o(perip_clr_ro),
+        .perip_hit_row_addr_i(perip_hit_row_addr),
+        .perip_hit_valid_i(perip_hit_valid)
     );
 
   `else
@@ -246,7 +226,7 @@ module physics_data_test_no_sc;
 
   // pixel matrix model
   `PIXEL_MATRIX_MODEL #(
-    .NumberOfDoubleCols(NumberOfDoubleCols),
+    .NumberOfCols(NumberOfDoubleCols*2),
     .NumberOfRows(NumberOfRows)
   ) pixel_matrix (
     // inouts
@@ -258,14 +238,14 @@ module physics_data_test_no_sc;
        .perip_hit_row_addr_o(perip_hit_row_addr), // pixel addr per PE. `AddrBitWidth` addr with depth of `NumberOfDoubleCols`
        .perip_hit_valid_o(perip_hit_valid),  // high if there is data
 
-       .perip_pulse_cmd_i(0),
-       .perip_dpulse_sel_i(0),
+       .perip_pulse_cmd_i({NumberOfDoubleCols{1'b0}}),
+       .perip_dpulse_sel_i(1'b0),
 
-       .perip_cfg_data_i(0),
-       .perip_cfg_col_sel_i(0),
-       .perip_cfg_pulse_en_i(0),
-       .perip_cfg_mask_i(0),
-       .perip_cfg_row_addr_i(0),
+       .perip_cfg_data_i(1'b0),
+       .perip_cfg_col_sel_i({(NumberOfDoubleCols*2){1'b0}}),
+       .perip_cfg_pulse_en_i(1'b0),
+       .perip_cfg_mask_i(1'b0),
+       .perip_cfg_row_addr_i({$clog2(NumberOfRows){1'b0}}),
 
        .ubias_ibias_i(),
        .ubias_ireset_i(),

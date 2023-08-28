@@ -18,8 +18,37 @@
 `else
   @(posedge physics_data_test_no_sc.dut.frame_pulse);
 `endif
-force    `PIX_INJ_PATH_LEFT(0, 0) = 1;
-
+force    `PIX_INJ_PATH_LEFT(351, 5) = 1;
+force    `PIX_INJ_PATH_RIGHT(320, 8) = 1;
+force    `PIX_INJ_PATH_RIGHT(388, 25) = 1;
+force    `PIX_INJ_PATH_LEFT(155, 27) = 1;
+force    `PIX_INJ_PATH_RIGHT(165, 28) = 1;
+force    `PIX_INJ_PATH_LEFT(179, 28) = 1;
+force    `PIX_INJ_PATH_LEFT(319, 29) = 1;
+force    `PIX_INJ_PATH_RIGHT(376, 29) = 1;
+force    `PIX_INJ_PATH_RIGHT(177, 30) = 1;
+force    `PIX_INJ_PATH_LEFT(260, 30) = 1;
+force    `PIX_INJ_PATH_LEFT(247, 32) = 1;
+force    `PIX_INJ_PATH_RIGHT(403, 32) = 1;
+force    `PIX_INJ_PATH_RIGHT(172, 34) = 1;
+force    `PIX_INJ_PATH_LEFT(287, 37) = 1;
+force    `PIX_INJ_PATH_LEFT(144, 38) = 1;
+force    `PIX_INJ_PATH_RIGHT(259, 43) = 1;
+force    `PIX_INJ_PATH_LEFT(178, 44) = 1;
+force    `PIX_INJ_PATH_LEFT(249, 44) = 1;
+force    `PIX_INJ_PATH_LEFT(352, 45) = 1;
+force    `PIX_INJ_PATH_LEFT(239, 46) = 1;
+force    `PIX_INJ_PATH_RIGHT(284, 48) = 1;
+force    `PIX_INJ_PATH_LEFT(321, 48) = 1;
+force    `PIX_INJ_PATH_LEFT(374, 50) = 1;
+force    `PIX_INJ_PATH_LEFT(159, 51) = 1;
+force    `PIX_INJ_PATH_RIGHT(399, 51) = 1;
+force    `PIX_INJ_PATH_RIGHT(129, 52) = 1;
+force    `PIX_INJ_PATH_LEFT(305, 54) = 1;
+force    `PIX_INJ_PATH_RIGHT(193, 60) = 1;
+force    `PIX_INJ_PATH_RIGHT(84, 63) = 1;
+force    `PIX_INJ_PATH_RIGHT(410, 66) = 1;
+force    `PIX_INJ_PATH_LEFT(41, 77) = 1;
 
 `ifdef TMR
   @(negedge physics_data_test_no_sc.dut.frame_pulseA);
@@ -27,4 +56,46 @@ force    `PIX_INJ_PATH_LEFT(0, 0) = 1;
   @(negedge physics_data_test_no_sc.dut.frame_pulse);
 `endif
 
-release  `PIX_INJ_PATH_LEFT(0, 0);
+force    `PIX_INJ_PATH_LEFT(351, 5) = 0;
+force    `PIX_INJ_PATH_RIGHT(320, 8) = 0;
+force    `PIX_INJ_PATH_RIGHT(388, 25) = 0;
+force    `PIX_INJ_PATH_LEFT(155, 27) = 0;
+force    `PIX_INJ_PATH_RIGHT(165, 28) = 0;
+force    `PIX_INJ_PATH_LEFT(179, 28) = 0;
+force    `PIX_INJ_PATH_LEFT(319, 29) = 0;
+force    `PIX_INJ_PATH_RIGHT(376, 29) = 0;
+force    `PIX_INJ_PATH_RIGHT(177, 30) = 0;
+force    `PIX_INJ_PATH_LEFT(260, 30) = 0;
+force    `PIX_INJ_PATH_LEFT(247, 32) = 0;
+force    `PIX_INJ_PATH_RIGHT(403, 32) = 0;
+force    `PIX_INJ_PATH_RIGHT(172, 34) = 0;
+force    `PIX_INJ_PATH_LEFT(287, 37) = 0;
+force    `PIX_INJ_PATH_LEFT(144, 38) = 0;
+force    `PIX_INJ_PATH_RIGHT(259, 43) = 0;
+force    `PIX_INJ_PATH_LEFT(178, 44) = 0;
+force    `PIX_INJ_PATH_LEFT(249, 44) = 0;
+force    `PIX_INJ_PATH_LEFT(352, 45) = 0;
+force    `PIX_INJ_PATH_LEFT(239, 46) = 0;
+force    `PIX_INJ_PATH_RIGHT(284, 48) = 0;
+force    `PIX_INJ_PATH_LEFT(321, 48) = 0;
+force    `PIX_INJ_PATH_LEFT(374, 50) = 0;
+force    `PIX_INJ_PATH_LEFT(159, 51) = 0;
+force    `PIX_INJ_PATH_RIGHT(399, 51) = 0;
+force    `PIX_INJ_PATH_RIGHT(129, 52) = 0;
+force    `PIX_INJ_PATH_LEFT(305, 54) = 0;
+force    `PIX_INJ_PATH_RIGHT(193, 60) = 0;
+force    `PIX_INJ_PATH_RIGHT(84, 63) = 0;
+force    `PIX_INJ_PATH_RIGHT(410, 66) = 0;
+force    `PIX_INJ_PATH_LEFT(41, 77) = 0;
+
+`ifdef TMR
+  @(posedge physics_data_test_no_sc.dut.frame_pulseA);
+`else
+  @(posedge physics_data_test_no_sc.dut.frame_pulse);
+`endif
+
+`ifdef TMR
+  @(negedge physics_data_test_no_sc.dut.frame_pulseA);
+`else
+  @(negedge physics_data_test_no_sc.dut.frame_pulse);
+`endif
