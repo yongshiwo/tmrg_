@@ -201,12 +201,12 @@ module periphery #(
       .rst_i(rst),
       .frame_pulse_i(frame_pulse),
 
-      .pe_frame_pulse_o(),
-      .pe_pixel_reset_bar_o(),
-      .pe_clear_intg_o(),
-      .pe_clear_ro_o(),
-      .pe_pixel_addr_i(),
-      .pe_valid_hit_i(),
+      .pe_frame_pulse_o(perip_frame_o),
+      .pe_pixel_reset_o(perip_pix_rst_o),
+      .pe_clear_intg_o(perip_clr_int_o),
+      .pe_clear_ro_o(perip_clr_ro_o),
+      .pe_pixel_addr_i(perip_hit_row_addr_i),
+      .pe_valid_hit_i(perip_hit_valid_i),
 
       .tx_data_o(sbb_tx_data),
 
@@ -214,7 +214,6 @@ module periphery #(
       .cfg_ro_intg_window_counter_i(cfg_ro_intg_window_counter[7:0]),
       .cfg_rru_mode_i(cfg_wr_rru_mode)
   );
-
   // ////////////////////////////////////////////////////////////////
   // matrix controller block
   // it controls the PULSE_EN, MASK, etc
