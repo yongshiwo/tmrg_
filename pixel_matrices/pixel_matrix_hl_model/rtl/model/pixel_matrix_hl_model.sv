@@ -138,7 +138,7 @@ module pixel_matrix_hl_model #(
                 i_reg_q[row][col] <= i_reg_d[row][col];
             end
         end
-        i_reg_ck_last <= #1 i_reg_ck;
+        i_reg_ck_last <= i_reg_ck;
     end
 
     //Readout register
@@ -154,7 +154,7 @@ module pixel_matrix_hl_model #(
                 r_reg_q[row][col] <= r_reg_d[row][col];
             end
         end
-        r_reg_ck_last <= #1 r_reg_ck;
+        r_reg_ck_last <= r_reg_ck;
     end
 
     //Masked output
@@ -230,7 +230,7 @@ module pixel_matrix_hl_model #(
             end
             if(perip_hit_valid[dc]) begin
                 int r,c;
-                c = 2*dc + (row_addr[dc]/NumberOfRows);
+                c = 2*dc + (row_addr[dc][0]);
                 r = row_addr[dc]>>1;
                 pix_rst_b[r][c] = ~perip_pix_rst_i[dc];
             end

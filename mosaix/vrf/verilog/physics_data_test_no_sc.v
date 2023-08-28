@@ -1,6 +1,5 @@
 `timescale 1ps / 1ps
 
-`define PIXEL_MATRIX_MODEL pixel_matrix_hl_model
 `define PIX_INJ_PATH_LEFT(r,dc)  physics_data_test_no_sc.pixel_matrix.i_hit[r][2*dc]
 `define PIX_INJ_PATH_RIGHT(r,dc) physics_data_test_no_sc.pixel_matrix.i_hit[r][2*dc+1]
 
@@ -225,7 +224,7 @@ module physics_data_test_no_sc;
   `endif
 
   // pixel matrix model
-  `PIXEL_MATRIX_MODEL #(
+  pixel_matrix_hl_model #(
     .NumberOfCols(NumberOfDoubleCols*2),
     .NumberOfRows(NumberOfRows)
   ) pixel_matrix (

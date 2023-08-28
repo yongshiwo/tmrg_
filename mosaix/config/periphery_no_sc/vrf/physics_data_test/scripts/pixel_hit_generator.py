@@ -19,7 +19,7 @@ PIXEL_HITS_FILE = VERIFICATION_ROOT + "pixel_hits.txt"
 # cSTROBE_RATEs=[ int( 10e5), int( 5e5), int( 3.3e5), int( 2e5), int( 1e5)] # in s
 STROBE_RATE = 1e5  # strobe frequency (Hz), equivalent to 2 us integration period
 STROBE_LENGTH = 1.0 / STROBE_RATE  # in s
-NSTROBES = 1
+NSTROBES = 50
 
 #### Parameters of LHC:
 

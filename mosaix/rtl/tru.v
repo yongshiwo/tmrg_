@@ -126,17 +126,12 @@ module tru #(
           .pe_frame_pulse_global_i(pe_frame_pulse_global),
           .pe_clear_intg_global_i(pe_clear_intg_global),
           .pe_clear_ro_global_i(pe_clear_ro_global),
-
           .perip_frame_o(perip_frame_o[(j*(NumberOfDoubleCols/3))+:(NumberOfDoubleCols/3)]),
           .perip_pix_rst_o(perip_pix_rst_o[(j*(NumberOfDoubleCols/3))+:(NumberOfDoubleCols/3)]),
           .perip_clr_int_o(perip_clr_int_o[(j*(NumberOfDoubleCols/3))+:(NumberOfDoubleCols/3)]),
           .perip_clr_ro_o(perip_clr_ro_o[(j*(NumberOfDoubleCols/3))+:(NumberOfDoubleCols/3)]),
           .perip_hit_row_addr_i(perip_hit_row_addr_i[(j*(NumberOfDoubleCols/3)*AddrBitWidth)+:(NumberOfDoubleCols/3)*AddrBitWidth]),
           .perip_hit_valid_i(perip_hit_valid_i[(j*(NumberOfDoubleCols/3))+:(NumberOfDoubleCols/3)]),
-
-
-
-
           .tx_data_load_word_i(rru_tx_data_load[j]),
           .tx_data_valid_o(rru_tx_data_valid[j]),
           .tx_data_17b_o(rru_tx_data_17b[j*17+:17]),
@@ -191,8 +186,8 @@ module tru #(
   // ///////////////////////////////////////////////////////////////////////////////////////////////
   // Frame counter
   async_counter #(
-      .CounterBitWidth(5),
-      .CountHigh(1)
+      .CounterBitWidth (5),
+      .CountRisingEdges(1)
   ) frame_counter_gen (
       .clock_i (clk_base_fifo_i),
       .reset_i (rst_i),
@@ -213,7 +208,6 @@ module tru #(
       .start_checksum_i(start_checksum),
       .load_xor_i(load_xor),
       .tx_data_16b_i(tx_data_16b),
-
       .checksum_o(checksum)
   );
 
