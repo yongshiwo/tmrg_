@@ -23,21 +23,21 @@
 `timescale 1ps / 1ps
 module rru #(
     parameter RRUAddr = 0,
-    parameter NumbersOfDoubleColumns = 32,
-    parameter NumbersOfRows = 512,
+    parameter NumberOfDoubleCols = 32,
+    parameter NumberOfRows = 512,
     parameter FifoDepth = 72,
-    parameter AddrBitWidth = $clog2(NumbersOfRows) + 1
+    parameter AddrBitWidth = $clog2(NumberOfRows) + 1
 ) (
     input wire clk_i,
     input wire clk_base_fifo_i,
     input wire rst_i,
     input wire frame_pulse_i,
-    output wire [NumbersOfDoubleColumns-1:0] pe_pixel_reset_o,
-    input wire [NumbersOfDoubleColumns*AddrBitWidth-1:0] pe_pixel_addr_i,
-    input wire [NumbersOfDoubleColumns-1:0] pe_valid_hit_i,
-    output wire [NumbersOfDoubleColumns-1:0] pe_clear_intg_o,
-    output wire [NumbersOfDoubleColumns-1:0] pe_clear_ro_o,
-    output wire [NumbersOfDoubleColumns-1:0] pe_frame_pulse_o,
+    output wire [NumberOfDoubleCols-1:0] pe_pixel_reset_o,
+    input wire [NumberOfDoubleCols*AddrBitWidth-1:0] pe_pixel_addr_i,
+    input wire [NumberOfDoubleCols-1:0] pe_valid_hit_i,
+    output wire [NumberOfDoubleCols-1:0] pe_clear_intg_o,
+    output wire [NumberOfDoubleCols-1:0] pe_clear_ro_o,
+    output wire [NumberOfDoubleCols-1:0] pe_frame_pulse_o,
 
     input wire [7:0] cfg_ro_intg_window_counter_i,
     input wire cfg_rru_mode_i,
@@ -50,19 +50,19 @@ module rru #(
   // tmrg do_not_triplicate clk_base_fifo_i
 
   // valid_hit means there is data to be readback from PE
-  wire [NumbersOfDoubleColumns-1:0] valid_hit;
+  wire [NumberOfDoubleCols-1:0] valid_hit;
   assign valid_hit = pe_valid_hit_i;
 
   // resampling pixel_addr output from the matrix
-  wire [NumbersOfDoubleColumns*AddrBitWidth-1:0] pixel_addr;
+  wire [NumberOfDoubleCols*AddrBitWidth-1:0] pixel_addr;
   assign pixel_addr = pe_pixel_addr_i;
 
   // encode the pixel hit from {valid_hit_i, pixel_addr_i} to pixel_addr_dec
   wire [15:0] pixel_addr_16b;
-  wire [NumbersOfDoubleColumns-1:0] pe_column_reset;
+  wire [NumberOfDoubleCols-1:0] pe_column_reset;
   rru_pixel_addr_encoding #(
-      .NumbersOfDoubleColumns(NumbersOfDoubleColumns),
-      .NumbersOfRows(NumbersOfRows)
+      .NumberOfDoubleCols(NumberOfDoubleCols),
+      .NumberOfRows(NumberOfRows)
   ) rru_pixel_addr_encoding (
       .valid_hit_i (valid_hit),
       .pixel_addr_i(pixel_addr),
@@ -76,7 +76,7 @@ module rru #(
   rru_sm #(
       .RRUAddr(RRUAddr),
       .FifoDepth(FifoDepth),
-      .NumbersOfDoubleColumns(NumbersOfDoubleColumns)
+      .NumberOfDoubleCols(NumberOfDoubleCols)
   ) rru_sm (
       .clk_i(clk_i),
       .clk_base_fifo_i(clk_base_fifo_i),

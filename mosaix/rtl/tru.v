@@ -24,14 +24,14 @@
 
 `timescale 1ps / 1ps
 module tru #(
-    parameter NumbersOfDoubleColumns = 32,
-    parameter NumbersOfRows = 512,
+    parameter NumberOfDoubleCols = 32,
+    parameter NumberOfRows = 512,
     parameter FifoDepth = 100,
 
-    parameter AddrBitWidth = $clog2(NumbersOfRows) + 1,
+    parameter AddrBitWidth = $clog2(NumberOfRows) + 1,
     parameter NumberOfRRUs = 3,
-    parameter NumbersOfDoubleColumnsPerRRU = NumbersOfDoubleColumns / NumberOfRRUs,
-    parameter NumbersOfDoubleColumnsExtraInLastRRU = NumbersOfDoubleColumns - NumbersOfDoubleColumnsPerRRU*NumberOfRRUs
+    parameter NumberOfDoubleColsPerRRU = NumberOfDoubleCols / NumberOfRRUs,
+    parameter NumberOfDoubleColsExtraInLastRRU = NumberOfDoubleCols - NumberOfDoubleColsPerRRU*NumberOfRRUs
 ) (
     // inouts
     input wire clk_base_i,  // clk40M or clk20M
@@ -39,12 +39,12 @@ module tru #(
     input wire clk_ser_i,  // clk160M
     input wire rst_i,  // reset
     input wire frame_pulse_i,  // frame pulse
-    output wire [NumbersOfDoubleColumns-1:0] pe_frame_pulse_o,  // frame pulse
-    output wire [NumbersOfDoubleColumns-1:0] pe_pixel_reset_bar_o,  // clear pixel per submatrix
-    output wire [NumbersOfDoubleColumns-1:0] pe_clear_intg_o, // global integration FF clear, level sensitive
-    output wire [NumbersOfDoubleColumns-1:0] pe_clear_ro_o,   // global readout FF clear, level sensitive
-    input  wire [NumbersOfDoubleColumns*AddrBitWidth-1:0] pe_pixel_addr_i, // pixel addr per PE. `AddrBitWidth` addr with depth of `NumberOfRRUs*NumbersOfPePerPixelMatrix`
-    input wire [NumbersOfDoubleColumns-1:0] pe_valid_hit_i,  // high if there is data
+    output wire [NumberOfDoubleCols-1:0] pe_frame_pulse_o,  // frame pulse
+    output wire [NumberOfDoubleCols-1:0] pe_pixel_reset_bar_o,  // clear pixel per submatrix
+    output wire [NumberOfDoubleCols-1:0] pe_clear_intg_o, // global integration FF clear, level sensitive
+    output wire [NumberOfDoubleCols-1:0] pe_clear_ro_o,   // global readout FF clear, level sensitive
+    input  wire [NumberOfDoubleCols*AddrBitWidth-1:0] pe_pixel_addr_i, // pixel addr per PE. `AddrBitWidth` addr with depth of `NumberOfRRUs*NumbersOfPePerPixelMatrix`
+    input wire [NumberOfDoubleCols-1:0] pe_valid_hit_i,  // high if there is data
     output wire tx_data_o,  // output serialized data at 160 Mbps
 
     // configuration bits
@@ -57,7 +57,7 @@ module tru #(
   // tmrg default triplicate
   // tmrg do_not_triplicate clk_base_fifo_i
 
-  wire [NumbersOfDoubleColumns-1:0] pe_pixel_reset;
+  wire [NumberOfDoubleCols-1:0] pe_pixel_reset;
   assign pe_pixel_reset_bar_o = ~pe_pixel_reset;
 
   // ///////////////////////////////////////////////////////////////////////////////////////////////
@@ -68,8 +68,8 @@ module tru #(
 
   `define RRU_INST(index, start_addr, nr_dbl_col) rru #( \
           .RRUAddr(index),\
-          .NumbersOfDoubleColumns(nr_dbl_col),\
-          .NumbersOfRows(NumbersOfRows),\
+          .NumberOfDoubleCols(nr_dbl_col),\
+          .NumberOfRows(NumberOfRows),\
           .FifoDepth(FifoDepth)\
   ) rru_inst_``index (\
           .clk_i(clk_base_i),\
@@ -89,10 +89,10 @@ module tru #(
           .cfg_rru_mode_i(cfg_rru_mode_i)\
       );
 
-  `RRU_INST(0, (0 * NumbersOfDoubleColumnsPerRRU), NumbersOfDoubleColumnsPerRRU)
-  `RRU_INST(1, (1 * NumbersOfDoubleColumnsPerRRU), NumbersOfDoubleColumnsPerRRU)
-  `RRU_INST(2, (2 * NumbersOfDoubleColumnsPerRRU),
-            (NumbersOfDoubleColumnsPerRRU + NumbersOfDoubleColumnsExtraInLastRRU))
+  `RRU_INST(0, (0 * NumberOfDoubleColsPerRRU), NumberOfDoubleColsPerRRU)
+  `RRU_INST(1, (1 * NumberOfDoubleColsPerRRU), NumberOfDoubleColsPerRRU)
+  `RRU_INST(2, (2 * NumberOfDoubleColsPerRRU),
+            (NumberOfDoubleColsPerRRU + NumberOfDoubleColsExtraInLastRRU))
 
   // tini-tiny tru sm, really not what it should be
   wire tx_data_load_word;

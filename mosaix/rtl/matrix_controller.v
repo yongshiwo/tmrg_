@@ -22,8 +22,8 @@
 
 `timescale 1ps / 1ps
 module matrix_controller #(
-    parameter NumbersOfDoubleColumns = 32,
-    parameter NumbersOfRows          = 512
+    parameter NumberOfDoubleCols = 32,
+    parameter NumberOfRows       = 512
 ) (
     input wire clk,
     input wire rst

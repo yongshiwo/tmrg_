@@ -309,12 +309,12 @@ module rsu (
     );
 
   // sensor tile module definition
-  `define SENSOR_TILE(index, nr_double_columns, nr_rows, fifo_depth) \
+  `define SENSOR_TILE(index, nr_cols, nr_rows, fifo_depth) \
     sensor_tile #(\
       .SensorTileIndex(index),\
       .Top1Bottom0(index < 6),\
-      .NumbersOfDoubleColumns(nr_double_columns),\
-      .NumbersOfRows(nr_rows),\
+      .NumberOfCols(nr_cols),\
+      .NumberOfRows(nr_rows),\
       .FifoDepth(fifo_depth)\
     ) sensor_tile_inst_``index (\
       .sbb_addr_p_i(addr_local_p[5*index+4:5*index]),\
@@ -346,18 +346,18 @@ module rsu (
       .vref_pad_io(vref_pad_io[index])\
     );
 
-  `SENSOR_TILE(0, 32, 512, 100)
-  `SENSOR_TILE(1, 32, 512, 100)
-  `SENSOR_TILE(2, 32, 512, 100)
-  `SENSOR_TILE(3, 32, 512, 100)
-  `SENSOR_TILE(4, 32, 512, 100)
-  `SENSOR_TILE(5, 32, 512, 100)
-  `SENSOR_TILE(6, 32, 512, 100)
-  `SENSOR_TILE(7, 32, 512, 100)
-  `SENSOR_TILE(8, 32, 512, 100)
-  `SENSOR_TILE(9, 32, 512, 100)
-  `SENSOR_TILE(10, 32, 512, 100)
-  `SENSOR_TILE(11, 32, 512, 100)
+  `SENSOR_TILE(0, 64, 512, 100)
+  `SENSOR_TILE(1, 64, 512, 100)
+  `SENSOR_TILE(2, 64, 512, 100)
+  `SENSOR_TILE(3, 64, 512, 100)
+  `SENSOR_TILE(4, 64, 512, 100)
+  `SENSOR_TILE(5, 64, 512, 100)
+  `SENSOR_TILE(6, 64, 512, 100)
+  `SENSOR_TILE(7, 64, 512, 100)
+  `SENSOR_TILE(8, 64, 512, 100)
+  `SENSOR_TILE(9, 64, 512, 100)
+  `SENSOR_TILE(10, 64, 512, 100)
+  `SENSOR_TILE(11, 64, 512, 100)
 
   `SBB_BUFFER_WRAPPER(0)
   `SBB_BUFFER_WRAPPER(1)

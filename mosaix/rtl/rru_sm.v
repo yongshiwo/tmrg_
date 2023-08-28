@@ -24,7 +24,7 @@
 module rru_sm #(
     parameter RRUAddr = 0,
     parameter FifoDepth = 72,
-    parameter NumbersOfDoubleColumns = 32
+    parameter NumberOfDoubleCols = 32
 ) (
     input wire clk_i,
     input wire clk_base_fifo_i,
@@ -33,14 +33,14 @@ module rru_sm #(
     input wire [7:0] cfg_ro_intg_window_counter_i,  // 7-bit integration window counter
     input wire cfg_rru_mode_i,  // 0 -> frame crop, 1 -> frame drop
 
-    input wire                              any_valid_hit_i,   // any valid hit
-    input wire [                      15:0] pixel_addr_16b_i,  // resolved pixel hit addr
-    input wire [NumbersOfDoubleColumns-1:0] pe_to_clear_i,     // which PE to clear
+    input wire                          any_valid_hit_i,   // any valid hit
+    input wire [                  15:0] pixel_addr_16b_i,  // resolved pixel hit addr
+    input wire [NumberOfDoubleCols-1:0] pe_to_clear_i,     // which PE to clear
 
-    output wire [NumbersOfDoubleColumns-1:0] pe_frame_pulse_o,  // gated frame pulse to the PE
-    output wire [NumbersOfDoubleColumns-1:0] pe_pixel_reset_o,  // gated pixel_reset pulse to PE
-    output wire [NumbersOfDoubleColumns-1:0] pe_clear_intg_o,  // gated general intg clear
-    output wire [NumbersOfDoubleColumns-1:0] pe_clear_ro_o,  // gted generat ro clear
+    output wire [NumberOfDoubleCols-1:0] pe_frame_pulse_o,  // gated frame pulse to the PE
+    output wire [NumberOfDoubleCols-1:0] pe_pixel_reset_o,  // gated pixel_reset pulse to PE
+    output wire [NumberOfDoubleCols-1:0] pe_clear_intg_o,  // gated general intg clear
+    output wire [NumberOfDoubleCols-1:0] pe_clear_ro_o,  // gted generat ro clear
 
     input wire tx_data_load_word_i,
     output wire tx_data_valid_o,
@@ -57,15 +57,15 @@ module rru_sm #(
   wire [15:0] next_fifo_data_inVoted = next_fifo_data_in;
   reg fifo_push, next_fifo_push;
   wire next_fifo_pushVoted = next_fifo_push;
-  reg [NumbersOfDoubleColumns-1:0] pe_pixel_reset, next_pe_pixel_reset;
-  wire [NumbersOfDoubleColumns-1:0] next_pe_pixel_resetVoted = next_pe_pixel_reset;
+  reg [NumberOfDoubleCols-1:0] pe_pixel_reset, next_pe_pixel_reset;
+  wire [NumberOfDoubleCols-1:0] next_pe_pixel_resetVoted = next_pe_pixel_reset;
 
-  reg [NumbersOfDoubleColumns-1:0] pe_clear_intg, next_pe_clear_intg;
-  wire [NumbersOfDoubleColumns-1:0] next_pe_clear_intgVoted = next_pe_clear_intg;
-  reg [NumbersOfDoubleColumns-1:0] pe_clear_ro, next_pe_clear_ro;
-  wire [NumbersOfDoubleColumns-1:0] next_pe_clear_roVoted = next_pe_clear_ro;
-  reg [NumbersOfDoubleColumns-1:0] pe_frame_pulse, next_pe_frame_pulse;
-  wire [NumbersOfDoubleColumns-1:0] next_pe_frame_pulseVoted = next_pe_frame_pulse;
+  reg [NumberOfDoubleCols-1:0] pe_clear_intg, next_pe_clear_intg;
+  wire [NumberOfDoubleCols-1:0] next_pe_clear_intgVoted = next_pe_clear_intg;
+  reg [NumberOfDoubleCols-1:0] pe_clear_ro, next_pe_clear_ro;
+  wire [NumberOfDoubleCols-1:0] next_pe_clear_roVoted = next_pe_clear_ro;
+  reg [NumberOfDoubleCols-1:0] pe_frame_pulse, next_pe_frame_pulse;
+  wire [NumberOfDoubleCols-1:0] next_pe_frame_pulseVoted = next_pe_frame_pulse;
 
   wire fifo_empty;
   wire fifo_almost_empty;
@@ -182,6 +182,6 @@ module rru_sm #(
 
   assign pe_clear_intg_o = pe_clear_intg;
   assign pe_clear_ro_o = pe_clear_ro;
-  assign pe_frame_pulse_o = {NumbersOfDoubleColumns{frame_pulse_i}};  //pe_frame_pulse;
+  assign pe_frame_pulse_o = {NumberOfDoubleCols{frame_pulse_i}};  //pe_frame_pulse;
 
 endmodule
