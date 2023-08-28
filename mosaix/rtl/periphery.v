@@ -54,8 +54,8 @@ module periphery #(
 
     output wire [NumberOfDoubleCols-1:0] perip_frame_o,  // frame pulse
     output wire [NumberOfDoubleCols-1:0] perip_pix_rst_o,  // clear pixel after readout
-    output wire [NumberOfDoubleCols-1:0]                    perip_clr_int_o,        // global integration FF clear, level sensitive
-    output wire [NumberOfDoubleCols-1:0]                    perip_clr_ro_o,         // global readout FF clear, level sensitive
+    output wire [NumberOfDoubleCols-1:0] perip_clr_int_o, // global integration FF clear, level sensitive
+    output wire [NumberOfDoubleCols-1:0] perip_clr_ro_o,  // global readout FF clear, level sensitive
     input  wire [NumberOfDoubleCols*DColRowAddrBitW-1:0]    perip_hit_row_addr_i,   // row addr of pixel with a hti (1 per double col)
     input wire [NumberOfDoubleCols-1:0] perip_hit_valid_i,  // high if there is data
     output wire [NumberOfDoubleCols-1:0] perip_pulse_cmd_o,  // Pulse command
@@ -70,13 +70,12 @@ module periphery #(
   // ///////////////////////////////////////////////////////////////////////////////////////////////
   // tmrg default triplicate
   // tmrg do_not_triplicate clk_base_fifo_i
-  // tmrg do_not_triplicate pe_frame_pulse_o
-  // tmrg do_not_triplicate pe_pixel_reset_bar_o
-  // tmrg do_not_triplicate pe_clear_intg_o
-  // tmrg do_not_triplicate pe_clear_ro_o
-  // tmrg do_not_triplicate pe_frame_pulse_o
-  // tmrg do_not_triplicate pe_pixel_addr_i
-  // tmrg do_not_triplicate pe_valid_hit_i
+  // tmrg do_not_triplicate perip_frame_o
+  // tmrg do_not_triplicate perip_pix_rst_o
+  // tmrg do_not_triplicate perip_clr_int_o
+  // tmrg do_not_triplicate perip_clr_ro_o
+  // tmrg do_not_triplicate perip_hit_row_addr_i
+  // tmrg do_not_triplicate perip_hit_valid_i
 
   // wire definitions
   wire rst;
@@ -211,16 +210,13 @@ module periphery #(
       .clk_ser_i(clk_ser),
       .rst_i(rst),
       .frame_pulse_i(frame_pulse),
-
       .perip_frame_o(perip_frame_o),
       .perip_pix_rst_o(perip_pix_rst_o),
       .perip_clr_int_o(perip_clr_int_o),
       .perip_clr_ro_o(perip_clr_ro_o),
       .perip_hit_row_addr_i(perip_hit_row_addr_i),
       .perip_hit_valid_i(perip_hit_valid_i),
-
       .tx_data_o(sbb_tx_data),
-
       .cfg_wr_base_clk_rate_i(cfg_wr_base_clk_rate),
       .cfg_ro_intg_window_counter_i(cfg_ro_intg_window_counter[7:0]),
       .cfg_rru_mode_i(cfg_wr_rru_mode)
