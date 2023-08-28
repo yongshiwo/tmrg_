@@ -60,7 +60,7 @@ module ffbased_ram #(
       assign clkmem_gated[i] = (wr_addr == i)?del_wraccess && CEB1:0;
       always @(posedge clkmem_gated[i]) begin
         //TODO: remove wr_addr from if statement since it is declared in the clkmem_gated
-        if ((wr_addr == i) && del_wraccess) mem_out[i] <= #1 IO1;
+        mem_out[i] <= #1 IO1;
       end
     end
   endgenerate
