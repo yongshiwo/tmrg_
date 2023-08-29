@@ -31,6 +31,9 @@ module  slow_control_phy #(
     input  logic rd_i               // NRZ response data from endpoint. this must be manchester encoded
 );
 
+// Triplication
+// tmrg default triplicate
+
 //internal wires
 logic wr_sync_1, wr_sync_2;         // 2 FF synchronizer for write input data
 logic rd_sync_1, rd_sync_2;         // 2 FF synchronizer for read input data
@@ -43,8 +46,17 @@ logic rd_en;                        // eanbele signal that helps to generate the
 
 
 //FSM signals
-// Declare state as enum. Gray encoding
-enum logic [2:0] {FSM_IDLE = 3'b000, FSM_IDLE_1 = 3'b001, FSM_INIT_0 = 3'b011, FSM_INIT_00 = 3'b010, FSM_TRANS = 3'b110} state, state_next;
+// Declare state as enum. Gray encoding  !! enum is not supported by tmrg tool
+//enum logic [2:0] {FSM_IDLE = 3'b000, FSM_IDLE_1 = 3'b001, FSM_INIT_0 = 3'b011, FSM_INIT_00 = 3'b010, FSM_TRANS = 3'b110} state, state_next;
+localparam [2:0]
+  FSM_IDLE = 3'b000,
+  FSM_IDLE_1 = 3'b001,
+  FSM_INIT_0 = 3'b011,
+  FSM_INIT_00 = 3'b010,
+  FSM_TRANS = 3'b110;
+
+logic [2:0] state, state_next;
+
 // 8-bit counters (max value than can be presented:127 - enough to identify clock period in the worst-case scenario of clk_i = 320MHz and input data rate = 1.25MHz)
 logic [7:0]     clk_counter, clk_counter_next,clk_counter_prev,clk_counter_prev_next, clk_counter_idle,clk_counter_idle_next, pattern_counter, pattern_counter_next,clk_o_counter;                                                                               // counter to generate the divided clock
 logic           clk_div, clk_div_next;                 // divided slow clock
@@ -183,7 +195,7 @@ end
 end
 
 
-//2-flip-flops syncronizer for write input dara
+//2-flip-flops syncronizer for write input data
 always_ff @(posedge clk_i or posedge rst_n) begin
     if(rst_n) begin
         wr_sync_1 <= 1'b0;
@@ -293,4 +305,4 @@ end
 
 
 endmodule
-`endif
+//`endif
