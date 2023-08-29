@@ -17,6 +17,7 @@
 **                                                                             *
 **  History:                                                                   *
 **  2023/06/05 Pedro Leitao    : Maximum number of PE: 32                      *
+**  2023/08/29 Manuel Viqueira Rodriguez    : Changing bit                      *
 **                                                                             *
 ********************************************************************************/
 
@@ -47,9 +48,14 @@ module rru_pixel_addr_encoding #(
     //  Maximum number of PE: 32
     for (index = NumberOfDoubleCols - 1; index >= 0; index = index - 1) begin : gen_addr_dec
       if (valid_hit_i[index]) begin
-        column_clear   = 1 << index;
-        addr_parity    = ^{index[4:0], pixel_addr_i[index*AddrBitWidth+:AddrBitWidth]};
-        pixel_addr_dec = {addr_parity, index[4:0], pixel_addr_i[index*AddrBitWidth+:AddrBitWidth]};
+        column_clear = 1 << index;
+        addr_parity = ^{index[4:0], pixel_addr_i[index*AddrBitWidth+:AddrBitWidth]};
+        pixel_addr_dec = {
+          addr_parity,
+          pixel_addr_i[((index*AddrBitWidth)+1)+:AddrBitWidth-1],
+          index[4:0],
+          pixel_addr_i[index*AddrBitWidth]
+        };
       end
     end
   end
