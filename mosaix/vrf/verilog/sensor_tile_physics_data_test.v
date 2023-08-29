@@ -2,12 +2,12 @@
 
 `define PIX_INJ_PATH_LEFT(r,
                           dc) \
-physics_data_test_sensor_tile.dut.pixel_matrix_wrapper_inst.gen_top_tile_0.pixel_matrix_inst.i_hit[r][2*dc]
+sensor_tile_physics_data_test.dut.pixel_matrix_wrapper_inst.gen_top_tile_0.pixel_matrix_inst.i_hit[r][2*dc]
 `define PIX_INJ_PATH_RIGHT(r,
                            dc) \
-physics_data_test_sensor_tile.dut.pixel_matrix_wrapper_inst.gen_top_tile_0.pixel_matrix_inst.i_hit[r][2*dc+1]
+sensor_tile_physics_data_test.dut.pixel_matrix_wrapper_inst.gen_top_tile_0.pixel_matrix_inst.i_hit[r][2*dc+1]
 
-module physics_data_test_sensor_tile;
+module sensor_tile_physics_data_test;
 
 
   localparam NumberOfCols = 156;
@@ -254,9 +254,9 @@ module physics_data_test_sensor_tile;
 
           forever begin
 `ifdef TMR
-            @(posedge physics_data_test_sensor_tile.dut.periphery_inst.frame_pulseA);
+            @(posedge sensor_tile_physics_data_test.dut.periphery_inst.frame_pulseA);
 `else
-            @(posedge physics_data_test_sensor_tile.dut.periphery_inst.frame_pulse);
+            @(posedge sensor_tile_physics_data_test.dut.periphery_inst.frame_pulse);
 
 `endif
 
@@ -287,7 +287,7 @@ module physics_data_test_sensor_tile;
         end
       join_none
 
-      `include "physics_data_test_sensor_tile.stimuli"
+      `include "sensor_tile_physics_data_test.stimuli"
       disable fork;
 
       $fclose(fd_data_in);

@@ -12,7 +12,7 @@ VERIFICATION_ROOT = (
     MOSAIX_ROOT + "/mosaix/verification/sensor_tile/vrf/physics_data_test/"
 )
 
-STIMULI_FILE = VRF_ROOT + "physics_data_test_sensor_tile.stimuli"
+STIMULI_FILE = VRF_ROOT + "sensor_tile_physics_data_test.stimuli"
 PIXEL_HITS_FILE = VERIFICATION_ROOT + "pixel_hits.txt"
 
 
@@ -37,11 +37,11 @@ STIMULI_INJECT_RELEASE_HIT = Template(
 
 
 STIMULI_CLK_POSEDGE = """
-@(posedge physics_data_test_sensor_tile.dut.periphery_inst.frame_pulse);
+@(posedge sensor_tile_physics_data_test.dut.periphery_inst.frame_pulse);
 """
 
 STIMULI_CLK_NEGEDGE = """
-@(negedge physics_data_test_sensor_tile.dut.periphery_inst.frame_pulse);
+@(negedge sensor_tile_physics_data_test.dut.periphery_inst.frame_pulse);
 
 """
 
