@@ -19,29 +19,6 @@ use("sim")
 # ####################################################################################
 # RTL definitions for simulation and implementation
 
-tru_rtl_files = [
-  "rtl/periphery_no_sc.v",
-  "rtl/sbb_per_interfaces.v",
-  "rtl/sbb_tx_wrapper.v",
-  "rtl/sbb_rx_wrapper.v",
-  "rtl/clk_div.v",
-  "rtl/reset_sync.v",
-  "rtl/async_sync.v",
-  "rtl/async_counter.v",
-  "rtl/frame_pulse_generator.v",
-  "rtl/tru.v",
-  "rtl/rru.v",
-  "rtl/rru_sm.v",
-  "rtl/checksum_gen.v",
-  "rtl/frame_sm.v",
-  "rtl/tru_sm.v",
-  "rtl/rru_pixel_addr_encoding.v",
-  "rtl/fifo_wrapper.v",
-  "rtl/serializer.v",
-  "rtl/matrix_controller.v",
-]
-
-
 periphery_rtl_files = [
   "rtl/periphery.v",
   "rtl/sbb_per_interfaces.v",
@@ -106,40 +83,6 @@ test(
   includes=["async_counter_base_env"],
   vrf_files=["vrf/verilog/compilation_test.v"],
   default_sim="xcelium"
-)
-
-
-# ####################################################################################
-# TRU
-target(
-  name="periphery_no_sc",
-  top="periphery_no_sc",
-  rtl_files=tru_rtl_files,
-  includes=[
-    "scfifo_ff",
-  ],
-  libs=[
-    "TPS65ISC_STD_12T_1P2V_LVT",
-  ]
-)
-env(
-  name="tru_no_sc_base_env",
-  target="periphery_no_sc",
-  vrf_files=[],
-)
-test(
-  name="compilation_test",
-  includes=["tru_no_sc_base_env"],
-  vrf_files=["vrf/verilog/compilation_test.v"],
-  default_sim="xcelium"
-)
-test(
-    name="physics_data_test",
-    includes=["tru_no_sc_base_env"],
-    vrf_incdirs=["vrf/verilog"],
-    vrf_files=["vrf/verilog/physics_data_test_no_sc.v"],
-    vrf_libs=["pixel_matrix_hl_model"],
-    default_sim="xcelium"
 )
 
 # ####################################################################################
