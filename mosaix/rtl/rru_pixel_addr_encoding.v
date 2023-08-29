@@ -17,7 +17,7 @@
 **                                                                             *
 **  History:                                                                   *
 **  2023/06/05 Pedro Leitao    : Maximum number of PE: 32                      *
-**  2023/08/29 Manuel Viqueira Rodriguez    : Changing bit                      *
+**  2023/08/29 Manuel Viqueira Rodriguez    : Changing bit encoding            *
 **                                                                             *
 ********************************************************************************/
 
