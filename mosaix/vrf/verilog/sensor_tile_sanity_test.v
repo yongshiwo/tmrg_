@@ -4,10 +4,10 @@
 module sensor_tile_sanity_test;
 
 
-  localparam NumbersOfDoubleColumns = 32;
-  localparam NumbersOfRows = 512;
+  localparam NumberOfDoubleCols = 32;
+  localparam NumberOfRows = 512;
   localparam FifoDepth = 100;
-  localparam SensorTileIndex = 4;
+  localparam SensorTileIndex = 0;
 
   localparam Clk2usPer = 2_010_000;
   localparam Clk160MPeriod = 6_250;
@@ -97,8 +97,8 @@ module sensor_tile_sanity_test;
   sensor_tile #(
       .SensorTileIndex(SensorTileIndex),
       .Top1Bottom0(SensorTileIndex < 6),
-      .NumbersOfDoubleColumns(NumbersOfDoubleColumns),
-      .NumbersOfRows(NumbersOfRows),
+      .NumberOfDoubleCols(NumberOfDoubleCols),
+      .NumberOfRows(NumberOfRows),
       .FifoDepth(FifoDepth)
   ) dut (
       .sbb_addr_p_i(addr_local_p),

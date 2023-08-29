@@ -22,21 +22,21 @@
 
 `timescale 1ps / 1ps
 module rru_pixel_addr_encoding #(
-    parameter NumbersOfDoubleColumns = 32,
-    parameter NumbersOfRows = 512,
+    parameter NumberOfDoubleCols = 32,
+    parameter NumberOfRows = 512,
     parameter OuputBitWidth = 16,
-    parameter AddrBitWidth = $clog2(NumbersOfRows) + 1
+    parameter AddrBitWidth = $clog2(NumberOfRows) + 1
 ) (
-    input wire [NumbersOfDoubleColumns-1:0] valid_hit_i,
-    input wire [NumbersOfDoubleColumns*AddrBitWidth-1:0] pixel_addr_i,
+    input wire [NumberOfDoubleCols-1:0] valid_hit_i,
+    input wire [NumberOfDoubleCols*AddrBitWidth-1:0] pixel_addr_i,
     output wire [OuputBitWidth-1:0] pixel_addr_o,
-    output wire [NumbersOfDoubleColumns-1:0] pe_clear_o
+    output wire [NumberOfDoubleCols-1:0] pe_clear_o
 );
   //tmrg default triplicate
 
   // from {valid_hit_i, pixel_addr_i} to pixel_addr_dec
   reg [OuputBitWidth-1:0] pixel_addr_dec;
-  reg [NumbersOfDoubleColumns-1:0] column_clear;
+  reg [NumberOfDoubleCols-1:0] column_clear;
   reg addr_parity;
 
   integer index;
@@ -45,7 +45,7 @@ module rru_pixel_addr_encoding #(
     addr_parity    = 0;
     pixel_addr_dec = 0;
     //  Maximum number of PE: 32
-    for (index = NumbersOfDoubleColumns - 1; index >= 0; index = index - 1) begin : gen_addr_dec
+    for (index = NumberOfDoubleCols - 1; index >= 0; index = index - 1) begin : gen_addr_dec
       if (valid_hit_i[index]) begin
         column_clear   = 1 << index;
         addr_parity    = ^{index[4:0], pixel_addr_i[index*AddrBitWidth+:AddrBitWidth]};

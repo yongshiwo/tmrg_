@@ -6,6 +6,7 @@ variables:
   SSH_OPTIONS: -o StrictHostKeyChecking=no -o GSSAPIAuthentication=yes -o GSSAPITrustDNS=yes -o GSSAPIDelegateCredentials=yes
   LXPLUS_HOST: lxplus
   BRANCH_NAME: $CI_COMMIT_REF_NAME
+  GIT_STRATEGY: clone
 
 # Print machine's information
 before_script:
