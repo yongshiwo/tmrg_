@@ -1,18 +1,12 @@
 """ Generate stimuli for pixel matrix model physics data test  """
 import math
 import random
-import os
 import numpy as np
 
 # pylint: disable=consider-using-with, unused-variable, R0801
 
-# Files location
-MOSAIX_ROOT = os.getenv("MOSAIX_GIT_ROOT")
-VERIFICATION_ROOT = (
-    MOSAIX_ROOT + "/mosaix/verification/sensor_tile/vrf/physics_data_test/"
-)
-
-PIXEL_HITS_FILE = VERIFICATION_ROOT + "pixel_hits.txt"
+# Files name
+PIXEL_HITS_FILE = "pixel_hits.txt"
 
 
 #### Settings

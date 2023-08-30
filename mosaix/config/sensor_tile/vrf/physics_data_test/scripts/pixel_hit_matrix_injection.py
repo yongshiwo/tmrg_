@@ -1,19 +1,12 @@
 """ Inject stimuli into pixel matrix  """
 import random
-import os
 from string import Template
 
 # pylint: disable=line-too-long, unspecified-encoding, invalid-name, consider-using-f-string, R0801
 
-# Files location
-MOSAIX_ROOT = os.getenv("MOSAIX_GIT_ROOT")
-VRF_ROOT = MOSAIX_ROOT + "/mosaix/vrf/verilog/"
-VERIFICATION_ROOT = (
-    MOSAIX_ROOT + "/mosaix/verification/sensor_tile/vrf/physics_data_test/"
-)
-
-STIMULI_FILE = VRF_ROOT + "sensor_tile_physics_data_test.stimuli"
-PIXEL_HITS_FILE = VERIFICATION_ROOT + "pixel_hits.txt"
+# Files names
+STIMULI_FILE = "sensor_tile_physics_data_test.stimuli"
+PIXEL_HITS_FILE = "pixel_hits.txt"
 
 
 NR_REGIONS = 3  # This value is only used to calculate the average of hits in a region, as the sensitive area will be different depending on the number of regions
@@ -37,17 +30,11 @@ STIMULI_INJECT_RELEASE_HIT = Template(
 
 
 STIMULI_CLK_POSEDGE = """
-@(posedge sensor_tile_physics_data_test.dut.periphery_inst.frame_pulse);
+`FRAME_PULSE_POSEDGE
 """
 
 STIMULI_CLK_NEGEDGE = """
-@(negedge sensor_tile_physics_data_test.dut.periphery_inst.frame_pulse);
-
-"""
-
-STIMULI_CHECK_EMPTY_MATRIX = """
-if (any_pe_valid_hit != 0) $error("wrong 'pe_valid_hit'");
-if (pe_pixel_addr != {1'b0,9'd0}) $error("wrong 'pe_pixel_addr'");
+`FRAME_PULSE_NEGEDGE
 """
 
 nr_of_hits = [0, 0, 0]
