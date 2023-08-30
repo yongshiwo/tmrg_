@@ -65,8 +65,8 @@ regression-xcelium:
     when: always
     paths:
       - logs/
-      - /verification/sensor_tile/vrf/physics_data_test/pixel_hits.txt
-      - /vrf/verilog/sensor_tile_physics_data_test.stimuli
+      - mosaix/verification/sensor_tile/vrf/physics_data_test/pixel_hits.txt
+      - mosaix/vrf/verilog/sensor_tile_physics_data_test.stimuli
 
 # verilog regression using xcelium-uvm
 regression-uvm:
