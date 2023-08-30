@@ -21,7 +21,7 @@ tests = {
     ],
     "physics_test": [
         {
-            "dir": "counter",
+            "dir": "mosaix",
             "cmd": "tmake sensor_tile-vrf -t physics_data_test",
             "simulator_options": {"icarus": "-g2012", "questa": "-mfcu"},
             "info": "physics test sensor tile",
