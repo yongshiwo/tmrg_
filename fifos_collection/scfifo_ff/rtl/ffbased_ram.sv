@@ -55,12 +55,14 @@ module ffbased_ram #(
   // generates RAM bits
   generate
     for (i = 0; i < FIFO_DEPTH; i = i + 1) begin
-      //clock gating using an available clock gating cell
-      S2CGCLRD4 CG_preserve (
-        .CK (CEB1),
-        .E  ((wr_addr == i) && del_wraccess),
-        .GCK(clkmem_gated[i])
-      );
+      ////clock gating using an available clock gating cell
+      //S2CGCLRD4 CG_preserve (
+      //  .CK (CEB1),
+      //  .E  ((wr_addr == i) && del_wraccess),
+      //  .GCK(clkmem_gated[i])
+      //);
+      //clock gating using rtl logic
+      assign clkmem_gated[i] = (wr_addr == i)?del_wraccess && CEB1:0;
       always @(posedge clkmem_gated[i]) begin
         mem_out[i] <= IO1;
       end
