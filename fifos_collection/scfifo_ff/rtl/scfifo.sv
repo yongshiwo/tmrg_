@@ -31,7 +31,7 @@ module scfifo #(
 );
 
 // Triplication
-// tmrg default do_not_triplicate
+// Add here tmrg command
 
 
 //=============================================================================
@@ -43,7 +43,7 @@ logic [$clog2(FIFO_DEPTH)-1:0] rd_pointer;
 logic [$clog2(FIFO_DEPTH)-1:0] wr_pointer;
 
 localparam [$clog2(FIFO_DEPTH):0] FULL_CNT  = FIFO_DEPTH;
-localparam [$clog2(FIFO_DEPTH):0] AFULL_CNT = FIFO_DEPTH -1;
+localparam [$clog2(FIFO_DEPTH):0] AFULL_CNT = FIFO_DEPTH - 1;
 localparam EMPTY_CNT = {($clog2(FIFO_DEPTH)+1){1'b0}};
 
 //=============================================================================
@@ -61,7 +61,8 @@ assign error = (read_en && (status_cnt == EMPTY_CNT)) || (write_en && (status_cn
 
 // Pointer to the memory address to be read
 counter #(
-  .DATAWIDTH($clog2(FIFO_DEPTH))
+  .DATAWIDTH($clog2(FIFO_DEPTH)),
+  .FIFO_DEPTH(FIFO_DEPTH)
 )
 read_ptr(
   // Inputs
@@ -79,7 +80,8 @@ read_ptr(
 
 // Pointer to the memory address to be written
 counter #(
-  .DATAWIDTH($clog2(FIFO_DEPTH))
+  .DATAWIDTH($clog2(FIFO_DEPTH)),
+  .FIFO_DEPTH(FIFO_DEPTH)
 )
 write_ptr(
   // Inputs
@@ -98,7 +100,8 @@ write_ptr(
 // Counter of the number of words written into the FIFO and not read
 counter #(
   .CYCLIC(0),
-  .DATAWIDTH($clog2(FIFO_DEPTH)+1)
+  .DATAWIDTH($clog2(FIFO_DEPTH)+1),
+  .FIFO_DEPTH(FIFO_DEPTH)
 )
 fifo_statuscnt(
   // Inputs
