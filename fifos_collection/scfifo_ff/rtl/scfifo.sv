@@ -5,8 +5,9 @@
 // File          : scfifo.sv
 // Author        :
 // Created       :
-// Last modified : 09.05.2023
+// Last modified : 30.08.2023
 //=============================================================================
+//
 //=============================================================================
 
 module scfifo #(
@@ -72,6 +73,7 @@ read_ptr(
   .sset(1'b0),
   .down(1'b0),
   .up(read_en && !error),
+  .init_reg(!error && full),
   .set_value('0),
 
   // Outputs
@@ -91,6 +93,7 @@ write_ptr(
   .sset(1'b0),
   .down(1'b0),
   .up(write_en && !error),
+  .init_reg(empty && !error),
   .set_value('0),
 
   // Outputs
@@ -111,6 +114,7 @@ fifo_statuscnt(
   .sset(1'b0),
   .down(read_en && !error),
   .up(write_en && !error),
+  .init_reg(1'b0),
   .set_value('0),
 
   // Outputs
