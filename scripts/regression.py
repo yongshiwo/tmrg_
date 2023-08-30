@@ -544,8 +544,8 @@ def main():
         for runset in tests:
             options.runset.append(runset)
     elif len(options.runset) == 0:
-        logging.info("No run sets specified. Executing generic tests.")
-        options.runset.append("generic")
+        logging.info("Executing physics data test as sanity test.")
+        options.runset.append("physics_test")
 
     tests_to_run = []
     for runset in options.runset:
