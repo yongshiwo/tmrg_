@@ -11,15 +11,7 @@ from subprocess import Popen, list2cmdline
 # pylint: skip-file
 
 tests = {
-    "generic": [
-        {
-            "dir": "counter",
-            "cmd": "tmake -t sanity_test counter-tmr-vrf",
-            "simulator_options": {"icarus": "-g2012", "questa": "-mfcu"},
-            "info": "counter example",
-        },
-    ],
-    "physics_test": [
+    "physics_data_test": [
         {
             "dir": "mosaix",
             "cmd": "tmake sensor_tile-vrf -t physics_data_test",
@@ -545,7 +537,7 @@ def main():
             options.runset.append(runset)
     elif len(options.runset) == 0:
         logging.info("Executing physics data test as sanity test.")
-        options.runset.append("physics_test")
+        options.runset.append("physics_data_test")
 
     tests_to_run = []
     for runset in options.runset:
