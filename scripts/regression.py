@@ -11,6 +11,14 @@ from subprocess import Popen, list2cmdline
 # pylint: skip-file
 
 tests = {
+    "generic": [
+        {
+            "dir": "counter",
+            "cmd": "tmake -t sanity_test counter-tmr-vrf",
+            "simulator_options": {"icarus": "-g2012", "questa": "-mfcu"},
+            "info": "counter example",
+        },
+    ],
     "physics_data_test": [
         {
             "dir": "mosaix",

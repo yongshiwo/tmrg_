@@ -59,14 +59,12 @@ regression-xcelium:
     - mkdir -p logs
     - /bin/tcsh setup_env.csh --nogui --install_venv
     - source venv/bin/activate
-    - ./scripts/regression.py -c 2 -s xcelium --zero-warnings -r physics_data_test
+    - ./scripts/regression.py -c 2 -s xcelium --zero-warnings -r generic -r physics_data_test
   artifacts:
     expire_in: 1 week
     when: always
     paths:
       - logs/
-      - mosaix/verification/sensor_tile/vrf/physics_data_test/pixel_hits.txt
-      - mosaix/vrf/verilog/sensor_tile_physics_data_test.stimuli
 
 # verilog regression using xcelium-uvm
 regression-uvm:
