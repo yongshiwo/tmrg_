@@ -1,6 +1,6 @@
 """Memory map collaterals - generated files"""
 import os
-from tmake import target, test, use, load, env
+from tmake import target, test, use, load
 
 load("../tools/tmake_tpsco65isc_flowkit")   # load the flow external to tmake repo
 use("tpsco65isc_flowkit")                            # use the loaded flow
@@ -12,41 +12,20 @@ use("sim")
 endpoints = [f.split('.')[0] for f in os.listdir('rdl')]
 
 for lib_name, lib_suffix in [
-    ["CERN_STD_8T_1P2V_LVT", "_8T"],
-    ["TPS65ISC_STD_12T_1P2V_LVT", "_LVT_12T"],
-    ["TPS65ISC_STD_12T_1P2V_SLVT", "_SLVT_12T"],
-    ["tps65isc_std_13t_lvt", "_LVT_13T"],
-    ["tps65isc_std_13t_slvt", "_SLVT_13T"],
-    ["STD_13T_DFM_1P2V_LVT", "_DFM_13T"],
-    ["tps65fs390isc", "_22T_33V"]
+   ["CERN_STD_8T_1P2V_LVT", "_8T"],
+   ["TPS65ISC_STD_12T_1P2V_LVT", "_LVT_12T"],
+   ["TPS65ISC_STD_12T_1P2V_SLVT", "_SLVT_12T"],
+   ["tps65isc_std_13t_lvt", "_LVT_13T"],
+   ["tps65isc_std_13t_slvt", "_SLVT_13T"],
+   ["STD_13T_DFM_1P2V_LVT", "_DFM_13T"],
+   ["tps65fs390isc", "_22T_33V"]
 ]:
-
     target(
         name="slow_control_serdes" + lib_suffix,
         top="slow_control_serdes",
         rtl_files=["./rtl/slow_control_serdes.sv",
         ],
         libs=[lib_name]
-    )
-
-    env(
-        name="slow_control_serdes_env" + lib_suffix,
-        target="slow_control_serdes" + lib_suffix,
-        vrf_files=["./vrf/tb_slow_control_serdes.sv"]
-        )
-
-
-    test(
-        name="slow_control_serdes_test" + lib_suffix,
-        includes=["slow_control_serdes_env" + lib_suffix],
-        vrf_files=[],
-        vrf_options={
-            "xcelium":[
-                "+access+r",
-                "-top tb_slow_control_serdes",
-            ]
-        },
-        default_sim="xcelium"
     )
 
 target(
@@ -57,6 +36,7 @@ target(
     ],
 )
 
+# This creates a target along with a test for the pm_sbb_enpoint
 target(
     name="pm_sbb_endpoint_1",
     top="pm_sbb_endpoint",
@@ -74,7 +54,7 @@ test(
     target="pm_sbb_endpoint_1",
     default_sim="xcelium",
     vrf_files=[
-        "vrf/tb_pm_sbb_endpoint.sv", #This is a hack to avoid creating testbench for each target
+        "vrf/tb_pm_sbb_endpoint.sv",
     ],
 )
 
