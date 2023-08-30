@@ -7,6 +7,10 @@ sensor_tile_physics_data_test.dut.pixel_matrix_wrapper_inst.gen_top_tile_0.pixel
                            dc) \
 sensor_tile_physics_data_test.dut.pixel_matrix_wrapper_inst.gen_top_tile_0.pixel_matrix_inst.i_hit[r][2*dc+1]
 
+`define FRAME_PULSE_POSEDGE @(posedge sensor_tile_physics_data_test.dut.periphery_inst.frame_pulse);
+
+`define FRAME_PULSE_NEGEDGE @(negedge sensor_tile_physics_data_test.dut.periphery_inst.frame_pulse);
+
 module sensor_tile_physics_data_test;
 
 
