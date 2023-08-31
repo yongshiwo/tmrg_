@@ -1,3 +1,5 @@
+`timescale 1ns/1ps
+
 module tb_pm_sbb_endpoint;
 
     parameter int TXN_WIDTH_FIELD_HDR   = 4;

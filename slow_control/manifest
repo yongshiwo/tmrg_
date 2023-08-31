@@ -11,53 +11,6 @@ use("sim")
 
 endpoints = [f.split('.')[0] for f in os.listdir('rdl')]
 
-for lib_name, lib_suffix in [
-   ["CERN_STD_8T_1P2V_LVT", "_8T"],
-   ["TPS65ISC_STD_12T_1P2V_LVT", "_LVT_12T"],
-   ["TPS65ISC_STD_12T_1P2V_SLVT", "_SLVT_12T"],
-   ["tps65isc_std_13t_lvt", "_LVT_13T"],
-   ["tps65isc_std_13t_slvt", "_SLVT_13T"],
-   ["STD_13T_DFM_1P2V_LVT", "_DFM_13T"],
-   ["tps65fs390isc", "_22T_33V"]
-]:
-    target(
-        name="slow_control_serdes" + lib_suffix,
-        top="slow_control_serdes",
-        rtl_files=["./rtl/slow_control_serdes.sv",
-        ],
-        libs=[lib_name]
-    )
-
-target(
-    name="slow_control_phy",
-    top="slow_control_phy",
-    rtl_files=[
-        "rtl/slow_control_phy.sv",
-    ],
-)
-
-# This creates a target along with a test for the pm_sbb_enpoint
-target(
-    name="pm_sbb_endpoint_1",
-    top="pm_sbb_endpoint",
-    rtl_files=[
-        "rtl/gen/pm_sbb_regs.sv",
-        "rtl/gen/pm_sbb_endpoint.sv",
-        "rtl/slow_control_serdes.sv",
-    ],
-    rtl_incdirs=[
-        "rtl/gen",
-    ],
-)
-test(
-    name="pm_sbb_endpoint_test_1",
-    target="pm_sbb_endpoint_1",
-    default_sim="xcelium",
-    vrf_files=[
-        "vrf/tb_pm_sbb_endpoint.sv",
-    ],
-)
-
 for e in endpoints:
     target(
         name=e+"_endpoint",
@@ -79,3 +32,12 @@ for e in endpoints:
             "rtl/slow_control_phy.sv", #This is a hack to avoid creating testbench for each target
         ],
     )
+    if e+"_endpoint" == 'pm_sbb_endpoint': #This is a test only for the pm_sbb_endpoint
+        test(
+            name="pm_sbb_endpoint_test",
+            target=e+"_endpoint",
+            default_sim="xcelium",
+            vrf_files=[
+                "vrf/verilog/tb_pm_sbb_endpoint.sv",
+            ],
+        )
