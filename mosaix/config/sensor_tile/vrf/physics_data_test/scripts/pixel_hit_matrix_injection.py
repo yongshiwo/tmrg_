@@ -5,7 +5,7 @@ from string import Template
 # pylint: disable=line-too-long, unspecified-encoding, invalid-name, consider-using-f-string, R0801
 
 # Files names
-STIMULI_FILE = "sensor_tile_physics_data_test.stimuli"
+STIMULI_FILE = "physics_data_test.stimuli"
 PIXEL_HITS_FILE = "pixel_hits.txt"
 
 

@@ -99,6 +99,24 @@ target(
     "TPS65ISC_STD_12T_1P2V_LVT",
   ]
 )
+env(
+  name="periphery_base_env",
+  target="periphery",
+  vrf_files=[],
+)
+test(
+  name="compilation_test",
+  includes=["periphery_base_env"],
+  vrf_files=["vrf/verilog/compilation_test.v"],
+  default_sim="xcelium"
+)
+test(
+    name="physics_data_test",
+    includes=["periphery_base_env"],
+    vrf_files=["vrf/verilog/periphery_physics_data_test.v"],
+    vrf_libs=["pixel_matrix_hl_model"],
+    default_sim="xcelium"
+)
 
 # #####################################################################
 # Sensor unit
@@ -136,7 +154,6 @@ test(
 test(
   name="physics_data_test",
   includes=["sensor_tile_base_env"],
-  vrf_incdirs=["vrf/verilog"],
   vrf_files=["vrf/verilog/sensor_tile_physics_data_test.v"],
   default_sim="xcelium"
 )

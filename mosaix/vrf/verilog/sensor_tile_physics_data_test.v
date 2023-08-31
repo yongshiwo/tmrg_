@@ -19,7 +19,7 @@ module sensor_tile_physics_data_test;
   localparam AddrBitWidth = $clog2(NumberOfRows) + 1;
   localparam FifoDepth = 128;
   localparam SensorTileIndex = 0;
-  localparam ModeOfOperation = 1;
+  localparam ModeOfOperation = 1'b1;
 
   localparam Clk2usPer = 2_010_000;
   localparam Clk160MPeriod = 6_250;
@@ -291,7 +291,7 @@ module sensor_tile_physics_data_test;
         end
       join_none
 
-      `include "sensor_tile_physics_data_test.stimuli"
+      `include "physics_data_test.stimuli"
       disable fork;
 
       $fclose(fd_data_in);
