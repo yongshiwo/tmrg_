@@ -184,9 +184,19 @@ PINS_INPUT = {
     },
 }
 
-PINS_INPUT_BUS = {}
+PINS_INPUT_BUS = {
+    "sbb_periphery_interface": {
+        "sbb_tx_cal_i": {
+            "bit_width": "5",
+            "bit_from": "4",
+            "bit_to": "0",
+            "VDD": "DVDD",
+            "GND": "DVSS",
+        },
+    },
+}
 
-# structure: cell_name { "outpit" : "related_pin" }
+# structure: cell_name { "outpin" : "related_pin" }
 PINS_OUTPUT = {
     "sbb_periphery_interface": {
         "sbb_scrd_p_o": {"VDD": "DVDD", "GND": "DVSS", "related_pin": "sbb_scrd_i"},
@@ -275,6 +285,30 @@ for corner_name, corner in CORNERS.items():
             )
         )
 
+        # write types for the buses
+        for cellname_, pib in PINS_INPUT_BUS.items():
+            for pibname_, pib_ in pib.items():
+                f_write.write(
+                    """  type (bus_%s_%s_%s_%s) {
+          base_type : array;
+          data_type : bit;
+          bit_width : %s;
+          bit_from  : %s;
+          bit_to    : %s;
+          downto    : true;
+        }
+"""
+                    % (
+                        cellname_,
+                        pibname_,
+                        pib_["bit_from"],
+                        pib_["bit_to"],
+                        pib_["bit_width"],
+                        pib_["bit_from"],
+                        pib_["bit_to"],
+                    )
+                )
+
         # write all cells
         for cell in CELLS:
             CELL_STR = ""
@@ -333,6 +367,39 @@ for corner_name, corner in CORNERS.items():
                 ipin_pgpins["GND"],
                 ipin_pgpins["VDD"],
             )
+
+        # bus input pins
+        for pinbusname, pbn_ in PINS_INPUT_BUS[cell].items():
+            CELL_STR += "    bus (%s) {\n" % pinbusname
+            CELL_STR += "      bus_type : bus_%s_%s_%s_%s;\n" % (
+                cell,
+                pinbusname,
+                pbn_["bit_from"],
+                pbn_["bit_to"],
+            )
+            CELL_STR += "      direction : input;\n"
+
+            for iindex in range(int(pbn_["bit_to"]), int(pbn_["bit_from"]) + 1):
+                CELL_STR += """    pin (%s[%d]) {
+      %s
+      direction : input;
+      related_ground_pin : %s;
+      related_power_pin : %s;
+      max_transition : 2.1;
+      capacitance : 0.0313027;
+      rise_capacitance : 0.0313027;
+      rise_capacitance_range (0.0303228, 0.0313027);
+      fall_capacitance : 0.0312893;
+      fall_capacitance_range (0.0295726, 0.0312893);
+    }
+""" % (
+                    pinbusname,
+                    iindex,
+                    "",
+                    pbn_["GND"],
+                    pbn_["VDD"],
+                )
+        CELL_STR += "    }\n"
 
         # output pins
         for opin, opin_pgpins in PINS_OUTPUT[cell].items():

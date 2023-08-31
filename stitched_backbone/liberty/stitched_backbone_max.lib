@@ -2,7 +2,7 @@
 library (stitched_backbone) {
   delay_model : table_lookup;
   comment : "";
-  date : "$Date: 31/08/2023 16:46:40 $";
+  date : "$Date: 31/08/2023 21:46:42 $";
   revision : "1.0";
   capacitive_load_unit (1,pf);
   current_unit : "1mA";
@@ -10,8 +10,8 @@ library (stitched_backbone) {
   pulling_resistance_unit : "1kohm";
   time_unit : "1ns";
   voltage_unit : "1V";
-    voltage_map (BBVDD, 1.2);
-  voltage_map (DVDD, 1.2);
+    voltage_map (DVDD, 1.2);
+  voltage_map (BBVDD, 1.2);
   voltage_map (DVSS, 0);
   voltage_map (BBVSS, 0);
 
@@ -112,6 +112,14 @@ library (stitched_backbone) {
     index_1 ("0.1, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4, 1.8, 2, 2.1");
     index_2 ("0.003, 0.005, 0.01, 0.05, 0.1, 0.5");
   }
+  type (bus_sbb_periphery_interface_sbb_tx_cal_i_4_0) {
+          base_type : array;
+          data_type : bit;
+          bit_width : 5;
+          bit_from  : 4;
+          bit_to    : 0;
+          downto    : true;
+        }
   cell (sbb_periphery_interface) {
     area : 0;
     cell_leakage_power : 0;
@@ -304,6 +312,70 @@ library (stitched_backbone) {
       rise_capacitance_range (0.0303228, 0.0313027);
       fall_capacitance : 0.0312893;
       fall_capacitance_range (0.0295726, 0.0312893);
+    }
+    bus (sbb_tx_cal_i) {
+      bus_type : bus_sbb_periphery_interface_sbb_tx_cal_i_4_0;
+      direction : input;
+    pin (sbb_tx_cal_i[0]) {
+
+      direction : input;
+      related_ground_pin : DVSS;
+      related_power_pin : DVDD;
+      max_transition : 2.1;
+      capacitance : 0.0313027;
+      rise_capacitance : 0.0313027;
+      rise_capacitance_range (0.0303228, 0.0313027);
+      fall_capacitance : 0.0312893;
+      fall_capacitance_range (0.0295726, 0.0312893);
+    }
+    pin (sbb_tx_cal_i[1]) {
+
+      direction : input;
+      related_ground_pin : DVSS;
+      related_power_pin : DVDD;
+      max_transition : 2.1;
+      capacitance : 0.0313027;
+      rise_capacitance : 0.0313027;
+      rise_capacitance_range (0.0303228, 0.0313027);
+      fall_capacitance : 0.0312893;
+      fall_capacitance_range (0.0295726, 0.0312893);
+    }
+    pin (sbb_tx_cal_i[2]) {
+
+      direction : input;
+      related_ground_pin : DVSS;
+      related_power_pin : DVDD;
+      max_transition : 2.1;
+      capacitance : 0.0313027;
+      rise_capacitance : 0.0313027;
+      rise_capacitance_range (0.0303228, 0.0313027);
+      fall_capacitance : 0.0312893;
+      fall_capacitance_range (0.0295726, 0.0312893);
+    }
+    pin (sbb_tx_cal_i[3]) {
+
+      direction : input;
+      related_ground_pin : DVSS;
+      related_power_pin : DVDD;
+      max_transition : 2.1;
+      capacitance : 0.0313027;
+      rise_capacitance : 0.0313027;
+      rise_capacitance_range (0.0303228, 0.0313027);
+      fall_capacitance : 0.0312893;
+      fall_capacitance_range (0.0295726, 0.0312893);
+    }
+    pin (sbb_tx_cal_i[4]) {
+
+      direction : input;
+      related_ground_pin : DVSS;
+      related_power_pin : DVDD;
+      max_transition : 2.1;
+      capacitance : 0.0313027;
+      rise_capacitance : 0.0313027;
+      rise_capacitance_range (0.0303228, 0.0313027);
+      fall_capacitance : 0.0312893;
+      fall_capacitance_range (0.0295726, 0.0312893);
+    }
     }
     pin (sbb_scrd_p_o) {
       direction : output;
