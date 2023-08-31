@@ -32,8 +32,7 @@ for e in endpoints:
             "rtl/slow_control_phy.sv", #This is a hack to avoid creating testbench for each target
         ],
     )
-test(
-    target(
+test(                                  #This is a test for the pm_sbb_enpoint
     name="pm_sbb_endpoint_test",
     target="pm_sbb_endpoint",
     default_sim="xcelium",
