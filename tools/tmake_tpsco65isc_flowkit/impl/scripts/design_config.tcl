@@ -20,6 +20,7 @@ create_flow_step -name set_dont_use -owner design {
 ##############################################################################
 create_flow_step -name read_hdl -owner design {
   #- read and elaborate design
+  set_db init_hdl_search_path $hdl_include_dirs
   read_hdl -language sv $hdl_files
   elaborate [get_flow_config -quiet design_name]
 }
