@@ -42,9 +42,9 @@ module rru_pixel_addr_encoding #(
 
   integer index;
   always @* begin
-    column_clear   = 0;
-    addr_parity    = 0;
-    pixel_addr_dec = 0;
+    column_clear   = {NumberOfDoubleCols{1'b0}};
+    addr_parity    = 1'b0;
+    pixel_addr_dec = {OuputBitWidth{1'b0}};
     //  Maximum number of PE: 32
     for (index = NumberOfDoubleCols - 1; index >= 0; index = index - 1) begin : gen_addr_dec
       if (valid_hit_i[index]) begin

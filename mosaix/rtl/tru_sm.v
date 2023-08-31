@@ -16,9 +16,10 @@
 **                                                                             *
 **                                                                             *
 **  History:                                                                   *
-**  2023/07/10 Manuel Viqueira    : Created                       *
+**  2023/07/10 Manuel Viqueira    : Created                                    *
 **  2023/07/20 Manuel Viqueira Rodriguez    : rru working for both modes of operation. Send always region header and trailer.  *
-**  2023/07/27 Manuel Viqueira Rodriguez    : New protocol implemented.        *
+**  2023/07/27 Manuel Viqueira Rodriguez    : New protocol implemented         *
+**  2023/08/30 Manuel Viqueira Rodriguez    : TMRG implemented                 *
 **                                                                             *
 ********************************************************************************/
 
@@ -39,19 +40,39 @@ module tru_sm (
   // tmrg default triplicate
 
   // signals
-  reg [15:0] tx_data_16b_next;
-  reg [ 2:0] rru_tx_data_load_next;
-  reg [($clog2(3)-1):0] region_beign_read, region_beign_read_next;
-  reg [($clog2(3)-1):0] region_beign_read_following, region_beign_read_following_next;
+  reg  [15:0] tx_data_16b_next;
+  wire [15:0] tx_data_16b_nextVoted = tx_data_16b_next;
+
+  reg  [ 2:0] rru_tx_data_load_next;
+  wire [ 2:0] rru_tx_data_load_nextVoted = rru_tx_data_load_next;
+
+  reg [1:0] region_beign_read, region_beign_read_next;
+  wire [1:0] region_beign_read_nextVoted = region_beign_read_next;
+
+  reg [1:0] region_beign_read_following, region_beign_read_following_next;
+  wire [1:0] region_beign_read_following_nextVoted = region_beign_read_following_next;
+
   reg [7:0] frame_counter_read, frame_counter_read_next;
+  wire [7:0] frame_counter_read_nextVoted = frame_counter_read_next;
+
   reg start_checksum_next;
+  wire start_checksum_nextVoted = start_checksum_next;
+
   reg complete, complete_following;
   reg tx_data_load_word_delayed;
   reg change_region, change_region_next;
+  wire change_region_nextVoted = change_region_next;
+
   reg change_region_complete, change_region_complete_next;
+  wire change_region_complete_nextVoted = change_region_complete_next;
+
   reg [1:0] sm_state, sm_state_next;
-  reg [(2):0] region_complete, region_complete_next;
-  reg [(2):0] rru_tx_data_load;
+  wire [1:0] sm_state_nextVoted = sm_state_next;
+
+  reg [2:0] region_complete, region_complete_next;
+  wire [2:0] region_complete_nextVoted = region_complete_next;
+
+  reg [2:0] rru_tx_data_load;
 
   reg [15:0] tx_data_16b;
   reg start_checksum;
@@ -60,17 +81,17 @@ module tru_sm (
 
   //////////////////////////////
   //Communication link word parameters
-  localparam MSBData = 1'b0;
-  localparam MSBidle = 3'b101;
-  localparam MSBTileHeader = 3'b110;
-  localparam MSBTileTrailer = 3'b111;
-  localparam MSBRegionHeader = 3'b100;
+  localparam bit MSBData = 1'b0;
+  localparam bit [2:0] MSBidle = 3'b101;
+  localparam bit [2:0] MSBTileHeader = 3'b110;
+  localparam bit [2:0] MSBTileTrailer = 3'b111;
+  localparam bit [2:0] MSBRegionHeader = 3'b100;
 
   //////////////////////////////
   // States of sm statemachine for TRU
-  localparam Idle = 0;
-  localparam RegionHeader = 1;
-  localparam Data = 2;
+  localparam bit [1:0] Idle = 2'b00;
+  localparam bit [1:0] RegionHeader = 2'b01;
+  localparam bit [1:0] Data = 2'b10;
 
 
 
@@ -80,78 +101,84 @@ module tru_sm (
   // Top TRU fsm
   always @* begin
 
-    start_checksum_next = 1;
-    change_region_next = 0;
-    rru_tx_data_load_next = 0;
-    tx_data_16b_next = 16'hBEEF;
-    region_complete_next = region_complete;
-    frame_counter_read_next = frame_counter_read;
-    data_lost = 1'b0;
 
-    case (sm_state)
-      Idle: begin
-        start_checksum_next  = 0;
-        region_complete_next = 0;
+    if (tx_data_load_word_i) begin
 
-        if (!(rru_tx_data_valid_i == 0)) begin
-          frame_counter_read_next = frame_counter_read + 1;
-          //analize which regions are empty to skip them
-          for (int i = 0; i < 3; i++) begin
-            if (rru_tx_data_17b_i[16+i*17-:2] == 2'b11) begin
-              region_complete_next[i] = 1;
-              if (rru_tx_data_17b_i[i*17+:1] == 1'b1) data_lost = 1'b1;
+      start_checksum_next = 1'b1;
+      change_region_next = 1'b0;
+      rru_tx_data_load_next = 3'd0;
+      tx_data_16b_next = 16'hBEEF;
+      region_complete_next = region_complete;
+      frame_counter_read_next = frame_counter_read;
+      data_lost = 1'b0;
+
+      case (sm_state)
+        Idle: begin
+          start_checksum_next  = 1'b0;
+          region_complete_next = 3'd0;
+
+          if (!(rru_tx_data_valid_i == 0)) begin
+            frame_counter_read_next = frame_counter_read + 1;
+            //analize which regions are empty to skip them
+            for (int i = 0; i < 3; i++) begin
+              if (rru_tx_data_17b_i[16+i*17-:2] == 2'b11) begin
+                region_complete_next[i] = 3'd1;
+                if (rru_tx_data_17b_i[i*17+:1] == 1'b1) data_lost = 1'b1;
+              end
             end
-          end
-          start_checksum_next   = 0;
-          rru_tx_data_load_next = region_complete_next;
-          if (&region_complete_next) begin
-            sm_state_next = Idle;
-            tx_data_16b_next = {MSBTileHeader, frame_counter_read, 4'b0001, data_lost};
+            start_checksum_next   = 1'b0;
+            rru_tx_data_load_next = region_complete_next;
+            if (&region_complete_next) begin
+              sm_state_next = Idle;
+              tx_data_16b_next = {MSBTileHeader, frame_counter_read, 4'b0001, data_lost};
+            end else begin
+              sm_state_next = RegionHeader;
+              change_region_next = 1'b1;
+              tx_data_16b_next = {MSBTileHeader, frame_counter_read, 4'b0000, data_lost};
+            end
           end else begin
-            sm_state_next = RegionHeader;
-            change_region_next = 1;
-            tx_data_16b_next = {MSBTileHeader, frame_counter_read, 4'b0000, data_lost};
+            sm_state_next = Idle;
+            tx_data_16b_next = 16'hBEEF;
           end
-        end else begin
-          sm_state_next = Idle;
-          tx_data_16b_next = 16'hBEEF;
         end
-      end
 
-      RegionHeader: begin
-        tx_data_16b_next = {MSBRegionHeader, region_beign_read, 11'b00000000000};
-        sm_state_next = Data;
-      end
-
-      Data: begin
-        rru_tx_data_load_next = {{(2) {1'b0}}, 1'b1} << region_beign_read;
-        if (control_bits == 2'b01) begin
-          region_complete_next[region_beign_read] = 1'b1;
-          if (&(region_complete | rru_tx_data_load_next)) begin
-            tx_data_16b_next = {
-              MSBTileTrailer, checksum_i, 4'b0000, rru_tx_data_17b_i[region_beign_read*17+:1]
-            };
-            sm_state_next = Idle;
-          end else begin
-            tx_data_16b_next = {
-              MSBRegionHeader,
-              region_beign_read_following,
-              10'b0000000000,
-              rru_tx_data_17b_i[region_beign_read*17+:1]
-            };
-            change_region_next = 1;
-            sm_state_next = Data;
-          end
-        end else begin
-          tx_data_16b_next = {1'b0, rru_tx_data_17b_i[region_beign_read*17+:15]};
+        RegionHeader: begin
+          tx_data_16b_next = {MSBRegionHeader, region_beign_read, 11'b00000000000};
           sm_state_next = Data;
         end
 
-      end
+        Data: begin
+          rru_tx_data_load_next = {{2{1'b0}}, 1'b1} << region_beign_read;
+          if (control_bits == 2'b01) begin
+            region_complete_next[region_beign_read] = 1'b1;
+            if (&(region_complete | rru_tx_data_load_next)) begin
+              tx_data_16b_next = {
+                MSBTileTrailer, checksum_i, 4'b0000, rru_tx_data_17b_i[region_beign_read*17+:1]
+              };
+              sm_state_next = Idle;
+            end else begin
+              tx_data_16b_next = {
+                MSBRegionHeader,
+                region_beign_read_following,
+                10'd0,
+                rru_tx_data_17b_i[region_beign_read*17+:1]
+              };
+              change_region_next = 1'b1;
+              sm_state_next = Data;
+            end
+          end else begin
+            tx_data_16b_next = {3'd0, rru_tx_data_17b_i[region_beign_read*17+:15]};
+            sm_state_next = Data;
+          end
+
+        end
 
 
-      default: sm_state_next = Idle;
-    endcase
+        default: sm_state_next = Idle;
+      endcase
+
+
+    end
   end
 
 
@@ -163,17 +190,17 @@ module tru_sm (
     region_beign_read_following_next = region_beign_read_following;
 
 
-    complete = 0;
-    complete_following = 0;
+    complete = 1'b0;
+    complete_following = 1'b0;
 
     if (change_region && !change_region_complete) begin
-      change_region_complete_next = 1;
+      change_region_complete_next = 3'd1;
 
       //Next frame starting, increase frame counter and read previous region to avoid reading always in same order
       if (!(|region_complete)) begin
-        if (region_beign_read == 0) begin
-          region_beign_read_next = 2;
-          region_beign_read_following_next = 0;
+        if (region_beign_read == 2'b00) begin
+          region_beign_read_next = 2'b10;
+          region_beign_read_following_next = 2'b00;
         end else begin
           region_beign_read_next = region_beign_read - 1;
           region_beign_read_following_next = region_beign_read;
@@ -183,63 +210,60 @@ module tru_sm (
 
         for (int j = 0; j < 3; j++) begin
           region_checked = j + region_beign_read + 1;
-          if (region_checked >= 3) region_checked = region_checked - 3;
+          if (region_checked >= 3'd3) region_checked = region_checked - 3;
           if (!region_complete[region_checked]) begin
             if (!complete) begin
               region_beign_read_next = region_checked;
-              complete = 1;
+              complete = 1'b1;
             end else if (!complete_following) begin
               region_beign_read_following_next = region_checked;
-              complete_following = 1;
+              complete_following = 1'b1;
             end
           end
         end
 
 
       end
-    end else if (!change_region) change_region_complete_next = 0;
+    end else if (!change_region) change_region_complete_next = 3'd0;
 
   end
 
 
   always @(posedge clk_i) begin
     if (rst_i) begin
-      tx_data_16b <= #1 0;
-      rru_tx_data_load <= #1 0;
+      tx_data_16b <= #1{16{1'b0}};
+      rru_tx_data_load <= #1 3'd0;
 
-      region_beign_read <= #1 0;
-      region_beign_read_following <= #1 0;
-      start_checksum <= #1 0;
-      frame_counter_read <= #1 0;
+      region_beign_read <= #1 2'b10;
+      region_beign_read_following <= #1 2'b10;
+      start_checksum <= #1 1'b0;
+      frame_counter_read <= #1 8'd0;
 
-      region_complete <= #1 0;
+      region_complete <= #1 3'd0;
       sm_state <= #1 Idle;
 
-      change_region <= #1 0;
+      change_region <= #1 1'b0;
 
-      change_region_complete <= #1 0;
+      change_region_complete <= #1 1'b0;
 
     end else begin
 
-      region_complete <= #1 region_complete_next;
+      region_complete <= #1 region_complete_nextVoted;
       tx_data_load_word_delayed <= #1 tx_data_load_word_i;
-      region_beign_read <= #1 region_beign_read_next;
-      region_beign_read_following <= #1 region_beign_read_following_next;
+      region_beign_read <= #1 region_beign_read_nextVoted;
+      region_beign_read_following <= #1 region_beign_read_following_nextVoted;
 
-      change_region_complete <= #1 change_region_complete_next;
+      change_region_complete <= #1 change_region_complete_nextVoted;
 
-      if (tx_data_load_word_i) begin
-        change_region <= #1 change_region_next;
+      change_region <= #1 change_region_nextVoted;
 
-        tx_data_16b <= #1 tx_data_16b_next;
-        rru_tx_data_load <= #1 rru_tx_data_load_next;
+      tx_data_16b <= #1 tx_data_16b_nextVoted;
+      rru_tx_data_load <= #1 rru_tx_data_load_nextVoted;
 
 
-        start_checksum <= #1 start_checksum_next;
-        frame_counter_read <= #1 frame_counter_read_next;
-        sm_state <= #1 sm_state_next;
-
-      end
+      start_checksum <= #1 start_checksum_nextVoted;
+      frame_counter_read <= #1 frame_counter_read_nextVoted;
+      sm_state <= #1 sm_state_nextVoted;
     end
   end
 
@@ -251,7 +275,7 @@ module tru_sm (
   genvar k;
 
   generate
-    for (k = 0; k < (3); k++) begin : gen_rru_tx_and
+    for (k = 0; k < 3; k++) begin : gen_rru_tx_and
       assign rru_tx_data_load_o[k] = rru_tx_data_load[k] && tx_data_load_word_delayed;
     end
   endgenerate

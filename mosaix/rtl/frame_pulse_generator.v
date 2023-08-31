@@ -39,7 +39,7 @@ module frame_pulse_generator (
 
   // /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
   // clock gating generation
-  localparam TotalModes = 2;
+  localparam bit [1:0] TotalModes = 2'b10;
   wire [TotalModes-1:0] clk_mode_en;
   wire [TotalModes-1:0] clk_mode_gated;
   generate
@@ -70,8 +70,8 @@ module frame_pulse_generator (
 
   always @(posedge clk_mode_gated[0]) begin
     if (rst_i) begin
-      sync_edge_del  <= #1 0;
-      frame_pulse[0] <= #1 0;
+      sync_edge_del  <= #1 2'b00;
+      frame_pulse[0] <= #1{TotalModes{1'b0}};
     end else begin
       sync_edge_del  <= #1 next_sync_edge_delVoted;
       frame_pulse[0] <= #1 next_frame_pulseVoted[0];
@@ -85,7 +85,7 @@ module frame_pulse_generator (
 
   always @* begin
     if (frame_pulse_selfgen_counter >= frame_pulse_threshold_i) begin
-      next_frame_pulse_selfgen_counter <= #1 0;
+      next_frame_pulse_selfgen_counter <= #1{15{1'b0}};
       next_frame_pulse[1] <= #1 1'b1;
     end else begin
       next_frame_pulse_selfgen_counter <= #1 frame_pulse_selfgen_counter + 1;
@@ -95,7 +95,7 @@ module frame_pulse_generator (
 
   always @(posedge clk_mode_gated[1]) begin
     if (rst_i) begin
-      frame_pulse_selfgen_counter <= #1 0;
+      frame_pulse_selfgen_counter <= #1{15{1'b0}};
       frame_pulse[1]              <= #1 1'b0;
     end else begin
       frame_pulse_selfgen_counter <= #1 next_frame_pulse_selfgen_counterVoted;

@@ -71,7 +71,30 @@ module periphery #(
 
   // ///////////////////////////////////////////////////////////////////////////////////////////////
   // tmrg default triplicate
-  // tmrg do_not_triplicate clk_base_fifo_i
+  // tmrg do_not_triplicate tile_addr_i
+  // tmrg do_not_triplicate sbb_clk_p_i
+  // tmrg do_not_triplicate sbb_clk_n_i
+  // tmrg do_not_triplicate sbb_rst_bar_p_i
+  // tmrg do_not_triplicate sbb_rst_bar_n_i
+  // tmrg do_not_triplicate sbb_sync_p_i
+  // tmrg do_not_triplicate sbb_sync_n_i
+  // tmrg do_not_triplicate sbb_scclk_p_i
+  // tmrg do_not_triplicate sbb_scclk_n_i
+  // tmrg do_not_triplicate sbb_scwr_p_i
+  // tmrg do_not_triplicate sbb_scwr_n_i
+  // tmrg do_not_triplicate sbb_scrd_p_o
+  // tmrg do_not_triplicate sbb_scrd_n_o
+  // tmrg do_not_triplicate sbb_tx_data_p_o
+  // tmrg do_not_triplicate sbb_tx_data_n_o
+  // tmrg do_not_triplicate ubias_scclk_o
+  // tmrg do_not_triplicate ubias_scrst_o
+  // tmrg do_not_triplicate ubias_scwr_o
+  // tmrg do_not_triplicate ubias_scrd_i
+  // tmrg do_not_triplicate perip_frame_o
+  // tmrg do_not_triplicate perip_pix_rst_o
+  // tmrg do_not_triplicate perip_clr_int_o
+  // tmrg do_not_triplicate perip_clr_ro_o
+  // tmrg do_not_triplicate perip_hit_row_addr_i
   // tmrg do_not_triplicate perip_frame_o
   // tmrg do_not_triplicate perip_pix_rst_o
   // tmrg do_not_triplicate perip_clr_int_o

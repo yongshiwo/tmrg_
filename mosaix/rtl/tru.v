@@ -59,13 +59,12 @@ module tru #(
 
   // ///////////////////////////////////////////////////////////////////////////////////////////////
   // tmrg default triplicate
-  // tmrg do_not_triplicate clk_base_fifo_i
 
 
   // ///////////////////////////////////////////////////////////////////////////////////////////////
   // Regional Readout Unit
   wire [3*17-1:0] rru_tx_data_17b;
-  reg [2:0] rru_tx_data_load;
+  wire [2:0] rru_tx_data_load;
   wire [2:0] rru_tx_data_valid;
 
   wire [2:0] any_valid_hit_region;
@@ -76,22 +75,45 @@ module tru #(
   wire [3:0] commited_frame;
   wire pe_frame_pulse_global, pe_clear_intg_global, pe_clear_ro_global;
 
-  reg [3:0] frame_counter_selection, frame_counter_delayed;
-  reg frame_counter_overflow_selection, frame_counter_overflow_delayed;
+
+
+  wire [3:0] frame_counter_selection;
+  wire frame_counter_overflow_selection;
+  reg [3:0] frame_counter_delayed_next;
+  reg frame_counter_overflow_selection_next;
+
+  wire [3:0] frame_counter_delayed_nextVoted = frame_counter_delayed_next;
+  wire frame_counter_overflow_selection_nextVoted = frame_counter_overflow_selection_next;
+
+
+  reg [3:0] frame_counter_delayed;
+  reg frame_counter_overflow_delayed;
 
   wire tx_data_load_word;
 
   // Use delayed frame counter or not depending on the mode of operation.
   // This is required because the frame crop mode needs to send the register read clear previous to the frame pulse.
-  always @(posedge clk_base_i) begin
+  always @(*) begin
     if (!cfg_rru_mode_i) begin
-      frame_counter_delayed <= #1 frame_counter[3:0];
-      frame_counter_overflow_delayed <= #1 frame_counter_overflow;
+      frame_counter_delayed_next <= frame_counter[3:0];
+      frame_counter_overflow_selection_next <= frame_counter_overflow;
     end else begin
-      frame_counter_delayed <= #1 0;
-      frame_counter_overflow_delayed <= #1 0;
+      frame_counter_delayed_next <= 4'b0000;
+      frame_counter_overflow_selection_next <= 1'b0;
     end
   end
+
+
+  always @(posedge clk_base_i) begin
+    if (rst_i) begin
+      frame_counter_delayed <= #1 4'b0000;
+      frame_counter_overflow_delayed <= #1 1'b0;
+    end else begin
+      frame_counter_delayed <= #1 frame_counter_delayed_nextVoted;
+      frame_counter_overflow_delayed <= #1 frame_counter_overflow_selection_nextVoted;
+    end
+  end
+
 
   assign frame_counter_selection = cfg_rru_mode_i ? frame_counter[3:0] : frame_counter_delayed;
   assign frame_counter_overflow_selection = cfg_rru_mode_i ? frame_counter_overflow : frame_counter_overflow_delayed;

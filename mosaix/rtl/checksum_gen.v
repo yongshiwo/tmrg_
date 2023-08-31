@@ -34,7 +34,9 @@ module checksum_gen (
 
   // tmrg default triplicate
 
-  reg [7:0] checksum;
+  reg  [7:0] checksum;
+  reg  [7:0] checksum_next;
+  wire [7:0] checksum_nextVoted = checksum_next;
   wire [7:0] checksum_xor_new, checksum_xor;
 
 
@@ -48,12 +50,16 @@ module checksum_gen (
   endgenerate
 
 
-  always @(posedge clk_i) begin
-    if (rst_i) checksum <= #1 0;
-    else if (load_xor_i) begin
-      if (start_checksum_i) checksum <= #1 checksum_xor_new;
-      else checksum <= #1 checksum_xor;
+  always @(*) begin
+    if (load_xor_i) begin
+      if (start_checksum_i) checksum_next = checksum_xor_new;
+      else checksum_next = checksum_xor;
     end
+  end
+
+  always @(posedge clk_i) begin
+    if (rst_i) checksum <= #1 8'b00000000;
+    else checksum <= #1 checksum_nextVoted;
   end
 
 

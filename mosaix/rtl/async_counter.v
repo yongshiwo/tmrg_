@@ -60,7 +60,7 @@ module async_counter #(
     next_count = count + incr_cnt;
   end
   always @(posedge clk_gated) begin
-    if (reset_i) count <= #1 0;
+    if (reset_i) count <= #1{CounterBitWidth{1'b0}};
     else begin
       count <= #1 next_countVoted;
     end

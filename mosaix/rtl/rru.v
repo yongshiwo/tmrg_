@@ -58,7 +58,6 @@ module rru #(
     output wire [16:0] tx_data_17b_o
 );
   // tmrg default triplicate
-  // tmrg do_not_triplicate clk_base_fifo_i
 
   // encode the pixel hit from {valid_hit_i, pixel_addr_i} to pixel_addr_dec
   wire [15:0] pixel_addr_16b;
