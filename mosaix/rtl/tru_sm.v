@@ -271,13 +271,6 @@ module tru_sm (
   assign start_checksum_o = start_checksum;
   assign tx_data_16b_o = tx_data_16b;
 
-  //Generate control of rru_tx_data_load_o, to be togled only after tx_data_load_word togle
-  genvar k;
-
-  generate
-    for (k = 0; k < 3; k++) begin : gen_rru_tx_and
-      assign rru_tx_data_load_o[k] = rru_tx_data_load[k] && tx_data_load_word_delayed;
-    end
-  endgenerate
+  assign rru_tx_data_load_o = rru_tx_data_load & {3{tx_data_load_word_delayed}};
 
 endmodule

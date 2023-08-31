@@ -207,9 +207,6 @@ module rru_sm #(
 
       default: sm_state_next = Idle;
 
-
-
-
     endcase
   end
 
@@ -223,8 +220,6 @@ module rru_sm #(
       written_frame_counter <= #1 4'b0000;
       written_frame_counter_overflow <= #1 1'b0;
 
-
-
     end else begin
       sm_state <= #1 sm_stateVoted;
       fifo_data_in <= #1 fifo_data_inVoted;
@@ -233,8 +228,6 @@ module rru_sm #(
 
       written_frame_counter <= #1 written_frame_counter_nextVoted;
       written_frame_counter_overflow <= #1 written_frame_counter_overflow_nextVoted;
-
-
 
     end
   end
@@ -269,8 +262,6 @@ module rru_sm #(
   );
 
   assign tx_data_valid_o = ~fifo_empty;
-
-  //assign written_frame_counter_current = (written_frame_counter + 1);
 
   //!fifo_almost_full was included to avoid 1 second glitchs due to the #1 delay of the signal pe_pixel_reset
   assign perip_pix_rst_o = (clk_i && !fifo_almost_full) ? pe_pixel_reset : {NumberOfDoubleCols{1'b0}};
