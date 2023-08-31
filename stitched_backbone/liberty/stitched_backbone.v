@@ -17,37 +17,67 @@
 **                                                                             *
 **  History:                                                                   *
 **  2023/08/18 Pedro Leitao    : Created                                       *
-**  2023/08/18 Pedro Leitao    : hand-written for draft impl                   *
+**  2023/08/31 Pedro Leitao    : hand-written for draft impl                   *
 **                                                                             *
 ********************************************************************************/
 // verilog_lint: waive-start module-filename
 // verilog_lint: waive-start macro-name-style
 
-`timescale 1ps / 1ps `celldefine
-module sbb_tx_s2d (
-    input  wire diff_p_i,
-    input  wire diff_n_i,
-    output wire se_o
+`timescale 1ps / 1ps
+
+`ifndef __SBB_RX_D2S__V__
+`define __SBB_RX_D2S__V__
+`define SBB_RX_D2S(s_o, d_p_i, d_n_i) \
+    assign #(1: 2: 3) s_o = d_p_i == ~d_n_i ? d_p_i : 1'bx;
+`endif
+
+`ifndef __SBB_TX_S2D__V__
+`define __SBB_TX_S2D__V__
+`define SBB_TX_S2D(s_i, d_p_o, d_n_o)\
+    assign #(1: 2: 3) d_p_o = s_i;\
+    assign #(1: 2: 3) d_n_o = ~s_i;
+`endif
+
+/// /// /// /// /// /// /// /// /// /// /// /// /// /// /// /// /// /// /// ///
+`celldefine
+module sbb_periphery_interface (
+    input  wire sbb_clk_p_i,
+    input  wire sbb_clk_n_i,
+    input  wire sbb_rst_bar_p_i,
+    input  wire sbb_rst_bar_n_i,
+    input  wire sbb_sync_p_i,
+    input  wire sbb_sync_n_i,
+    input  wire sbb_scclk_p_i,
+    input  wire sbb_scclk_n_i,
+    input  wire sbb_scwr_p_i,
+    input  wire sbb_scwr_n_i,
+    output wire sbb_scrd_p_o,
+    output wire sbb_scrd_n_o,
+    output wire sbb_tx_data_p_o,
+    output wire sbb_tx_data_n_o,
+
+    output wire sbb_clk_o,
+    output wire sbb_rst_bar_o,
+    output wire sbb_sync_o,
+    output wire sbb_scclk_o,
+    output wire sbb_scwr_o,
+    input  wire sbb_scrd_i,
+    input  wire sbb_tx_data_i,
+
+    inout wire bias_io,
+    input wire [4:0] sbb_tx_cal_i,
+    input wire en_i
 );
-  assign #(1: 2: 3) se_o = diff_p_i == ~diff_n_i ? diff_p_i : 1'bx;
-endmodule
-`endcelldefine `celldefine
-module sbb_rx_d2s (
-    input  wire se_i,
-    output wire diff_p_o,
-    output wire diff_n_o
-);
-  assign #(1: 2: 3) diff_p_o = se_i;
-  assign #(1: 2: 3) diff_n_o = ~se_i;
-endmodule
-`endcelldefine `celldefine
-module sbb_buf_d2d (
-    input  wire diff_p_i,
-    input  wire diff_n_i,
-    output wire diff_p_o,
-    output wire diff_n_o
-);
-  assign #(1: 2: 3) diff_p_o = diff_p_i;
-  assign #(1: 2: 3) diff_n_o = diff_n_i;
+
+  `SBB_RX_D2S(sbb_clk_o, sbb_clk_p_i, sbb_clk_n_i)
+  `SBB_RX_D2S(sbb_rst_bar_o, sbb_rst_bar_p_i, sbb_rst_bar_n_i)
+  `SBB_RX_D2S(sbb_sync_o, sbb_sync_p_i, sbb_sync_n_i)
+  `SBB_RX_D2S(sbb_scclk_o, sbb_scclk_p_i, sbb_scclk_n_i)
+  `SBB_RX_D2S(sbb_scwr_o, sbb_scwr_p_i, sbb_scwr_n_i)
+
+  `SBB_TX_S2D(sbb_scrd_i, sbb_scrd_p_o, sbb_scrd_n_o)
+  `SBB_TX_S2D(sbb_tx_data_i, sbb_tx_data_p_o, sbb_tx_data_n_o)
+
 endmodule
 `endcelldefine
+/// /// /// /// /// /// /// /// /// /// /// /// /// /// /// /// /// /// /// ///
