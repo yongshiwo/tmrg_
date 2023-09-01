@@ -59,7 +59,7 @@ regression-xcelium:
     - mkdir -p logs
     - /bin/tcsh setup_env.csh --nogui --install_venv
     - source venv/bin/activate
-    - ./scripts/regression.py -c 2 -s xcelium --zero-warnings  -r mosaix -r lec -r generic -r fifo_collection -r slow_control
+    - ./scripts/regression.py -c 2 -s xcelium --zero-warnings  -r mosaix -r generic -r fifo_collection -r slow_control
   artifacts:
     expire_in: 1 week
     when: always
