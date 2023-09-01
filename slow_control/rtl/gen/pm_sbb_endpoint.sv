@@ -2,14 +2,14 @@
 //This is a generated file
 module pm_sbb_endpoint (
 
-  output logic cfg_rw_rw_1__f,
-  output logic cfg_rw_rw_2__f,
-  output logic cfg_rw_rw_3__f,
-  output logic cfg_rw_rw_4__f,
-  output logic cfg_rw_rw_5__f,
-  output logic cfg_rw_rw_6__f,
-  output logic cfg_rw_rw_7__f,
-  output logic cfg_rw_rw_8__f,
+  output logic [15:0] cfg_rw_rw_1__f,
+  output logic [15:0] cfg_rw_rw_2__f,
+  output logic [15:0] cfg_rw_rw_3__f,
+  output logic [15:0] cfg_rw_rw_4__f,
+  output logic [15:0] cfg_rw_rw_5__f,
+  output logic [15:0] cfg_rw_rw_6__f,
+  output logic [15:0] cfg_rw_rw_7__f,
+  output logic [15:0] cfg_rw_rw_8__f,
   input  logic [15:0] cfg_ro_ro_1__f,
   input  logic [15:0] cfg_ro_ro_2__f,
   input  logic [15:0] cfg_ro_ro_3__f,

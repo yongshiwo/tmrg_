@@ -8,7 +8,7 @@ addrmap pm_sbb {
     reg {
         field {
             desc = "Dummy RW registers";
-        } f = 16'h0;
+        } f[16] = 16'h0;
     } rw_<%=$n%>;
     <% } %>
 
