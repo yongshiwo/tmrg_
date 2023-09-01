@@ -205,8 +205,12 @@ module tru_sm (
     complete = 1'b0;
     complete_following = 1'b0;
 
+    region_checked = 4'd0;
+
+    change_region_complete_next = change_region_complete;
+
     if (change_region && !change_region_complete) begin
-      change_region_complete_next = 3'd1;
+      change_region_complete_next = 1'b1;
 
       //Next frame starting, increase frame counter and read previous region to avoid reading always in same order
       if (!(|region_complete)) begin
@@ -222,7 +226,7 @@ module tru_sm (
 
         for (int j = 0; j < 3; j++) begin
           region_checked = j + region_beign_read + 1;
-          if (region_checked >= 3'd3) region_checked = region_checked - 3;
+          if (region_checked >= 4'd3) region_checked = region_checked - 3;
           if (!region_complete[region_checked]) begin
             if (!complete) begin
               region_beign_read_next = region_checked;
@@ -236,7 +240,8 @@ module tru_sm (
 
 
       end
-    end else if (!change_region) change_region_complete_next = 3'd0;
+    end else if (!change_region) change_region_complete_next = 1'b0;
+
 
   end
 

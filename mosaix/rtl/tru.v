@@ -59,6 +59,7 @@ module tru #(
 
   // ///////////////////////////////////////////////////////////////////////////////////////////////
   // tmrg default triplicate
+  // tmrg do_not_triplicate clk_base_fifo_i
 
 
   // ///////////////////////////////////////////////////////////////////////////////////////////////
@@ -211,7 +212,7 @@ module tru #(
       .CounterBitWidth (5),
       .CountRisingEdges(1)
   ) frame_counter_gen (
-      .clock_i (clk_base_fifo_i),
+      .clock_i (clk_base_i),
       .reset_i (rst_i),
       .signal_i(frame_pulse_i),
       .count_o (frame_counter)
@@ -225,7 +226,7 @@ module tru #(
   // ///////////////////////////////////////////////////////////////////////////////////////////////
   // Checksum generator
   checksum_gen checksum_gen (
-      .clk_i(clk_base_fifo_i),
+      .clk_i(clk_base_i),
       .rst_i(rst_i),
       .start_checksum_i(start_checksum),
       .load_xor_i(load_xor),

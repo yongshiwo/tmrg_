@@ -60,6 +60,7 @@ module rru_sm #(
   // tmrg do_not_triplicate fifo_full
   // tmrg do_not_triplicate fifo_error
   // tmrg do_not_triplicate tx_data_17b_o
+  // tmrg do_not_triplicate clk_base_fifo_i
 
 
   // signals

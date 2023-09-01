@@ -101,6 +101,8 @@ module periphery #(
   // tmrg do_not_triplicate perip_clr_ro_o
   // tmrg do_not_triplicate perip_hit_row_addr_i
   // tmrg do_not_triplicate perip_hit_valid_i
+  // tmrg do_not_triplicate clk_base_fifo
+
 
   // wire definitions
   wire rst;
@@ -177,7 +179,7 @@ module periphery #(
   wire cfg_wr_base_clk_rate;
   wire scclk;
   assign cfg_wr_base_clk_rate = cfg_rw_clock_config__base_clk_rate;
-  //tmrg do_not_triplicate clk_base_fifo
+
   clk_div clk_div_inst (
       .clk_i(clk160M),
       .clk_ser_o(clk_ser),

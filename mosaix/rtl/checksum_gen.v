@@ -54,7 +54,7 @@ module checksum_gen (
     if (load_xor_i) begin
       if (start_checksum_i) checksum_next = checksum_xor_new;
       else checksum_next = checksum_xor;
-    end
+    end else checksum_next = checksum;
   end
 
   always @(posedge clk_i) begin
