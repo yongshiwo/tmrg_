@@ -19,6 +19,60 @@ tests = {
             "info": "counter example",
         },
     ],
+    "fifo_collection": [
+        {
+            "dir": "fifos_collection/CW_fifo_s1_sf",
+            "cmd": "tmake -t CW_fifo_s1_sf_sanity_check_LVT_12T CW_fifo_s1_sf_LVT_12T-vrf",
+            "simulator_options": {"icarus": "-g2012", "questa": "-mfcu"},
+            "info": "CW_fifo_s1_sf sanity test",
+        },
+        {
+            "dir": "fifos_collection/scfifo_ff",
+            "cmd": "tmake -t ff-based_fifo_test scfifo_ff-vrf",
+            "simulator_options": {"icarus": "-g2012", "questa": "-mfcu"},
+            "info": "scfifo_ff sanity test",
+        },
+        {
+            "dir": "fifos_collection/scfifo_lat",
+            "cmd": "tmake -t lat-based_fifo_test scfifo_lat-vrf",
+            "simulator_options": {"icarus": "-g2012", "questa": "-mfcu"},
+            "info": "scfifo_lat sanity test",
+        },
+        # missing tmr test, to the chosen FIFO
+    ],
+    "lec": [
+        {
+            "dir": "left_endcap",
+            "cmd": "tmake -t sanity_test lec-vrf",
+            "simulator_options": {"icarus": "-g2012", "questa": "-mfcu"},
+            "info": "LEC sanity test",
+        },
+        # missing tmr test
+    ],
+    "slow_control": [
+        {
+            "dir": "slow_control",
+            "cmd": "tmake -t debug_test sc_tile_periphery_endpoint-vrf",
+            "simulator_options": {"icarus": "-g2012", "questa": "-mfcu"},
+            "info": "sc_tile_periphery_endpoint debug test",
+        },
+        # missing tmr test
+    ],
+    "mosaix": [
+        {
+            "dir": "mosaix",
+            "cmd": "tmake -t sanity_test sensor_tile-vrf",
+            "simulator_options": {"icarus": "-g2012", "questa": "-mfcu"},
+            "info": "sensor_tile sanity_test",
+        },
+        {
+            "dir": "mosaix",
+            "cmd": "tmake -t sanity_test mosaix-vrf",
+            "simulator_options": {"icarus": "-g2012", "questa": "-mfcu"},
+            "info": "mosaix sanity_test",
+        },
+        # missing tmr test
+    ],
     "uvm": [
         # {
         #    "dir": "mosaix",
