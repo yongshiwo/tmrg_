@@ -5,7 +5,7 @@
 // File          : ffbased_ram.sv
 // Author        :
 // Created       :
-// Last modified : 09.05.2023
+// Last modified : 30.08.2023
 //=============================================================================
 
 module ffbased_ram #(
@@ -28,8 +28,7 @@ module ffbased_ram #(
 );
 
 // Triplication
-// tmrg default do_not_triplicate
-
+// add here tmrg tool command
   //=============================================================================
   //                             Internal Signals
   //=============================================================================
@@ -48,7 +47,6 @@ module ffbased_ram #(
 
   assign wr_access = !WEB1;
   assign IO2 = mem_out[A2];
-  //assign IO2 = (REB1)?mem_out[A2]:18'b0;
 
   //=============================================================================
   //                               Internal Modules
@@ -57,10 +55,16 @@ module ffbased_ram #(
   // generates RAM bits
   generate
     for (i = 0; i < FIFO_DEPTH; i = i + 1) begin
+      ////clock gating using an available clock gating cell
+      //S2CGCLRD4 CG_preserve (
+      //  .CK (CEB1),
+      //  .E  ((wr_addr == i) && del_wraccess),
+      //  .GCK(clkmem_gated[i])
+      //);
+      //clock gating using rtl logic
       assign clkmem_gated[i] = (wr_addr == i)?del_wraccess && CEB1:0;
       always @(posedge clkmem_gated[i]) begin
-        //TODO: remove wr_addr from if statement since it is declared in the clkmem_gated
-        mem_out[i] <= #1 IO1;
+        mem_out[i] <= IO1;
       end
     end
   endgenerate
