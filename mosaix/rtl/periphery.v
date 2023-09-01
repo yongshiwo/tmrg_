@@ -104,7 +104,7 @@ module periphery #(
   wire sbb_scrd;
   wire sbb_tx_data;
 
-  sbb_per_interfaces_wrapper sbb_per_interfaces_wrapper_inst (
+  sbb_periphery_interfaces_wrapper sbb_periphery_interfaces_wrapper_inst (
       .sbb_clk_p_i(sbb_clk_p_i),
       .sbb_clk_n_i(sbb_clk_n_i),
       .sbb_rst_bar_p_i(sbb_rst_bar_p_i),

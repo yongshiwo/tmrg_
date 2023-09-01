@@ -49,7 +49,7 @@ module pm_unit #(
 
   // ////////////////////////////////////////////////////////////////
   // sbb interfaces
-  sbb_pm_interfaces sbb_pm_interfaces_inst (
+  sbb_pm_interfaces_wrapper sbb_pm_interfaces_wrapper_inst (
       .sbb_addr_p_i(sbb_addr_p_i),
       .sbb_addr_n_i(sbb_addr_n_i),
       .sbb_addr_o(sbb_addr),
