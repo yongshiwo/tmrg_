@@ -68,9 +68,8 @@ module periphery_physics_data_test;
     `endif
     `ifndef NETLIST
         #(
-        .NumberOfDoubleCols(NumberOfDoubleCols),
+        .NumberOfCols(2*NumberOfDoubleCols),
         .NumberOfRows(NumberOfRows),
-        .AddrBitWidth(AddrBitWidth),
         .FifoDepth(FifoDepth)
     )
     `endif
