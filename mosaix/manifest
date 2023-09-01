@@ -22,9 +22,7 @@ use("sim")
 
 periphery_rtl_files = [
   "rtl/periphery.v",
-  "rtl/sbb_per_interfaces.v",
-  "rtl/sbb_tx_wrapper.v",
-  "rtl/sbb_rx_wrapper.v",
+  "rtl/sbb_periphery_interfaces_wrapper.v",
   "rtl/clk_div.v",
   "rtl/reset_sync.v",
   "rtl/async_sync.v",
@@ -43,9 +41,7 @@ sensor_tile_rtl_files = [
   "rtl/sensor_tile.v",
   "rtl/sensor_tile_aux_pads.v",
   "rtl/pm_unit.v",
-  "rtl/sbb_pm_interfaces.v",
-  "rtl/sbb_rx_wrapper.v",
-  "rtl/sbb_tx_wrapper.v",
+  "rtl/sbb_pm_interfaces_wrapper.v",
   "rtl/sensor_tile_addr_decoder.v",
   "rtl/pm_power_switches_wrapper.v",
   "rtl/unit_bias.v",
@@ -69,7 +65,6 @@ target(
   rtl_files=["rtl/async_counter.v"],
   libs=[
     "TPS65ISC_STD_12T_1P2V_LVT",
-    "stitched_backbone",
   ]
 )
 env(
@@ -99,6 +94,21 @@ target(
     "stitched_backbone",
   ]
 )
+
+target(
+  name="peripheryFloorplan",
+  top="periphery",
+  rtl_files=periphery_rtl_files,
+  includes=[
+    "scfifo_ff",
+    "sc_tile_periphery_endpoint",
+    "sbb_periphery_interface",
+  ],
+  libs=[
+    "TPS65ISC_STD_12T_1P2V_LVT",
+  ]
+)
+
 
 # #####################################################################
 # Sensor unit

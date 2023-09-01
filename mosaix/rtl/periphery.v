@@ -95,7 +95,7 @@ module periphery #(
   wire rst;
 
   // ////////////////////////////////////////////////////////////////
-  // sbb interfaces, diff2se and se2diff
+  // sbb interfaces
   wire sbb_clk;
   wire sbb_rst_bar;
   wire sbb_sync;
@@ -103,9 +103,8 @@ module periphery #(
   wire sbb_scwr;
   wire sbb_scrd;
   wire sbb_tx_data;
-  wire [4:0] sbb_addr;
 
-  sbb_per_interfaces sbb_per_interfaces_inst (
+  sbb_per_interfaces_wrapper sbb_per_interfaces_wrapper_inst (
       .sbb_clk_p_i(sbb_clk_p_i),
       .sbb_clk_n_i(sbb_clk_n_i),
       .sbb_rst_bar_p_i(sbb_rst_bar_p_i),
