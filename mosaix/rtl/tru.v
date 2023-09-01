@@ -26,7 +26,7 @@
 **                                                                             *
 ********************************************************************************/
 
-`timescale 1ps / 1ps
+
 module tru #(
     parameter NumberOfDoubleCols = 32,
     parameter NumberOfRows = 512,
@@ -107,11 +107,11 @@ module tru #(
 
   always @(posedge clk_base_i) begin
     if (rst_i) begin
-      frame_counter_delayed <= #1 4'b0000;
-      frame_counter_overflow_delayed <= #1 1'b0;
+      frame_counter_delayed <= 4'b0000;
+      frame_counter_overflow_delayed <= 1'b0;
     end else begin
-      frame_counter_delayed <= #1 frame_counter_delayed_nextVoted;
-      frame_counter_overflow_delayed <= #1 frame_counter_overflow_selection_nextVoted;
+      frame_counter_delayed <= frame_counter_delayed_nextVoted;
+      frame_counter_overflow_delayed <= frame_counter_overflow_selection_nextVoted;
     end
   end
 

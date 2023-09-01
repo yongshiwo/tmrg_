@@ -23,7 +23,7 @@
 **                                                                             *
 ********************************************************************************/
 
-`timescale 1ps / 1ps
+
 
 module tru_sm (
     input wire clk_i,
@@ -248,39 +248,39 @@ module tru_sm (
 
   always @(posedge clk_i) begin
     if (rst_i) begin
-      tx_data_16b <= #1{16{1'b0}};
-      rru_tx_data_load <= #1 3'd0;
+      tx_data_16b <= {16{1'b0}};
+      rru_tx_data_load <= 3'd0;
 
-      region_beign_read <= #1 2'b10;
-      region_beign_read_following <= #1 2'b10;
-      start_checksum <= #1 1'b0;
-      frame_counter_read <= #1 8'd0;
+      region_beign_read <= 2'b10;
+      region_beign_read_following <= 2'b10;
+      start_checksum <= 1'b0;
+      frame_counter_read <= 8'd0;
 
-      region_complete <= #1 3'd0;
-      sm_state <= #1 Idle;
+      region_complete <= 3'd0;
+      sm_state <= Idle;
 
-      change_region <= #1 1'b0;
+      change_region <= 1'b0;
 
-      change_region_complete <= #1 1'b0;
+      change_region_complete <= 1'b0;
 
     end else begin
 
-      region_complete <= #1 region_complete_nextVoted;
-      tx_data_load_word_delayed <= #1 tx_data_load_word_i;
-      region_beign_read <= #1 region_beign_read_nextVoted;
-      region_beign_read_following <= #1 region_beign_read_following_nextVoted;
+      region_complete <= region_complete_nextVoted;
+      tx_data_load_word_delayed <= tx_data_load_word_i;
+      region_beign_read <= region_beign_read_nextVoted;
+      region_beign_read_following <= region_beign_read_following_nextVoted;
 
-      change_region_complete <= #1 change_region_complete_nextVoted;
+      change_region_complete <= change_region_complete_nextVoted;
 
-      change_region <= #1 change_region_nextVoted;
+      change_region <= change_region_nextVoted;
 
-      tx_data_16b <= #1 tx_data_16b_nextVoted;
-      rru_tx_data_load <= #1 rru_tx_data_load_nextVoted;
+      tx_data_16b <= tx_data_16b_nextVoted;
+      rru_tx_data_load <= rru_tx_data_load_nextVoted;
 
 
-      start_checksum <= #1 start_checksum_nextVoted;
-      frame_counter_read <= #1 frame_counter_read_nextVoted;
-      sm_state <= #1 sm_state_nextVoted;
+      start_checksum <= start_checksum_nextVoted;
+      frame_counter_read <= frame_counter_read_nextVoted;
+      sm_state <= sm_state_nextVoted;
     end
   end
 

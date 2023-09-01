@@ -21,7 +21,7 @@
 **                                                                             *
 ********************************************************************************/
 
-`timescale 1ps / 1ps
+
 module rru_pixel_addr_encoding #(
     parameter NumberOfDoubleCols = 32,
     parameter NumberOfRows = 512,

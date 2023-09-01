@@ -20,7 +20,7 @@
 **                                                                             *
 ********************************************************************************/
 
-`timescale 1ps / 1ps
+
 module mosaix (
     // LEC IOs. Need to understand how to include power aware RTL simulations
     // Power IOs:

@@ -20,7 +20,7 @@
 **                                                                             *
 ********************************************************************************/
 
-`timescale 1ps / 1ps
+
 
 module async_counter #(
     parameter CounterBitWidth   = 8,
@@ -53,16 +53,16 @@ module async_counter #(
     next_signal = {signal[0], signal_i};
   end
   always @(posedge clock_i) begin  // always-on clock
-    signal <= #1 next_signalVoted;
+    signal <= next_signalVoted;
   end
 
   always @* begin
     next_count = count + incr_cnt;
   end
   always @(posedge clk_gated) begin
-    if (reset_i) count <= #1{CounterBitWidth{1'b0}};
+    if (reset_i) count <= {CounterBitWidth{1'b0}};
     else begin
-      count <= #1 next_countVoted;
+      count <= next_countVoted;
     end
   end
 

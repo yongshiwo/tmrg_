@@ -22,7 +22,7 @@
 **                                                                             *
 ********************************************************************************/
 
-`timescale 1ps / 1ps
+
 module rru #(
     parameter RRUAddr = 0,
     parameter NumberOfDoubleCols = 32,

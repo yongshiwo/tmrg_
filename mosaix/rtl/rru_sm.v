@@ -22,7 +22,7 @@
 **                                                                             *
 ********************************************************************************/
 
-`timescale 1ps / 1ps
+
 module rru_sm #(
     parameter RRUAddr = 0,
     parameter FifoDepth = 72,
@@ -213,22 +213,22 @@ module rru_sm #(
 
   always @(posedge clk_i) begin
     if (rst_i) begin
-      sm_state <= #1 Idle;
-      fifo_data_in <= #1{17{1'b0}};
-      fifo_push <= #1 1'b0;
-      pe_pixel_reset <= #1{NumberOfDoubleCols{1'b0}};
+      sm_state <= Idle;
+      fifo_data_in <= {17{1'b0}};
+      fifo_push <= 1'b0;
+      pe_pixel_reset <= {NumberOfDoubleCols{1'b0}};
 
-      written_frame_counter <= #1 4'b0000;
-      written_frame_counter_overflow <= #1 1'b0;
+      written_frame_counter <= 4'b0000;
+      written_frame_counter_overflow <= 1'b0;
 
     end else begin
-      sm_state <= #1 sm_state_nextVoted;
-      fifo_data_in <= #1 fifo_data_in_nextVoted;
-      fifo_push <= #1 fifo_push_nextVoted;
-      pe_pixel_reset <= #1 pe_pixel_resetVoted;
+      sm_state <= sm_state_nextVoted;
+      fifo_data_in <= fifo_data_in_nextVoted;
+      fifo_push <= fifo_push_nextVoted;
+      pe_pixel_reset <= pe_pixel_resetVoted;
 
-      written_frame_counter <= #1 written_frame_counter_nextVoted;
-      written_frame_counter_overflow <= #1 written_frame_counter_overflow_nextVoted;
+      written_frame_counter <= written_frame_counter_nextVoted;
+      written_frame_counter_overflow <= written_frame_counter_overflow_nextVoted;
 
     end
   end
@@ -236,9 +236,9 @@ module rru_sm #(
   //Adding negedge fliplops for ensuring there are not timing violations at the input of the FIFO
   always @(negedge clk_i) begin
     if (rst_i) begin
-      fifo_data_in_negedge <= #1{17{1'b0}};
+      fifo_data_in_negedge <= {17{1'b0}};
     end else begin
-      fifo_data_in_negedge <= #1 fifo_data_in;
+      fifo_data_in_negedge <= fifo_data_in;
     end
   end
 
@@ -264,7 +264,7 @@ module rru_sm #(
 
   assign tx_data_valid_o = ~fifo_empty;
 
-  //!fifo_almost_full was included to avoid 1 second glitchs due to the #1 delay of the signal pe_pixel_reset
+  //!fifo_almost_full was included to avoid 1 second glitchs due to the  delay of the signal pe_pixel_reset
   assign perip_pix_rst_o = (clk_i && !fifo_almost_full) ? pe_pixel_reset : {NumberOfDoubleCols{1'b0}};
 
   assign perip_clr_int_o = {NumberOfDoubleCols{pe_clear_intg_global_i}};

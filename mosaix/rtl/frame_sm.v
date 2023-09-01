@@ -22,7 +22,7 @@
 **                                                                             *
 ********************************************************************************/
 
-`timescale 1ps / 1ps
+
 
 module frame_sm (
     input wire clk_i,
@@ -147,23 +147,23 @@ module frame_sm (
   always @(posedge clk_i) begin
     if (rst_i) begin
 
-      sm_frame_count_state <= #1 Idle;
+      sm_frame_count_state <= Idle;
 
-      commited_frame <= #1 4'b0000;
+      commited_frame <= 4'b0000;
 
-      pe_clear_intg <= #1 1'b0;
-      pe_clear_ro <= #1 1'b0;
-      pe_frame_pulse <= #1 1'b0;
+      pe_clear_intg <= 1'b0;
+      pe_clear_ro <= 1'b0;
+      pe_frame_pulse <= 1'b0;
 
 
 
     end else begin
 
-      sm_frame_count_state <= #1 sm_frame_count_state_nextVoted;
-      commited_frame <= #1 commited_frame_nextVoted;
-      pe_clear_intg <= #1 pe_clear_intg_nextVoted;
-      pe_clear_ro <= #1 pe_clear_ro_nextVoted;
-      pe_frame_pulse <= #1 pe_frame_pulse_nextVoted;
+      sm_frame_count_state <= sm_frame_count_state_nextVoted;
+      commited_frame <= commited_frame_nextVoted;
+      pe_clear_intg <= pe_clear_intg_nextVoted;
+      pe_clear_ro <= pe_clear_ro_nextVoted;
+      pe_frame_pulse <= pe_frame_pulse_nextVoted;
 
 
 

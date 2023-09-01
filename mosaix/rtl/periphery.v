@@ -20,11 +20,11 @@
 **                                                                             *
 ********************************************************************************/
 
-`timescale 1ps / 1ps
+
 module periphery #(
-    parameter FifoDepth          = 100,
-    parameter NumberOfCols       = 64,
-    parameter NumberOfRows       = 512,
+    parameter FifoDepth          = 128,
+    parameter NumberOfCols       = 78,
+    parameter NumberOfRows       = 427,
     parameter NumberOfDoubleCols = NumberOfCols / 2,
     parameter DColRowAddrBitW    = $clog2(NumberOfRows) + 1,
     parameter SColRowAddrBitW    = $clog2(NumberOfRows)

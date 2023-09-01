@@ -21,7 +21,7 @@
 **                                                                             *
 ********************************************************************************/
 
-`timescale 1ps / 1ps
+
 
 module checksum_gen (
     input wire clk_i,     // loader clock input, 40 MHz or 20 MHz
@@ -58,8 +58,8 @@ module checksum_gen (
   end
 
   always @(posedge clk_i) begin
-    if (rst_i) checksum <= #1 8'b00000000;
-    else checksum <= #1 checksum_nextVoted;
+    if (rst_i) checksum <= 8'b00000000;
+    else checksum <= checksum_nextVoted;
   end
 
 

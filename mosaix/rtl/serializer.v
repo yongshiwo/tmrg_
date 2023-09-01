@@ -20,7 +20,7 @@
 **                                                                             *
 ********************************************************************************/
 
-`timescale 1ps / 1ps
+
 module serializer (
     input wire clk_i,     // loader clock input, 40 MHz or 20 MHz
     input wire clk_ser_i, // serialier clock input, 160 Mbps
@@ -47,8 +47,8 @@ module serializer (
   end
 
   always @(posedge clk_i) begin
-    circ_vector_counter <= #1 circ_vector_counter_next;
-    load_a <= #1 load_a_next;  // load
+    circ_vector_counter <= circ_vector_counter_next;
+    load_a <= load_a_next;  // load
 
   end
   wire load_base;
@@ -63,7 +63,7 @@ module serializer (
   end
 
   always @(posedge clk_ser_i) begin
-    load_r <= #1 load_r_next;
+    load_r <= load_r_next;
   end
   assign load = load_r == 2'b01;
 
@@ -74,7 +74,7 @@ module serializer (
   end
 
   always @(posedge clk_ser_i) begin
-    tx_data <= #1 tx_data_next;
+    tx_data <= tx_data_next;
   end
 
   assign tx_data_o = tx_data[0];
