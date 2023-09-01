@@ -5,13 +5,14 @@
 // File          : counter.v
 // Author        :
 // Created       :
-// Last modified : 09.05.2023
+// Last modified : 30.08.2023
 //=============================================================================
 
 module counter#(
   // Parameters
   parameter CYCLIC = 1,
   parameter DATAWIDTH = 16,
+  parameter FIFO_DEPTH = 64,
   parameter [DATAWIDTH - 1:0] RESET_VALUE = {DATAWIDTH{1'b0}}
 )
 (
@@ -22,6 +23,7 @@ module counter#(
   input sset,
   input down,
   input up,
+  input init_reg,
   input [DATAWIDTH - 1:0] set_value,
 
   // Outputs
@@ -29,7 +31,7 @@ module counter#(
 );
 
 // Triplication
-// tmrg default do_not_triplicate
+// add here tmrg tool command
 
 //=============================================================================
 //                              Internal Signals
@@ -50,7 +52,10 @@ always_comb begin
   if (sset)
     reg_in = set_value;
   else if (up && !down && (!(&reg_out) || CYCLIC!=0))
-    reg_in = reg_out + 1'd1;
+    if (init_reg && (reg_out == (FIFO_DEPTH-1)))  // Reset the counter when you have read or written #(FIFO_DEPTH) elements
+        reg_in = set_value;
+    else
+        reg_in = reg_out + 1'd1;
   else if (down && !up && ((|reg_out) || CYCLIC!=0))
     reg_in = reg_out - 1'd1;
   else
