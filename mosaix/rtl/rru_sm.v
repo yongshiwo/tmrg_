@@ -64,15 +64,15 @@ module rru_sm #(
 
   // signals
   reg [1:0] sm_state, sm_state_next;
-  wire [1:0] sm_stateVoted = sm_state_next;
+  wire [1:0] sm_state_nextVoted = sm_state_next;
 
   reg [16:0] fifo_data_in, fifo_data_in_next;
-  wire [16:0] fifo_data_inVoted = fifo_data_in_next;
+  wire [16:0] fifo_data_in_nextVoted = fifo_data_in_next;
 
   reg  [16:0] fifo_data_in_negedge;
 
   reg fifo_push, fifo_push_next;
-  wire fifo_pushVoted = fifo_push_next;
+  wire fifo_push_nextVoted = fifo_push_next;
 
   reg [NumberOfDoubleCols-1:0] pe_pixel_reset, pe_pixel_reset_next;
   wire [NumberOfDoubleCols-1:0] pe_pixel_resetVoted = pe_pixel_reset_next;
@@ -221,9 +221,9 @@ module rru_sm #(
       written_frame_counter_overflow <= #1 1'b0;
 
     end else begin
-      sm_state <= #1 sm_stateVoted;
-      fifo_data_in <= #1 fifo_data_inVoted;
-      fifo_push <= #1 fifo_pushVoted;
+      sm_state <= #1 sm_state_nextVoted;
+      fifo_data_in <= #1 fifo_data_in_nextVoted;
+      fifo_push <= #1 fifo_push_nextVoted;
       pe_pixel_reset <= #1 pe_pixel_resetVoted;
 
       written_frame_counter <= #1 written_frame_counter_nextVoted;

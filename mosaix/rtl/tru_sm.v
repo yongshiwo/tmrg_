@@ -178,6 +178,18 @@ module tru_sm (
       endcase
 
 
+    end else begin
+
+      start_checksum_next = start_checksum;
+      change_region_next = change_region;
+      rru_tx_data_load_next = rru_tx_data_load;
+      tx_data_16b_next = tx_data_16b;
+      region_complete_next = region_complete;
+      frame_counter_read_next = frame_counter_read;
+      sm_state_next = sm_state;
+
+
+
     end
   end
 
