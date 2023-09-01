@@ -5,7 +5,7 @@
 // File          : register.sv
 // Author        :
 // Created       :
-// Last modified : 09.05.2023
+// Last modified : 30.08.2023
 //=============================================================================
 
 module register #(
@@ -52,13 +52,13 @@ generate
     //
     always_ff @ (posedge clk or negedge rst_n) begin: ff0
       if (!rst_n)
-        reg_out[i] <= #1 RESET_VALUE[i];
+        reg_out[i] <= RESET_VALUE[i];
       else if (sclr)
-        reg_out[i] <= #1 RESET_VALUE[i];
+        reg_out[i] <= RESET_VALUE[i];
       else if (sload)
-        reg_out[i] <= #1 data_in[i];
+        reg_out[i] <= data_in[i];
       else
-        reg_out[i] <= #1 data_out[i];
+        reg_out[i] <= data_out[i];
     end
   end
 endgenerate
