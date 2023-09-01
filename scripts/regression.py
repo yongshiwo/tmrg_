@@ -10,6 +10,22 @@ from subprocess import Popen, list2cmdline
 
 # pylint: skip-file
 
+# slow_control compilation tests
+slow_control_endpoints_compilation_tests = []
+for sc_endpoint in [
+    f.split(".")[0]
+    for f in os.listdir(os.path.join(os.getenv("MOSAIX_GIT_ROOT"), "slow_control/rdl"))
+]:
+    slow_control_endpoints_compilation_tests.append(
+        {
+            "dir": "slow_control",
+            "cmd": "tmake -t debug_test " + sc_endpoint + "_endpoint-vrf",
+            "simulator_options": {"icarus": "-g2012", "questa": "-mfcu"},
+            "info": sc_endpoint + "_endpoint compilation test",
+        },
+    )
+    # missing TMR tests, to be added with https://gitlab.cern.ch/mosaix/mosaix_rtl/-/merge_requests/32
+
 tests = {
     "generic": [
         {
@@ -50,14 +66,9 @@ tests = {
         # missing tmr test
     ],
     "slow_control": [
-        {
-            "dir": "slow_control",
-            "cmd": "tmake -t debug_test sc_tile_periphery_endpoint-vrf",
-            "simulator_options": {"icarus": "-g2012", "questa": "-mfcu"},
-            "info": "sc_tile_periphery_endpoint debug test",
-        },
-        # missing tmr test
-    ],
+        # Add other tests here
+    ]
+    + slow_control_endpoints_compilation_tests,
     "mosaix": [
         {
             "dir": "mosaix",
