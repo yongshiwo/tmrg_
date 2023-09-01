@@ -165,7 +165,7 @@ module periphery_physics_data_test;
 
 
 
-
+`ifndef NETLIST
   //Assign values to mode selection
 `ifdef TMR
   assign (supply1, supply0) dut.cfg_wr_base_clk_rateA = tb_index;
@@ -182,7 +182,7 @@ module periphery_physics_data_test;
   assign (supply1, supply0) dut.cfg_wr_rru_mode = ModeOfOperation;
   assign (supply1, supply0) dut.cfg_wr_intg_window_mode = 0;
 `endif
-
+`endif
 
   //Variables for reading input data
   integer collisions_pileup;
