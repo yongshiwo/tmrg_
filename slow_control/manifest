@@ -9,6 +9,14 @@ load("../tools/tpsco65isc_base/tmake_tpsco65isc") # load tpsco65isc library mani
 use("tmrg")
 use("sim")
 
+target(
+    name="slow_control_phy",               # used in lec's manifest
+    top="slow_control_phy",
+    rtl_files=["./rtl/slow_control_phy.sv",
+    ],
+    libs=["STD_13T_DFM_1P2V_LVT"]
+)
+
 endpoints = [f.split('.')[0] for f in os.listdir('rdl')]
 
 for e in endpoints:
