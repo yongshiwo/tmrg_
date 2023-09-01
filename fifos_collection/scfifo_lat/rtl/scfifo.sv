@@ -5,7 +5,7 @@
 // File          : scfifo.sv
 // Author        :
 // Created       :
-// Last modified : 09.05.2023
+// Last modified : 30.08.2023
 //=============================================================================
 //=============================================================================
 
@@ -31,7 +31,7 @@ module scfifo #(
 );
 
 // Triplication
-// tmrg default triplicate
+// add here tmrg tool command
 
 //=============================================================================
 //                               Internal Signals
@@ -60,7 +60,8 @@ assign error = (read_en && (status_cnt == EMPTY_CNT)) || (write_en && (status_cn
 
 // Pointer to the memory address to be read
 counter #(
-  .DATAWIDTH($clog2(FIFO_DEPTH))
+  .DATAWIDTH($clog2(FIFO_DEPTH)),
+  .FIFO_DEPTH(FIFO_DEPTH)
 )
 read_ptr(
   // Inputs
@@ -70,6 +71,7 @@ read_ptr(
   .sset(1'b0),
   .down(1'b0),
   .up(read_en && !error),
+  .init_reg(!error && full),
   .set_value('0),
 
   // Outputs
@@ -78,7 +80,8 @@ read_ptr(
 
 // Pointer to the memory address to be written
 counter #(
-  .DATAWIDTH($clog2(FIFO_DEPTH))
+  .DATAWIDTH($clog2(FIFO_DEPTH)),
+  .FIFO_DEPTH(FIFO_DEPTH)
 )
 write_ptr(
   // Inputs
@@ -88,6 +91,7 @@ write_ptr(
   .sset(1'b0),
   .down(1'b0),
   .up(write_en && !error),
+  .init_reg(empty && !error),
   .set_value('0),
 
   // Outputs
@@ -97,7 +101,8 @@ write_ptr(
 // Counter of the number of words written into the FIFO and not read
 counter #(
   .CYCLIC(0),
-  .DATAWIDTH($clog2(FIFO_DEPTH)+1)
+  .DATAWIDTH($clog2(FIFO_DEPTH)+1),
+  .FIFO_DEPTH(FIFO_DEPTH)
 )
 fifo_statuscnt(
   // Inputs
@@ -107,6 +112,7 @@ fifo_statuscnt(
   .sset(1'b0),
   .down(read_en && !error),
   .up(write_en && !error),
+  .init_reg(1'b0),
   .set_value('0),
 
   // Outputs
