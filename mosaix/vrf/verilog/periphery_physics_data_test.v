@@ -164,24 +164,7 @@ module periphery_physics_data_test;
 
 
 
-`ifndef NETLIST
-  //Assign values to mode selection
-`ifdef TMR
-  assign (supply1, supply0) dut.cfg_wr_base_clk_rateA = tb_index;
-  assign (supply1, supply0) dut.cfg_wr_base_clk_rateB = tb_index;
-  assign (supply1, supply0) dut.cfg_wr_base_clk_rateC = tb_index;
-  assign (supply1, supply0) dut.cfg_wr_rru_modeA = ModeOfOperation;
-  assign (supply1, supply0) dut.cfg_wr_rru_modeB = ModeOfOperation;
-  assign (supply1, supply0) dut.cfg_wr_rru_modeC = ModeOfOperation;
-  assign (supply1, supply0) dut.cfg_wr_intg_window_modeA = 0;
-  assign (supply1, supply0) dut.cfg_wr_intg_window_modeB = 0;
-  assign (supply1, supply0) dut.cfg_wr_intg_window_modeC = 0;
-`else
-  assign (supply1, supply0) dut.cfg_wr_base_clk_rate = tb_index;
-  assign (supply1, supply0) dut.cfg_wr_rru_mode = ModeOfOperation;
-  assign (supply1, supply0) dut.cfg_wr_intg_window_mode = 0;
-`endif
-`endif
+
 
   //Variables for reading input data
   integer collisions_pileup;
@@ -206,6 +189,8 @@ module periphery_physics_data_test;
       ubias_scrd = 0;
 
 
+
+
       re_align = 0;
 
 
@@ -225,6 +210,27 @@ module periphery_physics_data_test;
 
 
     for (tb_index = 0; tb_index < 2; tb_index = tb_index + 1 ) begin
+
+
+
+      //Assign values to mode selection
+      `ifdef TMR
+         force dut.cfg_rw_clock_config__base_clk_rateA = tb_index;
+         force dut.cfg_rw_clock_config__base_clk_rateB = tb_index;
+         force dut.cfg_rw_clock_config__base_clk_rateC = tb_index;
+         force dut.cfg_rw_readout_config__rru_modeA = ModeOfOperation;
+         force dut.cfg_rw_readout_config__rru_modeB = ModeOfOperation;
+         force dut.cfg_rw_readout_config__rru_modeC = ModeOfOperation;
+         force dut.cfg_rw_integration_window_config__intg_window_modeA = 0;
+         force dut.cfg_rw_integration_window_config__intg_window_modeB = 0;
+         force dut.cfg_rw_integration_window_config__intg_window_modeC = 0;
+       `else
+         force dut.cfg_rw_clock_config__base_clk_rate = tb_index;
+         force dut.cfg_rw_readout_config__rru_mode = ModeOfOperation;
+         force dut.cfg_rw_integration_window_config__intg_window_mode = 0;
+      `endif
+
+
 
       //Align to clock speed
       re_align = 1;
