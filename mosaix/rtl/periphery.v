@@ -103,6 +103,9 @@ module periphery #(
   wire sbb_scwr;
   wire sbb_scrd;
   wire sbb_tx_data;
+  wire sbb_tx_bias_io;
+  wire [4:0] sbb_tx_cal_i;
+  wire sbb_tx_en_i;
 
   sbb_periphery_interfaces_wrapper sbb_periphery_interfaces_wrapper_inst (
       .sbb_clk_p_i(sbb_clk_p_i),
@@ -125,9 +128,11 @@ module periphery #(
       .sbb_scclk_o(sbb_scclk),
       .sbb_scwr_o(sbb_scwr),
       .sbb_scrd_i(sbb_scrd),
-      .sbb_tx_data_i(sbb_tx_data)
+      .sbb_tx_data_i(sbb_tx_data),
+      .bias_io(sbb_tx_bias_io),
+      .sbb_tx_cal_i(sbb_tx_cal_i),
+      .en_i(sbb_tx_en_i)
   );
-
 
   // ////////////////////////////////////////////////////////////////
   // sc_endpoint - carbon copy from mosaix_rtl/slow_control/rtl/gen/sc_tile_periphery_endpoint_inst.svh

@@ -69,7 +69,7 @@ module sbb_periphery_interface (
     input wire en_i
 );
 
-  // synopsys translate_off
+  // s'ynopsys translate_off
   `SBB_RX_D2S(sbb_clk_o, sbb_clk_p_i, sbb_clk_n_i)
   `SBB_RX_D2S(sbb_rst_bar_o, sbb_rst_bar_p_i, sbb_rst_bar_n_i)
   `SBB_RX_D2S(sbb_sync_o, sbb_sync_p_i, sbb_sync_n_i)
@@ -77,7 +77,7 @@ module sbb_periphery_interface (
   `SBB_RX_D2S(sbb_scwr_o, sbb_scwr_p_i, sbb_scwr_n_i)
   `SBB_TX_S2D(sbb_scrd_i, sbb_scrd_p_o, sbb_scrd_n_o)
   `SBB_TX_S2D(sbb_tx_data_i, sbb_tx_data_p_o, sbb_tx_data_n_o)
-  // synopsys translate_on
+  // s'ynopsys translate_on
 
 endmodule
 `endcelldefine
