@@ -23,7 +23,7 @@
 // verilog_lint: waive-start parameter-name-style
 // verilog_lint: waive-start module-parameter
 
-`timescale 1ps / 1ps
+
 
 module fifo_wrapper #(
     parameter width = 16,

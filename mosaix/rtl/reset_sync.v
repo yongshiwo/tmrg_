@@ -20,7 +20,7 @@
 **                                                                             *
 ********************************************************************************/
 
-`timescale 1ps / 1ps
+
 
 module reset_sync (  //async reset sync release
     input  wire clk_i,
@@ -36,9 +36,9 @@ module reset_sync (  //async reset sync release
   assign nextsreg = {sreg[1:0], 1'b0};
   always @(posedge clk_i or negedge async_reset_voted) begin
     if (async_reset_voted == 1'b0) begin
-      sreg <= #1 3'b111;
+      sreg <= 3'b111;
     end else begin
-      sreg <= #1 nextsreg_voted;
+      sreg <= nextsreg_voted;
     end
   end
 

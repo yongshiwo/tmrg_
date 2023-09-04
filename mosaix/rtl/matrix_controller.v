@@ -20,7 +20,7 @@
 **                                                                             *
 ********************************************************************************/
 
-`timescale 1ps / 1ps
+
 module matrix_controller #(
     parameter NumberOfDoubleCols = 32,
     parameter NumberOfRows       = 512

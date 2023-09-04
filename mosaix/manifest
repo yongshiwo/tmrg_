@@ -31,6 +31,9 @@ periphery_rtl_files = [
   "rtl/tru.v",
   "rtl/rru.v",
   "rtl/rru_sm.v",
+  "rtl/checksum_gen.v",
+  "rtl/frame_sm.v",
+  "rtl/tru_sm.v",
   "rtl/rru_pixel_addr_encoding.v",
   "rtl/fifo_wrapper.v",
   "rtl/serializer.v",
@@ -94,6 +97,24 @@ target(
     "stitched_backbone",
   ]
 )
+env(
+  name="periphery_base_env",
+  target="periphery",
+  vrf_files=[],
+)
+test(
+  name="compilation_test",
+  includes=["periphery_base_env"],
+  vrf_files=["vrf/verilog/compilation_test.v"],
+  default_sim="xcelium"
+)
+test(
+    name="physics_data_test",
+    includes=["periphery_base_env"],
+    vrf_files=["vrf/verilog/periphery_physics_data_test.v"],
+    vrf_libs=["pixel_matrix_hl_model"],
+    default_sim="xcelium"
+)
 
 target(
   name="peripheryFloorplan",
@@ -141,6 +162,12 @@ test(
   name="sanity_test",
   includes=["sensor_tile_base_env"],
   vrf_files=["vrf/verilog/sensor_tile_sanity_test.v"],
+  default_sim="xcelium"
+)
+test(
+  name="physics_data_test",
+  includes=["sensor_tile_base_env"],
+  vrf_files=["vrf/verilog/sensor_tile_physics_data_test.v"],
   default_sim="xcelium"
 )
 

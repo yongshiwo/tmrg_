@@ -20,7 +20,7 @@
 **                                                                             *
 ********************************************************************************/
 
-`timescale 1ps / 1ps
+
 module unit_bias (
     input wire [7:0] tile_addr_i,
     input wire scclk_i,
