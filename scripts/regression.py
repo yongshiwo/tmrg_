@@ -35,6 +35,14 @@ tests = {
             "info": "counter example",
         },
     ],
+    "physics_data_test": [
+        {
+            "dir": "mosaix",
+            "cmd": "tmake sensor_tile-vrf -t physics_data_test",
+            "simulator_options": {"icarus": "-g2012", "questa": "-mfcu"},
+            "info": "physics test sensor tile",
+        },
+    ],
     "fifo_collection": [
         {
             "dir": "fifos_collection/CW_fifo_s1_sf",

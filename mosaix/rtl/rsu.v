@@ -23,7 +23,7 @@
  *                                                                             *
  ******************************************************************************/
 
-`timescale 1ps / 1ps
+
 module rsu (
     input wire [4:0] t_sbb_addr_p_i,  // static addr,     from the sbb on the left
     input wire [4:0] t_sbb_addr_n_i,  // static addr,     from the sbb on the left

@@ -20,7 +20,7 @@
 **                                                                             *
 ********************************************************************************/
 
-`timescale 1ps / 1ps
+
 module sbb_rx_wrapper (
     input  wire diff_p_i,
     input  wire diff_n_i,
