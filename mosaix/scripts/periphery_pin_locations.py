@@ -4,15 +4,15 @@
 # pylint: disable=invalid-name, consider-using-f-string, unspecified-encoding
 
 # Dimensions are um
-START_X = 20
-POWER_TILE_WIDTH = (10833 - 126) / 3 - 10
+START_X = 0
+POWER_TILE_WIDTH = (10833 - 22.6 * 10) / 3 - 10
 PIN_WIDTH = 2
 
 NR_OF_ROWS = 427
 NR_OF_COLS = 156
 NR_OF_DCOL = int(NR_OF_COLS / 2)
 
-NR_OF_PINS_PER_DCOL = 6 + 9
+NR_OF_PINS_PER_DCOL = 16
 TOTAL_NR_PINS = NR_OF_PINS_PER_DCOL * NR_OF_DCOL
 
 PIN_SPACING = (POWER_TILE_WIDTH - 2 * START_X) / TOTAL_NR_PINS
