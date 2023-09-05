@@ -21,6 +21,13 @@ rtl_files = [
     "../mosaix/rtl/reset_sync.v",
 ]
 
+gwt_model_files = [
+    "gwt_psi/model/gwt_psi.v",
+    "gwt_psi/model/GWTDigital_1_VG.sv",
+    "gwt_psi/model/GWTSerializer.sv",
+    "gwt_psi/model/poorsman_pll.v",
+]
+
 target(
     name="lec",
     top="lec",
@@ -45,7 +52,7 @@ test(
     vrf_files=["vrf/verilog/testbench.v"],
     vrf_defines=[
                 "RTL_SIM",
-            ],
+                ],
     default_sim="xcelium"
 )
 
@@ -53,7 +60,7 @@ try:
     target(
         name="lec_implementation",
         top="lec_implementation",
-        rtl_files=["implementation/lec/impl/output/lec.v"],
+        rtl_files=["implementation/lec/impl/output/lec.v"] + gwt_model_files,
         libs=["TPS65ISC_STD_12T_1P2V_LVT"]
     )
 
@@ -67,6 +74,9 @@ try:
     name="sanity_test",
     includes=["lec_implementation_env"],
     vrf_files=["vrf/verilog/testbench.v"],
+    vrf_defines=[
+                "RTL_SIM",
+                ],
     default_sim="xcelium"
     )
 except exceptions.TmakeFileError as e_str:

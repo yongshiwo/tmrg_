@@ -1,10 +1,21 @@
+/*******************************************************************************
 // GWT-PSI serializer block provided by NIKHEF
 // self containted block with:
 //    - digital control
 //    - serializer
 //    - PLL
 //    - LDO
-`timescale 1fs / 1fs
+**                                                                             *
+**                                                                             *
+**  History:                                                                   *
+**  Nikhef    : Created                                                        *
+**  2023/08/29 Piotr Dorosz    : hand-written directives for .lib creation     *
+**                                                                             *
+********************************************************************************/
+// verilog_lint: waive-start module-filename
+// verilog_lint: waive-start macro-name-style
+
+`timescale 1fs / 1fs `celldefine
 
 module gwt_psi (
     input wire clock_write,   //clk_wr_fifo_320M_i,
@@ -25,6 +36,7 @@ module gwt_psi (
 
 );
 
+  wire DLL_Lock_tmp;
   // LDO block
   // <blank>
 
@@ -72,7 +84,7 @@ module gwt_psi (
 
       .dllLate(dllLate),  ///> Output of the Phase Detector block in the DLL cell
       .Threshold_for_DLL_Lock(Threshold_for_DLL_Lock),                   ///> Threshold for consecutives 0s or 1s : range: 4 ...64
-      .DLL_Lock(DLL_Lock),
+      .DLL_Lock(DLL_Lock_tmp),
 
       .dllConfirmCountSelect(dllConfirmCountSelect),
       .startUpEnable(startUpEnable),
@@ -113,7 +125,10 @@ module gwt_psi (
       .data_out(data_out)
   );
 
-  assign driver_out  = data_out;
-  assign _driver_out = !data_out;
+
+  assign #(1: 2: 3) driver_out = data_out;
+  assign #(1: 2: 3) _driver_out = !data_out;
+  assign #(1: 2: 3) DLL_Lock = DLL_Lock_tmp;
 
 endmodule
+`endcelldefine

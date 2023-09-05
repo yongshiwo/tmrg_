@@ -19,7 +19,7 @@ module gwt_psi_wrapper (
     output wire        data_out_bar_o
 );
 
-`ifdef RTL_SIM
+  //`ifdef RTL_SIM
   gwt_psi gwt_psi (
       .clock_write(clk_fifo_wr_320M_i),
       .clk_ref_40MHz(clk_gwt_psi_ref_40M_i),
@@ -35,6 +35,6 @@ module gwt_psi_wrapper (
       .driver_out(data_out_o),
       ._driver_out(data_out_bar_o)
   );
-`endif
+  //`endif
 
 endmodule

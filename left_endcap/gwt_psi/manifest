@@ -45,11 +45,11 @@ test(
 
 # library creation for top integration
 try:
-    v_files = rtl_files + model_files
+    v_files = model_files
     l_files = {
+        "TYP":   "liberty/gwt_psi_typ.lib",
         "MAX":   "liberty/gwt_psi_max.lib",
         "MIN":   "liberty/gwt_psi_min.lib",
-        "TYP":   "liberty/gwt_psi_typ.lib",
         "SKEW1": "liberty/gwt_psi_skew1.lib",
         "SKEW2": "liberty/gwt_psi_skew2.lib",
     }
@@ -57,7 +57,7 @@ try:
         name= "gwt_psi",
         v_files=v_files,
         lib_files=l_files,
-        layout_info="oa/gwt_psi"
+        layout_info="oa/gwt_psi_blackbox"
     )
 except (
         exceptions.TmakeFileError,

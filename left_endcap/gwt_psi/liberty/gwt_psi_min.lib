@@ -1,53 +1,510 @@
-/* dummy liberty file */
-library(gwt_min) {
-  delay_model : table_lookup ;
-  library_features(report_delay_calculation,\
-                   report_power_calculation);
-  time_unit : 1ns ;
-  voltage_unit : 1V ;
-  current_unit : 1mA ;
-  capacitive_load_unit(1,\
-                       pf);
-  pulling_resistance_unit : 1ohm ;
-  leakage_power_unit : 1uW ;
-  input_threshold_pct_fall : 50 ;
-  input_threshold_pct_rise : 50 ;
-  output_threshold_pct_fall : 50 ;
-  output_threshold_pct_rise : 50 ;
-  slew_derate_from_library : 1 ;
-  slew_lower_threshold_pct_fall : 25 ;
-  slew_lower_threshold_pct_rise : 25 ;
-  slew_upper_threshold_pct_fall : 75 ;
-  slew_upper_threshold_pct_rise : 75 ;
-  nom_process : 1 ;
-  nom_temperature : -40 ;
-  nom_voltage : 1.32 ;
-  default_cell_leakage_power : 0 ;
-  default_fanout_load : 0 ;
-  default_inout_pin_cap : 0 ;
-  default_input_pin_cap : 0 ;
-  default_leakage_power_density : 0 ;
-  default_output_pin_cap : 0 ;
-  define(char_when,receiver_capacitance,string);
-  voltage_map(VDD,\
-              1.32);
-  voltage_map(VSS,\
-              0.0);
-  operating_conditions(DELAYCALC) {
-    process : 1 ;
-    temperature : -40 ;
-    voltage : 1.32 ;
+library (gwt_psi) {
+    /* Models written by Liberate AMS 21.1.1.316.isr1 from Cadence Design Systems, Inc. on Fri Jul  1 11:06:12 CEST 2022 */
+  delay_model : table_lookup;
+  comment : "";
+  date : "$Date: 2022/07/01 09:23:27 GMT $";
+  revision : "1.0";
+  capacitive_load_unit (1,pf);
+  current_unit : "1mA";
+  leakage_power_unit : "1nW";
+  pulling_resistance_unit : "1kohm";
+  time_unit : "1ns";
+  voltage_unit : "1V";
+  voltage_map (DVDD, 1.32);
+  voltage_map (DVSS, 0);
+  voltage_map (VDD, 1.32);
+  voltage_map (VSS, 0);
+  voltage_map (GND, 0);
+  default_cell_leakage_power : 0;
+  default_fanout_load : 1;
+  default_inout_pin_cap : 0.005;
+  default_input_pin_cap : 0.005;
+  default_leakage_power_density : 0;
+  default_max_transition : 3;
+  default_output_pin_cap : 0;
+  in_place_swap_mode : match_footprint;
+  input_threshold_pct_fall : 50;
+  input_threshold_pct_rise : 50;
+  nom_process : 1;
+  nom_temperature : -40;
+  nom_voltage : 1.32;
+  output_threshold_pct_fall : 50;
+  output_threshold_pct_rise : 50;
+  slew_derate_from_library : 1;
+  slew_lower_threshold_pct_fall : 20;
+  slew_lower_threshold_pct_rise : 20;
+  slew_upper_threshold_pct_fall : 80;
+  slew_upper_threshold_pct_rise : 80;
+  operating_conditions (PVT_1P32V_-40C) {
+    process : 1;
+    temperature : -40;
+    voltage : 1.32;
   }
-  input_voltage(default) {
-    vil : 0 ;
-    vih : 1.32 ;
-    vimin : 0 ;
-    vimax : 1.32 ;
+  default_operating_conditions : PVT_1P32V_-40C;
+  bus_naming_style : "%s[%d]";
+  lu_table_template (constraint_table) {
+    variable_1 : constrained_pin_transition;
+    variable_2 : related_pin_transition;
+    index_1 ("0.1, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4, 1.8, 2, 2.1");
+    index_2 ("0.1, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4, 1.8, 2, 2.1");
   }
-  output_voltage(default) {
-    vol : 0 ;
-    voh : 1.32 ;
-    vomin : 0 ;
-    vomax : 1.32 ;
+  lu_table_template (delay_table) {
+    variable_1 : input_net_transition;
+    variable_2 : total_output_net_capacitance;
+    index_1 ("0.1, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4, 1.8, 2, 2.1");
+    index_2 ("0.003, 0.005, 0.01, 0.05, 0.1, 0.5");
+  }
+  lu_table_template (delay_table_1d_0) {
+    variable_1 : input_net_transition;
+    index_1 ("0.1, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4, 1.8, 2, 2.1");
+  }
+  lu_table_template (delay_template_ccc_1x1) {
+    variable_1 : input_net_transition;
+    variable_2 : total_output_net_capacitance;
+    index_1 ("0.1");
+    index_2 ("1e-06");
+  }
+  lu_table_template (delay_template_ccc_2d_1x6) {
+    variable_1 : input_net_transition;
+    variable_2 : total_output_net_capacitance;
+    index_1 ("0.01");
+    index_2 ("0.003, 0.005, 0.01, 0.05, 0.1, 0.5");
+  }
+  lu_table_template (delay_template_ccc_2d_2x6) {
+    variable_1 : input_net_transition;
+    variable_2 : total_output_net_capacitance;
+    index_1 ("0.01, 0.1");
+    index_2 ("0.003, 0.005, 0.01, 0.05, 0.1, 0.5");
+  }
+  lu_table_template (delay_template_ccc_2d_3x6) {
+    variable_1 : input_net_transition;
+    variable_2 : total_output_net_capacitance;
+    index_1 ("0.01, 0.1, 0.2");
+    index_2 ("0.003, 0.005, 0.01, 0.05, 0.1, 0.5");
+  }
+  lu_table_template (delay_template_ccc_2x1) {
+    variable_1 : input_net_transition;
+    variable_2 : total_output_net_capacitance;
+    index_1 ("0, 0.1");
+    index_2 ("1e-06");
+  }
+  lu_table_template (delay_template_ccc_3x1) {
+    variable_1 : input_net_transition;
+    variable_2 : total_output_net_capacitance;
+    index_1 ("0, 0.1, 0.2");
+    index_2 ("1e-06");
+  }
+  lu_table_template (mpw_constraint_table) {
+    variable_1 : constrained_pin_transition;
+    index_1 ("0.1, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4, 1.8, 2, 2.1");
+  }
+  power_lut_template (passive_output_power_table) {
+    variable_1 : total_output_net_capacitance;
+    index_1 ("0.003, 0.005, 0.01, 0.05, 0.1, 0.5");
+  }
+  power_lut_template (passive_power_table) {
+    variable_1 : input_transition_time;
+    index_1 ("0.1, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4, 1.8, 2, 2.1");
+  }
+  power_lut_template (power_table) {
+    variable_1 : input_transition_time;
+    variable_2 : total_output_net_capacitance;
+    index_1 ("0.1, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4, 1.8, 2, 2.1");
+    index_2 ("0.003, 0.005, 0.01, 0.05, 0.1, 0.5");
+  }
+  cell (gwt_psi) {
+    area : 0;
+    cell_leakage_power : 0;
+    dont_use : true;
+    interface_timing : true;
+    pg_pin (DVDD) {
+      direction : inout;
+      pg_type : primary_power;
+      voltage_name : "DVDD";
+    }
+    pg_pin (DVSS) {
+      direction : inout;
+      pg_type : primary_ground;
+      voltage_name : "DVSS";
+    }
+    pg_pin (VDD) {
+      direction : inout;
+      pg_type : primary_power;
+      voltage_name : "VDD";
+    }
+    pg_pin (VSS) {
+      direction : inout;
+      pg_type : primary_ground;
+      voltage_name : "VSS";
+    }
+    pin (clock_write) {
+      clock : true;
+      direction : input;
+      related_ground_pin : DVSS;
+      related_power_pin : DVDD;
+      max_transition : 2.1;
+      capacitance : 0.0312216;
+      rise_capacitance : 0.0312216;
+      rise_capacitance_range (0.0293318, 0.0312216);
+      fall_capacitance : 0.0312065;
+      fall_capacitance_range (0.0287225, 0.0312065);
+    }
+    pin (clk_ref_40MHz) {
+      clock : true;
+      direction : input;
+      related_ground_pin : DVSS;
+      related_power_pin : DVDD;
+      max_transition : 2.1;
+      capacitance : 0.0312216;
+      rise_capacitance : 0.0312216;
+      rise_capacitance_range (0.0293318, 0.0312216);
+      fall_capacitance : 0.0312065;
+      fall_capacitance_range (0.0287225, 0.0312065);
+    }
+    pin (RN_dig) {
+      clock : true;
+      direction : input;
+      related_ground_pin : DVSS;
+      related_power_pin : DVDD;
+      max_transition : 2.1;
+      capacitance : 0.0312216;
+      rise_capacitance : 0.0312216;
+      rise_capacitance_range (0.0293318, 0.0312216);
+      fall_capacitance : 0.0312065;
+      fall_capacitance_range (0.0287225, 0.0312065);
+    }
+    pin (RN_fifo) {
+      clock : true;
+      direction : input;
+      related_ground_pin : DVSS;
+      related_power_pin : DVDD;
+      max_transition : 2.1;
+      capacitance : 0.0312216;
+      rise_capacitance : 0.0312216;
+      rise_capacitance_range (0.0293318, 0.0312216);
+      fall_capacitance : 0.0312065;
+      fall_capacitance_range (0.0287225, 0.0312065);
+    }
+    pin (RN_analog) {
+      clock : true;
+      direction : input;
+      related_ground_pin : VSS;
+      related_power_pin : VDD;
+      max_transition : 2.1;
+      capacitance : 0.0312216;
+      rise_capacitance : 0.0312216;
+      rise_capacitance_range (0.0293318, 0.0312216);
+      fall_capacitance : 0.0312065;
+      fall_capacitance_range (0.0287225, 0.0312065);
+    }
+    pin (GWTEnable) {
+      clock : true;
+      direction : input;
+      related_ground_pin : DVSS;
+      related_power_pin : DVDD;
+      max_transition : 2.1;
+      capacitance : 0.0312216;
+      rise_capacitance : 0.0312216;
+      rise_capacitance_range (0.0293318, 0.0312216);
+      fall_capacitance : 0.0312065;
+      fall_capacitance_range (0.0287225, 0.0312065);
+    }
+    pin (Threshold_for_DLL_Lock<5:0>) {
+      clock : true;
+      direction : input;
+      related_ground_pin : DVSS;
+      related_power_pin : DVDD;
+      max_transition : 2.1;
+      capacitance : 0.0312216;
+      rise_capacitance : 0.0312216;
+      rise_capacitance_range (0.0293318, 0.0312216);
+      fall_capacitance : 0.0312065;
+      fall_capacitance_range (0.0287225, 0.0312065);
+    }
+    pin (dataIn<31:0>) {
+      clock : true;
+      direction : input;
+      related_ground_pin : DVSS;
+      related_power_pin : DVDD;
+      max_transition : 2.1;
+      capacitance : 0.0312216;
+      rise_capacitance : 0.0312216;
+      rise_capacitance_range (0.0293318, 0.0312216);
+      fall_capacitance : 0.0312065;
+      fall_capacitance_range (0.0287225, 0.0312065);
+    }
+    pin (DLL_Lock) {
+      direction : output;
+      power_down_function : "(!DVDD) + (DVSS)";
+      related_ground_pin : DVSS;
+      related_power_pin : DVDD;
+      max_capacitance : 0.5;
+      timing () {
+        related_pin : "GWTEnable";
+        /* static timing arc */
+        timing_sense : positive_unate;
+        timing_type : combinational;
+        cell_rise (delay_table) {
+          /* static arcs, path ID 1 */
+          index_1 ("0.1, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4, 1.8, 2, 2.1");
+          index_2 ("0.003, 0.005, 0.01, 0.05, 0.1, 0.5");
+          values ( \
+            "0.284013, 0.285995, 0.291255, 0.330247, 0.377871, 0.745769", \
+            "0.324006, 0.326035, 0.331119, 0.370103, 0.417673, 0.785454", \
+            "0.380043, 0.382157, 0.386926, 0.425896, 0.47337, 0.84094", \
+            "0.42221, 0.424391, 0.428904, 0.467863, 0.515259, 0.882658", \
+            "0.457413, 0.459651, 0.464361, 0.503725, 0.551411, 0.918872", \
+            "0.488701, 0.49099, 0.495877, 0.535605, 0.583552, 0.951069", \
+            "0.516959, 0.519294, 0.524349, 0.564421, 0.612613, 0.980183", \
+            "0.542862, 0.545244, 0.550459, 0.59086, 0.639289, 1.00691", \
+            "0.590267, 0.592731, 0.598238, 0.639239, 0.688098, 1.05581", \
+            "0.611938, 0.614442, 0.620091, 0.661383, 0.71045, 1.07821", \
+            "0.622604, 0.625127, 0.630841, 0.672265, 0.721428, 1.08921" \
+          );
+        }
+        rise_transition (delay_table) {
+          index_1 ("0.1, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4, 1.8, 2, 2.1");
+          index_2 ("0.003, 0.005, 0.01, 0.05, 0.1, 0.5");
+          values ( \
+            "0.209666, 0.212191, 0.219767, 0.27909, 0.356772, 1.01017", \
+            "0.210853, 0.213483, 0.220808, 0.279992, 0.357278, 1.01019", \
+            "0.21297, 0.215787, 0.222664, 0.2816, 0.358181, 1.01022", \
+            "0.214694, 0.217664, 0.224176, 0.28291, 0.358916, 1.01025", \
+            "0.218114, 0.220938, 0.22771, 0.285655, 0.361097, 1.01046", \
+            "0.221188, 0.22388, 0.230887, 0.288121, 0.363057, 1.01065", \
+            "0.224084, 0.226653, 0.233881, 0.290446, 0.364904, 1.01083", \
+            "0.226866, 0.229316, 0.236755, 0.292677, 0.366678, 1.011", \
+            "0.231928, 0.234163, 0.241987, 0.29674, 0.369906, 1.01131", \
+            "0.234384, 0.236514, 0.244525, 0.298711, 0.371472, 1.01146", \
+            "0.235505, 0.237587, 0.245684, 0.29961, 0.372187, 1.01153" \
+          );
+        }
+        cell_fall (delay_table) {
+          /* static arcs, path ID 2 */
+          index_1 ("0.1, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4, 1.8, 2, 2.1");
+          index_2 ("0.003, 0.005, 0.01, 0.05, 0.1, 0.5");
+          values ( \
+            "0.287383, 0.28942, 0.294264, 0.331919, 0.377561, 0.7269", \
+            "0.32564, 0.32767, 0.332569, 0.370406, 0.416039, 0.765365", \
+            "0.376362, 0.378381, 0.383367, 0.421495, 0.467112, 0.81642", \
+            "0.412455, 0.414465, 0.419522, 0.457883, 0.503488, 0.852781", \
+            "0.441193, 0.443167, 0.448357, 0.487185, 0.532996, 0.882652", \
+            "0.465935, 0.467878, 0.473187, 0.512433, 0.558428, 0.908409", \
+            "0.487463, 0.489375, 0.494797, 0.534435, 0.580603, 0.93089", \
+            "0.50677, 0.508654, 0.514182, 0.554194, 0.600527, 0.951104", \
+            "0.540674, 0.542506, 0.548228, 0.588916, 0.635548, 0.986652", \
+            "0.55588, 0.557687, 0.563501, 0.60451, 0.651283, 1.00264", \
+            "0.562972, 0.564768, 0.570626, 0.611794, 0.658637, 1.01011" \
+          );
+        }
+        fall_transition (delay_table) {
+          index_1 ("0.1, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4, 1.8, 2, 2.1");
+          index_2 ("0.003, 0.005, 0.01, 0.05, 0.1, 0.5");
+          values ( \
+            "0.192633, 0.195186, 0.201591, 0.255341, 0.325499, 0.919724", \
+            "0.194379, 0.197115, 0.203291, 0.2567, 0.326456, 0.919638", \
+            "0.197172, 0.200199, 0.206008, 0.258875, 0.327986, 0.9195", \
+            "0.199416, 0.202677, 0.208192, 0.260622, 0.329216, 0.91939", \
+            "0.202992, 0.206047, 0.211663, 0.263686, 0.331853, 0.919893", \
+            "0.206189, 0.20906, 0.214767, 0.266426, 0.334211, 0.920342", \
+            "0.209196, 0.211894, 0.217685, 0.269002, 0.336428, 0.920765", \
+            "0.212053, 0.214586, 0.220458, 0.27145, 0.338535, 0.921167", \
+            "0.217238, 0.219473, 0.225491, 0.275893, 0.342359, 0.921896", \
+            "0.219691, 0.221784, 0.227872, 0.277995, 0.344167, 0.922241", \
+            "0.220905, 0.222929, 0.22905, 0.279035, 0.345063, 0.922412" \
+          );
+        }
+      }
+    }
+    pin (dllConfirmCountSelect<1:0>) {
+      clock : true;
+      direction : input;
+      related_ground_pin : DVSS;
+      related_power_pin : DVDD;
+      max_transition : 2.1;
+      capacitance : 0.0312216;
+      rise_capacitance : 0.0312216;
+      rise_capacitance_range (0.0293318, 0.0312216);
+      fall_capacitance : 0.0312065;
+      fall_capacitance_range (0.0287225, 0.0312065);
+    }
+    pin (startUpEnable) {
+      clock : true;
+      direction : input;
+      related_ground_pin : DVSS;
+      related_power_pin : DVDD;
+      max_transition : 2.1;
+      capacitance : 0.0312216;
+      rise_capacitance : 0.0312216;
+      rise_capacitance_range (0.0293318, 0.0312216);
+      fall_capacitance : 0.0312065;
+      fall_capacitance_range (0.0287225, 0.0312065);
+    }
+    pin (driver_out) {
+      direction : output;
+      power_down_function : "(!DVDD) + (DVSS)";
+      related_ground_pin : DVSS;
+      related_power_pin : DVDD;
+      max_capacitance : 0.5;
+      timing () {
+        related_pin : "dataIn<31:0>";
+        /* static timing arc */
+        timing_sense : positive_unate;
+        timing_type : combinational;
+        cell_rise (delay_table) {
+          /* static arcs, path ID 1 */
+          index_1 ("0.1, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4, 1.8, 2, 2.1");
+          index_2 ("0.003, 0.005, 0.01, 0.05, 0.1, 0.5");
+          values ( \
+            "0.284013, 0.285995, 0.291255, 0.330247, 0.377871, 0.745769", \
+            "0.324006, 0.326035, 0.331119, 0.370103, 0.417673, 0.785454", \
+            "0.380043, 0.382157, 0.386926, 0.425896, 0.47337, 0.84094", \
+            "0.42221, 0.424391, 0.428904, 0.467863, 0.515259, 0.882658", \
+            "0.457413, 0.459651, 0.464361, 0.503725, 0.551411, 0.918872", \
+            "0.488701, 0.49099, 0.495877, 0.535605, 0.583552, 0.951069", \
+            "0.516959, 0.519294, 0.524349, 0.564421, 0.612613, 0.980183", \
+            "0.542862, 0.545244, 0.550459, 0.59086, 0.639289, 1.00691", \
+            "0.590267, 0.592731, 0.598238, 0.639239, 0.688098, 1.05581", \
+            "0.611938, 0.614442, 0.620091, 0.661383, 0.71045, 1.07821", \
+            "0.622604, 0.625127, 0.630841, 0.672265, 0.721428, 1.08921" \
+          );
+        }
+        rise_transition (delay_table) {
+          index_1 ("0.1, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4, 1.8, 2, 2.1");
+          index_2 ("0.003, 0.005, 0.01, 0.05, 0.1, 0.5");
+          values ( \
+            "0.209666, 0.212191, 0.219767, 0.27909, 0.356772, 1.01017", \
+            "0.210853, 0.213483, 0.220808, 0.279992, 0.357278, 1.01019", \
+            "0.21297, 0.215787, 0.222664, 0.2816, 0.358181, 1.01022", \
+            "0.214694, 0.217664, 0.224176, 0.28291, 0.358916, 1.01025", \
+            "0.218114, 0.220938, 0.22771, 0.285655, 0.361097, 1.01046", \
+            "0.221188, 0.22388, 0.230887, 0.288121, 0.363057, 1.01065", \
+            "0.224084, 0.226653, 0.233881, 0.290446, 0.364904, 1.01083", \
+            "0.226866, 0.229316, 0.236755, 0.292677, 0.366678, 1.011", \
+            "0.231928, 0.234163, 0.241987, 0.29674, 0.369906, 1.01131", \
+            "0.234384, 0.236514, 0.244525, 0.298711, 0.371472, 1.01146", \
+            "0.235505, 0.237587, 0.245684, 0.29961, 0.372187, 1.01153" \
+          );
+        }
+        cell_fall (delay_table) {
+          /* static arcs, path ID 2 */
+          index_1 ("0.1, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4, 1.8, 2, 2.1");
+          index_2 ("0.003, 0.005, 0.01, 0.05, 0.1, 0.5");
+          values ( \
+            "0.287383, 0.28942, 0.294264, 0.331919, 0.377561, 0.7269", \
+            "0.32564, 0.32767, 0.332569, 0.370406, 0.416039, 0.765365", \
+            "0.376362, 0.378381, 0.383367, 0.421495, 0.467112, 0.81642", \
+            "0.412455, 0.414465, 0.419522, 0.457883, 0.503488, 0.852781", \
+            "0.441193, 0.443167, 0.448357, 0.487185, 0.532996, 0.882652", \
+            "0.465935, 0.467878, 0.473187, 0.512433, 0.558428, 0.908409", \
+            "0.487463, 0.489375, 0.494797, 0.534435, 0.580603, 0.93089", \
+            "0.50677, 0.508654, 0.514182, 0.554194, 0.600527, 0.951104", \
+            "0.540674, 0.542506, 0.548228, 0.588916, 0.635548, 0.986652", \
+            "0.55588, 0.557687, 0.563501, 0.60451, 0.651283, 1.00264", \
+            "0.562972, 0.564768, 0.570626, 0.611794, 0.658637, 1.01011" \
+          );
+        }
+        fall_transition (delay_table) {
+          index_1 ("0.1, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4, 1.8, 2, 2.1");
+          index_2 ("0.003, 0.005, 0.01, 0.05, 0.1, 0.5");
+          values ( \
+            "0.192633, 0.195186, 0.201591, 0.255341, 0.325499, 0.919724", \
+            "0.194379, 0.197115, 0.203291, 0.2567, 0.326456, 0.919638", \
+            "0.197172, 0.200199, 0.206008, 0.258875, 0.327986, 0.9195", \
+            "0.199416, 0.202677, 0.208192, 0.260622, 0.329216, 0.91939", \
+            "0.202992, 0.206047, 0.211663, 0.263686, 0.331853, 0.919893", \
+            "0.206189, 0.20906, 0.214767, 0.266426, 0.334211, 0.920342", \
+            "0.209196, 0.211894, 0.217685, 0.269002, 0.336428, 0.920765", \
+            "0.212053, 0.214586, 0.220458, 0.27145, 0.338535, 0.921167", \
+            "0.217238, 0.219473, 0.225491, 0.275893, 0.342359, 0.921896", \
+            "0.219691, 0.221784, 0.227872, 0.277995, 0.344167, 0.922241", \
+            "0.220905, 0.222929, 0.22905, 0.279035, 0.345063, 0.922412" \
+          );
+        }
+      }
+    }
+    pin (_driver_out) {
+      direction : output;
+      power_down_function : "(!DVDD) + (DVSS)";
+      related_ground_pin : DVSS;
+      related_power_pin : DVDD;
+      max_capacitance : 0.5;
+      timing () {
+        related_pin : "dataIn<31:0>";
+        /* static timing arc */
+        timing_sense : positive_unate;
+        timing_type : combinational;
+        cell_rise (delay_table) {
+          /* static arcs, path ID 1 */
+          index_1 ("0.1, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4, 1.8, 2, 2.1");
+          index_2 ("0.003, 0.005, 0.01, 0.05, 0.1, 0.5");
+          values ( \
+            "0.284013, 0.285995, 0.291255, 0.330247, 0.377871, 0.745769", \
+            "0.324006, 0.326035, 0.331119, 0.370103, 0.417673, 0.785454", \
+            "0.380043, 0.382157, 0.386926, 0.425896, 0.47337, 0.84094", \
+            "0.42221, 0.424391, 0.428904, 0.467863, 0.515259, 0.882658", \
+            "0.457413, 0.459651, 0.464361, 0.503725, 0.551411, 0.918872", \
+            "0.488701, 0.49099, 0.495877, 0.535605, 0.583552, 0.951069", \
+            "0.516959, 0.519294, 0.524349, 0.564421, 0.612613, 0.980183", \
+            "0.542862, 0.545244, 0.550459, 0.59086, 0.639289, 1.00691", \
+            "0.590267, 0.592731, 0.598238, 0.639239, 0.688098, 1.05581", \
+            "0.611938, 0.614442, 0.620091, 0.661383, 0.71045, 1.07821", \
+            "0.622604, 0.625127, 0.630841, 0.672265, 0.721428, 1.08921" \
+          );
+        }
+        rise_transition (delay_table) {
+          index_1 ("0.1, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4, 1.8, 2, 2.1");
+          index_2 ("0.003, 0.005, 0.01, 0.05, 0.1, 0.5");
+          values ( \
+            "0.209666, 0.212191, 0.219767, 0.27909, 0.356772, 1.01017", \
+            "0.210853, 0.213483, 0.220808, 0.279992, 0.357278, 1.01019", \
+            "0.21297, 0.215787, 0.222664, 0.2816, 0.358181, 1.01022", \
+            "0.214694, 0.217664, 0.224176, 0.28291, 0.358916, 1.01025", \
+            "0.218114, 0.220938, 0.22771, 0.285655, 0.361097, 1.01046", \
+            "0.221188, 0.22388, 0.230887, 0.288121, 0.363057, 1.01065", \
+            "0.224084, 0.226653, 0.233881, 0.290446, 0.364904, 1.01083", \
+            "0.226866, 0.229316, 0.236755, 0.292677, 0.366678, 1.011", \
+            "0.231928, 0.234163, 0.241987, 0.29674, 0.369906, 1.01131", \
+            "0.234384, 0.236514, 0.244525, 0.298711, 0.371472, 1.01146", \
+            "0.235505, 0.237587, 0.245684, 0.29961, 0.372187, 1.01153" \
+          );
+        }
+        cell_fall (delay_table) {
+          /* static arcs, path ID 2 */
+          index_1 ("0.1, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4, 1.8, 2, 2.1");
+          index_2 ("0.003, 0.005, 0.01, 0.05, 0.1, 0.5");
+          values ( \
+            "0.287383, 0.28942, 0.294264, 0.331919, 0.377561, 0.7269", \
+            "0.32564, 0.32767, 0.332569, 0.370406, 0.416039, 0.765365", \
+            "0.376362, 0.378381, 0.383367, 0.421495, 0.467112, 0.81642", \
+            "0.412455, 0.414465, 0.419522, 0.457883, 0.503488, 0.852781", \
+            "0.441193, 0.443167, 0.448357, 0.487185, 0.532996, 0.882652", \
+            "0.465935, 0.467878, 0.473187, 0.512433, 0.558428, 0.908409", \
+            "0.487463, 0.489375, 0.494797, 0.534435, 0.580603, 0.93089", \
+            "0.50677, 0.508654, 0.514182, 0.554194, 0.600527, 0.951104", \
+            "0.540674, 0.542506, 0.548228, 0.588916, 0.635548, 0.986652", \
+            "0.55588, 0.557687, 0.563501, 0.60451, 0.651283, 1.00264", \
+            "0.562972, 0.564768, 0.570626, 0.611794, 0.658637, 1.01011" \
+          );
+        }
+        fall_transition (delay_table) {
+          index_1 ("0.1, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4, 1.8, 2, 2.1");
+          index_2 ("0.003, 0.005, 0.01, 0.05, 0.1, 0.5");
+          values ( \
+            "0.192633, 0.195186, 0.201591, 0.255341, 0.325499, 0.919724", \
+            "0.194379, 0.197115, 0.203291, 0.2567, 0.326456, 0.919638", \
+            "0.197172, 0.200199, 0.206008, 0.258875, 0.327986, 0.9195", \
+            "0.199416, 0.202677, 0.208192, 0.260622, 0.329216, 0.91939", \
+            "0.202992, 0.206047, 0.211663, 0.263686, 0.331853, 0.919893", \
+            "0.206189, 0.20906, 0.214767, 0.266426, 0.334211, 0.920342", \
+            "0.209196, 0.211894, 0.217685, 0.269002, 0.336428, 0.920765", \
+            "0.212053, 0.214586, 0.220458, 0.27145, 0.338535, 0.921167", \
+            "0.217238, 0.219473, 0.225491, 0.275893, 0.342359, 0.921896", \
+            "0.219691, 0.221784, 0.227872, 0.277995, 0.344167, 0.922241", \
+            "0.220905, 0.222929, 0.22905, 0.279035, 0.345063, 0.922412" \
+          );
+        }
+      }
+    }
   }
 }
