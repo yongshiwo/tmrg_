@@ -6,36 +6,89 @@ variables:
   SSH_OPTIONS: -o StrictHostKeyChecking=no -o GSSAPIAuthentication=yes -o GSSAPITrustDNS=yes -o GSSAPIDelegateCredentials=yes
   LXPLUS_HOST: lxplus
   BRANCH_NAME: $CI_COMMIT_REF_NAME
+  GIT_STRATEGY: clone
 
+# Print machine's information
+before_script:
+- - uname -v
+  - echo ${SHELL}
+  - pwd
+  - ls -ltr
+  - cat /etc/os-release
+
+# CI stages
 stages:
     - lint
+    - test
     - build_doc
 
+# linting / pre-commit hooks
 lint:
   image: registry.cern.ch/docker.io/library/python:3.8-slim-bullseye
   stage: lint
   script:
-  - - uname -v
-    - echo ${SHELL}
-    # Install necessary packages and updates
-    - export DEBIAN_FRONTEND=noninteractive
+  - - export DEBIAN_FRONTEND=noninteractive
     - apt-get update -y
     - apt-get --no-install-recommends install -y git subversion tcsh wget
     - ./setup_env.csh --nogui --install_venv
-    - cat venv/bin/activate
     - source venv/bin/activate
     - pre-commit run --all-files --show-diff-on-failure
 
+#2023-08-17 PedroLeitao : we have dropped support for questa, sticking only with xcelium
+#regression-questa:
+#  stage: test
+#  tags:
+#    - edavmgar02
+#  script:
+#    - mkdir -p logs
+#    - /bin/tcsh setup_env.csh --nogui --install_venv
+#    - source venv/bin/activate
+#    - ./scripts/regression.py -c 6 -s questa --zero-warnings -r physics_data_test
+#  artifacts:
+#    expire_in: 1 week
+#    when: always
+#    paths:
+#      - logs/
+
+# verilog regression using xcelium
+regression-xcelium:
+  stage: test
+  tags:
+    - edavmgar02
+  script:
+    - mkdir -p logs
+    - /bin/tcsh setup_env.csh --nogui --install_venv
+    - source venv/bin/activate
+    - ./scripts/regression.py -c 2 -s xcelium --zero-warnings  -r mosaix -r generic -r physics_data_test -r fifo_collection -r slow_control
+  artifacts:
+    expire_in: 1 week
+    when: always
+    paths:
+      - logs/
+
+# verilog regression using xcelium-uvm
+regression-uvm:
+  stage: test
+  when: manual
+  tags:
+    - edavmgar02
+  script:
+    - mkdir -p logs
+    - /bin/tcsh setup_env.csh --nogui --install_venv
+    - source venv/bin/activate
+    - ./scripts/regression.py -c 1 -s xcelium --zero-warnings -r uvm
+  artifacts:
+    expire_in: 1 week
+    when: always
+    paths:
+      - logs/
+
+# build documentation
 build_doc:
   image: registry.cern.ch/docker.io/library/python:3.8-slim-buster
   stage: build_doc
   script:
-    # Get machine info
-  - - uname -v
-    - echo ${SHELL}
-    - echo ${BRANCH_NAME}
-    # Install necessary packages and updates
-    - export DEBIAN_FRONTEND=noninteractive
+  - - export DEBIAN_FRONTEND=noninteractive
     - apt-get update -y
     - apt-get --no-install-recommends install -y kinit krb5-user libkrb5-dev krb5-config gcc git subversion rsync ssh
     - pip install --upgrade pip setuptools wheel

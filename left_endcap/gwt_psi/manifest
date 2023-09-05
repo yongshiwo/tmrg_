@@ -45,7 +45,7 @@ test(
 
 # library creation for top integration
 try:
-    v_files = model_files
+    v_files = rtl_files + model_files
     l_files = {
         "TYP":   "liberty/gwt_psi_typ.lib",
         "MAX":   "liberty/gwt_psi_max.lib",

@@ -20,12 +20,14 @@
 **                                                                             *
 ********************************************************************************/
 
-`timescale 1ps / 1ps
+
 module periphery #(
-    parameter NumbersOfDoubleColumns = 32,
-    parameter NumbersOfRows          = 512,
-    parameter AddrBitWidth           = $clog2(NumbersOfRows) + 1,
-    parameter FifoDepth              = 100
+    parameter FifoDepth          = 128,
+    parameter NumberOfCols       = 156,
+    parameter NumberOfRows       = 427,
+    parameter NumberOfDoubleCols = NumberOfCols / 2,
+    parameter DColRowAddrBitW    = $clog2(NumberOfRows) + 1,
+    parameter SColRowAddrBitW    = $clog2(NumberOfRows)
 ) (
     input wire [7:0] tile_addr_i,
 
@@ -50,13 +52,57 @@ module periphery #(
     output wire ubias_scwr_o,   // these interface the unit bias
     input  wire ubias_scrd_i,   // these interface the unit bias
 
-    output wire [NumbersOfDoubleColumns-1:0] pe_frame_pulse_o,  // frame pulse
-    output wire [NumbersOfDoubleColumns-1:0] pe_pixel_reset_bar_o,  // clear pixel per submatrix
-    output wire [NumbersOfDoubleColumns-1:0] pe_clear_intg_o,       // global integration FF clear, level sensitive
-    output wire [NumbersOfDoubleColumns-1:0] pe_clear_ro_o,         // global readout FF clear, level sensitive
-    input  wire [NumbersOfDoubleColumns*AddrBitWidth-1:0]  pe_pixel_addr_i,      // pixel addr per PE. `AddrBitWidth` addr with depth of `NumberOfRRUs*NumbersOfPePerPixelMatrix`
-    input wire [NumbersOfDoubleColumns-1:0] pe_valid_hit_i  // high if there is data
+    output wire [NumberOfDoubleCols-1:0] perip_frame_o,   // frame pulse
+    output wire [NumberOfDoubleCols-1:0] perip_pix_rst_o, // clear pixel after readout
+
+    output wire [NumberOfDoubleCols-1:0] perip_clr_int_o,// global integration FF clear, level sensitive
+    output wire [NumberOfDoubleCols-1:0] perip_clr_ro_o, // global readout FF clear, level sensitive
+    input wire [NumberOfDoubleCols*DColRowAddrBitW-1:0] perip_hit_row_addr_i, // row addr of pixel with a hti (1 per double col)
+
+    input wire [NumberOfDoubleCols-1:0] perip_hit_valid_i,  // high if there is data
+    output wire [NumberOfDoubleCols-1:0] perip_pulse_cmd_o,  // Pulse command
+    output wire perip_dpulse_sel_o,  // Pulse command drives dpulse instead of apulse
+    output wire perip_cfg_data_o,  // configuration data
+    output wire [NumberOfCols-1:0] perip_cfg_col_sel_o, // col address where configuration has to be applied
+    output wire perip_cfg_pulse_en_o,  // select pulse_en latch
+    output wire perip_cfg_mask_o,  // select mask latch
+    output wire [SColRowAddrBitW-1:0] perip_cfg_row_addr_o // row address where cfg_pulse_en and cfg_mask have to be applied
 );
+
+  // ///////////////////////////////////////////////////////////////////////////////////////////////
+  // tmrg default triplicate
+  // tmrg do_not_triplicate tile_addr_i
+  // tmrg do_not_triplicate sbb_clk_p_i
+  // tmrg do_not_triplicate sbb_clk_n_i
+  // tmrg do_not_triplicate sbb_rst_bar_p_i
+  // tmrg do_not_triplicate sbb_rst_bar_n_i
+  // tmrg do_not_triplicate sbb_sync_p_i
+  // tmrg do_not_triplicate sbb_sync_n_i
+  // tmrg do_not_triplicate sbb_scclk_p_i
+  // tmrg do_not_triplicate sbb_scclk_n_i
+  // tmrg do_not_triplicate sbb_scwr_p_i
+  // tmrg do_not_triplicate sbb_scwr_n_i
+  // tmrg do_not_triplicate sbb_scrd_p_o
+  // tmrg do_not_triplicate sbb_scrd_n_o
+  // tmrg do_not_triplicate sbb_tx_data_p_o
+  // tmrg do_not_triplicate sbb_tx_data_n_o
+  // tmrg do_not_triplicate ubias_scclk_o
+  // tmrg do_not_triplicate ubias_scrst_o
+  // tmrg do_not_triplicate ubias_scwr_o
+  // tmrg do_not_triplicate ubias_scrd_i
+  // tmrg do_not_triplicate perip_frame_o
+  // tmrg do_not_triplicate perip_pix_rst_o
+  // tmrg do_not_triplicate perip_clr_int_o
+  // tmrg do_not_triplicate perip_clr_ro_o
+  // tmrg do_not_triplicate perip_hit_row_addr_i
+  // tmrg do_not_triplicate perip_frame_o
+  // tmrg do_not_triplicate perip_pix_rst_o
+  // tmrg do_not_triplicate perip_clr_int_o
+  // tmrg do_not_triplicate perip_clr_ro_o
+  // tmrg do_not_triplicate perip_hit_row_addr_i
+  // tmrg do_not_triplicate perip_hit_valid_i
+  // tmrg do_not_triplicate clk_base_fifo
+
 
   // wire definitions
   wire rst;
@@ -132,7 +178,8 @@ module periphery #(
   wire clk_base_fifo;  // same as base clk, 40 MHz clock or 20 MHz, but targeted to the FIFOs
   wire cfg_wr_base_clk_rate;
   wire scclk;
-  //tmrg do_not_triplicate clk_base_fifo
+  assign cfg_wr_base_clk_rate = cfg_rw_clock_config__base_clk_rate;
+
   clk_div clk_div_inst (
       .clk_i(clk160M),
       .clk_ser_o(clk_ser),
@@ -166,8 +213,11 @@ module periphery #(
   // 1 -> Generates self frame pulse, when `frame_pulse_threshold_i` is reached
   wire frame_pulse;
   wire [15:0] cfg_ro_intg_window_counter;
+  assign cfg_ro_integration_window_readout__intg_window_counter = cfg_ro_intg_window_counter;
   wire cfg_wr_intg_window_mode;
+  assign cfg_wr_intg_window_mode = cfg_rw_integration_window_config__intg_window_mode;
   wire [14:0] cfg_wr_intg_window_gen_counter_threshold;
+  assign cfg_wr_intg_window_gen_counter_threshold = cfg_rw_integration_window_config__intg_window_gen_counter_threshold;
   frame_pulse_generator frame_pulse_generator (
       .clk_i(clk_base),
       .rst_i(rst),
@@ -181,9 +231,10 @@ module periphery #(
   // ////////////////////////////////////////////////////////////////
   // top readout unit (includes regional readout unit)
   wire cfg_wr_rru_mode;  // 0 -> frame crop, 1 -> frame drop
+  assign cfg_wr_rru_mode = cfg_rw_readout_config__rru_mode;
   tru #(
-      .NumbersOfDoubleColumns(NumbersOfDoubleColumns),
-      .NumbersOfRows(NumbersOfRows),
+      .NumberOfDoubleCols(NumberOfDoubleCols),
+      .NumberOfRows(NumberOfRows),
       .FifoDepth(FifoDepth)
   ) tru (
       .clk_base_i(clk_base),
@@ -191,16 +242,13 @@ module periphery #(
       .clk_ser_i(clk_ser),
       .rst_i(rst),
       .frame_pulse_i(frame_pulse),
-
-      .pe_frame_pulse_o(pe_frame_pulse_o),
-      .pe_pixel_reset_bar_o(pe_pixel_reset_bar_o),
-      .pe_clear_intg_o(pe_clear_intg_o),
-      .pe_clear_ro_o(pe_clear_ro_o),
-      .pe_pixel_addr_i(pe_pixel_addr_i),
-      .pe_valid_hit_i(pe_valid_hit_i),
-
+      .perip_frame_o(perip_frame_o),
+      .perip_pix_rst_o(perip_pix_rst_o),
+      .perip_clr_int_o(perip_clr_int_o),
+      .perip_clr_ro_o(perip_clr_ro_o),
+      .perip_hit_row_addr_i(perip_hit_row_addr_i),
+      .perip_hit_valid_i(perip_hit_valid_i),
       .tx_data_o(sbb_tx_data),
-
       .cfg_wr_base_clk_rate_i(cfg_wr_base_clk_rate),
       .cfg_ro_intg_window_counter_i(cfg_ro_intg_window_counter[7:0]),
       .cfg_rru_mode_i(cfg_wr_rru_mode)
@@ -210,8 +258,8 @@ module periphery #(
   // matrix controller block
   // it controls the PULSE_EN, MASK, etc
   matrix_controller #(
-      .NumbersOfDoubleColumns(NumbersOfDoubleColumns),
-      .NumbersOfRows(NumbersOfRows)
+      .NumberOfDoubleCols(NumberOfDoubleCols),
+      .NumberOfRows(NumberOfRows)
   ) matrix_controller_inst (
       .clk(clk_base),
       .rst(rst)

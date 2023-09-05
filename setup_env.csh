@@ -1,4 +1,4 @@
-#!/bin/tcsh -e
+#!/bin/tcsh
 
 # **************************************************************************** #
 #  MOSAIX                                                                      #
@@ -30,12 +30,16 @@
 alias Help "\\
     echo;\\
     echo 'Available options:';\\
-    echo '  [--nogui]           : Disables GUI.';\\
-    echo '  [--install_venv]    : Launches installation virtual environment.';\\
-    echo '  [--init_sos]        : Launches initialization of SOS workarea.';\\
-    echo '  [--load]            : Loads the design tools and PDK variables.';\\
-    echo '  [--cdslib_symlinks] : Refreshes the cdslib symlinks for gitlab & SOS integration.';\\
-    echo '  [--help]            : Prints this help dialog.';\\
+    echo '  [--nogui]                         : Disables GUI.';\\
+    echo '  [--install_venv]                  : Launches installation virtual environment.';\\
+    echo '  [--init_sos]                      : Launches initialization of SOS workarea.';\\
+    echo '  [--load]                          : Loads the design tools and PDK variables.';\\
+    echo '  [--cdslib_symlinks]               : Refreshes the cdslib symlinks for gitlab & SOS integration.';\\
+    echo '  [--update_tmrg_subtree]           : Updates the tmrg git subtree.';\\
+    echo '  [--update_tmake_subtree]          : Updates the tmake git subtree.';\\
+    echo '  [--update_tpsco65iscbase_subtree] : Updates the tpsco65isc_base git subtree.';\\
+    echo '  [--update_tmakeflowkit_subtree]   : Updates the tmake_flowkit subtree.';\\
+    echo '  [--help]                          : Prints this help dialog.';\\
     echo\\
 "
 
@@ -48,6 +52,12 @@ set INSTALL_VENV=0
 set INIT_SOS=0
 set LOAD=0
 set CDSSYMLINK=0
+set CLUSTER=""
+
+set UPDATE_TMRG_GITSUBTREE=0
+set UPDATE_TMAKE_GITSUBTREE=0
+set UPDATE_TPSCO65ISCBASE_GITSUBTREE=0
+set UPDATE_TMAKE_FLOWKIT_GITSUBTREE=0
 
 # **************************************************************************** #
 # Argument selection
@@ -72,6 +82,18 @@ foreach i ( $* )
   else if ("$i" == "--cdslib_symlinks") then
     set CDSSYMLINK=1
 
+  else if ("$i" == "--update_tmrg_subtree") then
+    set UPDATE_TMRG_GITSUBTREE=1
+
+  else if ("$i" == "--update_tmake_subtree") then
+    set UPDATE_TMAKE_GITSUBTREE=1
+
+  else if ("$i" == "--update_tpsco65iscbase_subtree") then
+    set UPDATE_TPSCO65ISCBASE_GITSUBTREE=1
+
+  else if ("$i" == "--update_tmakeflowkit_subtree") then
+    set UPDATE_TMAKE_FLOWKIT_GITSUBTREE=1
+
   else
     echo "Unknown option '$i'"
     Help
@@ -79,12 +101,24 @@ foreach i ( $* )
   endif
 end
 
+# Find out in which institute the script is being called
+
+if ($HOST =~ *.cern.ch) then
+  echo Found CERN cluster: $HOST
+  set CLUSTER="cern"
+endif
+
+if ($HOST =~ *.in2p3.fr) then
+  echo Found IPHC cluster: $HOST
+  set CLUSTER="iphc"
+endif
 
 if ( $NO_GUI == 0 ) then
     set INSTALL_VENV=0
     set INIT_SOS=0
     set LOAD=0
     set CDSSYMLINK=0
+    set UPDATE_GITSUBTREES=0
 
 
     set ACTIONS=`zenity --list --title 'Select action' \
@@ -93,10 +127,9 @@ if ( $NO_GUI == 0 ) then
         --column 'Select' \
         --column 'Action' \
         1 "install_venv" \
-        3 "init_sos" \
-        2 "load_tools+pdk" \
-        3 "refresh_cdslib_symlinks"`
-
+        2 "init_sos" \
+        3 "load_tools+pdk" \
+        4 "refresh_cdslib_symlinks"`
 
     echo $ACTIONS
 
@@ -145,6 +178,10 @@ if ( $INSTALL_VENV ) then
   venv/bin/pip install --upgrade pip
   venv/bin/pip install --upgrade setuptools
   venv/bin/pip install pre-commit
+  venv/bin/pip install numpy
+  venv/bin/pip install pylint
+  venv/bin/pip install mako
+  venv/bin/pip install systemrdl-compiler
 
   # install verible
   rm -rf tools/verible
@@ -171,9 +208,6 @@ if ( $INSTALL_VENV ) then
   echo "[info] Installing python packages..."
   venv/bin/pip install -e tools/tmake
   venv/bin/pip install -e tools/tmrg
-  venv/bin/pip install pylint
-  venv/bin/pip install mako
-  venv/bin/pip install systemrdl-compiler
 
   # pre-commit should be loaded everytime venv is loaded
   echo "pre-commit install"  >> venv/bin/activate.csh
@@ -181,13 +215,12 @@ if ( $INSTALL_VENV ) then
 
 endif
 
-
 if ( $INIT_SOS ) then
     echo "Populate SOS ..."
     deactivate || true
     source venv/bin/activate.csh
-    cd tools/tpsco65isc_base && source cern.modules.europractice.csh && cd $root_dir
-    cd ..
+    cd tools/tpsco65isc_base && source $CLUSTER.modules.europractice.csh
+    cd $root_dir/..
     soscmd newworkarea CERNSRV05 CERN_MIC_MOSAIX . -LCACHED
     soscmd populate .
     touch workspace/cds.priv.lib
@@ -198,10 +231,76 @@ if ( $LOAD ) then
     echo "[info] Loading tools ..."
     deactivate || true
     source venv/bin/activate.csh
-    cd tools/tpsco65isc_base && source cern.modules.europractice.csh && source cern.tpsco65isc.variables.csh && cd $root_dir
+    cd tools/tpsco65isc_base && source $CLUSTER.modules.europractice.csh && source tpsco65isc.variables.csh
+    cd $root_dir
 endif
 
 if ( $CDSSYMLINK ) then
   mkdir -p $root_dir/cdslibs/pixel_matrix
   ln -sf $root_dir/../cdslibs/pixel_matrix/oa $root_dir/cdslibs/pixel_matrix/oa
+endif
+
+if ( $UPDATE_TPSCO65ISCBASE_GITSUBTREE ) then
+  # tpsco65isc_base
+  echo "updating 'tools/tpsco65isc_base' ..."
+  set mpath=tools/tpsco65isc_base
+  set mname=tpsco65isc_base
+  set murl=ssh://git@gitlab.cern.ch:7999/tpsco/tpsco65isc/tpsco65isc_base.git
+  set mbranch=master
+  git rm -r --cached $mpath
+  rm -rf $mpath
+  git commit -m "Removed $mpath submodule"
+  git remote add -f $mname $murl
+  git subtree add --prefix $mpath $mname $mbranch --squash
+  git commit -a -m "$mname cleaned up"
+  git fetch $murl $mbranch
+endif
+
+if ( $UPDATE_TMAKE_GITSUBTREE ) then
+  # tmake
+  echo "updating 'tools/tmake' ..."
+  set mpath=tools/tmake
+  set mname=tmake
+  set murl=ssh://git@gitlab.cern.ch:7999/tmake/tmake.git
+  set mbranch=master
+  git rm -r --cached $mpath
+  rm -rf $mpath
+  git commit -m "Removed $mpath submodule"
+  git remote add -f $mname $murl
+  git subtree add --prefix $mpath $mname $mbranch --squash
+  rm -rf tools/tmake/flows/tsmc*
+  git commit -a -m "$mname cleaned up"
+  git fetch $murl $mbranch
+endif
+
+if ( $UPDATE_TMRG_GITSUBTREE ) then
+  # tmrg
+  echo "updating 'tools/tmrg' ..."
+  set mpath=tools/tmrg
+  set mname=tmrg
+  set murl=ssh://git@gitlab.cern.ch:7999/tmrg/tmrg.git
+  set mbranch=master
+  git rm -r --cached $mpath
+  rm -rf $mpath
+  git commit -m "Removed $mpath submodule"
+  git remote add -f $mname $murl
+  git subtree add --prefix $mpath $mname $mbranch --squash
+  git commit -a -m "$mname cleaned up"
+  git fetch $murl $mbranch
+endif
+
+if ( $UPDATE_TMAKE_FLOWKIT_GITSUBTREE ) then
+  # tmake_tpsco65isc_flowkit
+  echo "updating 'tools/tmake_tpsco65isc_flowkit' ..."
+  set mpath=tools/tmake_tpsco65isc_flowkit
+  set mname=tmake_tpsco65isc_flowkit
+  set murl=ssh://git@gitlab.cern.ch:7999/tpsco/tpsco65isc/tmake_tpsco65isc_flowkit.git
+  set mbranch=master
+  git rm -r --cached $mpath
+  rm -rf $mpath
+  git commit -m "Removed $mpath submodule"
+  git remote add -f $mname $murl
+  git subtree add --prefix $mpath $mname $mbranch --squash
+  git commit -a -m "$mname cleaned up"
+  git fetch $murl $mbranch
 endif
