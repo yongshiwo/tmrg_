@@ -9,17 +9,17 @@
 **                                                                             *
 **  History:                                                                   *
 **  Nikhef    : Created                                                        *
-**  2023/08/29 Piotr Dorosz    : hand-written directives for .lib creation     *
+**  2023/08/29 Piotr Dorosz    : adapted for synthesis                         *
 **                                                                             *
 ********************************************************************************/
 // verilog_lint: waive-start module-filename
 // verilog_lint: waive-start macro-name-style
 
 `timescale 1fs / 1fs `celldefine
-
 module gwt_psi (
-    input wire clock_write,   //clk_wr_fifo_320M_i,
-    input wire clk_ref_40MHz, //clk_gwt_psi_ref_40M_i,
+    input wire clock_write,    //clk_wr_fifo_320M_i,
+    input wire clk_ref_40MHz,  //clk_gwt_psi_ref_40M_i,
+    input wire clk_10G24_i,    // used only to get a synthesizable code without a pll
 
     input wire RN_dig,
     input wire RN_fifo,
@@ -35,34 +35,25 @@ module gwt_psi (
     output wire _driver_out
 
 );
-
   wire DLL_Lock_tmp;
-  // LDO block
-  // <blank>
 
   // PLL analog macro cell
-  wire pll_clk40M;
-  wire pll_clk80M;
-  wire pll_clk160M;
-  wire pll_clk320M;
+  /*
+  parameter BasePeriodFs = 25_000_000.0;
+  reg pll_clk10G24;
+  initial pll_clk10G24 = 0;
+  always #(BasePeriodFs / 256 / 2) pll_clk10G24 = !pll_clk10G24;
+  */
+
   wire pll_clk640M;
-  wire pll_clk1G28M;
-  wire pll_clk2G56M;
-  wire pll_clk5G12;
-  wire pll_clk10G24;
-  poorsman_pll gwt_pll (
-      .clk_i(clk_ref_40MHz),
-      .skip_cycle(1'b0),
-      .clk40M_o(pll_clk40M),
-      .clk80M_o(pll_clk80M),
-      .clk160M_o(pll_clk160M),
-      .clk320M_o(pll_clk320M),
-      .clk640M_o(pll_clk640M),
-      .clk1G28M_o(pll_clk1G28M),
-      .clk2G56M_o(pll_clk2G56M),
-      .clk5G12_o(pll_clk5G12),
-      .clk10G24_o(pll_clk10G24)
-  );
+  reg [3:0] cnt;
+
+  always @(posedge clk_10G24_i) begin
+    if (!RN_dig) cnt <= #1 4'd0;
+    else cnt <= #1 cnt + 4'd1;
+  end
+
+  assign pll_clk640M = cnt[3];
 
   // interconnects
   wire dllLate;
@@ -110,21 +101,20 @@ module gwt_psi (
   // DLL late simulator
   reg dllLate_rndm;
   always @(posedge pll_clk640M) begin
-    dllLate_rndm <= $urandom;
+    if (!RN_dig) dllLate_rndm <= #1 0;
+    else dllLate_rndm <= #1 !dllLate_rndm;
   end
   assign dllLate = dllLate_rndm;
 
   // serializer
-  //GWT_CC_1_VG GWT_CC_1_VG();
   wire data_out;
   GWTSerializer GWTSerializer (
       .clk(pll_clk640M),
-      .reset(RN_analog),
+      .fast_clk(clk_10G24_i),
       .data_in_pos(dataOutPosReg),
       .data_in_neg(dataOutNegReg),
       .data_out(data_out)
   );
-
 
   assign #(1: 2: 3) driver_out = data_out;
   assign #(1: 2: 3) _driver_out = !data_out;

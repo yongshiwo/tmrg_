@@ -6,6 +6,7 @@
 module gwt_psi_wrapper (
     input  wire        clk_gwt_psi_ref_40M_i,       // 40M reference for GWT serializer
     input  wire        clk_fifo_wr_320M_i,          // fifo write clk at 320M
+    input  wire        clk_10G24_i,
     input  wire [31:0] data_32b_320M_i,             // fifo data to be written
     input  wire        reset_digital_i,
     input  wire        reset_fifo_i,
@@ -19,10 +20,10 @@ module gwt_psi_wrapper (
     output wire        data_out_bar_o
 );
 
-  //`ifdef RTL_SIM
   gwt_psi gwt_psi (
       .clock_write(clk_fifo_wr_320M_i),
       .clk_ref_40MHz(clk_gwt_psi_ref_40M_i),
+      .clk_10G24_i(clk_10G24_i),
       .RN_dig(reset_digital_i),
       .RN_fifo(reset_fifo_i),
       .RN_analog(reset_analog_core_i),
@@ -35,6 +36,4 @@ module gwt_psi_wrapper (
       .driver_out(data_out_o),
       ._driver_out(data_out_bar_o)
   );
-  //`endif
-
 endmodule

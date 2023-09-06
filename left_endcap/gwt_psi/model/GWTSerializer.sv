@@ -1,59 +1,30 @@
-
+/*******************************************************************************
+// GWT-PSI serializer block provided by NIKHEF
+//    - serializer
+**                                                                             *
+**                                                                             *
+**  History:                                                                   *
+**  Nikhef    : Created                                                        *
+**  2023/09/05 Piotr Dorosz    : adapted for synthesis                         *
+**                                                                             *
+********************************************************************************/
 `timescale 1fs/1fs
 
-module GWTSerializer (data_in_pos, data_in_neg, clk, reset, data_out);
+module GWTSerializer (data_in_pos, data_in_neg, clk, data_out, fast_clk);
 input [7:0] data_in_pos, data_in_neg;
-input reset, clk ;
+input clk, fast_clk ;
 output data_out;
 reg  [15:0] clk_phase;
 wire [15:0] sel ;
 
-    parameter BASE_PERIOD_FS = 25_000_000;
-    localparam UPCLK_PERIOD_FS = BASE_PERIOD_FS/256;
-
-
-    parameter delay_phase=UPCLK_PERIOD_FS;  // single phase delay @ 640MHz reference clock
-    parameter delay_phase_0 =  1*delay_phase;
-    parameter delay_phase_1 =  2*delay_phase;
-    parameter delay_phase_2 =  3*delay_phase;
-    parameter delay_phase_3 =  4*delay_phase;
-    parameter delay_phase_4 =  5*delay_phase;
-    parameter delay_phase_5 =  6*delay_phase;
-    parameter delay_phase_6 =  7*delay_phase;
-    parameter delay_phase_7 =  8*delay_phase;
-    parameter delay_phase_8 =  9*delay_phase ;
-    parameter delay_phase_9 =  10*delay_phase;
-    parameter delay_phase_10 = 11*delay_phase;
-    parameter delay_phase_11 = 12*delay_phase;
-    parameter delay_phase_12 = 13*delay_phase;
-    parameter delay_phase_13 = 14*delay_phase;
-    parameter delay_phase_14 = 15*delay_phase;
-    parameter delay_phase_15 = 16*delay_phase;
-
-    always @ (clk) begin
-        if (reset == 1'b0)    begin
-            clk_phase <= 16'b0000000000000000;
-        end
-    else
-        begin
-            clk_phase[0]  <= #(delay_phase_0)  clk;
-            clk_phase[1]  <= #(delay_phase_1)  clk;
-            clk_phase[2]  <= #(delay_phase_2)  clk;
-            clk_phase[3]  <= #(delay_phase_3)  clk;
-            clk_phase[4]  <= #(delay_phase_4)  clk;
-            clk_phase[5]  <= #(delay_phase_5)  clk;
-            clk_phase[6]  <= #(delay_phase_6)  clk;
-            clk_phase[7]  <= #(delay_phase_7)  clk;
-            clk_phase[8]  <= #(delay_phase_8)  clk;
-            clk_phase[9]  <= #(delay_phase_9)  clk;
-            clk_phase[10] <= #(delay_phase_10) clk;
-            clk_phase[11] <= #(delay_phase_11) clk;
-            clk_phase[12] <= #(delay_phase_12) clk;
-            clk_phase[13] <= #(delay_phase_13) clk;
-            clk_phase[14] <= #(delay_phase_14) clk;
-            clk_phase[15] <= #(delay_phase_15) clk;
+    integer i;
+    always @(posedge fast_clk) begin
+        clk_phase[0] <= #1 clk;
+        for (i = 0; i < 15; i = i + 1) begin
+        clk_phase[i+1] <= #1 clk_phase[i];
         end
     end
+
 
     assign sel[0] = clk_phase[15] & !clk_phase[0];
     assign sel[1] = clk_phase[0]  & !clk_phase[1];

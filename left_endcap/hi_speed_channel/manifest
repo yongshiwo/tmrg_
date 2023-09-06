@@ -17,6 +17,7 @@ rtl_files = [
     "rtl/hi_speed_ch.v",
     "rtl/timeout_manager.v",
     "rtl/watchdog.v",
+    "../gwt_psi/rtl/gwt_psi_wrapper.v",
 ]
 
 target(
@@ -29,7 +30,7 @@ target(
             ],
     libs=[
         "TPS65ISC_STD_12T_1P2V_LVT",
-        "gwt_psi",
+        "gwt_psi_blackbox",
         ]
 )
 

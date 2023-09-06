@@ -14,7 +14,7 @@ target(
     top="slow_control_phy",
     rtl_files=["./rtl/slow_control_phy.sv",
     ],
-    libs=["STD_13T_DFM_1P2V_LVT"]
+    libs=["TPS65ISC_STD_12T_1P2V_LVT"]
 )
 
 endpoints = [f.split('.')[0] for f in os.listdir('rdl')]
