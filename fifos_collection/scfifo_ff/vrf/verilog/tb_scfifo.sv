@@ -35,23 +35,107 @@ logic error;
 //=============================================================================
 //                            DUT (Device Under Test)
 //=============================================================================
-scfifo #(.FIFO_DEPTH (depth), .BIT_WIDTH(bitwidth)) dut(
-// scfifo(
-.clk (clk),
-.rst_n (rst_n),
-.sclr (sclr),
-.data_in (data_in),
-.read_en (read_en),
-.write_en (write_en),
-.empty (empty),
-.data_out (data_out),
-.full (full),
-.afull (afull),
-.error (error)
-);
+`ifdef TMR
+  scfifoTMR
+  `ifndef NETLIST
+    #(.FIFO_DEPTH (depth), .BIT_WIDTH(bitwidth))
+  `endif
+  dut(
+  .clk (clk),
+  .rst_n (rst_n),
+  .sclr (sclr),
+  .data_in (data_in),
+  .read_en (read_en),
+  .write_en (write_en),
+  .empty (empty),
+  .data_out (data_out),
+  .full (full),
+  .afull (afull),
+  .error (error)
+  );
+`else
+  scfifo
+  `ifndef NETLIST
+    #(.FIFO_DEPTH (depth), .BIT_WIDTH(bitwidth))
+  `endif
+  dut(
+  .clk (clk),
+  .rst_n (rst_n),
+  .sclr (sclr),
+  .data_in (data_in),
+  .read_en (read_en),
+  .write_en (write_en),
+  .empty (empty),
+  .data_out (data_out),
+  .full (full),
+  .afull (afull),
+  .error (error)
+  );
+`endif
 
- //clock generation
- always #(clock_period / 2) clk = !clk;
+// - - - - - - - - - - - - Optional formal SEU injection section - - - - - - - - - - - - -
+//`ifdef TMR
+//`ifdef NETLIST
+//`ifdef FRMSVA
+//`include "seu_assert.sv"
+//`endif
+//`endif
+//`endif
+// - - - - - - - - - - - - Timing annotation section - - - - - - - - - - - - -
+//`ifdef SDF
+//  initial
+//    $sdf_annotate("r2g.sdf", DUT, ,"sdf.log");
+//`endif
+// - - - - - - - - - - - - Single Event Effect section - - - - - - - - - - - -
+`ifdef SEE
+
+  reg     SEEEnable=0;          // enables SEE generator
+  reg     SEEActive=0;          // high during any SEE event
+  integer SEEnextTime=0;        // time until the next SEE event
+  integer SEEduration=0;        // duration of the next SEE event
+  integer SEEwireId=0;          // wire to be affected by the next SEE event
+  integer SEEmaxWireId=0;       // number of wires in the design which can be affected by SEE event
+  integer SEEmaxUpaseTime=1000; // 1 ns  (change if you are using different timescale)
+  integer SEEDel=100_000;       // 100 ns (change if you are using different timescale)
+  integer SEECounter=0;         // number of simulated SEE events
+
+  `include "see.v"
+
+  // get number of wires which can be affected by see
+  initial
+    see_max_net (SEEmaxWireId);
+
+
+  always
+    begin
+      if (SEEEnable)
+        begin
+          // randomize time, duration, and wire of the next SEE
+          SEEnextTime = #(SEEDel/2) {$random} % SEEDel;
+          SEEduration = {$random} % (SEEmaxUpaseTime-1) + 1;  // SEE time is from 1 - MAX_UPSET_TIME ns
+          SEEwireId   = {$random} % SEEmaxWireId;
+
+          // wait for SEE
+          #(SEEnextTime);
+
+          // SEE happens here! Toggle the selected wire.
+          SEECounter=SEECounter+1;
+          SEEActive=1;
+          see_force_net(SEEwireId);
+          see_display_net(SEEwireId); // probably you want to comment this line ?
+          #(SEEduration);
+          see_release_net(SEEwireId);
+          SEEActive=0;
+        end
+      else
+        #10;
+    end
+
+`endif
+
+//// - - - - - - - - - - - - - Actual testbench section  - - - - - - - - - - - -
+//clock generation
+always #(clock_period / 2) clk = !clk;
 
 logic [bitwidth-1:0] data [0:depth-1];
 logic [bitwidth-1:0] data_OUT [0:depth-1];

@@ -36,7 +36,7 @@ for lib_name, lib_suffix in [
     env(
         name="scfifo_ff_base_env" + lib_suffix,
         target="scfifo_ff" + lib_suffix,
-        vrf_files=["vrf/tb_scfifo_4x18.sv"]
+        vrf_files=["vrf/verilog/tb_scfifo.sv"]
     )
 
     test(

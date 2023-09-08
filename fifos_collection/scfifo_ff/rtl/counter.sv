@@ -30,8 +30,15 @@ module counter#(
   output [DATAWIDTH - 1:0] counter_out
 );
 
-// Triplication
-// add here tmrg tool command
+///============================================================================
+// Triplication commands
+//=============================================================================
+// tmrg default triplicate
+// tmrg do_not_triplicate clk
+// tmrg do_not_triplicate rst_n
+// tmrg do_not_triplicate sclr
+// tmrg do_not_triplicate sset
+// tmrg do_not_triplicate set_value
 
 //=============================================================================
 //                              Internal Signals

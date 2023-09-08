@@ -25,8 +25,14 @@ module register #(
   output logic [DATAWIDTH-1:0] data_out
 );
 
-// Triplication
-// tmrg default do_not_triplicate
+//=============================================================================
+// Triplication commands
+//=============================================================================
+// tmrg default triplicate
+// tmrg do_not_triplicate clk
+// tmrg do_not_triplicate rst_n
+// tmrg do_not_triplicate sclr
+// tmrg do_not_triplicate sload
 
 //=============================================================================
 //                               Internal Signals
