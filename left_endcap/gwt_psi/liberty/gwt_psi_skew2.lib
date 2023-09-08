@@ -761,7 +761,7 @@ library (gwt_psi_blackbox) {
         }
       }
     }
-    pin (dllConfirmCountSelect[1]>) {
+    pin (dllConfirmCountSelect[1]) {
       clock : true;
       direction : input;
       related_ground_pin : DVSS;

@@ -37,6 +37,7 @@ create_flow_step -name init_elaborate -owner design {
   set_db lbr_seq_in_out_phase_opto       true                            ; # Inversion at input and output. Necessary for the TPSCO65ISC_13T_DFM library which has only async reset flops
   set_db information_level               9                               ; # Sets the verbosity level
   set_db auto_ungroup                    none                            ; # Sets ungrouping to none by default
+  set_db use_scan_seqs_for_non_dft       degenerated_only                ; # Scan cells are not used by default in mapping
 }
 
 ##############################################################################
