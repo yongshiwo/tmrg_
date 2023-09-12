@@ -147,7 +147,6 @@ module testbench;
       .SCRD_n_o(tb_SCRD_n),
       .HSDATABOT_p_o(data_off_chip[2:0]),
       .HSDATABOT_n_o(data_off_chip_n[2:0]),
-      .clk_10G24_i(clk10G24),
 
       // top mosaix connections
       .t_sbb_addr_p_o(tb_t_sbb_addr_p),

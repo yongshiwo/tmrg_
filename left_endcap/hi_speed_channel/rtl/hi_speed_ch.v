@@ -30,7 +30,6 @@ module hi_speed_ch (
     input clk_160_i,
     input clk_320_i,
     input rst_i,
-    input clk_10G24_i,
 
     // data flow
     input [23:0] data_i,
@@ -233,7 +232,6 @@ module hi_speed_ch (
   gwt_psi_wrapper gwt_psi_wrapper (
       .clk_gwt_psi_ref_40M_i(clk_40_i),  // 40M reference for GWT serializer
       .clk_fifo_wr_320M_i(clk_320_i),  // fifo write clk at 320M
-      .clk_10G24_i(clk_10G24_i),
       .data_32b_320M_i(data_fec_320),
       .reset_digital_i(rst_gwt_d),
       .reset_fifo_i(rst_gwt_fifo),

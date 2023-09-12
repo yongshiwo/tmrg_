@@ -17,9 +17,8 @@
 
 `timescale 1fs / 1fs `celldefine
 module gwt_psi (
-    input wire clock_write,    //clk_wr_fifo_320M_i,
-    input wire clk_ref_40MHz,  //clk_gwt_psi_ref_40M_i,
-    input wire clk_10G24_i,    // used only to get a synthesizable code without a pll
+    input wire clock_write,   //clk_wr_fifo_320M_i,
+    input wire clk_ref_40MHz, //clk_gwt_psi_ref_40M_i,
 
     input wire RN_dig,
     input wire RN_fifo,
@@ -36,19 +35,17 @@ module gwt_psi (
 
 );
   wire DLL_Lock_tmp;
-
-  // PLL analog macro cell
-  /*
-  parameter BasePeriodFs = 25_000_000.0;
-  reg pll_clk10G24;
-  initial pll_clk10G24 = 0;
-  always #(BasePeriodFs / 256 / 2) pll_clk10G24 = !pll_clk10G24;
-  */
-
   wire pll_clk640M;
   reg [3:0] cnt;
 
-  always @(posedge clk_10G24_i) begin
+  // PLL analog macro cell
+
+  parameter BasePeriodFs = 25_000_000.0;
+  reg pll_clk10G24;  // if this model needs to be synthesized, this signal has to come from outside
+  initial pll_clk10G24 = 0;
+  always #(BasePeriodFs / 256 / 2) pll_clk10G24 = !pll_clk10G24;
+
+  always @(posedge pll_clk10G24) begin
     if (!RN_dig) cnt <= #1 4'd0;
     else cnt <= #1 cnt + 4'd1;
   end
@@ -110,7 +107,7 @@ module gwt_psi (
   wire data_out;
   GWTSerializer GWTSerializer (
       .clk(pll_clk640M),
-      .fast_clk(clk_10G24_i),
+      .fast_clk(pll_clk10G24),
       .data_in_pos(dataOutPosReg),
       .data_in_neg(dataOutNegReg),
       .data_out(data_out)

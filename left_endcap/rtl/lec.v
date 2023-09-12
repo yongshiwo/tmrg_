@@ -41,7 +41,6 @@ module lec (
     output wire SCRD_n_o,
     output wire [2:0] HSDATABOT_p_o,
     output wire [2:0] HSDATABOT_n_o,
-    input wire clk_10G24_i,
 
     // top mosaix connections
     output wire [ 4:0] t_sbb_addr_p_o,     // static address, all tie-lows
@@ -287,7 +286,6 @@ module lec (
       .clk160_i(clk160),
       .clk320_i(clk320),
       .rst_i(rst),
-      .clk_10G24_i(clk_10G24_i),
       .pm_clk_i(lec_pmclk),
       .pm_wr_i(lec_pmwr),
       .pm_rd_o(t_pmrd),
@@ -307,7 +305,6 @@ module lec (
       .clk160_i(clk160),
       .clk320_i(clk320),
       .rst_i(rst),
-      .clk_10G24_i(clk_10G24_i),
       .pm_clk_i(lec_pmclk),
       .pm_wr_i(lec_pmwr),
       .pm_rd_o(b_pmrd),
@@ -329,7 +326,6 @@ module half_lec (
     input wire clk160_i,
     input wire clk320_i,
     input wire rst_i,
-    input wire clk_10G24_i,
     input wire pm_clk_i,  // no pm_endpoint yet
     input wire pm_wr_i,  // no pm_endpoint yet
     output wire pm_rd_o,  // no pm_endpoint yet
@@ -377,7 +373,6 @@ module half_lec (
       .clk_160_i(clk160_i),
       .clk_320_i(clk320_i),
       .rst_i(rst_d[0]),
-      .clk_10G24_i(clk_10G24_i),
       .data_i(sbb_tx_data[0]),
       .data_o(data_o[0]),
       .data_bar_o(data_o_n[0]),
@@ -453,7 +448,6 @@ module half_lec (
       .clk_160_i(clk160_i),
       .clk_320_i(clk320_i),
       .rst_i(rst_d[0]),
-      .clk_10G24_i(clk_10G24_i),
       .data_i(sbb_tx_data[1]),
       .data_o(data_o[1]),
       .data_bar_o(data_o_n[1]),
@@ -529,7 +523,6 @@ module half_lec (
       .clk_160_i(clk160_i),
       .clk_320_i(clk320_i),
       .rst_i(rst_d[0]),
-      .clk_10G24_i(clk_10G24_i),
       .data_i(sbb_tx_data[2]),
       .data_o(data_o[2]),
       .data_bar_o(data_o_n[2]),

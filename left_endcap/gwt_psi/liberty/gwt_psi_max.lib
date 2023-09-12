@@ -14,7 +14,7 @@ library (gwt_psi_blackbox) {
   voltage_map (DVSS, 0);
   voltage_map (VDD, 1.08);
   voltage_map (VSS, 0);
-  voltage_map (GND, 0);
+
   default_cell_leakage_power : 0;
   default_fanout_load : 1;
   default_inout_pin_cap : 0.005;
@@ -112,11 +112,35 @@ library (gwt_psi_blackbox) {
     index_1 ("0.1, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4, 1.8, 2, 2.1");
     index_2 ("0.003, 0.005, 0.01, 0.05, 0.1, 0.5");
   }
+  type (bus_gwt_psi_dataIn_31_0) {
+          base_type : array;
+          data_type : bit;
+          bit_width : 32;
+          bit_from  : 31;
+          bit_to    : 0;
+          downto    : true;
+        }
+  type (bus_gwt_psi_Threshold_for_DLL_Lock_5_0) {
+          base_type : array;
+          data_type : bit;
+          bit_width : 6;
+          bit_from  : 5;
+          bit_to    : 0;
+          downto    : true;
+        }
+  type (bus_gwt_psi_dllConfirmCountSelect_1_0) {
+          base_type : array;
+          data_type : bit;
+          bit_width : 2;
+          bit_from  : 1;
+          bit_to    : 0;
+          downto    : true;
+        }
   cell (gwt_psi) {
-    area : 10;
+    area : 0;
     cell_leakage_power : 0;
     dont_use : true;
-    interface_timing : false;
+    interface_timing : true;
     pg_pin (DVDD) {
       direction : inout;
       pg_type : primary_power;
@@ -161,20 +185,8 @@ library (gwt_psi_blackbox) {
       fall_capacitance : 0.0312065;
       fall_capacitance_range (0.0287225, 0.0312065);
     }
-    pin (clk_10G24_i) {
-      clock : true;
-      direction : input;
-      related_ground_pin : DVSS;
-      related_power_pin : DVDD;
-      max_transition : 2.1;
-      capacitance : 0.0312216;
-      rise_capacitance : 0.0312216;
-      rise_capacitance_range (0.0293318, 0.0312216);
-      fall_capacitance : 0.0312065;
-      fall_capacitance_range (0.0287225, 0.0312065);
-    }
     pin (RN_dig) {
-      clock : true;
+
       direction : input;
       related_ground_pin : DVSS;
       related_power_pin : DVDD;
@@ -186,7 +198,7 @@ library (gwt_psi_blackbox) {
       fall_capacitance_range (0.0287225, 0.0312065);
     }
     pin (RN_fifo) {
-      clock : true;
+
       direction : input;
       related_ground_pin : DVSS;
       related_power_pin : DVDD;
@@ -198,7 +210,7 @@ library (gwt_psi_blackbox) {
       fall_capacitance_range (0.0287225, 0.0312065);
     }
     pin (RN_analog) {
-      clock : true;
+
       direction : input;
       related_ground_pin : VSS;
       related_power_pin : VDD;
@@ -210,7 +222,7 @@ library (gwt_psi_blackbox) {
       fall_capacitance_range (0.0287225, 0.0312065);
     }
     pin (GWTEnable) {
-      clock : true;
+
       direction : input;
       related_ground_pin : DVSS;
       related_power_pin : DVDD;
@@ -221,465 +233,395 @@ library (gwt_psi_blackbox) {
       fall_capacitance : 0.0312065;
       fall_capacitance_range (0.0287225, 0.0312065);
     }
-    pin (Threshold_for_DLL_Lock[5]) {
-      clock : true;
-      direction : input;
-      related_ground_pin : DVSS;
-      related_power_pin : DVDD;
-      max_transition : 2.1;
-      capacitance : 0.0312216;
-      rise_capacitance : 0.0312216;
-      rise_capacitance_range (0.0293318, 0.0312216);
-      fall_capacitance : 0.0312065;
-      fall_capacitance_range (0.0287225, 0.0312065);
-    }
-    pin (Threshold_for_DLL_Lock[4]) {
-      clock : true;
-      direction : input;
-      related_ground_pin : DVSS;
-      related_power_pin : DVDD;
-      max_transition : 2.1;
-      capacitance : 0.0312216;
-      rise_capacitance : 0.0312216;
-      rise_capacitance_range (0.0293318, 0.0312216);
-      fall_capacitance : 0.0312065;
-      fall_capacitance_range (0.0287225, 0.0312065);
-    }
-    pin (Threshold_for_DLL_Lock[3]) {
-      clock : true;
-      direction : input;
-      related_ground_pin : DVSS;
-      related_power_pin : DVDD;
-      max_transition : 2.1;
-      capacitance : 0.0312216;
-      rise_capacitance : 0.0312216;
-      rise_capacitance_range (0.0293318, 0.0312216);
-      fall_capacitance : 0.0312065;
-      fall_capacitance_range (0.0287225, 0.0312065);
-    }
-    pin (Threshold_for_DLL_Lock[2]) {
-      clock : true;
-      direction : input;
-      related_ground_pin : DVSS;
-      related_power_pin : DVDD;
-      max_transition : 2.1;
-      capacitance : 0.0312216;
-      rise_capacitance : 0.0312216;
-      rise_capacitance_range (0.0293318, 0.0312216);
-      fall_capacitance : 0.0312065;
-      fall_capacitance_range (0.0287225, 0.0312065);
-    }
-    pin (Threshold_for_DLL_Lock[1]) {
-      clock : true;
-      direction : input;
-      related_ground_pin : DVSS;
-      related_power_pin : DVDD;
-      max_transition : 2.1;
-      capacitance : 0.0312216;
-      rise_capacitance : 0.0312216;
-      rise_capacitance_range (0.0293318, 0.0312216);
-      fall_capacitance : 0.0312065;
-      fall_capacitance_range (0.0287225, 0.0312065);
-    }
-    pin (Threshold_for_DLL_Lock[0]) {
-      clock : true;
-      direction : input;
-      related_ground_pin : DVSS;
-      related_power_pin : DVDD;
-      max_transition : 2.1;
-      capacitance : 0.0312216;
-      rise_capacitance : 0.0312216;
-      rise_capacitance_range (0.0293318, 0.0312216);
-      fall_capacitance : 0.0312065;
-      fall_capacitance_range (0.0287225, 0.0312065);
-    }
-    pin (dataIn[31]) {
-      clock : true;
-      direction : input;
-      related_ground_pin : DVSS;
-      related_power_pin : DVDD;
-      max_transition : 2.1;
-      capacitance : 0.0312216;
-      rise_capacitance : 0.0312216;
-      rise_capacitance_range (0.0293318, 0.0312216);
-      fall_capacitance : 0.0312065;
-      fall_capacitance_range (0.0287225, 0.0312065);
-    }
-    pin (dataIn[30]) {
-      clock : true;
-      direction : input;
-      related_ground_pin : DVSS;
-      related_power_pin : DVDD;
-      max_transition : 2.1;
-      capacitance : 0.0312216;
-      rise_capacitance : 0.0312216;
-      rise_capacitance_range (0.0293318, 0.0312216);
-      fall_capacitance : 0.0312065;
-      fall_capacitance_range (0.0287225, 0.0312065);
-    }
-    pin (dataIn[29]) {
-      clock : true;
-      direction : input;
-      related_ground_pin : DVSS;
-      related_power_pin : DVDD;
-      max_transition : 2.1;
-      capacitance : 0.0312216;
-      rise_capacitance : 0.0312216;
-      rise_capacitance_range (0.0293318, 0.0312216);
-      fall_capacitance : 0.0312065;
-      fall_capacitance_range (0.0287225, 0.0312065);
-    }
-    pin (dataIn[28]) {
-      clock : true;
-      direction : input;
-      related_ground_pin : DVSS;
-      related_power_pin : DVDD;
-      max_transition : 2.1;
-      capacitance : 0.0312216;
-      rise_capacitance : 0.0312216;
-      rise_capacitance_range (0.0293318, 0.0312216);
-      fall_capacitance : 0.0312065;
-      fall_capacitance_range (0.0287225, 0.0312065);
-    }
-    pin (dataIn[27]) {
-      clock : true;
-      direction : input;
-      related_ground_pin : DVSS;
-      related_power_pin : DVDD;
-      max_transition : 2.1;
-      capacitance : 0.0312216;
-      rise_capacitance : 0.0312216;
-      rise_capacitance_range (0.0293318, 0.0312216);
-      fall_capacitance : 0.0312065;
-      fall_capacitance_range (0.0287225, 0.0312065);
-    }
-    pin (dataIn[26]) {
-      clock : true;
-      direction : input;
-      related_ground_pin : DVSS;
-      related_power_pin : DVDD;
-      max_transition : 2.1;
-      capacitance : 0.0312216;
-      rise_capacitance : 0.0312216;
-      rise_capacitance_range (0.0293318, 0.0312216);
-      fall_capacitance : 0.0312065;
-      fall_capacitance_range (0.0287225, 0.0312065);
-    }
-    pin (dataIn[25]) {
-      clock : true;
-      direction : input;
-      related_ground_pin : DVSS;
-      related_power_pin : DVDD;
-      max_transition : 2.1;
-      capacitance : 0.0312216;
-      rise_capacitance : 0.0312216;
-      rise_capacitance_range (0.0293318, 0.0312216);
-      fall_capacitance : 0.0312065;
-      fall_capacitance_range (0.0287225, 0.0312065);
-    }
-    pin (dataIn[24]) {
-      clock : true;
-      direction : input;
-      related_ground_pin : DVSS;
-      related_power_pin : DVDD;
-      max_transition : 2.1;
-      capacitance : 0.0312216;
-      rise_capacitance : 0.0312216;
-      rise_capacitance_range (0.0293318, 0.0312216);
-      fall_capacitance : 0.0312065;
-      fall_capacitance_range (0.0287225, 0.0312065);
-    }
-    pin (dataIn[23]) {
-      clock : true;
-      direction : input;
-      related_ground_pin : DVSS;
-      related_power_pin : DVDD;
-      max_transition : 2.1;
-      capacitance : 0.0312216;
-      rise_capacitance : 0.0312216;
-      rise_capacitance_range (0.0293318, 0.0312216);
-      fall_capacitance : 0.0312065;
-      fall_capacitance_range (0.0287225, 0.0312065);
-    }
-    pin (dataIn[22]) {
-      clock : true;
-      direction : input;
-      related_ground_pin : DVSS;
-      related_power_pin : DVDD;
-      max_transition : 2.1;
-      capacitance : 0.0312216;
-      rise_capacitance : 0.0312216;
-      rise_capacitance_range (0.0293318, 0.0312216);
-      fall_capacitance : 0.0312065;
-      fall_capacitance_range (0.0287225, 0.0312065);
-    }
-    pin (dataIn[21]) {
-      clock : true;
-      direction : input;
-      related_ground_pin : DVSS;
-      related_power_pin : DVDD;
-      max_transition : 2.1;
-      capacitance : 0.0312216;
-      rise_capacitance : 0.0312216;
-      rise_capacitance_range (0.0293318, 0.0312216);
-      fall_capacitance : 0.0312065;
-      fall_capacitance_range (0.0287225, 0.0312065);
-    }
-    pin (dataIn[20]) {
-      clock : true;
-      direction : input;
-      related_ground_pin : DVSS;
-      related_power_pin : DVDD;
-      max_transition : 2.1;
-      capacitance : 0.0312216;
-      rise_capacitance : 0.0312216;
-      rise_capacitance_range (0.0293318, 0.0312216);
-      fall_capacitance : 0.0312065;
-      fall_capacitance_range (0.0287225, 0.0312065);
-    }
-    pin (dataIn[19]) {
-      clock : true;
-      direction : input;
-      related_ground_pin : DVSS;
-      related_power_pin : DVDD;
-      max_transition : 2.1;
-      capacitance : 0.0312216;
-      rise_capacitance : 0.0312216;
-      rise_capacitance_range (0.0293318, 0.0312216);
-      fall_capacitance : 0.0312065;
-      fall_capacitance_range (0.0287225, 0.0312065);
-    }
-    pin (dataIn[18]) {
-      clock : true;
-      direction : input;
-      related_ground_pin : DVSS;
-      related_power_pin : DVDD;
-      max_transition : 2.1;
-      capacitance : 0.0312216;
-      rise_capacitance : 0.0312216;
-      rise_capacitance_range (0.0293318, 0.0312216);
-      fall_capacitance : 0.0312065;
-      fall_capacitance_range (0.0287225, 0.0312065);
-    }
-    pin (dataIn[17]) {
-      clock : true;
-      direction : input;
-      related_ground_pin : DVSS;
-      related_power_pin : DVDD;
-      max_transition : 2.1;
-      capacitance : 0.0312216;
-      rise_capacitance : 0.0312216;
-      rise_capacitance_range (0.0293318, 0.0312216);
-      fall_capacitance : 0.0312065;
-      fall_capacitance_range (0.0287225, 0.0312065);
-    }
-    pin (dataIn[16]) {
-      clock : true;
-      direction : input;
-      related_ground_pin : DVSS;
-      related_power_pin : DVDD;
-      max_transition : 2.1;
-      capacitance : 0.0312216;
-      rise_capacitance : 0.0312216;
-      rise_capacitance_range (0.0293318, 0.0312216);
-      fall_capacitance : 0.0312065;
-      fall_capacitance_range (0.0287225, 0.0312065);
-    }
-    pin (dataIn[15]) {
-      clock : true;
-      direction : input;
-      related_ground_pin : DVSS;
-      related_power_pin : DVDD;
-      max_transition : 2.1;
-      capacitance : 0.0312216;
-      rise_capacitance : 0.0312216;
-      rise_capacitance_range (0.0293318, 0.0312216);
-      fall_capacitance : 0.0312065;
-      fall_capacitance_range (0.0287225, 0.0312065);
-    }
-    pin (dataIn[14]) {
-      clock : true;
-      direction : input;
-      related_ground_pin : DVSS;
-      related_power_pin : DVDD;
-      max_transition : 2.1;
-      capacitance : 0.0312216;
-      rise_capacitance : 0.0312216;
-      rise_capacitance_range (0.0293318, 0.0312216);
-      fall_capacitance : 0.0312065;
-      fall_capacitance_range (0.0287225, 0.0312065);
-    }
-    pin (dataIn[13]) {
-      clock : true;
-      direction : input;
-      related_ground_pin : DVSS;
-      related_power_pin : DVDD;
-      max_transition : 2.1;
-      capacitance : 0.0312216;
-      rise_capacitance : 0.0312216;
-      rise_capacitance_range (0.0293318, 0.0312216);
-      fall_capacitance : 0.0312065;
-      fall_capacitance_range (0.0287225, 0.0312065);
-    }
-    pin (dataIn[12]) {
-      clock : true;
-      direction : input;
-      related_ground_pin : DVSS;
-      related_power_pin : DVDD;
-      max_transition : 2.1;
-      capacitance : 0.0312216;
-      rise_capacitance : 0.0312216;
-      rise_capacitance_range (0.0293318, 0.0312216);
-      fall_capacitance : 0.0312065;
-      fall_capacitance_range (0.0287225, 0.0312065);
-    }
-    pin (dataIn[11]) {
-      clock : true;
-      direction : input;
-      related_ground_pin : DVSS;
-      related_power_pin : DVDD;
-      max_transition : 2.1;
-      capacitance : 0.0312216;
-      rise_capacitance : 0.0312216;
-      rise_capacitance_range (0.0293318, 0.0312216);
-      fall_capacitance : 0.0312065;
-      fall_capacitance_range (0.0287225, 0.0312065);
-    }
-    pin (dataIn[10]) {
-      clock : true;
-      direction : input;
-      related_ground_pin : DVSS;
-      related_power_pin : DVDD;
-      max_transition : 2.1;
-      capacitance : 0.0312216;
-      rise_capacitance : 0.0312216;
-      rise_capacitance_range (0.0293318, 0.0312216);
-      fall_capacitance : 0.0312065;
-      fall_capacitance_range (0.0287225, 0.0312065);
-    }
-    pin (dataIn[9]) {
-      clock : true;
-      direction : input;
-      related_ground_pin : DVSS;
-      related_power_pin : DVDD;
-      max_transition : 2.1;
-      capacitance : 0.0312216;
-      rise_capacitance : 0.0312216;
-      rise_capacitance_range (0.0293318, 0.0312216);
-      fall_capacitance : 0.0312065;
-      fall_capacitance_range (0.0287225, 0.0312065);
-    }
-    pin (dataIn[8]) {
-      clock : true;
-      direction : input;
-      related_ground_pin : DVSS;
-      related_power_pin : DVDD;
-      max_transition : 2.1;
-      capacitance : 0.0312216;
-      rise_capacitance : 0.0312216;
-      rise_capacitance_range (0.0293318, 0.0312216);
-      fall_capacitance : 0.0312065;
-      fall_capacitance_range (0.0287225, 0.0312065);
-    }
-    pin (dataIn[7]) {
-      clock : true;
-      direction : input;
-      related_ground_pin : DVSS;
-      related_power_pin : DVDD;
-      max_transition : 2.1;
-      capacitance : 0.0312216;
-      rise_capacitance : 0.0312216;
-      rise_capacitance_range (0.0293318, 0.0312216);
-      fall_capacitance : 0.0312065;
-      fall_capacitance_range (0.0287225, 0.0312065);
-    }
-    pin (dataIn[6]) {
-      clock : true;
-      direction : input;
-      related_ground_pin : DVSS;
-      related_power_pin : DVDD;
-      max_transition : 2.1;
-      capacitance : 0.0312216;
-      rise_capacitance : 0.0312216;
-      rise_capacitance_range (0.0293318, 0.0312216);
-      fall_capacitance : 0.0312065;
-      fall_capacitance_range (0.0287225, 0.0312065);
-    }
-    pin (dataIn[5]) {
-      clock : true;
-      direction : input;
-      related_ground_pin : DVSS;
-      related_power_pin : DVDD;
-      max_transition : 2.1;
-      capacitance : 0.0312216;
-      rise_capacitance : 0.0312216;
-      rise_capacitance_range (0.0293318, 0.0312216);
-      fall_capacitance : 0.0312065;
-      fall_capacitance_range (0.0287225, 0.0312065);
-    }
-    pin (dataIn[4]) {
-      clock : true;
-      direction : input;
-      related_ground_pin : DVSS;
-      related_power_pin : DVDD;
-      max_transition : 2.1;
-      capacitance : 0.0312216;
-      rise_capacitance : 0.0312216;
-      rise_capacitance_range (0.0293318, 0.0312216);
-      fall_capacitance : 0.0312065;
-      fall_capacitance_range (0.0287225, 0.0312065);
-    }
-    pin (dataIn[3]) {
-      clock : true;
-      direction : input;
-      related_ground_pin : DVSS;
-      related_power_pin : DVDD;
-      max_transition : 2.1;
-      capacitance : 0.0312216;
-      rise_capacitance : 0.0312216;
-      rise_capacitance_range (0.0293318, 0.0312216);
-      fall_capacitance : 0.0312065;
-      fall_capacitance_range (0.0287225, 0.0312065);
-    }
-    pin (dataIn[2]) {
-      clock : true;
-      direction : input;
-      related_ground_pin : DVSS;
-      related_power_pin : DVDD;
-      max_transition : 2.1;
-      capacitance : 0.0312216;
-      rise_capacitance : 0.0312216;
-      rise_capacitance_range (0.0293318, 0.0312216);
-      fall_capacitance : 0.0312065;
-      fall_capacitance_range (0.0287225, 0.0312065);
-    }
-    pin (dataIn[1]) {
-      clock : true;
-      direction : input;
-      related_ground_pin : DVSS;
-      related_power_pin : DVDD;
-      max_transition : 2.1;
-      capacitance : 0.0312216;
-      rise_capacitance : 0.0312216;
-      rise_capacitance_range (0.0293318, 0.0312216);
-      fall_capacitance : 0.0312065;
-      fall_capacitance_range (0.0287225, 0.0312065);
-    }
-    pin (dataIn[0]) {
-      clock : true;
-      direction : input;
-      related_ground_pin : DVSS;
-      related_power_pin : DVDD;
-      max_transition : 2.1;
-      capacitance : 0.0312216;
-      rise_capacitance : 0.0312216;
-      rise_capacitance_range (0.0293318, 0.0312216);
-      fall_capacitance : 0.0312065;
-      fall_capacitance_range (0.0287225, 0.0312065);
+    bus (dataIn) {
+      bus_type: bus_gwt_psi_dataIn_31_0;
+      pin (dataIn[31]) {
+
+        direction : input;
+        related_ground_pin : DVSS;
+        related_power_pin : DVDD;
+        max_transition : 2.1;
+        capacitance : 0.0312216;
+        rise_capacitance : 0.0312216;
+        rise_capacitance_range (0.0293318, 0.0312216);
+        fall_capacitance : 0.0312065;
+        fall_capacitance_range (0.0287225, 0.0312065);
+      }
+      pin (dataIn[30]) {
+
+        direction : input;
+        related_ground_pin : DVSS;
+        related_power_pin : DVDD;
+        max_transition : 2.1;
+        capacitance : 0.0312216;
+        rise_capacitance : 0.0312216;
+        rise_capacitance_range (0.0293318, 0.0312216);
+        fall_capacitance : 0.0312065;
+        fall_capacitance_range (0.0287225, 0.0312065);
+      }
+      pin (dataIn[29]) {
+
+        direction : input;
+        related_ground_pin : DVSS;
+        related_power_pin : DVDD;
+        max_transition : 2.1;
+        capacitance : 0.0312216;
+        rise_capacitance : 0.0312216;
+        rise_capacitance_range (0.0293318, 0.0312216);
+        fall_capacitance : 0.0312065;
+        fall_capacitance_range (0.0287225, 0.0312065);
+      }
+      pin (dataIn[28]) {
+
+        direction : input;
+        related_ground_pin : DVSS;
+        related_power_pin : DVDD;
+        max_transition : 2.1;
+        capacitance : 0.0312216;
+        rise_capacitance : 0.0312216;
+        rise_capacitance_range (0.0293318, 0.0312216);
+        fall_capacitance : 0.0312065;
+        fall_capacitance_range (0.0287225, 0.0312065);
+      }
+      pin (dataIn[27]) {
+
+        direction : input;
+        related_ground_pin : DVSS;
+        related_power_pin : DVDD;
+        max_transition : 2.1;
+        capacitance : 0.0312216;
+        rise_capacitance : 0.0312216;
+        rise_capacitance_range (0.0293318, 0.0312216);
+        fall_capacitance : 0.0312065;
+        fall_capacitance_range (0.0287225, 0.0312065);
+      }
+      pin (dataIn[26]) {
+
+        direction : input;
+        related_ground_pin : DVSS;
+        related_power_pin : DVDD;
+        max_transition : 2.1;
+        capacitance : 0.0312216;
+        rise_capacitance : 0.0312216;
+        rise_capacitance_range (0.0293318, 0.0312216);
+        fall_capacitance : 0.0312065;
+        fall_capacitance_range (0.0287225, 0.0312065);
+      }
+      pin (dataIn[25]) {
+
+        direction : input;
+        related_ground_pin : DVSS;
+        related_power_pin : DVDD;
+        max_transition : 2.1;
+        capacitance : 0.0312216;
+        rise_capacitance : 0.0312216;
+        rise_capacitance_range (0.0293318, 0.0312216);
+        fall_capacitance : 0.0312065;
+        fall_capacitance_range (0.0287225, 0.0312065);
+      }
+      pin (dataIn[24]) {
+
+        direction : input;
+        related_ground_pin : DVSS;
+        related_power_pin : DVDD;
+        max_transition : 2.1;
+        capacitance : 0.0312216;
+        rise_capacitance : 0.0312216;
+        rise_capacitance_range (0.0293318, 0.0312216);
+        fall_capacitance : 0.0312065;
+        fall_capacitance_range (0.0287225, 0.0312065);
+      }
+      pin (dataIn[23]) {
+
+        direction : input;
+        related_ground_pin : DVSS;
+        related_power_pin : DVDD;
+        max_transition : 2.1;
+        capacitance : 0.0312216;
+        rise_capacitance : 0.0312216;
+        rise_capacitance_range (0.0293318, 0.0312216);
+        fall_capacitance : 0.0312065;
+        fall_capacitance_range (0.0287225, 0.0312065);
+      }
+      pin (dataIn[22]) {
+
+        direction : input;
+        related_ground_pin : DVSS;
+        related_power_pin : DVDD;
+        max_transition : 2.1;
+        capacitance : 0.0312216;
+        rise_capacitance : 0.0312216;
+        rise_capacitance_range (0.0293318, 0.0312216);
+        fall_capacitance : 0.0312065;
+        fall_capacitance_range (0.0287225, 0.0312065);
+      }
+      pin (dataIn[21]) {
+
+        direction : input;
+        related_ground_pin : DVSS;
+        related_power_pin : DVDD;
+        max_transition : 2.1;
+        capacitance : 0.0312216;
+        rise_capacitance : 0.0312216;
+        rise_capacitance_range (0.0293318, 0.0312216);
+        fall_capacitance : 0.0312065;
+        fall_capacitance_range (0.0287225, 0.0312065);
+      }
+      pin (dataIn[20]) {
+
+        direction : input;
+        related_ground_pin : DVSS;
+        related_power_pin : DVDD;
+        max_transition : 2.1;
+        capacitance : 0.0312216;
+        rise_capacitance : 0.0312216;
+        rise_capacitance_range (0.0293318, 0.0312216);
+        fall_capacitance : 0.0312065;
+        fall_capacitance_range (0.0287225, 0.0312065);
+      }
+      pin (dataIn[19]) {
+
+        direction : input;
+        related_ground_pin : DVSS;
+        related_power_pin : DVDD;
+        max_transition : 2.1;
+        capacitance : 0.0312216;
+        rise_capacitance : 0.0312216;
+        rise_capacitance_range (0.0293318, 0.0312216);
+        fall_capacitance : 0.0312065;
+        fall_capacitance_range (0.0287225, 0.0312065);
+      }
+      pin (dataIn[18]) {
+
+        direction : input;
+        related_ground_pin : DVSS;
+        related_power_pin : DVDD;
+        max_transition : 2.1;
+        capacitance : 0.0312216;
+        rise_capacitance : 0.0312216;
+        rise_capacitance_range (0.0293318, 0.0312216);
+        fall_capacitance : 0.0312065;
+        fall_capacitance_range (0.0287225, 0.0312065);
+      }
+      pin (dataIn[17]) {
+
+        direction : input;
+        related_ground_pin : DVSS;
+        related_power_pin : DVDD;
+        max_transition : 2.1;
+        capacitance : 0.0312216;
+        rise_capacitance : 0.0312216;
+        rise_capacitance_range (0.0293318, 0.0312216);
+        fall_capacitance : 0.0312065;
+        fall_capacitance_range (0.0287225, 0.0312065);
+      }
+      pin (dataIn[16]) {
+
+        direction : input;
+        related_ground_pin : DVSS;
+        related_power_pin : DVDD;
+        max_transition : 2.1;
+        capacitance : 0.0312216;
+        rise_capacitance : 0.0312216;
+        rise_capacitance_range (0.0293318, 0.0312216);
+        fall_capacitance : 0.0312065;
+        fall_capacitance_range (0.0287225, 0.0312065);
+      }
+      pin (dataIn[15]) {
+
+        direction : input;
+        related_ground_pin : DVSS;
+        related_power_pin : DVDD;
+        max_transition : 2.1;
+        capacitance : 0.0312216;
+        rise_capacitance : 0.0312216;
+        rise_capacitance_range (0.0293318, 0.0312216);
+        fall_capacitance : 0.0312065;
+        fall_capacitance_range (0.0287225, 0.0312065);
+      }
+      pin (dataIn[14]) {
+
+        direction : input;
+        related_ground_pin : DVSS;
+        related_power_pin : DVDD;
+        max_transition : 2.1;
+        capacitance : 0.0312216;
+        rise_capacitance : 0.0312216;
+        rise_capacitance_range (0.0293318, 0.0312216);
+        fall_capacitance : 0.0312065;
+        fall_capacitance_range (0.0287225, 0.0312065);
+      }
+      pin (dataIn[13]) {
+
+        direction : input;
+        related_ground_pin : DVSS;
+        related_power_pin : DVDD;
+        max_transition : 2.1;
+        capacitance : 0.0312216;
+        rise_capacitance : 0.0312216;
+        rise_capacitance_range (0.0293318, 0.0312216);
+        fall_capacitance : 0.0312065;
+        fall_capacitance_range (0.0287225, 0.0312065);
+      }
+      pin (dataIn[12]) {
+
+        direction : input;
+        related_ground_pin : DVSS;
+        related_power_pin : DVDD;
+        max_transition : 2.1;
+        capacitance : 0.0312216;
+        rise_capacitance : 0.0312216;
+        rise_capacitance_range (0.0293318, 0.0312216);
+        fall_capacitance : 0.0312065;
+        fall_capacitance_range (0.0287225, 0.0312065);
+      }
+      pin (dataIn[11]) {
+
+        direction : input;
+        related_ground_pin : DVSS;
+        related_power_pin : DVDD;
+        max_transition : 2.1;
+        capacitance : 0.0312216;
+        rise_capacitance : 0.0312216;
+        rise_capacitance_range (0.0293318, 0.0312216);
+        fall_capacitance : 0.0312065;
+        fall_capacitance_range (0.0287225, 0.0312065);
+      }
+      pin (dataIn[10]) {
+
+        direction : input;
+        related_ground_pin : DVSS;
+        related_power_pin : DVDD;
+        max_transition : 2.1;
+        capacitance : 0.0312216;
+        rise_capacitance : 0.0312216;
+        rise_capacitance_range (0.0293318, 0.0312216);
+        fall_capacitance : 0.0312065;
+        fall_capacitance_range (0.0287225, 0.0312065);
+      }
+      pin (dataIn[9]) {
+
+        direction : input;
+        related_ground_pin : DVSS;
+        related_power_pin : DVDD;
+        max_transition : 2.1;
+        capacitance : 0.0312216;
+        rise_capacitance : 0.0312216;
+        rise_capacitance_range (0.0293318, 0.0312216);
+        fall_capacitance : 0.0312065;
+        fall_capacitance_range (0.0287225, 0.0312065);
+      }
+      pin (dataIn[8]) {
+
+        direction : input;
+        related_ground_pin : DVSS;
+        related_power_pin : DVDD;
+        max_transition : 2.1;
+        capacitance : 0.0312216;
+        rise_capacitance : 0.0312216;
+        rise_capacitance_range (0.0293318, 0.0312216);
+        fall_capacitance : 0.0312065;
+        fall_capacitance_range (0.0287225, 0.0312065);
+      }
+      pin (dataIn[7]) {
+
+        direction : input;
+        related_ground_pin : DVSS;
+        related_power_pin : DVDD;
+        max_transition : 2.1;
+        capacitance : 0.0312216;
+        rise_capacitance : 0.0312216;
+        rise_capacitance_range (0.0293318, 0.0312216);
+        fall_capacitance : 0.0312065;
+        fall_capacitance_range (0.0287225, 0.0312065);
+      }
+      pin (dataIn[6]) {
+
+        direction : input;
+        related_ground_pin : DVSS;
+        related_power_pin : DVDD;
+        max_transition : 2.1;
+        capacitance : 0.0312216;
+        rise_capacitance : 0.0312216;
+        rise_capacitance_range (0.0293318, 0.0312216);
+        fall_capacitance : 0.0312065;
+        fall_capacitance_range (0.0287225, 0.0312065);
+      }
+      pin (dataIn[5]) {
+
+        direction : input;
+        related_ground_pin : DVSS;
+        related_power_pin : DVDD;
+        max_transition : 2.1;
+        capacitance : 0.0312216;
+        rise_capacitance : 0.0312216;
+        rise_capacitance_range (0.0293318, 0.0312216);
+        fall_capacitance : 0.0312065;
+        fall_capacitance_range (0.0287225, 0.0312065);
+      }
+      pin (dataIn[4]) {
+
+        direction : input;
+        related_ground_pin : DVSS;
+        related_power_pin : DVDD;
+        max_transition : 2.1;
+        capacitance : 0.0312216;
+        rise_capacitance : 0.0312216;
+        rise_capacitance_range (0.0293318, 0.0312216);
+        fall_capacitance : 0.0312065;
+        fall_capacitance_range (0.0287225, 0.0312065);
+      }
+      pin (dataIn[3]) {
+
+        direction : input;
+        related_ground_pin : DVSS;
+        related_power_pin : DVDD;
+        max_transition : 2.1;
+        capacitance : 0.0312216;
+        rise_capacitance : 0.0312216;
+        rise_capacitance_range (0.0293318, 0.0312216);
+        fall_capacitance : 0.0312065;
+        fall_capacitance_range (0.0287225, 0.0312065);
+      }
+      pin (dataIn[2]) {
+
+        direction : input;
+        related_ground_pin : DVSS;
+        related_power_pin : DVDD;
+        max_transition : 2.1;
+        capacitance : 0.0312216;
+        rise_capacitance : 0.0312216;
+        rise_capacitance_range (0.0293318, 0.0312216);
+        fall_capacitance : 0.0312065;
+        fall_capacitance_range (0.0287225, 0.0312065);
+      }
+      pin (dataIn[1]) {
+
+        direction : input;
+        related_ground_pin : DVSS;
+        related_power_pin : DVDD;
+        max_transition : 2.1;
+        capacitance : 0.0312216;
+        rise_capacitance : 0.0312216;
+        rise_capacitance_range (0.0293318, 0.0312216);
+        fall_capacitance : 0.0312065;
+        fall_capacitance_range (0.0287225, 0.0312065);
+      }
+      pin (dataIn[0]) {
+
+        direction : input;
+        related_ground_pin : DVSS;
+        related_power_pin : DVDD;
+        max_transition : 2.1;
+        capacitance : 0.0312216;
+        rise_capacitance : 0.0312216;
+        rise_capacitance_range (0.0293318, 0.0312216);
+        fall_capacitance : 0.0312065;
+        fall_capacitance_range (0.0287225, 0.0312065);
+      }
     }
     pin (DLL_Lock) {
       direction : output;
-      function : "Threshold_for_DLL_Lock[0]";
       power_down_function : "(!DVDD) + (DVSS)";
       related_ground_pin : DVSS;
       related_power_pin : DVDD;
@@ -761,32 +703,111 @@ library (gwt_psi_blackbox) {
         }
       }
     }
-    pin (dllConfirmCountSelect[1]) {
-      clock : true;
-      direction : input;
-      related_ground_pin : DVSS;
-      related_power_pin : DVDD;
-      max_transition : 2.1;
-      capacitance : 0.0312216;
-      rise_capacitance : 0.0312216;
-      rise_capacitance_range (0.0293318, 0.0312216);
-      fall_capacitance : 0.0312065;
-      fall_capacitance_range (0.0287225, 0.0312065);
+    bus (Threshold_for_DLL_Lock) {
+      bus_type: bus_gwt_psi_Threshold_for_DLL_Lock_5_0;
+      pin (Threshold_for_DLL_Lock[0]) {
+
+        direction : input;
+        related_ground_pin : DVSS;
+        related_power_pin : DVDD;
+        max_transition : 2.1;
+        capacitance : 0.0312216;
+        rise_capacitance : 0.0312216;
+        rise_capacitance_range (0.0293318, 0.0312216);
+        fall_capacitance : 0.0312065;
+        fall_capacitance_range (0.0287225, 0.0312065);
+      }
+      pin (Threshold_for_DLL_Lock[1]) {
+
+        direction : input;
+        related_ground_pin : DVSS;
+        related_power_pin : DVDD;
+        max_transition : 2.1;
+        capacitance : 0.0312216;
+        rise_capacitance : 0.0312216;
+        rise_capacitance_range (0.0293318, 0.0312216);
+        fall_capacitance : 0.0312065;
+        fall_capacitance_range (0.0287225, 0.0312065);
+      }
+      pin (Threshold_for_DLL_Lock[2]) {
+
+        direction : input;
+        related_ground_pin : DVSS;
+        related_power_pin : DVDD;
+        max_transition : 2.1;
+        capacitance : 0.0312216;
+        rise_capacitance : 0.0312216;
+        rise_capacitance_range (0.0293318, 0.0312216);
+        fall_capacitance : 0.0312065;
+        fall_capacitance_range (0.0287225, 0.0312065);
+      }
+      pin (Threshold_for_DLL_Lock[3]) {
+
+        direction : input;
+        related_ground_pin : DVSS;
+        related_power_pin : DVDD;
+        max_transition : 2.1;
+        capacitance : 0.0312216;
+        rise_capacitance : 0.0312216;
+        rise_capacitance_range (0.0293318, 0.0312216);
+        fall_capacitance : 0.0312065;
+        fall_capacitance_range (0.0287225, 0.0312065);
+      }
+      pin (Threshold_for_DLL_Lock[4]) {
+
+        direction : input;
+        related_ground_pin : DVSS;
+        related_power_pin : DVDD;
+        max_transition : 2.1;
+        capacitance : 0.0312216;
+        rise_capacitance : 0.0312216;
+        rise_capacitance_range (0.0293318, 0.0312216);
+        fall_capacitance : 0.0312065;
+        fall_capacitance_range (0.0287225, 0.0312065);
+      }
+      pin (Threshold_for_DLL_Lock[5]) {
+
+        direction : input;
+        related_ground_pin : DVSS;
+        related_power_pin : DVDD;
+        max_transition : 2.1;
+        capacitance : 0.0312216;
+        rise_capacitance : 0.0312216;
+        rise_capacitance_range (0.0293318, 0.0312216);
+        fall_capacitance : 0.0312065;
+        fall_capacitance_range (0.0287225, 0.0312065);
+      }
     }
-    pin (dllConfirmCountSelect[0]) {
-      clock : true;
-      direction : input;
-      related_ground_pin : DVSS;
-      related_power_pin : DVDD;
-      max_transition : 2.1;
-      capacitance : 0.0312216;
-      rise_capacitance : 0.0312216;
-      rise_capacitance_range (0.0293318, 0.0312216);
-      fall_capacitance : 0.0312065;
-      fall_capacitance_range (0.0287225, 0.0312065);
+    bus (dllConfirmCountSelect) {
+      bus_type : bus_gwt_psi_dllConfirmCountSelect_1_0;
+      pin (dllConfirmCountSelect[0]) {
+
+        direction : input;
+        related_ground_pin : DVSS;
+        related_power_pin : DVDD;
+        max_transition : 2.1;
+        capacitance : 0.0312216;
+        rise_capacitance : 0.0312216;
+        rise_capacitance_range (0.0293318, 0.0312216);
+        fall_capacitance : 0.0312065;
+        fall_capacitance_range (0.0287225, 0.0312065);
+      }
+      pin (dllConfirmCountSelect[1]) {
+
+        direction : input;
+        related_ground_pin : DVSS;
+        related_power_pin : DVDD;
+        max_transition : 2.1;
+        capacitance : 0.0312216;
+        rise_capacitance : 0.0312216;
+        rise_capacitance_range (0.0293318, 0.0312216);
+        fall_capacitance : 0.0312065;
+        fall_capacitance_range (0.0287225, 0.0312065);
+      }
     }
+
     pin (startUpEnable) {
-      clock : true;
+
       direction : input;
       related_ground_pin : DVSS;
       related_power_pin : DVDD;
@@ -799,7 +820,6 @@ library (gwt_psi_blackbox) {
     }
     pin (driver_out) {
       direction : output;
-      function : "dataIn[0]";
       power_down_function : "(!DVDD) + (DVSS)";
       related_ground_pin : DVSS;
       related_power_pin : DVDD;
@@ -883,7 +903,6 @@ library (gwt_psi_blackbox) {
     }
     pin (_driver_out) {
       direction : output;
-      function : "!dataIn[0]";
       power_down_function : "(!DVDD) + (DVSS)";
       related_ground_pin : DVSS;
       related_power_pin : DVDD;

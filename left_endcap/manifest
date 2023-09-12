@@ -56,8 +56,7 @@ try:
     target(
         name="lec_implementation",
         top="lec_implementation",
-        rtl_files=["implementation/lec/impl/output/lec.v",  "gwt_psi/rtl/gwt_psi_wrapper.v"]
-                    + gwt_model_files,
+        rtl_files=["implementation/lec/impl/output/lec.v"] + gwt_model_files,
         libs=["TPS65ISC_STD_12T_1P2V_LVT"]
     )
 
