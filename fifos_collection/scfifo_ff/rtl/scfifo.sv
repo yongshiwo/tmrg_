@@ -11,8 +11,8 @@
 //=============================================================================
 
 module scfifo #(
-  parameter FIFO_DEPTH = 100, // change here the FIFO's depth
-  parameter BIT_WIDTH  = 22   // change here the bit-width of each FIFO entry (word)
+  parameter FIFO_DEPTH = 128, // change here the FIFO's depth
+  parameter BIT_WIDTH  = 17   // change here the bit-width of each FIFO entry (word)
   )
 (
   // Inputs
@@ -35,21 +35,10 @@ module scfifo #(
 // Triplication commands
 //=============================================================================
 // tmrg default triplicate
-// tmrg do_not_triplicate clk
 // tmrg do_not_triplicate sclr
 // tmrg do_not_triplicate rst_n
 // tmrg do_not_triplicate data_in
-// tmrg do_not_triplicate read_en
-// tmrg do_not_triplicate write_en
 // tmrg do_not_triplicate data_out
-// tmrg do_not_triplicate empty
-// tmrg do_not_triplicate afull
-// tmrg do_not_triplicate full
-// tmrg do_not_triplicate error
-wire afullVoted = afull;
-wire fullVoted  = full;
-wire emptyVoted = empty;
-wire errorVoted = error;
 
 //=============================================================================
 //                               Internal Signals

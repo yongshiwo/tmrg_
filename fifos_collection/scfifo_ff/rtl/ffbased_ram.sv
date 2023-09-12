@@ -32,8 +32,18 @@ module ffbased_ram #(
 //=============================================================================
 // tmrg default do_not_triplicate
 // tmrg triplicate del_wraccess
+// tmrg triplicate del_wraccessVoted
 // tmrg triplicate wr_access
 // tmrg triplicate wr_addr
+// tmrg triplicate wr_addrVoted
+// tmrg triplicate CEB1
+// tmrg triplicate CEB1Voted
+// tmrg triplicate WEB1
+// tmrg triplicate REB1
+// tmrg triplicate A1
+// tmrg triplicate A2
+// tmrg triplicate A2Voted
+
 
   //=============================================================================
   //                             Internal Signals
@@ -47,12 +57,19 @@ module ffbased_ram #(
   logic wr_access;
   logic [$clog2(FIFO_DEPTH) - 1:0] wr_addr;
 
+  // Voters for trpilication
+  wire [$clog2(FIFO_DEPTH) - 1:0] wr_addrVoted        = wr_addr;
+  wire                            del_wraccessVoted   = del_wraccess;
+  wire                            CEB1Voted           = CEB1;
+  wire [$clog2(FIFO_DEPTH) - 1:0] A2Voted             = A2;
+
+
   //=============================================================================
   //                            Combinational Logic
   //=============================================================================
 
   assign wr_access = !WEB1;
-  assign IO2 = mem_out[A2];
+  assign IO2 = mem_out[A2Voted];
 
   //=============================================================================
   //                               Internal Modules
@@ -68,7 +85,7 @@ module ffbased_ram #(
       //  .GCK(clkmem_gated[i])
       //);
       //clock gating using rtl logic
-      assign clkmem_gated[i] = (wr_addr == i)?del_wraccess && CEB1:0;
+      assign clkmem_gated[i] = (wr_addrVoted == i)?del_wraccessVoted && CEB1Voted:0;
       always @(posedge clkmem_gated[i]) begin
         mem_out[i] <= IO1;
       end

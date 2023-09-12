@@ -26,11 +26,11 @@ logic read_en;
 logic write_en;
 
 // Outputs
-logic empty;
-logic [bitwidth-1:0] data_out;
-logic full;
-logic afull;
-logic error;
+logic                     emptyA,emptyB,emptyC;
+logic [bitwidth-1:0]      data_out;
+logic                     fullA,fullB,fullC;
+logic                     afullA,afullB,afullC;
+logic                     errorA,errorB,errorC;
 
 //=============================================================================
 //                            DUT (Device Under Test)
@@ -41,17 +41,31 @@ logic error;
     #(.FIFO_DEPTH (depth), .BIT_WIDTH(bitwidth))
   `endif
   dut(
-  .clk (clk),
+  .clkA (clk),
+  .clkB (clk),
+  .clkC (clk),
   .rst_n (rst_n),
   .sclr (sclr),
   .data_in (data_in),
-  .read_en (read_en),
-  .write_en (write_en),
-  .empty (empty),
+  .read_enA (read_en),
+  .read_enB (read_en),
+  .read_enC (read_en),
+  .write_enA (write_en),
+  .write_enB (write_en),
+  .write_enC (write_en),
+  .emptyA (emptyA),
+  .emptyB (emptyB),
+  .emptyC (emptyC),
   .data_out (data_out),
-  .full (full),
-  .afull (afull),
-  .error (error)
+  .fullA (fullA),
+  .fullB (fullB),
+  .fullC (fullC),
+  .afullA (afullA),
+  .afullB (afullB),
+  .afullC (afullC),
+  .errorA (errorA),
+  .errorB (errorB),
+  .errorC (errorC)
   );
 `else
   scfifo
@@ -65,11 +79,11 @@ logic error;
   .data_in (data_in),
   .read_en (read_en),
   .write_en (write_en),
-  .empty (empty),
+  .empty (emptyA),
   .data_out (data_out),
-  .full (full),
-  .afull (afull),
-  .error (error)
+  .full (fullA),
+  .afull (afullA),
+  .error (errorA)
   );
 `endif
 
@@ -170,7 +184,7 @@ always @(negedge clk) begin
   else begin
     write_en = 0;
     read_en  = 1;
-    if (empty) begin
+    if (emptyA) begin
       read_en = 0;
       write_en = 1;
     end
@@ -185,7 +199,7 @@ always @(posedge clk) begin
    write_cnt = 0;
  end
  else begin
-  if (write_en && !full && !read_en) begin
+  if (write_en && !fullA && !read_en) begin
     if (write_cnt < (depth-1)) begin
       data_in = data[write_cnt];
       write_cnt = write_cnt +1;
@@ -203,7 +217,7 @@ always @(negedge clk) begin
     read_cnt = 0;
   end
   else begin
-    if (read_en && !empty && !write_en) begin
+    if (read_en && !emptyA && !write_en) begin
       if (read_cnt < (depth-1)) begin
         read_cnt = read_cnt + 1;
         data_OUT[read_cnt] = data_out;
@@ -223,7 +237,7 @@ end
 property wr_full;
    @(posedge clk) disable iff (!rst_n)
    //not(full && write_en);
-   full |=> ##1 !write_en;
+   fullA |=> ##1 !write_en;
 endproperty
 wr_full_1: assert property(wr_full) else $error("Assertion failed - FIFO is full; cannot be written");
 
@@ -231,20 +245,20 @@ wr_full_1: assert property(wr_full) else $error("Assertion failed - FIFO is full
 property rd_empty;
    @(negedge clk) disable iff (!rst_n)
    //not(read_en && empty);
-   empty |=> ##1 !read_en;
+   emptyA |=> ##1 !read_en;
 endproperty
 rd_empty_1: assert property(rd_empty) else $error("Assertion failed - FIFO is empty; cannot be read");
 
 //check output
 property data_out_ver;
-   @(negedge clk) disable iff (!rst_n || empty || !read_en)
+   @(negedge clk) disable iff (!rst_n || emptyA || !read_en)
    not(data_OUT[read_cnt] == data[read_cnt]);
 endproperty
 data_out_ver_1: assert property(data_out_ver) else $error("Assertion failed - Output data at p[osition %d do not match the input ones data OUT = %h while data = %h",read_cnt,data_OUT[read_cnt],data[read_cnt]);
 
 //check output
 property data_in_ver;
-   @(negedge clk) disable iff (!rst_n && !full)
+   @(negedge clk) disable iff (!rst_n && !fullA)
    not(data_in[write_cnt] == data[write_cnt]);
 endproperty
 data_in_ver_1: assert property(data_in_ver) else $error("Assertion failed - FIFO Input data do not match the randomly generated inputs");

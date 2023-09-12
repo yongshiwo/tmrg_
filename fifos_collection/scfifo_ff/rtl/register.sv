@@ -29,7 +29,6 @@ module register #(
 // Triplication commands
 //=============================================================================
 // tmrg default triplicate
-// tmrg do_not_triplicate clk
 // tmrg do_not_triplicate rst_n
 // tmrg do_not_triplicate sclr
 // tmrg do_not_triplicate sload
@@ -39,6 +38,10 @@ module register #(
 //=============================================================================
 
 logic [DATAWIDTH-1:0] reg_out;
+wire  [DATAWIDTH-1:0] reg_outVoted = reg_out;                  // creates voters for register reg_out
+wire                  tmrError     = 1'b0;                     // uses voting error output
+wire                  sloadInt     = sload|tmrError;
+wire [DATAWIDTH-1:0]  reg_outNext  = (sload)? data_in:data_out;
 
 genvar i;
 
@@ -46,7 +49,7 @@ genvar i;
 //                            Combinational logic
 //============================================================================
 
-   assign data_out = reg_out;
+assign data_out = reg_outVoted;
 
 //=============================================================================
 //                               Sequential Logic
@@ -61,17 +64,14 @@ generate
         reg_out[i] <= RESET_VALUE[i];
       else if (sclr)
         reg_out[i] <= RESET_VALUE[i];
-      else if (sload)
-        reg_out[i] <= data_in[i];
+      //else if (sload)
+      //  reg_out[i] <= data_in[i];
+      else if (sloadInt)
+        reg_out[i] <= reg_outNext[i];
       else
         reg_out[i] <= data_out[i];
     end
   end
 endgenerate
-
-//=============================================================================
-//                               Internal Modules
-//=============================================================================
-
 
 endmodule

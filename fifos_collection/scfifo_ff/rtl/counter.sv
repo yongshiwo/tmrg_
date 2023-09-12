@@ -34,7 +34,6 @@ module counter#(
 // Triplication commands
 //=============================================================================
 // tmrg default triplicate
-// tmrg do_not_triplicate clk
 // tmrg do_not_triplicate rst_n
 // tmrg do_not_triplicate sclr
 // tmrg do_not_triplicate sset
