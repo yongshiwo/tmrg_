@@ -50,6 +50,8 @@ module sbb_periphery_interfaces_wrapper (
     input wire en_i  // d2s or s2d enable
 );
 
+  // tmrg default do_not_triplicate
+
   sbb_periphery_interface sbb_periphery_interface (
       .sbb_clk_p_i(sbb_clk_p_i),
       .sbb_clk_n_i(sbb_clk_n_i),
@@ -76,4 +78,5 @@ module sbb_periphery_interfaces_wrapper (
       .sbb_tx_cal_i(sbb_tx_cal_i),
       .en_i(en_i)
   );
+
 endmodule

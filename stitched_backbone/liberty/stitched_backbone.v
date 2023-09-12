@@ -24,11 +24,10 @@
 // verilog_lint: waive-start macro-name-style
 
 `timescale 1ps / 1ps
-
+/*
 `ifndef __SBB_RX_D2S__V__
 `define __SBB_RX_D2S__V__
 `define SBB_RX_D2S(s_o, d_p_i, d_n_i) \
-    assign #(1: 2: 3) s_o = d_p_i == ~d_n_i ? d_p_i : 1'bx;
 `endif
 
 `ifndef __SBB_TX_S2D__V__
@@ -37,7 +36,7 @@
     assign #(1: 2: 3) d_p_o = s_i;\
     assign #(1: 2: 3) d_n_o = ~s_i;
 `endif
-
+*/
 /// /// /// /// /// /// /// /// /// /// /// /// /// /// /// /// /// /// /// ///
 `celldefine
 module sbb_periphery_interface (
@@ -69,15 +68,20 @@ module sbb_periphery_interface (
     input wire en_i
 );
 
-  // s'ynopsys translate_off
-  `SBB_RX_D2S(sbb_clk_o, sbb_clk_p_i, sbb_clk_n_i)
-  `SBB_RX_D2S(sbb_rst_bar_o, sbb_rst_bar_p_i, sbb_rst_bar_n_i)
-  `SBB_RX_D2S(sbb_sync_o, sbb_sync_p_i, sbb_sync_n_i)
-  `SBB_RX_D2S(sbb_scclk_o, sbb_scclk_p_i, sbb_scclk_n_i)
-  `SBB_RX_D2S(sbb_scwr_o, sbb_scwr_p_i, sbb_scwr_n_i)
-  `SBB_TX_S2D(sbb_scrd_i, sbb_scrd_p_o, sbb_scrd_n_o)
-  `SBB_TX_S2D(sbb_tx_data_i, sbb_tx_data_p_o, sbb_tx_data_n_o)
-  // s'ynopsys translate_on
+  // tmrg do_not_touch
+
+  // RX
+  assign #(1: 2: 3) sbb_clk_o       = sbb_clk_p_i == ~sbb_clk_n_i ? sbb_clk_p_i : 1'bx;
+  assign #(1: 2: 3) sbb_rst_bar_o   = sbb_rst_bar_p_i == ~sbb_rst_bar_n_i ? sbb_rst_bar_p_i : 1'bx;
+  assign #(1: 2: 3) sbb_sync_o      = sbb_sync_p_i == ~sbb_sync_n_i ? sbb_sync_p_i : 1'bx;
+  assign #(1: 2: 3) sbb_scclk_o     = sbb_scclk_p_i == ~sbb_scclk_n_i ? sbb_scclk_p_i : 1'bx;
+  assign #(1: 2: 3) sbb_scwr_o      = sbb_scwr_p_i == ~sbb_scwr_n_i ? sbb_scwr_p_i : 1'bx;
+
+  // TX
+  assign #(1: 2: 3) sbb_scrd_p_o    = sbb_scrd_i;
+  assign #(1: 2: 3) sbb_scrd_n_o    = ~sbb_scrd_i;
+  assign #(1: 2: 3) sbb_tx_data_p_o = sbb_tx_data_i;
+  assign #(1: 2: 3) sbb_tx_data_n_o = ~sbb_tx_data_i;
 
 endmodule
 `endcelldefine

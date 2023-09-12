@@ -18,15 +18,16 @@
 module periphery_physics_data_test;
 
 
-    parameter NumberOfDoubleCols = 78;
-    parameter NumberOfRows          = 427;
-    parameter AddrBitWidth           = $clog2(NumberOfRows) + 1;
-    parameter FifoDepth              = 128;
-    parameter ModeOfOperation        = 1'b1;
+    parameter FifoDepth          = 128;
+    parameter NumberOfCols       = 156;
+    parameter NumberOfRows       = 427;
+    parameter NumberOfDoubleCols = NumberOfCols / 2;
+    parameter AddrBitWidth       = $clog2(NumberOfRows) + 1;
+    parameter ModeOfOperation    = 1'b1;
 
-    localparam Clk2usPer             = 2_010_000;
-    localparam Clk160MPeriod         =     6_250;
-    localparam Clk2M5Period          =   400_000;
+    localparam Clk2usPer         = 2_010_000;
+    localparam Clk160MPeriod     =     6_250;
+    localparam Clk2M5Period      =   400_000;
 
     //Communication link word parameters
     localparam MSBData = 1'b0;
@@ -68,7 +69,7 @@ module periphery_physics_data_test;
     `endif
     `ifndef NETLIST
         #(
-        .NumberOfCols(2*NumberOfDoubleCols),
+        .NumberOfCols(NumberOfCols),
         .NumberOfRows(NumberOfRows),
         .FifoDepth(FifoDepth)
     )
@@ -104,7 +105,7 @@ module periphery_physics_data_test;
 
   // pixel matrix model
   pixel_matrix_hl_model #(
-    .NumberOfCols(NumberOfDoubleCols*2),
+    .NumberOfCols(NumberOfCols),
     .NumberOfRows(NumberOfRows)
   ) pixel_matrix (
     // inouts
@@ -120,7 +121,7 @@ module periphery_physics_data_test;
        .perip_dpulse_sel_i(1'b0),
 
        .perip_cfg_data_i(1'b0),
-       .perip_cfg_col_sel_i({(NumberOfDoubleCols*2){1'b0}}),
+       .perip_cfg_col_sel_i({(NumberOfCols){1'b0}}),
        .perip_cfg_pulse_en_i(1'b0),
        .perip_cfg_mask_i(1'b0),
        .perip_cfg_row_addr_i({$clog2(NumberOfRows){1'b0}}),
@@ -154,6 +155,7 @@ module periphery_physics_data_test;
 
   assign sbb_clk = clk160;
   assign sbb_sync = clk_2u_clk;
+  assign sbb_scclk = clk2M5;
 
   reg [15:0] sc_to_send;
 
@@ -167,10 +169,6 @@ module periphery_physics_data_test;
 
 
   //Variables for reading input data
-  integer collisions_pileup;
-  int fd_data_in;
-  parameter string DATA_IN_TXT = {"pixel_hits.txt"};
-  integer input_data;
   integer num_pixel_hits [3] [$];
   int i;
 
@@ -210,9 +208,6 @@ module periphery_physics_data_test;
 
 
     for (tb_index = 0; tb_index < 2; tb_index = tb_index + 1 ) begin
-
-
-
       //Assign values to mode selection
       `ifdef TMR
          force dut.cfg_rw_clock_config__base_clk_rateA = tb_index;
@@ -230,10 +225,13 @@ module periphery_physics_data_test;
          force dut.cfg_rw_integration_window_config__intg_window_mode = 0;
       `endif
 
-
-
       //Align to clock speed
+      repeat (500) @(posedge clk160); #1;
       re_align = 1;
+
+      repeat (500) @(posedge clk160); #1;
+      initial_strobe = 0;
+      start_strobe = 7'bxxxxxxx;
 
       repeat (500) @(posedge clk160); #1;
       $display("[%tps] Start of idle in cfg_wr_base_clk_rate_i '%d'", $realtime, tb_index);
@@ -244,61 +242,8 @@ module periphery_physics_data_test;
       // hardcoded stimuli
       repeat (500) @(posedge clk160); #1;
       $display("[%tps] Start of hit injection in cfg_wr_base_clk_rate_i '%d'", $realtime, tb_index);
-
-      //This fork reads the data from the text file where physics data is stored
-      fork begin
-
-
-       //Try to open the file
-       fd_data_in = $fopen(DATA_IN_TXT, "r");
-
-
-       forever begin
-         `ifdef TMR
-            @(posedge periphery_physics_data_test.dut.frame_pulseA);
-         `else
-            @(posedge periphery_physics_data_test.dut.frame_pulse);
-
-         `endif
-
-
-         if(initial_strobe == 0) begin
-           `ifdef TMR
-             start_strobe = dut.cfg_ro_intg_window_counterA[7:0];
-           `else
-             start_strobe = dut.cfg_ro_intg_window_counter[7:0];
-           `endif
-
-         end
-
-         initial_strobe = 1;
-
-         //read collision pile-up value from file
-         $fscanf(fd_data_in, "%0d", collisions_pileup);
-
-
-
-         //Read all values of the different regions
-         for (i = 0; i < 3; i = i + 1) begin
-            $fscanf(fd_data_in, "%0d", input_data);
-            num_pixel_hits[i].push_back(input_data);
-         end
-
-        end
-      end
-      join_none
-
       `include "physics_data_test.stimuli"
-      disable fork;
-
-      $fclose(fd_data_in);
-      repeat (10000) @(posedge clk160); #1;
-      initial_strobe = 0;
-      start_strobe = 7'bxxxxxxx;
-
-
-
-
+      $display("[%tps] end   of hit injection in cfg_wr_base_clk_rate_i '%d'", $realtime, tb_index);
 
     end
 
@@ -477,7 +422,7 @@ module periphery_physics_data_test;
         rx_tile_trailer = 0;
         rx_tile_header = 0;
         rx_data = 0;
-    comparing_start = 0;
+        comparing_start = 0;
 
         repeat(8) @(posedge rec_idle);
           re_align = 0;

@@ -17,7 +17,7 @@ def log_ctimes(file_list):
 def update_required(in_files, out_files):
     """Checks whether an update is required for two sets of files
     A rule update is required whenever the newest input file is more recent than the oldest output file.
-    
+
     The callee must ensure that all provided files exist in the file system.
 
     Symlinks are removed from the list of input files, as they don't have their own creation time.
@@ -412,6 +412,7 @@ def tmr_impl_run(target_name, test_name, rule, force):
     src_files = []
     tpl_dict["TMAKE_TOP"] = target["top"] + "TMR"
     # assume TMR has taken care of all includes, so RTL include dirs are not required anymore
+    tpl_dict["TMAKE_INCLUDE_DIRS"] = ""
     tmr_out_dir = os.path.join(target["dir"], "implementation", target_name, "tmr", "output")
     tmr_rtl_files = tmr_get_rtl_filenames(target_name)
     tmr_rtl_files = [os.path.join(tmr_out_dir, fname) for fname in tmr_rtl_files]

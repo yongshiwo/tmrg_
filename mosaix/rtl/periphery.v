@@ -71,6 +71,8 @@ module periphery #(
 
   // ///////////////////////////////////////////////////////////////////////////////////////////////
   // tmrg default triplicate
+
+  // do not triplicate IOs
   // tmrg do_not_triplicate tile_addr_i
   // tmrg do_not_triplicate sbb_clk_p_i
   // tmrg do_not_triplicate sbb_clk_n_i
@@ -95,14 +97,17 @@ module periphery #(
   // tmrg do_not_triplicate perip_clr_int_o
   // tmrg do_not_triplicate perip_clr_ro_o
   // tmrg do_not_triplicate perip_hit_row_addr_i
-  // tmrg do_not_triplicate perip_frame_o
-  // tmrg do_not_triplicate perip_pix_rst_o
-  // tmrg do_not_triplicate perip_clr_int_o
-  // tmrg do_not_triplicate perip_clr_ro_o
-  // tmrg do_not_triplicate perip_hit_row_addr_i
   // tmrg do_not_triplicate perip_hit_valid_i
-  // tmrg do_not_triplicate clk_base_fifo
+  // tmrg do_not_triplicate perip_pulse_cmd_o
+  // tmrg do_not_triplicate perip_dpulse_sel_o
+  // tmrg do_not_triplicate perip_cfg_data_o
+  // tmrg do_not_triplicate perip_cfg_col_sel_o
+  // tmrg do_not_triplicate perip_cfg_pulse_en_o
+  // tmrg do_not_triplicate perip_cfg_mask_o
+  // tmrg do_not_triplicate perip_cfg_row_addr_o
 
+  // do not triplicate internal signals
+  // tmrg do_not_triplicate clk_base_fifo
 
   // wire definitions
   wire rst;
@@ -162,9 +167,15 @@ module periphery #(
   assign sbb_scrd = sc_tile_periphery_rd | ubias_scrd_i;
 
   // ubias interface
-  assign ubias_scclk_o = sbb_scclk;
-  assign ubias_scrst_o = rst;
-  assign ubias_scwr_o = sbb_scwr;
+  wire ubias_scclk;  // stage for tmrg voting
+  wire ubias_scrst;  // stage for tmrg voting
+  wire ubias_scwr;  // stage for tmrg voting
+  assign ubias_scclk = sbb_scclk;
+  assign ubias_scrst = rst;
+  assign ubias_scwr = sbb_scwr;
+  assign ubias_scclk_o = ubias_scclk;
+  assign ubias_scrst_o = ubias_scrst;
+  assign ubias_scwr_o = ubias_scwr;
 
   // ////////////////////////////////////////////////////////////////
 

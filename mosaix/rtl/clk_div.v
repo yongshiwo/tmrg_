@@ -33,7 +33,6 @@ module clk_div (
 );
 
   //tmrg default triplicate
-  //tmrg do_not_triplicate clk_i
   //tmrg do_not_triplicate clk_base_fifo_o
 
   reg  [5:0] div;

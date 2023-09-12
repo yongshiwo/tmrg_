@@ -1,13 +1,16 @@
 """ Generate stimuli for pixel matrix model physics data test  """
 import math
 import random
+import sys
 import numpy as np
 
 # pylint: disable=consider-using-with, unused-variable, R0801
 
 # Files name
-PIXEL_HITS_FILE = "pixel_hits.txt"
-
+if len(sys.argv) != 2:
+    PIXEL_HITS_FILE = "pixel_hits.txt"
+else:
+    PIXEL_HITS_FILE = sys.argv[1]
 
 #### Settings
 # [ int( 10e5), int( 5e5), int( 3.3e5), int( 2e5), int( 1e5)] # in s, strobe frequencies supported
