@@ -54,21 +54,21 @@ test(
 
 try:
     target(
-        name="lec_implementation",
-        top="lec_implementation",
+        name="lec_netlist",
+        top="lec_netlist",
         rtl_files=["implementation/lec/impl/output/lec.v"] + gwt_model_files,
         libs=["TPS65ISC_STD_12T_1P2V_LVT"]
     )
 
     env(
-    name="lec_implementation_env",
-    target="lec_implementation",
+    name="lec_netlist_env",
+    target="lec_netlist",
     vrf_files=[]
     )
 
     test(
     name="sanity_test",
-    includes=["lec_implementation_env"],
+    includes=["lec_netlist_env"],
     vrf_files=["vrf/verilog/testbench.v"],
     default_sim="xcelium"
     )
