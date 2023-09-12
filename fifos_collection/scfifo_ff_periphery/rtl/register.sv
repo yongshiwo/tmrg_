@@ -38,7 +38,10 @@ module register #(
 //=============================================================================
 
 logic [DATAWIDTH-1:0] reg_out;
-wire  [DATAWIDTH-1:0] reg_outVoted = reg_out;  // create voters for register reg_out
+wire  [DATAWIDTH-1:0] reg_outVoted = reg_out;                  // creates voters for register reg_out
+wire                  tmrError     = 1'b0;                     // uses voting error output
+wire                  sloadInt     = sload|tmrError;
+wire [DATAWIDTH-1:0]  reg_outNext  = (sload)? data_in:data_out;
 
 genvar i;
 
@@ -61,8 +64,10 @@ generate
         reg_out[i] <= RESET_VALUE[i];
       else if (sclr)
         reg_out[i] <= RESET_VALUE[i];
-      else if (sload)
-        reg_out[i] <= data_in[i];
+      //else if (sload)
+      //  reg_out[i] <= data_in[i];
+      else if (sloadInt)
+        reg_out[i] <= reg_outNext[i];
       else
         reg_out[i] <= data_out[i];
     end
