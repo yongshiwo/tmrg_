@@ -4,6 +4,7 @@
 
 import os
 from string import Template
+import shutil
 
 # pylint: disable=line-too-long
 
@@ -99,6 +100,7 @@ filenames = [
     "CERN_MIC_TJ65_COMMON/cdslibs/TPS65ISC_TPSCo_IO_LIB/W60_NP_6M2Y_33V_LIB/nldm/io_W60_NP_3p3v_SKEW2.lib",
 ]
 
+shutil.rmtree(PREFIX)
 for filename in filenames:
     os.makedirs(os.path.dirname(PREFIX + filename), exist_ok=True)
     os.mknod(PREFIX + filename)
@@ -121,6 +123,15 @@ for filename, cellname_prefix in [
             "data": Template(
                 """
     `timescale 1ps/1ps
+    module ${cellname_prefix}GCLRD1(GCK, CK, E);
+      input CK, E;
+      output GCK;
+      // tmrg translate off
+      reg E_LATCH;
+      always @(negedge CK) E_LATCH <= #1 E;
+      assign GCK = CK&E_LATCH;
+      // tmrg translate on
+    endmodule
     module ${cellname_prefix}GCLRD4(GCK, CK, E);
       input CK, E;
       output GCK;
@@ -134,6 +145,20 @@ for filename, cellname_prefix in [
       output ZN;
       // tmrg translate off
       assign ZN = 1'b0;
+      // tmrg translate on
+    endmodule
+    module ${cellname_prefix}CLKBUFD16(A, Y);
+      input A;
+      output Y;
+      // tmrg translate off
+      assign Y = A;
+      // tmrg translate on
+    endmodule
+    module ${cellname_prefix}CLKBUFD4(A, Y);
+      input A;
+      output Y;
+      // tmrg translate off
+      assign Y = A;
       // tmrg translate on
     endmodule
     """

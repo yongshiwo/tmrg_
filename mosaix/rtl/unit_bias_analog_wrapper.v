@@ -20,7 +20,7 @@
 **                                                                             *
 ********************************************************************************/
 
-`timescale 1ps / 1ps
+
 module unit_bias_analog_wrapper (
     inout wire imon_io,
     inout wire vmon_io,

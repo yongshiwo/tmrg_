@@ -20,7 +20,7 @@
 **                                                                             *
 ********************************************************************************/
 
-`timescale 1ps / 1ps
+
 module pm_unit #(
     parameter SensorTileIndex = 0,
     parameter Top1Bottom0     = 1

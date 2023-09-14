@@ -10,6 +10,22 @@ from subprocess import Popen, list2cmdline
 
 # pylint: skip-file
 
+# slow_control compilation tests
+slow_control_endpoints_compilation_tests = []
+for sc_endpoint in [
+    f.split(".")[0]
+    for f in os.listdir(os.path.join(os.getenv("MOSAIX_GIT_ROOT"), "slow_control/rdl"))
+]:
+    slow_control_endpoints_compilation_tests.append(
+        {
+            "dir": "slow_control",
+            "cmd": "tmake -t debug_test " + sc_endpoint + "_endpoint-vrf",
+            "simulator_options": {"icarus": "-g2012", "questa": "-mfcu"},
+            "info": sc_endpoint + "_endpoint compilation test",
+        },
+    )
+    # missing TMR tests, to be added with https://gitlab.cern.ch/mosaix/mosaix_rtl/-/merge_requests/32
+
 tests = {
     "generic": [
         {
@@ -18,6 +34,64 @@ tests = {
             "simulator_options": {"icarus": "-g2012", "questa": "-mfcu"},
             "info": "counter example",
         },
+    ],
+    "physics_data_test": [
+        {
+            "dir": "mosaix",
+            "cmd": "tmake sensor_tile-vrf -t physics_data_test",
+            "simulator_options": {"icarus": "-g2012", "questa": "-mfcu"},
+            "info": "physics test sensor tile",
+        },
+    ],
+    "fifo_collection": [
+        {
+            "dir": "fifos_collection/CW_fifo_s1_sf",
+            "cmd": "tmake -t CW_fifo_s1_sf_sanity_check_LVT_12T CW_fifo_s1_sf_LVT_12T-vrf",
+            "simulator_options": {"icarus": "-g2012", "questa": "-mfcu"},
+            "info": "CW_fifo_s1_sf sanity test",
+        },
+        {
+            "dir": "fifos_collection/scfifo_ff",
+            "cmd": "tmake -t ff-based_fifo_test scfifo_ff-vrf",
+            "simulator_options": {"icarus": "-g2012", "questa": "-mfcu"},
+            "info": "scfifo_ff sanity test",
+        },
+        {
+            "dir": "fifos_collection/scfifo_lat",
+            "cmd": "tmake -t lat-based_fifo_test scfifo_lat-vrf",
+            "simulator_options": {"icarus": "-g2012", "questa": "-mfcu"},
+            "info": "scfifo_lat sanity test",
+        },
+        # missing tmr test, to the chosen FIFO
+    ],
+    "lec": [
+        {
+            "dir": "left_endcap",
+            "cmd": "tmake -t sanity_test lec-vrf",
+            "simulator_options": {"icarus": "-g2012", "questa": "-mfcu"},
+            "info": "LEC sanity test",
+        },
+        # missing tmr test
+    ],
+    "slow_control": [
+        # Add other tests here
+    ]
+    + slow_control_endpoints_compilation_tests,
+    "mosaix": [
+        {
+            "dir": "mosaix",
+            "cmd": "tmake -t sanity_test sensor_tile-vrf",
+            "simulator_options": {"icarus": "-g2012", "questa": "-mfcu"},
+            "info": "sensor_tile sanity_test",
+        },
+        # waiting for LEC @Piotr
+        # {
+        #    "dir": "mosaix",
+        #    "cmd": "tmake -t sanity_test mosaix-vrf",
+        #    "simulator_options": {"icarus": "-g2012", "questa": "-mfcu"},
+        #    "info": "mosaix sanity_test",
+        # },
+        # missing tmr test
     ],
     "uvm": [
         # {

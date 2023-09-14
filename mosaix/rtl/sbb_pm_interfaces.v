@@ -20,7 +20,7 @@
 **                                                                             *
 ********************************************************************************/
 
-`timescale 1ps / 1ps
+
 module sbb_pm_interfaces (
     input  wire [4:0] sbb_addr_p_i,
     input  wire [4:0] sbb_addr_n_i,

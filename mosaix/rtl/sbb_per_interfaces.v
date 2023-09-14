@@ -20,7 +20,7 @@
 **                                                                             *
 ********************************************************************************/
 
-`timescale 1ps / 1ps
+
 module sbb_per_interfaces (
     input  wire sbb_clk_p_i,
     input  wire sbb_clk_n_i,
