@@ -5,6 +5,7 @@ from tmake import target, test, use, load
 load("../tools/tmake_tpsco65isc_flowkit")   # load the flow external to tmake repo
 use("tpsco65isc_flowkit")                            # use the loaded flow
 load("../tools/tpsco65isc_base/tmake_tpsco65isc") # load tpsco65isc library manifest
+load("vrf/uvm/slow_control_uvc")
 
 use("tmrg")
 use("sim")
