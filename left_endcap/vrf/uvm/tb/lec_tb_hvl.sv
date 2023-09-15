@@ -32,5 +32,6 @@ module lec_tb_hvl #(
         .REG_DATA_WIDTH(16),
         .IS_ACTIVE(IS_ACTIVE)
     ) pm_ti (pm_if);
+
 endmodule
 `endif

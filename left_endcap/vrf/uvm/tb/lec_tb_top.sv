@@ -6,7 +6,10 @@ module lec_tb_top;
 
     lec_tb_if  tb_if();
     lec_tb_hdl tb_hdl(tb_if);
-    lec_tb_hvl tb_hvl(tb_if);
+    lec_tb_hvl #(
+        .IS_ACTIVE(1'b1),
+        .ENV_PATH("uvm_test_top.env")
+    )tb_hvl(tb_if);
 
     initial run_test();
 endmodule

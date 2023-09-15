@@ -2,6 +2,9 @@
 `define _LEC_VSQR__SV
 class lec_vsqr extends uvm_sequencer;
 
+    slow_control_sequencer sc_sqr;
+    slow_control_sequencer pm_sqr;
+
     `uvm_sequencer_utils(lec_vsqr)
 
     function new (string name="lec_vsqr", uvm_component parent);

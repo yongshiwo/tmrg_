@@ -71,7 +71,7 @@ module slow_control_ti #(
         cfg.has_scoreboard = HAS_SCOREBOARD;
         cfg.reg_addr_width = REG_ADDR_WIDTH;
         cfg.reg_data_width = REG_DATA_WIDTH;
-        uvm_config_db #(slow_control_agent_cfg)::set(null, PATH, "cfg", cfg);
+        uvm_config_db #(slow_control_agent_cfg)::set(null, {PATH,"*"}, "cfg", cfg);
     end
 
 

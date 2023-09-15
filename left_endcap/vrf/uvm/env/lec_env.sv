@@ -23,6 +23,8 @@ class lec_env extends uvm_env;
     endfunction
 
     virtual function void connect_phase(uvm_phase phase);
+        vsqr.sc_sqr = sc_agent.sequencer;
+        vsqr.pm_sqr = pm_agent.sequencer;
     endfunction
 
     virtual task run_phase(uvm_phase phase);
