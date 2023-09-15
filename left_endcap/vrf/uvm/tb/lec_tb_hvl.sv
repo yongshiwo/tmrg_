@@ -18,9 +18,19 @@ module lec_tb_hvl #(
     assign tb_if.GRSTB_n = ~tb_if.GRSTB_p;
 
     slow_control_if sc_if();
-    slow_control_ti sc_ti(sc_if);
+    slow_control_ti #(
+        .PATH({ENV_PATH,".sc_agent"}),
+        .REG_ADDR_WIDTH(7),
+        .REG_DATA_WIDTH(16),
+        .IS_ACTIVE(IS_ACTIVE)
+    ) sc_ti (sc_if);
 
     slow_control_if pm_if();
-    slow_control_ti pm_ti(pm_if);
+    slow_control_ti #(
+        .PATH({ENV_PATH,".pm_agent"}),
+        .REG_ADDR_WIDTH(7),
+        .REG_DATA_WIDTH(16),
+        .IS_ACTIVE(IS_ACTIVE)
+    ) pm_ti (pm_if);
 endmodule
 `endif

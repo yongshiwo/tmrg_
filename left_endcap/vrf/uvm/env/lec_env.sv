@@ -2,8 +2,10 @@
 `define _LEC_ENV__SV
 class lec_env extends uvm_env;
 
-    lec_env_cfg cfg;
-    lec_vsqr    vsqr;
+    lec_env_cfg         cfg;
+    lec_vsqr            vsqr;
+    slow_control_agent  sc_agent;
+    slow_control_agent  pm_agent;
 
     `uvm_component_utils(lec_env)
 
@@ -16,6 +18,8 @@ class lec_env extends uvm_env;
             `uvm_fatal("LEC_ENV", "Configuration object is not set properly")
         end
         vsqr = lec_vsqr::type_id::create("vsqr", this);
+        sc_agent = slow_control_agent::type_id::create("sc_agent", this);
+        pm_agent = slow_control_agent::type_id::create("pm_agent", this);
     endfunction
 
     virtual function void connect_phase(uvm_phase phase);
