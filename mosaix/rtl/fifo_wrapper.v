@@ -54,16 +54,17 @@ module fifo_wrapper #(
       .FIFO_DEPTH(depth),
       .BIT_WIDTH (width)
   ) scfifo_inst (
-      .clk(clk),
-      .rst_n(rst_n),
-      .data_in(data_in),
-      .read_en(~pop_req_n),
+      .clk     (clk),
+      .clk_nt  (clk),          // TODO: add a seperate input wire to the wrapper for the clk_nt
+      .rst_n   (rst_n),
+      .data_in (data_in),
+      .read_en (~pop_req_n),
       .write_en(~push_req_n),
       .data_out(data_out),
-      .empty(empty),
-      .afull(almost_full),
-      .full(full),
-      .error(error)
+      .empty   (empty),
+      .afull   (almost_full),
+      .full    (full),
+      .error   (error)
   );
   assign almost_empty = empty;
 
