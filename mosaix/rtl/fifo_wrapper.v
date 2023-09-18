@@ -56,7 +56,6 @@ module fifo_wrapper #(
   ) scfifo_inst (
       .clk(clk),
       .rst_n(rst_n),
-      .sclr(1'b0),
       .data_in(data_in),
       .read_en(~pop_req_n),
       .write_en(~push_req_n),
