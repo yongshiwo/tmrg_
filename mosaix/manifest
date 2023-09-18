@@ -2,8 +2,6 @@
 mosaix manifest
 """
 
-import os
-import subprocess
 from tmake import use, target, env, test, load
 
 load("../tools/tmake_tpsco65isc_flowkit")         # load the flow external to tmake repo
@@ -93,65 +91,39 @@ target(
     includes=[
         "scfifo_ff",
         "sc_tile_periphery_endpoint",
-    ],
-    libs=[
-        "TPS65ISC_STD_12T_1P2V_LVT",
-        "stitched_backbone",
-    ]
-)
-target(
-    name="peripheryFloorplan",
-    top="periphery",
-    rtl_files=periphery_rtl_files,
-    includes=[
-        "scfifo_ff",
-        "sc_tile_periphery_endpoint",
         "sbb_periphery_interface",
     ],
     libs=[
         "TPS65ISC_STD_12T_1P2V_LVT",
+        #"stitched_backbone",        # to be enabled by removing "sbb_periphery_interface"
     ]
 )
-
-for flavour in ["", "Floorplan"]:
-    env(
-        name="periphery"+flavour+"_base_env",
-        target="periphery"+flavour,
-        vrf_files=[],
-        vrf_incdirs=["vrf/verilog"],
-    )
-    test(
-        name="compilation_test",
-        includes=["periphery"+flavour+"_base_env"],
-        vrf_files=["vrf/verilog/compilation_test.v"],
-        default_sim="xcelium"
-    )
-    test(
-        name="physics_data_test",
-        includes=["periphery"+flavour+"_base_env"],
-        vrf_files=["vrf/verilog/periphery_physics_data_test.v"],
-        vrf_libs=["pixel_matrix_hl_model"],
-        default_sim="xcelium"
-    )
-    test(
-        name="power_analysis",
-        includes=["periphery"+flavour+"_base_env"],
-        vrf_files=["vrf/verilog/periphery_power_analysis.sv"],
-        vrf_libs=["pixel_matrix_hl_model"],
-        default_sim="xcelium"
-    )
-
-# Generation of test stimuli
-if not os.path.isfile("vrf/verilog/physics_data_test.stimuli"):
-    subprocess.run(
-        ["python", "scripts/pixel_hit_generator.py", "vrf/verilog/pixel_hits.txt"], check=True
-        )
-    subprocess.run(
-        ["python", "scripts/pixel_hit_matrix_injection.py", "vrf/verilog/pixel_hits.txt",
-         "vrf/verilog/physics_data_test.stimuli"], check=True)
-    subprocess.run(
-        ["rm",  "vrf/verilog/pixel_hits.txt"], check=True
-        )
+env(
+    name="periphery_base_env",
+    target="periphery",
+    vrf_files=[],
+    vrf_incdirs=["vrf/verilog"],
+)
+test(
+    name="compilation_test",
+    includes=["periphery_base_env"],
+    vrf_files=["vrf/verilog/compilation_test.v"],
+    default_sim="xcelium"
+)
+test(
+    name="physics_data_test",
+    includes=["periphery_base_env"],
+    vrf_files=["vrf/verilog/periphery_physics_data_test.v"],
+    vrf_libs=["pixel_matrix_hl_model"],
+    default_sim="xcelium"
+)
+test(
+    name="power_analysis",
+    includes=["periphery_base_env"],
+    vrf_files=["vrf/verilog/periphery_power_analysis.sv"],
+    vrf_libs=["pixel_matrix_hl_model"],
+    default_sim="xcelium"
+)
 
 # #####################################################################
 # Sensor unit

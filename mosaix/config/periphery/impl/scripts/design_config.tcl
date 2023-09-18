@@ -33,10 +33,13 @@ create_flow_step -name init_floorplan -owner design {
   if {![string is space [get_flow_config init_floorplan_file]]} {
       <%? {init_floorplan_file} return "read_floorplan [get_flow_config init_floorplan_file]" %>
   } else {
-      # estimate an initial floorplan; credit card size
-      create_floorplan -site $floorplan_site -core_density_size 0.4 0.5 14.0 14.0 14.0 14.0
+      # estimate an initial floorplan; credit card size; 10um spacing
+      create_floorplan -core_margins_by die -site $floorplan_site -die_size \
+              [expr (10833 - 22.6*10)/3 - 10] \
+              [expr 20.8*10 - 10] \
+              0 0 0 0
       # place IO pins
-      write_io_file -locations -template /dev/null
+      source ../config/pin_placement.tcl
       # add power rails and stripes
       add_rings \
         -nets {VDD VSS} -type core_rings -follow core \
