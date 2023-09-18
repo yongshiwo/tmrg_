@@ -12,6 +12,7 @@ timeprecision 1ps;
 localparam clock_period = 32;
 localparam depth = 100;
 localparam bitwidth = 18;
+localparam afull_cnt = 98;
 localparam bitwidth_ctrl = 3;
 
 
@@ -22,7 +23,6 @@ localparam bitwidth_ctrl = 3;
 // Inputs
 logic                     clk;
 logic                     rst_n;
-logic                     sclr;
 logic [bitwidth-1:0]      wr_data_loc_in;
 logic [bitwidth_ctrl-1:0] wr_data_ctr_in;
 logic                     read_en;
@@ -30,7 +30,7 @@ logic                     write_en;
 
 // Outputs
 logic                     emptyA,emptyB,emptyC;
-logic [bitwidth-1:0]      rd_data_loc_out;
+logic [bitwidth-1:0]      rd_data_loc_outA,rd_data_loc_outB,rd_data_loc_outC;
 logic [bitwidth_ctrl-1:0] rd_data_ctr_outA,rd_data_ctr_outB,rd_data_ctr_outC;
 logic                     fullA,fullB,fullC;
 logic                     afullA,afullB,afullC;
@@ -42,15 +42,19 @@ logic                     errorA,errorB,errorC;
 `ifdef TMR
   scfifoTMR
   `ifndef NETLIST
-    #(.FIFO_DEPTH (depth), .BIT_WIDTH(bitwidth), .BIT_WIDTH_CTR(bitwidth_ctrl))
+    #(.FIFO_DEPTH (depth), .BIT_WIDTH(bitwidth), .AFULL_CNT(afull_cnt), .BIT_WIDTH_CTR(bitwidth_ctrl))
   `endif
   dut(
   .clkA (clk),
   .clkB (clk),
   .clkC (clk),
-  .rst_n (rst_n),
-  .sclr (sclr),
-  .wr_data_loc_in (wr_data_loc_in),
+  .clk_nt (clk),
+  .rst_nA (rst_n),
+  .rst_nB (rst_n),
+  .rst_nC (rst_n),
+  .wr_data_loc_inA (wr_data_loc_in),
+  .wr_data_loc_inB (wr_data_loc_in),
+  .wr_data_loc_inC (wr_data_loc_in),
   .wr_data_ctr_inA (wr_data_ctr_in),
   .wr_data_ctr_inB (wr_data_ctr_in),
   .wr_data_ctr_inC (wr_data_ctr_in),
@@ -63,7 +67,9 @@ logic                     errorA,errorB,errorC;
   .emptyA (emptyA),
   .emptyB (emptyB),
   .emptyC (emptyC),
-  .rd_data_loc_out (rd_data_loc_out),
+  .rd_data_loc_outA (rd_data_loc_outA),
+  .rd_data_loc_outB (rd_data_loc_outB),
+  .rd_data_loc_outC (rd_data_loc_outC),
   .rd_data_ctr_outA (rd_data_ctr_outA),
   .rd_data_ctr_outB (rd_data_ctr_outB),
   .rd_data_ctr_outC (rd_data_ctr_outC),
@@ -79,18 +85,18 @@ logic                     errorA,errorB,errorC;
 `else
   scfifo
   `ifndef NETLIST
-    #(.FIFO_DEPTH (depth), .BIT_WIDTH(bitwidth), .BIT_WIDTH_CTR(bitwidth_ctrl))
+    #(.FIFO_DEPTH (depth), .BIT_WIDTH(bitwidth), .AFULL_CNT(afull_cnt), .BIT_WIDTH_CTR(bitwidth_ctrl))
   `endif
   dut(
   .clk (clk),
+  .clk_nt (clk),
   .rst_n (rst_n),
-  .sclr (sclr),
   .wr_data_loc_in (wr_data_loc_in),
   .wr_data_ctr_in (wr_data_ctr_in),
   .read_en (read_en),
   .write_en (write_en),
   .empty (emptyA),
-  .rd_data_loc_out (rd_data_loc_out),
+  .rd_data_loc_out (rd_data_loc_outA),
   .rd_data_ctr_out (rd_data_ctr_outA),
   .full (fullA),
   .afull (afullA),
@@ -175,9 +181,7 @@ for (i=0; i<depth; i=i+1) begin
 end
  clk = 0;
  rst_n = 0;
- sclr  = 1;
- #102 sclr = 0;
-  rst_n = 1;
+ #102 rst_n = 1;
  #150000 $finish;
 end
 
@@ -236,7 +240,7 @@ always @(negedge clk) begin
     if (read_en && !emptyA && !write_en) begin
       if (read_cnt < (depth-1)) begin
         read_cnt = read_cnt + 1;
-        data_OUT[read_cnt] = rd_data_loc_out;
+        data_OUT[read_cnt] = rd_data_loc_outA;
         data_ctr_OUT[read_cnt] = rd_data_ctr_outA;
       end
       else begin

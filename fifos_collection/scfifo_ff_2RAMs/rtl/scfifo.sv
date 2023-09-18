@@ -11,15 +11,16 @@
 //=============================================================================
 
 module scfifo #(
-  parameter FIFO_DEPTH     = 100,  // change here the FIFO's depth
-  parameter BIT_WIDTH      = 22,   // change here the bit-width of each entry in the MEM where the location data will be stored
-  parameter BIT_WIDTH_CTR  = 3     // change here the bit-width of each entry in the MEM where the control data will be stored
+  parameter [9:0] FIFO_DEPTH = 100,            // change here the FIFO's depth
+  parameter [9:0] BIT_WIDTH  = 19,             // change here the bit-width of each FIFO entry (word)
+  parameter [9:0] AFULL_CNT  = FIFO_DEPTH - 1, // change here the counter for afull assertion
+  parameter BIT_WIDTH_CTR  = 3                 // change here the bit-width of each entry in the MEM where the control data will be stored
   )
 (
   // Inputs
   input                            clk,
+  input                            clk_nt,         // non-triplicated clock
   input                            rst_n,
-  input                            sclr,
   input        [BIT_WIDTH-1:0]     wr_data_loc_in, // write input data to the MEM where the location data will be stored
   input        [BIT_WIDTH_CTR-1:0] wr_data_ctr_in, // write input data to the MEM where the control data will be stored
   input                            read_en,
@@ -38,11 +39,7 @@ module scfifo #(
 // Triplication commands
 //=============================================================================
 // tmrg default triplicate
-
-// tmrg do_not_triplicate sclr
-// tmrg do_not_triplicate rst_n
-// tmrg do_not_triplicate wr_data_loc_in
-// tmrg do_not_triplicate rd_data_loc_out
+// tmrg do_not_triplicate clk_nt
 
 //=============================================================================
 //                               Internal Signals
@@ -52,14 +49,8 @@ logic [$clog2(FIFO_DEPTH):0] status_cnt;
 logic [$clog2(FIFO_DEPTH)-1:0] rd_pointer;
 logic [$clog2(FIFO_DEPTH)-1:0] wr_pointer;
 
-localparam [$clog2(FIFO_DEPTH):0] FULL_CNT  = FIFO_DEPTH;
-localparam [$clog2(FIFO_DEPTH):0] AFULL_CNT = FIFO_DEPTH - 1;
 localparam EMPTY_CNT = {($clog2(FIFO_DEPTH)+1){1'b0}};
 
-//=============================================================================
-// Triplication Voters
-//=============================================================================
-//wire rd_pointerVoted = rd_pointer;
 
 //=============================================================================
 //                              Combinational logic
@@ -67,8 +58,8 @@ localparam EMPTY_CNT = {($clog2(FIFO_DEPTH)+1){1'b0}};
 
 assign empty = &(~status_cnt);
 assign afull = (status_cnt >= AFULL_CNT);
-assign full = (status_cnt == FULL_CNT);
-assign error = (read_en && (status_cnt == EMPTY_CNT)) || (write_en && (status_cnt == FULL_CNT));
+assign full = (status_cnt == FIFO_DEPTH);
+assign error = (read_en && (status_cnt == EMPTY_CNT)) || (write_en && (status_cnt == FIFO_DEPTH));
 
 //=============================================================================
 //                              Internal Modules
@@ -83,8 +74,6 @@ read_ptr(
   // Inputs
   .clk(clk),
   .rst_n(rst_n),
-  .sclr(sclr),
-  .sset(1'b0),
   .down(1'b0),
   .up(read_en && !error),
   .init_reg(!error && full),
@@ -103,8 +92,6 @@ write_ptr(
   // Inputs
   .clk(clk),
   .rst_n(rst_n),
-  .sclr(sclr),
-  .sset(1'b0),
   .down(1'b0),
   .up(write_en && !error),
   .init_reg(empty && !error),
@@ -124,8 +111,6 @@ fifo_statuscnt(
   // Inputs
   .clk(clk),
   .rst_n(rst_n),
-  .sclr(sclr),
-  .sset(1'b0),
   .down(read_en && !error),
   .up(write_en && !error),
   .init_reg(1'b0),
@@ -140,13 +125,12 @@ ffbased_ram  #(
   .FIFO_DEPTH(FIFO_DEPTH),
   .BIT_WIDTH(BIT_WIDTH)
 )
-SPRAM(
+SPRAM_data(
   // Inputs
   .rst_n(rst_n),
-  .sclr(sclr),
   .A1(wr_pointer),
   .A2(rd_pointer),
-  .CEB1(clk),
+  .CEB1(clk_nt),
   .WEB1(!write_en),
   .REB1(read_en),
   .IO1(wr_data_loc_in),
@@ -163,7 +147,6 @@ ffbased_ram_ctrl  #(
 SPRAM_ctr(
   // Inputs
   .rst_n(rst_n),
-  .sclr(sclr),
   .A1(wr_pointer),
   .A2(rd_pointer),
   .CEB1(clk),

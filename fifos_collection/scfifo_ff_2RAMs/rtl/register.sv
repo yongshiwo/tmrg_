@@ -10,14 +10,13 @@
 
 module register #(
   // Parameters
-  parameter DATAWIDTH = 16,
+  parameter [9:0] DATAWIDTH = 16,
   parameter [DATAWIDTH - 1:0] RESET_VALUE = {DATAWIDTH{1'b0}}
 )
 (
   // Inputs
   input clk,
   input rst_n,
-  input sclr,
   input sload,
   input [DATAWIDTH-1:0] data_in,
 
@@ -29,9 +28,6 @@ module register #(
 // Triplication commands
 //=============================================================================
 // tmrg default triplicate
-// tmrg do_not_triplicate rst_n
-// tmrg do_not_triplicate sclr
-// tmrg do_not_triplicate sload
 
 //=============================================================================
 //                               Internal Signals
@@ -62,10 +58,6 @@ generate
     always_ff @ (posedge clk or negedge rst_n) begin: ff0
       if (!rst_n)
         reg_out[i] <= RESET_VALUE[i];
-      else if (sclr)
-        reg_out[i] <= RESET_VALUE[i];
-      //else if (sload)
-      //  reg_out[i] <= data_in[i];
       else if (sloadInt)
         reg_out[i] <= reg_outNext[i];
       else

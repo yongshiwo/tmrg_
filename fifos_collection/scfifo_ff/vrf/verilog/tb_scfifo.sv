@@ -12,6 +12,7 @@ timeprecision 1ps;
 localparam clock_period = 32;
 localparam depth = 100;
 localparam bitwidth = 22;
+localparam afull_cnt = depth - 2;
 
 //=============================================================================
 //                         Test Bench Internal Signals
@@ -26,11 +27,11 @@ logic read_en;
 logic write_en;
 
 // Outputs
-logic                     emptyA,emptyB,emptyC;
-logic [bitwidth-1:0]      data_out;
-logic                     fullA,fullB,fullC;
-logic                     afullA,afullB,afullC;
-logic                     errorA,errorB,errorC;
+logic                     emptyA, emptyB, emptyC;
+logic [bitwidth-1:0]      data_outA, data_outB, data_outC;
+logic                     fullA, fullB, fullC;
+logic                     afullA, afullB, afullC;
+logic                     errorA, errorB, errorC;
 
 //=============================================================================
 //                            DUT (Device Under Test)
@@ -38,15 +39,19 @@ logic                     errorA,errorB,errorC;
 `ifdef TMR
   scfifoTMR
   `ifndef NETLIST
-    #(.FIFO_DEPTH (depth), .BIT_WIDTH(bitwidth))
+    #(.FIFO_DEPTH (depth), .BIT_WIDTH(bitwidth), .AFULL_CNT(afull_cnt))
   `endif
   dut(
   .clkA (clk),
   .clkB (clk),
   .clkC (clk),
-  .rst_n (rst_n),
-  .sclr (sclr),
-  .data_in (data_in),
+  .clk_nt (clk),
+  .rst_nA (rst_n),
+  .rst_nB (rst_n),
+  .rst_nC (rst_n),
+  .data_inA (data_in),
+  .data_inB (data_in),
+  .data_inC (data_in),
   .read_enA (read_en),
   .read_enB (read_en),
   .read_enC (read_en),
@@ -56,7 +61,9 @@ logic                     errorA,errorB,errorC;
   .emptyA (emptyA),
   .emptyB (emptyB),
   .emptyC (emptyC),
-  .data_out (data_out),
+  .data_outA (data_outA),
+  .data_outB (data_outB),
+  .data_outC (data_outC),
   .fullA (fullA),
   .fullB (fullB),
   .fullC (fullC),
@@ -70,17 +77,17 @@ logic                     errorA,errorB,errorC;
 `else
   scfifo
   `ifndef NETLIST
-    #(.FIFO_DEPTH (depth), .BIT_WIDTH(bitwidth))
+    #(.FIFO_DEPTH (depth), .BIT_WIDTH(bitwidth), .AFULL_CNT(afull_cnt))
   `endif
   dut(
   .clk (clk),
+  .clk_nt (clk),
   .rst_n (rst_n),
-  .sclr (sclr),
   .data_in (data_in),
   .read_en (read_en),
   .write_en (write_en),
   .empty (emptyA),
-  .data_out (data_out),
+  .data_out (data_outA),
   .full (fullA),
   .afull (afullA),
   .error (errorA)
@@ -220,7 +227,7 @@ always @(negedge clk) begin
     if (read_en && !emptyA && !write_en) begin
       if (read_cnt < (depth-1)) begin
         read_cnt = read_cnt + 1;
-        data_OUT[read_cnt] = data_out;
+        data_OUT[read_cnt] = data_outA;
       end
       else begin
         read_cnt = 0;

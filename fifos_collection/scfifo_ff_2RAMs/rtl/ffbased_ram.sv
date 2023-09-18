@@ -10,12 +10,11 @@
 
 module ffbased_ram #(
     // Parameters
-    parameter FIFO_DEPTH = 3,
-    parameter BIT_WIDTH = 3
+    parameter [9:0] FIFO_DEPTH = 3,
+    parameter [9:0] BIT_WIDTH = 3
 ) (
     // Inputs
     input rst_n,
-    input sclr,
     input [$clog2(FIFO_DEPTH) - 1:0] A1,
     input [$clog2(FIFO_DEPTH) - 1:0] A2,
     input CEB1,
@@ -31,14 +30,6 @@ module ffbased_ram #(
 // Triplication commands
 //=============================================================================
 // tmrg default do_not_triplicate
-// tmrg triplicate A1
-// tmrg triplicate A2
-// tmrg triplicate CEB1
-// tmrg triplicate WEB1
-// tmrg triplicate REB1
-// tmrg triplicate del_wraccess
-// tmrg triplicate wr_access
-// tmrg triplicate wr_addr
 
   //=============================================================================
   //                             Internal Signals
@@ -87,7 +78,6 @@ module ffbased_ram #(
       //inputs
       .clk(!CEB1),
       .rst_n(rst_n),
-      .sclr(sclr),
       .sload(1'b1),
       .data_in(wr_access),
 
@@ -101,7 +91,6 @@ module ffbased_ram #(
   ) wraddr_reg (
       .clk(!CEB1),
       .rst_n(rst_n),
-      .sclr(sclr),
       .sload(1'b1),
       .data_in(A1),
 

@@ -10,12 +10,11 @@
 
 module ffbased_ram_ctrl #(
     // Parameters
-    parameter FIFO_DEPTH = 3,
-    parameter BIT_WIDTH = 3
+    parameter [9:0] FIFO_DEPTH = 3,
+    parameter [9:0] BIT_WIDTH = 3
 ) (
     // Inputs
     input rst_n,
-    input sclr,
     input [$clog2(FIFO_DEPTH) - 1:0] A1,
     input [$clog2(FIFO_DEPTH) - 1:0] A2,
     input CEB1,
@@ -31,10 +30,7 @@ module ffbased_ram_ctrl #(
 // Triplication commands
 //=============================================================================
 // tmrg default triplicate
-// tmrg do_not_triplicate rst_n
-// tmrg do_not_triplicate sclr
   wire tmrError = 1'b0;
-  //wire mem_out_next;
 
   //=============================================================================
   //                             Internal Signals
@@ -71,9 +67,10 @@ module ffbased_ram_ctrl #(
       //);
       //clock gating using rtl logic
       assign clkmem_gated[i] = (wr_addr == i)?del_wraccess && CEB1:0;
-      assign clkmem_gatedInt[i] = clkmem_gated[i] | tmrError;
-      //assign mem_out_next = clkmem_gated[i]?IO1:mem_outVoted[i];
-      always @(posedge clkmem_gatedInt[i]) begin
+      //assign clkmem_gatedInt[i] = clkmem_gated[i] | tmrError;
+
+      //always @(posedge clkmem_gatedInt[i]) begin
+      always @(posedge clkmem_gated[i]) begin
           //mem_out[i] <= mem_out_next;
           if (tmrError)
             mem_out[i] <= mem_outVoted[i];
@@ -90,7 +87,6 @@ module ffbased_ram_ctrl #(
       //inputs
       .clk(!CEB1),
       .rst_n(rst_n),
-      .sclr(sclr),
       .sload(1'b1),
       .data_in(wr_access),
 
@@ -104,7 +100,6 @@ module ffbased_ram_ctrl #(
   ) wraddr_reg (
       .clk(!CEB1),
       .rst_n(rst_n),
-      .sclr(sclr),
       .sload(1'b1),
       .data_in(A1),
 
