@@ -7,15 +7,22 @@ import numpy as np
 # pylint: disable=consider-using-with, unused-variable, R0801
 
 # Files name
-if len(sys.argv) != 2:
-    PIXEL_HITS_FILE = "pixel_hits.txt"
+if len(sys.argv) != 3:
+    PIXEL_HITS_FILE = "pixel_hit.txt"
+    STROBE_RATE_LEVEL = "high"
 else:
     PIXEL_HITS_FILE = sys.argv[1]
+    STROBE_RATE_LEVEL = sys.argv[2]
 
 #### Settings
 # [ int( 10e5), int( 5e5), int( 3.3e5), int( 2e5), int( 1e5)] # in s, strobe frequencies supported
-STROBE_RATE = 1e5  # strobe frequency (Hz), equivalent to 10 us integration period to force the test
-STROBE_LENGTH = 1.0 / STROBE_RATE  # in s
+STROBE_RATE = {
+    "high": 1e5,  # strobe frequency (Hz), equivalent to 10 us integration period to force the test
+    "medium": 5e5,  # value for 2 us
+    "low": 10e5,  # value of 1 us
+}
+
+STROBE_LENGTH = 1.0 / STROBE_RATE[STROBE_RATE_LEVEL]  # in s
 NSTROBES = 50
 
 #### Parameters of LHC:

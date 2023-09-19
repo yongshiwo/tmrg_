@@ -21,15 +21,6 @@ ADDR_BIT_WIDTH = 10
 
 NR_FRAMES = 50  # Depends on text file generated
 
-STIMULI_START_OF_INT_WIN = """if(initial_strobe == 0) begin
-`ifdef TMR
-start_strobe = dut.cfg_ro_intg_window_counterA[7:0];
-`else
-start_strobe = dut.cfg_ro_intg_window_counter[7:0];
-`endif
-end
-initial_strobe = 1;
-"""
 STIMULI_NUM_PIXEL_HIT = Template(
     """num_pixel_hits[${region}].push_back(${hits});
 """
@@ -80,7 +71,6 @@ with open(STIMULI_FILE, "w") as outfile_:
         outfile_.write(
             "// integration id %d pile-up: %s\n" % (intg_counter, pixel_hit["pileup"])
         )
-        outfile_.write(STIMULI_START_OF_INT_WIN)
         for region, r_hits in enumerate(pixel_hit["r_hits"]):
             for _ in range(int(r_hits)):
                 dcol = random.randrange(
@@ -111,7 +101,7 @@ with open(STIMULI_FILE, "w") as outfile_:
         # Write stimuli
         # ###################################
 
-        # clk cycle
+        # frame pulse edge
         outfile_.write(STIMULI_FRAME_PULSE_POSEDGE)
 
         # write data for checker
@@ -140,7 +130,7 @@ with open(STIMULI_FILE, "w") as outfile_:
                         )
                     )
 
-        # clk cycle
+        # frame pulse edge
         outfile_.write(STIMULI_FRAME_PULSE_NEGEDGE)
 
         # release hits

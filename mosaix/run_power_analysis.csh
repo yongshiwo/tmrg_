@@ -55,7 +55,7 @@ foreach corner (typ)
 
   # This will execute dynamic power analysis
   # tmake ${folder}-${tmr}impl -f -io='-from ir_dynamic -to ir_dynamic -enabled report_dynamic_ir -inject_tcl \"set pa_scenario base_clk_rate_20M_idle ; set pa_corner av_normal_typ ; \"'
-  tmake ${folder}-${tmr}impl -f -io='-from ir_dynamic -to ir_dynamic -enabled report_dynamic_ir -inject_tcl \"set pa_scenario base_clk_rate_20M_physics ; set pa_corner av_normal_typ ; \"'
-  # tmake ${folder}-${tmr}impl -f -io='-from ir_dynamic -to ir_dynamic -enabled report_dynamic_ir -inject_tcl \"set pa_scenario base_clk_rate_40M_idle ; set pa_corner av_normal_typ ; \"'
-  # tmake ${folder}-${tmr}impl -f -io='-from ir_dynamic -to ir_dynamic -enabled report_dynamic_ir -inject_tcl \"set pa_scenario base_clk_rate_40M_physics ; set pa_corner av_normal_typ ; \"'
+  # tmake ${folder}-${tmr}impl -f -io='-from ir_dynamic -to ir_dynamic -enabled report_dynamic_ir -inject_tcl \"set pa_scenario base_clk_rate_20M_physics ; set pa_corner av_normal_typ ; \"'
+  tmake ${folder}-${tmr}impl -f -io='-from ir_dynamic -to ir_dynamic -enabled report_dynamic_ir -inject_tcl \"set pa_scenario base_clk_rate_40M_idle ; set pa_corner av_normal_typ ; \"'
+  tmake ${folder}-${tmr}impl -f -io='-from ir_dynamic -to ir_dynamic -enabled report_dynamic_ir -inject_tcl \"set pa_scenario base_clk_rate_40M_physics ; set pa_corner av_normal_typ ; \"'
 end

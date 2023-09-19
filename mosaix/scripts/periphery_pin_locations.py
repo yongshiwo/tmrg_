@@ -35,10 +35,8 @@ with open(
     outfile_.write("# NR_OF_ROWS : %f\n" % NR_OF_ROWS)
     outfile_.write("# NR_OF_COLS : %f\n" % NR_OF_COLS)
     outfile_.write("# NR_OF_DCOL : %f\n" % NR_OF_DCOL)
-
     outfile_.write("# NR_OF_PINS_PER_DCOL : %f\n" % NR_OF_PINS_PER_DCOL)
     outfile_.write("# PIN_SPACING : %f\n" % PIN_SPACING)
-
     outfile_.write("# TOTAL_NR_PINS : %d\n" % TOTAL_NR_PINS)
 
     idxpin = 0

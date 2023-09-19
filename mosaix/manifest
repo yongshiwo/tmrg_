@@ -110,13 +110,15 @@ test(
     vrf_files=["vrf/verilog/compilation_test.v"],
     default_sim="xcelium"
 )
-test(
-    name="physics_data_test",
-    includes=["periphery_base_env"],
-    vrf_files=["vrf/verilog/periphery_physics_data_test.v"],
-    vrf_libs=["pixel_matrix_hl_model"],
-    default_sim="xcelium"
-)
+for rate_ in ["low" , "medium", "high"]:
+    test(
+        name="physics_data_test."+rate_,
+        includes=["periphery_base_env"],
+        vrf_files=["vrf/verilog/periphery_physics_data_test.v"],
+        vrf_libs=["pixel_matrix_hl_model"],
+        vrf_defines=["PHYSICS_DATA_FILENAME=physics_data_test."+rate_+".stimuli",],
+        default_sim="xcelium"
+    )
 test(
     name="power_analysis",
     includes=["periphery_base_env"],

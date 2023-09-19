@@ -111,6 +111,7 @@ module periphery #(
 
   // wire definitions
   wire rst;
+  wire rst_sc;
 
   // ////////////////////////////////////////////////////////////////
   // sbb interfaces
@@ -160,7 +161,7 @@ module periphery #(
   assign sc_tile_periphery_bcast_address = {tile_addr_i, 1'b1};
   assign sc_tile_periphery_bcast_enable = 1'b1;
   assign sc_tile_periphery_clk = sbb_scclk;
-  assign sc_tile_periphery_rst = rst;
+  assign sc_tile_periphery_rst = rst_sc;
   assign sc_tile_periphery_wr = sbb_scwr;
 
   // or'ing of sc_periphery_endpoint and sc_ubias_endpoint
@@ -211,6 +212,12 @@ module periphery #(
       .clk_i(clk_base),
       .async_reset_b_i(rst_bar),
       .sync_reset_o(rst)
+  );
+
+  reset_sync reset_sc_sync_clk (
+      .clk_i(sbb_scclk),
+      .async_reset_b_i(rst_bar),
+      .sync_reset_o(rst_sc)
   );
 
   // ////////////////////////////////////////////////////////////////
