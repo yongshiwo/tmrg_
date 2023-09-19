@@ -415,7 +415,7 @@ def create_tmake_config():
         if oa_libs:
             script.write('set oa_libs "{%s}"\n' % " ".join(oa_libs))
         else:
-            script.write("set oa_libs " "\n")
+            script.write('set oa_libs ""\n')
 
         if lef_libs:
             script.write('set lef_libs "%s"\n' % " ".join(lef_libs))
