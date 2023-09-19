@@ -1,0 +1,6 @@
+[submodule "flows/tsmc65_flowkit"]
+	path = flows/tsmc65_flowkit
+	url = ../tsmc65/tmake_tsmc65_flowkit.git
+[submodule "flows/tsmc28_flowkit"]
+	path = flows/tsmc28_flowkit
+	url = ../tsmc28/tmake_tsmc28_flowkit.git
