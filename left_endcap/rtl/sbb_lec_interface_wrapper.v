@@ -47,7 +47,7 @@ module sbb_lec_interface_wrapper (
 
     inout wire bias_io,
     input wire [4:0] sbb_tx_cal_i,
-    input wire [NBuffers-1:0] en_i  // d2s or s2d enable
+    input wire en_i  // d2s or s2d enable
 );
 
   sbb_periphery_interface sbb_periphery_interface (
