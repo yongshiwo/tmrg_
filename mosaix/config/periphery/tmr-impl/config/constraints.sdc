@@ -4,15 +4,15 @@ set tmrsuffix "A B C"
 
 create_clock -name vclk -period 25 -domain DOMAIN_VRT_CLK
 create_clock [get_ports {sbb_clk_p_i}]   -name clk      -period   6 -waveform {0   3} -domain DOMAIN_CLK_BASE
-create_clock [get_ports {sbb_scclk_p_i}] -name clk_sc   -period 800 -waveform {0 400} -domain DOMAIN_CLK_SC
+create_clock [get_ports {sbb_scclk_p_i}] -name clk_sc   -period 400 -waveform {0 200} -domain DOMAIN_CLK_SC
 
 create_generated_clock -name clk_serA       -divide_by 1 -source [get_pins clk_div_inst/clk_iA] [get_pins clk_div_inst/clk_ser_oA]       -domain DOMAIN_CLK_BASE
 create_generated_clock -name clk_serB       -divide_by 1 -source [get_pins clk_div_inst/clk_iB] [get_pins clk_div_inst/clk_ser_oB]       -domain DOMAIN_CLK_BASE
 create_generated_clock -name clk_serC       -divide_by 1 -source [get_pins clk_div_inst/clk_iC] [get_pins clk_div_inst/clk_ser_oC]       -domain DOMAIN_CLK_BASE
-create_generated_clock -name clk_baseA      -divide_by 8 -source [get_pins clk_div_inst/clk_iA] [get_pins clk_div_inst/clk_base_oA]      -domain DOMAIN_CLK_BASE
-create_generated_clock -name clk_baseB      -divide_by 8 -source [get_pins clk_div_inst/clk_iB] [get_pins clk_div_inst/clk_base_oB]      -domain DOMAIN_CLK_BASE
-create_generated_clock -name clk_baseC      -divide_by 8 -source [get_pins clk_div_inst/clk_iC] [get_pins clk_div_inst/clk_base_oC]      -domain DOMAIN_CLK_BASE
-create_generated_clock -name clk_base_fifo  -divide_by 8 -source [get_pins clk_div_inst/clk_iA] [get_pins clk_div_inst/clk_base_fifo_o]  -domain DOMAIN_CLK_BASE
+create_generated_clock -name clk_baseA      -divide_by 4 -source [get_pins clk_div_inst/clk_iA] [get_pins clk_div_inst/clk_base_oA]      -domain DOMAIN_CLK_BASE
+create_generated_clock -name clk_baseB      -divide_by 4 -source [get_pins clk_div_inst/clk_iB] [get_pins clk_div_inst/clk_base_oB]      -domain DOMAIN_CLK_BASE
+create_generated_clock -name clk_baseC      -divide_by 4 -source [get_pins clk_div_inst/clk_iC] [get_pins clk_div_inst/clk_base_oC]      -domain DOMAIN_CLK_BASE
+create_generated_clock -name clk_base_fifo  -divide_by 4 -source [get_pins clk_div_inst/clk_iA] [get_pins clk_div_inst/clk_base_fifo_o]  -domain DOMAIN_CLK_BASE
 
 set_clock_transition  0.2  [all_clocks]
 set_clock_uncertainty 0.2  [all_clocks]

@@ -40,13 +40,13 @@ foreach corner (typ)
   endif
 
   # This will generate the VCD if it does not exist
-  if ( ! -f verification/${dut}.${corner}/${tmr}impl-vrf/power_analysis/dut.vcd ) then
-    tmake -t power_analysis ${dut}-${tmr}impl-vrf -vo="-define VCD +access+r" -d ${corner} -b ${corner}
+  if ( ! -f verification/${dut}.${corner}/${tmr}impl-vrf/physics_data_test.medium/dut.vcd ) then
+    tmake -t physics_data_test.medium ${dut}-${tmr}impl-vrf -vo="-define VCD +access+r" -d ${corner} -b ${corner}
   endif
 
   # This will execute dynamic power analysis
   # tmake ${dut}-${tmr}impl -f -io='-from ir_dynamic -to ir_dynamic -enabled report_dynamic_ir -inject_tcl \"set pa_scenario base_clk_rate_20M_idle ; set pa_corner av_normal_typ ; \"'
   # tmake ${dut}-${tmr}impl -f -io='-from ir_dynamic -to ir_dynamic -enabled report_dynamic_ir -inject_tcl \"set pa_scenario base_clk_rate_20M_physics ; set pa_corner av_normal_typ ; \"'
   tmake ${dut}-${tmr}impl -f -io='-from ir_dynamic -to ir_dynamic -enabled report_dynamic_ir -inject_tcl \"set pa_scenario base_clk_rate_40M_idle ; set pa_corner av_normal_typ ; \"'
-  tmake ${dut}-${tmr}impl -f -io='-from ir_dynamic -to ir_dynamic -enabled report_dynamic_ir -inject_tcl \"set pa_scenario base_clk_rate_40M_physics ; set pa_corner av_normal_typ ; \"'
+  #tmake ${dut}-${tmr}impl -f -io='-from ir_dynamic -to ir_dynamic -enabled report_dynamic_ir -inject_tcl \"set pa_scenario base_clk_rate_40M_physics ; set pa_corner av_normal_typ ; \"'
 end

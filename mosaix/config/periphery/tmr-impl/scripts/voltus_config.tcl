@@ -48,8 +48,8 @@ create_flow_step -name init_voltus_user -owner design {
 
     # VCD file
     set vcd_format VCD
-    set vcd_scope "periphery_power_analysis.dut"
-    set vcd_file "../../../../verification/peripheryFloorplan.typ/tmr-impl-vrf/power_analysis/dut.vcd"
+    set vcd_scope "periphery_physics_data_test.dut"
+    set vcd_file "../../../../verification/periphery.typ/tmr-impl-vrf/physics_data_test.medium/dut.vcd"
 
     # default
     set vcd_start 10ns
@@ -57,20 +57,20 @@ create_flow_step -name init_voltus_user -owner design {
 
     # list of possible stimuli scneario
     if {$pa_scenario == "base_clk_rate_20M_idle"} {
-      set vcd_start 12565626ps
-      set vcd_end   15690626ps
+      set vcd_start 8121876ps
+      set vcd_end   11246876ps
     }
     if {$pa_scenario == "base_clk_rate_20M_physics"} {
-      set vcd_start 18815626ps
-      set vcd_end   119817043ps
+      set vcd_start 14371876ps
+      set vcd_end   115967585ps
     }
     if {$pa_scenario == "base_clk_rate_40M_idle"} {
-      set vcd_start 129190626ps
-      set vcd_end   132315626ps
+      set vcd_start 124090626ps
+      set vcd_end   127215626ps
     }
     if {$pa_scenario == "base_clk_rate_40M_physics"} {
-      set vcd_start 135440626ps
-      set vcd_end   236292006ps
+      set vcd_start 130340626ps
+      set vcd_end   232342593ps
     }
 
     if {[file exists $vcd_file]} {

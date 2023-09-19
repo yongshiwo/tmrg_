@@ -6,8 +6,8 @@
 `endif
 `define PIX_INJ_PATH_LEFT(r,dc)  pixel_matrix.i_hit[r][2*dc]
 `define PIX_INJ_PATH_RIGHT(r,dc) pixel_matrix.i_hit[r][2*dc+1]
-`define FRAME_PULSE_POSEDGE      @(posedge dut.frame_pulse);
-`define FRAME_PULSE_NEGEDGE      @(negedge dut.frame_pulse);
+`define FRAME_PULSE_POSEDGE      @(posedge dut.perip_frame_o[0]);
+`define FRAME_PULSE_NEGEDGE      @(negedge dut.perip_frame_o[0]);
 
 
 module periphery_physics_data_test;
@@ -162,6 +162,9 @@ module periphery_physics_data_test;
   integer num_pixel_hits [3] [$];
   int i;
 
+  integer f_write_startstop_vcd;
+  initial f_write_startstop_vcd = $fopen("vcd_start_stop.txt", "w");
+
   reg initial_strobe;
   reg [7:0] start_strobe;
 
@@ -211,17 +214,20 @@ module periphery_physics_data_test;
 
         repeat (500) @(posedge clk160); #1;
         $display("[%tps] Start of idle with rru_mode '%d' in clk_rate '%d'", $realtime, mode_operation, clk_rate);
+        $fwrite(f_write_startstop_vcd, "%tps %d %d\n", $realtime, mode_operation, clk_rate);
 
         repeat (500) @(posedge clk160); #1;
         $display("[%tps] end   of idle with rru_mode '%d' in clk_rate '%d'", $realtime, mode_operation, clk_rate);
+        $fwrite(f_write_startstop_vcd, "%tps %d %d\n", $realtime, mode_operation, clk_rate);
 
         // hardcoded stimuli
         repeat (500) @(posedge clk160); #1;
         $display("[%tps] Start of hit injection with rru_mode '%d' in clk_rate '%d'", $realtime, mode_operation, clk_rate);
+        $fwrite(f_write_startstop_vcd, "%tps %d %d\n", $realtime, mode_operation, clk_rate);
 
         fork begin
           forever begin
-            @(posedge dut.frame_pulse);
+            `FRAME_PULSE_POSEDGE
             if(initial_strobe == 0) begin
               `ifdef TMR
                 start_strobe = dut.cfg_ro_intg_window_counterA[7:0];
@@ -237,6 +243,7 @@ module periphery_physics_data_test;
         disable fork;
 
         $display("[%tps] end   of hit injection with rru_mode '%d' in clk_rate '%d'", $realtime, mode_operation, clk_rate);
+        $fwrite(f_write_startstop_vcd, "%tps %d %d\n", $realtime, mode_operation, clk_rate);
       end
     end
     repeat (500) @(posedge clk160);
