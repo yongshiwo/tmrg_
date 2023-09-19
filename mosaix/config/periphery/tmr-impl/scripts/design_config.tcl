@@ -196,11 +196,11 @@ create_flow_step -name set_power_data -owner design {
     set_power_data \
       -format current \
       -repeat_time 25ns \
-      [file join [get_db flow_report_directory] [get_db flow_report_name] [get_db [get_db flow_current] .name] dynamic_VDD.ptiavg]
+      [file join [get_db flow_report_directory] [get_db flow_report_name] [get_db [get_db flow_current] .name] $pa_scenario $pa_corner dynamic_VDD.ptiavg]
     set_power_data \
       -format current \
       -repeat_time 25ns \
-      [file join [get_db flow_report_directory] [get_db flow_report_name] [get_db [get_db flow_current] .name] dynamic_VSS.ptiavg]
+      [file join [get_db flow_report_directory] [get_db flow_report_name] [get_db [get_db flow_current] .name] $pa_scenario $pa_corner dynamic_VSS.ptiavg]
     set_dynamic_rail_simulation \
       -stop_time 25ns \
       -resolution 250ps \
@@ -208,10 +208,10 @@ create_flow_step -name set_power_data -owner design {
   } else {
     set_power_data \
       -format current \
-      [file join [get_db flow_report_directory] [get_db flow_report_name] [get_db [get_db flow_current] .name] static_VDD.ptiavg]
+      [file join [get_db flow_report_directory] [get_db flow_report_name] [get_db [get_db flow_current] .name] $pa_scenario $pa_corner static_VDD.ptiavg]
     set_power_data \
       -format current \
-      [file join [get_db flow_report_directory] [get_db flow_report_name] [get_db [get_db flow_current] .name] static_VSS.ptiavg]
+      [file join [get_db flow_report_directory] [get_db flow_report_name] [get_db [get_db flow_current] .name] $pa_scenario $pa_corner static_VSS.ptiavg]
   }
 }
 if {[get_feature -feature report_grid_resistance]} {

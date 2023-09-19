@@ -27,29 +27,51 @@ create_flow_step -name init_voltus_user -owner design {
 
   # Power attributes  [get_db -category power]
   #-----------------------------------------------------------------------------
-  set_db power_view av_normal_typ
-
+  if {[info exists pa_corner]} {
+    set_db power_view $pa_corner
+  } else {
+    set_db power_view av_normal_typ
+  }
+  # check if pa_scenario variable is defined
+  if {[info exists pa_scenario]} {
+    set power_out_dir [file join [get_db flow_report_directory] [get_db flow_report_name] [get_db [get_db flow_current] .name] $pa_scenario $pa_corner]
+  } else {
+    set power_out_dir [file join [get_db flow_report_directory] [get_db flow_report_name] [get_db [get_db flow_current] .name] "default" [get_db power_view]]
+  }
+  set_power_output_dir -reset
+  set_power_output_dir $power_out_dir
   if {[is_flow -inside flow:ir_dynamic]} {
 
-    if {[get_flow_config -quiet init_physical_files oa_ref_libs] == "{tps65isc_digital_tech CERN_STD_8T_1P2V_LVT}"} {
-      set lib_sufx "_8T"
-    } elseif {[get_flow_config -quiet init_physical_files oa_ref_libs] == "{tps65isc_digital_tech TPS65ISC_STD_12T_1P2V_LVT}"} {
-      set lib_sufx "_LVT_12T"
-    } elseif {[get_flow_config -quiet init_physical_files oa_ref_libs] == "{tps65isc_digital_tech STD_13T_DFM_1P2V_LVT}"} {
-      set lib_sufx "_DFM_13T"
-    } else {
-      "Warning: Other standard cell library used"
-    }
+    read_db -oa_lib_cell_view "[get_flow_config design_name] [get_flow_config design_name] innovus" -physical_data
+    create_snapshot -label power_analysis
+    push_snapshot_stack
 
-    set module_name [get_flow_config design_name]
-    append tmake_test $module_name _verilog_test $lib_sufx
-    append tmake_target $module_name $lib_sufx
-    set vcd_name [string cat $module_name ".vcd"]
+    # VCD file
     set vcd_format VCD
-    set vcd_scope [string cat $module_name "_test/DUT/DUT"]
-    set vcd_file [file join ../../../../verification/ $tmake_target impl-vrf $tmake_test $vcd_name]
-    set vcd_start 1000ns
-    set vcd_end 1100ns
+    set vcd_scope "periphery_power_analysis.dut"
+    set vcd_file "../../../../verification/peripheryFloorplan.typ/tmr-impl-vrf/power_analysis/dut.vcd"
+
+    # default
+    set vcd_start 10ns
+    set vcd_end 35ns
+
+    # list of possible stimuli scneario
+    if {$pa_scenario == "base_clk_rate_20M_idle"} {
+      set vcd_start 12565626ps
+      set vcd_end   15690626ps
+    }
+    if {$pa_scenario == "base_clk_rate_20M_physics"} {
+      set vcd_start 18815626ps
+      set vcd_end   119817043ps
+    }
+    if {$pa_scenario == "base_clk_rate_40M_idle"} {
+      set vcd_start 129190626ps
+      set vcd_end   132315626ps
+    }
+    if {$pa_scenario == "base_clk_rate_40M_physics"} {
+      set vcd_start 135440626ps
+      set vcd_end   236292006ps
+    }
 
     if {[file exists $vcd_file]} {
       set_db power_method dynamic_vectorbased
