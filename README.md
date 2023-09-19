@@ -1,230 +1,63 @@
-# MOSAIX - MOnolithic Stitched Active pIXel
+# TMRG toolset
 
-MOnolithic Stitched Active pIXel
+The TMRG toolset assists in the process of creating digital designs immune to single event upsets. The immunity is provided by means of triple modular redundancy.
 
-Documentation: https://cern.ch/mosaix
-e-group for access: https://groups-portal.web.cern.ch/group/mosaix-doc-users/details
+## Documentation
 
-# How to get started (CERN)
+Documentation is avaliable at https://cern.ch/tmrg ([PDF](https://cern.ch/tmrg/tmrg.pdf) , [HTML](https://cern.ch/tmrg/)).
 
-## Sanity checks
+## Installation
 
-- Ensure you are using `tcsh` shell. Example:
-```
-[venv] pevicent@lxmicp012 /projects/TOWER65/devel65/V1.0Tests/workAreas/pevicent/MOSAIX/mosaix_rtl/cdslibs (repo_bringup) > echo $SHELL
-/bin/tcsh
-```
+Information about how to install the TMRG toolset are avaliable at https://tmrg.web.cern.ch/tmrg/getting_started.html.
 
-## Quick start:
+## Frequently Asked Questions (FAQ)
 
-Ensure you are in one of the working nodes before doing any work.
-```
-ssh -X lnxmic7
-```
+Frequently Asked Questions can be found at https://tmrg.web.cern.ch/tmrg/faq.html.
 
-```tcsh
-ssh -X lnxmic7
-cd /projects/TOWER65/devel65/V1.0Tests/workAreas/$USER
-mkdir -p MOSAIX
-cd MOSAIX
-git clone ssh://git@gitlab.cern.ch:7999/mosaix/mosaix_rtl.git # If you have SSH keys enabled
-cd mosaix_rtl
-source setup_env.csh
-```
+## Build status
 
-If you don't have SSH keys enabled, use the clove via HTTP below or generate the keys following the tutorial [here](https://www.tutorialspoint.com/gitlab/gitlab_ssh_key_setup.htm)
-```
-git clone https://gitlab.cern.ch/mosaix/mosaix_rtl.git
-```
+Master branch build status: [![build status](https://gitlab.cern.ch/tmrg/tmrg/badges/master/build.svg)](https://gitlab.cern.ch/tmrg/tmrg/commits/master) [![coverage report](https://gitlab.cern.ch/tmrg/tmrg/badges/master/coverage.svg)](https://gitlab.cern.ch/tmrg/tmrg/commits/master) 
 
-Follow the GUI to facilitate installation & loading of tools/PDK:
+## Citations
 
-![image.png](./docs/readme/images/setup_env_gui.png)
-
-The available steps are the following:
-1. `install_venv`: Launches the installation virtual environment
-2. `init_sos`    : Launches initialization of SOS workarea. Only populates the `workarea` and `CERN_MIC_TJ65_PDK` reference repo
-1. `load_tools+pdk` : Loads the design tools and PDK variables.
-1. `refresh_cdslib_symlinks` : Refreshes the symlinks between SOS and git repository
-
-The Steps 1. & 2. should be executed only once.
-
-Step 3. whenever a new shell is created.
-
-Step 4. whenever a new cell is added and/or the symlinks need to be regenerated.
-
-The same script can be called without gui by adding `--nogui`:
-```
-[venv] pevicent@lxmicp012 /projects/TOWER65/devel65/V1.0Tests/workAreas/pevicent/MOSAIX/mosaix_rtl (repo_bringup) > source setup_env.csh --nogui --help
-
-Available options:
-  [--nogui]           : Disables GUI.
-  [--install_venv]    : Launches installation virtual environment.
-  [--init_sos]        : Launches initialization of SOS workarea.
-  [--load]            : Loads the design tools and PDK variables.
-  [--cdslib_symlinks] : Refreshes the cdslib symlinks for gitlab & SOS integration.
-  [--help]            : Prints this help dialog.
+In papers and reports, please refer to TMRG as follows: 
 
 ```
-
-## Project's folder structure
-
-The root folder should be called `MOSAIX` in your user's workspace. The MOSAIX's SOS is populated inside the `MOSAIX` folder.
-```shell
-pevicent@lnxmicv25 /projects/TOWER65/devel65/V1.0Tests/workAreas/pevicent/MOSAIX > tree -L 1
-.
-├── cdslibs                 # <- folder containing the project libraries
-├── CERN_MIC_TJ65_COMMON    # <- reference project for CERN_MIC_TJ65_COMMON
-├── CERN_MIC_TJ65_PDK       # <- reference project for CERN_MIC_TJ65_PDK
-├── mosaix_rtl              # <- the folder containing this git repository
-├── sos.log                 # <- SOS log file, not versioned
-└── workspace               # <- workarea folder from where Virtuoso should be invoked
-
-5 directories, 1 file
+@article{TMRG,
+  author={S. Kulis},
+  title={Single Event Effects mitigation with TMRG tool},
+  journal={Journal of Instrumentation},
+  volume={12},
+  number={01},
+  pages={C01082},
+  url={http://stacks.iop.org/1748-0221/12/i=01/a=C01082},
+  year={2017},
+  abstract={Single Event Effects (SEE) are a major concern for integrated
+    circuits exposed to radiation. There have been several techniques
+    proposed to protect circuits against radiation-induced upsets. Among the
+    others, the Triple Modular Redundancy (TMR) technique is one of the most
+    popular. The purpose of the Triple Modular Redundancy Generator (TMRG)
+    tool is to automatize the process of triplicating digital circuits
+    freeing the designer from introducing the TMR code manually at the
+    implementation stage. It helps to ensure that triplicated logic is
+    maintained through the design process. Finally, the tool streamlines the
+    process of introducing SEE in gate level simulations for final
+    verification.}
+}
 ```
 
-The git repository `mosaix_rtl` folder should never be checked-in on SOS.
+## Licenses
 
-![image.png](./docs/readme/images/SOSpic.png)
+This software is distributed under the terms of the GPL Version 2 license. A copy of this license can be found in [LICENSE.md](LICENSE.md).
 
-## Analog workflow guidelines
+## Contributors
 
-The following subchapter attempts to briefly describe the designed analog workflow.
-All OA (open access) libraries are versioned in ClioSoft SOS.
-The SOS repository is located in the root folder, `MOSAIX` and all project libraries should be stored inside `cdslibs` folder.
+  * Szymon Kulis, EP/ESE/ME CERN (@skulis)
+  * Stefan Biereigel, EP/ESE/ME CERN (@sbiereig)
+  * Matteo Lupi, EP/ESE/ME CERN (@mlupi)
 
-Virtuso should be invoked inside `workspace` folder in order to use the correct `cds.lib` file.
+## Contributing
 
-```shell
-pevicent@lnxmicv25 /projects/TOWER65/devel65/V1.0Tests/workAreas/pevicent/MOSAIX > tree -L 2 workspace/
-workspace/
-├── cds.lib           # <- versioned cds.lib, holds all libraries related to the project
-└── cds.priv.lib      # <- non-versioned cds.priv.lib, allows the user to define libraries that should not (yet) be part of the project's cds.lib
-
-0 directories, 2 files
-```
-
-### Creation of a new library
-
-Example: library called `pixel_matrix_example`
-
-- The OA library location should be: `MOSAIX/cdslibs/<libName>/oa/<libName>`
-- All testbench material should **NOT** be in the design library, but in a separete library: `MOSAIX/cdslibs/<libName>_tb/oa/<libName>_tb`
-- The top cell of the library should have the same name as the library, example: library name: pixel_matrix_example; cell name: pixel_matrix_example
-- The library should be referenced to the tech library (not attched!), see below for example using Virtuoso, where it is referenced to the tpsco65isc analog tech lib:
-
-![image.png](./docs/readme/images/create_new_lib.png)
-
-![image.png](./docs/readme/images/refTchLib.png)
-
-![image.png](./docs/readme/images/say_yes_to_checkin.png)
-
-This allows to place all necessary files, which belong to the library, in the same folder structure. Example below, where the design OA lib, testbench OA lib, liberty files and RTL model live in the same folder structure:
-
-```shell
-pevicent@lnxmicv25 /projects/TOWER65/devel65/V1.0Tests/workAreas/pevicent/MOSAIX > tree -L 4 cdslibs/pixel_matrix_example/
-cdslibs/pixel_matrix_example/
-├── liberty                              # <- folder containing all the liberty files for the digital implementation
-│   ├── pixel_matrix_example_max.lib     # <- liberty file for the digital implementation
-│   ├── pixel_matrix_example_min.lib     # <- liberty file for the digital implementation
-│   ├── pixel_matrix_example_skew1.lib   # <- liberty file for the digital implementation
-│   ├── pixel_matrix_example_skew2.lib   # <- liberty file for the digital implementation
-│   └── pixel_matrix_example_typ.lib     # <- liberty file for the digital implementation
-├── oa                                   # <- folder containing all the OA libs
-│   ├── pixel_matrix_example             # <- folder containing the design OA lib
-│   │   ├── cdsinfo.tag
-│   │   ├── pixel_matrix_example
-│   │   │   ├── abstract
-│   │   │   ├── layout
-│   │   │   ├── schematic
-│   │   │   └── symbol
-│   │   └── tech.db
-│   └── pixel_matrix_example_tb          # <- folder containing testbench design OA lib
-│       ├── cdsinfo.tag
-│       ├── data.dm
-│       └── pixel_matrix_example
-│           ├── config
-│           ├── maestro
-│           └── schematic
-├── doc                                   # <- folder containing documentation
-│   ├── image1.png
-│   └── pixel_matrix_example.md           # <- example on how documentation can be added, via zmd/md file
-└── rtl
-    └── pixel_matrix_example.v           # <- folder containing the RTL model
-
-14 directories, 10 files
-```
-
-Once the library has been created, verify that it is correctly defined in the project's `cds.lib`. It might require manual editing:
-
-```python
-pevicent@lnxmicv25 /projects/TOWER65/devel65/V1.0Tests/workAreas/pevicent/MOSAIX > tail workspace/cds.lib
-# Although we use 1.8V libraries, lib definition needs to be 3.3V
-UNDEFINE IO_TPS65ISC_W60_NP_6M2Y_33V
-DEFINE IO_TPS65ISC_W60_NP_6M2Y_33V ${CERN_MIC_TJ65_COMMON}/cdslibs/TPS65ISC_TPSCo_IO_LIB/W60_NP_6M2Y_18V_LIB/oa/IO_TPS65ISC_W60_NP_6M2Y_33V
-
-# Project libraries
-DEFINE pixel_matrix_example        cdslibs/pixel_matrix_example/oa/pixel_matrix_example
-DEFINE pixel_matrix_example_tb     cdslibs/pixel_matrix_example/oa/pixel_matrix_example_tb
-
-# KEEP THIS AT THE END, USED FOR PRIVATE DEVELOPMENTS #
-SOFTINCLUDE cds.priv.lib
-
-```
-
-### SOS quick tutorial
-
-There are 4 main actions: Create, Checkout, Checkin, Cancel
+All types of contributions, being it minor and major, are very welcome.
 
 
-## Digital workflow guidelines
-*TBD*
-
-## Documentation contribution guidelines
-
-- The website for the documentation is located in https://www.cern.ch/mosaix
-- Access is managed by e-group: `mosaix-doc-users`, users can register [here](http://simba3.web.cern.ch/simba3/SelfSubscription.aspx?userHasAccount=true&groupName=mosaix-doc-users)
-- The documentation uses `MkDocs`, https://www.mkdocs.org
-- Access to the documentation is done via e-group: `mosaix-doc-users`
-- The documentation in folder [docs](/docs) and the entry point is [index.md](/docs/index.md)
-
-### How to add documentation
-
-There are two ways to add documentation:
-- Via gitlab.cern.ch web IDE
-- Via local editor
-
-Both should always mean that a new branch should be created, a merge request created, reviewed, and accepteed ontho master.
-
-It is possible to preview the documentation generated by the branch by editing the URL: `https://mosaix.docs.cern.ch/<branch_name>/index.html`
-
-## Links of Interest:
-- https://webservices-portal.web.cern.ch
-- https://groups-portal.web.cern.ch/group/mosaix-doc-users/details
-
-
-## Coding guidelines: pre-commit hooks are in place
-1. Python: https://www.python.org/dev/peps/pep-0008/
-1. Verilog/SystemVerilog: https://github.com/lowRISC/style-guides/blob/master/VerilogCodingStyle.md
-
-## PDK documentation
-- to be added
-
-## Used tools / submodules:
-1. [tmake](https://gitlab.cern.ch/tmake/tmake), documentation [here](https://cern.ch/tmake)
-1. [tmrg](https://tmrg.web.cern.ch/tmrg/), documentation [here](https://cern.ch/tmrg)
-1. SOS for OA library versioning, documentation [here](file:///cerneda/cliosoft/RHELx86/sos_7.05.p9_linux64/docs/help/index.htm), to be open from within CERN MIC cluster
-1. tmake_tpsco65isc_flowkit for digital implementation [here](https://gitlab.cern.ch/tpsco/tpsco65isc/tmake_tpsco65isc_flowkit)
-1. europractice tools management from [here](https://gitlab.cern.ch/tpsco/tpsco65isc/tpsco65isc_base)
-
-## Add another institute
-- The definitions to load tools are located in `tools/tpsco65isc_base/*.modules.europractice.csh` and this is specific to institue (CERN, IPHC, NIKHEF, ...)
-- The sourcing of the right file is handled by `setup_env.csh`, depending on the host name
-
-Example:
-```
-if ($HOST =~ *.cern.ch) then
-  echo Found CERN cluster: $HOST
-  set CLUSTER="cern"
-endif
-```
