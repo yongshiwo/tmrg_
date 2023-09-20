@@ -9,8 +9,8 @@ timeprecision 1ps;
 //=============================================================================
 
 
-localparam clock_period = 32;
-localparam depth = 100;
+localparam clock_period = 25;
+localparam depth = 128;
 localparam bitwidth = 22;
 localparam afull_cnt = depth - 2;
 
@@ -156,7 +156,8 @@ logic                     errorA, errorB, errorC;
 
 //// - - - - - - - - - - - - - Actual testbench section  - - - - - - - - - - - -
 //clock generation
-always #(clock_period / 2) clk = !clk;
+//always #(clock_period / 2) clk = !clk;
+always #12.5 clk = !clk;
 
 logic [bitwidth-1:0] data [0:depth-1];
 logic [bitwidth-1:0] data_OUT [0:depth-1];
@@ -200,7 +201,7 @@ always @(negedge clk) begin
 end
 
 //write data to the FIFO
-always @(posedge clk) begin
+always @(negedge clk) begin
  if (!rst_n) begin
    data_in = 18'b0;
    write_cnt = 0;
@@ -271,9 +272,10 @@ endproperty
 data_in_ver_1: assert property(data_in_ver) else $error("Assertion failed - FIFO Input data do not match the randomly generated inputs");
 
 // VCD Generation
-//initial begin
-//$dumpfile("scfifo_4x18_rd_wr_test_glitc_02.vcd");
-//$dumpvars(0, tb_scfifo_4x18.dut);
-//end
-
+`ifdef NETLIST
+initial begin
+  $dumpfile("scfifo.vcd");
+  $dumpvars(0, tb_scfifo.dut);
+end
+`endif
 endmodule

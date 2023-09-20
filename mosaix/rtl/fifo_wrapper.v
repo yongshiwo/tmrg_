@@ -23,7 +23,7 @@
 // verilog_lint: waive-start parameter-name-style
 // verilog_lint: waive-start module-parameter
 
-`timescale 1ps / 1ps
+
 
 module fifo_wrapper #(
     parameter width = 16,
@@ -34,13 +34,12 @@ module fifo_wrapper #(
     parameter rst_mode = 0
 ) (
     input wire clk,
+    input wire clk_nt,  // non-triplicated clock (will be used in the non-tmr RAM)
     input wire rst_i,
     input wire push_req_n,
     input wire pop_req_n,
     input wire [width-1 : 0] data_in,
     output wire empty,
-    output wire almost_empty,
-    output wire half_full,
     output wire almost_full,
     output wire full,
     output wire error,
@@ -55,7 +54,7 @@ module fifo_wrapper #(
       .BIT_WIDTH (width)
   ) scfifo_inst (
       .clk     (clk),
-      .clk_nt  (clk),          // TODO: add a seperate input wire to the wrapper for the clk_nt
+      .clk_nt  (clk_nt),
       .rst_n   (rst_n),
       .data_in (data_in),
       .read_en (~pop_req_n),
@@ -66,6 +65,5 @@ module fifo_wrapper #(
       .full    (full),
       .error   (error)
   );
-  assign almost_empty = empty;
 
 endmodule

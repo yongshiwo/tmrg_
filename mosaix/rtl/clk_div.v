@@ -17,10 +17,11 @@
 **                                                                             *
 **  History:                                                                   *
 **  2023/05/15 Pedro Leitao    : Created                                       *
+**  2023/09/04 Manuel Viqueira Rodriguez    : Fixing post-synthesis bug        *
 **                                                                             *
 ********************************************************************************/
 
-`timescale 1ps / 1ps
+
 
 module clk_div (
     input  wire clk_i,                  // 160M clk
@@ -43,17 +44,26 @@ module clk_div (
     next_div = div - 1;
   end
   always @(posedge clk_i) begin
-    div <= #1 next_divVoted;
+    div <= next_divVoted;
   end
 
   assign clk_ser_o = clk_i;
 
+
   // This resampling should be safe by design
   // negedge of div[1] is at least 6ns away from any edge of div[1] and div[2]
   // no short clock glitch is expected as we only resample quasi-static input when div == 0
+  //reg [1:0] cfg_wr_base_clk_rate;
+  //always @(negedge div[0])
+  //  cfg_wr_base_clk_rate <=  div == 0 ? {cfg_wr_base_clk_rate[0], cfg_wr_base_clk_rate_i} : cfg_wr_base_clk_rate;
+
+
+  // Post synthesis bug detected on code obove, togle was not happening when it was supposed to.
+  // For fixing this bug, moving from negedge in div[0] to negedge in fast clk.
+  // Will be a feature to be capable of changing clk base frequency at run time?
   reg [1:0] cfg_wr_base_clk_rate;
-  always @(negedge div[0])
-    cfg_wr_base_clk_rate <= #1 div == 0 ? {cfg_wr_base_clk_rate[0], cfg_wr_base_clk_rate_i} : cfg_wr_base_clk_rate;
+  always @(negedge clk_i)
+    cfg_wr_base_clk_rate <=  div == 0 ? {cfg_wr_base_clk_rate[0], cfg_wr_base_clk_rate_i} : cfg_wr_base_clk_rate;
 
   assign clk_base_o = cfg_wr_base_clk_rate[1] ? div[1] : div[2];
   assign clk_base_fifo_o = cfg_wr_base_clk_rate[1] ? div[1] : div[2];

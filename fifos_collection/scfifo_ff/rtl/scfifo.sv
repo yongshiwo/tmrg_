@@ -11,7 +11,7 @@
 //=============================================================================
 
 module scfifo #(
-  parameter [9:0] FIFO_DEPTH = 100,           // change here the FIFO's depth
+  parameter [9:0] FIFO_DEPTH = 128,           // change here the FIFO's depth
   parameter [9:0] BIT_WIDTH  = 22,            // change here the bit-width of each FIFO entry (word)
   parameter [9:0] AFULL_CNT  = FIFO_DEPTH - 1 // change here the counter for afull assertion
   )
@@ -45,6 +45,13 @@ module scfifo #(
 logic [$clog2(FIFO_DEPTH):0] status_cnt;
 logic [$clog2(FIFO_DEPTH)-1:0] rd_pointer;
 logic [$clog2(FIFO_DEPTH)-1:0] wr_pointer;
+logic                          clk_wr_gated; // tpilication of clk gating at write_ptr block
+//wire                           wr_gateA = clk_wr_gated[0];
+//wire                           wr_gateB = clk_wr_gated[1];
+//wire                           wr_gateC = clk_wr_gated[2];
+//wire                           wr_gate  = gateA;
+logic                          clk_rd_gated; // tpilication of clk gating at read_ptr block
+
 
 localparam EMPTY_CNT = {($clog2(FIFO_DEPTH)+1){1'b0}};
 
@@ -61,6 +68,8 @@ assign error = (read_en && (status_cnt == EMPTY_CNT)) || (write_en && (status_cn
 //                              Internal Modules
 //=============================================================================
 
+assign clk_rd_gated = clk && read_en; // clock gating at the read_ptr block
+
 // Pointer to the memory address to be read
 counter #(
   .DATAWIDTH($clog2(FIFO_DEPTH)),
@@ -68,7 +77,7 @@ counter #(
 )
 read_ptr(
   // Inputs
-  .clk(clk),
+  .clk(clk_rd_gated),
   .rst_n(rst_n),
   .down(1'b0),
   .up(read_en && !error),
@@ -79,6 +88,8 @@ read_ptr(
   .counter_out(rd_pointer)
 );
 
+assign clk_wr_gated = clk && write_en; // clock gating at the read_ptr block
+
 // Pointer to the memory address to be written
 counter #(
   .DATAWIDTH($clog2(FIFO_DEPTH)),
@@ -86,7 +97,7 @@ counter #(
 )
 write_ptr(
   // Inputs
-  .clk(clk),
+  .clk(clk_wr_gated),
   .rst_n(rst_n),
   .down(1'b0),
   .up(write_en && !error),

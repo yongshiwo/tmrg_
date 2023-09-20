@@ -20,7 +20,7 @@
 **                                                                             *
 ********************************************************************************/
 
-`timescale 1ps / 1ps
+
 module pixel_matrix_wrapper #(
     parameter SensorTileIndex = 0,
     parameter NumberOfCols = 64,

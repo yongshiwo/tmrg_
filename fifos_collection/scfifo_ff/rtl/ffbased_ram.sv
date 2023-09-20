@@ -74,31 +74,29 @@ module ffbased_ram #(
     end
   endgenerate
 
-  // register for clock gating
-  register #(
-      .DATAWIDTH(1)
-  ) gating_ff (
-      //inputs
-      .clk(!CEB1),
-      .rst_n(rst_n),
-      .sload(1'b1),
-      .data_in(wr_access),
+// register for clock gating
+register #(
+    .DATAWIDTH(1)
+) gating_ff (
+    //inputs
+    .clk(!CEB1),
+    .rst_n(rst_n),
+    .sload(1'b1),
+    .data_in(wr_access),
+    //outputs
+    .data_out (del_wraccess)
+);
 
-      //outputs
-      .data_out (del_wraccess)
-  );
-
-  // register for address bits
-  register #(
-      .DATAWIDTH($clog2(FIFO_DEPTH))
-  ) wraddr_reg (
-      .clk(!CEB1),
-      .rst_n(rst_n),
-      .sload(1'b1),
-      .data_in(A1),
-
-      // Outputs
-      .data_out (wr_addr)
-  );
+// register for address bits
+register #(
+    .DATAWIDTH($clog2(FIFO_DEPTH))
+) wraddr_reg (
+    .clk(!CEB1),
+    .rst_n(rst_n),
+    .sload(1'b1),
+    .data_in(A1),
+    // Outputs
+    .data_out (wr_addr)
+);
 
 endmodule

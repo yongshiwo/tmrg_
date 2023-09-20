@@ -20,7 +20,7 @@
 **                                                                             *
 ********************************************************************************/
 
-`timescale 1ps / 1ps
+
 module sensor_tile_aux_pads (
     inout wire imon_io,
     inout wire vmon_io,

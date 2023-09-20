@@ -20,7 +20,7 @@
 **                                                                             *
 ********************************************************************************/
 
-`timescale 1ps / 1ps
+
 module sensor_tile_addr_decoder #(
     parameter Top1Bottom0     = 1,
     parameter SensorTileIndex = 0   // 0'd - 11'd (4 bits)
