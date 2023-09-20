@@ -168,6 +168,18 @@ module periphery_physics_data_test;
   reg initial_strobe;
   reg [7:0] start_strobe;
 
+  initial forever begin
+    `FRAME_PULSE_POSEDGE
+    if(initial_strobe == 0) begin
+      `ifdef TMR
+        start_strobe = dut.cfg_ro_intg_window_counterA[7:0];
+    `else
+        start_strobe = dut.cfg_ro_intg_window_counter[7:0];
+    `endif
+    end
+    initial_strobe = 1;
+  end
+
   initial begin
     tile_addr = 3;
     sbb_addr = 4;
@@ -180,6 +192,10 @@ module periphery_physics_data_test;
     start_strobe = 7'bxxxxxxx;
     for (mode_operation=0; mode_operation < 2; mode_operation = mode_operation + 1) begin
       for (clk_rate = 0; clk_rate < 2; clk_rate = clk_rate + 1 ) begin
+        repeat (1000) @(posedge clk160); #1;
+
+        #123; // async
+
         //Assign values to mode selection
         `ifdef TMR
           force dut.cfg_rw_clock_config__base_clk_rateA = clk_rate;
@@ -201,8 +217,9 @@ module periphery_physics_data_test;
         repeat (100) @(posedge clk160); #1;
         sbb_rst_bar = 0;
         repeat (100) @(posedge clk160); #1;
+        #123; // async
         sbb_rst_bar = 1;
-        repeat (100) @(posedge clk160);
+        repeat (3000) @(posedge clk160);
 
 
         //Align to clock speed
@@ -225,23 +242,9 @@ module periphery_physics_data_test;
         $display("[%tps] Start of hit injection with rru_mode '%d' in clk_rate '%d'", $realtime, mode_operation, clk_rate);
         $fwrite(f_write_startstop_vcd, "%tps %d %d\n", $realtime, mode_operation, clk_rate);
 
-        fork begin
-          forever begin
-            `FRAME_PULSE_POSEDGE
-            if(initial_strobe == 0) begin
-              `ifdef TMR
-                start_strobe = dut.cfg_ro_intg_window_counterA[7:0];
-            `else
-                start_strobe = dut.cfg_ro_intg_window_counter[7:0];
-            `endif
-          end
-          initial_strobe = 1;
-          end
-        end
-        join_none
-          `include `GETSTRING(`PHYSICS_DATA_FILENAME)
-        disable fork;
+        `include `GETSTRING(`PHYSICS_DATA_FILENAME)
 
+        repeat (500) @(posedge clk160); #1;
         $display("[%tps] end   of hit injection with rru_mode '%d' in clk_rate '%d'", $realtime, mode_operation, clk_rate);
         $fwrite(f_write_startstop_vcd, "%tps %d %d\n", $realtime, mode_operation, clk_rate);
       end
