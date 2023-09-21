@@ -56,21 +56,13 @@ create_flow_step -name init_voltus_user -owner design {
     set vcd_end 35ns
 
     # list of possible stimuli scneario
-    if {$pa_scenario == "base_clk_rate_20M_idle"} {
-      set vcd_start 32496876ps
-      set vcd_end   35621876ps
+    if {$pa_scenario == "idle"} {
+      set vcd_start 21105001ps
+      set vcd_end   121605001ps
     }
-    if {$pa_scenario == "base_clk_rate_20M_physics"} {
-      set vcd_start 38746876ps
-      set vcd_end   143190626ps
-    }
-    if {$pa_scenario == "base_clk_rate_40M_idle"} {
-      set vcd_start 175690626ps
-      set vcd_end   178815626ps
-    }
-    if {$pa_scenario == "base_clk_rate_40M_physics"} {
-      set vcd_start 181940626ps
-      set vcd_end   285715626ps
+    if {$pa_scenario == "physics"} {
+      set vcd_start 123615001ps
+      set vcd_end   228135001ps
     }
 
     if {[file exists $vcd_file]} {

@@ -167,7 +167,7 @@ module periphery_physics_data_test;
 
   reg initial_strobe;
   reg [7:0] start_strobe;
-
+  wire tb_tile_rx_lock;
   initial forever begin
     `FRAME_PULSE_POSEDGE
     if(initial_strobe == 0) begin
@@ -191,69 +191,71 @@ module periphery_physics_data_test;
     initial_strobe = 0;
     start_strobe = 7'bxxxxxxx;
     for (mode_operation=0; mode_operation < 2; mode_operation = mode_operation + 1) begin
-      for (clk_rate = 0; clk_rate < 2; clk_rate = clk_rate + 1 ) begin
-        repeat (1000) @(posedge clk160); #1;
+      repeat (1000) @(posedge clk160); #1;
 
-        #123; // async
+      #123; // async
 
-        //Assign values to mode selection
-        `ifdef TMR
-          force dut.cfg_rw_clock_config__base_clk_rateA = clk_rate;
-          force dut.cfg_rw_clock_config__base_clk_rateB = clk_rate;
-          force dut.cfg_rw_clock_config__base_clk_rateC = clk_rate;
-          force dut.cfg_rw_readout_config__rru_modeA = mode_operation;
-          force dut.cfg_rw_readout_config__rru_modeB = mode_operation;
-          force dut.cfg_rw_readout_config__rru_modeC = mode_operation;
-          force dut.cfg_rw_integration_window_config__intg_window_modeA = 0;
-          force dut.cfg_rw_integration_window_config__intg_window_modeB = 0;
-          force dut.cfg_rw_integration_window_config__intg_window_modeC = 0;
-        `else
-          force dut.cfg_rw_clock_config__base_clk_rate = clk_rate;
-          force dut.cfg_rw_readout_config__rru_mode = mode_operation;
-          force dut.cfg_rw_integration_window_config__intg_window_mode = 0;
-        `endif
+      //Assign values to mode selection
+      `ifdef TMR
+        force dut.cfg_rw_readout_config__rru_modeA = mode_operation;
+        force dut.cfg_rw_readout_config__rru_modeB = mode_operation;
+        force dut.cfg_rw_readout_config__rru_modeC = mode_operation;
+        force dut.cfg_rw_integration_window_config__intg_window_modeA = 0;
+        force dut.cfg_rw_integration_window_config__intg_window_modeB = 0;
+        force dut.cfg_rw_integration_window_config__intg_window_modeC = 0;
+      `else
+        force dut.cfg_rw_readout_config__rru_mode = mode_operation;
+        force dut.cfg_rw_integration_window_config__intg_window_mode = 0;
+      `endif
 
+      sbb_rst_bar = 0;
+      repeat (1) @(posedge sbb_sync);
+      #123; // async
+      sbb_rst_bar = 1;
+      repeat (1) @(posedge sbb_sync);
+      force periphery_physics_data_test.tb_tile_rx_inst.lock_confidence = 0;
+      release periphery_physics_data_test.tb_tile_rx_inst.lock_confidence;
 
-        repeat (100) @(posedge clk160); #1;
-        sbb_rst_bar = 0;
-        repeat (100) @(posedge clk160); #1;
-        #123; // async
-        sbb_rst_bar = 1;
-        repeat (3000) @(posedge clk160);
+      //Align rx_tile
+      re_align = 1;
+      repeat (5) @(posedge sbb_sync); #1;
+      if (tb_tile_rx_lock==0) $error("rx_tile frame aligner not locked to idle");
 
+      initial_strobe = 0;
+      start_strobe = 7'bxxxxxxx;
 
-        //Align to clock speed
-        re_align = 1;
-        repeat (500) @(posedge clk160); #1;
+      repeat (1) @(posedge sbb_sync); #1;
+      $display("[%tps] Start of idle with rru_mode '%d'", $realtime, mode_operation);
+      $fwrite(f_write_startstop_vcd, "%tps %d\n", $realtime, mode_operation);
 
-        initial_strobe = 0;
-        start_strobe = 7'bxxxxxxx;
+      repeat (50) @(posedge sbb_sync); #1;
+      $display("[%tps] end   of idle with rru_mode '%d'", $realtime, mode_operation);
+      $fwrite(f_write_startstop_vcd, "%tps %d\n", $realtime, mode_operation);
 
-        repeat (500) @(posedge clk160); #1;
-        $display("[%tps] Start of idle with rru_mode '%d' in clk_rate '%d'", $realtime, mode_operation, clk_rate);
-        $fwrite(f_write_startstop_vcd, "%tps %d %d\n", $realtime, mode_operation, clk_rate);
+      // hardcoded stimuli
+      repeat (1) @(posedge sbb_sync); #1;
+      $display("[%tps] Start of hit injection with rru_mode '%d'", $realtime, mode_operation);
+      $fwrite(f_write_startstop_vcd, "%tps %d\n", $realtime, mode_operation);
 
-        repeat (500) @(posedge clk160); #1;
-        $display("[%tps] end   of idle with rru_mode '%d' in clk_rate '%d'", $realtime, mode_operation, clk_rate);
-        $fwrite(f_write_startstop_vcd, "%tps %d %d\n", $realtime, mode_operation, clk_rate);
+      `include `GETSTRING(`PHYSICS_DATA_FILENAME)
 
-        // hardcoded stimuli
-        repeat (500) @(posedge clk160); #1;
-        $display("[%tps] Start of hit injection with rru_mode '%d' in clk_rate '%d'", $realtime, mode_operation, clk_rate);
-        $fwrite(f_write_startstop_vcd, "%tps %d %d\n", $realtime, mode_operation, clk_rate);
-
-        `include `GETSTRING(`PHYSICS_DATA_FILENAME)
-
-        repeat (500) @(posedge clk160); #1;
-        $display("[%tps] end   of hit injection with rru_mode '%d' in clk_rate '%d'", $realtime, mode_operation, clk_rate);
-        $fwrite(f_write_startstop_vcd, "%tps %d %d\n", $realtime, mode_operation, clk_rate);
-      end
+      repeat (2) @(posedge sbb_sync); #1;
+      $display("[%tps] end   of hit injection with rru_mode '%d'", $realtime, mode_operation);
+      $fwrite(f_write_startstop_vcd, "%tps %d\n", $realtime, mode_operation);
     end
-    repeat (500) @(posedge clk160);
+
+    repeat (2) @(posedge sbb_sync);
     $finish();
 
   end
 
+  // receiver
+  tb_tile_rx tb_tile_rx_inst (
+    .clk160M(clk160),
+    .data_i(sbb_tx_data),
+    .lock_o(tb_tile_rx_lock)
+);
+/*
   // receiver
   reg [15:0] rec_data;
   reg [15:0] rec_data_rs;
@@ -278,7 +280,7 @@ module periphery_physics_data_test;
 
   wire rec_idle = rx_idle;
   always @(negedge clk160)
-    rec_data <= #1 {rec_data, sbb_tx_data};
+    rec_data <=  {rec_data, sbb_tx_data};
   assign rx_idle = rec_data == 16'hBEEF;
 
   initial begin
@@ -424,7 +426,7 @@ module periphery_physics_data_test;
   end
 
 
-
+*/
 
   // - - - - - - - - - - - - Timing annotation section - - - - - - - - - - - - -
   `ifdef NETLIST

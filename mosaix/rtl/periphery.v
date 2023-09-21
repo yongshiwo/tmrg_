@@ -107,7 +107,11 @@ module periphery #(
   // tmrg do_not_triplicate perip_cfg_row_addr_o
 
   // do not triplicate internal signals
-  // tmrg do_not_triplicate clk_base_fifo
+  // tmrg do_not_triplicate sbb_clk
+  // tmrg do_not_triplicate clk_40Mbase_fifo
+  // tmrg do_not_triplicate clk_160Mser
+  // tmrg do_not_triplicate sbb_tx_data tx_data_o
+
 
   // wire definitions
   wire rst;
@@ -180,8 +184,6 @@ module periphery #(
 
   // ////////////////////////////////////////////////////////////////
 
-  wire clk160M;
-  assign clk160M = sbb_clk;
   wire rst_bar;
   assign rst_bar = sbb_rst_bar;
   wire sync;
@@ -189,27 +191,25 @@ module periphery #(
 
   // ////////////////////////////////////////////////////////////////
   // clk'ing
-  wire clk_ser;  // serializer clock at 160 MHz
-  wire clk_base;  // base clk, 40 MHz clock or 20 MHz
-  wire clk_base_fifo;  // same as base clk, 40 MHz clock or 20 MHz, but targeted to the FIFOs
+  wire clk_160Mser;
+  wire clk_40Mbase;  // base clk, 40 MHz clk
+  wire clk_40Mbase_fifo;  // same as base clk, 40 MHz but targeted to the untriplicated part of the FIFOs
   wire cfg_wr_base_clk_rate;
   wire scclk;
   assign cfg_wr_base_clk_rate = cfg_rw_clock_config__base_clk_rate;
 
   clk_div clk_div_inst (
-      .clk_i(clk160M),
-      .clk_ser_o(clk_ser),
-      .clk_base_o(clk_base),
-      .clk_base_fifo_o(clk_base_fifo),
-      .scclk_o(scclk),
-      .cfg_wr_base_clk_rate_i(cfg_wr_base_clk_rate)
+      .clk_i(sbb_clk),
+      .clk_160Mser_o(clk_160Mser),
+      .clk_40Mbase_o(clk_40Mbase),
+      .clk_40Mbase_fifo_o(clk_40Mbase_fifo)
   );
 
   // ////////////////////////////////////////////////////////////////
   // reset synchronizer
   // accepts async reset-low, generates sync-release reset high
   reset_sync reset_sync_clk (
-      .clk_i(clk_base),
+      .clk_i(clk_40Mbase),
       .async_reset_b_i(rst_bar),
       .sync_reset_o(rst)
   );
@@ -224,7 +224,7 @@ module periphery #(
   // sync synchronizer
   wire syncsync;
   async_sync async_sync_inst (
-      .clk_i  (clk_base),
+      .clk_i  (clk_40Mbase),
       .async_i(sync),
       .sync_o (syncsync)
   );
@@ -241,7 +241,7 @@ module periphery #(
   wire [14:0] cfg_wr_intg_window_gen_counter_threshold;
   assign cfg_wr_intg_window_gen_counter_threshold = cfg_rw_integration_window_config__intg_window_gen_counter_threshold;
   frame_pulse_generator frame_pulse_generator (
-      .clk_i(clk_base),
+      .clk_i(clk_40Mbase),
       .rst_i(rst),
       .sync_i(syncsync),
       .frame_pulse_mode_i(cfg_wr_intg_window_mode),
@@ -259,9 +259,9 @@ module periphery #(
       .NumberOfRows(NumberOfRows),
       .FifoDepth(FifoDepth)
   ) tru (
-      .clk_base_i(clk_base),
-      .clk_base_fifo_i(clk_base_fifo),
-      .clk_ser_i(clk_ser),
+      .clk_40Mbase_i(clk_40Mbase),
+      .clk_40Mbase_fifo_i(clk_40Mbase_fifo),
+      .clk_160Mser_i(clk_160Mser),
       .rst_i(rst),
       .frame_pulse_i(frame_pulse),
       .perip_frame_o(perip_frame_o),
@@ -271,7 +271,6 @@ module periphery #(
       .perip_hit_row_addr_i(perip_hit_row_addr_i),
       .perip_hit_valid_i(perip_hit_valid_i),
       .tx_data_o(sbb_tx_data),
-      .cfg_wr_base_clk_rate_i(cfg_wr_base_clk_rate),
       .cfg_ro_intg_window_counter_i(cfg_ro_intg_window_counter[7:0]),
       .cfg_rru_mode_i(cfg_wr_rru_mode)
   );
@@ -283,7 +282,7 @@ module periphery #(
       .NumberOfDoubleCols(NumberOfDoubleCols),
       .NumberOfRows(NumberOfRows)
   ) matrix_controller_inst (
-      .clk(clk_base),
+      .clk(clk_40Mbase),
       .rst(rst)
   );
 
