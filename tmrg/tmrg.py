@@ -972,7 +972,7 @@ class TMR(VerilogElaborator):
                 vote = False
                 if moduleItem.getName() == "moduleInstantiation":
                     modName = moduleItem.get("moduleName")[0]
-                    if not "dnt" in self.modules[modName]["constraints"] and self.modules[modName]["constraints"]["dnt"]:
+                    if not "dnt" in self.modules[modName]["constraints"] or not self.modules[modName]["constraints"]["dnt"]:
                         raise ErrorMessage(
                             "Error during slicing. Module '%s' should have directive 'do_not_touch'" % modName)
 
@@ -1708,7 +1708,8 @@ class TMR(VerilogElaborator):
                     logging.debug("SHOULDTRIPLICATE Found net %s. Triplicate: %s" % (netname, "False"))
                     leftNoTMR = True
 
-                logging.debug("SHOULDTRIPLICATE Found net %s. Triplicate: %s" % (netname, "Default"))
+                if not leftTMR and not leftNoTMR:
+                    logging.debug("SHOULDTRIPLICATE Found net %s. Triplicate: %s" % (netname, "Default"))
 
         if leftTMR and leftNoTMR:
             logging.error("Block contains both type of elements (should and should not be triplicated!) in one expression.")
@@ -1793,9 +1794,13 @@ class TMR(VerilogElaborator):
             self.__voterPresent = True
 
     def _addVotersIfTmr(self, idList, group="", addWires="output"):
-        for netID in idList:
-            if self.current_module["nets"][netID]["tmr"]:
-                self._addVoter(netID, group=group, addWires=addWires)
+        for netId in idList:
+            netname, netfields = self.split_name(netId)
+            if self.current_module["nets"][netname]["tmr"] and (not "dnt" in self.current_module["nets"][netname] or not self.current_module["nets"][netname]["dnt"]):
+                logging.debug("Net %s needs a Voter!" % netname)
+                self._addVoter(netname, group=group, addWires=addWires)
+            else:
+                logging.debug("Net %s doesn't need a Voter." % netname)
 
     def _addFanout(self, netID, addWires=""):
         inst = netID+"Fanout"
@@ -1837,8 +1842,11 @@ class TMR(VerilogElaborator):
     def _addFanoutsIfTmr(self, idList, addWires=""):
         for netId in idList:
             netname, netfields = self.split_name(netId)
-            if not self.current_module["nets"][netname]["tmr"]:
+            if not self.current_module["nets"][netname]["tmr"] and (not "dnt" in self.current_module["nets"][netname] or not self.current_module["nets"][netname]["dnt"]):
+                logging.debug("Net %s needs a Fanout!" % netname)
                 self._addFanout(netname, addWires=addWires)
+            else:
+                logging.debug("Net %s doesn't need a Fanout." % netname)
 
     def _addTmrErrorWire(self, post, netName):
         if not post in self.current_module["tmrErrNets"]:
