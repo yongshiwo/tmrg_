@@ -381,7 +381,7 @@ class VerilogElaborator():
 
                         return res
 
-                    if not "dnt" in self.current_module["nets"][netname]:
+                    if not "dnt" in self.current_module["nets"][netname] or not self.current_module["nets"][netname]["dnt"]:
                         res.add(netname)
                     _extractID(t[1], res=res)
 
@@ -452,7 +452,7 @@ class VerilogElaborator():
         for reg in tokens[-1]:
             name = reg[0]
             if not name in self.current_module["nets"]:
-                self.current_module["nets"][name] = {"attributes": _atrs, "packed_ranges": [], "unpacked_ranges": [],  "type": "int", "is_custom_type" : False}
+                self.current_module["nets"][name] = {"attributes": _atrs, "packed_ranges": [], "unpacked_ranges": [],  "type": "int", "is_custom_type" : False, "dnt" : False}
                 logging.debug("integerDecl: Adding net: %s" % self.current_module["nets"][name])
 
     def __structdecl(self, tokens):
@@ -544,7 +544,8 @@ class VerilogElaborator():
                     "type": str(_type),
                     "packed_ranges" : packed_ranges,
                     "unpacked_ranges" : self.__elaborate_ranges(identifier.get("unpacked_ranges")),
-                    "is_custom_type" : custom
+                    "is_custom_type" : custom,
+                    "dnt" : False
                 }
                 logging.debug("netdecl: Adding net %s: %s" % (name, self.current_module["nets"][name]))
 
@@ -722,7 +723,8 @@ class VerilogElaborator():
                 "attributes": "",
                 "type": type,
                 "packed_ranges": [],
-                "unpacked_ranges": []
+                "unpacked_ranges": [],
+                "dnt" : False
             }
             logging.debug("assignment_with_declaration: Adding net: %s" % self.current_module["nets"][name])
 
@@ -766,12 +768,15 @@ class VerilogElaborator():
                 if range_or_field:
                     logging.warning("Unpacked net declaration with assignment is not supported. TMR may malfunction.")
 
+            # Check if this is a fanin net.
             dnt = False
-            if len(ids["right"]) != 0:
+            if len(ids["right"]) == 1:
                 idRight = ids["right"].pop()
                 for ex in self.EXT:
                     if name == idRight+ex:
+                        logging.debug("Net %s is a fanin of %s. Marking it as don't touch." % (name, idRight))
                         dnt = True
+                        break
 
             if not name in self.current_module["nets"]:
                 self.current_module["nets"][name] = {
@@ -779,12 +784,9 @@ class VerilogElaborator():
                         "packed_ranges" : packed_ranges,
                         "type": _type,
                         "unpacked_ranges" : unpacked,
-                        "is_custom_type" : custom
+                        "is_custom_type"  : custom,
+                        "dnt"             : dnt
                     }
-
-            if dnt:
-                self.current_module["nets"][name]["dnt"] = True
-                logging.debug("Net %s will not be touched!" % name)
 
     def _elaborate_directive_default(self, tokens):
         tmr = False
@@ -1032,7 +1034,7 @@ class VerilogElaborator():
                 else:
                     tmr = "-"
 
-                if "dnt" in item:
+                if "dnt" in item and item["dnt"]:
                     tmr = "DNT"
 
                 tab.add_row([k, type, attributes, packed_ranges, unpacked_ranges, tmr])
