@@ -1,0 +1,153 @@
+/*******************************************************************************
+**  MOSAIX                                                                     *
+**  Copyright (C) 2023 MOSAIX design team, CERN                                *
+**  www.cern.ch/mosaix                                                         *
+**                                                                             *
+**  This IP block is free for HEP experiments and other scientific research    *
+**  purposes. Commercial exploitation of a chip containing the IP is not       *
+**  permitted.  You can not redistribute the IP without written permission     *
+**  from the authors. Any modifications of the IP have to be communicated back *
+**  to the authors. The use of the IP should be acknowledged in publications,  *
+**  public presentations, user manual, and other documents.                    *
+**                                                                             *
+**  This IP is distributed in the hope that it will be useful, but WITHOUT ANY *
+**  WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS  *
+**  FOR A PARTICULAR PURPOSE.                                                  *
+**                                                                             *
+**                                                                             *
+**  History:                                                                   *
+**  2023/09/21 Pedro Leitao    : Created                                       *
+**                                                                             *
+**                                                                             *
+**  To be used as part of testbench                                            *
+**  Decodes the data coming from the tile                                      *
+********************************************************************************/
+
+
+module tb_tile_rx (
+    input  wire clk160M,
+    input  wire data_i,
+    output wire lock_o
+);
+
+  // frame alignment management
+  reg  skip_cycle = 0;
+  wire clk40M;
+  reg  lock;
+
+  tb_clkdiv tb_clkdiv_inst (
+      .clk160M_i(clk160M),
+      .skip_cycle_i(skip_cycle),
+      .clk40M_o(clk40M)
+  );
+
+  //Communication link word parameters
+  localparam MSBData = 1'b0;
+  localparam MSBidle = 3'b101;
+  localparam MSBTileHeader = 3'b110;
+  localparam MSBTileTrailer = 3'b111;
+  localparam MSBRegionHeader = 3'b100;
+  localparam IdleWord = 16'hBEEF;
+
+  reg [15:0] rec_data;
+  reg [15:0] rs_data;
+  reg load_16b = 0;
+  always @(posedge clk160M) rec_data <= {rec_data, data_i};
+  always @(posedge clk40M) begin
+    rs_data  <= rec_data;
+    load_16b <= 1;
+    @(posedge clk40M);
+    load_16b <= 0;
+    @(posedge clk40M);
+    @(posedge clk40M);
+  end
+
+  // frame alignment to idle
+  wire    rec_idle = rec_data == IdleWord;
+  wire    rs_idle = rs_data == IdleWord;
+  wire    rs_tile_reg_header = (rs_data[15:13] == MSBRegionHeader);
+  wire    rs_tile_trailer = (rs_data[15:13] == MSBTileTrailer);
+  wire    rs_tile_header = (rs_data[15:13] == MSBTileHeader);
+  wire    rs_tile_data = (rs_data[15] == MSBData);
+  wire    rs_special_k_valid = rs_idle | rs_tile_reg_header | rs_tile_trailer | rs_tile_header;
+  wire    rs_valid = rs_special_k_valid | rs_tile_data;
+
+  integer lock_confidence;
+  initial begin
+    lock = 0;
+    lock_confidence = 0;
+    forever begin
+      @(posedge load_16b);
+      @(posedge load_16b);
+      if (lock_confidence > 5) begin
+        lock = 1;
+      end else begin
+        lock = 0;
+        if (rs_idle) begin
+          lock_confidence = lock_confidence + 1;
+        end else begin
+          if (lock_confidence == 0) begin
+            lock_confidence = 0;
+            @(posedge clk160M);
+            skip_cycle = 1;
+            @(posedge clk160M);
+            skip_cycle = 0;
+          end else lock_confidence = lock_confidence - 1;
+        end
+      end
+    end
+  end
+  assign lock_o = lock;
+
+  // store non-idles from tile into rx_msg
+  mailbox rx_msg_mbx = new();
+  initial begin
+    forever begin
+      @(negedge load_16b);
+      if (lock) begin
+        if (rs_idle == 0) rx_msg_mbx.put(rs_data);
+      end
+    end
+  end
+
+  // consume the rx_msg_mbx mailbox
+  reg [15:0] rx_msg;
+  integer rx_msg_fwrite;
+  initial begin
+    rx_msg_fwrite = $fopen("tile_rx_msgs.txt", "w");
+    forever begin
+      rx_msg_mbx.get(rx_msg);  //blocking
+      $fwrite(rx_msg_fwrite, "%b\n", rx_msg);  // save to file for post processing?
+
+      if (rx_msg[15:13] == MSBTileHeader) begin
+        $display("MSBTileHeader  : %b : %d", rx_msg, rx_msg[12:0]);
+      end
+      if (rx_msg[15:13] == MSBTileTrailer) begin
+        $display("MSBTileTrailer : %b : %d", rx_msg, rx_msg[12:0]);
+      end
+      if (rx_msg[15:13] == MSBRegionHeader) begin
+        $display("MSBRegionHeader: %b : %d", rx_msg, rx_msg[12:0]);
+      end
+      if (rx_msg[15] == MSBData) begin
+        $display("MSBData        : %b : %d", rx_msg, rx_msg[14:0]);
+      end
+
+    end
+  end
+
+
+endmodule
+
+module tb_clkdiv (
+    input  wire clk160M_i,
+    input  wire skip_cycle_i,
+    output wire clk40M_o
+);
+
+  reg [1:0] div;
+  initial div = 0;
+  always @(posedge clk160M_i) div = skip_cycle_i ? div : div - 1;
+
+  assign clk40M_o = div[1];
+
+endmodule
