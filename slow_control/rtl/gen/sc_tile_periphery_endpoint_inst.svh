@@ -8,14 +8,12 @@
   logic sc_tile_periphery_rst;
   logic sc_tile_periphery_wr;
   logic sc_tile_periphery_rd;
-  logic cfg_rw_clock_config__base_clk_rate;
   logic cfg_rw_readout_config__rru_mode;
   logic cfg_rw_integration_window_config__intg_window_mode;
   logic [14:0] cfg_rw_integration_window_config__intg_window_gen_counter_threshold;
   logic [15:0] cfg_ro_integration_window_readout__intg_window_counter;
 
   sc_tile_periphery_endpoint sc_tile_periphery_endpoint (
-    .cfg_rw_clock_config__base_clk_rate (cfg_rw_clock_config__base_clk_rate),
     .cfg_rw_readout_config__rru_mode (cfg_rw_readout_config__rru_mode),
     .cfg_rw_integration_window_config__intg_window_mode (cfg_rw_integration_window_config__intg_window_mode),
     .cfg_rw_integration_window_config__intg_window_gen_counter_threshold (cfg_rw_integration_window_config__intg_window_gen_counter_threshold),

@@ -30,19 +30,25 @@ package sc_lec_regs_pkg;
 
 
    //--------------------------------------------------------------------
-   // Class: ro_1_reg
+   // Class: hsch1_cfg_reg
    // 
    //--------------------------------------------------------------------
 
-   class ro_1_reg extends uvm_reg;
-      `uvm_object_utils(ro_1_reg)
+   class hsch1_cfg_reg extends uvm_reg;
+      `uvm_object_utils(hsch1_cfg_reg)
 
-      uvm_reg_field f; 
+      rand uvm_reg_field uplink_test_pattern; 
+      rand uvm_reg_field uplink_interleaver_bypass; 
+      rand uvm_reg_field uplink_fec_bypass; 
+      rand uvm_reg_field uplink_scrambler_rst; 
+      rand uvm_reg_field uplink_scrambler_bypass; 
+      rand uvm_reg_field re_init_en; 
+      rand uvm_reg_field data_gating_en; 
 
 
       // Function: new
       // 
-      function new(string name = "ro_1_reg");
+      function new(string name = "hsch1_cfg_reg");
          super.new(name, 16, UVM_NO_COVERAGE);
       endfunction
 
@@ -50,28 +56,40 @@ package sc_lec_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
+         uplink_test_pattern = uvm_reg_field::type_id::create("uplink_test_pattern");
+         uplink_interleaver_bypass = uvm_reg_field::type_id::create("uplink_interleaver_bypass");
+         uplink_fec_bypass = uvm_reg_field::type_id::create("uplink_fec_bypass");
+         uplink_scrambler_rst = uvm_reg_field::type_id::create("uplink_scrambler_rst");
+         uplink_scrambler_bypass = uvm_reg_field::type_id::create("uplink_scrambler_bypass");
+         re_init_en = uvm_reg_field::type_id::create("re_init_en");
+         data_gating_en = uvm_reg_field::type_id::create("data_gating_en");
 
-         f.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         uplink_test_pattern.configure(this, 4, 6, "RW", 0, 4'h0, 1, 1, 0);
+         uplink_interleaver_bypass.configure(this, 1, 5, "RW", 0, 1'b1, 1, 1, 0);
+         uplink_fec_bypass.configure(this, 1, 4, "RW", 0, 1'b1, 1, 1, 0);
+         uplink_scrambler_rst.configure(this, 1, 3, "RW", 0, 1'b0, 1, 1, 0);
+         uplink_scrambler_bypass.configure(this, 1, 2, "RW", 0, 1'b1, 1, 1, 0);
+         re_init_en.configure(this, 1, 1, "RW", 0, 1'b1, 1, 1, 0);
+         data_gating_en.configure(this, 1, 0, "RW", 0, 1'b1, 1, 1, 0);
       endfunction
    endclass
 
 
 
    //--------------------------------------------------------------------
-   // Class: ro_2_reg
+   // Class: hsch1_en_16_1_reg
    // 
    //--------------------------------------------------------------------
 
-   class ro_2_reg extends uvm_reg;
-      `uvm_object_utils(ro_2_reg)
+   class hsch1_en_16_1_reg extends uvm_reg;
+      `uvm_object_utils(hsch1_en_16_1_reg)
 
-      uvm_reg_field f; 
+      rand uvm_reg_field enable_channel; 
 
 
       // Function: new
       // 
-      function new(string name = "ro_2_reg");
+      function new(string name = "hsch1_en_16_1_reg");
          super.new(name, 16, UVM_NO_COVERAGE);
       endfunction
 
@@ -79,28 +97,31 @@ package sc_lec_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
+         enable_channel = uvm_reg_field::type_id::create("enable_channel");
 
-         f.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         enable_channel.configure(this, 16, 0, "RW", 0, 16'hffff, 1, 1, 1);
       endfunction
    endclass
 
 
 
    //--------------------------------------------------------------------
-   // Class: ro_3_reg
+   // Class: hsch1_gwt_cfg_reg
    // 
    //--------------------------------------------------------------------
 
-   class ro_3_reg extends uvm_reg;
-      `uvm_object_utils(ro_3_reg)
+   class hsch1_gwt_cfg_reg extends uvm_reg;
+      `uvm_object_utils(hsch1_gwt_cfg_reg)
 
-      uvm_reg_field f; 
+      rand uvm_reg_field gwt_startup_enable; 
+      rand uvm_reg_field dll_confirm_count_select; 
+      rand uvm_reg_field dll_lock_threshold; 
+      rand uvm_reg_field gwt_psi_en; 
 
 
       // Function: new
       // 
-      function new(string name = "ro_3_reg");
+      function new(string name = "hsch1_gwt_cfg_reg");
          super.new(name, 16, UVM_NO_COVERAGE);
       endfunction
 
@@ -108,28 +129,34 @@ package sc_lec_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
+         gwt_startup_enable = uvm_reg_field::type_id::create("gwt_startup_enable");
+         dll_confirm_count_select = uvm_reg_field::type_id::create("dll_confirm_count_select");
+         dll_lock_threshold = uvm_reg_field::type_id::create("dll_lock_threshold");
+         gwt_psi_en = uvm_reg_field::type_id::create("gwt_psi_en");
 
-         f.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         gwt_startup_enable.configure(this, 1, 9, "RW", 0, 1'b1, 1, 1, 0);
+         dll_confirm_count_select.configure(this, 2, 7, "RW", 0, 2'b01, 1, 1, 0);
+         dll_lock_threshold.configure(this, 6, 1, "RW", 0, 6'b000010, 1, 1, 0);
+         gwt_psi_en.configure(this, 1, 0, "RW", 0, 1'b1, 1, 1, 0);
       endfunction
    endclass
 
 
 
    //--------------------------------------------------------------------
-   // Class: ro_4_reg
+   // Class: hsch1_lock_16_1_reg
    // 
    //--------------------------------------------------------------------
 
-   class ro_4_reg extends uvm_reg;
-      `uvm_object_utils(ro_4_reg)
+   class hsch1_lock_16_1_reg extends uvm_reg;
+      `uvm_object_utils(hsch1_lock_16_1_reg)
 
-      uvm_reg_field f; 
+      uvm_reg_field lock; 
 
 
       // Function: new
       // 
-      function new(string name = "ro_4_reg");
+      function new(string name = "hsch1_lock_16_1_reg");
          super.new(name, 16, UVM_NO_COVERAGE);
       endfunction
 
@@ -137,28 +164,29 @@ package sc_lec_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
+         lock = uvm_reg_field::type_id::create("lock");
 
-         f.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         lock.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
       endfunction
    endclass
 
 
 
    //--------------------------------------------------------------------
-   // Class: ro_5_reg
+   // Class: hsch1_lock_gwt_24_17_reg
    // 
    //--------------------------------------------------------------------
 
-   class ro_5_reg extends uvm_reg;
-      `uvm_object_utils(ro_5_reg)
+   class hsch1_lock_gwt_24_17_reg extends uvm_reg;
+      `uvm_object_utils(hsch1_lock_gwt_24_17_reg)
 
-      uvm_reg_field f; 
+      uvm_reg_field lock; 
+      uvm_reg_field lock_gwt; 
 
 
       // Function: new
       // 
-      function new(string name = "ro_5_reg");
+      function new(string name = "hsch1_lock_gwt_24_17_reg");
          super.new(name, 16, UVM_NO_COVERAGE);
       endfunction
 
@@ -166,28 +194,30 @@ package sc_lec_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
+         lock = uvm_reg_field::type_id::create("lock");
+         lock_gwt = uvm_reg_field::type_id::create("lock_gwt");
 
-         f.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         lock.configure(this, 8, 1, "RO", 0, None, 1, 0, 0);
+         lock_gwt.configure(this, 1, 0, "RO", 0, None, 1, 0, 0);
       endfunction
    endclass
 
 
 
    //--------------------------------------------------------------------
-   // Class: ro_6_reg
+   // Class: hsch1_lr1_reg
    // 
    //--------------------------------------------------------------------
 
-   class ro_6_reg extends uvm_reg;
-      `uvm_object_utils(ro_6_reg)
+   class hsch1_lr1_reg extends uvm_reg;
+      `uvm_object_utils(hsch1_lr1_reg)
 
-      uvm_reg_field f; 
+      uvm_reg_field phase_get_lr; 
 
 
       // Function: new
       // 
-      function new(string name = "ro_6_reg");
+      function new(string name = "hsch1_lr1_reg");
          super.new(name, 16, UVM_NO_COVERAGE);
       endfunction
 
@@ -195,28 +225,28 @@ package sc_lec_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
+         phase_get_lr = uvm_reg_field::type_id::create("phase_get_lr");
 
-         f.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         phase_get_lr.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
       endfunction
    endclass
 
 
 
    //--------------------------------------------------------------------
-   // Class: ro_7_reg
+   // Class: hsch1_lr2_reg
    // 
    //--------------------------------------------------------------------
 
-   class ro_7_reg extends uvm_reg;
-      `uvm_object_utils(ro_7_reg)
+   class hsch1_lr2_reg extends uvm_reg;
+      `uvm_object_utils(hsch1_lr2_reg)
 
-      uvm_reg_field f; 
+      uvm_reg_field phase_get_lr; 
 
 
       // Function: new
       // 
-      function new(string name = "ro_7_reg");
+      function new(string name = "hsch1_lr2_reg");
          super.new(name, 16, UVM_NO_COVERAGE);
       endfunction
 
@@ -224,28 +254,28 @@ package sc_lec_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
+         phase_get_lr = uvm_reg_field::type_id::create("phase_get_lr");
 
-         f.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         phase_get_lr.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
       endfunction
    endclass
 
 
 
    //--------------------------------------------------------------------
-   // Class: ro_8_reg
+   // Class: hsch1_lr3_reg
    // 
    //--------------------------------------------------------------------
 
-   class ro_8_reg extends uvm_reg;
-      `uvm_object_utils(ro_8_reg)
+   class hsch1_lr3_reg extends uvm_reg;
+      `uvm_object_utils(hsch1_lr3_reg)
 
-      uvm_reg_field f; 
+      uvm_reg_field phase_get_lr; 
 
 
       // Function: new
       // 
-      function new(string name = "ro_8_reg");
+      function new(string name = "hsch1_lr3_reg");
          super.new(name, 16, UVM_NO_COVERAGE);
       endfunction
 
@@ -253,28 +283,28 @@ package sc_lec_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
+         phase_get_lr = uvm_reg_field::type_id::create("phase_get_lr");
 
-         f.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         phase_get_lr.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
       endfunction
    endclass
 
 
 
    //--------------------------------------------------------------------
-   // Class: rw_1_reg
+   // Class: hsch1_lr4_reg
    // 
    //--------------------------------------------------------------------
 
-   class rw_1_reg extends uvm_reg;
-      `uvm_object_utils(rw_1_reg)
+   class hsch1_lr4_reg extends uvm_reg;
+      `uvm_object_utils(hsch1_lr4_reg)
 
-      rand uvm_reg_field f; 
+      uvm_reg_field phase_get_lr; 
 
 
       // Function: new
       // 
-      function new(string name = "rw_1_reg");
+      function new(string name = "hsch1_lr4_reg");
          super.new(name, 16, UVM_NO_COVERAGE);
       endfunction
 
@@ -282,28 +312,28 @@ package sc_lec_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
+         phase_get_lr = uvm_reg_field::type_id::create("phase_get_lr");
 
-         f.configure(this, 1, 0, "RW", 0, 1'b0, 1, 1, 0);
+         phase_get_lr.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
       endfunction
    endclass
 
 
 
    //--------------------------------------------------------------------
-   // Class: rw_2_reg
+   // Class: hsch1_lr5_reg
    // 
    //--------------------------------------------------------------------
 
-   class rw_2_reg extends uvm_reg;
-      `uvm_object_utils(rw_2_reg)
+   class hsch1_lr5_reg extends uvm_reg;
+      `uvm_object_utils(hsch1_lr5_reg)
 
-      rand uvm_reg_field f; 
+      uvm_reg_field phase_get_lr; 
 
 
       // Function: new
       // 
-      function new(string name = "rw_2_reg");
+      function new(string name = "hsch1_lr5_reg");
          super.new(name, 16, UVM_NO_COVERAGE);
       endfunction
 
@@ -311,28 +341,28 @@ package sc_lec_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
+         phase_get_lr = uvm_reg_field::type_id::create("phase_get_lr");
 
-         f.configure(this, 1, 0, "RW", 0, 1'b0, 1, 1, 0);
+         phase_get_lr.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
       endfunction
    endclass
 
 
 
    //--------------------------------------------------------------------
-   // Class: rw_3_reg
+   // Class: hsch1_lr6_reg
    // 
    //--------------------------------------------------------------------
 
-   class rw_3_reg extends uvm_reg;
-      `uvm_object_utils(rw_3_reg)
+   class hsch1_lr6_reg extends uvm_reg;
+      `uvm_object_utils(hsch1_lr6_reg)
 
-      rand uvm_reg_field f; 
+      uvm_reg_field phase_get_lr; 
 
 
       // Function: new
       // 
-      function new(string name = "rw_3_reg");
+      function new(string name = "hsch1_lr6_reg");
          super.new(name, 16, UVM_NO_COVERAGE);
       endfunction
 
@@ -340,28 +370,33 @@ package sc_lec_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
+         phase_get_lr = uvm_reg_field::type_id::create("phase_get_lr");
 
-         f.configure(this, 1, 0, "RW", 0, 1'b0, 1, 1, 0);
+         phase_get_lr.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
       endfunction
    endclass
 
 
 
    //--------------------------------------------------------------------
-   // Class: rw_4_reg
+   // Class: hsch1_lr_mode_reg
    // 
    //--------------------------------------------------------------------
 
-   class rw_4_reg extends uvm_reg;
-      `uvm_object_utils(rw_4_reg)
+   class hsch1_lr_mode_reg extends uvm_reg;
+      `uvm_object_utils(hsch1_lr_mode_reg)
 
-      rand uvm_reg_field f; 
+      rand uvm_reg_field track_mode_lr6; 
+      rand uvm_reg_field track_mode_lr5; 
+      rand uvm_reg_field track_mode_lr4; 
+      rand uvm_reg_field track_mode_lr3; 
+      rand uvm_reg_field track_mode_lr2; 
+      rand uvm_reg_field track_mode_lr1; 
 
 
       // Function: new
       // 
-      function new(string name = "rw_4_reg");
+      function new(string name = "hsch1_lr_mode_reg");
          super.new(name, 16, UVM_NO_COVERAGE);
       endfunction
 
@@ -369,28 +404,38 @@ package sc_lec_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
+         track_mode_lr6 = uvm_reg_field::type_id::create("track_mode_lr6");
+         track_mode_lr5 = uvm_reg_field::type_id::create("track_mode_lr5");
+         track_mode_lr4 = uvm_reg_field::type_id::create("track_mode_lr4");
+         track_mode_lr3 = uvm_reg_field::type_id::create("track_mode_lr3");
+         track_mode_lr2 = uvm_reg_field::type_id::create("track_mode_lr2");
+         track_mode_lr1 = uvm_reg_field::type_id::create("track_mode_lr1");
 
-         f.configure(this, 1, 0, "RW", 0, 1'b0, 1, 1, 0);
+         track_mode_lr6.configure(this, 2, 10, "RW", 0, 2'b01, 1, 1, 0);
+         track_mode_lr5.configure(this, 2, 8, "RW", 0, 2'b01, 1, 1, 0);
+         track_mode_lr4.configure(this, 2, 6, "RW", 0, 2'b01, 1, 1, 0);
+         track_mode_lr3.configure(this, 2, 4, "RW", 0, 2'b01, 1, 1, 0);
+         track_mode_lr2.configure(this, 2, 2, "RW", 0, 2'b01, 1, 1, 0);
+         track_mode_lr1.configure(this, 2, 0, "RW", 0, 2'b01, 1, 1, 0);
       endfunction
    endclass
 
 
 
    //--------------------------------------------------------------------
-   // Class: rw_5_reg
+   // Class: hsch1_phase_lr1_reg
    // 
    //--------------------------------------------------------------------
 
-   class rw_5_reg extends uvm_reg;
-      `uvm_object_utils(rw_5_reg)
+   class hsch1_phase_lr1_reg extends uvm_reg;
+      `uvm_object_utils(hsch1_phase_lr1_reg)
 
-      rand uvm_reg_field f; 
+      rand uvm_reg_field phase_set_lr1; 
 
 
       // Function: new
       // 
-      function new(string name = "rw_5_reg");
+      function new(string name = "hsch1_phase_lr1_reg");
          super.new(name, 16, UVM_NO_COVERAGE);
       endfunction
 
@@ -398,28 +443,28 @@ package sc_lec_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
+         phase_set_lr1 = uvm_reg_field::type_id::create("phase_set_lr1");
 
-         f.configure(this, 1, 0, "RW", 0, 1'b0, 1, 1, 0);
+         phase_set_lr1.configure(this, 16, 0, "RW", 0, 16'h2222, 1, 1, 1);
       endfunction
    endclass
 
 
 
    //--------------------------------------------------------------------
-   // Class: rw_6_reg
+   // Class: hsch1_phase_lr2_reg
    // 
    //--------------------------------------------------------------------
 
-   class rw_6_reg extends uvm_reg;
-      `uvm_object_utils(rw_6_reg)
+   class hsch1_phase_lr2_reg extends uvm_reg;
+      `uvm_object_utils(hsch1_phase_lr2_reg)
 
-      rand uvm_reg_field f; 
+      rand uvm_reg_field phase_set_lr2; 
 
 
       // Function: new
       // 
-      function new(string name = "rw_6_reg");
+      function new(string name = "hsch1_phase_lr2_reg");
          super.new(name, 16, UVM_NO_COVERAGE);
       endfunction
 
@@ -427,28 +472,28 @@ package sc_lec_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
+         phase_set_lr2 = uvm_reg_field::type_id::create("phase_set_lr2");
 
-         f.configure(this, 1, 0, "RW", 0, 1'b0, 1, 1, 0);
+         phase_set_lr2.configure(this, 16, 0, "RW", 0, 16'h2222, 1, 1, 1);
       endfunction
    endclass
 
 
 
    //--------------------------------------------------------------------
-   // Class: rw_7_reg
+   // Class: hsch1_phase_lr3_reg
    // 
    //--------------------------------------------------------------------
 
-   class rw_7_reg extends uvm_reg;
-      `uvm_object_utils(rw_7_reg)
+   class hsch1_phase_lr3_reg extends uvm_reg;
+      `uvm_object_utils(hsch1_phase_lr3_reg)
 
-      rand uvm_reg_field f; 
+      rand uvm_reg_field phase_set_lr3; 
 
 
       // Function: new
       // 
-      function new(string name = "rw_7_reg");
+      function new(string name = "hsch1_phase_lr3_reg");
          super.new(name, 16, UVM_NO_COVERAGE);
       endfunction
 
@@ -456,28 +501,28 @@ package sc_lec_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
+         phase_set_lr3 = uvm_reg_field::type_id::create("phase_set_lr3");
 
-         f.configure(this, 1, 0, "RW", 0, 1'b0, 1, 1, 0);
+         phase_set_lr3.configure(this, 16, 0, "RW", 0, 16'h2222, 1, 1, 1);
       endfunction
    endclass
 
 
 
    //--------------------------------------------------------------------
-   // Class: rw_8_reg
+   // Class: hsch1_phase_lr4_reg
    // 
    //--------------------------------------------------------------------
 
-   class rw_8_reg extends uvm_reg;
-      `uvm_object_utils(rw_8_reg)
+   class hsch1_phase_lr4_reg extends uvm_reg;
+      `uvm_object_utils(hsch1_phase_lr4_reg)
 
-      rand uvm_reg_field f; 
+      rand uvm_reg_field phase_set_lr4; 
 
 
       // Function: new
       // 
-      function new(string name = "rw_8_reg");
+      function new(string name = "hsch1_phase_lr4_reg");
          super.new(name, 16, UVM_NO_COVERAGE);
       endfunction
 
@@ -485,9 +530,2215 @@ package sc_lec_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
+         phase_set_lr4 = uvm_reg_field::type_id::create("phase_set_lr4");
 
-         f.configure(this, 1, 0, "RW", 0, 1'b0, 1, 1, 0);
+         phase_set_lr4.configure(this, 16, 0, "RW", 0, 16'h2222, 1, 1, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch1_phase_lr5_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch1_phase_lr5_reg extends uvm_reg;
+      `uvm_object_utils(hsch1_phase_lr5_reg)
+
+      rand uvm_reg_field phase_set_lr5; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch1_phase_lr5_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         phase_set_lr5 = uvm_reg_field::type_id::create("phase_set_lr5");
+
+         phase_set_lr5.configure(this, 16, 0, "RW", 0, 16'h2222, 1, 1, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch1_phase_lr6_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch1_phase_lr6_reg extends uvm_reg;
+      `uvm_object_utils(hsch1_phase_lr6_reg)
+
+      rand uvm_reg_field phase_set_lr6; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch1_phase_lr6_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         phase_set_lr6 = uvm_reg_field::type_id::create("phase_set_lr6");
+
+         phase_set_lr6.configure(this, 16, 0, "RW", 0, 16'h2222, 1, 1, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch1_prbs_cfg_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch1_prbs_cfg_reg extends uvm_reg;
+      `uvm_object_utils(hsch1_prbs_cfg_reg)
+
+      rand uvm_reg_field prbs_on; 
+      rand uvm_reg_field prbs_mode; 
+      rand uvm_reg_field prbs_cnt; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch1_prbs_cfg_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         prbs_on = uvm_reg_field::type_id::create("prbs_on");
+         prbs_mode = uvm_reg_field::type_id::create("prbs_mode");
+         prbs_cnt = uvm_reg_field::type_id::create("prbs_cnt");
+
+         prbs_on.configure(this, 6, 10, "RW", 0, 6'b000000, 1, 1, 0);
+         prbs_mode.configure(this, 6, 4, "RW", 0, 6'b000000, 1, 1, 0);
+         prbs_cnt.configure(this, 4, 0, "RW", 0, 4'hf, 1, 1, 0);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch1_prbs_lr_4_1_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch1_prbs_lr_4_1_reg extends uvm_reg;
+      `uvm_object_utils(hsch1_prbs_lr_4_1_reg)
+
+      uvm_reg_field prbs_error_lr4; 
+      uvm_reg_field prbs_error_lr3; 
+      uvm_reg_field prbs_error_lr2; 
+      uvm_reg_field prbs_error_lr1; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch1_prbs_lr_4_1_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         prbs_error_lr4 = uvm_reg_field::type_id::create("prbs_error_lr4");
+         prbs_error_lr3 = uvm_reg_field::type_id::create("prbs_error_lr3");
+         prbs_error_lr2 = uvm_reg_field::type_id::create("prbs_error_lr2");
+         prbs_error_lr1 = uvm_reg_field::type_id::create("prbs_error_lr1");
+
+         prbs_error_lr4.configure(this, 4, 12, "RO", 0, None, 1, 0, 0);
+         prbs_error_lr3.configure(this, 4, 8, "RO", 0, None, 1, 0, 0);
+         prbs_error_lr2.configure(this, 4, 4, "RO", 0, None, 1, 0, 0);
+         prbs_error_lr1.configure(this, 4, 0, "RO", 0, None, 1, 0, 0);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch1_prbs_lr_6_5_valid_24_17_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch1_prbs_lr_6_5_valid_24_17_reg extends uvm_reg;
+      `uvm_object_utils(hsch1_prbs_lr_6_5_valid_24_17_reg)
+
+      uvm_reg_field prbs_valid_ch24_ch17; 
+      uvm_reg_field prbs_error_lr6; 
+      uvm_reg_field prbs_error_lr5; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch1_prbs_lr_6_5_valid_24_17_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         prbs_valid_ch24_ch17 = uvm_reg_field::type_id::create("prbs_valid_ch24_ch17");
+         prbs_error_lr6 = uvm_reg_field::type_id::create("prbs_error_lr6");
+         prbs_error_lr5 = uvm_reg_field::type_id::create("prbs_error_lr5");
+
+         prbs_valid_ch24_ch17.configure(this, 8, 8, "RO", 0, None, 1, 0, 1);
+         prbs_error_lr6.configure(this, 4, 4, "RO", 0, None, 1, 0, 0);
+         prbs_error_lr5.configure(this, 4, 0, "RO", 0, None, 1, 0, 0);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch1_prbs_valid_16_1_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch1_prbs_valid_16_1_reg extends uvm_reg;
+      `uvm_object_utils(hsch1_prbs_valid_16_1_reg)
+
+      uvm_reg_field prbs_valid_ch16_ch1; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch1_prbs_valid_16_1_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         prbs_valid_ch16_ch1 = uvm_reg_field::type_id::create("prbs_valid_ch16_ch1");
+
+         prbs_valid_ch16_ch1.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch1_start_cfg_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch1_start_cfg_reg extends uvm_reg;
+      `uvm_object_utils(hsch1_start_cfg_reg)
+
+      rand uvm_reg_field timeout_cnt_lock_dagg; 
+      rand uvm_reg_field timeout_cnt_lock_gwt; 
+      rand uvm_reg_field timeout_en; 
+      rand uvm_reg_field watchdog_en; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch1_start_cfg_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         timeout_cnt_lock_dagg = uvm_reg_field::type_id::create("timeout_cnt_lock_dagg");
+         timeout_cnt_lock_gwt = uvm_reg_field::type_id::create("timeout_cnt_lock_gwt");
+         timeout_en = uvm_reg_field::type_id::create("timeout_en");
+         watchdog_en = uvm_reg_field::type_id::create("watchdog_en");
+
+         timeout_cnt_lock_dagg.configure(this, 8, 7, "RW", 0, 8'hfe, 1, 1, 0);
+         timeout_cnt_lock_gwt.configure(this, 5, 2, "RW", 0, 5'b11110, 1, 1, 0);
+         timeout_en.configure(this, 1, 1, "RW", 0, 1'b1, 1, 1, 0);
+         watchdog_en.configure(this, 1, 0, "RW", 0, 1'b1, 1, 1, 0);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch1_start_status_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch1_start_status_reg extends uvm_reg;
+      `uvm_object_utils(hsch1_start_status_reg)
+
+      uvm_reg_field timeout_count_data_agg; 
+      uvm_reg_field timeout_count_gwt_psi; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch1_start_status_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         timeout_count_data_agg = uvm_reg_field::type_id::create("timeout_count_data_agg");
+         timeout_count_gwt_psi = uvm_reg_field::type_id::create("timeout_count_gwt_psi");
+
+         timeout_count_data_agg.configure(this, 8, 5, "RO", 0, None, 1, 0, 0);
+         timeout_count_gwt_psi.configure(this, 5, 0, "RO", 0, None, 1, 0, 0);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch1_train_lr_4_1_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch1_train_lr_4_1_reg extends uvm_reg;
+      `uvm_object_utils(hsch1_train_lr_4_1_reg)
+
+      rand uvm_reg_field train_channel_lr4; 
+      rand uvm_reg_field train_channel_lr3; 
+      rand uvm_reg_field train_channel_lr2; 
+      rand uvm_reg_field train_channel_lr1; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch1_train_lr_4_1_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         train_channel_lr4 = uvm_reg_field::type_id::create("train_channel_lr4");
+         train_channel_lr3 = uvm_reg_field::type_id::create("train_channel_lr3");
+         train_channel_lr2 = uvm_reg_field::type_id::create("train_channel_lr2");
+         train_channel_lr1 = uvm_reg_field::type_id::create("train_channel_lr1");
+
+         train_channel_lr4.configure(this, 4, 12, "RW", 0, 4'h0, 1, 1, 0);
+         train_channel_lr3.configure(this, 4, 8, "RW", 0, 4'h0, 1, 1, 0);
+         train_channel_lr2.configure(this, 4, 4, "RW", 0, 4'h0, 1, 1, 0);
+         train_channel_lr1.configure(this, 4, 0, "RW", 0, 4'h0, 1, 1, 0);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch1_train_lr_6_5_en_24_17_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch1_train_lr_6_5_en_24_17_reg extends uvm_reg;
+      `uvm_object_utils(hsch1_train_lr_6_5_en_24_17_reg)
+
+      rand uvm_reg_field enable_channel; 
+      rand uvm_reg_field train_channel_lr6; 
+      rand uvm_reg_field train_channel_lr5; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch1_train_lr_6_5_en_24_17_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         enable_channel = uvm_reg_field::type_id::create("enable_channel");
+         train_channel_lr6 = uvm_reg_field::type_id::create("train_channel_lr6");
+         train_channel_lr5 = uvm_reg_field::type_id::create("train_channel_lr5");
+
+         enable_channel.configure(this, 8, 8, "RW", 0, 8'hff, 1, 1, 1);
+         train_channel_lr6.configure(this, 4, 4, "RW", 0, 4'h0, 1, 1, 0);
+         train_channel_lr5.configure(this, 4, 0, "RW", 0, 4'h0, 1, 1, 0);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch1_uplink_pattern_hi_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch1_uplink_pattern_hi_reg extends uvm_reg;
+      `uvm_object_utils(hsch1_uplink_pattern_hi_reg)
+
+      rand uvm_reg_field constant_test_pattern; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch1_uplink_pattern_hi_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         constant_test_pattern = uvm_reg_field::type_id::create("constant_test_pattern");
+
+         constant_test_pattern.configure(this, 16, 0, "RW", 0, 16'h0000, 1, 1, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch1_uplink_pattern_lo_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch1_uplink_pattern_lo_reg extends uvm_reg;
+      `uvm_object_utils(hsch1_uplink_pattern_lo_reg)
+
+      rand uvm_reg_field constant_test_pattern; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch1_uplink_pattern_lo_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         constant_test_pattern = uvm_reg_field::type_id::create("constant_test_pattern");
+
+         constant_test_pattern.configure(this, 16, 0, "RW", 0, 16'h0001, 1, 1, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch2_cfg_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch2_cfg_reg extends uvm_reg;
+      `uvm_object_utils(hsch2_cfg_reg)
+
+      rand uvm_reg_field uplink_test_pattern; 
+      rand uvm_reg_field uplink_interleaver_bypass; 
+      rand uvm_reg_field uplink_fec_bypass; 
+      rand uvm_reg_field uplink_scrambler_rst; 
+      rand uvm_reg_field uplink_scrambler_bypass; 
+      rand uvm_reg_field re_init_en; 
+      rand uvm_reg_field data_gating_en; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch2_cfg_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         uplink_test_pattern = uvm_reg_field::type_id::create("uplink_test_pattern");
+         uplink_interleaver_bypass = uvm_reg_field::type_id::create("uplink_interleaver_bypass");
+         uplink_fec_bypass = uvm_reg_field::type_id::create("uplink_fec_bypass");
+         uplink_scrambler_rst = uvm_reg_field::type_id::create("uplink_scrambler_rst");
+         uplink_scrambler_bypass = uvm_reg_field::type_id::create("uplink_scrambler_bypass");
+         re_init_en = uvm_reg_field::type_id::create("re_init_en");
+         data_gating_en = uvm_reg_field::type_id::create("data_gating_en");
+
+         uplink_test_pattern.configure(this, 4, 6, "RW", 0, 4'h0, 1, 1, 0);
+         uplink_interleaver_bypass.configure(this, 1, 5, "RW", 0, 1'b1, 1, 1, 0);
+         uplink_fec_bypass.configure(this, 1, 4, "RW", 0, 1'b1, 1, 1, 0);
+         uplink_scrambler_rst.configure(this, 1, 3, "RW", 0, 1'b0, 1, 1, 0);
+         uplink_scrambler_bypass.configure(this, 1, 2, "RW", 0, 1'b1, 1, 1, 0);
+         re_init_en.configure(this, 1, 1, "RW", 0, 1'b1, 1, 1, 0);
+         data_gating_en.configure(this, 1, 0, "RW", 0, 1'b1, 1, 1, 0);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch2_en_16_1_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch2_en_16_1_reg extends uvm_reg;
+      `uvm_object_utils(hsch2_en_16_1_reg)
+
+      rand uvm_reg_field enable_channel; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch2_en_16_1_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         enable_channel = uvm_reg_field::type_id::create("enable_channel");
+
+         enable_channel.configure(this, 16, 0, "RW", 0, 16'hffff, 1, 1, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch2_gwt_cfg_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch2_gwt_cfg_reg extends uvm_reg;
+      `uvm_object_utils(hsch2_gwt_cfg_reg)
+
+      rand uvm_reg_field gwt_startup_enable; 
+      rand uvm_reg_field dll_confirm_count_select; 
+      rand uvm_reg_field dll_lock_threshold; 
+      rand uvm_reg_field gwt_psi_en; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch2_gwt_cfg_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         gwt_startup_enable = uvm_reg_field::type_id::create("gwt_startup_enable");
+         dll_confirm_count_select = uvm_reg_field::type_id::create("dll_confirm_count_select");
+         dll_lock_threshold = uvm_reg_field::type_id::create("dll_lock_threshold");
+         gwt_psi_en = uvm_reg_field::type_id::create("gwt_psi_en");
+
+         gwt_startup_enable.configure(this, 1, 9, "RW", 0, 1'b1, 1, 1, 0);
+         dll_confirm_count_select.configure(this, 2, 7, "RW", 0, 2'b01, 1, 1, 0);
+         dll_lock_threshold.configure(this, 6, 1, "RW", 0, 6'b000010, 1, 1, 0);
+         gwt_psi_en.configure(this, 1, 0, "RW", 0, 1'b1, 1, 1, 0);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch2_lock_16_1_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch2_lock_16_1_reg extends uvm_reg;
+      `uvm_object_utils(hsch2_lock_16_1_reg)
+
+      uvm_reg_field lock; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch2_lock_16_1_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         lock = uvm_reg_field::type_id::create("lock");
+
+         lock.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch2_lock_gwt_24_17_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch2_lock_gwt_24_17_reg extends uvm_reg;
+      `uvm_object_utils(hsch2_lock_gwt_24_17_reg)
+
+      uvm_reg_field lock; 
+      uvm_reg_field lock_gwt; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch2_lock_gwt_24_17_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         lock = uvm_reg_field::type_id::create("lock");
+         lock_gwt = uvm_reg_field::type_id::create("lock_gwt");
+
+         lock.configure(this, 8, 1, "RO", 0, None, 1, 0, 0);
+         lock_gwt.configure(this, 1, 0, "RO", 0, None, 1, 0, 0);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch2_lr1_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch2_lr1_reg extends uvm_reg;
+      `uvm_object_utils(hsch2_lr1_reg)
+
+      uvm_reg_field phase_get_lr; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch2_lr1_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         phase_get_lr = uvm_reg_field::type_id::create("phase_get_lr");
+
+         phase_get_lr.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch2_lr2_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch2_lr2_reg extends uvm_reg;
+      `uvm_object_utils(hsch2_lr2_reg)
+
+      uvm_reg_field phase_get_lr; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch2_lr2_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         phase_get_lr = uvm_reg_field::type_id::create("phase_get_lr");
+
+         phase_get_lr.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch2_lr3_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch2_lr3_reg extends uvm_reg;
+      `uvm_object_utils(hsch2_lr3_reg)
+
+      uvm_reg_field phase_get_lr; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch2_lr3_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         phase_get_lr = uvm_reg_field::type_id::create("phase_get_lr");
+
+         phase_get_lr.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch2_lr4_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch2_lr4_reg extends uvm_reg;
+      `uvm_object_utils(hsch2_lr4_reg)
+
+      uvm_reg_field phase_get_lr; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch2_lr4_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         phase_get_lr = uvm_reg_field::type_id::create("phase_get_lr");
+
+         phase_get_lr.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch2_lr5_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch2_lr5_reg extends uvm_reg;
+      `uvm_object_utils(hsch2_lr5_reg)
+
+      uvm_reg_field phase_get_lr; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch2_lr5_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         phase_get_lr = uvm_reg_field::type_id::create("phase_get_lr");
+
+         phase_get_lr.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch2_lr6_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch2_lr6_reg extends uvm_reg;
+      `uvm_object_utils(hsch2_lr6_reg)
+
+      uvm_reg_field phase_get_lr; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch2_lr6_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         phase_get_lr = uvm_reg_field::type_id::create("phase_get_lr");
+
+         phase_get_lr.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch2_lr_mode_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch2_lr_mode_reg extends uvm_reg;
+      `uvm_object_utils(hsch2_lr_mode_reg)
+
+      rand uvm_reg_field track_mode_lr6; 
+      rand uvm_reg_field track_mode_lr5; 
+      rand uvm_reg_field track_mode_lr4; 
+      rand uvm_reg_field track_mode_lr3; 
+      rand uvm_reg_field track_mode_lr2; 
+      rand uvm_reg_field track_mode_lr1; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch2_lr_mode_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         track_mode_lr6 = uvm_reg_field::type_id::create("track_mode_lr6");
+         track_mode_lr5 = uvm_reg_field::type_id::create("track_mode_lr5");
+         track_mode_lr4 = uvm_reg_field::type_id::create("track_mode_lr4");
+         track_mode_lr3 = uvm_reg_field::type_id::create("track_mode_lr3");
+         track_mode_lr2 = uvm_reg_field::type_id::create("track_mode_lr2");
+         track_mode_lr1 = uvm_reg_field::type_id::create("track_mode_lr1");
+
+         track_mode_lr6.configure(this, 2, 10, "RW", 0, 2'b01, 1, 1, 0);
+         track_mode_lr5.configure(this, 2, 8, "RW", 0, 2'b01, 1, 1, 0);
+         track_mode_lr4.configure(this, 2, 6, "RW", 0, 2'b01, 1, 1, 0);
+         track_mode_lr3.configure(this, 2, 4, "RW", 0, 2'b01, 1, 1, 0);
+         track_mode_lr2.configure(this, 2, 2, "RW", 0, 2'b01, 1, 1, 0);
+         track_mode_lr1.configure(this, 2, 0, "RW", 0, 2'b01, 1, 1, 0);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch2_phase_lr1_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch2_phase_lr1_reg extends uvm_reg;
+      `uvm_object_utils(hsch2_phase_lr1_reg)
+
+      rand uvm_reg_field phase_set_lr1; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch2_phase_lr1_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         phase_set_lr1 = uvm_reg_field::type_id::create("phase_set_lr1");
+
+         phase_set_lr1.configure(this, 16, 0, "RW", 0, 16'h2222, 1, 1, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch2_phase_lr2_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch2_phase_lr2_reg extends uvm_reg;
+      `uvm_object_utils(hsch2_phase_lr2_reg)
+
+      rand uvm_reg_field phase_set_lr2; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch2_phase_lr2_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         phase_set_lr2 = uvm_reg_field::type_id::create("phase_set_lr2");
+
+         phase_set_lr2.configure(this, 16, 0, "RW", 0, 16'h2222, 1, 1, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch2_phase_lr3_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch2_phase_lr3_reg extends uvm_reg;
+      `uvm_object_utils(hsch2_phase_lr3_reg)
+
+      rand uvm_reg_field phase_set_lr3; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch2_phase_lr3_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         phase_set_lr3 = uvm_reg_field::type_id::create("phase_set_lr3");
+
+         phase_set_lr3.configure(this, 16, 0, "RW", 0, 16'h2222, 1, 1, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch2_phase_lr4_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch2_phase_lr4_reg extends uvm_reg;
+      `uvm_object_utils(hsch2_phase_lr4_reg)
+
+      rand uvm_reg_field phase_set_lr4; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch2_phase_lr4_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         phase_set_lr4 = uvm_reg_field::type_id::create("phase_set_lr4");
+
+         phase_set_lr4.configure(this, 16, 0, "RW", 0, 16'h2222, 1, 1, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch2_phase_lr5_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch2_phase_lr5_reg extends uvm_reg;
+      `uvm_object_utils(hsch2_phase_lr5_reg)
+
+      rand uvm_reg_field phase_set_lr5; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch2_phase_lr5_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         phase_set_lr5 = uvm_reg_field::type_id::create("phase_set_lr5");
+
+         phase_set_lr5.configure(this, 16, 0, "RW", 0, 16'h2222, 1, 1, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch2_phase_lr6_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch2_phase_lr6_reg extends uvm_reg;
+      `uvm_object_utils(hsch2_phase_lr6_reg)
+
+      rand uvm_reg_field phase_set_lr6; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch2_phase_lr6_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         phase_set_lr6 = uvm_reg_field::type_id::create("phase_set_lr6");
+
+         phase_set_lr6.configure(this, 16, 0, "RW", 0, 16'h2222, 1, 1, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch2_prbs_cfg_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch2_prbs_cfg_reg extends uvm_reg;
+      `uvm_object_utils(hsch2_prbs_cfg_reg)
+
+      rand uvm_reg_field prbs_on; 
+      rand uvm_reg_field prbs_mode; 
+      rand uvm_reg_field prbs_cnt; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch2_prbs_cfg_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         prbs_on = uvm_reg_field::type_id::create("prbs_on");
+         prbs_mode = uvm_reg_field::type_id::create("prbs_mode");
+         prbs_cnt = uvm_reg_field::type_id::create("prbs_cnt");
+
+         prbs_on.configure(this, 6, 10, "RW", 0, 6'b000000, 1, 1, 0);
+         prbs_mode.configure(this, 6, 4, "RW", 0, 6'b000000, 1, 1, 0);
+         prbs_cnt.configure(this, 4, 0, "RW", 0, 4'hf, 1, 1, 0);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch2_prbs_lr_4_1_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch2_prbs_lr_4_1_reg extends uvm_reg;
+      `uvm_object_utils(hsch2_prbs_lr_4_1_reg)
+
+      uvm_reg_field prbs_error_lr4; 
+      uvm_reg_field prbs_error_lr3; 
+      uvm_reg_field prbs_error_lr2; 
+      uvm_reg_field prbs_error_lr1; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch2_prbs_lr_4_1_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         prbs_error_lr4 = uvm_reg_field::type_id::create("prbs_error_lr4");
+         prbs_error_lr3 = uvm_reg_field::type_id::create("prbs_error_lr3");
+         prbs_error_lr2 = uvm_reg_field::type_id::create("prbs_error_lr2");
+         prbs_error_lr1 = uvm_reg_field::type_id::create("prbs_error_lr1");
+
+         prbs_error_lr4.configure(this, 4, 12, "RO", 0, None, 1, 0, 0);
+         prbs_error_lr3.configure(this, 4, 8, "RO", 0, None, 1, 0, 0);
+         prbs_error_lr2.configure(this, 4, 4, "RO", 0, None, 1, 0, 0);
+         prbs_error_lr1.configure(this, 4, 0, "RO", 0, None, 1, 0, 0);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch2_prbs_lr_6_5_valid_24_17_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch2_prbs_lr_6_5_valid_24_17_reg extends uvm_reg;
+      `uvm_object_utils(hsch2_prbs_lr_6_5_valid_24_17_reg)
+
+      uvm_reg_field prbs_valid_ch24_ch17; 
+      uvm_reg_field prbs_error_lr6; 
+      uvm_reg_field prbs_error_lr5; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch2_prbs_lr_6_5_valid_24_17_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         prbs_valid_ch24_ch17 = uvm_reg_field::type_id::create("prbs_valid_ch24_ch17");
+         prbs_error_lr6 = uvm_reg_field::type_id::create("prbs_error_lr6");
+         prbs_error_lr5 = uvm_reg_field::type_id::create("prbs_error_lr5");
+
+         prbs_valid_ch24_ch17.configure(this, 8, 8, "RO", 0, None, 1, 0, 1);
+         prbs_error_lr6.configure(this, 4, 4, "RO", 0, None, 1, 0, 0);
+         prbs_error_lr5.configure(this, 4, 0, "RO", 0, None, 1, 0, 0);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch2_prbs_valid_16_1_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch2_prbs_valid_16_1_reg extends uvm_reg;
+      `uvm_object_utils(hsch2_prbs_valid_16_1_reg)
+
+      uvm_reg_field prbs_valid_ch16_ch1; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch2_prbs_valid_16_1_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         prbs_valid_ch16_ch1 = uvm_reg_field::type_id::create("prbs_valid_ch16_ch1");
+
+         prbs_valid_ch16_ch1.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch2_start_cfg_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch2_start_cfg_reg extends uvm_reg;
+      `uvm_object_utils(hsch2_start_cfg_reg)
+
+      rand uvm_reg_field timeout_cnt_lock_dagg; 
+      rand uvm_reg_field timeout_cnt_lock_gwt; 
+      rand uvm_reg_field timeout_en; 
+      rand uvm_reg_field watchdog_en; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch2_start_cfg_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         timeout_cnt_lock_dagg = uvm_reg_field::type_id::create("timeout_cnt_lock_dagg");
+         timeout_cnt_lock_gwt = uvm_reg_field::type_id::create("timeout_cnt_lock_gwt");
+         timeout_en = uvm_reg_field::type_id::create("timeout_en");
+         watchdog_en = uvm_reg_field::type_id::create("watchdog_en");
+
+         timeout_cnt_lock_dagg.configure(this, 8, 7, "RW", 0, 8'hfe, 1, 1, 0);
+         timeout_cnt_lock_gwt.configure(this, 5, 2, "RW", 0, 5'b11110, 1, 1, 0);
+         timeout_en.configure(this, 1, 1, "RW", 0, 1'b1, 1, 1, 0);
+         watchdog_en.configure(this, 1, 0, "RW", 0, 1'b1, 1, 1, 0);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch2_start_status_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch2_start_status_reg extends uvm_reg;
+      `uvm_object_utils(hsch2_start_status_reg)
+
+      uvm_reg_field timeout_count_data_agg; 
+      uvm_reg_field timeout_count_gwt_psi; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch2_start_status_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         timeout_count_data_agg = uvm_reg_field::type_id::create("timeout_count_data_agg");
+         timeout_count_gwt_psi = uvm_reg_field::type_id::create("timeout_count_gwt_psi");
+
+         timeout_count_data_agg.configure(this, 8, 5, "RO", 0, None, 1, 0, 0);
+         timeout_count_gwt_psi.configure(this, 5, 0, "RO", 0, None, 1, 0, 0);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch2_train_lr_4_1_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch2_train_lr_4_1_reg extends uvm_reg;
+      `uvm_object_utils(hsch2_train_lr_4_1_reg)
+
+      rand uvm_reg_field train_channel_lr4; 
+      rand uvm_reg_field train_channel_lr3; 
+      rand uvm_reg_field train_channel_lr2; 
+      rand uvm_reg_field train_channel_lr1; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch2_train_lr_4_1_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         train_channel_lr4 = uvm_reg_field::type_id::create("train_channel_lr4");
+         train_channel_lr3 = uvm_reg_field::type_id::create("train_channel_lr3");
+         train_channel_lr2 = uvm_reg_field::type_id::create("train_channel_lr2");
+         train_channel_lr1 = uvm_reg_field::type_id::create("train_channel_lr1");
+
+         train_channel_lr4.configure(this, 4, 12, "RW", 0, 4'h0, 1, 1, 0);
+         train_channel_lr3.configure(this, 4, 8, "RW", 0, 4'h0, 1, 1, 0);
+         train_channel_lr2.configure(this, 4, 4, "RW", 0, 4'h0, 1, 1, 0);
+         train_channel_lr1.configure(this, 4, 0, "RW", 0, 4'h0, 1, 1, 0);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch2_train_lr_6_5_en_24_17_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch2_train_lr_6_5_en_24_17_reg extends uvm_reg;
+      `uvm_object_utils(hsch2_train_lr_6_5_en_24_17_reg)
+
+      rand uvm_reg_field enable_channel; 
+      rand uvm_reg_field train_channel_lr6; 
+      rand uvm_reg_field train_channel_lr5; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch2_train_lr_6_5_en_24_17_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         enable_channel = uvm_reg_field::type_id::create("enable_channel");
+         train_channel_lr6 = uvm_reg_field::type_id::create("train_channel_lr6");
+         train_channel_lr5 = uvm_reg_field::type_id::create("train_channel_lr5");
+
+         enable_channel.configure(this, 8, 8, "RW", 0, 8'hff, 1, 1, 1);
+         train_channel_lr6.configure(this, 4, 4, "RW", 0, 4'h0, 1, 1, 0);
+         train_channel_lr5.configure(this, 4, 0, "RW", 0, 4'h0, 1, 1, 0);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch2_uplink_pattern_hi_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch2_uplink_pattern_hi_reg extends uvm_reg;
+      `uvm_object_utils(hsch2_uplink_pattern_hi_reg)
+
+      rand uvm_reg_field constant_test_pattern; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch2_uplink_pattern_hi_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         constant_test_pattern = uvm_reg_field::type_id::create("constant_test_pattern");
+
+         constant_test_pattern.configure(this, 16, 0, "RW", 0, 16'h0000, 1, 1, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch2_uplink_pattern_lo_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch2_uplink_pattern_lo_reg extends uvm_reg;
+      `uvm_object_utils(hsch2_uplink_pattern_lo_reg)
+
+      rand uvm_reg_field constant_test_pattern; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch2_uplink_pattern_lo_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         constant_test_pattern = uvm_reg_field::type_id::create("constant_test_pattern");
+
+         constant_test_pattern.configure(this, 16, 0, "RW", 0, 16'h0001, 1, 1, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch3_cfg_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch3_cfg_reg extends uvm_reg;
+      `uvm_object_utils(hsch3_cfg_reg)
+
+      rand uvm_reg_field uplink_test_pattern; 
+      rand uvm_reg_field uplink_interleaver_bypass; 
+      rand uvm_reg_field uplink_fec_bypass; 
+      rand uvm_reg_field uplink_scrambler_rst; 
+      rand uvm_reg_field uplink_scrambler_bypass; 
+      rand uvm_reg_field re_init_en; 
+      rand uvm_reg_field data_gating_en; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch3_cfg_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         uplink_test_pattern = uvm_reg_field::type_id::create("uplink_test_pattern");
+         uplink_interleaver_bypass = uvm_reg_field::type_id::create("uplink_interleaver_bypass");
+         uplink_fec_bypass = uvm_reg_field::type_id::create("uplink_fec_bypass");
+         uplink_scrambler_rst = uvm_reg_field::type_id::create("uplink_scrambler_rst");
+         uplink_scrambler_bypass = uvm_reg_field::type_id::create("uplink_scrambler_bypass");
+         re_init_en = uvm_reg_field::type_id::create("re_init_en");
+         data_gating_en = uvm_reg_field::type_id::create("data_gating_en");
+
+         uplink_test_pattern.configure(this, 4, 6, "RW", 0, 4'h0, 1, 1, 0);
+         uplink_interleaver_bypass.configure(this, 1, 5, "RW", 0, 1'b1, 1, 1, 0);
+         uplink_fec_bypass.configure(this, 1, 4, "RW", 0, 1'b1, 1, 1, 0);
+         uplink_scrambler_rst.configure(this, 1, 3, "RW", 0, 1'b0, 1, 1, 0);
+         uplink_scrambler_bypass.configure(this, 1, 2, "RW", 0, 1'b1, 1, 1, 0);
+         re_init_en.configure(this, 1, 1, "RW", 0, 1'b1, 1, 1, 0);
+         data_gating_en.configure(this, 1, 0, "RW", 0, 1'b1, 1, 1, 0);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch3_en_16_1_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch3_en_16_1_reg extends uvm_reg;
+      `uvm_object_utils(hsch3_en_16_1_reg)
+
+      rand uvm_reg_field enable_channel; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch3_en_16_1_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         enable_channel = uvm_reg_field::type_id::create("enable_channel");
+
+         enable_channel.configure(this, 16, 0, "RW", 0, 16'hffff, 1, 1, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch3_gwt_cfg_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch3_gwt_cfg_reg extends uvm_reg;
+      `uvm_object_utils(hsch3_gwt_cfg_reg)
+
+      rand uvm_reg_field gwt_startup_enable; 
+      rand uvm_reg_field dll_confirm_count_select; 
+      rand uvm_reg_field dll_lock_threshold; 
+      rand uvm_reg_field gwt_psi_en; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch3_gwt_cfg_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         gwt_startup_enable = uvm_reg_field::type_id::create("gwt_startup_enable");
+         dll_confirm_count_select = uvm_reg_field::type_id::create("dll_confirm_count_select");
+         dll_lock_threshold = uvm_reg_field::type_id::create("dll_lock_threshold");
+         gwt_psi_en = uvm_reg_field::type_id::create("gwt_psi_en");
+
+         gwt_startup_enable.configure(this, 1, 9, "RW", 0, 1'b1, 1, 1, 0);
+         dll_confirm_count_select.configure(this, 2, 7, "RW", 0, 2'b01, 1, 1, 0);
+         dll_lock_threshold.configure(this, 6, 1, "RW", 0, 6'b000010, 1, 1, 0);
+         gwt_psi_en.configure(this, 1, 0, "RW", 0, 1'b1, 1, 1, 0);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch3_lock_16_1_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch3_lock_16_1_reg extends uvm_reg;
+      `uvm_object_utils(hsch3_lock_16_1_reg)
+
+      uvm_reg_field lock; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch3_lock_16_1_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         lock = uvm_reg_field::type_id::create("lock");
+
+         lock.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch3_lock_gwt_24_17_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch3_lock_gwt_24_17_reg extends uvm_reg;
+      `uvm_object_utils(hsch3_lock_gwt_24_17_reg)
+
+      uvm_reg_field lock; 
+      uvm_reg_field lock_gwt; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch3_lock_gwt_24_17_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         lock = uvm_reg_field::type_id::create("lock");
+         lock_gwt = uvm_reg_field::type_id::create("lock_gwt");
+
+         lock.configure(this, 8, 1, "RO", 0, None, 1, 0, 0);
+         lock_gwt.configure(this, 1, 0, "RO", 0, None, 1, 0, 0);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch3_lr1_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch3_lr1_reg extends uvm_reg;
+      `uvm_object_utils(hsch3_lr1_reg)
+
+      uvm_reg_field phase_get_lr; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch3_lr1_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         phase_get_lr = uvm_reg_field::type_id::create("phase_get_lr");
+
+         phase_get_lr.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch3_lr2_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch3_lr2_reg extends uvm_reg;
+      `uvm_object_utils(hsch3_lr2_reg)
+
+      uvm_reg_field phase_get_lr; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch3_lr2_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         phase_get_lr = uvm_reg_field::type_id::create("phase_get_lr");
+
+         phase_get_lr.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch3_lr3_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch3_lr3_reg extends uvm_reg;
+      `uvm_object_utils(hsch3_lr3_reg)
+
+      uvm_reg_field phase_get_lr; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch3_lr3_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         phase_get_lr = uvm_reg_field::type_id::create("phase_get_lr");
+
+         phase_get_lr.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch3_lr4_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch3_lr4_reg extends uvm_reg;
+      `uvm_object_utils(hsch3_lr4_reg)
+
+      uvm_reg_field phase_get_lr; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch3_lr4_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         phase_get_lr = uvm_reg_field::type_id::create("phase_get_lr");
+
+         phase_get_lr.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch3_lr5_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch3_lr5_reg extends uvm_reg;
+      `uvm_object_utils(hsch3_lr5_reg)
+
+      uvm_reg_field phase_get_lr; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch3_lr5_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         phase_get_lr = uvm_reg_field::type_id::create("phase_get_lr");
+
+         phase_get_lr.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch3_lr6_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch3_lr6_reg extends uvm_reg;
+      `uvm_object_utils(hsch3_lr6_reg)
+
+      uvm_reg_field phase_get_lr; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch3_lr6_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         phase_get_lr = uvm_reg_field::type_id::create("phase_get_lr");
+
+         phase_get_lr.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch3_lr_mode_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch3_lr_mode_reg extends uvm_reg;
+      `uvm_object_utils(hsch3_lr_mode_reg)
+
+      rand uvm_reg_field track_mode_lr6; 
+      rand uvm_reg_field track_mode_lr5; 
+      rand uvm_reg_field track_mode_lr4; 
+      rand uvm_reg_field track_mode_lr3; 
+      rand uvm_reg_field track_mode_lr2; 
+      rand uvm_reg_field track_mode_lr1; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch3_lr_mode_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         track_mode_lr6 = uvm_reg_field::type_id::create("track_mode_lr6");
+         track_mode_lr5 = uvm_reg_field::type_id::create("track_mode_lr5");
+         track_mode_lr4 = uvm_reg_field::type_id::create("track_mode_lr4");
+         track_mode_lr3 = uvm_reg_field::type_id::create("track_mode_lr3");
+         track_mode_lr2 = uvm_reg_field::type_id::create("track_mode_lr2");
+         track_mode_lr1 = uvm_reg_field::type_id::create("track_mode_lr1");
+
+         track_mode_lr6.configure(this, 2, 10, "RW", 0, 2'b01, 1, 1, 0);
+         track_mode_lr5.configure(this, 2, 8, "RW", 0, 2'b01, 1, 1, 0);
+         track_mode_lr4.configure(this, 2, 6, "RW", 0, 2'b01, 1, 1, 0);
+         track_mode_lr3.configure(this, 2, 4, "RW", 0, 2'b01, 1, 1, 0);
+         track_mode_lr2.configure(this, 2, 2, "RW", 0, 2'b01, 1, 1, 0);
+         track_mode_lr1.configure(this, 2, 0, "RW", 0, 2'b01, 1, 1, 0);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch3_phase_lr1_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch3_phase_lr1_reg extends uvm_reg;
+      `uvm_object_utils(hsch3_phase_lr1_reg)
+
+      rand uvm_reg_field phase_set_lr1; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch3_phase_lr1_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         phase_set_lr1 = uvm_reg_field::type_id::create("phase_set_lr1");
+
+         phase_set_lr1.configure(this, 16, 0, "RW", 0, 16'h2222, 1, 1, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch3_phase_lr2_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch3_phase_lr2_reg extends uvm_reg;
+      `uvm_object_utils(hsch3_phase_lr2_reg)
+
+      rand uvm_reg_field phase_set_lr2; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch3_phase_lr2_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         phase_set_lr2 = uvm_reg_field::type_id::create("phase_set_lr2");
+
+         phase_set_lr2.configure(this, 16, 0, "RW", 0, 16'h2222, 1, 1, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch3_phase_lr3_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch3_phase_lr3_reg extends uvm_reg;
+      `uvm_object_utils(hsch3_phase_lr3_reg)
+
+      rand uvm_reg_field phase_set_lr3; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch3_phase_lr3_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         phase_set_lr3 = uvm_reg_field::type_id::create("phase_set_lr3");
+
+         phase_set_lr3.configure(this, 16, 0, "RW", 0, 16'h2222, 1, 1, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch3_phase_lr4_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch3_phase_lr4_reg extends uvm_reg;
+      `uvm_object_utils(hsch3_phase_lr4_reg)
+
+      rand uvm_reg_field phase_set_lr4; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch3_phase_lr4_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         phase_set_lr4 = uvm_reg_field::type_id::create("phase_set_lr4");
+
+         phase_set_lr4.configure(this, 16, 0, "RW", 0, 16'h2222, 1, 1, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch3_phase_lr5_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch3_phase_lr5_reg extends uvm_reg;
+      `uvm_object_utils(hsch3_phase_lr5_reg)
+
+      rand uvm_reg_field phase_set_lr5; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch3_phase_lr5_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         phase_set_lr5 = uvm_reg_field::type_id::create("phase_set_lr5");
+
+         phase_set_lr5.configure(this, 16, 0, "RW", 0, 16'h2222, 1, 1, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch3_phase_lr6_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch3_phase_lr6_reg extends uvm_reg;
+      `uvm_object_utils(hsch3_phase_lr6_reg)
+
+      rand uvm_reg_field phase_set_lr6; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch3_phase_lr6_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         phase_set_lr6 = uvm_reg_field::type_id::create("phase_set_lr6");
+
+         phase_set_lr6.configure(this, 16, 0, "RW", 0, 16'h2222, 1, 1, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch3_prbs_cfg_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch3_prbs_cfg_reg extends uvm_reg;
+      `uvm_object_utils(hsch3_prbs_cfg_reg)
+
+      rand uvm_reg_field prbs_on; 
+      rand uvm_reg_field prbs_mode; 
+      rand uvm_reg_field prbs_cnt; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch3_prbs_cfg_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         prbs_on = uvm_reg_field::type_id::create("prbs_on");
+         prbs_mode = uvm_reg_field::type_id::create("prbs_mode");
+         prbs_cnt = uvm_reg_field::type_id::create("prbs_cnt");
+
+         prbs_on.configure(this, 6, 10, "RW", 0, 6'b000000, 1, 1, 0);
+         prbs_mode.configure(this, 6, 4, "RW", 0, 6'b000000, 1, 1, 0);
+         prbs_cnt.configure(this, 4, 0, "RW", 0, 4'hf, 1, 1, 0);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch3_prbs_lr_4_1_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch3_prbs_lr_4_1_reg extends uvm_reg;
+      `uvm_object_utils(hsch3_prbs_lr_4_1_reg)
+
+      uvm_reg_field prbs_error_lr4; 
+      uvm_reg_field prbs_error_lr3; 
+      uvm_reg_field prbs_error_lr2; 
+      uvm_reg_field prbs_error_lr1; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch3_prbs_lr_4_1_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         prbs_error_lr4 = uvm_reg_field::type_id::create("prbs_error_lr4");
+         prbs_error_lr3 = uvm_reg_field::type_id::create("prbs_error_lr3");
+         prbs_error_lr2 = uvm_reg_field::type_id::create("prbs_error_lr2");
+         prbs_error_lr1 = uvm_reg_field::type_id::create("prbs_error_lr1");
+
+         prbs_error_lr4.configure(this, 4, 12, "RO", 0, None, 1, 0, 0);
+         prbs_error_lr3.configure(this, 4, 8, "RO", 0, None, 1, 0, 0);
+         prbs_error_lr2.configure(this, 4, 4, "RO", 0, None, 1, 0, 0);
+         prbs_error_lr1.configure(this, 4, 0, "RO", 0, None, 1, 0, 0);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch3_prbs_lr_6_5_valid_24_17_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch3_prbs_lr_6_5_valid_24_17_reg extends uvm_reg;
+      `uvm_object_utils(hsch3_prbs_lr_6_5_valid_24_17_reg)
+
+      uvm_reg_field prbs_valid_ch24_ch17; 
+      uvm_reg_field prbs_error_lr6; 
+      uvm_reg_field prbs_error_lr5; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch3_prbs_lr_6_5_valid_24_17_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         prbs_valid_ch24_ch17 = uvm_reg_field::type_id::create("prbs_valid_ch24_ch17");
+         prbs_error_lr6 = uvm_reg_field::type_id::create("prbs_error_lr6");
+         prbs_error_lr5 = uvm_reg_field::type_id::create("prbs_error_lr5");
+
+         prbs_valid_ch24_ch17.configure(this, 8, 8, "RO", 0, None, 1, 0, 1);
+         prbs_error_lr6.configure(this, 4, 4, "RO", 0, None, 1, 0, 0);
+         prbs_error_lr5.configure(this, 4, 0, "RO", 0, None, 1, 0, 0);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch3_prbs_valid_16_1_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch3_prbs_valid_16_1_reg extends uvm_reg;
+      `uvm_object_utils(hsch3_prbs_valid_16_1_reg)
+
+      uvm_reg_field prbs_valid_ch16_ch1; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch3_prbs_valid_16_1_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         prbs_valid_ch16_ch1 = uvm_reg_field::type_id::create("prbs_valid_ch16_ch1");
+
+         prbs_valid_ch16_ch1.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch3_start_cfg_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch3_start_cfg_reg extends uvm_reg;
+      `uvm_object_utils(hsch3_start_cfg_reg)
+
+      rand uvm_reg_field timeout_cnt_lock_dagg; 
+      rand uvm_reg_field timeout_cnt_lock_gwt; 
+      rand uvm_reg_field timeout_en; 
+      rand uvm_reg_field watchdog_en; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch3_start_cfg_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         timeout_cnt_lock_dagg = uvm_reg_field::type_id::create("timeout_cnt_lock_dagg");
+         timeout_cnt_lock_gwt = uvm_reg_field::type_id::create("timeout_cnt_lock_gwt");
+         timeout_en = uvm_reg_field::type_id::create("timeout_en");
+         watchdog_en = uvm_reg_field::type_id::create("watchdog_en");
+
+         timeout_cnt_lock_dagg.configure(this, 8, 7, "RW", 0, 8'hfe, 1, 1, 0);
+         timeout_cnt_lock_gwt.configure(this, 5, 2, "RW", 0, 5'b11110, 1, 1, 0);
+         timeout_en.configure(this, 1, 1, "RW", 0, 1'b1, 1, 1, 0);
+         watchdog_en.configure(this, 1, 0, "RW", 0, 1'b1, 1, 1, 0);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch3_start_status_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch3_start_status_reg extends uvm_reg;
+      `uvm_object_utils(hsch3_start_status_reg)
+
+      uvm_reg_field timeout_count_data_agg; 
+      uvm_reg_field timeout_count_gwt_psi; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch3_start_status_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         timeout_count_data_agg = uvm_reg_field::type_id::create("timeout_count_data_agg");
+         timeout_count_gwt_psi = uvm_reg_field::type_id::create("timeout_count_gwt_psi");
+
+         timeout_count_data_agg.configure(this, 8, 5, "RO", 0, None, 1, 0, 0);
+         timeout_count_gwt_psi.configure(this, 5, 0, "RO", 0, None, 1, 0, 0);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch3_train_lr_4_1_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch3_train_lr_4_1_reg extends uvm_reg;
+      `uvm_object_utils(hsch3_train_lr_4_1_reg)
+
+      rand uvm_reg_field train_channel_lr4; 
+      rand uvm_reg_field train_channel_lr3; 
+      rand uvm_reg_field train_channel_lr2; 
+      rand uvm_reg_field train_channel_lr1; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch3_train_lr_4_1_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         train_channel_lr4 = uvm_reg_field::type_id::create("train_channel_lr4");
+         train_channel_lr3 = uvm_reg_field::type_id::create("train_channel_lr3");
+         train_channel_lr2 = uvm_reg_field::type_id::create("train_channel_lr2");
+         train_channel_lr1 = uvm_reg_field::type_id::create("train_channel_lr1");
+
+         train_channel_lr4.configure(this, 4, 12, "RW", 0, 4'h0, 1, 1, 0);
+         train_channel_lr3.configure(this, 4, 8, "RW", 0, 4'h0, 1, 1, 0);
+         train_channel_lr2.configure(this, 4, 4, "RW", 0, 4'h0, 1, 1, 0);
+         train_channel_lr1.configure(this, 4, 0, "RW", 0, 4'h0, 1, 1, 0);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch3_train_lr_6_5_en_24_17_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch3_train_lr_6_5_en_24_17_reg extends uvm_reg;
+      `uvm_object_utils(hsch3_train_lr_6_5_en_24_17_reg)
+
+      rand uvm_reg_field enable_channel; 
+      rand uvm_reg_field train_channel_lr6; 
+      rand uvm_reg_field train_channel_lr5; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch3_train_lr_6_5_en_24_17_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         enable_channel = uvm_reg_field::type_id::create("enable_channel");
+         train_channel_lr6 = uvm_reg_field::type_id::create("train_channel_lr6");
+         train_channel_lr5 = uvm_reg_field::type_id::create("train_channel_lr5");
+
+         enable_channel.configure(this, 8, 8, "RW", 0, 8'hff, 1, 1, 1);
+         train_channel_lr6.configure(this, 4, 4, "RW", 0, 4'h0, 1, 1, 0);
+         train_channel_lr5.configure(this, 4, 0, "RW", 0, 4'h0, 1, 1, 0);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch3_uplink_pattern_hi_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch3_uplink_pattern_hi_reg extends uvm_reg;
+      `uvm_object_utils(hsch3_uplink_pattern_hi_reg)
+
+      rand uvm_reg_field constant_test_pattern; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch3_uplink_pattern_hi_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         constant_test_pattern = uvm_reg_field::type_id::create("constant_test_pattern");
+
+         constant_test_pattern.configure(this, 16, 0, "RW", 0, 16'h0000, 1, 1, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch3_uplink_pattern_lo_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch3_uplink_pattern_lo_reg extends uvm_reg;
+      `uvm_object_utils(hsch3_uplink_pattern_lo_reg)
+
+      rand uvm_reg_field constant_test_pattern; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch3_uplink_pattern_lo_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         constant_test_pattern = uvm_reg_field::type_id::create("constant_test_pattern");
+
+         constant_test_pattern.configure(this, 16, 0, "RW", 0, 16'h0001, 1, 1, 1);
       endfunction
    endclass
 
@@ -506,22 +2757,90 @@ package sc_lec_regs_pkg;
    class sc_lec_reg_block extends uvm_reg_block;
       `uvm_object_utils(sc_lec_reg_block)
 
-      rand rw_1_reg rw_1; 
-      rand rw_2_reg rw_2; 
-      rand rw_3_reg rw_3; 
-      rand rw_4_reg rw_4; 
-      rand rw_5_reg rw_5; 
-      rand rw_6_reg rw_6; 
-      rand rw_7_reg rw_7; 
-      rand rw_8_reg rw_8; 
-      rand ro_1_reg ro_1; 
-      rand ro_2_reg ro_2; 
-      rand ro_3_reg ro_3; 
-      rand ro_4_reg ro_4; 
-      rand ro_5_reg ro_5; 
-      rand ro_6_reg ro_6; 
-      rand ro_7_reg ro_7; 
-      rand ro_8_reg ro_8; 
+      rand hsch1_start_cfg_reg hsch1_start_cfg; 
+      rand hsch1_en_16_1_reg hsch1_en_16_1; 
+      rand hsch1_lr_mode_reg hsch1_lr_mode; 
+      rand hsch1_train_lr_4_1_reg hsch1_train_lr_4_1; 
+      rand hsch1_train_lr_6_5_en_24_17_reg hsch1_train_lr_6_5_en_24_17; 
+      rand hsch1_phase_lr1_reg hsch1_phase_lr1; 
+      rand hsch1_phase_lr2_reg hsch1_phase_lr2; 
+      rand hsch1_phase_lr3_reg hsch1_phase_lr3; 
+      rand hsch1_phase_lr4_reg hsch1_phase_lr4; 
+      rand hsch1_phase_lr5_reg hsch1_phase_lr5; 
+      rand hsch1_phase_lr6_reg hsch1_phase_lr6; 
+      rand hsch1_cfg_reg hsch1_cfg; 
+      rand hsch1_uplink_pattern_hi_reg hsch1_uplink_pattern_hi; 
+      rand hsch1_uplink_pattern_lo_reg hsch1_uplink_pattern_lo; 
+      rand hsch1_gwt_cfg_reg hsch1_gwt_cfg; 
+      rand hsch1_prbs_cfg_reg hsch1_prbs_cfg; 
+      rand hsch1_start_status_reg hsch1_start_status; 
+      rand hsch1_lr1_reg hsch1_lr1; 
+      rand hsch1_lr2_reg hsch1_lr2; 
+      rand hsch1_lr3_reg hsch1_lr3; 
+      rand hsch1_lr4_reg hsch1_lr4; 
+      rand hsch1_lr5_reg hsch1_lr5; 
+      rand hsch1_lr6_reg hsch1_lr6; 
+      rand hsch1_lock_16_1_reg hsch1_lock_16_1; 
+      rand hsch1_lock_gwt_24_17_reg hsch1_lock_gwt_24_17; 
+      rand hsch1_prbs_lr_4_1_reg hsch1_prbs_lr_4_1; 
+      rand hsch1_prbs_lr_6_5_valid_24_17_reg hsch1_prbs_lr_6_5_valid_24_17; 
+      rand hsch1_prbs_valid_16_1_reg hsch1_prbs_valid_16_1; 
+      rand hsch2_start_cfg_reg hsch2_start_cfg; 
+      rand hsch2_en_16_1_reg hsch2_en_16_1; 
+      rand hsch2_lr_mode_reg hsch2_lr_mode; 
+      rand hsch2_train_lr_4_1_reg hsch2_train_lr_4_1; 
+      rand hsch2_train_lr_6_5_en_24_17_reg hsch2_train_lr_6_5_en_24_17; 
+      rand hsch2_phase_lr1_reg hsch2_phase_lr1; 
+      rand hsch2_phase_lr2_reg hsch2_phase_lr2; 
+      rand hsch2_phase_lr3_reg hsch2_phase_lr3; 
+      rand hsch2_phase_lr4_reg hsch2_phase_lr4; 
+      rand hsch2_phase_lr5_reg hsch2_phase_lr5; 
+      rand hsch2_phase_lr6_reg hsch2_phase_lr6; 
+      rand hsch2_cfg_reg hsch2_cfg; 
+      rand hsch2_uplink_pattern_hi_reg hsch2_uplink_pattern_hi; 
+      rand hsch2_uplink_pattern_lo_reg hsch2_uplink_pattern_lo; 
+      rand hsch2_gwt_cfg_reg hsch2_gwt_cfg; 
+      rand hsch2_prbs_cfg_reg hsch2_prbs_cfg; 
+      rand hsch2_start_status_reg hsch2_start_status; 
+      rand hsch2_lr1_reg hsch2_lr1; 
+      rand hsch2_lr2_reg hsch2_lr2; 
+      rand hsch2_lr3_reg hsch2_lr3; 
+      rand hsch2_lr4_reg hsch2_lr4; 
+      rand hsch2_lr5_reg hsch2_lr5; 
+      rand hsch2_lr6_reg hsch2_lr6; 
+      rand hsch2_lock_16_1_reg hsch2_lock_16_1; 
+      rand hsch2_lock_gwt_24_17_reg hsch2_lock_gwt_24_17; 
+      rand hsch2_prbs_lr_4_1_reg hsch2_prbs_lr_4_1; 
+      rand hsch2_prbs_lr_6_5_valid_24_17_reg hsch2_prbs_lr_6_5_valid_24_17; 
+      rand hsch2_prbs_valid_16_1_reg hsch2_prbs_valid_16_1; 
+      rand hsch3_start_cfg_reg hsch3_start_cfg; 
+      rand hsch3_en_16_1_reg hsch3_en_16_1; 
+      rand hsch3_lr_mode_reg hsch3_lr_mode; 
+      rand hsch3_train_lr_4_1_reg hsch3_train_lr_4_1; 
+      rand hsch3_train_lr_6_5_en_24_17_reg hsch3_train_lr_6_5_en_24_17; 
+      rand hsch3_phase_lr1_reg hsch3_phase_lr1; 
+      rand hsch3_phase_lr2_reg hsch3_phase_lr2; 
+      rand hsch3_phase_lr3_reg hsch3_phase_lr3; 
+      rand hsch3_phase_lr4_reg hsch3_phase_lr4; 
+      rand hsch3_phase_lr5_reg hsch3_phase_lr5; 
+      rand hsch3_phase_lr6_reg hsch3_phase_lr6; 
+      rand hsch3_cfg_reg hsch3_cfg; 
+      rand hsch3_uplink_pattern_hi_reg hsch3_uplink_pattern_hi; 
+      rand hsch3_uplink_pattern_lo_reg hsch3_uplink_pattern_lo; 
+      rand hsch3_gwt_cfg_reg hsch3_gwt_cfg; 
+      rand hsch3_prbs_cfg_reg hsch3_prbs_cfg; 
+      rand hsch3_start_status_reg hsch3_start_status; 
+      rand hsch3_lr1_reg hsch3_lr1; 
+      rand hsch3_lr2_reg hsch3_lr2; 
+      rand hsch3_lr3_reg hsch3_lr3; 
+      rand hsch3_lr4_reg hsch3_lr4; 
+      rand hsch3_lr5_reg hsch3_lr5; 
+      rand hsch3_lr6_reg hsch3_lr6; 
+      rand hsch3_lock_16_1_reg hsch3_lock_16_1; 
+      rand hsch3_lock_gwt_24_17_reg hsch3_lock_gwt_24_17; 
+      rand hsch3_prbs_lr_4_1_reg hsch3_prbs_lr_4_1; 
+      rand hsch3_prbs_lr_6_5_valid_24_17_reg hsch3_prbs_lr_6_5_valid_24_17; 
+      rand hsch3_prbs_valid_16_1_reg hsch3_prbs_valid_16_1; 
 
       uvm_reg_map sc_lec_reg_block_map; 
 
@@ -536,89 +2855,429 @@ package sc_lec_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         rw_1 = rw_1_reg::type_id::create("rw_1");
-         rw_1.configure(this);
-         rw_1.build();
+         hsch1_start_cfg = hsch1_start_cfg_reg::type_id::create("hsch1_start_cfg");
+         hsch1_start_cfg.configure(this);
+         hsch1_start_cfg.build();
 
-         rw_2 = rw_2_reg::type_id::create("rw_2");
-         rw_2.configure(this);
-         rw_2.build();
+         hsch1_en_16_1 = hsch1_en_16_1_reg::type_id::create("hsch1_en_16_1");
+         hsch1_en_16_1.configure(this);
+         hsch1_en_16_1.build();
 
-         rw_3 = rw_3_reg::type_id::create("rw_3");
-         rw_3.configure(this);
-         rw_3.build();
+         hsch1_lr_mode = hsch1_lr_mode_reg::type_id::create("hsch1_lr_mode");
+         hsch1_lr_mode.configure(this);
+         hsch1_lr_mode.build();
 
-         rw_4 = rw_4_reg::type_id::create("rw_4");
-         rw_4.configure(this);
-         rw_4.build();
+         hsch1_train_lr_4_1 = hsch1_train_lr_4_1_reg::type_id::create("hsch1_train_lr_4_1");
+         hsch1_train_lr_4_1.configure(this);
+         hsch1_train_lr_4_1.build();
 
-         rw_5 = rw_5_reg::type_id::create("rw_5");
-         rw_5.configure(this);
-         rw_5.build();
+         hsch1_train_lr_6_5_en_24_17 = hsch1_train_lr_6_5_en_24_17_reg::type_id::create("hsch1_train_lr_6_5_en_24_17");
+         hsch1_train_lr_6_5_en_24_17.configure(this);
+         hsch1_train_lr_6_5_en_24_17.build();
 
-         rw_6 = rw_6_reg::type_id::create("rw_6");
-         rw_6.configure(this);
-         rw_6.build();
+         hsch1_phase_lr1 = hsch1_phase_lr1_reg::type_id::create("hsch1_phase_lr1");
+         hsch1_phase_lr1.configure(this);
+         hsch1_phase_lr1.build();
 
-         rw_7 = rw_7_reg::type_id::create("rw_7");
-         rw_7.configure(this);
-         rw_7.build();
+         hsch1_phase_lr2 = hsch1_phase_lr2_reg::type_id::create("hsch1_phase_lr2");
+         hsch1_phase_lr2.configure(this);
+         hsch1_phase_lr2.build();
 
-         rw_8 = rw_8_reg::type_id::create("rw_8");
-         rw_8.configure(this);
-         rw_8.build();
+         hsch1_phase_lr3 = hsch1_phase_lr3_reg::type_id::create("hsch1_phase_lr3");
+         hsch1_phase_lr3.configure(this);
+         hsch1_phase_lr3.build();
 
-         ro_1 = ro_1_reg::type_id::create("ro_1");
-         ro_1.configure(this);
-         ro_1.build();
+         hsch1_phase_lr4 = hsch1_phase_lr4_reg::type_id::create("hsch1_phase_lr4");
+         hsch1_phase_lr4.configure(this);
+         hsch1_phase_lr4.build();
 
-         ro_2 = ro_2_reg::type_id::create("ro_2");
-         ro_2.configure(this);
-         ro_2.build();
+         hsch1_phase_lr5 = hsch1_phase_lr5_reg::type_id::create("hsch1_phase_lr5");
+         hsch1_phase_lr5.configure(this);
+         hsch1_phase_lr5.build();
 
-         ro_3 = ro_3_reg::type_id::create("ro_3");
-         ro_3.configure(this);
-         ro_3.build();
+         hsch1_phase_lr6 = hsch1_phase_lr6_reg::type_id::create("hsch1_phase_lr6");
+         hsch1_phase_lr6.configure(this);
+         hsch1_phase_lr6.build();
 
-         ro_4 = ro_4_reg::type_id::create("ro_4");
-         ro_4.configure(this);
-         ro_4.build();
+         hsch1_cfg = hsch1_cfg_reg::type_id::create("hsch1_cfg");
+         hsch1_cfg.configure(this);
+         hsch1_cfg.build();
 
-         ro_5 = ro_5_reg::type_id::create("ro_5");
-         ro_5.configure(this);
-         ro_5.build();
+         hsch1_uplink_pattern_hi = hsch1_uplink_pattern_hi_reg::type_id::create("hsch1_uplink_pattern_hi");
+         hsch1_uplink_pattern_hi.configure(this);
+         hsch1_uplink_pattern_hi.build();
 
-         ro_6 = ro_6_reg::type_id::create("ro_6");
-         ro_6.configure(this);
-         ro_6.build();
+         hsch1_uplink_pattern_lo = hsch1_uplink_pattern_lo_reg::type_id::create("hsch1_uplink_pattern_lo");
+         hsch1_uplink_pattern_lo.configure(this);
+         hsch1_uplink_pattern_lo.build();
 
-         ro_7 = ro_7_reg::type_id::create("ro_7");
-         ro_7.configure(this);
-         ro_7.build();
+         hsch1_gwt_cfg = hsch1_gwt_cfg_reg::type_id::create("hsch1_gwt_cfg");
+         hsch1_gwt_cfg.configure(this);
+         hsch1_gwt_cfg.build();
 
-         ro_8 = ro_8_reg::type_id::create("ro_8");
-         ro_8.configure(this);
-         ro_8.build();
+         hsch1_prbs_cfg = hsch1_prbs_cfg_reg::type_id::create("hsch1_prbs_cfg");
+         hsch1_prbs_cfg.configure(this);
+         hsch1_prbs_cfg.build();
+
+         hsch1_start_status = hsch1_start_status_reg::type_id::create("hsch1_start_status");
+         hsch1_start_status.configure(this);
+         hsch1_start_status.build();
+
+         hsch1_lr1 = hsch1_lr1_reg::type_id::create("hsch1_lr1");
+         hsch1_lr1.configure(this);
+         hsch1_lr1.build();
+
+         hsch1_lr2 = hsch1_lr2_reg::type_id::create("hsch1_lr2");
+         hsch1_lr2.configure(this);
+         hsch1_lr2.build();
+
+         hsch1_lr3 = hsch1_lr3_reg::type_id::create("hsch1_lr3");
+         hsch1_lr3.configure(this);
+         hsch1_lr3.build();
+
+         hsch1_lr4 = hsch1_lr4_reg::type_id::create("hsch1_lr4");
+         hsch1_lr4.configure(this);
+         hsch1_lr4.build();
+
+         hsch1_lr5 = hsch1_lr5_reg::type_id::create("hsch1_lr5");
+         hsch1_lr5.configure(this);
+         hsch1_lr5.build();
+
+         hsch1_lr6 = hsch1_lr6_reg::type_id::create("hsch1_lr6");
+         hsch1_lr6.configure(this);
+         hsch1_lr6.build();
+
+         hsch1_lock_16_1 = hsch1_lock_16_1_reg::type_id::create("hsch1_lock_16_1");
+         hsch1_lock_16_1.configure(this);
+         hsch1_lock_16_1.build();
+
+         hsch1_lock_gwt_24_17 = hsch1_lock_gwt_24_17_reg::type_id::create("hsch1_lock_gwt_24_17");
+         hsch1_lock_gwt_24_17.configure(this);
+         hsch1_lock_gwt_24_17.build();
+
+         hsch1_prbs_lr_4_1 = hsch1_prbs_lr_4_1_reg::type_id::create("hsch1_prbs_lr_4_1");
+         hsch1_prbs_lr_4_1.configure(this);
+         hsch1_prbs_lr_4_1.build();
+
+         hsch1_prbs_lr_6_5_valid_24_17 = hsch1_prbs_lr_6_5_valid_24_17_reg::type_id::create("hsch1_prbs_lr_6_5_valid_24_17");
+         hsch1_prbs_lr_6_5_valid_24_17.configure(this);
+         hsch1_prbs_lr_6_5_valid_24_17.build();
+
+         hsch1_prbs_valid_16_1 = hsch1_prbs_valid_16_1_reg::type_id::create("hsch1_prbs_valid_16_1");
+         hsch1_prbs_valid_16_1.configure(this);
+         hsch1_prbs_valid_16_1.build();
+
+         hsch2_start_cfg = hsch2_start_cfg_reg::type_id::create("hsch2_start_cfg");
+         hsch2_start_cfg.configure(this);
+         hsch2_start_cfg.build();
+
+         hsch2_en_16_1 = hsch2_en_16_1_reg::type_id::create("hsch2_en_16_1");
+         hsch2_en_16_1.configure(this);
+         hsch2_en_16_1.build();
+
+         hsch2_lr_mode = hsch2_lr_mode_reg::type_id::create("hsch2_lr_mode");
+         hsch2_lr_mode.configure(this);
+         hsch2_lr_mode.build();
+
+         hsch2_train_lr_4_1 = hsch2_train_lr_4_1_reg::type_id::create("hsch2_train_lr_4_1");
+         hsch2_train_lr_4_1.configure(this);
+         hsch2_train_lr_4_1.build();
+
+         hsch2_train_lr_6_5_en_24_17 = hsch2_train_lr_6_5_en_24_17_reg::type_id::create("hsch2_train_lr_6_5_en_24_17");
+         hsch2_train_lr_6_5_en_24_17.configure(this);
+         hsch2_train_lr_6_5_en_24_17.build();
+
+         hsch2_phase_lr1 = hsch2_phase_lr1_reg::type_id::create("hsch2_phase_lr1");
+         hsch2_phase_lr1.configure(this);
+         hsch2_phase_lr1.build();
+
+         hsch2_phase_lr2 = hsch2_phase_lr2_reg::type_id::create("hsch2_phase_lr2");
+         hsch2_phase_lr2.configure(this);
+         hsch2_phase_lr2.build();
+
+         hsch2_phase_lr3 = hsch2_phase_lr3_reg::type_id::create("hsch2_phase_lr3");
+         hsch2_phase_lr3.configure(this);
+         hsch2_phase_lr3.build();
+
+         hsch2_phase_lr4 = hsch2_phase_lr4_reg::type_id::create("hsch2_phase_lr4");
+         hsch2_phase_lr4.configure(this);
+         hsch2_phase_lr4.build();
+
+         hsch2_phase_lr5 = hsch2_phase_lr5_reg::type_id::create("hsch2_phase_lr5");
+         hsch2_phase_lr5.configure(this);
+         hsch2_phase_lr5.build();
+
+         hsch2_phase_lr6 = hsch2_phase_lr6_reg::type_id::create("hsch2_phase_lr6");
+         hsch2_phase_lr6.configure(this);
+         hsch2_phase_lr6.build();
+
+         hsch2_cfg = hsch2_cfg_reg::type_id::create("hsch2_cfg");
+         hsch2_cfg.configure(this);
+         hsch2_cfg.build();
+
+         hsch2_uplink_pattern_hi = hsch2_uplink_pattern_hi_reg::type_id::create("hsch2_uplink_pattern_hi");
+         hsch2_uplink_pattern_hi.configure(this);
+         hsch2_uplink_pattern_hi.build();
+
+         hsch2_uplink_pattern_lo = hsch2_uplink_pattern_lo_reg::type_id::create("hsch2_uplink_pattern_lo");
+         hsch2_uplink_pattern_lo.configure(this);
+         hsch2_uplink_pattern_lo.build();
+
+         hsch2_gwt_cfg = hsch2_gwt_cfg_reg::type_id::create("hsch2_gwt_cfg");
+         hsch2_gwt_cfg.configure(this);
+         hsch2_gwt_cfg.build();
+
+         hsch2_prbs_cfg = hsch2_prbs_cfg_reg::type_id::create("hsch2_prbs_cfg");
+         hsch2_prbs_cfg.configure(this);
+         hsch2_prbs_cfg.build();
+
+         hsch2_start_status = hsch2_start_status_reg::type_id::create("hsch2_start_status");
+         hsch2_start_status.configure(this);
+         hsch2_start_status.build();
+
+         hsch2_lr1 = hsch2_lr1_reg::type_id::create("hsch2_lr1");
+         hsch2_lr1.configure(this);
+         hsch2_lr1.build();
+
+         hsch2_lr2 = hsch2_lr2_reg::type_id::create("hsch2_lr2");
+         hsch2_lr2.configure(this);
+         hsch2_lr2.build();
+
+         hsch2_lr3 = hsch2_lr3_reg::type_id::create("hsch2_lr3");
+         hsch2_lr3.configure(this);
+         hsch2_lr3.build();
+
+         hsch2_lr4 = hsch2_lr4_reg::type_id::create("hsch2_lr4");
+         hsch2_lr4.configure(this);
+         hsch2_lr4.build();
+
+         hsch2_lr5 = hsch2_lr5_reg::type_id::create("hsch2_lr5");
+         hsch2_lr5.configure(this);
+         hsch2_lr5.build();
+
+         hsch2_lr6 = hsch2_lr6_reg::type_id::create("hsch2_lr6");
+         hsch2_lr6.configure(this);
+         hsch2_lr6.build();
+
+         hsch2_lock_16_1 = hsch2_lock_16_1_reg::type_id::create("hsch2_lock_16_1");
+         hsch2_lock_16_1.configure(this);
+         hsch2_lock_16_1.build();
+
+         hsch2_lock_gwt_24_17 = hsch2_lock_gwt_24_17_reg::type_id::create("hsch2_lock_gwt_24_17");
+         hsch2_lock_gwt_24_17.configure(this);
+         hsch2_lock_gwt_24_17.build();
+
+         hsch2_prbs_lr_4_1 = hsch2_prbs_lr_4_1_reg::type_id::create("hsch2_prbs_lr_4_1");
+         hsch2_prbs_lr_4_1.configure(this);
+         hsch2_prbs_lr_4_1.build();
+
+         hsch2_prbs_lr_6_5_valid_24_17 = hsch2_prbs_lr_6_5_valid_24_17_reg::type_id::create("hsch2_prbs_lr_6_5_valid_24_17");
+         hsch2_prbs_lr_6_5_valid_24_17.configure(this);
+         hsch2_prbs_lr_6_5_valid_24_17.build();
+
+         hsch2_prbs_valid_16_1 = hsch2_prbs_valid_16_1_reg::type_id::create("hsch2_prbs_valid_16_1");
+         hsch2_prbs_valid_16_1.configure(this);
+         hsch2_prbs_valid_16_1.build();
+
+         hsch3_start_cfg = hsch3_start_cfg_reg::type_id::create("hsch3_start_cfg");
+         hsch3_start_cfg.configure(this);
+         hsch3_start_cfg.build();
+
+         hsch3_en_16_1 = hsch3_en_16_1_reg::type_id::create("hsch3_en_16_1");
+         hsch3_en_16_1.configure(this);
+         hsch3_en_16_1.build();
+
+         hsch3_lr_mode = hsch3_lr_mode_reg::type_id::create("hsch3_lr_mode");
+         hsch3_lr_mode.configure(this);
+         hsch3_lr_mode.build();
+
+         hsch3_train_lr_4_1 = hsch3_train_lr_4_1_reg::type_id::create("hsch3_train_lr_4_1");
+         hsch3_train_lr_4_1.configure(this);
+         hsch3_train_lr_4_1.build();
+
+         hsch3_train_lr_6_5_en_24_17 = hsch3_train_lr_6_5_en_24_17_reg::type_id::create("hsch3_train_lr_6_5_en_24_17");
+         hsch3_train_lr_6_5_en_24_17.configure(this);
+         hsch3_train_lr_6_5_en_24_17.build();
+
+         hsch3_phase_lr1 = hsch3_phase_lr1_reg::type_id::create("hsch3_phase_lr1");
+         hsch3_phase_lr1.configure(this);
+         hsch3_phase_lr1.build();
+
+         hsch3_phase_lr2 = hsch3_phase_lr2_reg::type_id::create("hsch3_phase_lr2");
+         hsch3_phase_lr2.configure(this);
+         hsch3_phase_lr2.build();
+
+         hsch3_phase_lr3 = hsch3_phase_lr3_reg::type_id::create("hsch3_phase_lr3");
+         hsch3_phase_lr3.configure(this);
+         hsch3_phase_lr3.build();
+
+         hsch3_phase_lr4 = hsch3_phase_lr4_reg::type_id::create("hsch3_phase_lr4");
+         hsch3_phase_lr4.configure(this);
+         hsch3_phase_lr4.build();
+
+         hsch3_phase_lr5 = hsch3_phase_lr5_reg::type_id::create("hsch3_phase_lr5");
+         hsch3_phase_lr5.configure(this);
+         hsch3_phase_lr5.build();
+
+         hsch3_phase_lr6 = hsch3_phase_lr6_reg::type_id::create("hsch3_phase_lr6");
+         hsch3_phase_lr6.configure(this);
+         hsch3_phase_lr6.build();
+
+         hsch3_cfg = hsch3_cfg_reg::type_id::create("hsch3_cfg");
+         hsch3_cfg.configure(this);
+         hsch3_cfg.build();
+
+         hsch3_uplink_pattern_hi = hsch3_uplink_pattern_hi_reg::type_id::create("hsch3_uplink_pattern_hi");
+         hsch3_uplink_pattern_hi.configure(this);
+         hsch3_uplink_pattern_hi.build();
+
+         hsch3_uplink_pattern_lo = hsch3_uplink_pattern_lo_reg::type_id::create("hsch3_uplink_pattern_lo");
+         hsch3_uplink_pattern_lo.configure(this);
+         hsch3_uplink_pattern_lo.build();
+
+         hsch3_gwt_cfg = hsch3_gwt_cfg_reg::type_id::create("hsch3_gwt_cfg");
+         hsch3_gwt_cfg.configure(this);
+         hsch3_gwt_cfg.build();
+
+         hsch3_prbs_cfg = hsch3_prbs_cfg_reg::type_id::create("hsch3_prbs_cfg");
+         hsch3_prbs_cfg.configure(this);
+         hsch3_prbs_cfg.build();
+
+         hsch3_start_status = hsch3_start_status_reg::type_id::create("hsch3_start_status");
+         hsch3_start_status.configure(this);
+         hsch3_start_status.build();
+
+         hsch3_lr1 = hsch3_lr1_reg::type_id::create("hsch3_lr1");
+         hsch3_lr1.configure(this);
+         hsch3_lr1.build();
+
+         hsch3_lr2 = hsch3_lr2_reg::type_id::create("hsch3_lr2");
+         hsch3_lr2.configure(this);
+         hsch3_lr2.build();
+
+         hsch3_lr3 = hsch3_lr3_reg::type_id::create("hsch3_lr3");
+         hsch3_lr3.configure(this);
+         hsch3_lr3.build();
+
+         hsch3_lr4 = hsch3_lr4_reg::type_id::create("hsch3_lr4");
+         hsch3_lr4.configure(this);
+         hsch3_lr4.build();
+
+         hsch3_lr5 = hsch3_lr5_reg::type_id::create("hsch3_lr5");
+         hsch3_lr5.configure(this);
+         hsch3_lr5.build();
+
+         hsch3_lr6 = hsch3_lr6_reg::type_id::create("hsch3_lr6");
+         hsch3_lr6.configure(this);
+         hsch3_lr6.build();
+
+         hsch3_lock_16_1 = hsch3_lock_16_1_reg::type_id::create("hsch3_lock_16_1");
+         hsch3_lock_16_1.configure(this);
+         hsch3_lock_16_1.build();
+
+         hsch3_lock_gwt_24_17 = hsch3_lock_gwt_24_17_reg::type_id::create("hsch3_lock_gwt_24_17");
+         hsch3_lock_gwt_24_17.configure(this);
+         hsch3_lock_gwt_24_17.build();
+
+         hsch3_prbs_lr_4_1 = hsch3_prbs_lr_4_1_reg::type_id::create("hsch3_prbs_lr_4_1");
+         hsch3_prbs_lr_4_1.configure(this);
+         hsch3_prbs_lr_4_1.build();
+
+         hsch3_prbs_lr_6_5_valid_24_17 = hsch3_prbs_lr_6_5_valid_24_17_reg::type_id::create("hsch3_prbs_lr_6_5_valid_24_17");
+         hsch3_prbs_lr_6_5_valid_24_17.configure(this);
+         hsch3_prbs_lr_6_5_valid_24_17.build();
+
+         hsch3_prbs_valid_16_1 = hsch3_prbs_valid_16_1_reg::type_id::create("hsch3_prbs_valid_16_1");
+         hsch3_prbs_valid_16_1.configure(this);
+         hsch3_prbs_valid_16_1.build();
 
          sc_lec_reg_block_map = create_map("sc_lec_reg_block_map", 'h0, 2, UVM_LITTLE_ENDIAN, 1);
          default_map = sc_lec_reg_block_map;
 
-         sc_lec_reg_block_map.add_reg(rw_1, 'h0, "RW");
-         sc_lec_reg_block_map.add_reg(rw_2, 'h1, "RW");
-         sc_lec_reg_block_map.add_reg(rw_3, 'h2, "RW");
-         sc_lec_reg_block_map.add_reg(rw_4, 'h3, "RW");
-         sc_lec_reg_block_map.add_reg(rw_5, 'h4, "RW");
-         sc_lec_reg_block_map.add_reg(rw_6, 'h5, "RW");
-         sc_lec_reg_block_map.add_reg(rw_7, 'h6, "RW");
-         sc_lec_reg_block_map.add_reg(rw_8, 'h7, "RW");
-         sc_lec_reg_block_map.add_reg(ro_1, 'h8, "RO");
-         sc_lec_reg_block_map.add_reg(ro_2, 'h9, "RO");
-         sc_lec_reg_block_map.add_reg(ro_3, 'ha, "RO");
-         sc_lec_reg_block_map.add_reg(ro_4, 'hb, "RO");
-         sc_lec_reg_block_map.add_reg(ro_5, 'hc, "RO");
-         sc_lec_reg_block_map.add_reg(ro_6, 'hd, "RO");
-         sc_lec_reg_block_map.add_reg(ro_7, 'he, "RO");
-         sc_lec_reg_block_map.add_reg(ro_8, 'hf, "RO");
+         sc_lec_reg_block_map.add_reg(hsch1_start_cfg, 'h0, "RW");
+         sc_lec_reg_block_map.add_reg(hsch1_en_16_1, 'h1, "RW");
+         sc_lec_reg_block_map.add_reg(hsch1_lr_mode, 'h2, "RW");
+         sc_lec_reg_block_map.add_reg(hsch1_train_lr_4_1, 'h3, "RW");
+         sc_lec_reg_block_map.add_reg(hsch1_train_lr_6_5_en_24_17, 'h4, "RW");
+         sc_lec_reg_block_map.add_reg(hsch1_phase_lr1, 'h5, "RW");
+         sc_lec_reg_block_map.add_reg(hsch1_phase_lr2, 'h6, "RW");
+         sc_lec_reg_block_map.add_reg(hsch1_phase_lr3, 'h7, "RW");
+         sc_lec_reg_block_map.add_reg(hsch1_phase_lr4, 'h8, "RW");
+         sc_lec_reg_block_map.add_reg(hsch1_phase_lr5, 'h9, "RW");
+         sc_lec_reg_block_map.add_reg(hsch1_phase_lr6, 'ha, "RW");
+         sc_lec_reg_block_map.add_reg(hsch1_cfg, 'hb, "RW");
+         sc_lec_reg_block_map.add_reg(hsch1_uplink_pattern_hi, 'hc, "RW");
+         sc_lec_reg_block_map.add_reg(hsch1_uplink_pattern_lo, 'hd, "RW");
+         sc_lec_reg_block_map.add_reg(hsch1_gwt_cfg, 'he, "RW");
+         sc_lec_reg_block_map.add_reg(hsch1_prbs_cfg, 'hf, "RW");
+         sc_lec_reg_block_map.add_reg(hsch1_start_status, 'h10, "RO");
+         sc_lec_reg_block_map.add_reg(hsch1_lr1, 'h11, "RO");
+         sc_lec_reg_block_map.add_reg(hsch1_lr2, 'h12, "RO");
+         sc_lec_reg_block_map.add_reg(hsch1_lr3, 'h13, "RO");
+         sc_lec_reg_block_map.add_reg(hsch1_lr4, 'h14, "RO");
+         sc_lec_reg_block_map.add_reg(hsch1_lr5, 'h15, "RO");
+         sc_lec_reg_block_map.add_reg(hsch1_lr6, 'h16, "RO");
+         sc_lec_reg_block_map.add_reg(hsch1_lock_16_1, 'h17, "RO");
+         sc_lec_reg_block_map.add_reg(hsch1_lock_gwt_24_17, 'h18, "RO");
+         sc_lec_reg_block_map.add_reg(hsch1_prbs_lr_4_1, 'h19, "RO");
+         sc_lec_reg_block_map.add_reg(hsch1_prbs_lr_6_5_valid_24_17, 'h1a, "RO");
+         sc_lec_reg_block_map.add_reg(hsch1_prbs_valid_16_1, 'h1b, "RO");
+         sc_lec_reg_block_map.add_reg(hsch2_start_cfg, 'h1c, "RW");
+         sc_lec_reg_block_map.add_reg(hsch2_en_16_1, 'h1d, "RW");
+         sc_lec_reg_block_map.add_reg(hsch2_lr_mode, 'h1e, "RW");
+         sc_lec_reg_block_map.add_reg(hsch2_train_lr_4_1, 'h1f, "RW");
+         sc_lec_reg_block_map.add_reg(hsch2_train_lr_6_5_en_24_17, 'h20, "RW");
+         sc_lec_reg_block_map.add_reg(hsch2_phase_lr1, 'h21, "RW");
+         sc_lec_reg_block_map.add_reg(hsch2_phase_lr2, 'h22, "RW");
+         sc_lec_reg_block_map.add_reg(hsch2_phase_lr3, 'h23, "RW");
+         sc_lec_reg_block_map.add_reg(hsch2_phase_lr4, 'h24, "RW");
+         sc_lec_reg_block_map.add_reg(hsch2_phase_lr5, 'h25, "RW");
+         sc_lec_reg_block_map.add_reg(hsch2_phase_lr6, 'h26, "RW");
+         sc_lec_reg_block_map.add_reg(hsch2_cfg, 'h27, "RW");
+         sc_lec_reg_block_map.add_reg(hsch2_uplink_pattern_hi, 'h28, "RW");
+         sc_lec_reg_block_map.add_reg(hsch2_uplink_pattern_lo, 'h29, "RW");
+         sc_lec_reg_block_map.add_reg(hsch2_gwt_cfg, 'h2a, "RW");
+         sc_lec_reg_block_map.add_reg(hsch2_prbs_cfg, 'h2b, "RW");
+         sc_lec_reg_block_map.add_reg(hsch2_start_status, 'h2c, "RO");
+         sc_lec_reg_block_map.add_reg(hsch2_lr1, 'h2d, "RO");
+         sc_lec_reg_block_map.add_reg(hsch2_lr2, 'h2e, "RO");
+         sc_lec_reg_block_map.add_reg(hsch2_lr3, 'h2f, "RO");
+         sc_lec_reg_block_map.add_reg(hsch2_lr4, 'h30, "RO");
+         sc_lec_reg_block_map.add_reg(hsch2_lr5, 'h31, "RO");
+         sc_lec_reg_block_map.add_reg(hsch2_lr6, 'h32, "RO");
+         sc_lec_reg_block_map.add_reg(hsch2_lock_16_1, 'h33, "RO");
+         sc_lec_reg_block_map.add_reg(hsch2_lock_gwt_24_17, 'h34, "RO");
+         sc_lec_reg_block_map.add_reg(hsch2_prbs_lr_4_1, 'h35, "RO");
+         sc_lec_reg_block_map.add_reg(hsch2_prbs_lr_6_5_valid_24_17, 'h36, "RO");
+         sc_lec_reg_block_map.add_reg(hsch2_prbs_valid_16_1, 'h37, "RO");
+         sc_lec_reg_block_map.add_reg(hsch3_start_cfg, 'h38, "RW");
+         sc_lec_reg_block_map.add_reg(hsch3_en_16_1, 'h39, "RW");
+         sc_lec_reg_block_map.add_reg(hsch3_lr_mode, 'h3a, "RW");
+         sc_lec_reg_block_map.add_reg(hsch3_train_lr_4_1, 'h3b, "RW");
+         sc_lec_reg_block_map.add_reg(hsch3_train_lr_6_5_en_24_17, 'h3c, "RW");
+         sc_lec_reg_block_map.add_reg(hsch3_phase_lr1, 'h3d, "RW");
+         sc_lec_reg_block_map.add_reg(hsch3_phase_lr2, 'h3e, "RW");
+         sc_lec_reg_block_map.add_reg(hsch3_phase_lr3, 'h3f, "RW");
+         sc_lec_reg_block_map.add_reg(hsch3_phase_lr4, 'h40, "RW");
+         sc_lec_reg_block_map.add_reg(hsch3_phase_lr5, 'h41, "RW");
+         sc_lec_reg_block_map.add_reg(hsch3_phase_lr6, 'h42, "RW");
+         sc_lec_reg_block_map.add_reg(hsch3_cfg, 'h43, "RW");
+         sc_lec_reg_block_map.add_reg(hsch3_uplink_pattern_hi, 'h44, "RW");
+         sc_lec_reg_block_map.add_reg(hsch3_uplink_pattern_lo, 'h45, "RW");
+         sc_lec_reg_block_map.add_reg(hsch3_gwt_cfg, 'h46, "RW");
+         sc_lec_reg_block_map.add_reg(hsch3_prbs_cfg, 'h47, "RW");
+         sc_lec_reg_block_map.add_reg(hsch3_start_status, 'h48, "RO");
+         sc_lec_reg_block_map.add_reg(hsch3_lr1, 'h49, "RO");
+         sc_lec_reg_block_map.add_reg(hsch3_lr2, 'h4a, "RO");
+         sc_lec_reg_block_map.add_reg(hsch3_lr3, 'h4b, "RO");
+         sc_lec_reg_block_map.add_reg(hsch3_lr4, 'h4c, "RO");
+         sc_lec_reg_block_map.add_reg(hsch3_lr5, 'h4d, "RO");
+         sc_lec_reg_block_map.add_reg(hsch3_lr6, 'h4e, "RO");
+         sc_lec_reg_block_map.add_reg(hsch3_lock_16_1, 'h4f, "RO");
+         sc_lec_reg_block_map.add_reg(hsch3_lock_gwt_24_17, 'h50, "RO");
+         sc_lec_reg_block_map.add_reg(hsch3_prbs_lr_4_1, 'h51, "RO");
+         sc_lec_reg_block_map.add_reg(hsch3_prbs_lr_6_5_valid_24_17, 'h52, "RO");
+         sc_lec_reg_block_map.add_reg(hsch3_prbs_valid_16_1, 'h53, "RO");
 
          lock_model();
       endfunction
