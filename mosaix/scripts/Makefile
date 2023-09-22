@@ -20,18 +20,6 @@
 #**                                                                             *
 #********************************************************************************/
 
-# Generation of test stimuli
-#if not os.path.isfile("vrf/verilog/physics_data_test.stimuli"):
-#    subprocess.run(
-#        ["python", "scripts/pixel_hit_generator.py", "vrf/verilog/pixel_hits.txt"], check=True
-#        )
-#    subprocess.run(
-#        ["python", "scripts/pixel_hit_matrix_injection.py", "vrf/verilog/pixel_hits.txt",
-#         "vrf/verilog/physics_data_test.stimuli"], check=True)
-#    subprocess.run(
-#        ["rm",  "vrf/verilog/pixel_hits.txt"], check=True
-#        )
-
 help: ## This help dialog.
 	@IFS=$$'\n' ; \
 	help_lines=(`fgrep -h "##" $(MAKEFILE_LIST) | fgrep -v fgrep | sed -e 's/\\$$//' | sed -e 's/##/:/'`); \
@@ -49,10 +37,6 @@ help: ## This help dialog.
 	done
 
 # Periphery pin placement; used in initial floorplaning trials
-../config/periphery/impl/config/pin_placement.tcl: ##     Periphery pin placement; used in initial floorplaning trials
-	mkdir -p ../config/periphery/impl/config
-	python periphery_pin_locations.py ../config/periphery/impl/config/pin_placement.tcl
-
 ../config/periphery/tmr-impl/config/pin_placement.tcl: ## Periphery pin placement; used in initial floorplaning trials
 	mkdir -p ../config/periphery/tmr-impl/config
 	python periphery_pin_locations.py ../config/periphery/tmr-impl/config/pin_placement.tcl
