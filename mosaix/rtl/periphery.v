@@ -71,6 +71,8 @@ module periphery #(
 
   // ///////////////////////////////////////////////////////////////////////////////////////////////
   // tmrg default triplicate
+
+  // do not triplicate IOs
   // tmrg do_not_triplicate tile_addr_i
   // tmrg do_not_triplicate sbb_clk_p_i
   // tmrg do_not_triplicate sbb_clk_n_i
@@ -95,20 +97,28 @@ module periphery #(
   // tmrg do_not_triplicate perip_clr_int_o
   // tmrg do_not_triplicate perip_clr_ro_o
   // tmrg do_not_triplicate perip_hit_row_addr_i
-  // tmrg do_not_triplicate perip_frame_o
-  // tmrg do_not_triplicate perip_pix_rst_o
-  // tmrg do_not_triplicate perip_clr_int_o
-  // tmrg do_not_triplicate perip_clr_ro_o
-  // tmrg do_not_triplicate perip_hit_row_addr_i
   // tmrg do_not_triplicate perip_hit_valid_i
-  // tmrg do_not_triplicate clk_base_fifo
+  // tmrg do_not_triplicate perip_pulse_cmd_o
+  // tmrg do_not_triplicate perip_dpulse_sel_o
+  // tmrg do_not_triplicate perip_cfg_data_o
+  // tmrg do_not_triplicate perip_cfg_col_sel_o
+  // tmrg do_not_triplicate perip_cfg_pulse_en_o
+  // tmrg do_not_triplicate perip_cfg_mask_o
+  // tmrg do_not_triplicate perip_cfg_row_addr_o
+
+  // do not triplicate internal signals
+  // tmrg do_not_triplicate sbb_clk
+  // tmrg do_not_triplicate clk_40Mbase_fifo
+  // tmrg do_not_triplicate clk_160Mser
+  // tmrg do_not_triplicate sbb_tx_data tx_data_o
 
 
   // wire definitions
   wire rst;
+  wire rst_sc;
 
   // ////////////////////////////////////////////////////////////////
-  // sbb interfaces, diff2se and se2diff
+  // sbb interfaces
   wire sbb_clk;
   wire sbb_rst_bar;
   wire sbb_sync;
@@ -116,9 +126,11 @@ module periphery #(
   wire sbb_scwr;
   wire sbb_scrd;
   wire sbb_tx_data;
-  wire [4:0] sbb_addr;
+  wire sbb_tx_bias_io;
+  wire [4:0] sbb_tx_cal_i;
+  wire sbb_tx_en_i;
 
-  sbb_per_interfaces sbb_per_interfaces_inst (
+  sbb_periphery_interfaces_wrapper sbb_periphery_interfaces_wrapper_inst (
       .sbb_clk_p_i(sbb_clk_p_i),
       .sbb_clk_n_i(sbb_clk_n_i),
       .sbb_rst_bar_p_i(sbb_rst_bar_p_i),
@@ -139,9 +151,11 @@ module periphery #(
       .sbb_scclk_o(sbb_scclk),
       .sbb_scwr_o(sbb_scwr),
       .sbb_scrd_i(sbb_scrd),
-      .sbb_tx_data_i(sbb_tx_data)
+      .sbb_tx_data_i(sbb_tx_data),
+      .bias_io(sbb_tx_bias_io),
+      .sbb_tx_cal_i(sbb_tx_cal_i),
+      .en_i(sbb_tx_en_i)
   );
-
 
   // ////////////////////////////////////////////////////////////////
   // sc_endpoint - carbon copy from mosaix_rtl/slow_control/rtl/gen/sc_tile_periphery_endpoint_inst.svh
@@ -151,21 +165,25 @@ module periphery #(
   assign sc_tile_periphery_bcast_address = {tile_addr_i, 1'b1};
   assign sc_tile_periphery_bcast_enable = 1'b1;
   assign sc_tile_periphery_clk = sbb_scclk;
-  assign sc_tile_periphery_rst = rst;
+  assign sc_tile_periphery_rst = rst_sc;
   assign sc_tile_periphery_wr = sbb_scwr;
 
   // or'ing of sc_periphery_endpoint and sc_ubias_endpoint
   assign sbb_scrd = sc_tile_periphery_rd | ubias_scrd_i;
 
   // ubias interface
-  assign ubias_scclk_o = sbb_scclk;
-  assign ubias_scrst_o = rst;
-  assign ubias_scwr_o = sbb_scwr;
+  wire ubias_scclk;  // stage for tmrg voting
+  wire ubias_scrst;  // stage for tmrg voting
+  wire ubias_scwr;  // stage for tmrg voting
+  assign ubias_scclk = sbb_scclk;
+  assign ubias_scrst = rst;
+  assign ubias_scwr = sbb_scwr;
+  assign ubias_scclk_o = ubias_scclk;
+  assign ubias_scrst_o = ubias_scrst;
+  assign ubias_scwr_o = ubias_scwr;
 
   // ////////////////////////////////////////////////////////////////
 
-  wire clk160M;
-  assign clk160M = sbb_clk;
   wire rst_bar;
   assign rst_bar = sbb_rst_bar;
   wire sync;
@@ -173,36 +191,38 @@ module periphery #(
 
   // ////////////////////////////////////////////////////////////////
   // clk'ing
-  wire clk_ser;  // serializer clock at 160 MHz
-  wire clk_base;  // base clk, 40 MHz clock or 20 MHz
-  wire clk_base_fifo;  // same as base clk, 40 MHz clock or 20 MHz, but targeted to the FIFOs
-  wire cfg_wr_base_clk_rate;
+  wire clk_160Mser;
+  wire clk_40Mbase;  // base clk, 40 MHz clk
+  wire clk_40Mbase_fifo;  // same as base clk, 40 MHz but targeted to the untriplicated part of the FIFOs
   wire scclk;
-  assign cfg_wr_base_clk_rate = cfg_rw_clock_config__base_clk_rate;
 
   clk_div clk_div_inst (
-      .clk_i(clk160M),
-      .clk_ser_o(clk_ser),
-      .clk_base_o(clk_base),
-      .clk_base_fifo_o(clk_base_fifo),
-      .scclk_o(scclk),
-      .cfg_wr_base_clk_rate_i(cfg_wr_base_clk_rate)
+      .clk_i(sbb_clk),
+      .clk_160Mser_o(clk_160Mser),
+      .clk_40Mbase_o(clk_40Mbase),
+      .clk_40Mbase_fifo_o(clk_40Mbase_fifo)
   );
 
   // ////////////////////////////////////////////////////////////////
   // reset synchronizer
   // accepts async reset-low, generates sync-release reset high
   reset_sync reset_sync_clk (
-      .clk_i(clk_base),
+      .clk_i(clk_40Mbase),
       .async_reset_b_i(rst_bar),
       .sync_reset_o(rst)
+  );
+
+  reset_sync reset_sc_sync_clk (
+      .clk_i(sbb_scclk),
+      .async_reset_b_i(rst_bar),
+      .sync_reset_o(rst_sc)
   );
 
   // ////////////////////////////////////////////////////////////////
   // sync synchronizer
   wire syncsync;
   async_sync async_sync_inst (
-      .clk_i  (clk_base),
+      .clk_i  (clk_40Mbase),
       .async_i(sync),
       .sync_o (syncsync)
   );
@@ -219,7 +239,7 @@ module periphery #(
   wire [14:0] cfg_wr_intg_window_gen_counter_threshold;
   assign cfg_wr_intg_window_gen_counter_threshold = cfg_rw_integration_window_config__intg_window_gen_counter_threshold;
   frame_pulse_generator frame_pulse_generator (
-      .clk_i(clk_base),
+      .clk_i(clk_40Mbase),
       .rst_i(rst),
       .sync_i(syncsync),
       .frame_pulse_mode_i(cfg_wr_intg_window_mode),
@@ -237,9 +257,9 @@ module periphery #(
       .NumberOfRows(NumberOfRows),
       .FifoDepth(FifoDepth)
   ) tru (
-      .clk_base_i(clk_base),
-      .clk_base_fifo_i(clk_base_fifo),
-      .clk_ser_i(clk_ser),
+      .clk_40Mbase_i(clk_40Mbase),
+      .clk_40Mbase_fifo_i(clk_40Mbase_fifo),
+      .clk_160Mser_i(clk_160Mser),
       .rst_i(rst),
       .frame_pulse_i(frame_pulse),
       .perip_frame_o(perip_frame_o),
@@ -249,7 +269,6 @@ module periphery #(
       .perip_hit_row_addr_i(perip_hit_row_addr_i),
       .perip_hit_valid_i(perip_hit_valid_i),
       .tx_data_o(sbb_tx_data),
-      .cfg_wr_base_clk_rate_i(cfg_wr_base_clk_rate),
       .cfg_ro_intg_window_counter_i(cfg_ro_intg_window_counter[7:0]),
       .cfg_rru_mode_i(cfg_wr_rru_mode)
   );
@@ -261,7 +280,7 @@ module periphery #(
       .NumberOfDoubleCols(NumberOfDoubleCols),
       .NumberOfRows(NumberOfRows)
   ) matrix_controller_inst (
-      .clk(clk_base),
+      .clk(clk_40Mbase),
       .rst(rst)
   );
 

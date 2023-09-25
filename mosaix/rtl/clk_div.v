@@ -18,27 +18,56 @@
 **  History:                                                                   *
 **  2023/05/15 Pedro Leitao    : Created                                       *
 **  2023/09/04 Manuel Viqueira Rodriguez    : Fixing post-synthesis bug        *
+**  2023/09/20 Pedro Leitao    : replaced divider with ripple counter for      *
+**                                power efficiency                             *
 **                                                                             *
 ********************************************************************************/
 
 
 
 module clk_div (
-    input  wire clk_i,                  // 160M clk
-    output wire clk_ser_o,              // 160M clk for readout serializer clk
-    output wire clk_base_o,             // 40 MHz base clk
-    output wire clk_base_fifo_o,        // 40 MHz base clk for the fifos
-    output wire scclk_o,                // 2.5 MHz for slow control
-    input  wire cfg_wr_base_clk_rate_i  // 0 -> 20 MHz, 1 -> 40 MHz
+    input  wire clk_i,              // 160M clk
+    output wire clk_160Mser_o,      // 160M clk for readout serializer clk
+    output wire clk_40Mbase_o,      // 40M MHz base clk
+    output wire clk_40Mbase_fifo_o  // 40M MHz base clk for the fifos
 );
 
   //tmrg default triplicate
   //tmrg do_not_triplicate clk_i
-  //tmrg do_not_triplicate clk_base_fifo_o
+  //tmrg do_not_triplicate clk_40Mbase_fifo_o
+  //tmrg do_not_triplicate clk_160Mser_o
+  //tmrg do_not_triplicate clk_div_v
 
-  reg  [5:0] div;
-  reg  [5:0] next_div;
-  wire [5:0] next_divVoted = next_div;
+  wire [2:0] clk_div;
+  wire [2:0] clk_div_v;
+  clk_div_b2 clk_div_b2_0 (  // 160M div 2 = 80M
+      .clk_i  (clk_i),
+      .clk_o  (clk_div[0]),
+      .clk_v_o(clk_div_v[0])
+  );
+  clk_div_b2 clk_div_b2_1 (  // 80M div2 = 40M
+      .clk_i  (clk_div[0]),
+      .clk_o  (clk_div[1]),
+      .clk_v_o(clk_div_v[1])
+  );
+
+  assign clk_160Mser_o      = clk_i;
+  assign clk_40Mbase_o      = clk_div[1];
+  assign clk_40Mbase_fifo_o = clk_div_v[1];
+
+endmodule
+
+
+module clk_div_b2 (
+    input  wire clk_i,   // clock in
+    output wire clk_o,   // clock out, div2
+    output wire clk_v_o  // clock out, untriplicated replica
+);
+
+  //tmrg default triplicate
+  //tmrg do_not_triplicate clk_v_o
+  reg div, next_div;
+  wire next_divVoted = next_div;
 
   always @* begin
     next_div = div - 1;
@@ -47,27 +76,8 @@ module clk_div (
     div <= next_divVoted;
   end
 
-  assign clk_ser_o = clk_i;
-
-
-  // This resampling should be safe by design
-  // negedge of div[1] is at least 6ns away from any edge of div[1] and div[2]
-  // no short clock glitch is expected as we only resample quasi-static input when div == 0
-  //reg [1:0] cfg_wr_base_clk_rate;
-  //always @(negedge div[0])
-  //  cfg_wr_base_clk_rate <=  div == 0 ? {cfg_wr_base_clk_rate[0], cfg_wr_base_clk_rate_i} : cfg_wr_base_clk_rate;
-
-
-  // Post synthesis bug detected on code obove, togle was not happening when it was supposed to.
-  // For fixing this bug, moving from negedge in div[0] to negedge in fast clk.
-  // Will be a feature to be capable of changing clk base frequency at run time?
-  reg [1:0] cfg_wr_base_clk_rate;
-  always @(negedge clk_i)
-    cfg_wr_base_clk_rate <=  div == 0 ? {cfg_wr_base_clk_rate[0], cfg_wr_base_clk_rate_i} : cfg_wr_base_clk_rate;
-
-  assign clk_base_o = cfg_wr_base_clk_rate[1] ? div[1] : div[2];
-  assign clk_base_fifo_o = cfg_wr_base_clk_rate[1] ? div[1] : div[2];
-  assign scclk_o = div[5];
+  assign clk_o   = div;
+  assign clk_v_o = div;
 
   // synopsys translate_off
   // cadence translate_off

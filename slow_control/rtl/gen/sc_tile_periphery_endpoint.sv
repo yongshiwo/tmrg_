@@ -2,7 +2,6 @@
 //This is a generated file
 module sc_tile_periphery_endpoint (
 
-  output logic cfg_rw_clock_config__base_clk_rate,
   output logic cfg_rw_readout_config__rru_mode,
   output logic cfg_rw_integration_window_config__intg_window_mode,
   output logic [14:0] cfg_rw_integration_window_config__intg_window_gen_counter_threshold,
@@ -45,7 +44,6 @@ module sc_tile_periphery_endpoint (
   ////////////////////////////////////////////////////////////////////////////
   // register file
   sc_tile_periphery_regs register_file (
-    .cfg_rw_clock_config__base_clk_rate (cfg_rw_clock_config__base_clk_rate),
     .cfg_rw_readout_config__rru_mode (cfg_rw_readout_config__rru_mode),
     .cfg_rw_integration_window_config__intg_window_mode (cfg_rw_integration_window_config__intg_window_mode),
     .cfg_rw_integration_window_config__intg_window_gen_counter_threshold (cfg_rw_integration_window_config__intg_window_gen_counter_threshold),

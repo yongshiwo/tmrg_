@@ -412,6 +412,7 @@ def tmr_impl_run(target_name, test_name, rule, force):
     src_files = []
     tpl_dict["TMAKE_TOP"] = target["top"] + "TMR"
     # assume TMR has taken care of all includes, so RTL include dirs are not required anymore
+    tpl_dict["TMAKE_INCLUDE_DIRS"] = ""
     tmr_out_dir = os.path.join(target["dir"], "implementation", target_name, "tmr", "output")
     tmr_rtl_files = tmr_get_rtl_filenames(target_name)
     tmr_rtl_files = [os.path.join(tmr_out_dir, fname) for fname in tmr_rtl_files]
