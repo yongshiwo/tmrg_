@@ -180,6 +180,7 @@ module periphery_physics_data_test;
     initial_strobe = 1;
   end
 
+  reg tb_tile_rx_rst;
   initial begin
     tile_addr = 3;
     sbb_addr = 4;
@@ -187,6 +188,7 @@ module periphery_physics_data_test;
     sbb_scwr = 0;
     ubias_scrd = 0;
     re_align = 0;
+    tb_tile_rx_rst = 1;
 
     initial_strobe = 0;
     start_strobe = 7'bxxxxxxx;
@@ -209,9 +211,11 @@ module periphery_physics_data_test;
       `endif
 
       sbb_rst_bar = 0;
+      tb_tile_rx_rst = 1;
       repeat (1) @(posedge sbb_sync);
       #123; // async
       sbb_rst_bar = 1;
+      tb_tile_rx_rst = 0;
       repeat (1) @(posedge sbb_sync);
       force periphery_physics_data_test.tb_tile_rx_inst.lock_confidence = 0;
       release periphery_physics_data_test.tb_tile_rx_inst.lock_confidence;
@@ -252,181 +256,10 @@ module periphery_physics_data_test;
   // receiver
   tb_tile_rx tb_tile_rx_inst (
     .clk160M(clk160),
+    .rst_i(tb_tile_rx_rst),
     .data_i(sbb_tx_data),
     .lock_o(tb_tile_rx_lock)
 );
-/*
-  // receiver
-  reg [15:0] rec_data;
-  reg [15:0] rec_data_rs;
-  reg rx_idle;
-  reg rx_reg_header;
-  reg rx_tile_trailer;
-  reg rx_tile_header;
-  reg rx_data;
-  reg rx_special_k;
-
-  int data_counter, data_read;
-  int headers_from_same_strobe;
-  reg empty;
-
-  reg [1:0] last_region_header;
-
-  reg [2:0] region_header_sent;
-
-  reg [7:0] last_strobe_count;
-
-  reg comparing_start, first_tile_header;
-
-  wire rec_idle = rx_idle;
-  always @(negedge clk160)
-    rec_data <=  {rec_data, sbb_tx_data};
-  assign rx_idle = rec_data == 16'hBEEF;
-
-  initial begin
-
-    rx_reg_header = 0;
-    rx_tile_trailer = 0;
-    rx_tile_header = 0;
-    rx_data = 0;
-    rx_special_k = 0;
-    data_counter=0;
-    data_read = 0;
-
-    last_region_header = 0;
-    last_strobe_count = 0;
-    headers_from_same_strobe = 0;
-
-    comparing_start = 0;
-
-    repeat(10) @(posedge rec_idle);
-
-    forever begin
-      repeat(16) @(negedge clk160); @(posedge clk160);
-      rec_data_rs = rec_data;
-      rx_reg_header = (rec_data_rs[15:13] == MSBRegionHeader);
-      rx_tile_trailer = (rec_data_rs[15:13] == MSBTileTrailer);
-      rx_tile_header = (rec_data_rs[15:13] == MSBTileHeader);
-      rx_data = (rec_data_rs[15] == MSBData);
-
-      if (rx_tile_header == 1) begin
-        data_counter = 0;
-        last_strobe_count = rec_data_rs[12:5];
-
-      first_tile_header = 1;
-      region_header_sent = 0;
-
-      if ((initial_strobe == 1) && ((start_strobe) == last_strobe_count))
-           comparing_start = 1;
-      else if (initial_strobe == 0)
-         comparing_start = 0;
-
-      if ((comparing_start == 1)&&(rec_data_rs[1] == 1)) begin
-
-        if (rec_data_rs[0] == 1)
-           $warning("WARNING: Integration period %d was skipped", last_strobe_count);
-        else begin
-           empty = 1;
-           for (i = 0; i < 3; i = i + 1) begin
-             if (num_pixel_hits[i][0] > 0)
-                empty = 0;
-           end
-           if (empty == 0)
-             $error("ERROR: Integration period %d supposed to be empty but it is not", last_strobe_count);
-           else
-             $display("Integration period %d empty", last_strobe_count);
-        end
-
-
-        for (i = 0; i < 3; i = i + 1) begin
-           num_pixel_hits[i].pop_front();
-        end
-
-      end
-
-
-
-      end
-
-      if (rx_data == 1) begin
-         data_counter = data_counter +1;
-      end
-
-
-
-      if (rx_reg_header  || rx_tile_trailer) begin
-
-
-    if ((initial_strobe == 1) && ((start_strobe + 1) == last_strobe_count))
-           comparing_start = 1;
-        else if (initial_strobe == 0)
-           comparing_start = 0;
-
-        if (!first_tile_header) begin
-
-           if (comparing_start == 1) begin
-              data_read = num_pixel_hits[last_region_header].pop_front();
-              if ((data_counter != data_read)) begin
-               if (mode_operation) begin
-                 if (data_counter != 0)
-                   $error("ERROR: The maximum ammount of hits sent for region %d for integration time %d is %d, but %d hits were recorded", last_region_header, last_strobe_count, data_read, data_counter);
-
-                 else
-                   $warning("WARNING: Integration period %d was skipped dropping %d in region %d", last_strobe_count, data_read, last_region_header);
-
-               end
-
-               else begin
-                 if (data_counter > data_read)
-                   $error("ERROR: The maximum ammount of hits sent for region %d in integration time %d are %d, but %d hits were recorded", last_region_header, last_strobe_count, data_read, data_counter);
-                 else
-                   $warning("WARNING: Integration period %d was cropped, so only %d hits among the total %d hits in the region %d were recorded", last_strobe_count, data_counter, data_read, last_region_header);
-
-               end
-
-              end
-              else
-               $display("Total data sent for region %d in integration time %d correctly read %d hits of the %d expected", last_region_header, last_strobe_count, data_read, data_counter);
-            end
-        if (rx_reg_header)
-               last_region_header = rec_data_rs[12:11];
-            data_counter = 0;
-
-         end else  begin
-           if (rx_reg_header)
-               last_region_header = rec_data_rs[12:11];
-       first_tile_header = 0;
-           data_counter = 0;
-         end
-
-      if (rx_reg_header)
-        region_header_sent [rec_data_rs[12:11]] = 1;
-      else begin
-        for (i = 0; i < 3; i = i + 1) begin
-              if (region_header_sent [i] == 0)
-             num_pixel_hits[i].pop_front();
-            end
-      end
-
-       end
-       if (re_align) begin
-        rec_data_rs = 16'bxxxxxxxxxxxxxxxx;
-        rx_reg_header = 0;
-        rx_tile_trailer = 0;
-        rx_tile_header = 0;
-        rx_data = 0;
-        comparing_start = 0;
-
-        repeat(8) @(posedge rec_idle);
-          re_align = 0;
-      end
-
-
-    end
-  end
-
-
-*/
 
   // - - - - - - - - - - - - Timing annotation section - - - - - - - - - - - - -
   `ifdef NETLIST

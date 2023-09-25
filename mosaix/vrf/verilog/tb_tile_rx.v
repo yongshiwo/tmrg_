@@ -27,6 +27,7 @@
 module tb_tile_rx (
     input  wire clk160M,
     input  wire data_i,
+    input  wire rst_i,
     output wire lock_o
 );
 
@@ -52,7 +53,9 @@ module tb_tile_rx (
   reg [15:0] rec_data;
   reg [15:0] rs_data;
   reg load_16b = 0;
-  always @(posedge clk160M) rec_data <= {rec_data, data_i};
+  always @(posedge clk160M)
+    if (rst_i) rec_data <= 0;
+    else rec_data <= {rec_data, data_i};
   always @(posedge clk40M) begin
     rs_data  <= rec_data;
     load_16b <= 1;
@@ -79,6 +82,7 @@ module tb_tile_rx (
     forever begin
       @(posedge load_16b);
       @(posedge load_16b);
+      if (rst_i) lock_confidence = 0;
       if (lock_confidence > 5) begin
         lock = 1;
       end else begin
@@ -117,19 +121,36 @@ module tb_tile_rx (
     rx_msg_fwrite = $fopen("tile_rx_msgs.txt", "w");
     forever begin
       rx_msg_mbx.get(rx_msg);  //blocking
-      $fwrite(rx_msg_fwrite, "%b\n", rx_msg);  // save to file for post processing?
+      $fwrite(rx_msg_fwrite, "%h\n", rx_msg);  // save to file for post processing?
 
       if (rx_msg[15:13] == MSBTileHeader) begin
-        $display("MSBTileHeader  : %b : %d", rx_msg, rx_msg[12:0]);
+        $write("MSBTileHeader  : %16b", rx_msg);
+        $write(" : IntgCounter : %3d", rx_msg[12:5]);
+        $write(" : Empty : %4b", rx_msg[4:1]);
+        $write(" : DataLost : %1b", rx_msg[0]);
+        $write("\n");
       end
+
       if (rx_msg[15:13] == MSBTileTrailer) begin
-        $display("MSBTileTrailer : %b : %d", rx_msg, rx_msg[12:0]);
+        $write("MSBTileTrailer : %16b", rx_msg);
+        $write(" : Checksum : %8b", rx_msg[12:5]);
+        $write(" : Reserved : %8b", rx_msg[4:1]);
+        $write(" : Unknown? : %1b", rx_msg[0]);
+        $write("\n");
       end
+
       if (rx_msg[15:13] == MSBRegionHeader) begin
-        $display("MSBRegionHeader: %b : %d", rx_msg, rx_msg[12:0]);
+        $write("MSBRegionHeader: %16b", rx_msg);
+        $write(" : Region : %1d", rx_msg[12:11]);
+        $write(" : Reserved : %d", rx_msg[10:0]);
+        $write("\n");
       end
+
       if (rx_msg[15] == MSBData) begin
-        $display("MSBData        : %b : %d", rx_msg, rx_msg[14:0]);
+        $write("MSBData        : %b", rx_msg);
+        $write(" : Row : %3d", rx_msg[14:6]);
+        $write(" : Column : %3d", rx_msg[5:0]);
+        $write("\n");
       end
 
     end

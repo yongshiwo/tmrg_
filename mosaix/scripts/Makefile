@@ -43,18 +43,18 @@ help: ## This help dialog.
 
 ../vrf/verilog/physics_data_test.high.stimuli: ## Generate physics data stimuli
 	mkdir -p ../vrf/verilog
-	python pixel_hit_generator.py pixel_hit.tmp high
-	python pixel_hit_matrix_injection.py pixel_hit.tmp ../vrf/verilog/physics_data_test.high.stimuli
-	rm pixel_hit.tmp
+	python pixel_hit_generator.py pixel_hit.high high
+	python pixel_hit_matrix_injection.py pixel_hit.high ../vrf/verilog/physics_data_test.high.stimuli
+	rm pixel_hit.high
 
 ../vrf/verilog/physics_data_test.medium.stimuli: ## Generate physics data stimuli
 	mkdir -p ../vrf/verilog
-	python pixel_hit_generator.py pixel_hit.tmp medium
-	python pixel_hit_matrix_injection.py pixel_hit.tmp ../vrf/verilog/physics_data_test.medium.stimuli
-	rm pixel_hit.tmp
+	python pixel_hit_generator.py pixel_hit.medium medium
+	python pixel_hit_matrix_injection.py pixel_hit.medium ../vrf/verilog/physics_data_test.medium.stimuli
+	rm pixel_hit.medium
 
 ../vrf/verilog/physics_data_test.low.stimuli: ## Generate physics data stimuli
 	mkdir -p ../vrf/verilog
-	python pixel_hit_generator.py pixel_hit.tmp low
-	python pixel_hit_matrix_injection.py pixel_hit.tmp ../vrf/verilog/physics_data_test.low.stimuli
-	rm pixel_hit.tmp
+	python pixel_hit_generator.py pixel_hit.low low
+	python pixel_hit_matrix_injection.py pixel_hit.low ../vrf/verilog/physics_data_test.low.stimuli
+	rm pixel_hit.low
