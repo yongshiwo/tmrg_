@@ -165,7 +165,7 @@ logic [bitwidth-1:0] data_OUT [0:depth-1];
 initial begin
 integer i;
 for (i=0; i<depth; i=i+1) begin
-  data[i] = $urandom%262143;
+  data[i] = $urandom%462143;
 end
  clk = 0;
  rst_n = 0;
@@ -203,7 +203,7 @@ end
 //write data to the FIFO
 always @(negedge clk) begin
  if (!rst_n) begin
-   data_in = 18'b0;
+   data_in = {bitwidth{1'b0}};
    write_cnt = 0;
  end
  else begin
@@ -222,11 +222,11 @@ end
 //store the output data to an arrary for verification reasons
 always @(negedge clk) begin
   if(!rst_n) begin
-    read_cnt = 0;
+    read_cnt = -1;
   end
   else begin
     if (read_en && !emptyA && !write_en) begin
-      if (read_cnt < (depth-1)) begin
+      if (read_cnt < (depth -1)) begin
         read_cnt = read_cnt + 1;
         data_OUT[read_cnt] = data_outA;
       end
@@ -259,10 +259,10 @@ rd_empty_1: assert property(rd_empty) else $error("Assertion failed - FIFO is em
 
 //check output
 property data_out_ver;
-   @(negedge clk) disable iff (!rst_n || emptyA || !read_en)
-   not(data_OUT[read_cnt] == data[read_cnt]);
+   @(negedge clk) disable iff (!rst_n || emptyA || !read_en || (read_cnt<=0))
+   not(data_OUT[read_cnt] != data[read_cnt]);
 endproperty
-data_out_ver_1: assert property(data_out_ver) else $error("Assertion failed - Output data at p[osition %d do not match the input ones data OUT = %h while data = %h",read_cnt,data_OUT[read_cnt],data[read_cnt]);
+data_out_ver_1: assert property(data_out_ver) else $error("Assertion failed - Output data at position %d do not match the input ones data OUT = %h while data = %h",read_cnt,data_OUT[read_cnt],data[read_cnt]);
 
 //check output
 property data_in_ver;

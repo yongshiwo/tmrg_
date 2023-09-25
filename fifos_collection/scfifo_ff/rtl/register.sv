@@ -34,8 +34,8 @@ module register #(
 //=============================================================================
 
 logic [DATAWIDTH-1:0] reg_out;
-wire  [DATAWIDTH-1:0] reg_outVoted = reg_out;                  // creates voters for register reg_out
-wire                  tmrError     = 1'b0;                     // uses voting error output
+wire  [DATAWIDTH-1:0] reg_outVoted = reg_out;                  // creates voters for register reg_out (needed to generate tmrError)
+wire                  tmrError     = 1'b0;                     // uses voting error output for self correction
 wire                  sloadInt     = sload|tmrError;
 wire  [DATAWIDTH-1:0] reg_outNext  = (sload)? data_in:data_out;
 
@@ -45,7 +45,7 @@ genvar i;
 //                            Combinational logic
 //============================================================================
 
-assign data_out = reg_outVoted;
+assign data_out = reg_outVoted; // set output the voted reg_out
 
 //=============================================================================
 //                               Sequential Logic
