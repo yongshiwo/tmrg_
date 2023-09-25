@@ -194,9 +194,7 @@ module periphery #(
   wire clk_160Mser;
   wire clk_40Mbase;  // base clk, 40 MHz clk
   wire clk_40Mbase_fifo;  // same as base clk, 40 MHz but targeted to the untriplicated part of the FIFOs
-  wire cfg_wr_base_clk_rate;
   wire scclk;
-  assign cfg_wr_base_clk_rate = cfg_rw_clock_config__base_clk_rate;
 
   clk_div clk_div_inst (
       .clk_i(sbb_clk),

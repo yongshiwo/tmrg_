@@ -13,13 +13,13 @@ else:
     PIXEL_HITS_FILE = sys.argv[1]
     STIMULI_FILE = sys.argv[2]
 
-NR_REGIONS = 3  # This value is only used to calculate the average of hits in a region, as the sensitive area will be different depending on the number of regions
+MAKE_PLOTS = False
+
+NR_REGIONS = 3  # Number of regions
 NR_DOUBLE_COLUMNS = 26  # Number of columns per region
 INTEGRATION_PERIOD = 10  # Integration period in us
 NR_ROWS = 427
 ADDR_BIT_WIDTH = 10
-
-NR_FRAMES = 50  # Depends on text file generated
 
 STIMULI_NUM_PIXEL_HIT = Template(
     """num_pixel_hits[${region}].push_back(${hits});
@@ -147,3 +147,31 @@ with open(STIMULI_FILE, "w") as outfile_:
                             }
                         )
                     )
+
+if MAKE_PLOTS:
+    # cehck that we can plot
+    import matplotlib.pyplot as plt
+
+    r_pixel_hit_dic = {}
+    for region_nr_ in range(NR_REGIONS):
+        r_pixel_hit_dic[region_nr_] = [0]
+
+    for r_pixel_hit in pixel_hits:
+        for region_nr_ in range(NR_REGIONS):
+            r_pixel_hit_dic[region_nr_].append(
+                r_pixel_hit_dic[region_nr_][-1] + int(r_pixel_hit["r_hits"][region_nr_])
+            )
+
+    for region_nr_ in range(NR_REGIONS):
+        plt.plot(
+            r_pixel_hit_dic[region_nr_],
+            label="region"
+            + str(region_nr_)
+            + " total:"
+            + str(r_pixel_hit_dic[region_nr_][-1]),
+        )
+
+    plt.legend()
+    plt.xlabel("Integration window")
+    plt.ylabel("Accumulative hits")
+    plt.savefig(PIXEL_HITS_FILE + ".png")

@@ -129,14 +129,22 @@ module tb_tile_rx (
         $write(" : Empty : %4b", rx_msg[4:1]);
         $write(" : DataLost : %1b", rx_msg[0]);
         $write("\n");
+
+        if (rx_msg[0]) $warning("*E* Data lost");
       end
 
       if (rx_msg[15:13] == MSBTileTrailer) begin
         $write("MSBTileTrailer : %16b", rx_msg);
         $write(" : Checksum : %8b", rx_msg[12:5]);
-        $write(" : Reserved : %8b", rx_msg[4:1]);
-        $write(" : Unknown? : %1b", rx_msg[0]);
+        $write(" : Reserved : %3b", rx_msg[4:2]);
+        $write(" : Reserved : %2b", rx_msg[1:0]);
         $write("\n");
+
+        // rx_msg[1] = 0 "Frame has hits recorded"
+        // rx_msg[1] = 1 "Frame empty, see bit [0] for case of frame being empty"
+        // rx_msg[0] = 0 "Frame has no hits in all the reginons so no hits are transmitted"
+        // rx_msg[0] = 1 "Frame was fully dropped due to FIFOs being full"
+
       end
 
       if (rx_msg[15:13] == MSBRegionHeader) begin
