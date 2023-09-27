@@ -22,7 +22,8 @@
 
 
 module periphery #(
-    parameter FifoDepth          = 128,
+    parameter NrOfRrus           = 4,
+    parameter FifoDepth          = 160,
     parameter NumberOfCols       = 156,
     parameter NumberOfRows       = 427,
     parameter NumberOfDoubleCols = NumberOfCols / 2,
@@ -253,6 +254,7 @@ module periphery #(
   wire cfg_wr_rru_mode;  // 0 -> frame crop, 1 -> frame drop
   assign cfg_wr_rru_mode = cfg_rw_readout_config__rru_mode;
   tru #(
+      .NrOfRrus(NrOfRrus),
       .NumberOfDoubleCols(NumberOfDoubleCols),
       .NumberOfRows(NumberOfRows),
       .FifoDepth(FifoDepth)

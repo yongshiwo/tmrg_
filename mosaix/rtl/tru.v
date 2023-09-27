@@ -28,6 +28,7 @@
 
 
 module tru #(
+    parameter NrOfRrus = 4,
     parameter NumberOfDoubleCols = 32,
     parameter NumberOfRows = 512,
     parameter FifoDepth = 100,
@@ -122,7 +123,7 @@ module tru #(
 
   genvar i;
   generate
-    for (i = 0; i < 3; i = i + 1) begin : gen_any_validhit_wire
+    for (i = 0; i < NrOfRrus; i = i + 1) begin : gen_any_validhit_wire
 
       // Regional Readout Unit State Machine (or packet formatter?)
       assign any_valid_hit_region[i] = |perip_hit_valid_i[(i*NumberOfDoubleColsPerRRU)+:NumberOfDoubleColsPerRRU];  // aka fast-or
@@ -131,7 +132,7 @@ module tru #(
 
   genvar j;
   generate
-    for (j = 0; j < 3; j = j + 1) begin : gen_rru_inst
+    for (j = 0; j < NrOfRrus; j = j + 1) begin : gen_rru_inst
 
       rru #(
           .RRUAddr(j),
