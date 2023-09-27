@@ -32,7 +32,6 @@ module counter#(
 // Triplication commands
 //=============================================================================
 // tmrg default triplicate
-// tmrg do_not_triplicate set_value
 
 //=============================================================================
 //                              Internal Signals

@@ -7,14 +7,16 @@
 // Created       :
 // Last modified : 05.09.2023
 //=============================================================================
-// History       : This is an attempt to triplicate FIFO
+// History       : This is an attempt to triplicate FIFO.
+//                 Approach 2: 2 RAMS (1 big non-tmr and 1 smaller triplicated)
+//                 Triplicate only 2 ram bits for frame start and frame end
 //=============================================================================
 
 module scfifo #(
-  parameter [9:0] FIFO_DEPTH = 100,            // change here the FIFO's depth
-  parameter [9:0] BIT_WIDTH  = 19,             // change here the bit-width of each FIFO entry (word)
+  parameter [9:0] FIFO_DEPTH = 128,            // change here the FIFO's depth
+  parameter [9:0] BIT_WIDTH  = 20,             // change here the bit-width of each FIFO entry (word)
   parameter [9:0] AFULL_CNT  = FIFO_DEPTH - 1, // change here the counter for afull assertion
-  parameter BIT_WIDTH_CTR  = 3                 // change here the bit-width of each entry in the MEM where the control data will be stored
+  parameter [9:0] BIT_WIDTH_CTR  = 2           // change here the bit-width of each entry in the MEM where the control data will be stored
   )
 (
   // Inputs
@@ -40,6 +42,7 @@ module scfifo #(
 //=============================================================================
 // tmrg default triplicate
 // tmrg do_not_triplicate clk_nt
+// tmrg do_not_triplicate rd_data_loc_out
 
 //=============================================================================
 //                               Internal Signals
@@ -120,10 +123,11 @@ fifo_statuscnt(
   .counter_out(status_cnt)
 );
 
-// Single Port RAM for location-related data (nono-triplicated)
+// Single Port RAM for location-related data (non-triplicated)
 ffbased_ram  #(
   .FIFO_DEPTH(FIFO_DEPTH),
-  .BIT_WIDTH(BIT_WIDTH)
+  .BIT_WIDTH(BIT_WIDTH),
+  .BIT_WIDTH_CTR(BIT_WIDTH_CTR)
 )
 SPRAM_data(
   // Inputs
@@ -131,31 +135,34 @@ SPRAM_data(
   .A1(wr_pointer),
   .A2(rd_pointer),
   .CEB1(clk_nt),
+  .CEB2(clk),
   .WEB1(!write_en),
   .REB1(read_en),
   .IO1(wr_data_loc_in),
+  .IO1_ctr(wr_data_ctr_in),
 
   // Outputs
-  .IO2(rd_data_loc_out)
+  .IO2(rd_data_loc_out),
+  .IO2_ctr(rd_data_ctr_out)
 );
 
-// Single Port RAM for control data (triplicated)
-ffbased_ram_ctrl  #(
-  .FIFO_DEPTH(FIFO_DEPTH),
-  .BIT_WIDTH(BIT_WIDTH_CTR)
-)
-SPRAM_ctr(
-  // Inputs
-  .rst_n(rst_n),
-  .A1(wr_pointer),
-  .A2(rd_pointer),
-  .CEB1(clk),
-  .WEB1(!write_en),
-  .REB1(read_en),
-  .IO1(wr_data_ctr_in),
-
-  // Outputs
-  .IO2(rd_data_ctr_out)
-);
+//// Single Port RAM for control data (triplicated)
+//ffbased_ram_ctrl  #(
+//  .FIFO_DEPTH(FIFO_DEPTH),
+//  .BIT_WIDTH(BIT_WIDTH_CTR)
+//)
+//SPRAM_ctr(
+//  // Inputs
+//  .rst_n(rst_n),
+//  .A1(wr_pointer),
+//  .A2(rd_pointer),
+//  .CEB1(clk),
+//  .WEB1(!write_en),
+//  .REB1(read_en),
+//  .IO1(wr_data_ctr_in),
+//
+//  // Outputs
+//  .IO2(rd_data_ctr_out)
+//);
 
 endmodule

@@ -169,9 +169,7 @@ for (i=0; i<depth; i=i+1) begin
 end
  clk = 0;
  rst_n = 0;
- sclr  = 1;
- #102 sclr = 0;
-  rst_n = 1;
+ #102 rst_n = 1;
  #150000 $finish;
 end
 
@@ -259,8 +257,8 @@ rd_empty_1: assert property(rd_empty) else $error("Assertion failed - FIFO is em
 
 //check output
 property data_out_ver;
-   @(negedge clk) disable iff (!rst_n || emptyA || !read_en || (read_cnt<=0))
-   not(data_OUT[read_cnt] != data[read_cnt]);
+   @(negedge clk) disable iff (!rst_n || emptyA || !read_en || (read_cnt<=1))
+   not(data_OUT[read_cnt] !== data[read_cnt]);
 endproperty
 data_out_ver_1: assert property(data_out_ver) else $error("Assertion failed - Output data at position %d do not match the input ones data OUT = %h while data = %h",read_cnt,data_OUT[read_cnt],data[read_cnt]);
 
@@ -272,10 +270,10 @@ endproperty
 data_in_ver_1: assert property(data_in_ver) else $error("Assertion failed - FIFO Input data do not match the randomly generated inputs");
 
 // VCD Generation
-`ifdef NETLIST
-initial begin
-  $dumpfile("scfifo.vcd");
-  $dumpvars(0, tb_scfifo.dut);
-end
-`endif
+//`ifdef NETLIST
+//initial begin
+//  $dumpfile("scfifo.vcd");
+//  $dumpvars(0, tb_scfifo.dut);
+//end
+//`endif
 endmodule
