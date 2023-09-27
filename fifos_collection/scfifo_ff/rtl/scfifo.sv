@@ -17,8 +17,8 @@ module scfifo #(
   )
 (
   // Inputs
-  input                    clk,
-  input                    clk_nt,  // this clock should not be triplicated
+  input                    clk_t,
+  input                    clk_b, //non-triplicated clock
   input                    rst_n,
   input [BIT_WIDTH-1:0]    data_in,
   input                    read_en,
@@ -36,7 +36,7 @@ module scfifo #(
 // Triplication commands
 //=============================================================================
 // tmrg default triplicate
-// tmrg do_not_triplicate clk_nt
+// tmrg do_not_triplicate clk_b
 
 //=============================================================================
 //                               Internal Signals
@@ -68,7 +68,7 @@ counter #(
 )
 read_ptr(
   // Inputs
-  .clk(clk),
+  .clk(clk_t),
   .rst_n(rst_n),
   .down(1'b0),
   .up(read_en && !error),
@@ -86,7 +86,7 @@ counter #(
 )
 write_ptr(
   // Inputs
-  .clk(clk),
+  .clk(clk_t),
   .rst_n(rst_n),
   .down(1'b0),
   .up(write_en && !error),
@@ -105,7 +105,7 @@ counter #(
 )
 fifo_statuscnt(
   // Inputs
-  .clk(clk),
+  .clk(clk_t),
   .rst_n(rst_n),
   .down(read_en && !error),
   .up(write_en && !error),
@@ -126,7 +126,7 @@ SPRAM(
   .rst_n(rst_n),
   .A1(wr_pointer),
   .A2(rd_pointer),
-  .CEB1(clk_nt),
+  .CEB1(clk_b),
   .WEB1(!write_en),
   .REB1(read_en),
   .IO1(data_in),

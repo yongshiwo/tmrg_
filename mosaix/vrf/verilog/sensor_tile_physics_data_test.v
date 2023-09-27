@@ -164,9 +164,6 @@ module sensor_tile_physics_data_test;
 
   //Assign values to mode selection, supply strength used to overlap any other assign into these wires
 `ifdef TMR
-  assign (supply1, supply0) dut.periphery_inst.cfg_wr_base_clk_rateA = tb_index;
-  assign (supply1, supply0) dut.periphery_inst.cfg_wr_base_clk_rateB = tb_index;
-  assign (supply1, supply0) dut.periphery_inst.cfg_wr_base_clk_rateC = tb_index;
   assign (supply1, supply0) dut.periphery_inst.cfg_wr_rru_modeA = ModeOfOperation;
   assign (supply1, supply0) dut.periphery_inst.cfg_wr_rru_modeB = ModeOfOperation;
   assign (supply1, supply0) dut.periphery_inst.cfg_wr_rru_modeC = ModeOfOperation;
@@ -174,7 +171,6 @@ module sensor_tile_physics_data_test;
   assign (supply1, supply0) dut.periphery_inst.cfg_wr_intg_window_modeB = 0;
   assign (supply1, supply0) dut.periphery_inst.cfg_wr_intg_window_modeC = 0;
 `else
-  assign (supply1, supply0) dut.periphery_inst.cfg_wr_base_clk_rate = tb_index;
   assign (supply1, supply0) dut.periphery_inst.cfg_wr_rru_mode = ModeOfOperation;
   assign (supply1, supply0) dut.periphery_inst.cfg_wr_intg_window_mode = 0;
 `endif
@@ -229,23 +225,23 @@ module sensor_tile_physics_data_test;
     start_strobe   = 7'bxxxxxxx;
 
 
-    for (tb_index = 0; tb_index < 2; tb_index = tb_index + 1) begin
+    for (tb_index = 0; tb_index < 1; tb_index = tb_index + 1) begin
 
       //Align to clock speed
       re_align = 1;
 
       repeat (500) @(posedge clk160M);
       #1;
-      $display("[%tps] Start of idle in cfg_wr_base_clk_rate_i '%d'", $realtime, tb_index);
+      $display("[%tps] Start of idle", $realtime);
 
       repeat (500) @(posedge clk160M);
       #1;
-      $display("[%tps] end   of idle in cfg_wr_base_clk_rate_i '%d'", $realtime, tb_index);
+      $display("[%tps] end   of idle", $realtime);
 
       // hardcoded stimuli
       repeat (500) @(posedge clk160M);
       #1;
-      $display("[%tps] Start of hit injection in cfg_wr_base_clk_rate_i '%d'", $realtime, tb_index);
+      $display("[%tps] Start of hit injection", $realtime);
 
       //This fork reads the data from the text file where physics data is stored
       fork

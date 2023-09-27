@@ -8,10 +8,11 @@
 ##############################################################################
 # STEP report_power
 ##############################################################################
+ # _manual flow modification: adding variables $pa_corner and $pa_scenario that are entered either by the user in the command line or in voltus_config.tcl (when user does not enter anything)_
 create_flow_step -name report_power -owner cadence {
   report_power \
     -pg_pin \
-    -out_dir [file join [get_db flow_report_directory] [get_db flow_report_name] [get_db [get_db flow_current] .name]]
+    -out_dir [file join [get_db flow_report_directory] [get_db flow_report_name] [get_db [get_db flow_current] .name] $pa_scenario $pa_corner]
   
   if {[get_flow_config -quiet read_activity_options] != ""} {
     report_vector_profile \
@@ -27,9 +28,11 @@ create_flow_step -name report_power -owner cadence {
 ##############################################################################
 # STEP report_rail
 ##############################################################################
+ # _manual flow modification: adding variables $pa_corner and $pa_scenario that are entered either by the user in the command line or in voltus_config.tcl (when user does not enter anything)_
+
 create_flow_step -name report_rail -owner cadence {
   report_rail  \
-    -output_dir [file join [get_db flow_report_directory] [get_db flow_report_name] [get_db [get_db flow_current] .name]] \
+    -output_dir [file join [get_db flow_report_directory] [get_db flow_report_name] [get_db [get_db flow_current] .name] $pa_scenario $pa_corner] \
       -type domain  \
       ALL
 }

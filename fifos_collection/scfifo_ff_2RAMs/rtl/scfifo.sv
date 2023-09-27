@@ -20,8 +20,8 @@ module scfifo #(
   )
 (
   // Inputs
-  input                            clk,
-  input                            clk_nt,         // non-triplicated clock
+  input                    clk_t,
+  input                    clk_b,              //non-triplicated clock
   input                            rst_n,
   input        [BIT_WIDTH-1:0]     wr_data_loc_in, // write input data to the MEM where the location data will be stored
   input        [BIT_WIDTH_CTR-1:0] wr_data_ctr_in, // write input data to the MEM where the control data will be stored
@@ -75,7 +75,7 @@ counter #(
 )
 read_ptr(
   // Inputs
-  .clk(clk),
+  .clk(clk_t),
   .rst_n(rst_n),
   .down(1'b0),
   .up(read_en && !error),
@@ -93,7 +93,7 @@ counter #(
 )
 write_ptr(
   // Inputs
-  .clk(clk),
+  .clk(clk_t),
   .rst_n(rst_n),
   .down(1'b0),
   .up(write_en && !error),
@@ -112,7 +112,7 @@ counter #(
 )
 fifo_statuscnt(
   // Inputs
-  .clk(clk),
+  .clk(clk_t),
   .rst_n(rst_n),
   .down(read_en && !error),
   .up(write_en && !error),
@@ -134,8 +134,8 @@ SPRAM_data(
   .rst_n(rst_n),
   .A1(wr_pointer),
   .A2(rd_pointer),
-  .CEB1(clk_nt),
-  .CEB2(clk),
+  .CEB1(clk_b),
+  .CEB2(clk_t),
   .WEB1(!write_en),
   .REB1(read_en),
   .IO1(wr_data_loc_in),
@@ -145,24 +145,5 @@ SPRAM_data(
   .IO2(rd_data_loc_out),
   .IO2_ctr(rd_data_ctr_out)
 );
-
-//// Single Port RAM for control data (triplicated)
-//ffbased_ram_ctrl  #(
-//  .FIFO_DEPTH(FIFO_DEPTH),
-//  .BIT_WIDTH(BIT_WIDTH_CTR)
-//)
-//SPRAM_ctr(
-//  // Inputs
-//  .rst_n(rst_n),
-//  .A1(wr_pointer),
-//  .A2(rd_pointer),
-//  .CEB1(clk),
-//  .WEB1(!write_en),
-//  .REB1(read_en),
-//  .IO1(wr_data_ctr_in),
-//
-//  // Outputs
-//  .IO2(rd_data_ctr_out)
-//);
 
 endmodule

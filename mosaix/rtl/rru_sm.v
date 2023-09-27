@@ -29,7 +29,7 @@ module rru_sm #(
     parameter NumberOfDoubleCols = 32
 ) (
     input wire clk_i,
-    input wire clk_base_fifo_i,
+    input wire clk_base_fifo_i,  //non-triplicated clock
     input wire rst_i,
     input wire cfg_rru_mode_i,  // 0 -> frame crop, 1 -> frame drop
     input wire [3:0] commited_frame_i,
@@ -51,13 +51,8 @@ module rru_sm #(
 
 
 );
-  //IT: Should we remove this fromn here? Those directives are included in the FIFO top module. Also, not sure if they are correct
+
   // tmrg default triplicate
-  // tmrg do_not_triplicate fifo_empty
-  // tmrg do_not_triplicate fifo_almost_full
-  // tmrg do_not_triplicate fifo_full
-  // tmrg do_not_triplicate fifo_error
-  // tmrg do_not_triplicate tx_data_17b_o
   // tmrg do_not_triplicate clk_base_fifo_i
 
 
@@ -244,8 +239,8 @@ module rru_sm #(
       .width(17),
       .depth(FifoDepth)
   ) fifo_wrapper (
-      .clk(clk_base_fifo_i),
-      .clk_nt(clk_base_fifo_i),  //check this
+      .clk_t_i(clk_i),
+      .clk_b_i(clk_base_fifo_i),
       .rst_i(rst_i),
       .push_req_n(fifo_push_n),
       .pop_req_n(fifo_pop_n),

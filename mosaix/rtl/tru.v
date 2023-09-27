@@ -37,9 +37,9 @@ module tru #(
     parameter NumberOfDoubleColsExtraInLastRRU = NumberOfDoubleCols - NumberOfDoubleColsPerRRU * 3
 ) (
     // inouts
-    input wire clk_base_i,  // clk40M or clk20M
-    input wire clk_base_fifo_i,  // clk40M or clk20M, untriplicated
-    input wire clk_ser_i,  // clk160M
+    input wire clk_40Mbase_i,  // clk40M
+    input wire clk_40Mbase_fifo_i,  // clk40M, untriplicated
+    input wire clk_160Mser_i,  // clk160M
     input wire rst_i,  // reset
     input wire frame_pulse_i,  // frame pulse
     output wire [NumberOfDoubleCols-1:0] perip_frame_o,  // frame pulse
@@ -51,7 +51,6 @@ module tru #(
     output wire tx_data_o,  // output serialized data at 160 Mbps
 
     // configuration bits
-    input wire cfg_wr_base_clk_rate_i,  // 0 -> 20 MHz, 1 -> 40 MHz
     input wire [7:0] cfg_ro_intg_window_counter_i,  // intg window counter
     input wire cfg_rru_mode_i  // 0 -> frame crop, 1 -> frame drop
 );
@@ -59,8 +58,9 @@ module tru #(
 
   // ///////////////////////////////////////////////////////////////////////////////////////////////
   // tmrg default triplicate
-  // tmrg do_not_triplicate clk_base_fifo_i
-
+  // tmrg do_not_triplicate clk_40Mbase_fifo_i
+  // tmrg do_not_triplicate clk_160Mser_i
+  // tmrg do_not_triplicate tx_data_o
 
   // ///////////////////////////////////////////////////////////////////////////////////////////////
   // Regional Readout Unit
@@ -105,7 +105,7 @@ module tru #(
   end
 
 
-  always @(posedge clk_base_i) begin
+  always @(posedge clk_40Mbase_i) begin
     if (rst_i) begin
       frame_counter_delayed <= 4'b0000;
       frame_counter_overflow_delayed <= 1'b0;
@@ -139,8 +139,8 @@ module tru #(
           .NumberOfRows(NumberOfRows),
           .FifoDepth(FifoDepth)
       ) rru_inst (
-          .clk_i(clk_base_i),
-          .clk_base_fifo_i(clk_base_fifo_i),
+          .clk_i(clk_40Mbase_i),
+          .clk_base_fifo_i(clk_40Mbase_fifo_i),
           .rst_i(rst_i),
           .any_valid_hit_region_i(any_valid_hit_region[j]),
           .commited_frame_i(commited_frame),
@@ -160,9 +160,6 @@ module tru #(
           .tx_data_17b_o(rru_tx_data_17b[j*17+:17]),
           .cfg_rru_mode_i(cfg_rru_mode_i)
       );
-
-
-
     end
   endgenerate
 
@@ -173,7 +170,7 @@ module tru #(
   wire [7:0] checksum;
 
   tru_sm tru_sm (
-      .clk_i(clk_base_i),
+      .clk_i(clk_40Mbase_i),
       .rst_i(rst_i),
       .rru_tx_data_valid_i(rru_tx_data_valid),
       .rru_tx_data_17b_i(rru_tx_data_17b),
@@ -189,7 +186,7 @@ module tru #(
   // ///////////////////////////////////////////////////////////////////////////////////////////////
   // Frame FSM, control pixel matrix integration or read drop
   frame_sm frame_sm (
-      .clk_i(clk_base_i),
+      .clk_i(clk_40Mbase_i),
       .rst_i(rst_i),
       .frame_pulse_i(frame_pulse_i),
       .cfg_rru_mode_i(cfg_rru_mode_i),
@@ -212,12 +209,11 @@ module tru #(
       .CounterBitWidth (5),
       .CountRisingEdges(1)
   ) frame_counter_gen (
-      .clock_i (clk_base_i),
+      .clock_i (clk_40Mbase_i),
       .reset_i (rst_i),
       .signal_i(frame_pulse_i),
       .count_o (frame_counter)
   );
-
 
   assign frame_counter_overflow = frame_counter[4];
 
@@ -226,7 +222,7 @@ module tru #(
   // ///////////////////////////////////////////////////////////////////////////////////////////////
   // Checksum generator
   checksum_gen checksum_gen (
-      .clk_i(clk_base_i),
+      .clk_i(clk_40Mbase_i),
       .rst_i(rst_i),
       .start_checksum_i(start_checksum),
       .load_xor_i(load_xor),
@@ -237,9 +233,9 @@ module tru #(
   // ///////////////////////////////////////////////////////////////////////////////////////////////
   // Serializer
   serializer serializer_inst (
-      .clk_i(clk_base_i),
-      .clk_ser_i(clk_ser_i),
-      .cfg_wr_base_clk_rate_i(cfg_wr_base_clk_rate_i),
+      .rst_i(rst_i),
+      .clk_40Mbase_i(clk_40Mbase_i),
+      .clk_160Mser_i(clk_160Mser_i),
       .tx_data_load_word_o(tx_data_load_word),
       .tx_data_16b_i(tx_data_16b),
       .tx_data_o(tx_data_o)

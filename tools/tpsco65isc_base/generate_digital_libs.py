@@ -60,9 +60,15 @@ Template("""/*******************************************************************
 """),
             "dff_macro_defines": \
 """
-`define DFFINITTIME	   10
-`define DFFMETATIME     0
-`define DFFMETAINITTIME 0
+`ifndef DFFINITTIME
+  `define DFFINITTIME	   10
+`endif
+`ifndef DFFMETATIME
+  `define DFFMETATIME     0
+`endif
+`ifndef DFFMETAINITTIME
+  `define DFFMETAINITTIME 0
+`endif
 // Metastability and initial condition macros
 `define dff_random_bit ({$urandom}%2)
 `define dff_random_init_macro(setwire,clrwire) \\
@@ -70,7 +76,9 @@ Template("""/*******************************************************************
   initial                       \\
     begin                       \\
       bitinit=`dff_random_bit;  \\
-      $display("[%10.1f] Setting initial value for instance %m to %0d during %2.1f ns",$time,bitinit, `DFFINITTIME);\\
+      `ifdef DFFINITDISPLAY\\
+        $display("[%10.1f] Setting initial value for instance %m to %0d during %2.1f ns",$time,bitinit, `DFFINITTIME);\\
+      `endif\\
       if (bitinit)              \\
         begin                   \\
 			    force setwire = 1;      \\
@@ -95,7 +103,9 @@ Template("""/*******************************************************************
   always @(N)    \\
     begin                       \\
       bitmeta=`dff_random_bit;  \\
-      $display("[%10.1f] Timing violation in %m. Setting output value to %0d",$time,bitinit);     \\
+      `ifdef DFFMETADISPLAY\\
+        $display("[%10.1f] Timing violation in %m. Setting output value to %0d",$time,bitinit);     \\
+      `endif\\
       # `DFFMETATIME;           \\
       if (bitmeta)              \\
         begin                   \\
@@ -345,20 +355,20 @@ def main():
 
     # Files to modify
     for stock_lib, mod_lib in [
-            [os.path.join(*[os.getenv("TPS_DIG_LIBS_LIBS"), "12T_LVT_LIB/verilog/sc_12T_LVT_udp.v"]), os.path.join(*[tpsco65isc_digital_libs_root, "TPS65ISC_STD_12T_1P2V_LVT/12T_LVT_LIB/verilog_see", "sc_12T_LVT_udp.v"])],
-            [os.path.join(*[os.getenv("TPS_DIG_LIBS_LIBS"), "12T_LVT_LIB/verilog/sc_12T_LVT.v"]),     os.path.join(*[tpsco65isc_digital_libs_root, "TPS65ISC_STD_12T_1P2V_LVT/12T_LVT_LIB/verilog_see", "sc_12T_LVT.v"])],
+            [os.path.join(*[tpsco65isc_digital_libs_root, "TPS65ISC_STD_12T_1P2V_LVT/12T_LVT_LIB/verilog/sc_12T_LVT_udp.v"]), os.path.join(*[tpsco65isc_digital_libs_root, "TPS65ISC_STD_12T_1P2V_LVT/12T_LVT_LIB/verilog_see", "sc_12T_LVT_udp.v"])],
+            [os.path.join(*[tpsco65isc_digital_libs_root, "TPS65ISC_STD_12T_1P2V_LVT/12T_LVT_LIB/verilog/sc_12T_LVT.v"]),     os.path.join(*[tpsco65isc_digital_libs_root, "TPS65ISC_STD_12T_1P2V_LVT/12T_LVT_LIB/verilog_see", "sc_12T_LVT.v"])],
 
-            [os.path.join(*[os.getenv("TPS_DIG_LIBS_LIBS"), "12T_SLVT_LIB/verilog/sc_12T_SLVT_udp.v"]), os.path.join(*[tpsco65isc_digital_libs_root, "TPS65ISC_STD_12T_1P2V_SLVT/12T_SLVT_LIB/verilog_see", "sc_12T_SLVT_udp.v"])],
-            [os.path.join(*[os.getenv("TPS_DIG_LIBS_LIBS"), "12T_SLVT_LIB/verilog/sc_12T_SLVT.v"]),     os.path.join(*[tpsco65isc_digital_libs_root, "TPS65ISC_STD_12T_1P2V_SLVT/12T_SLVT_LIB/verilog_see", "sc_12T_SLVT.v"])],
+            [os.path.join(*[tpsco65isc_digital_libs_root, "TPS65ISC_STD_12T_1P2V_SLVT/12T_SLVT_LIB/verilog/sc_12T_SLVT_udp.v"]), os.path.join(*[tpsco65isc_digital_libs_root, "TPS65ISC_STD_12T_1P2V_SLVT/12T_SLVT_LIB/verilog_see", "sc_12T_SLVT_udp.v"])],
+            [os.path.join(*[tpsco65isc_digital_libs_root, "TPS65ISC_STD_12T_1P2V_SLVT/12T_SLVT_LIB/verilog/sc_12T_SLVT.v"]),     os.path.join(*[tpsco65isc_digital_libs_root, "TPS65ISC_STD_12T_1P2V_SLVT/12T_SLVT_LIB/verilog_see", "sc_12T_SLVT.v"])],
 
-            [os.path.join(*[os.getenv("TPS_DIG_LIBS_LIBS"), "LVT_LIB/verilog/sc_LVT_primitives.v"]), os.path.join(*[tpsco65isc_digital_libs_root, "tps65isc_std_13t_lvt/verilog_see", "sc_LVT_primitives.v"])],
-            [os.path.join(*[os.getenv("TPS_DIG_LIBS_LIBS"), "LVT_LIB/verilog/sc_LVT.v"]),            os.path.join(*[tpsco65isc_digital_libs_root, "tps65isc_std_13t_lvt/verilog_see", "sc_LVT.v"])],
+            [os.path.join(*[tpsco65isc_digital_libs_root, "tps65isc_std_13t_lvt/verilog/sc_LVT_primitives.v"]), os.path.join(*[tpsco65isc_digital_libs_root, "tps65isc_std_13t_lvt/verilog_see", "sc_LVT_primitives.v"])],
+            [os.path.join(*[tpsco65isc_digital_libs_root, "tps65isc_std_13t_lvt/verilog/sc_LVT.v"]),            os.path.join(*[tpsco65isc_digital_libs_root, "tps65isc_std_13t_lvt/verilog_see", "sc_LVT.v"])],
 
-            [os.path.join(*[os.getenv("TPS_DIG_LIBS_LIBS"), "SLVT_LIB/verilog/sc_SLVT_primitives.v"]), os.path.join(*[tpsco65isc_digital_libs_root, "tps65isc_std_13t_slvt/verilog_see", "sc_SLVT_primitives.v"])],
-            [os.path.join(*[os.getenv("TPS_DIG_LIBS_LIBS"), "SLVT_LIB/verilog/sc_SLVT.v"]),            os.path.join(*[tpsco65isc_digital_libs_root, "tps65isc_std_13t_slvt/verilog_see", "sc_SLVT.v"])],
+            [os.path.join(*[tpsco65isc_digital_libs_root, "tps65isc_std_13t_slvt/verilog/sc_SLVT_primitives.v"]), os.path.join(*[tpsco65isc_digital_libs_root, "tps65isc_std_13t_slvt/verilog_see", "sc_SLVT_primitives.v"])],
+            [os.path.join(*[tpsco65isc_digital_libs_root, "tps65isc_std_13t_slvt/verilog/sc_SLVT.v"]),            os.path.join(*[tpsco65isc_digital_libs_root, "tps65isc_std_13t_slvt/verilog_see", "sc_SLVT.v"])],
 
-            [os.path.join(*[os.getenv("CERN_MIC_TJ65_COMMON"), "cdslibs/STD_13T_DFM_1P2V_LVT/real_std_13t_dfm_1p2v_lvt/verilog/ccs_13T_DFM_LVT__udp.v"]), os.path.join(*[tpsco65isc_digital_libs_root, "STD_13T_DFM_1P2V_LVT/real_std_13t_dfm_1p2v_lvt/verilog_see", "ccs_13T_DFM_LVT__udp.v"])],
-            [os.path.join(*[os.getenv("CERN_MIC_TJ65_COMMON"), "cdslibs/STD_13T_DFM_1P2V_LVT/real_std_13t_dfm_1p2v_lvt/verilog/ccs_13T_DFM_LVT_.v"]),     os.path.join(*[tpsco65isc_digital_libs_root, "STD_13T_DFM_1P2V_LVT/real_std_13t_dfm_1p2v_lvt/verilog_see", "ccs_13T_DFM_LVT_.v"])],
+            [os.path.join(*[tpsco65isc_digital_libs_root, "STD_13T_DFM_1P2V_LVT/real_std_13t_dfm_1p2v_lvt/verilog/ccs_13T_DFM_LVT__udp.v"]), os.path.join(*[tpsco65isc_digital_libs_root, "STD_13T_DFM_1P2V_LVT/real_std_13t_dfm_1p2v_lvt/verilog_see", "ccs_13T_DFM_LVT__udp.v"])],
+            [os.path.join(*[tpsco65isc_digital_libs_root, "STD_13T_DFM_1P2V_LVT/real_std_13t_dfm_1p2v_lvt/verilog/ccs_13T_DFM_LVT_.v"]),     os.path.join(*[tpsco65isc_digital_libs_root, "STD_13T_DFM_1P2V_LVT/real_std_13t_dfm_1p2v_lvt/verilog_see", "ccs_13T_DFM_LVT_.v"])],
             ]:
         generate_digital_libs.insert_see_capabilities(stock_lib, mod_lib)
 

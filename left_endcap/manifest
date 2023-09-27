@@ -8,6 +8,7 @@ use("tpsco65isc_flowkit")                         # use the loaded flow
 load("../tools/tpsco65isc_base/tmake_tpsco65isc") # load tpsco65isc library manifest
 load("hi_speed_channel")
 load("../slow_control")
+load("../stitched_backbone")
 
 use("tmrg")
 use("sim")
@@ -15,8 +16,7 @@ use("sim")
 rtl_files = [
     "rtl/lec.v",
     "rtl/lec_interfaces.v",
-    "../mosaix/rtl/sbb_rx_wrapper.v",
-    "../mosaix/rtl/sbb_tx_wrapper.v",
+    "rtl/sbb_lec_interface_wrapper.v",
     "../mosaix/rtl/reset_sync.v",
 ]
 
@@ -29,7 +29,10 @@ target(
             "sc_lec_endpoint",
             "slow_control_phy",
             ],
-    libs=["TPS65ISC_STD_12T_1P2V_LVT"]
+    libs=[
+        "TPS65ISC_STD_12T_1P2V_LVT",
+        "stitched_backbone",
+        ]
 )
 
 env(

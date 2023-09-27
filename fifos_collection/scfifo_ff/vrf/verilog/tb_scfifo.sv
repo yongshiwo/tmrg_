@@ -42,10 +42,10 @@ logic                     errorA, errorB, errorC;
     #(.FIFO_DEPTH (depth), .BIT_WIDTH(bitwidth), .AFULL_CNT(afull_cnt))
   `endif
   dut(
-  .clkA (clk),
-  .clkB (clk),
-  .clkC (clk),
-  .clk_nt (clk),
+  .clk_tA (clk),
+  .clk_tB (clk),
+  .clk_tC (clk),
+  .clk_b (clk),
   .rst_nA (rst_n),
   .rst_nB (rst_n),
   .rst_nC (rst_n),
@@ -80,8 +80,8 @@ logic                     errorA, errorB, errorC;
     #(.FIFO_DEPTH (depth), .BIT_WIDTH(bitwidth), .AFULL_CNT(afull_cnt))
   `endif
   dut(
-  .clk (clk),
-  .clk_nt (clk),
+  .clk_t (clk),
+  .clk_b (clk),
   .rst_n (rst_n),
   .data_in (data_in),
   .read_en (read_en),
