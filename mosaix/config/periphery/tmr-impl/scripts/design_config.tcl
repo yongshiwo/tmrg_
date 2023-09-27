@@ -138,6 +138,7 @@ create_flow_step -name set_pg_nets -owner design {
 # STEP set_rail_analysis
 ##############################################################################
 create_flow_step -name set_rail_analysis -owner design {
+  # manual flow modification: adding variable [get_flow_config corner_name] that is entered either by the user in the command line or in voltus_config.tcl (when user does not enter anything)
   if {[get_feature -feature report_grid_resistance]} {
     if {[is_flow -inside flow:ir_grid]} {
       set_rail_analysis_config \
@@ -147,7 +148,7 @@ create_flow_step -name set_rail_analysis -owner design {
         -method dynamic \
         -powerup_fast_mode true \
         -voltage_source_search_distance 50 \
-        -analysis_view av_normal_typ \
+        -analysis_view [get_flow_config corner_name]  \
         -power_grid_libraries {tech_pg/techonly.cl}
     }
   }
@@ -160,7 +161,7 @@ create_flow_step -name set_rail_analysis -owner design {
         -enable_rlrp_analysis true \
         -method static \
         -voltage_source_search_distance 50 \
-        -analysis_view av_normal_typ \
+        -analysis_view [get_flow_config corner_name]  \
         -power_grid_libraries {tech_pg/techonly.cl}
     }
   }
@@ -174,7 +175,7 @@ create_flow_step -name set_rail_analysis -owner design {
         -enable_rlrp_analysis true \
         -method dynamic \
         -voltage_source_search_distance 50 \
-      -analysis_view av_normal_typ \
+      -analysis_view [get_flow_config corner_name]  \
       -write_movies true \
       -save_voltage_waveforms true \
       -enable_distributed_processing_in_solver false \
