@@ -27,52 +27,63 @@ create_flow_step -name init_voltus_user -owner design {
 
   # Power attributes  [get_db -category power]
   #-----------------------------------------------------------------------------
-  if {[info exists pa_corner]} {
-    set_db power_view $pa_corner
-  } else {
-    set_db power_view av_normal_typ
+
+  # check if pa_corner variable is defined
+  # typ : av_normal_typ
+  # max : av_normal_max_rcworst_setup
+  # min : av_normal_min__cbest_hold
+  if {[info exists pa_corner] == 0} {
+    set pa_corner av_normal_typ
   }
+
+  set_flow_config corner_name $pa_corner
+
   # check if pa_scenario variable is defined
-  if {[info exists pa_scenario]} {
-    set power_out_dir [file join [get_db flow_report_directory] [get_db flow_report_name] [get_db [get_db flow_current] .name] $pa_scenario $pa_corner]
-  } else {
-    set power_out_dir [file join [get_db flow_report_directory] [get_db flow_report_name] [get_db [get_db flow_current] .name] "default" [get_db power_view]]
+  if {[info exists pa_scenario] == 0} {
+    set pa_scenario idle
   }
+
+  set_db power_view $pa_corner
+  report_analysis_views  -type all
+  set_analysis_view -setup $pa_corner -hold $pa_corner
+
+  set power_out_dir [file join [get_db flow_report_directory] [get_db flow_report_name] [get_db [get_db flow_current] .name] $pa_scenario $pa_corner]
+
   set_power_output_dir -reset
   set_power_output_dir $power_out_dir
+
   if {[is_flow -inside flow:ir_dynamic]} {
 
-    read_db -oa_lib_cell_view "[get_flow_config design_name] [get_flow_config design_name] innovus" -physical_data
-    create_snapshot -label power_analysis
-    push_snapshot_stack
-
-    # VCD file
     set vcd_format VCD
-    set vcd_scope "periphery_physics_data_test.dut"
-    set vcd_file "../../../../verification/periphery.typ/tmr-impl-vrf/physics_data_test.medium/dut.vcd"
 
-    # default
-    set vcd_start 10ns
-    set vcd_end 35ns
-
-    # list of possible stimuli scneario
-    if {$pa_scenario == "idle"} {
-      set vcd_start 21105001ps
-      set vcd_end   121605001ps
-    }
-    if {$pa_scenario == "physics"} {
-      set vcd_start 123615001ps
-      set vcd_end   228135001ps
+    if {[info exists pa_vcd_file] == 0} {
+      set pa_vcd_file "dut.vcd"
     }
 
-    if {[file exists $vcd_file]} {
+    if {[info exists pa_vcd_scope] == 0} {
+      set pa_vcd_scope "testbench.dut"
+    }
+
+    if {[info exists pa_vcd_start] == 0} {
+      set pa_vcd_start 1ns
+    }
+
+    if {[info exists pa_vcd_end] == 0} {
+      set pa_vcd_end 10ns
+    }
+
+    if {[file exists $pa_vcd_file]} {
+      # set to vector profiling (uses VCD)
       set_db power_method dynamic_vectorbased
+      set_db power_vector_profile_mode power_density
+      set_db power_handle_glitch       false
 
+      # define default VCD parameters. start and end is later redefined by the vector profiler
       set_flow_config read_activity_options format $vcd_format
-      set_flow_config read_activity_options scope $vcd_scope
-      set_flow_config read_activity_options file $vcd_file
-      set_flow_config read_activity_options start $vcd_start
-      set_flow_config read_activity_options end $vcd_end
+      set_flow_config read_activity_options scope $pa_vcd_scope
+      set_flow_config read_activity_options file $pa_vcd_file
+      set_flow_config read_activity_options start $pa_vcd_start
+      set_flow_config read_activity_options end $pa_vcd_end
 
     } else {
       set_db power_method dynamic_vectorless

@@ -149,8 +149,11 @@ with open(STIMULI_FILE, "w") as outfile_:
                     )
 
 if MAKE_PLOTS:
-    # cehck that we can plot
-    import matplotlib.pyplot as plt
+    # check that we can plot
+    try:
+        import matplotlib.pyplot as plt
+    except ModuleNotFoundError:
+        sys.exit()
 
     r_pixel_hit_dic = {}
     for region_nr_ in range(NR_REGIONS):

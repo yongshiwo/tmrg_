@@ -27,39 +27,63 @@ create_flow_step -name init_voltus_user -owner design {
 
   # Power attributes  [get_db -category power]
   #-----------------------------------------------------------------------------
-  set_db power_view av_normal_typ
+
+  # check if pa_corner variable is defined
+  # typ : av_normal_typ
+  # max : av_normal_max_rcworst_setup
+  # min : av_normal_min__cbest_hold
+  if {[info exists pa_corner] == 0} {
+    set pa_corner av_normal_typ
+  }
+
+  set_flow_config corner_name $pa_corner
+
+  # check if pa_scenario variable is defined
+  if {[info exists pa_scenario] == 0} {
+    set pa_scenario idle
+  }
+
+  set_db power_view $pa_corner
+  set_analysis_view -setup $pa_corner -hold $pa_corner
+
+  set power_out_dir [file join [get_db flow_report_directory] [get_db flow_report_name] [get_db [get_db flow_current] .name] $pa_scenario $pa_corner]
+
+  set_power_output_dir -reset
+  set_power_output_dir $power_out_dir
 
   if {[is_flow -inside flow:ir_dynamic]} {
-    
-    if {[get_flow_config -quiet init_physical_files oa_ref_libs] == "{tps65isc_digital_tech CERN_STD_8T_1P2V_LVT}"} {
-      set lib_sufx "_8T"
-    } elseif {[get_flow_config -quiet init_physical_files oa_ref_libs] == "{tps65isc_digital_tech TPS65ISC_STD_12T_1P2V_LVT}"} {
-      set lib_sufx "_LVT_12T" 
-    } elseif {[get_flow_config -quiet init_physical_files oa_ref_libs] == "{tps65isc_digital_tech STD_13T_DFM_1P2V_LVT}"} {
-      set lib_sufx "_DFM_13T"
-    } else {
-      "Warning: Other standard cell library used"
-    }
-  
-    set module_name [get_flow_config design_name]
-    append tmake_test $module_name _verilog_test $lib_sufx
-    append tmake_target $module_name $lib_sufx 
-    set vcd_name [string cat $module_name ".vcd"]
+
     set vcd_format VCD
-    set vcd_scope [string cat $module_name "_test/DUT/DUT"]
-    set vcd_file [file join ../../../../verification/ $tmake_target impl-vrf $tmake_test $vcd_name]
-    set vcd_start 1000ns
-    set vcd_end 1100ns
-    
-    if {[file exists $vcd_file]} {
+
+    if {[info exists pa_vcd_file] == 0} {
+      set pa_vcd_file "dut.vcd"
+    }
+
+    if {[info exists pa_vcd_scope] == 0} {
+      set pa_vcd_scope "testbench.dut"
+    }
+
+    if {[info exists pa_vcd_start] == 0} {
+      set pa_vcd_start 1ns
+    }
+
+    if {[info exists pa_vcd_end] == 0} {
+      set pa_vcd_end 10ns
+    }
+
+    if {[file exists $pa_vcd_file]} {
+      # set to vector profiling (uses VCD)
       set_db power_method dynamic_vectorbased
-              
+      set_db power_vector_profile_mode power_density
+      set_db power_handle_glitch       false
+
+      # define default VCD parameters. start and end is later redefined by the vector profiler
       set_flow_config read_activity_options format $vcd_format
-      set_flow_config read_activity_options scope $vcd_scope
-      set_flow_config read_activity_options file $vcd_file
-      set_flow_config read_activity_options start $vcd_start
-      set_flow_config read_activity_options end $vcd_end
-      
+      set_flow_config read_activity_options scope $pa_vcd_scope
+      set_flow_config read_activity_options file $pa_vcd_file
+      set_flow_config read_activity_options start $pa_vcd_start
+      set_flow_config read_activity_options end $pa_vcd_end
+
     } else {
       set_db power_method dynamic_vectorless
     }
