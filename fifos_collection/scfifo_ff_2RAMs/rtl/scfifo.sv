@@ -41,7 +41,7 @@ module scfifo #(
 // Triplication commands
 //=============================================================================
 // tmrg default triplicate
-// tmrg do_not_triplicate clk_nt
+// tmrg do_not_triplicate clk_b
 // tmrg do_not_triplicate rd_data_loc_out
 
 //=============================================================================
