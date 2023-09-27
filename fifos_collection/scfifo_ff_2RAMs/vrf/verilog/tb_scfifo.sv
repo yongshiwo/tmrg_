@@ -11,9 +11,9 @@ timeprecision 1ps;
 
 localparam clock_period = 32;
 localparam depth = 100;
-localparam bitwidth = 18;
-localparam afull_cnt = 98;
-localparam bitwidth_ctrl = 3;
+localparam bitwidth = 20;
+localparam afull_cnt = depth - 2;
+localparam bitwidth_ctrl = 2;
 
 
 //=============================================================================
@@ -67,14 +67,15 @@ logic                     errorA,errorB,errorC;
   .emptyA (emptyA),
   .emptyB (emptyB),
   .emptyC (emptyC),
-  .rd_data_loc_outA (rd_data_loc_outA),
-  .rd_data_loc_outB (rd_data_loc_outB),
-  .rd_data_loc_outC (rd_data_loc_outC),
+  .rd_data_loc_out (rd_data_loc_outA),
+  //.rd_data_loc_outB (rd_data_loc_outB),
+  //.rd_data_loc_outC (rd_data_loc_outC),
   .rd_data_ctr_outA (rd_data_ctr_outA),
   .rd_data_ctr_outB (rd_data_ctr_outB),
   .rd_data_ctr_outC (rd_data_ctr_outC),
   .fullA (fullA),
   .fullB (fullB),
+  .fullC (fullC),
   .afullA (afullA),
   .afullB (afullB),
   .afullC (afullC),
@@ -256,7 +257,6 @@ end
 //write ebable signal should be low when full flag is high
 property wr_full;
    @(posedge clk) disable iff (!rst_n)
-   //not(full && write_en);
    fullA |=> ##1 !write_en;
 endproperty
 wr_full_1: assert property(wr_full) else $error("Assertion failed - FIFO is full; cannot be written");
@@ -264,7 +264,6 @@ wr_full_1: assert property(wr_full) else $error("Assertion failed - FIFO is full
 //write ebable signal should be low when full flag is high
 property rd_empty;
    @(negedge clk) disable iff (!rst_n)
-   //not(read_en && empty);
    emptyA |=> ##1 !read_en;
 endproperty
 rd_empty_1: assert property(rd_empty) else $error("Assertion failed - FIFO is empty; cannot be read");
@@ -272,7 +271,6 @@ rd_empty_1: assert property(rd_empty) else $error("Assertion failed - FIFO is em
 //check output
 property data_out_ver;
    @(negedge clk) disable iff (!rst_n || read_cnt == '0 || read_cnt == -1 || emptyA || !read_en)
-   //not(data_OUT[read_cnt] != data[read_cnt]);
    not(data_OUT[read_cnt] != data[read_cnt]);
 endproperty
 data_out_ver_1: assert property(data_out_ver) else $error("Assertion failed - Output data at position %d do not match the input ones: data OUT = %h while data = %h",read_cnt,data_OUT[read_cnt],data[read_cnt]);
