@@ -47,7 +47,9 @@ module async_counter #(
   wire signal_rs;
   generate
     if (SyncronizerStages > 0) begin : gen_if_add_sync_stage
-      async_sync #(SyncronizerStages) async_sync_inst (
+      async_sync #(
+          .SyncronizerStages(SyncronizerStages)
+      ) async_sync_inst (
           .clk_i  (clock_i),
           .async_i(signal_i),
           .sync_o (signal_rs)
