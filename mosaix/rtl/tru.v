@@ -32,10 +32,7 @@ module tru #(
     parameter NumberOfDoubleCols = 32,
     parameter NumberOfRows = 512,
     parameter FifoDepth = 100,
-
-    parameter AddrBitWidth = $clog2(NumberOfRows) + 1,
-    parameter NumberOfDoubleColsPerRRU = NumberOfDoubleCols / 3,
-    parameter NumberOfDoubleColsExtraInLastRRU = NumberOfDoubleCols - NumberOfDoubleColsPerRRU * 3
+    parameter AddrBitWidth = $clog2(NumberOfRows) + 1
 ) (
     // inouts
     input wire clk_40Mbase_i,  // clk40M
@@ -56,6 +53,8 @@ module tru #(
     input wire cfg_rru_mode_i  // 0 -> frame crop, 1 -> frame drop
 );
 
+  parameter NumberOfDoubleColsPerRRU = NumberOfDoubleCols / NrOfRrus;
+  parameter NumberOfDoubleColsInLastRRU = NumberOfDoubleCols - NumberOfDoubleColsPerRRU * (NrOfRrus-1);
 
   // ///////////////////////////////////////////////////////////////////////////////////////////////
   // tmrg default triplicate
@@ -65,11 +64,10 @@ module tru #(
 
   // ///////////////////////////////////////////////////////////////////////////////////////////////
   // Regional Readout Unit
-  wire [3*17-1:0] rru_tx_data_17b;
-  wire [2:0] rru_tx_data_load;
-  wire [2:0] rru_tx_data_valid;
-
-  wire [2:0] any_valid_hit_region;
+  wire [NrOfRrus*17-1:0] rru_tx_data_17b;
+  wire [NrOfRrus-1:0] rru_tx_data_load;
+  wire [NrOfRrus-1:0] rru_tx_data_valid;
+  wire [NrOfRrus-1:0] any_valid_hit_region;
 
   wire [4:0] frame_counter;
   wire frame_counter_overflow;
@@ -97,11 +95,11 @@ module tru #(
   // This is required because the frame crop mode needs to send the register read clear previous to the frame pulse.
   always @(*) begin
     if (!cfg_rru_mode_i) begin
-      frame_counter_delayed_next <= frame_counter[3:0];
-      frame_counter_overflow_selection_next <= frame_counter_overflow;
+      frame_counter_delayed_next = frame_counter[3:0];
+      frame_counter_overflow_selection_next = frame_counter_overflow;
     end else begin
-      frame_counter_delayed_next <= 4'b0000;
-      frame_counter_overflow_selection_next <= 1'b0;
+      frame_counter_delayed_next = 4'b0000;
+      frame_counter_overflow_selection_next = 1'b0;
     end
   end
 
@@ -116,51 +114,73 @@ module tru #(
     end
   end
 
-
   assign frame_counter_selection = cfg_rru_mode_i ? frame_counter[3:0] : frame_counter_delayed;
   assign frame_counter_overflow_selection = cfg_rru_mode_i ? frame_counter_overflow : frame_counter_overflow_delayed;
 
 
-  genvar i;
   generate
-    for (i = 0; i < NrOfRrus; i = i + 1) begin : gen_any_validhit_wire
-
-      // Regional Readout Unit State Machine (or packet formatter?)
-      assign any_valid_hit_region[i] = |perip_hit_valid_i[(i*NumberOfDoubleColsPerRRU)+:NumberOfDoubleColsPerRRU];  // aka fast-or
-    end
-  endgenerate
-
-  genvar j;
-  generate
-    for (j = 0; j < NrOfRrus; j = j + 1) begin : gen_rru_inst
-
-      rru #(
-          .RRUAddr(j),
-          .NumberOfDoubleCols(NumberOfDoubleCols / 3),
-          .NumberOfRows(NumberOfRows),
-          .FifoDepth(FifoDepth)
-      ) rru_inst (
-          .clk_i(clk_40Mbase_i),
-          .clk_base_fifo_i(clk_40Mbase_fifo_i),
-          .rst_i(rst_i),
-          .any_valid_hit_region_i(any_valid_hit_region[j]),
-          .commited_frame_i(commited_frame),
-          .frame_counter_i(frame_counter_selection),
-          .frame_counter_overflow_i(frame_counter_overflow_selection),
-          .pe_frame_pulse_global_i(pe_frame_pulse_global),
-          .pe_clear_intg_global_i(pe_clear_intg_global),
-          .pe_clear_ro_global_i(pe_clear_ro_global),
-          .perip_frame_o(perip_frame_o[(j*(NumberOfDoubleCols/3))+:(NumberOfDoubleCols/3)]),
-          .perip_pix_rst_o(perip_pix_rst_o[(j*(NumberOfDoubleCols/3))+:(NumberOfDoubleCols/3)]),
-          .perip_clr_int_o(perip_clr_int_o[(j*(NumberOfDoubleCols/3))+:(NumberOfDoubleCols/3)]),
-          .perip_clr_ro_o(perip_clr_ro_o[(j*(NumberOfDoubleCols/3))+:(NumberOfDoubleCols/3)]),
-          .perip_hit_row_addr_i(perip_hit_row_addr_i[(j*(NumberOfDoubleCols/3)*AddrBitWidth)+:(NumberOfDoubleCols/3)*AddrBitWidth]),
-          .perip_hit_valid_i(perip_hit_valid_i[(j*(NumberOfDoubleCols/3))+:(NumberOfDoubleCols/3)]),
-          .tx_data_load_word_i(rru_tx_data_load[j]),
-          .tx_data_valid_o(rru_tx_data_valid[j]),
-          .tx_data_17b_o(rru_tx_data_17b[j*17+:17]),
-          .cfg_rru_mode_i(cfg_rru_mode_i)
-      );
+    for (genvar i = 0; i < NrOfRrus; i = i + 1) begin : gen_rru_inst
+      // NumberOfDoubleColsPerRRU
+      // NumberOfDoubleColsInLastRRU
+      if (i < NrOfRrus - 1) begin : gen_rru
+        assign any_valid_hit_region[i] = |perip_hit_valid_i[(i*NumberOfDoubleColsPerRRU)+:NumberOfDoubleColsPerRRU];  // aka fast-or
+        rru #(
+            .RRUAddr(i),
+            .NumberOfDoubleCols(NumberOfDoubleColsPerRRU),
+            .NumberOfRows(NumberOfRows),
+            .FifoDepth(FifoDepth)
+        ) rru_inst (
+            .clk_i(clk_40Mbase_i),
+            .clk_base_fifo_i(clk_40Mbase_fifo_i),
+            .rst_i(rst_i),
+            .any_valid_hit_region_i(any_valid_hit_region[i]),
+            .commited_frame_i(commited_frame),
+            .frame_counter_i(frame_counter_selection),
+            .frame_counter_overflow_i(frame_counter_overflow_selection),
+            .pe_frame_pulse_global_i(pe_frame_pulse_global),
+            .pe_clear_intg_global_i(pe_clear_intg_global),
+            .pe_clear_ro_global_i(pe_clear_ro_global),
+            .perip_frame_o(perip_frame_o[(i*(NumberOfDoubleColsPerRRU))+:(NumberOfDoubleColsPerRRU)]),
+            .perip_pix_rst_o(perip_pix_rst_o[(i*(NumberOfDoubleColsPerRRU))+:(NumberOfDoubleColsPerRRU)]),
+            .perip_clr_int_o(perip_clr_int_o[(i*(NumberOfDoubleColsPerRRU))+:(NumberOfDoubleColsPerRRU)]),
+            .perip_clr_ro_o(perip_clr_ro_o[(i*(NumberOfDoubleColsPerRRU))+:(NumberOfDoubleColsPerRRU)]),
+            .perip_hit_row_addr_i(perip_hit_row_addr_i[(i*(NumberOfDoubleColsPerRRU)*AddrBitWidth)+:(NumberOfDoubleColsPerRRU)*AddrBitWidth]),
+            .perip_hit_valid_i(perip_hit_valid_i[(i*(NumberOfDoubleColsPerRRU))+:(NumberOfDoubleColsPerRRU)]),
+            .tx_data_load_word_i(rru_tx_data_load[i]),
+            .tx_data_valid_o(rru_tx_data_valid[i]),
+            .tx_data_17b_o(rru_tx_data_17b[i*17+:17]),
+            .cfg_rru_mode_i(cfg_rru_mode_i)
+        );
+      end else begin : gen_rru
+        assign any_valid_hit_region[i] = |perip_hit_valid_i[(i*NumberOfDoubleColsPerRRU)+:NumberOfDoubleColsInLastRRU];  // aka fast-or
+        rru #(
+            .RRUAddr(i),
+            .NumberOfDoubleCols(NumberOfDoubleColsInLastRRU),
+            .NumberOfRows(NumberOfRows),
+            .FifoDepth(FifoDepth)
+        ) rru_inst (
+            .clk_i(clk_40Mbase_i),
+            .clk_base_fifo_i(clk_40Mbase_fifo_i),
+            .rst_i(rst_i),
+            .any_valid_hit_region_i(any_valid_hit_region[i]),
+            .commited_frame_i(commited_frame),
+            .frame_counter_i(frame_counter_selection),
+            .frame_counter_overflow_i(frame_counter_overflow_selection),
+            .pe_frame_pulse_global_i(pe_frame_pulse_global),
+            .pe_clear_intg_global_i(pe_clear_intg_global),
+            .pe_clear_ro_global_i(pe_clear_ro_global),
+            .perip_frame_o(perip_frame_o[(i*(NumberOfDoubleColsPerRRU))+:(NumberOfDoubleColsInLastRRU)]),
+            .perip_pix_rst_o(perip_pix_rst_o[(i*(NumberOfDoubleColsPerRRU))+:(NumberOfDoubleColsInLastRRU)]),
+            .perip_clr_int_o(perip_clr_int_o[(i*(NumberOfDoubleColsPerRRU))+:(NumberOfDoubleColsInLastRRU)]),
+            .perip_clr_ro_o(perip_clr_ro_o[(i*(NumberOfDoubleColsPerRRU))+:(NumberOfDoubleColsInLastRRU)]),
+            .perip_hit_row_addr_i(perip_hit_row_addr_i[(i*(NumberOfDoubleColsPerRRU)*AddrBitWidth)+:(NumberOfDoubleColsInLastRRU)*AddrBitWidth]),
+            .perip_hit_valid_i(perip_hit_valid_i[(i*(NumberOfDoubleColsPerRRU))+:(NumberOfDoubleColsInLastRRU)]),
+            .tx_data_load_word_i(rru_tx_data_load[i]),
+            .tx_data_valid_o(rru_tx_data_valid[i]),
+            .tx_data_17b_o(rru_tx_data_17b[i*17+:17]),
+            .cfg_rru_mode_i(cfg_rru_mode_i)
+        );
+      end
     end
   endgenerate
 
@@ -170,14 +190,15 @@ module tru #(
   wire start_checksum;
   wire [7:0] checksum;
 
-  tru_sm tru_sm (
+  tru_sm #(
+      .NrOfRrus(NrOfRrus)
+  ) tru_sm (
       .clk_i(clk_40Mbase_i),
       .rst_i(rst_i),
       .rru_tx_data_valid_i(rru_tx_data_valid),
       .rru_tx_data_17b_i(rru_tx_data_17b),
       .tx_data_load_word_i(tx_data_load_word),
       .checksum_i(checksum),
-
       .start_checksum_o(start_checksum),
       .rru_tx_data_load_o(rru_tx_data_load),
       .tx_data_16b_o(tx_data_16b)
