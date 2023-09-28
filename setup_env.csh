@@ -213,6 +213,11 @@ if ( $INSTALL_VENV ) then
   echo "pre-commit install"  >> venv/bin/activate.csh
   echo "pre-commit install"  >> venv/bin/activate
 
+  # inject bin folder in path
+  echo "setenv PATH $root_dir/bin:"'$PATH' >> venv/bin/activate.csh
+  echo "export PATH=$root_dir/bin:"'$PATH' >> venv/bin/activate
+
+
 endif
 
 if ( $INIT_SOS ) then
