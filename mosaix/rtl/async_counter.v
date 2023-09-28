@@ -76,18 +76,16 @@ module async_counter #(
 
   // Increment scheme
 
+  reg [1:0] signal, next_signal;
+  wire [1:0] next_signalVoted = next_signal;
 
   generate
     if (CountRisingEdges == 1) begin : gen_count_rising_edges
-      reg [1:0] signal, next_signal;
-      wire [1:0] next_signalVoted = next_signal;
       always @* next_signal = {signal[0], signal_rs};
       always @(posedge clock_i) signal <= next_signalVoted;
       assign incr_cnt = ~signal[1] & signal[0];
 
     end else if (CountFallingEdges == 1) begin : gen_count_falling_edges
-      reg [1:0] signal, next_signal;
-      wire [1:0] next_signalVoted = next_signal;
       always @* next_signal = {signal[0], signal_rs};
       always @(posedge clock_i) signal <= next_signalVoted;
       assign incr_cnt = signal[1] & ~signal[0];
