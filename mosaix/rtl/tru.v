@@ -68,6 +68,7 @@ module tru #(
   wire [NrOfRrus-1:0] rru_tx_data_load;
   wire [NrOfRrus-1:0] rru_tx_data_valid;
   wire [NrOfRrus-1:0] any_valid_hit_region;
+  wire any_valid_hit_in_matrix;
 
   wire [4:0] frame_counter;
   wire frame_counter_overflow;
@@ -207,6 +208,7 @@ module tru #(
 
   // ///////////////////////////////////////////////////////////////////////////////////////////////
   // Frame FSM, control pixel matrix integration or read drop
+  assign any_valid_hit_in_matrix = |any_valid_hit_region;
   frame_sm frame_sm (
       .clk_i(clk_40Mbase_i),
       .rst_i(rst_i),
@@ -214,7 +216,7 @@ module tru #(
       .cfg_rru_mode_i(cfg_rru_mode_i),
 
       .frame_counter_i(frame_counter[3:0]),
-      .any_valid_hit_region_i(any_valid_hit_region),  // any valid hit in the entire power unit
+      .any_valid_hit_in_matrix_i(any_valid_hit_in_matrix),  // any valid hit in the entire power unit
 
       .commited_frame_o(commited_frame),
 
