@@ -24,9 +24,9 @@
 module periphery #(
     parameter NrOfRrus           = 4,
     parameter FifoDepth          = 160,
-    parameter NumberOfCols       = 156,
+    parameter NumberOfDoubleCols = 78,
+    parameter NumberOfCols       = NumberOfDoubleCols * 2,
     parameter NumberOfRows       = 427,
-    parameter NumberOfDoubleCols = NumberOfCols / 2,
     parameter DColRowAddrBitW    = $clog2(NumberOfRows) + 1,
     parameter SColRowAddrBitW    = $clog2(NumberOfRows)
 ) (
@@ -233,11 +233,11 @@ module periphery #(
   // 0 -> Generates frame pulse on `sync_i`'s rising edge
   // 1 -> Generates self frame pulse, when `frame_pulse_threshold_i` is reached
   wire frame_pulse;
+  wire cfg_wr_intg_window_mode;
+  wire [14:0] cfg_wr_intg_window_gen_counter_threshold;
   wire [15:0] cfg_ro_intg_window_counter;
   assign cfg_ro_integration_window_readout__intg_window_counter = cfg_ro_intg_window_counter;
-  wire cfg_wr_intg_window_mode;
   assign cfg_wr_intg_window_mode = cfg_rw_integration_window_config__intg_window_mode;
-  wire [14:0] cfg_wr_intg_window_gen_counter_threshold;
   assign cfg_wr_intg_window_gen_counter_threshold = cfg_rw_integration_window_config__intg_window_gen_counter_threshold;
   frame_pulse_generator frame_pulse_generator (
       .clk_i(clk_40Mbase),
@@ -250,7 +250,7 @@ module periphery #(
   );
 
   // ////////////////////////////////////////////////////////////////
-  // top readout unit (includes regional readout unit)
+  // top readout unit (includes regional readout units)
   wire cfg_wr_rru_mode;  // 0 -> frame crop, 1 -> frame drop
   assign cfg_wr_rru_mode = cfg_rw_readout_config__rru_mode;
   tru #(
