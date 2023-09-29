@@ -27,57 +27,69 @@
 `define NI_DIGITAL_IF
 
 module ni_digital_if_m #(
-  parameter WDATA_WIDTH_P = 32,                                                  // Write data width
+  parameter WDATA_WIDTH_P       = 32,                                            // Write data width
+//  parameter THRE_SU_DLL_WIDTH_P =  6,                                            // DLL startup threshold width
+  parameter CFG_SU_DLL_WIDTH_P  =  2,                                            // DLL startup configuration width
   // Do not change parameters below:
-  parameter RDATA_WIDTH_P = WDATA_WIDTH_P/2,                                     // Read data width is half the write data width
-  parameter DDR_DATA_WIDTH_P = RDATA_WIDTH_P/2                                   // Double data rate data width
+  parameter RDATA_WIDTH_P   = WDATA_WIDTH_P/2,                                   // Read data width is half the write data width
+  parameter PE_DATA_WIDTH_P = RDATA_WIDTH_P/2,                                   // Positive edge data width
+  parameter NE_DATA_WIDTH_P = RDATA_WIDTH_P/2                                    // Negative edge data width
 )(
-  input  clock_write,
-  input  clock_read,
-  input  RN_dig,
-  input  RN_fifo,
-  input  GWTEnable,
-  input  [31:0]dataIn,
-         
-  input  dllLate,				                         	///> Output of the Phase Detector in the DLL cell
-  input  [5:0] Threshold_for_DLL_Lock,	               ///> Threshold for consecutives 0s or 1s : range: 4 ...64
-  output DLL_Lock,
-  
-  input  [1:0] dllConfirmCountSelect,
-  input  startUpEnable,
-  output dllForceDown,
-    
-  output [7:0] dataOutPosReg,
-  output [7:0] _dataOutPosReg,
-  output [7:0] dataOutNegReg,
-  output [7:0] _dataOutNegReg
+  // Datapath IF
+  input                            clk_w_i,
+  input                            clk_r_i,
+  input                            rst_dp_i,
+  input                            en_dp_i,
+  input        [WDATA_WIDTH_P-1:0] wdata_i,
+  output     [PE_DATA_WIDTH_P-1:0] rdata_pe_o,
+  output     [PE_DATA_WIDTH_P-1:0] rdata_pe_n_o,
+  output     [NE_DATA_WIDTH_P-1:0] rdata_ne_o,
+  output     [NE_DATA_WIDTH_P-1:0] rdata_ne_n_o,
+  // DLL IF
+  input                            clk_ref_dll_i,
+  input                            clk_fb_dll_i,
+  input                            rst_dll_i,
+//  input  [THRE_SU_DLL_WIDTH_P-1:0] thre_su_dll_i,               ///> Threshold for consecutives 0s or 1s : range: 4 ...64
+  input   [CFG_SU_DLL_WIDTH_P-1:0] cfg_su_dll_i,
+  input                            en_su_dll_i,
+//  input                            dllLate,				                         	///> Output of the Phase Detector in the DLL cell
+  output                           lock_dll_o,
+  output                           force_su_dll_o,
+  // PLL IF
+  input                            clk_ref_pll_i,
+  input                            clk_fb_pll_i,
+  input                            rst_pll_i,
+  output                           lock_pll_o
 );
 
   wire rst_w_sync_w, rst_r_sync_w;
+  wire rst_ref_dll_sync_w, rst_fb_dll_sync_w;
   wire [RDATA_WIDTH_P-1:0] rdata_w;
   
-  reg [DDR_DATA_WIDTH_P-1:0] rdata_n_r;
+  reg [NE_DATA_WIDTH_P-1:0] rdata_n_r;
 
-  // Reset synchronizers
+  // Datapath Reset synchronizers
   ni_sync_rst_m #(
     .TECH_LIB_VEND_P  ("BEHAVIORAL"),
     .SYNC_STAGES_P    (2)
   )
   rst_w_sync_u (
-    .clk_i     (clock_write),
-    .rst_in_i  (RN_fifo),
+    .clk_i     (clk_w_i),
+    .rst_in_i  (rst_dp_i),
     .rst_out_o (rst_w_sync_w) 
   ); 
 
-  ni_sync_rst_m #(
-    .TECH_LIB_VEND_P  ("BEHAVIORAL"),
-    .SYNC_STAGES_P    (2)
+  ni_sync_l2l_m #(
+    .TECH_LIB_VEND_P ("BEHAVIORAL"),
+    .SYNC_STAGES_P   (2),
+    .SYNC_ALEVEL_P   (~`GD_RST_ALEVEL_C)  // Sync reset release level
   )
-  rst_r_sync_u (
-    .clk_i     (clock_read),
-    .rst_in_i  (rst_w_sync_w),
-    .rst_out_o (rst_r_sync_w) 
-  ); 
+  rst_r_sync_u(
+    .clk_i       (clk_r_i),
+    .rst_i       (rst_dp_i),
+    .level_in_i  (rst_w_sync_w),
+    .level_out_o (rst_r_sync_w) 
+  );  
 
   // Asynchronous stream FIFO
   ni_stream_afifo_m #(
@@ -85,39 +97,71 @@ module ni_digital_if_m #(
   )
   stream_afifo_u (
     // Write interface
-    .clk_w_i (clock_write),
+    .clk_w_i (clk_w_i),
     .rst_w_i (rst_w_sync_w),
-    .en_i    (GWTEnable),
-    .wdata_i (dataIn),
+    .en_i    (en_dp_i),
+    .wdata_i (wdata_i),
     // Read interface
-    .clk_r_i (clock_read),
+    .clk_r_i (clk_r_i),
     .rst_r_i (rst_r_sync_w),
     .rdata_o (rdata_w)
   );
 
-  // Double data rate
-  always @(posedge ~clock_read or `GD_RST_FEDGE_C(rst_r_sync_w)) begin
+  // Negative edge data register
+  always @(negedge clk_r_i or `GD_RST_FEDGE_C(rst_r_sync_w)) begin
     if (`GD_RST_ACTIVE_C(rst_r_sync_w)) begin
-      rdata_n_r <= {DDR_DATA_WIDTH_P{1'b0}};
+      rdata_n_r <= {NE_DATA_WIDTH_P{1'b0}};
     end
     else begin
-      rdata_n_r <= rdata_w[RDATA_WIDTH_P-1:DDR_DATA_WIDTH_P];
+      rdata_n_r <= rdata_w[RDATA_WIDTH_P-1:RDATA_WIDTH_P-NE_DATA_WIDTH_P];
     end
   end
 
-  assign dataOutPosReg = rdata_w[DDR_DATA_WIDTH_P-1:0];
-  assign dataOutNegReg = rdata_n_r;
-  assign _dataOutPosReg = ~ dataOutPosReg;
-  assign _dataOutNegReg = ~ dataOutNegReg;
+  assign rdata_pe_o = rdata_w[PE_DATA_WIDTH_P-1:0];
+  assign rdata_ne_o = rdata_n_r;
+  assign rdata_pe_n_o = ~rdata_pe_o;
+  assign rdata_ne_n_o = ~rdata_ne_o;
 
+  // DLL reset synchronizers
+  ni_sync_rst_m #(
+    .TECH_LIB_VEND_P  ("BEHAVIORAL"),
+    .SYNC_STAGES_P    (2)
+  )
+  rst_ref_dll_sync_u (
+    .clk_i     (clk_ref_dll_i),
+    .rst_in_i  (rst_dll_i),
+    .rst_out_o (rst_ref_dll_sync_w) 
+  ); 
 
+  ni_sync_rst_m #(
+    .TECH_LIB_VEND_P  ("BEHAVIORAL"),
+    .SYNC_STAGES_P    (2)
+  )
+  rst_fb_dll_sync_u (
+    .clk_i     (clk_fb_dll_i),
+    .rst_in_i  (rst_dll_i),
+    .rst_out_o (rst_fb_dll_sync_w) 
+  ); 
 
+  // Startup DLL FSM
+  ni_su_dll_m #(
+    .CFG_WIDTH_P (CFG_SU_DLL_WIDTH_P)
+  )
+  startup_dll_u (
+    .clk_ref_i (clk_ref_dll_i),
+    .clk_fb_i  (clk_fb_dll_i),
+    .rst_ref_i (rst_ref_dll_sync_w),
+    .rst_fb_i  (rst_fb_dll_sync_w),
+    .cfg_i     (cfg_su_dll_i),
+    .en_i      (en_su_dll_i),
+    .force_o   (force_su_dll_o)
+  );
   
   
   
   
-  GWTLockDetector U1 (.reset (RN_dig), .clock (clock_read), .dllLate (dllLate), .Threshold_for_DLL_Lock (Threshold_for_DLL_Lock), .DLL_Lock (DLL_Lock));
-  dllStartUp U2 ( .clock (clock_read), .dllConfirmCountSelect (dllConfirmCountSelect), .reset(RN_dig), .GWTEnable (GWTEnable), .startUpEnable (startUpEnable), .dllLate (dllLate), .dllForceDown (dllForceDown));
+  GWTLockDetector U1 (.reset (rst_dll_i), .clock (clk_ref_dll_i), .dllLate (dllLate), .Threshold_for_DLL_Lock (thre_su_dll_i), .DLL_Lock (lock_dll_o));
+//  dllStartUp U2 ( .clock (clk_ref_dll_i), .dllConfirmCountSelect (cfg_su_dll_i), .reset(rst_dll_i), .GWTEnable (en_dp_i), .startUpEnable (en_su_dll_i), .dllLate (dllLate), .dllForceDown (force_su_dll_o));
 
 
 endmodule

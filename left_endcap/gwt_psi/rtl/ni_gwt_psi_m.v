@@ -77,25 +77,40 @@ module ni_gwt_psi_m (
   wire [15:0] sel;
   wire [15:0] _data;
 
-  ni_digital_if_m digital_interface_u (
-    .RN_dig(RN_dig),
-    .RN_fifo(RN_fifo),
-    ._dataOutPosReg(_data[7:0]),
-    ._dataOutNegReg(_data[15:8]),
-    .DLL_Lock(DLL_Lock),
-    .dataOutNegReg(data[15:8]),
-    .dataOutPosReg(data[7:0]),
-    .dllForceDown(dllForceDown),
-    .GWTEnable(GWT_en),
-    .Threshold_for_DLL_Lock(Threshold_for_DLL_Lock[5:0]),
-    .clock_read(clock_read),
-    .clock_write(clock_write),
-    .dataIn(dataIn[31:0]),
-    .dllConfirmCountSelect(dllConfirmCountSelect[1:0]),
-    .dllLate(dllLate),
-    .startUpEnable(start_up_en)
+  ni_digital_if_m #(
+    .WDATA_WIDTH_P       (32),
+    .THRE_SU_DLL_WIDTH_P (6),
+    .CFG_SU_DLL_WIDTH_P  (2)
+  )
+  digital_interface_u (
+    // Datapath IF
+    .clk_w_i        (clock_write),
+    .clk_r_i        (clock_read),
+    .rst_dp_i       (RN_fifo),
+    .en_dp_i        (GWT_en),
+    .wdata_i        (dataIn[31:0]),
+    .rdata_pe_o     (data[7:0]),
+    .rdata_pe_n_o   (_data[7:0]),
+    .rdata_ne_o     (data[15:8]),
+    .rdata_ne_n_o   (_data[15:8]),
+    // DLL IF
+    .clk_ref_dll_i  (),
+    .clk_fb_dll_i   (),
+    .rst_dll_i      (RN_dig),
+//    .thre_su_dll_i  (Threshold_for_DLL_Lock[5:0]),
+    .cfg_su_dll_i   (dllConfirmCountSelect[1:0]),
+    .en_su_dll_i    (start_up_en),
+//    .dllLate(dllLate),
+    .lock_dll_o     (DLL_Lock),
+    .force_su_dll_o (dllForceDown),
+    // PLL IF
+    .clk_ref_pll_i  (),
+    .clk_fb_pll_i   (),
+    .rst_pll_i      (),
+    .lock_pll_o     ()
   );
 
+/*
  GWT_CC_3_VG analog_core_u ( 
     .in_dl_320M(in_dl_320M),
     .rst_vcntr_vdd_DLL(rst_vcntr_vdd_DLL),
@@ -130,7 +145,7 @@ module ni_gwt_psi_m (
     .adj_cp(adj_cp_PLL[3:0]),
     .dllForceDown(dllForceDown)
   );
-
+*/
 endmodule
 
 `endif // NI_GWT_PSI
