@@ -1,8 +1,8 @@
 """
 data_aggregator logic
 """
-
-from tmake import use, target, env, test, load
+import logging
+from tmake import use, target, env, test, load, lib, exceptions
 
 load("../../tools/tmake_tpsco65isc_flowkit")   # load the flow external to tmake repo
 use("tpsco65isc_flowkit")                         # use the loaded flow
@@ -11,26 +11,30 @@ load("../../tools/tpsco65isc_base/tmake_tpsco65isc") # load tpsco65isc library m
 use("tmrg")
 use("sim")
 
-target(
-    name="data_aggregator",
-    top="data_aggregator",
-    rtl_files=[
+model_files = ["rtl/phase_generator.v",
+               "rtl/delay_line.v"]
+
+rtl_files=[
         "rtl/data_aggregator.v",
-        "rtl/delay_line.v",
         "rtl/ePortRxClockSelectionLogic.v",
         "rtl/ePortRxDelayCellEnableLogic.v",
         "rtl/ePortRxDeSerializer.v",
         "rtl/ePortRxGreyEncoder.v",
         "rtl/line_receiver.v",
-        "rtl/PhaseGenWrapper.v",
         "rtl/ePortRxPhaseSelectionLogic.v",
         "rtl/ePortRxPhaseSelectionMux.v",
         "rtl/ePortRxPhaseSelectionStateMachine.v",
         "rtl/ePortRxReg.v",
+        "rtl/PhaseGenWrapper.v",
         "rtl/ePortRxSampler.v",
         "rtl/ePortRxSamplerSlice.v",
         "rtl/prbs_checker.v",
-    ],
+    ]
+
+target(
+    name="data_aggregator",
+    top="data_aggregator",
+    rtl_files= rtl_files + model_files,
     libs=["TPS65ISC_STD_12T_1P2V_LVT"]
 )
 
@@ -46,3 +50,26 @@ test(
     vrf_files=["vrf/verilog/testbench.v"],
     default_sim="xcelium"
 )
+
+# library creation for top integration
+try:
+    v_files = model_files
+    l_files = {
+        "TYP":   "liberty/phase_generator_typ.lib",
+        "MAX":   "liberty/phase_generator_max.lib",
+        "MIN":   "liberty/phase_generator_min.lib",
+        "SKEW1": "liberty/phase_generator_skew1.lib",
+        "SKEW2": "liberty/phase_generator_skew2.lib",
+    }
+    lib(
+        name= "phase_generator",
+        v_files=v_files,
+        lib_files=l_files,
+        layout_info="oa/phase_generator"
+    )
+except (
+        exceptions.TmakeFileError,
+        exceptions.TmakeManifestError,
+        FileNotFoundError,
+        ) as e_str:
+    logging.warning("Unable to create lib '%s' (%s)", "phase_generator" , str(e_str))

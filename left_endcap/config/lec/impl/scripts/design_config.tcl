@@ -57,6 +57,11 @@ create_flow_step -name init_floorplan -owner design {
   }
   <%? {init_def_files} return "foreach def_file [list [get_flow_config init_def_files]] { read_def \$def_file }" %>
 
+  # - preplacing GWT-PSI macros
+  create_relative_floorplan -place bottom_lec/hi_speed_ch0/gwt_psi_wrapper/gwt_psi -ref_type core_boundary -horizontal_edge_separate {1 0 1} -vertical_edge_separate {0 0 0} -orient r0
+  create_relative_floorplan -place bottom_lec/hi_speed_ch1/gwt_psi_wrapper/gwt_psi -ref_type core_boundary -horizontal_edge_separate {1 -800 1} -vertical_edge_separate {0 0 0} -orient r0
+  create_relative_floorplan -place bottom_lec/hi_speed_ch2/gwt_psi_wrapper/gwt_psi -ref_type core_boundary -horizontal_edge_separate {1 -1600 1} -vertical_edge_separate {0 0 0} -orient r0
+
   #- update power_intent after floorplan additions
   commit_power_intent
 

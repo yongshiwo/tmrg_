@@ -74,59 +74,58 @@ module ePortRxClockSelectionLogic (
   wire clk_80gate = enable_group;
   wire clk_160gate = enable_group;
 
-  S2CGCLRD1 gate40_preserve (
-      .CK (clk_40_i),
-      .E  (clk_40gate),
-      .GCK(clk_40gated)
+  clk_gate_cell gate40_preserve (
+      .clk_i (clk_40_i),
+      .en_i  (clk_40gate),
+      .clkg_o(clk_40gated)
   );
-  S2CGCLRD1 gate80_preserve (
-      .CK (clk_80_i),
-      .E  (clk_80gate),
-      .GCK(clk_80gated)
+  clk_gate_cell gate80_preserve (
+      .clk_i (clk_80_i),
+      .en_i  (clk_80gate),
+      .clkg_o(clk_80gated)
   );
-  S2CGCLRD1 gate160_preserve (
-      .CK (clk_160_i),
-      .E  (clk_160gate),
-      .GCK(clk_160gated)
+  clk_gate_cell gate160_preserve (
+      .clk_i (clk_160_i),
+      .en_i  (clk_160gate),
+      .clkg_o(clk_160gated)
   );
 
   wire clk_40buf;
   wire clk_80buf;
   wire clk_160buf;
 
-  S2CCLKBUFD16 clkb40_preserve (
-      .A(clk_40gated),
-      .Y(clk_40buf)
+  buf_cell clkb40_preserve (
+      .a_i(clk_40gated),
+      .y_o(clk_40buf)
   );
-  S2CCLKBUFD16 clkb80_preserve (
-      .A(clk_80gated),
-      .Y(clk_80buf)
+  buf_cell clkb80_preserve (
+      .a_i(clk_80gated),
+      .y_o(clk_80buf)
   );
-  S2CCLKBUFD16 clkb160_preserve (
-      .A(clk_160gated),
-      .Y(clk_160buf)
+  buf_cell clkb160_preserve (
+      .a_i(clk_160gated),
+      .y_o(clk_160buf)
   );
 
   wire sampling_clock;
 
-  S2CCLKBUFD16 clksamplingbuf_preserve (
-      .A(clk_160buf),
-      .Y(sampling_clock)
+  buf_cell clksamplingbuf_preserve (
+      .a_i(clk_160buf),
+      .y_o(sampling_clock)
   );
-
 
   genvar chn;
   generate
     for (chn = 0; chn < 4; chn = chn + 1) begin : g_clkbuf
-      S2CGCLRD4 samplingchn_preserve (
-          .CK (sampling_clock),
-          .E  (enable_channel[chn]),
-          .GCK(sampling_clocks[chn])
+      clk_gate_cell samplingchn_preserve (
+          .clk_i (sampling_clock),
+          .en_i  (enable_channel[chn]),
+          .clkg_o(sampling_clocks[chn])
       );
-      S2CGCLRD4 resamplingchn_preserve (
-          .CK (sampling_clock),
-          .E  (enable_channel[chn]),
-          .GCK(resampling_clocks[chn])
+      clk_gate_cell resamplingchn_preserve (
+          .clk_i (sampling_clock),
+          .en_i  (enable_channel[chn]),
+          .clkg_o(resampling_clocks[chn])
       );
     end
   endgenerate
@@ -137,25 +136,25 @@ module ePortRxClockSelectionLogic (
 
   wire clk_40del, clk_80del, clk_160del;
 
-  S2CCLKBUFD16 clk_40del0_preserve (
-      .A(clk_40buf),
-      .Y(clk_40del)
+  buf_cell clk_40del0_preserve (
+      .a_i(clk_40buf),
+      .y_o(clk_40del)
   );
-  S2CCLKBUFD4 clk_80del1_preserve (
-      .A(clk_80buf),
-      .Y(clk_80del)
+  buf_cell clk_80del1_preserve (
+      .a_i(clk_80buf),
+      .y_o(clk_80del)
   );
-  S2CCLKBUFD4 clk_160del1_preserve (
-      .A(clk_160buf),
-      .Y(clk_160del)
+  buf_cell clk_160del1_preserve (
+      .a_i(clk_160buf),
+      .y_o(clk_160del)
   );
 
   generate
     for (chn = 0; chn < 4; chn = chn + 1) begin : g_edgebuf
-      S2CGCLRD4 edge_clk_chn_preserve (
-          .CK (clk_40del),
-          .E  (enable_edge_clock[chn]),
-          .GCK(edge_clock[chn])
+      clk_gate_cell edge_clk_chn_preserve (
+          .clk_i (clk_40del),
+          .en_i  (enable_edge_clock[chn]),
+          .clkg_o(edge_clock[chn])
       );
     end
   endgenerate
@@ -163,5 +162,34 @@ module ePortRxClockSelectionLogic (
   assign clk_40_des_o  = clk_40fsm_i;
   assign clk_80_des_o  = clk_80del;
   assign clk_160_des_o = clk_160del;
+
+endmodule
+
+module clk_gate_cell (
+    input  wire clk_i,
+    input  wire en_i,
+    output wire clkg_o
+);
+
+  reg enable_flop;
+
+  always @(negedge clk_i) begin
+    enable_flop <= #1 en_i;
+  end
+  assign clkg_o = clk_i & enable_flop;
+
+endmodule
+
+module buf_cell (
+    input  wire a_i,
+    output wire y_o
+);
+
+  reg y_tmp;
+
+  always @(*) begin
+    y_tmp <= #100 a_i;
+  end
+  assign y_o = y_tmp;
 
 endmodule

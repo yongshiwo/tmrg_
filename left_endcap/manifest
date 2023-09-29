@@ -7,7 +7,7 @@ from tmake import use, target, env, test, load, exceptions
 load("../tools/tmake_tpsco65isc_flowkit")   # load the flow external to tmake repo
 use("tpsco65isc_flowkit")                         # use the loaded flow
 load("../tools/tpsco65isc_base/tmake_tpsco65isc") # load tpsco65isc library manifest
-load("hi_speed_channel")
+load("half_lec")
 load("../slow_control")
 
 use("tmrg")
@@ -32,11 +32,13 @@ target(
     top="lec",
     rtl_files=rtl_files,
     includes=[
-            "hi_speed_ch",
-            "sc_lec_endpoint",
             "slow_control_phy",
+            "sc_lec_endpoint",
             ],
-    libs=["TPS65ISC_STD_12T_1P2V_LVT"]
+    libs=[
+          "TPS65ISC_STD_12T_1P2V_LVT",
+          "half_lec",
+          ]
 )
 
 env(

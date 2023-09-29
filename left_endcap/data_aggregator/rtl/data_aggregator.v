@@ -111,7 +111,7 @@ module data_aggregator (
   // ------------- Triple Modular Redundancy Generator Directives ------------- //
   // -------------------------------------------------------------------------- //
   // tmrg default triplicate
-  // tmrg do_not_triplicate data_lr0_i data_lr1_i data_lr2_i data_lr3_i data_lr4_i data_lr5_i data_lr_in
+  // tmrg do_not_triplicate data_lr0_i data_lr1_i data_lr2_i data_lr3_i data_lr4_i data_lr5_i
   // tmrg do_not_triplicate clk_40_i clk40
   // tmrg do_not_triplicate clk_80_i clk80
   // tmrg do_not_triplicate clk_160_i clk160
@@ -133,14 +133,36 @@ module data_aggregator (
   assign data_gating_enable = {6{data_gating_enable_i}};
 
   // verilog_lint: waive-start unpacked-dimensions-range-ordering
-  wire [3:0] data_lr_in[5:0];
-  assign data_lr_in[5] = data_lr5_i;
-  assign data_lr_in[4] = data_lr4_i;
-  assign data_lr_in[3] = data_lr3_i;
-  assign data_lr_in[2] = data_lr2_i;
-  assign data_lr_in[1] = data_lr1_i;
-  assign data_lr_in[0] = data_lr0_i;
 
+
+  // data signal definitions
+
+  wire [15:0] data_lr_out[5:0];
+  assign data_lr5_o = data_lr_out[5];
+  assign data_lr4_o = data_lr_out[4];
+  assign data_lr3_o = data_lr_out[3];
+  assign data_lr2_o = data_lr_out[2];
+  assign data_lr1_o = data_lr_out[1];
+  assign data_lr0_o = data_lr_out[0];
+
+  wire [14:0] gen_phase_ch0[5:0];
+  wire [14:0] gen_phase_ch1[5:0];
+  wire [14:0] gen_phase_ch2[5:0];
+  wire [14:0] gen_phase_ch3[5:0];
+
+  // control signal definitions for Phase Generator
+  wire [3:0] sampling_clk[5:0];
+
+  wire [14:0] cell_enable_ch0[5:0];
+  wire [14:0] cell_enable_ch1[5:0];
+  wire [14:0] cell_enable_ch2[5:0];
+  wire [14:0] cell_enable_ch3[5:0];
+  wire [14:0] cell_buffer_enable_ch0[5:0];
+  wire [14:0] cell_buffer_enable_ch1[5:0];
+  wire [14:0] cell_buffer_enable_ch2[5:0];
+  wire [14:0] cell_buffer_enable_ch3[5:0];
+
+  // control signal definitions for line receivers
   wire [1:0] track_mode[5:0];
   assign track_mode[5] = track_mode_lr5_i;
   assign track_mode[4] = track_mode_lr4_i;
@@ -202,15 +224,6 @@ module data_aggregator (
   assign init_phase_ch3[1] = init_phase_lr1_i[15:12];
   assign init_phase_ch3[0] = init_phase_lr0_i[15:12];
 
-  wire [15:0] data_lr_out[5:0];
-  assign data_lr5_o = data_lr_out[5];
-  assign data_lr4_o = data_lr_out[4];
-  assign data_lr3_o = data_lr_out[3];
-  assign data_lr2_o = data_lr_out[2];
-  assign data_lr1_o = data_lr_out[1];
-  assign data_lr0_o = data_lr_out[0];
-
-
   wire [3:0] locked_phase_ch0[5:0];
   wire [3:0] locked_phase_ch1[5:0];
   wire [3:0] locked_phase_ch2[5:0];
@@ -266,7 +279,6 @@ module data_aggregator (
           .clk_40_i(clk40[i]),
           .clk_80_i(clk80[i]),
           .clk_160_i(clk160[i]),
-          .serial_data_i(data_lr_in[i]),
           .enable_re_init_i(enable_re_init[i]),
           .track_mode_i(track_mode[i]),
           .enable_channel_i(enable_channel[i]),
@@ -283,6 +295,19 @@ module data_aggregator (
           .locked_phase_ch2_o(locked_phase_ch2[i]),
           .locked_phase_ch3_o(locked_phase_ch3[i]),
           .channel_locked_o(channel_locked[i]),
+          .ch0out_i(gen_phase_ch0[i]),
+          .ch1out_i(gen_phase_ch1[i]),
+          .ch2out_i(gen_phase_ch2[i]),
+          .ch3out_i(gen_phase_ch3[i]),
+          .sampling_clocks_o(sampling_clk[i]),
+          .cell_enable_ch0_o(cell_enable_ch0[i]),
+          .cell_enable_ch1_o(cell_enable_ch1[i]),
+          .cell_enable_ch2_o(cell_enable_ch2[i]),
+          .cell_enable_ch3_o(cell_enable_ch3[i]),
+          .cell_buffer_enable_ch0_o(cell_buffer_enable_ch0[i]),
+          .cell_buffer_enable_ch1_o(cell_buffer_enable_ch1[i]),
+          .cell_buffer_enable_ch2_o(cell_buffer_enable_ch2[i]),
+          .cell_buffer_enable_ch3_o(cell_buffer_enable_ch3[i]),
           .prbs_cnt_i(prbs_cnt_i),
           .prbs_mode_i(prbs_mode_i[i]),
           .prbs_on_i(prbs_on_i[i]),
@@ -291,5 +316,119 @@ module data_aggregator (
       );
     end
   endgenerate
+
+  // -------------------------------------------------------------------------------------------------------------------------------------------------------- //
+  // Phase Generator ------------------------------------------------------------------------------------------------------------------------------------------ //
+  // -------------------------------------------------------------------------------------------------------------------------------------------------------- //
+  PhaseGenWrapper phase_generator (
+      // Sampling clocks
+      .sampling_clocks_lr0_i(sampling_clk[0]),
+      .sampling_clocks_lr1_i(sampling_clk[1]),
+      .sampling_clocks_lr2_i(sampling_clk[2]),
+      .sampling_clocks_lr3_i(sampling_clk[3]),
+      .sampling_clocks_lr4_i(sampling_clk[4]),
+      .sampling_clocks_lr5_i(sampling_clk[5]),
+
+      // Delay line controll
+      .enable_lr0_i(enable_channel_lr0_i),
+      .enable_lr1_i(enable_channel_lr1_i),
+      .enable_lr2_i(enable_channel_lr2_i),
+      .enable_lr3_i(enable_channel_lr3_i),
+      .enable_lr4_i(enable_channel_lr4_i),
+      .enable_lr5_i(enable_channel_lr5_i),
+
+      .ch0_cell_enable_lr0_i(cell_enable_ch0[0]),
+      .ch1_cell_enable_lr0_i(cell_enable_ch1[0]),
+      .ch2_cell_enable_lr0_i(cell_enable_ch2[0]),
+      .ch3_cell_enable_lr0_i(cell_enable_ch3[0]),
+      .ch0_cell_buffer_enable_lr0_i(cell_buffer_enable_ch0[0]),
+      .ch1_cell_buffer_enable_lr0_i(cell_buffer_enable_ch1[0]),
+      .ch2_cell_buffer_enable_lr0_i(cell_buffer_enable_ch2[0]),
+      .ch3_cell_buffer_enable_lr0_i(cell_buffer_enable_ch3[0]),
+
+      .ch0_cell_enable_lr1_i(cell_enable_ch0[1]),
+      .ch1_cell_enable_lr1_i(cell_enable_ch1[1]),
+      .ch2_cell_enable_lr1_i(cell_enable_ch2[1]),
+      .ch3_cell_enable_lr1_i(cell_enable_ch3[1]),
+      .ch0_cell_buffer_enable_lr1_i(cell_buffer_enable_ch0[1]),
+      .ch1_cell_buffer_enable_lr1_i(cell_buffer_enable_ch1[1]),
+      .ch2_cell_buffer_enable_lr1_i(cell_buffer_enable_ch2[1]),
+      .ch3_cell_buffer_enable_lr1_i(cell_buffer_enable_ch3[1]),
+
+      .ch0_cell_enable_lr2_i(cell_enable_ch0[2]),
+      .ch1_cell_enable_lr2_i(cell_enable_ch1[2]),
+      .ch2_cell_enable_lr2_i(cell_enable_ch2[2]),
+      .ch3_cell_enable_lr2_i(cell_enable_ch3[2]),
+      .ch0_cell_buffer_enable_lr2_i(cell_buffer_enable_ch0[2]),
+      .ch1_cell_buffer_enable_lr2_i(cell_buffer_enable_ch1[2]),
+      .ch2_cell_buffer_enable_lr2_i(cell_buffer_enable_ch2[2]),
+      .ch3_cell_buffer_enable_lr2_i(cell_buffer_enable_ch3[2]),
+
+      .ch0_cell_enable_lr3_i(cell_enable_ch0[3]),
+      .ch1_cell_enable_lr3_i(cell_enable_ch1[3]),
+      .ch2_cell_enable_lr3_i(cell_enable_ch2[3]),
+      .ch3_cell_enable_lr3_i(cell_enable_ch3[3]),
+      .ch0_cell_buffer_enable_lr3_i(cell_buffer_enable_ch0[3]),
+      .ch1_cell_buffer_enable_lr3_i(cell_buffer_enable_ch1[3]),
+      .ch2_cell_buffer_enable_lr3_i(cell_buffer_enable_ch2[3]),
+      .ch3_cell_buffer_enable_lr3_i(cell_buffer_enable_ch3[3]),
+
+      .ch0_cell_enable_lr4_i(cell_enable_ch0[4]),
+      .ch1_cell_enable_lr4_i(cell_enable_ch1[4]),
+      .ch2_cell_enable_lr4_i(cell_enable_ch2[4]),
+      .ch3_cell_enable_lr4_i(cell_enable_ch3[4]),
+      .ch0_cell_buffer_enable_lr4_i(cell_buffer_enable_ch0[4]),
+      .ch1_cell_buffer_enable_lr4_i(cell_buffer_enable_ch1[4]),
+      .ch2_cell_buffer_enable_lr4_i(cell_buffer_enable_ch2[4]),
+      .ch3_cell_buffer_enable_lr4_i(cell_buffer_enable_ch3[4]),
+
+      .ch0_cell_enable_lr5_i(cell_enable_ch0[5]),
+      .ch1_cell_enable_lr5_i(cell_enable_ch1[5]),
+      .ch2_cell_enable_lr5_i(cell_enable_ch2[5]),
+      .ch3_cell_enable_lr5_i(cell_enable_ch3[5]),
+      .ch0_cell_buffer_enable_lr5_i(cell_buffer_enable_ch0[5]),
+      .ch1_cell_buffer_enable_lr5_i(cell_buffer_enable_ch1[5]),
+      .ch2_cell_buffer_enable_lr5_i(cell_buffer_enable_ch2[5]),
+      .ch3_cell_buffer_enable_lr5_i(cell_buffer_enable_ch3[5]),
+
+      // Delay lines inputs:
+      .serial_data_lr0_i(data_lr0_i),
+      .serial_data_lr1_i(data_lr0_i),
+      .serial_data_lr2_i(data_lr0_i),
+      .serial_data_lr3_i(data_lr0_i),
+      .serial_data_lr4_i(data_lr0_i),
+      .serial_data_lr5_i(data_lr0_i),
+
+      // Delay line outputs
+      .gen_phases_ch0_lr0_o(gen_phase_ch0[0]),
+      .gen_phases_ch1_lr0_o(gen_phase_ch1[0]),
+      .gen_phases_ch2_lr0_o(gen_phase_ch2[0]),
+      .gen_phases_ch3_lr0_o(gen_phase_ch3[0]),
+
+      .gen_phases_ch0_lr1_o(gen_phase_ch0[1]),
+      .gen_phases_ch1_lr1_o(gen_phase_ch1[1]),
+      .gen_phases_ch2_lr1_o(gen_phase_ch2[1]),
+      .gen_phases_ch3_lr1_o(gen_phase_ch3[1]),
+
+      .gen_phases_ch0_lr2_o(gen_phase_ch0[2]),
+      .gen_phases_ch1_lr2_o(gen_phase_ch1[2]),
+      .gen_phases_ch2_lr2_o(gen_phase_ch2[2]),
+      .gen_phases_ch3_lr2_o(gen_phase_ch3[2]),
+
+      .gen_phases_ch0_lr3_o(gen_phase_ch0[3]),
+      .gen_phases_ch1_lr3_o(gen_phase_ch1[3]),
+      .gen_phases_ch2_lr3_o(gen_phase_ch2[3]),
+      .gen_phases_ch3_lr3_o(gen_phase_ch3[3]),
+
+      .gen_phases_ch0_lr4_o(gen_phase_ch0[4]),
+      .gen_phases_ch1_lr4_o(gen_phase_ch1[4]),
+      .gen_phases_ch2_lr4_o(gen_phase_ch2[4]),
+      .gen_phases_ch3_lr4_o(gen_phase_ch3[4]),
+
+      .gen_phases_ch0_lr5_o(gen_phase_ch0[5]),
+      .gen_phases_ch1_lr5_o(gen_phase_ch1[5]),
+      .gen_phases_ch2_lr5_o(gen_phase_ch2[5]),
+      .gen_phases_ch3_lr5_o(gen_phase_ch3[5])
+  );
 
 endmodule

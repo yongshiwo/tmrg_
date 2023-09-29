@@ -127,16 +127,16 @@ module ePortRxSamplerSlice (
   genvar i;
   generate
     for (i = 1; i <= 13; i = i + 1) begin : g_bit_edge
-      S2CXOR2D1 xor_preserve (
-          .A(bit_edge_ff[i-1]),
-          .B(bit_edge_ff[i+1]),
-          .Y(serial_data_phases_xor[i])
+      xor_cell xor_preserve (
+          .a_i(bit_edge_ff[i-1]),
+          .b_i(bit_edge_ff[i+1]),
+          .y_o(serial_data_phases_xor[i])
       );
 
-      S2CDFFHQD1 fall_preserve (
-          .CK(!edge_clock),
-          .D (serial_data_phases_xor[i]),
-          .Q (bit_edge[i])
+      ff_cell fall_preserve (
+          .clk_i(!edge_clock),
+          .d_i  (serial_data_phases_xor[i]),
+          .q_o  (bit_edge[i])
       );
     end
   endgenerate
@@ -156,5 +156,30 @@ module ePortRxSamplerSlice (
     release sampling_clock;
   end
   // synopsys translate_on
+
+endmodule
+
+module xor_cell (
+    input  wire a_i,
+    input  wire b_i,
+    output wire y_o
+);
+
+  assign y_o = a_i ^ b_i;
+
+endmodule
+
+module ff_cell (
+    input  wire clk_i,
+    input  wire d_i,
+    output wire q_o
+);
+
+  reg q_tmp;
+
+  always @(posedge clk_i) begin
+    q_tmp = #1 d_i;
+  end
+  assign q_o = q_tmp;
 
 endmodule
