@@ -127,7 +127,7 @@ SPRAM(
   .A1(wr_pointer),
   .A2(rd_pointer),
   .CEB1(clk_b),
-  .WEB1(!write_en),
+  .WEB1(write_en),
   .REB1(read_en),
   .IO1(data_in),
 

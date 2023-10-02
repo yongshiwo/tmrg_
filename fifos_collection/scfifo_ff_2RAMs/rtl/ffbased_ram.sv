@@ -55,7 +55,6 @@ module ffbased_ram #(
   //                            Combinational Logic
   //=============================================================================
 
-  assign wr_access = !WEB1;
   assign IO2 = mem_out[A2];
 
   //=============================================================================
@@ -72,39 +71,12 @@ module ffbased_ram #(
       //  .GCK(clkmem_gated[i])
       //);
       //clock gating using rtl logic
-      assign clkmem_gated[i] = (wr_addr == i)?del_wraccess && CEB1:0;
+      assign clkmem_gated[i] = (A1 == i)?WEB1 && CEB1:0;
       always @(posedge clkmem_gated[i]) begin
         mem_out[i] <= IO1;
       end
     end
   endgenerate
-
-  // register for clock gating
-  register #(
-      .DATAWIDTH(1)
-  ) gating_ff (
-      //inputs
-      .clk(!CEB2),
-      .rst_n(rst_n),
-      .sload(1'b1),
-      .data_in(wr_access),
-
-      //outputs
-      .data_out (del_wraccess)
-  );
-
-  // register for address bits
-  register #(
-      .DATAWIDTH($clog2(FIFO_DEPTH))
-  ) wraddr_reg (
-      .clk(!CEB2),
-      .rst_n(rst_n),
-      .sload(1'b1),
-      .data_in(A1),
-
-      // Outputs
-      .data_out (wr_addr)
-  );
 
 // RAM for control data (triplicated)
 ffbased_ram_ctr_2 #(
@@ -116,8 +88,8 @@ SPRAM_ctr(
   .A2(A2),
   .CEB1(CEB2),
   .IO1(IO1_ctr),
-  .del_wraccess(del_wraccess),
-  .wr_addr(wr_addr),
+  .del_wraccess(WEB1),
+  .wr_addr(A1),
 
     // Outputs
   .IO2(IO2_ctr)

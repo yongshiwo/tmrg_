@@ -41,44 +41,40 @@ logic sload;
 logic [DATAWIDTH-1:0] reg_in;
 logic [DATAWIDTH-1:0] reg_out;
 
+wire  [DATAWIDTH-1:0] reg_outVoted = reg_out;                  // creates voters for register reg_out (needed to generate tmrError)
+wire                  tmrError     = 1'b0;                     // uses voting error output for self correction
+wire  [DATAWIDTH-1:0] reg_outNext  = (sload)? reg_in:reg_outVoted;
+
 //=============================================================================
 //                               Combinatorial Logic
 //=============================================================================
 
 assign sload = up || down;
+wire   sloadInt    = sload|tmrError;  // used for self correction
 assign counter_out = reg_out;
 
 always_comb begin
-  if (up && !down && (!(&reg_out) || CYCLIC!=0))
-    if (init_reg && (reg_out == (FIFO_DEPTH-1)))  // Reset the counter when you have read or written #(FIFO_DEPTH) elements
+  if (up && !down && (!(&reg_outVoted) || CYCLIC!=0))
+    if (init_reg && (reg_outVoted == (FIFO_DEPTH-1)))  // Reset the counter when you have read or written #(FIFO_DEPTH) elements
         reg_in = set_value;
     else
-        reg_in = reg_out + 1'd1;
+        reg_in = reg_outVoted + 1'd1;
   else if (down && !up && ((|reg_out) || CYCLIC!=0))
-    reg_in = reg_out - 1'd1;
+    reg_in = reg_outVoted - 1'd1;
   else
-    reg_in = reg_out;
+    reg_in = reg_outVoted;
 end
 
 //=============================================================================
-//                               Internal Modules
+//                              Sequential Logic
 //=============================================================================
-
-// Internal Module (register)
-register #(
-  // Parameters
-  .DATAWIDTH(DATAWIDTH),
-  .RESET_VALUE(RESET_VALUE)
-)
-counter_reg (
-  // Inputs
-  .clk(clk),
-  .rst_n(rst_n),
-  .sload(sload),
-  .data_in(reg_in),
-
-  // Outputs
-  .data_out(reg_out)
-);
+always_ff @ (posedge clk or negedge rst_n) begin
+      if (!rst_n)
+        reg_out <= RESET_VALUE;
+      else if (sloadInt)
+        reg_out <= reg_outNext;
+      else
+        reg_out <= reg_outVoted;
+end
 
 endmodule

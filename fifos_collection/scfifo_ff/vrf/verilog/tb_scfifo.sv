@@ -262,6 +262,20 @@ property data_out_ver;
 endproperty
 data_out_ver_1: assert property(data_out_ver) else $error("Assertion failed - Output data at position %d do not match the input ones data OUT = %h while data = %h",read_cnt,data_OUT[read_cnt],data[read_cnt]);
 
+//check read pointer
+property rd_pointer_ver;
+   @(negedge clk)
+   not(tb_scfifo.dut.rd_pointer > depth);
+endproperty
+rd_pointer_ver_1: assert property(rd_pointer_ver) else $error("Assertion failed - Read pointer %d exceeds the FIFO depth %d",tb_scfifo.dut.rd_pointer,depth);
+
+//check write pointer
+property wr_pointer_ver;
+   @(negedge clk)
+   not(tb_scfifo.dut.wr_pointer > depth);
+endproperty
+wr_pointer_ver_1: assert property(wr_pointer_ver) else $error("Assertion failed - Write pointer %d exceeds the FIFO depth %d",tb_scfifo.dut.wr_pointer,depth);
+
 //check output
 property data_in_ver;
    @(negedge clk) disable iff (!rst_n && !fullA)
@@ -270,10 +284,10 @@ endproperty
 data_in_ver_1: assert property(data_in_ver) else $error("Assertion failed - FIFO Input data do not match the randomly generated inputs");
 
 // VCD Generation
-//`ifdef NETLIST
-//initial begin
-//  $dumpfile("scfifo.vcd");
-//  $dumpvars(0, tb_scfifo.dut);
-//end
-//`endif
+`ifdef NETLIST
+initial begin
+  $dumpfile("scfifo.vcd");
+  $dumpvars(0, tb_scfifo.dut);
+end
+`endif
 endmodule

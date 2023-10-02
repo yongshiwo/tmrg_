@@ -136,7 +136,7 @@ SPRAM_data(
   .A2(rd_pointer),
   .CEB1(clk_b),
   .CEB2(clk_t),
-  .WEB1(!write_en),
+  .WEB1(write_en),
   .REB1(read_en),
   .IO1(wr_data_loc_in),
   .IO1_ctr(wr_data_ctr_in),
