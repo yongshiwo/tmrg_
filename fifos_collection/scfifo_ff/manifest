@@ -26,7 +26,6 @@ for lib_name, lib_suffix in [
         top="scfifo",
         rtl_files=["rtl/counter.sv",
                    "rtl/ffbased_ram.sv",
-                   "rtl/register.sv",
                    "rtl/scfifo.sv",],
         libs=[lib_name]
     )
