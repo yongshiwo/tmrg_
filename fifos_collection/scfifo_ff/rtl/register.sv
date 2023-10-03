@@ -10,14 +10,13 @@
 
 module register #(
   // Parameters
-  parameter DATAWIDTH = 16,
+  parameter [9:0] DATAWIDTH = 16,
   parameter [DATAWIDTH - 1:0] RESET_VALUE = {DATAWIDTH{1'b0}}
 )
 (
   // Inputs
   input clk,
   input rst_n,
-  input sclr,
   input sload,
   input [DATAWIDTH-1:0] data_in,
 
@@ -25,14 +24,20 @@ module register #(
   output logic [DATAWIDTH-1:0] data_out
 );
 
-// Triplication
-// tmrg default do_not_triplicate
+//=============================================================================
+// Triplication commands
+//=============================================================================
+// tmrg default triplicate
 
 //=============================================================================
 //                               Internal Signals
 //=============================================================================
 
 logic [DATAWIDTH-1:0] reg_out;
+wire  [DATAWIDTH-1:0] reg_outVoted = reg_out;                  // creates voters for register reg_out (needed to generate tmrError)
+wire                  tmrError     = 1'b0;                     // uses voting error output for self correction
+wire                  sloadInt     = sload|tmrError;
+wire  [DATAWIDTH-1:0] reg_outNext  = (sload)? data_in:data_out;
 
 genvar i;
 
@@ -40,7 +45,7 @@ genvar i;
 //                            Combinational logic
 //============================================================================
 
-   assign data_out = reg_out;
+assign data_out = reg_outVoted; // set output the voted reg_out
 
 //=============================================================================
 //                               Sequential Logic
@@ -53,19 +58,12 @@ generate
     always_ff @ (posedge clk or negedge rst_n) begin: ff0
       if (!rst_n)
         reg_out[i] <= RESET_VALUE[i];
-      else if (sclr)
-        reg_out[i] <= RESET_VALUE[i];
-      else if (sload)
-        reg_out[i] <= data_in[i];
+      else if (sloadInt)
+        reg_out[i] <= reg_outNext[i];
       else
         reg_out[i] <= data_out[i];
     end
   end
 endgenerate
-
-//=============================================================================
-//                               Internal Modules
-//=============================================================================
-
 
 endmodule

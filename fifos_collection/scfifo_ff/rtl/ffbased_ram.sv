@@ -10,12 +10,11 @@
 
 module ffbased_ram #(
     // Parameters
-    parameter FIFO_DEPTH = 3,
-    parameter BIT_WIDTH = 3
+    parameter [9:0] FIFO_DEPTH = 3,
+    parameter [9:0] BIT_WIDTH = 3
 ) (
     // Inputs
     input rst_n,
-    input sclr,
     input [$clog2(FIFO_DEPTH) - 1:0] A1,
     input [$clog2(FIFO_DEPTH) - 1:0] A2,
     input CEB1,
@@ -27,8 +26,12 @@ module ffbased_ram #(
     output [BIT_WIDTH - 1:0] IO2
 );
 
-  // Triplication
-  // tmrg default do_not_triplicate
+//=============================================================================
+// Triplication commands
+//=============================================================================
+// tmrg default do_not_triplicate
+
+
 
   //=============================================================================
   //                             Internal Signals
@@ -41,6 +44,7 @@ module ffbased_ram #(
   logic del_wraccess;
   logic wr_access;
   logic [$clog2(FIFO_DEPTH) - 1:0] wr_addr;
+
 
   //=============================================================================
   //                            Combinational Logic
@@ -70,33 +74,29 @@ module ffbased_ram #(
     end
   endgenerate
 
-  // register for clock gating
-  register #(
-      .DATAWIDTH(1)
-  ) gating_ff (
-      //inputs
-      .clk(!CEB1),
-      .rst_n(rst_n),
-      .sclr(sclr),
-      .sload(1'b1),
-      .data_in(wr_access),
+// register for clock gating
+register #(
+    .DATAWIDTH(1)
+) gating_ff (
+    //inputs
+    .clk(!CEB1),
+    .rst_n(rst_n),
+    .sload(1'b1),
+    .data_in(wr_access),
+    //outputs
+    .data_out (del_wraccess)
+);
 
-      //outputs
-      .data_out (del_wraccess)
-  );
-
-  // register for address bits
-  register #(
-      .DATAWIDTH($clog2(FIFO_DEPTH))
-  ) wraddr_reg (
-      .clk(!CEB1),
-      .rst_n(rst_n),
-      .sclr(sclr),
-      .sload(1'b1),
-      .data_in(A1),
-
-      // Outputs
-      .data_out (wr_addr)
-  );
+// register for address bits
+register #(
+    .DATAWIDTH($clog2(FIFO_DEPTH))
+) wraddr_reg (
+    .clk(!CEB1),
+    .rst_n(rst_n),
+    .sload(1'b1),
+    .data_in(A1),
+    // Outputs
+    .data_out (wr_addr)
+);
 
 endmodule

@@ -5,21 +5,21 @@
 // File          : scfifo.sv
 // Author        :
 // Created       :
-// Last modified : 30.08.2023
+// Last modified : 04.09.2023
 //=============================================================================
-//
+// History       : This is an attempt to triplicate FIFO
 //=============================================================================
 
 module scfifo #(
-  parameter FIFO_DEPTH = 128, // change here the FIFO's depth
-  parameter BIT_WIDTH  = 22   // change here the bit-width of each FIFO entry (word)
+  parameter [9:0] FIFO_DEPTH = 128,           // change here the FIFO's depth
+  parameter [9:0] BIT_WIDTH  = 22,            // change here the bit-width of each FIFO entry (word)
+  parameter [9:0] AFULL_CNT  = FIFO_DEPTH - 1 // change here the counter for afull assertion
   )
 (
   // Inputs
   input                    clk_t,
-  input                    clk_b,
+  input                    clk_b, //non-triplicated clock
   input                    rst_n,
-  input                    sclr,
   input [BIT_WIDTH-1:0]    data_in,
   input                    read_en,
   input                    write_en,
@@ -32,8 +32,9 @@ module scfifo #(
   output logic                 error
 );
 
-// Triplication
-// Add here tmrg command
+//=============================================================================
+// Triplication commands
+//=============================================================================
 // tmrg default triplicate
 // tmrg do_not_triplicate clk_b
 
@@ -45,9 +46,6 @@ logic [$clog2(FIFO_DEPTH):0] status_cnt;
 logic [$clog2(FIFO_DEPTH)-1:0] rd_pointer;
 logic [$clog2(FIFO_DEPTH)-1:0] wr_pointer;
 
-localparam [$clog2(FIFO_DEPTH):0] FULL_CNT  = FIFO_DEPTH;
-localparam [$clog2(FIFO_DEPTH):0] AFULL_CNT = FIFO_DEPTH -2;
-
 localparam EMPTY_CNT = {($clog2(FIFO_DEPTH)+1){1'b0}};
 
 //=============================================================================
@@ -56,8 +54,8 @@ localparam EMPTY_CNT = {($clog2(FIFO_DEPTH)+1){1'b0}};
 
 assign empty = &(~status_cnt);
 assign afull = (status_cnt >= AFULL_CNT);
-assign full = (status_cnt == FULL_CNT);
-assign error = (read_en && (status_cnt == EMPTY_CNT)) || (write_en && (status_cnt == FULL_CNT));
+assign full = (status_cnt == FIFO_DEPTH);
+assign error = (read_en && (status_cnt == EMPTY_CNT)) || (write_en && (status_cnt == FIFO_DEPTH));
 
 //=============================================================================
 //                              Internal Modules
@@ -72,8 +70,6 @@ read_ptr(
   // Inputs
   .clk(clk_t),
   .rst_n(rst_n),
-  .sclr(sclr),
-  .sset(1'b0),
   .down(1'b0),
   .up(read_en && !error),
   .init_reg(!error && full),
@@ -92,8 +88,6 @@ write_ptr(
   // Inputs
   .clk(clk_t),
   .rst_n(rst_n),
-  .sclr(sclr),
-  .sset(1'b0),
   .down(1'b0),
   .up(write_en && !error),
   .init_reg(empty && !error),
@@ -113,8 +107,6 @@ fifo_statuscnt(
   // Inputs
   .clk(clk_t),
   .rst_n(rst_n),
-  .sclr(sclr),
-  .sset(1'b0),
   .down(read_en && !error),
   .up(write_en && !error),
   .init_reg(1'b0),
@@ -132,7 +124,6 @@ ffbased_ram  #(
 SPRAM(
   // Inputs
   .rst_n(rst_n),
-  .sclr(sclr),
   .A1(wr_pointer),
   .A2(rd_pointer),
   .CEB1(clk_b),

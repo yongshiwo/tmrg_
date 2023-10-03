@@ -10,17 +10,15 @@
 
 module counter#(
   // Parameters
-  parameter CYCLIC = 1,
-  parameter DATAWIDTH = 16,
-  parameter FIFO_DEPTH = 64,
+  parameter [9:0] CYCLIC = 1,
+  parameter [9:0] DATAWIDTH = 16,
+  parameter [9:0] FIFO_DEPTH = 64,
   parameter [DATAWIDTH - 1:0] RESET_VALUE = {DATAWIDTH{1'b0}}
 )
 (
   // Inputs
   input clk,
   input rst_n,
-  input sclr,
-  input sset,
   input down,
   input up,
   input init_reg,
@@ -30,8 +28,10 @@ module counter#(
   output [DATAWIDTH - 1:0] counter_out
 );
 
-// Triplication
-// add here tmrg tool command
+///============================================================================
+// Triplication commands
+//=============================================================================
+// tmrg default triplicate
 
 //=============================================================================
 //                              Internal Signals
@@ -45,13 +45,11 @@ logic [DATAWIDTH-1:0] reg_out;
 //                               Combinatorial Logic
 //=============================================================================
 
-assign sload = sset || up || down;
+assign sload = up || down;
 assign counter_out = reg_out;
 
 always_comb begin
-  if (sset)
-    reg_in = set_value;
-  else if (up && !down && (!(&reg_out) || CYCLIC!=0))
+  if (up && !down && (!(&reg_out) || CYCLIC!=0))
     if (init_reg && (reg_out == (FIFO_DEPTH-1)))  // Reset the counter when you have read or written #(FIFO_DEPTH) elements
         reg_in = set_value;
     else
@@ -76,7 +74,6 @@ counter_reg (
   // Inputs
   .clk(clk),
   .rst_n(rst_n),
-  .sclr(sclr),
   .sload(sload),
   .data_in(reg_in),
 

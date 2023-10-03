@@ -29,7 +29,7 @@ module rru_sm #(
     parameter NumberOfDoubleCols = 32
 ) (
     input wire clk_i,
-    input wire clk_base_fifo_i,
+    input wire clk_base_fifo_i,  //non-triplicated clock
     input wire rst_i,
     input wire cfg_rru_mode_i,  // 0 -> frame crop, 1 -> frame drop
     input wire [3:0] commited_frame_i,
@@ -82,8 +82,6 @@ module rru_sm #(
 
   //fifo connections
   wire fifo_empty;
-  wire fifo_almost_empty;
-  wire fifo_half_full;
   wire fifo_almost_full;
   wire fifo_full;
   wire fifo_error;
@@ -248,8 +246,6 @@ module rru_sm #(
       .pop_req_n(fifo_pop_n),
       .data_in(fifo_data_in_negedge),
       .empty(fifo_empty),
-      .almost_empty(fifo_almost_empty),
-      .half_full(fifo_half_full),
       .almost_full(fifo_almost_full),
       .full(fifo_full),
       .error(fifo_error),

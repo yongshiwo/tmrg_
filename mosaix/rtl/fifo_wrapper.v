@@ -34,14 +34,12 @@ module fifo_wrapper #(
     parameter rst_mode = 0
 ) (
     input wire clk_t_i,
-    input wire clk_b_i,
+    input wire clk_b_i,  // non-triplicated clock (will be used in the non-tmr RAM)
     input wire rst_i,
     input wire push_req_n,
     input wire pop_req_n,
     input wire [width-1 : 0] data_in,
     output wire empty,
-    output wire almost_empty,
-    output wire half_full,
     output wire almost_full,
     output wire full,
     output wire error,
@@ -56,19 +54,17 @@ module fifo_wrapper #(
       .FIFO_DEPTH(depth),
       .BIT_WIDTH (width)
   ) scfifo_inst (
-      .clk_t(clk_t_i),
-      .clk_b(clk_b_i),
-      .rst_n(rst_n),
-      .sclr(1'b0),
-      .data_in(data_in),
-      .read_en(~pop_req_n),
+      .clk_t   (clk_t_i),
+      .clk_b   (clk_b_i),
+      .rst_n   (rst_n),
+      .data_in (data_in),
+      .read_en (~pop_req_n),
       .write_en(~push_req_n),
       .data_out(data_out),
-      .empty(empty),
-      .afull(almost_full),
-      .full(full),
-      .error(error)
+      .empty   (empty),
+      .afull   (almost_full),
+      .full    (full),
+      .error   (error)
   );
-  assign almost_empty = empty;
 
 endmodule
