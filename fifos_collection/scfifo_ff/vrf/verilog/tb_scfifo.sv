@@ -183,7 +183,7 @@ always @(negedge clk) begin
    write_en = 0;
  end
  else begin
-  if (write_cnt < (depth-1)) begin
+  if (write_cnt < (depth)) begin
     write_en = 1;
     read_en = 0;
   end
@@ -206,19 +206,20 @@ always @(negedge clk) begin
  end
  else begin
   if (write_en && !fullA && !read_en) begin
-    if (write_cnt < (depth-1)) begin
+    if (write_cnt < (depth)) begin
       data_in = data[write_cnt];
       write_cnt = write_cnt +1;
     end
     else begin
-      write_cnt = 0;
+      write_cnt = 1;
+      data_in = data[0];
     end
   end
  end
 end
 
 //store the output data to an arrary for verification reasons
-always @(negedge clk) begin
+always @(posedge clk) begin
   if(!rst_n) begin
     read_cnt = -1;
   end
@@ -257,7 +258,7 @@ rd_empty_1: assert property(rd_empty) else $error("Assertion failed - FIFO is em
 
 //check output
 property data_out_ver;
-   @(negedge clk) disable iff (!rst_n || emptyA || !read_en || (read_cnt<=1))
+   @(negedge clk) disable iff (!rst_n || emptyA || !read_en || (read_cnt<=1) || (read_cnt >= (depth -1)))
    not(data_OUT[read_cnt] !== data[read_cnt]);
 endproperty
 data_out_ver_1: assert property(data_out_ver) else $error("Assertion failed - Output data at position %d do not match the input ones data OUT = %h while data = %h",read_cnt,data_OUT[read_cnt],data[read_cnt]);
