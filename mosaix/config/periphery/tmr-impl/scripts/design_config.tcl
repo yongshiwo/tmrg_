@@ -33,11 +33,14 @@ create_flow_step -name init_floorplan -owner design {
   if {![string is space [get_flow_config init_floorplan_file]]} {
       <%? {init_floorplan_file} return "read_floorplan [get_flow_config init_floorplan_file]" %>
   } else {
-      # estimate an initial floorplan; credit card size; 10um spacing
+      # Estimate periphery from periphery_pin_locations.py script;
+      # 3576.8 x 400
       create_floorplan -core_margins_by die -site $floorplan_site -die_size \
-              [expr (10833 - 22.6*10)/3 - 10] \
-              [expr 20.8*10 - 10] \
+              3576.8 \
+              400 \
               0 0 0 0
+      # cut floorplan for pads
+      split_row -area 0 0 700 387
       # place IO pins
       source ../config/pin_placement.tcl
       # add power rails and stripes
