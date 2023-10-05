@@ -41,16 +41,11 @@ module ffbased_ram #(
 
   logic [BIT_WIDTH -1:0] mem_out[FIFO_DEPTH - 1:0];
   logic [FIFO_DEPTH - 1:0] clkmem_gated;
-  logic del_wraccess;
-  logic wr_access;
-  logic [$clog2(FIFO_DEPTH) - 1:0] wr_addr;
-
 
   //=============================================================================
   //                            Combinational Logic
   //=============================================================================
 
-  //assign wr_access = !WEB1;
   assign IO2 = mem_out[A2];
 
   //=============================================================================

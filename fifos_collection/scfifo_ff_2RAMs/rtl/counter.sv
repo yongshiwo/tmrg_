@@ -32,7 +32,7 @@ module counter#(
 // Triplication commands
 //=============================================================================
 // tmrg default triplicate
-
+// In this scheme, the comb logic will be triplicated and voted before sampling
 //=============================================================================
 //                              Internal Signals
 //=============================================================================
@@ -41,40 +41,39 @@ logic sload;
 logic [DATAWIDTH-1:0] reg_in;
 logic [DATAWIDTH-1:0] reg_out;
 
-wire  [DATAWIDTH-1:0] reg_outVoted = reg_out;                  // creates voters for register reg_out (needed to generate tmrError)
-wire                  tmrError     = 1'b0;                     // uses voting error output for self correction
-wire  [DATAWIDTH-1:0] reg_outNext  = (sload)? reg_in:reg_outVoted;
+wire  [DATAWIDTH-1:0] reg_inVoted = reg_in;                  // creates voters for reg_in
 
 //=============================================================================
 //                               Combinatorial Logic
 //=============================================================================
 
 assign sload = up || down;
-wire   sloadInt    = sload|tmrError;  // used for self correction
 assign counter_out = reg_out;
 
 always_comb begin
-  if (up && !down && (!(&reg_outVoted) || CYCLIC!=0))
-    if (init_reg && (reg_outVoted == (FIFO_DEPTH-1)))  // Reset the counter when you have read or written #(FIFO_DEPTH) elements
+  if (up && !down && (!(&reg_out) || CYCLIC!=0))
+    if (init_reg && (reg_out == (FIFO_DEPTH-1)))  // Reset the counter when you have read or written #(FIFO_DEPTH) elements
         reg_in = set_value;
     else
-        reg_in = reg_outVoted + 1'd1;
+        reg_in = reg_out + 1'd1;
   else if (down && !up && ((|reg_out) || CYCLIC!=0))
-    reg_in = reg_outVoted - 1'd1;
+    reg_in = reg_out - 1'd1;
   else
-    reg_in = reg_outVoted;
+    reg_in = reg_out;
 end
 
 //=============================================================================
 //                              Sequential Logic
 //=============================================================================
-always_ff @ (posedge clk or negedge rst_n) begin
+always_ff @ (negedge clk or negedge rst_n) begin
       if (!rst_n)
         reg_out <= RESET_VALUE;
-      else if (sloadInt)
-        reg_out <= reg_outNext;
-      else
-        reg_out <= reg_outVoted;
+      else begin
+        if (sload)
+          reg_out <= reg_inVoted;
+        else
+          reg_out <= reg_out;
+      end
 end
 
 endmodule

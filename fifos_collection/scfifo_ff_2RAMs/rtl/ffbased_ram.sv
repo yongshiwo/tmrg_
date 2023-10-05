@@ -10,9 +10,9 @@
 
 module ffbased_ram #(
     // Parameters
-    parameter [9:0] FIFO_DEPTH = 3,
-    parameter [9:0] BIT_WIDTH = 3,
-    parameter [9:0] BIT_WIDTH_CTR = 3
+    parameter [9:0] FIFO_DEPTH = 128,
+    parameter [9:0] BIT_WIDTH = 20,
+    parameter [9:0] BIT_WIDTH_CTR = 2
 ) (
     // Inputs
     input rst_n,
@@ -47,9 +47,6 @@ module ffbased_ram #(
 
   logic [BIT_WIDTH -1:0] mem_out[FIFO_DEPTH - 1:0];
   logic [FIFO_DEPTH - 1:0] clkmem_gated;
-  logic del_wraccess;
-  logic wr_access;
-  logic [$clog2(FIFO_DEPTH) - 1:0] wr_addr;
 
   //=============================================================================
   //                            Combinational Logic
