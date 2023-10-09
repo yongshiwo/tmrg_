@@ -27,9 +27,9 @@
 # SPACE_FOR_ISOLATIONS_H              : '14.799999999999818'
 # AREA_TILE                           : '35146726.0'
 # AREA_RSU                            : '423873624.0'
-# AREA_SENSITIVE_MATRIX               : '32303584.960000005'
-# SENSITIVE_TILE_PERC                 : '91.91065182003014'
-# SENSITIVE_RSU_PERC                  : '91.45249847393195'
+# AREA_SENSITIVE_MATRIX               : '32288488.960000005'
+# SENSITIVE_TILE_PERC                 : '91.86770045096094'
+# SENSITIVE_RSU_PERC                  : '91.40976120750558'
 edit_pin -snap mgrid -layer M2 -side top -fixed_pin true -pin perip_frame_o[0] -assign 13.90 0.0
 edit_pin -snap mgrid -layer M2 -side top -fixed_pin true -pin perip_pix_rst_o[0] -assign 15.01 0.0
 edit_pin -snap mgrid -layer M2 -side top -fixed_pin true -pin perip_clr_int_o[0] -assign 16.12 0.0
