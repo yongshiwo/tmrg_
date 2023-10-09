@@ -13,7 +13,7 @@ MOSAIX floorplan dimensions
 # BIAS_LINES_WIDTH                    : '6'
 # BIASING_H                           : '50'
 # PADS_H                              : '374'
-# PERIPHERY_W                         : '3582.8'
+# PERIPHERY_W                         : '3562.8'
 # PERIPHERY_H                         : '250'
 # DCOL_W                              : '45.6'
 # ANALOGCOL_W                         : '13.9'

@@ -34,9 +34,9 @@ MATRIX_SENSITIVE_W = NR_OF_DCOL_INT * DCOL_W
 MATRIX_W = MATRIX_SENSITIVE_W + 2 * (
     BIAS_LINES_WIDTH / 2
 )  # bias lines are part of matrix
-PERIPHERY_W = MATRIX_W + POWER_STRIPE_W
+PERIPHERY_W = MATRIX_W
 SPACE_FOR_ISOLATIONS_W = (
-    TILE_W - PERIPHERY_W
+    TILE_W - PERIPHERY_W - POWER_STRIPE_W
 )  # not exacly sure where these isolations will be, but this is its space
 
 # Height

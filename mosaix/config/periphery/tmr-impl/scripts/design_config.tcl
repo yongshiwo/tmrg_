@@ -34,35 +34,33 @@ create_flow_step -name init_floorplan -owner design {
       <%? {init_floorplan_file} return "read_floorplan [get_flow_config init_floorplan_file]" %>
   } else {
       # Estimate periphery from periphery_pin_locations.py script;
-      # 3576.8 x 400
+      # 3562.8 x 207
       create_floorplan -core_margins_by die -site $floorplan_site -die_size \
-              3576.8 \
-              400 \
+              3562.8 \
+              207 \
               0 0 0 0
-      # cut floorplan for pads
-      split_row -area 0 0 700 387
+      # cut floorplan for PMC block
+      split_row -area [expr 3562.8 - 24 - 64] 0 3562.8 2.6*70
+
       # place IO pins
       source ../config/pin_placement.tcl
+
       # add power rails and stripes
-      add_rings \
-        -nets {VDD VSS} -type core_rings -follow core \
-        -layer {top M3 bottom M3 left M4 right M4} \
-        -width {top 4 bottom 4 left 4 right 4} \
-        -spacing {top 2.0 bottom 2.0 left 2.0 right 2.0} \
-        -offset {top 2 bottom 2 left 2 right 2} \
-        -center 0 -extend_corners {} -threshold 0 -jog_distance 0 -snap_wire_center_to_grid none
       add_stripes \
         -nets {VDD VSS} \
         -layer M4 -direction vertical \
-        -width 2 -spacing 1.0 -number_of_sets 2 \
-        -extend_to design_boundary -create_pins 1 -start_from bottom \
+        -width 6 -spacing 10.0 \
+        -area 0 0 3562.8 207
+        -extend_to design_boundary -create_pins 1 -start_from left \
         -switch_layer_over_obs false -max_same_layer_jog_length 2 \
-        -pad_core_ring_top_layer_limit AP -pad_core_ring_bottom_layer_limit M1 -block_ring_top_layer_limit AP -block_ring_bottom_layer_limit M1 \
+        -pad_core_ring_top_layer_limit ZA -pad_core_ring_bottom_layer_limit M1 -block_ring_top_layer_limit ZA -block_ring_bottom_layer_limit M1 \
         -use_wire_group 0 -snap_wire_center_to_grid none
+
+      # route special
       route_special
   }
   <%? {init_def_files} return "foreach def_file [list [get_flow_config init_def_files]] { read_def \$def_file }" %>
-
+  suspend
   #- update power_intent after floorplan additions
   commit_power_intent
 
