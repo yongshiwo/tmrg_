@@ -94,7 +94,7 @@ target(
         "sbb_periphery_interface",
     ],
     libs=[
-        "TPS65ISC_STD_12T_1P2V_LVT",
+        "STD_13T_DFM_1P2V_LVT", #"TPS65ISC_STD_12T_1P2V_LVT",
         #"stitched_backbone",        # to be enabled by removing "sbb_periphery_interface"
     ]
 )
