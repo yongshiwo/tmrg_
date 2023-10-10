@@ -548,7 +548,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                             Suppress(")")
                           ).setResultsName("moduleArgs")
 
-        moduleInstance = Group( Group ( identifier + Group(Optional(self.range)).setResultsName("range") ) + moduleArgs ).setResultsName("moduleInstance")
+        moduleInstance = Group( Group ( identifier + Optional(self.range) ) + moduleArgs ).setResultsName("moduleInstance")
 
         self.moduleInstantiation = Group( Group(identifier).setResultsName("moduleName") +
                                           Group(Optional( parameterValueAssignment )) +

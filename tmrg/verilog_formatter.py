@@ -477,9 +477,13 @@ class VerilogFormatter:
         return oStr
 
     def _format_moduleInstance(self, tokens, i=""):
-        id = self.format(tokens[0][0])
-        range = self.format(tokens[0][1])
+        id    = self.format(tokens[0][0])
+        range = ""
+        if len(tokens[0]) == 2:
+            range = self.format(tokens[0][1]) + " "
+
         args = self.format(tokens[1], i=i)
+
         return "%s %s%s" % (id, range, args)
 
     def _format_moduleArgs(self, tokens, i=""):
