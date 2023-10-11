@@ -30,13 +30,16 @@ def syntax_check(file_name, cmds=["iverilog","verible-verilog-syntax"]):
     The method does assert if all the provided tools fail.
     """
     success = [False]*len(cmds)     # Init to failure
+    errors = []
     for i,cmd in enumerate(cmds):
         if '%s' not in cmd.split(): # Add filename placeholder if not present
             cmd += " %s"
         p = subprocess.Popen((cmd % file_name).split() , stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         stdout, stderr = p.communicate()
-        success[i] = (not int(p.returncode)) and (not stdout.decode('utf8'))
-    assert True in success, "Syntax check failed for %s" % file_name
+        stdout = stdout.decode('utf8')
+        success[i] = (not int(p.returncode)) and (not stdout)
+        errors.append("Syntax check failed for file: %s:\n" % file_name + "".join("    "+line for line in stdout.splitlines(True)))
+    assert True in success, "\n\n".join(errors)
 
 #
 # Helper functions
