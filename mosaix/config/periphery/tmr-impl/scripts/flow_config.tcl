@@ -207,7 +207,13 @@ create_flow_step -name create_space_groups -owner flow {
 # STEP add_endcaps
 ##############################################################################
 create_flow_step -name add_endcaps -owner flow {
-  add_endcaps
+  if {[get_flow_config add_endcaps_left_edge_cell] != ""} {
+      set_db add_endcaps_left_edge  [get_flow_config add_endcaps_left_edge_cell]
+  }
+  if {[get_flow_config add_endcaps_right_edge] != ""} {
+      set_db add_endcaps_right_edge [get_flow_config add_endcaps_right_edge_cell]
+  }
+  add_endcaps -core_boundary_only -prefix ENDCAP
 }
 
 ##############################################################################

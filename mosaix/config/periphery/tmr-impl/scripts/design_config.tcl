@@ -40,7 +40,9 @@ create_flow_step -name init_floorplan -owner design {
               207 \
               0 0 0 0
       # cut floorplan for PMC block
-      split_row -area [expr 3562.8 - 24 - 64] 0 3562.8 2.6*70
+      split_row -area [expr 3562.8 - 24 - 64] 0 3562.8 [expr 2.6*70]
+      create_route_blockage -all {route} -rects "[expr 3562.8 - 24 - 64] 0 3562.8 [expr 2.6*70]"
+      create_place_blockage -rects "[expr 3562.8 - 24 - 64] 0 3562.8 [expr 2.6*70]"
 
       # place IO pins
       source ../config/pin_placement.tcl
@@ -50,7 +52,7 @@ create_flow_step -name init_floorplan -owner design {
         -nets {VDD VSS} \
         -layer M4 -direction vertical \
         -width 6 -spacing 10.0 \
-        -area 0 0 3562.8 207
+        -number_of_sets 40 \
         -extend_to design_boundary -create_pins 1 -start_from left \
         -switch_layer_over_obs false -max_same_layer_jog_length 2 \
         -pad_core_ring_top_layer_limit ZA -pad_core_ring_bottom_layer_limit M1 -block_ring_top_layer_limit ZA -block_ring_bottom_layer_limit M1 \
@@ -60,7 +62,7 @@ create_flow_step -name init_floorplan -owner design {
       route_special
   }
   <%? {init_def_files} return "foreach def_file [list [get_flow_config init_def_files]] { read_def \$def_file }" %>
-  suspend
+
   #- update power_intent after floorplan additions
   commit_power_intent
 
@@ -101,16 +103,33 @@ create_flow_step -name assemble_design -owner design {
 ##############################################################################
 create_flow_step -name add_clock_route_types -owner design {
   #- define route_types and/or route_rules
-  create_route_type -name cts_top   -top_preferred_layer [get_flow_config routing_layers top] \
-                                    -bottom_preferred_layer M2
-  create_route_type -name cts_trunk -top_preferred_layer [get_flow_config routing_layers top] \
-                                    -bottom_preferred_layer M2
-  create_route_type -name cts_leaf  -top_preferred_layer [get_flow_config routing_layers top] \
-                                    -bottom_preferred_layer M2
+
+  create_route_rule -name cts_4x_space_4x_width \
+    -spacing_multiplier {M1:M4 4} \
+    -width_multiplier {M1:M4 4} \
+    -generate_via
+  create_route_rule -name cts_3x_space_3x_width \
+    -spacing_multiplier {M1:M4 3} \
+    -width_multiplier {M1:M4 3} \
+    -generate_via
+  create_route_rule -name cts_2x_space_2x_width \
+    -spacing_multiplier {M1:M4 2} \
+    -width_multiplier {M1:M4 2} \
+    -generate_via
+
+  create_route_type -name cts_leaf \
+    -route_rule cts_2x_space_2x_width
+
+  create_route_type -name cts_trunk \
+    -route_rule cts_3x_space_3x_width
+
+  create_route_type -name cts_top \
+    -route_rule cts_4x_space_4x_width
 
   set_db cts_route_type_top  cts_top
   set_db cts_route_type_trunk cts_trunk
   set_db cts_route_type_leaf  cts_leaf
+
 }
 
 ##############################################################################
