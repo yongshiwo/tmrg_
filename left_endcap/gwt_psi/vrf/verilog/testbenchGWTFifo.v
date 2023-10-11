@@ -1,6 +1,6 @@
 `timescale 1ns/1ps
 module testbenchGWTFifo;
-parameter  delay_clock640= 2.36 ;
+parameter  delay_clock640= 3.10 ;
 // delay_clock640 = 3.14, 3.10, 2.32, 2.36  
 reg reset, reset_data;				//> Active low asynchronous Reset
 reg clock320_in, clock320;			//> [clk320MHz];
