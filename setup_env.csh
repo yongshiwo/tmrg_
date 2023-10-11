@@ -216,8 +216,6 @@ if ( $INSTALL_VENV ) then
   # inject bin folder in path
   echo "setenv PATH $root_dir/bin:"'$PATH' >> venv/bin/activate.csh
   echo "export PATH=$root_dir/bin:"'$PATH' >> venv/bin/activate
-
-
 endif
 
 if ( $INIT_SOS ) then
