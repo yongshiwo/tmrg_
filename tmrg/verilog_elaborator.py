@@ -49,9 +49,9 @@ ParseResults.deepcopy = pickle_deepcopy
 class LinearExpression:
     def __init__(self, value):
         self.to_add = 0
+        self.is_int = True
 
         if value == "" or value is None:
-            self.is_int = True
             self.value = 0
             return
 
@@ -59,14 +59,16 @@ class LinearExpression:
             value_int = int(value)
         except (TypeError, ValueError):
             try:
-                self.value = str(value)
-            except TypeError:
-                raise TypeError("Unable to convert value of type `%s` to string")
+                self.value = self.reduce(value)
+            except (TypeError, SyntaxError):
+                try:
+                    self.value = str(value)
+                except TypeError:
+                    raise TypeError("Unable to convert value of type `%s` to string")
 
-            self.is_int = False
+                self.is_int = False
         else:
             self.value = value_int
-            self.is_int = True
 
     def __str__(self):
         if self.is_int:
@@ -92,6 +94,10 @@ class LinearExpression:
             return self.value
         else:
             raise TypeError("Unable to convert `%s` to int!" % self.value)
+
+    def reduce(self, value):
+        # Is overriden later, if ast and op are available
+        raise TypeError()
 
     def __iadd__(self, other):
         if not isinstance(other, LinearExpression):
@@ -271,6 +277,32 @@ class LinearExpression:
             return self.value > other.value
 
         raise ErrorMessage("Cannot compare non-integer types.")
+
+try:
+    import ast
+    import operator as op
+except:
+    pass
+else:
+    def reduce(self, value):
+        # supported operators
+        operators = {ast.Add: op.add, ast.Sub: op.sub, ast.Mult: op.mul,
+                ast.Div: op.truediv, ast.Pow: op.pow, ast.BitXor: op.xor,
+                ast.USub: op.neg}
+
+        def eval_(node):
+            if isinstance(node, ast.Num): # <number>
+                return node.n
+            elif isinstance(node, ast.BinOp): # <left> <operator> <right>
+                return operators[type(node.op)](eval_(node.left), eval_(node.right))
+            elif isinstance(node, ast.UnaryOp): # <operator> <operand> e.g., -1
+                return operators[type(node.op)](eval_(node.operand))
+            else:
+                raise TypeError(node)
+
+        return eval_(ast.parse(value, mode='eval').body)
+
+    LinearExpression.reduce = reduce
 
 class ErrorMessage(BaseException):
     def __init__(self, s):
