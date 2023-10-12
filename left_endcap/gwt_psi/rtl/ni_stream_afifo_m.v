@@ -11,6 +11,8 @@
 // REVISION HISTORY
 // VERSION  DATE        AUTHOR              DESCRIPTION
 // 1.00     2023-09-07  Arseniy Vitkovskiy  Initial version
+// 2.00     2023-10-11  Arseniy Vitkovskiy  - Removed One-hot pointers encoding
+//                                          option.
 // -----------------------------------------------------------------------------
 // TITLE       : Stream asynchronous FIFO
 // DESCRIPTION : The FIFO provides continuous data stream between two clock 
@@ -45,43 +47,28 @@ module ni_stream_afifo_m #(
 );
 
   localparam FIFO_DEPTH_LP = 4;
+  localparam FIFO_WADDR_WIDTH_LP = $clog2(FIFO_DEPTH_LP);
+  localparam FIFO_RADDR_WIDTH_LP = $clog2(2*FIFO_DEPTH_LP);
   // ---------------------------------------------------------------------------
   // Initial values of the select signals along with synchronization stages 
   // determine the number of clk_r_i clock cycles between write and read operations
   // ---------------------------------------------------------------------------
-`ifndef SHIFT_REG_WSEL_IMPL_C
   // Write select as binary counter
-  localparam [$clog2(FIFO_DEPTH_LP)-1:0] WSEL_INIT_LP = 2;
-  reg  [$clog2(FIFO_DEPTH_LP)-1:0] wsel_r;
-  wire [$clog2(FIFO_DEPTH_LP)-1:0] wsel_next_w;
-`else
-  // Write select as shift register (one-hot)
-  localparam WSEL_INIT_LP = {{(FIFO_DEPTH_LP-3){1'b0}}, 3'b100};
-  reg  [FIFO_DEPTH_LP-1:0] wsel_r;
-  wire [FIFO_DEPTH_LP-1:0] wsel_next_w;
-`endif
+  localparam [FIFO_WADDR_WIDTH_LP-1:0] WSEL_INIT_LP = 2;
+  reg  [FIFO_WADDR_WIDTH_LP-1:0] wsel_r;
+  wire [FIFO_WADDR_WIDTH_LP-1:0] wsel_next_w;
 
-`ifndef SHIFT_REG_RSEL_IMPL_C
   // Read select as binary counter
-  localparam [$clog2(2*FIFO_DEPTH_LP)-1:0] RSEL_INIT_LP = 0;
-  reg  [$clog2(2*FIFO_DEPTH_LP)-1:0] rsel_r;
-  wire [$clog2(2*FIFO_DEPTH_LP)-1:0] rsel_next_w;
-`else
-  // Read select as shift register (one-hot)
-  localparam RSEL_INIT_LP = {{(2*FIFO_DEPTH_LP-1){1'b0}}, 1'b1};
-  reg  [2*FIFO_DEPTH_LP-1:0] rsel_r;
-  wire [2*FIFO_DEPTH_LP-1:0] rsel_next_w;
-  integer j;
-`endif
+  localparam [FIFO_RADDR_WIDTH_LP:0] RSEL_INIT_LP = 0;
+  reg    [FIFO_RADDR_WIDTH_LP-1:0] rsel_r;
+  wire   [FIFO_RADDR_WIDTH_LP-1:0] rsel_next_w;
   // ---------------------------------------------------------------------------
   
   reg [WDATA_WIDTH_P-1:0] memory_r [0:FIFO_DEPTH_LP-1];
   reg [RDATA_WIDTH_P-1:0] rdata_r, rdata_next_r;
   reg                     en_r;
   
-  wire en_sync_w;
-  
-  // Register enable signal for further suncronization
+  // Register the enable signal for further synchronization
   always @(posedge clk_w_i or `GD_RST_FEDGE_C(rst_w_i)) begin: en_reg
     if (`GD_RST_ACTIVE_C(rst_w_i)) begin
       en_r <= 1'b0;
@@ -94,19 +81,14 @@ module ni_stream_afifo_m #(
   // ---------------------------------------------------------------------------
   // Write select
   // ---------------------------------------------------------------------------
-`ifndef SHIFT_REG_WSEL_IMPL_C
   // Binary counter implementation
-  assign wsel_next_w = wsel_r + 1'b1;
-`else
-  // Shift register implementation
-  assign wsel_next_w = {wsel_r[FIFO_DEPTH_LP-2:0], wsel_r[FIFO_DEPTH_LP-1]};
-`endif
+  assign wsel_next_w = wsel_r + en_r;
 
-  always @(posedge clk_w_i or `GD_RST_FEDGE_C(rst_w_i)) begin: wsel_shift_reg
+  always @(posedge clk_w_i or `GD_RST_FEDGE_C(rst_w_i)) begin: wsel_count_reg
     if (`GD_RST_ACTIVE_C(rst_w_i)) begin
       wsel_r <= WSEL_INIT_LP;
     end
-    else if (en_r) begin
+    else begin
       wsel_r <= wsel_next_w;
     end
   end
@@ -121,13 +103,8 @@ module ni_stream_afifo_m #(
         if (`GD_RST_ACTIVE_C(rst_w_i)) begin
           memory_r[i] <= {WDATA_WIDTH_P{1'b0}};
         end
-`ifndef SHIFT_REG_WSEL_IMPL_C
         // Binary counter implementation
-        else if (wsel_r == i) begin
-`else
-        // Shift register implementation
-        else if (wsel_r[i]) begin
-`endif
+        else if (wsel_r[FIFO_WADDR_WIDTH_LP-1:0] == i) begin
           memory_r[i] <= wdata_i;
         end
       end
@@ -135,7 +112,7 @@ module ni_stream_afifo_m #(
   endgenerate
 
   // ---------------------------------------------------------------------------
-  // Write/read clock domain crossing syncronizer
+  // Write/read clock domain crossing syncronizers
   // ---------------------------------------------------------------------------
   ni_sync_l2l_m #(
     .TECH_LIB_VEND_P ("BEHAVIORAL"),
@@ -148,23 +125,17 @@ module ni_stream_afifo_m #(
     .level_in_i  (en_r),
     .level_out_o (en_sync_w) 
   );
-  
   // ---------------------------------------------------------------------------
   // Read select
   // ---------------------------------------------------------------------------
-`ifndef SHIFT_REG_RSEL_IMPL_C
   // Binary counter implementation
-  assign rsel_next_w = rsel_r + 1'b1;
-`else
-  // Shift register implementation
-  assign rsel_next_w = {rsel_r[2*FIFO_DEPTH_LP-2:0], rsel_r[2*FIFO_DEPTH_LP-1]};
-`endif
+  assign rsel_next_w = rsel_r + en_sync_w;
 
-  always @(posedge clk_r_i or `GD_RST_FEDGE_C(rst_r_i)) begin: rsel_shift_reg
+  always @(posedge clk_r_i or `GD_RST_FEDGE_C(rst_r_i)) begin: rsel_count_reg
     if (`GD_RST_ACTIVE_C(rst_r_i)) begin
       rsel_r <= RSEL_INIT_LP;
     end
-    else if (en_sync_w) begin
+    else begin
       rsel_r <= rsel_next_w;
     end
   end
@@ -173,18 +144,8 @@ module ni_stream_afifo_m #(
   // Read MUX
   // ---------------------------------------------------------------------------
   always @* begin: read_mux
-`ifndef SHIFT_REG_RSEL_IMPL_C
-  // Binary counter implementation
-  rdata_next_r = memory_r[rsel_r[$clog2(2*FIFO_DEPTH_LP)-1:1]][rsel_r[0]*RDATA_WIDTH_P +: RDATA_WIDTH_P];
-`else
-  // Shift register implementation
-    rdata_next_r = {RDATA_WIDTH_P{1'b0}};
-    for (j = 0; j < FIFO_DEPTH_LP; j = j + 1) begin
-      rdata_next_r = rdata_next_r | 
-                     {RDATA_WIDTH_P{rsel_r[2*j]}}   & memory_r[j][RDATA_WIDTH_P-1:0] |
-                     {RDATA_WIDTH_P{rsel_r[2*j+1]}} & memory_r[j][WDATA_WIDTH_P-1:RDATA_WIDTH_P];
-    end
-`endif
+    // Binary counter implementation
+    rdata_next_r = memory_r[rsel_r[FIFO_RADDR_WIDTH_LP-1:1]][rsel_r[0]*RDATA_WIDTH_P +: RDATA_WIDTH_P];
   end
   
   // ---------------------------------------------------------------------------

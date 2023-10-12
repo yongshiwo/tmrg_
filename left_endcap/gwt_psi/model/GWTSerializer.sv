@@ -1,5 +1,5 @@
 
-`timescale 1ns/1ps
+`timescale 1ns/10fs
 module GWTSerializer (data_in_pos, data_in_neg, clk, reset, data_out);
 input [7:0] data_in_pos, data_in_neg;
 input reset, clk ;

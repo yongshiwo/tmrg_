@@ -1,3 +1,4 @@
+`timescale 1ns/10fs
 module GWTFifo (data_in, GWTEnable, reset, clk_wrt, clk_read, data_out_pos, data_out_neg );
 input [31:0] data_in;
 input GWTEnable, reset, clk_wrt, clk_read;

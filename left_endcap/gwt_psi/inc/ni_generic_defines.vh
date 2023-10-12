@@ -38,12 +38,6 @@
 //       reg <= wire;
 //   end
 
-// Stream asynchronous read/write select signal implementation options:
-// - Binary counter: comment out corresponding defines below
-// - Shift register: uncomment the corresponding defines below
-//`define SHIFT_REG_WSEL_IMPL_C
-//`define SHIFT_REG_RSEL_IMPL_C
-
 // Debug messages enable
 `define GD_DEBUG_MSG_ON_C 
 

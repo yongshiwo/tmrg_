@@ -1,6 +1,6 @@
-`timescale 1ns/1ps
+`timescale 1ns/10fs
 module testbenchGWTFifo;
-parameter  delay_clock640= 3.10 ;
+parameter  delay_clock640= 3.14 ;
 // delay_clock640 = 3.14, 3.10, 2.32, 2.36  
 reg reset, reset_data;				//> Active low asynchronous Reset
 reg clock320_in, clock320;			//> [clk320MHz];
@@ -17,6 +17,7 @@ wire [15:0] data_mux;
 always
 begin
 #0.78 clock640_in = ~clock640_in;
+//#1.04 clock640_in = ~clock640_in;
 end
 
 
@@ -99,6 +100,7 @@ GWTSerializer block_1 (.data_in_pos (data_out_pos), .data_in_neg(data_out_neg), 
 // -----------------------------------------------------------------------------
 
 wire        rst_w_sync, rst_r_sync;
+wire        full_w;
 wire        sdata;
 wire [15:0] rdata;
 wire  [7:0] rdata_p;
@@ -165,6 +167,8 @@ always @clock640 begin
     $display("%t ATTENTION: sdata = %b is NOT equal to data_out_ser = %b!", $time, sdata, data_out_ser);
 //  else
 //    $display("%t sdata = %b is equal to data_out_ser = %b.", $time, sdata, data_out_ser);
+  if (full_w)
+    $display("%t ATTENTION: FIFO full flag is high!", $time);
 end
 
 endmodule
