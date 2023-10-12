@@ -10,20 +10,18 @@
 
 module ffbased_ram #(
     // Parameters
-    parameter [9:0] FIFO_DEPTH = 3,
-    parameter [9:0] BIT_WIDTH = 3
+    parameter  FIFO_DEPTH = 3,
+    parameter  BIT_WIDTH = 3
 ) (
     // Inputs
-    input rst_n,
-    input [$clog2(FIFO_DEPTH) - 1:0] A1,
-    input [$clog2(FIFO_DEPTH) - 1:0] A2,
-    input CEB1,
-    input [BIT_WIDTH - 1:0] IO1,
-    input WEB1,
-    input REB1,
+    input logic [$clog2(FIFO_DEPTH) - 1:0]  A1,
+    input logic [$clog2(FIFO_DEPTH) - 1:0]  A2,
+    input                            logic CEB1,
+    input logic [BIT_WIDTH - 1:0]           IO1,
+    input                            logic WEB1,
 
     // Outputs
-    output [BIT_WIDTH - 1:0] IO2
+    output logic [BIT_WIDTH - 1:0]         IO2
 );
 
 //=============================================================================
@@ -54,7 +52,7 @@ module ffbased_ram #(
 
   // generates RAM bits
   generate
-    for (i = 0; i < FIFO_DEPTH; i = i + 1) begin
+    for (i = 0; i < FIFO_DEPTH; i = i + 1) begin:ram_gen
       ////clock gating using an available clock gating cell
       //S2CGCLRD4 CG_preserve (
       //  .CK (CEB1),
@@ -62,7 +60,7 @@ module ffbased_ram #(
       //  .GCK(clkmem_gated[i])
       //);
       //clock gating using rtl logic
-      assign clkmem_gated[i] = (A1 == i)?WEB1 && CEB1:0;
+      assign clkmem_gated[i] = (A1 == i)?WEB1 && CEB1:1'b0;
       always @(posedge clkmem_gated[i]) begin
         mem_out[i] <= IO1;
       end

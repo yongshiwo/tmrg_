@@ -10,22 +10,22 @@
 
 module counter#(
   // Parameters
-  parameter [9:0] CYCLIC = 1,
-  parameter [9:0] DATAWIDTH = 16,
-  parameter [9:0] FIFO_DEPTH = 64,
+  parameter  CYCLIC = 1,
+  parameter  FIFO_DEPTH = 64,
+  parameter  DATAWIDTH = 16,
   parameter [DATAWIDTH - 1:0] RESET_VALUE = {DATAWIDTH{1'b0}}
 )
 (
   // Inputs
   input clk,
   input rst_n,
-  input down,
-  input up,
-  input init_reg,
-  input [DATAWIDTH - 1:0] set_value,
+  input logic down,
+  input logic up,
+  input logic init_reg,
+  input logic [DATAWIDTH - 1:0] set_value,
 
   // Outputs
-  output [DATAWIDTH - 1:0] counter_out
+  output logic [DATAWIDTH - 1:0] counter_out
 );
 
 ///============================================================================
@@ -52,7 +52,8 @@ assign counter_out = reg_out;
 
 always_comb begin
   if (up && !down && (!(&reg_out) || CYCLIC!=0))
-    if (init_reg && (reg_out == (FIFO_DEPTH-1)))  // Reset the counter when you have read or written #(FIFO_DEPTH) elements
+    //if (init_reg && (reg_out >= (FIFO_DEPTH-1)))  // Reset the counter when you have read or written #(FIFO_DEPTH) elements
+    if (init_reg || (reg_out >= (FIFO_DEPTH-1)))  // Reset the counter when you have read or written #(FIFO_DEPTH) elements
         reg_in = set_value;
     else
         reg_in = reg_out + 1'd1;
@@ -65,7 +66,7 @@ end
 //=============================================================================
 //                              Sequential Logic
 //=============================================================================
-always_ff @ (negedge clk or negedge rst_n) begin
+always_ff @ (negedge clk) begin
       if (!rst_n)
         reg_out <= RESET_VALUE;
       else begin

@@ -10,8 +10,8 @@ timeprecision 1ps;
 
 
 localparam clock_period = 25;
-localparam depth = 128;
-localparam bitwidth = 22;
+localparam depth = 160;
+localparam bitwidth = 17;
 localparam afull_cnt = depth - 2;
 
 //=============================================================================

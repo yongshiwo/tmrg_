@@ -11,18 +11,18 @@
 //=============================================================================
 
 module scfifo #(
-  parameter [9:0] FIFO_DEPTH = 128,           // change here the FIFO's depth
-  parameter [9:0] BIT_WIDTH  = 22,            // change here the bit-width of each FIFO entry (word)
-  parameter [9:0] AFULL_CNT  = FIFO_DEPTH - 1 // change here the counter for afull assertion
+  parameter  FIFO_DEPTH = 160,           // change here the FIFO's depth
+  parameter  BIT_WIDTH  = 17,            // change here the bit-width of each FIFO entry (word)
+  parameter  AFULL_CNT  = FIFO_DEPTH - 1 // change here the counter for afull assertion
   )
 (
   // Inputs
-  input                    clk_t,
-  input                    clk_b, //non-triplicated clock
-  input                    rst_n,
-  input [BIT_WIDTH-1:0]    data_in,
-  input                    read_en,
-  input                    write_en,
+  input                        clk_t,
+  input                        clk_b, //non-triplicated clock
+  input                        rst_n,
+  input logic  [BIT_WIDTH-1:0] data_in,
+  input logic                  read_en,
+  input logic                  write_en,
 
   // Outputs
   output logic [BIT_WIDTH-1:0] data_out,
@@ -46,8 +46,6 @@ logic [$clog2(FIFO_DEPTH):0] status_cnt;
 logic [$clog2(FIFO_DEPTH)-1:0] rd_pointer;
 logic [$clog2(FIFO_DEPTH)-1:0] wr_pointer;
 
-localparam EMPTY_CNT = {($clog2(FIFO_DEPTH)+1){1'b0}};
-
 //=============================================================================
 //                              Combinational logic
 //=============================================================================
@@ -55,7 +53,7 @@ localparam EMPTY_CNT = {($clog2(FIFO_DEPTH)+1){1'b0}};
 assign empty = &(~status_cnt);
 assign afull = (status_cnt >= AFULL_CNT);
 assign full = (status_cnt == FIFO_DEPTH);
-assign error = (read_en && (status_cnt == EMPTY_CNT)) || (write_en && (status_cnt == FIFO_DEPTH));
+assign error = (read_en && (status_cnt == {($clog2(FIFO_DEPTH)+1){1'b0}})) || (write_en && (status_cnt == FIFO_DEPTH));
 
 //=============================================================================
 //                              Internal Modules
@@ -63,8 +61,8 @@ assign error = (read_en && (status_cnt == EMPTY_CNT)) || (write_en && (status_cn
 
 // Pointer to the memory address to be read
 counter #(
-  .DATAWIDTH($clog2(FIFO_DEPTH)),
-  .FIFO_DEPTH(FIFO_DEPTH)
+  .FIFO_DEPTH(FIFO_DEPTH),
+  .DATAWIDTH($clog2(FIFO_DEPTH))
 )
 read_ptr(
   // Inputs
@@ -81,8 +79,8 @@ read_ptr(
 
 // Pointer to the memory address to be written
 counter #(
-  .DATAWIDTH($clog2(FIFO_DEPTH)),
-  .FIFO_DEPTH(FIFO_DEPTH)
+  .FIFO_DEPTH(FIFO_DEPTH),
+  .DATAWIDTH($clog2(FIFO_DEPTH))
 )
 write_ptr(
   // Inputs
@@ -100,8 +98,8 @@ write_ptr(
 // Counter of the number of words written into the FIFO and not read
 counter #(
   .CYCLIC(0),
-  .DATAWIDTH($clog2(FIFO_DEPTH)+1),
-  .FIFO_DEPTH(FIFO_DEPTH)
+  .FIFO_DEPTH(FIFO_DEPTH+1),
+  .DATAWIDTH($clog2(FIFO_DEPTH)+1)
 )
 fifo_statuscnt(
   // Inputs
@@ -123,12 +121,10 @@ ffbased_ram  #(
 )
 SPRAM(
   // Inputs
-  .rst_n(rst_n),
   .A1(wr_pointer),
   .A2(rd_pointer),
   .CEB1(clk_b),
   .WEB1(write_en),
-  .REB1(read_en),
   .IO1(data_in),
 
   // Outputs
