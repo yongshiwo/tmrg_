@@ -1,0 +1,27 @@
+include:
+  - project: 'authoring/documentation/mkdocs-ci'
+    file: 'mkdocs-gitlab-pages.gitlab-ci.yml'
+
+variables:
+  GIT_SUBMODULE_STRATEGY: none
+
+stages:
+  - test
+  - pages
+  - validation
+
+test:
+  stage: test
+  image: python:buster
+  script:
+    - source test/create_venv.sh
+    - source venv/bin/activate
+    - python -m pytest
+    - python -m pylint -E tmake/
+  artifacts:
+    reports:
+      junit: pytest.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage.xml
+

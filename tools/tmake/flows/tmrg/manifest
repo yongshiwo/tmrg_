@@ -1,0 +1,10 @@
+from tmake import flow
+
+flow(
+    name="tmrg",
+    desc="TMRG triplication support",
+    rules=["tmr"],
+    output_dir="output",
+    run_cmd="run.py",
+    options={}
+)
