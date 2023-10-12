@@ -19,6 +19,7 @@ class slow_control_reg_rw_seq extends uvm_sequence #(slow_control_txn_item);
         wait_for_grant();
         req = slow_control_txn_item::type_id::create("req");
 
+        req.req_hdr         = SLOW_CONTROL_HDR;
         req.req_rw          = rw;
         req.req_dev_addr    = dev_addr;
         req.req_reg_addr    = reg_addr;

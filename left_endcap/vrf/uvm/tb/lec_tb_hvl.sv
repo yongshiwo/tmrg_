@@ -24,6 +24,8 @@ module lec_tb_hvl #(
         .REG_DATA_WIDTH(16),
         .IS_ACTIVE(IS_ACTIVE)
     ) sc_ti (sc_if);
+    assign tb_if.SCWR_p = sc_if.wr;
+    assign sc_if.rd = tb_if.SCRD_p;
 
     slow_control_if pm_if();
     slow_control_ti #(
@@ -32,6 +34,8 @@ module lec_tb_hvl #(
         .REG_DATA_WIDTH(16),
         .IS_ACTIVE(IS_ACTIVE)
     ) pm_ti (pm_if);
+    assign tb_if.PMWR_p = pm_if.wr;
+    assign pm_if.rd = tb_if.PMRD_p;
 
 endmodule
 `endif

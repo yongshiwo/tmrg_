@@ -12,15 +12,11 @@ interface slow_control_driver_bfm(
     bit clk_enabled;
     bit clk_running;
 
-    int clk_jitter_ps;
-    int clk_period_ps;
-    int clk_high_ps;
-    int clk_low_ps;
+    int clk_jitter_ps = 0;
+    int clk_period_ps = int'(1000000/2.5);
 
-    function automatic void configure_clk(real freq_mhz = 40.0, real duty_cycle = 50.0, int jitter_ps = 0);
+    function automatic void configure_clk(real freq_mhz = 40.0, int jitter_ps = 0);
         clk_period_ps = int'(1000000/freq_mhz);
-        clk_high_ps   = int'(clk_period_ps * (duty_cycle/100.0));
-        clk_low_ps    = clk_period_ps - clk_high_ps;
         clk_jitter_ps = jitter_ps;
     endfunction
 
@@ -31,14 +27,6 @@ interface slow_control_driver_bfm(
     task automatic halt_clk();
         clk_enabled = 0;
         wait(clk_running == 1'b0);
-    endtask
-
-    task automatic wait_clk(int cycles, bit wait_edge); //wait_edge = 0 (falling edge); 1 (raising edge)
-        if(wait_edge) begin
-            repeat(cycles) @(posedge clk);
-        end else begin
-            repeat(cycles) @(negedge clk);
-        end
     endtask
 
     bit clk_ideal; //Only used for debug
@@ -56,14 +44,14 @@ interface slow_control_driver_bfm(
             clk_running = 1'b1;
             fork
                 while(clk_enabled === 1'b1) begin
-                    #(clk_low_ps *1ps) clk_ideal = ~clk_ideal;
-                    #(clk_high_ps*1ps) clk_ideal = ~clk_ideal;
+                    #((clk_period_ps/2)*1ps) clk_ideal = ~clk_ideal;
+                    #((clk_period_ps/2)*1ps) clk_ideal = ~clk_ideal;
                 end
                 while(clk_enabled === 1'b1) begin
                     assert(std::randomize(jl) with {jl inside {[-clk_jitter_ps:clk_jitter_ps]};});
-                    #((clk_low_ps  + jl - jh)*1ps) clk = ~clk;
+                    #(((clk_period_ps/2) + jl - jh)*1ps) clk = ~clk;
                     assert(std::randomize(jh) with {jh inside {[-clk_jitter_ps:clk_jitter_ps]};});
-                    #((clk_high_ps - jl + jh)*1ps) clk = ~clk;
+                    #(((clk_period_ps/2) - jl + jh)*1ps) clk = ~clk;
                 end
             join
             clk_running = 1'b0;
@@ -90,8 +78,8 @@ interface slow_control_driver_bfm(
         txn.serialize(ser_dat, reg_addr_width, reg_data_width);
 
         for(int i=0 ; i<ser_dat.size() ; ++i) begin
-            wr <= ser_dat[i];
             @(posedge clk);
+            wr <= ser_dat[i];
         end
 
         if(txn.req_rw == SLOW_CONTROL_RD) begin

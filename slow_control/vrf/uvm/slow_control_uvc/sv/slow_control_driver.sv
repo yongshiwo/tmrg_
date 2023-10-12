@@ -18,6 +18,9 @@ class slow_control_driver extends uvm_driver#(slow_control_txn_item);
 
     virtual task run_phase(uvm_phase phase);
         slow_control_txn_item txn;
+        drv_bfm.configure_clk(2.5, 200);
+        drv_bfm.configure_widths(cfg.reg_data_width, cfg.reg_addr_width);
+        drv_bfm.start_clk();
         forever begin
             seq_item_port.get_next_item(txn);
             drv_bfm.drive_txn(txn);

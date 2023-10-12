@@ -13,9 +13,15 @@ class lec_alive_test_seq extends lec_base_seq;
         slow_control_reg_rw_seq seq;
         seq = slow_control_reg_rw_seq::type_id::create("seq");
         if(!seq.randomize() with {
+            rw == SLOW_CONTROL_WR;
+            dev_addr == {4'd13, 1'b0, 3'b000, 1'b1};
+            reg_addr == 2;
         }) `uvm_fatal("RAND_ERR", "Randomization of slow control sequence failed!")
+        #1us;
         `uvm_info("ALIVE_TEST_SEQ", "Running slow_control alive check", UVM_LOW)
         seq.start(p_sequencer.sc_sqr);
+        `uvm_info("ALIVE_TEST_SEQ", $psprintf("txn\n%s", seq.req.sprint()), UVM_LOW)
+        #1us;
     endtask
 
     task body();
