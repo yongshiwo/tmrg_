@@ -6,13 +6,6 @@ addrmap sc_tile_periphery {
 
     reg {
         field {
-            desc = "Sets the base clock frequency in the periphery, of which the hits are written and read from the matrix. 1'b0: 20 MHz; 1'b1: 40 MHz.";
-        } base_clk_rate[1] = 1'b0;
-    } clock_config;
-
-
-    reg {
-        field {
             desc = "Sets the mode that the matrix hits are readout. 1'b0: frame crop; 1'b1: frame drop.";
         } rru_mode[1] = 1'b0;
     } readout_config;
