@@ -6,6 +6,8 @@ class lec_env extends uvm_env;
     lec_vsqr            vsqr;
     slow_control_agent  sc_agent;
     slow_control_agent  pm_agent;
+    clk_gen_uvc_env     clk_env;
+    clk_gen_uvc_env_cfg clk_env_cfg;
 
     `uvm_component_utils(lec_env)
 
@@ -20,11 +22,17 @@ class lec_env extends uvm_env;
         vsqr = lec_vsqr::type_id::create("vsqr", this);
         sc_agent = slow_control_agent::type_id::create("sc_agent", this);
         pm_agent = slow_control_agent::type_id::create("pm_agent", this);
+
+        clk_env_cfg = clk_gen_uvc_env_cfg::type_id::create("clk_env_cfg");
+        clk_env_cfg.add_active_agent(.do_randomize(1'b0), .base_unit(1ps));
+        uvm_config_db#(clk_gen_uvc_env_cfg)::set(this, "clk_env", "cfg", clk_env_cfg);
+        clk_env = clk_gen_uvc_env::type_id::create("clk_env", this);
     endfunction
 
     virtual function void connect_phase(uvm_phase phase);
-        vsqr.sc_sqr = sc_agent.sequencer;
-        vsqr.pm_sqr = pm_agent.sequencer;
+        vsqr.sc_sqr     = sc_agent.sequencer;
+        vsqr.pm_sqr     = pm_agent.sequencer;
+        vsqr.clk_sqr    = clk_env.agents[0].sqr;
     endfunction
 
     virtual task run_phase(uvm_phase phase);

@@ -26,6 +26,7 @@ env(
     includes        = [
         "lec_uvm_env",
         "slow_control_uvc",
+        "clk_gen_uvc",
     ],
     vrf_files       = [
         "tests/lec_tests_pkg.sv",

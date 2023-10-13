@@ -5,3 +5,4 @@ All shared vrf collaterals between lec, tile and mosaix
 from tmake import load
 
 load("slow_control_uvc")
+load("clk_gen_uvc")

@@ -37,5 +37,9 @@ module lec_tb_hvl #(
     assign tb_if.PMWR_p = pm_if.wr;
     assign pm_if.rd = tb_if.PMRD_p;
 
+    clk_gen_uvc_interface clk_if();
+    assign tb_if.GCLK_p = clk_if.clk;
+    initial uvm_config_db#(virtual clk_gen_uvc_interface)::set(null, $psprintf("%s.clk_env.agents[0]", ENV_PATH), "vif", clk_if);
+
 endmodule
 `endif
