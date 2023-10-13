@@ -16,7 +16,7 @@
 **                                                                             *
 **                                                                             *
 **  History:                                                                   *
-**  2023/06/21 Pedro Leitao    : Created                                       *
+**  2023/06/21 Pedro Leitao    : Created N-stage synchronizer                  *
 **                                                                             *
 ********************************************************************************/
 

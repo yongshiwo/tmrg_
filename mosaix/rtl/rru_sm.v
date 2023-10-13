@@ -53,13 +53,6 @@ module rru_sm #(
 );
 
   // tmrg default triplicate
-  // tmrg do_not_triplicate fifo_empty
-  // tmrg do_not_triplicate fifo_almost_empty
-  // tmrg do_not_triplicate fifo_half_full
-  // tmrg do_not_triplicate fifo_almost_full
-  // tmrg do_not_triplicate fifo_full
-  // tmrg do_not_triplicate fifo_error
-  // tmrg do_not_triplicate tx_data_17b_o
   // tmrg do_not_triplicate clk_base_fifo_i
 
 
@@ -248,7 +241,8 @@ module rru_sm #(
       .width(17),
       .depth(FifoDepth)
   ) fifo_wrapper (
-      .clk(clk_base_fifo_i),
+      .clk_t_i(clk_i),
+      .clk_b_i(clk_base_fifo_i),
       .rst_i(rst_i),
       .push_req_n(fifo_push_n),
       .pop_req_n(fifo_pop_n),

@@ -18,8 +18,7 @@ use("sim")
 rtl_files = [
     "rtl/lec.v",
     "rtl/lec_interfaces.v",
-    "../mosaix/rtl/sbb_rx_wrapper.v",
-    "../mosaix/rtl/sbb_tx_wrapper.v",
+    "rtl/sbb_lec_interface_wrapper.v",
     "../mosaix/rtl/reset_sync.v",
     "gwt_psi/rtl/gwt_psi_wrapper.v",
     "rtl/hi_speed_channel.v",
