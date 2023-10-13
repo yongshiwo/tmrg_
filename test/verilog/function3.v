@@ -5,7 +5,7 @@ module functionTest;
    input a, b, c, d;
    begin
      myfunction1 [1] = 1'b0;
-     myfunction = ((a+b) + (c-d));
+     myfunction1 = ((a+b) + (c-d));
    end
  endfunction
 
@@ -13,7 +13,7 @@ module functionTest;
    input a, b, c, d;
    begin
      myfunction2 [6] = 1'b0;
-     myfunction = ((a+b) + (c-d));
+     myfunction2 = ((a+b) + (c-d));
    end
  endfunction
 
@@ -22,7 +22,7 @@ module functionTest;
 
  always @(posedge clk)
   begin
-    q1=|myfunction(data[0],data[1],data[2],data[3]);
-    q2=|myfunction(data[3],data[2],data[1],data[0]);
+    q1=|myfunction1(data[0],data[1],data[2],data[3]);
+    q2=|myfunction2(data[3],data[2],data[1],data[0]);
   end
 endmodule
