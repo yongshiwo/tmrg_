@@ -116,6 +116,7 @@ class TestTmrgOnSingleVerilogFile():
             "verilog/begin.v",
             "verilog/complexInst.v",
             "verilog/function2.v",
+            "verilog/function3.v",
             "verilog/params2.v",
             "verilog/test02.v",
             "verilog/tmrError01.v",
