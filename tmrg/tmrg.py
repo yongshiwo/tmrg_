@@ -1367,7 +1367,8 @@ class TMR(VerilogElaborator):
                     newports.append(newport)
                 logging.debug("Port %s" % (newport))
 
-        header["ports"] = newports
+        if len(newports):
+            header["ports"] = newports
 
         logging.debug("- voters & fanouts  "+"- "*40)
         groups = set(self.current_module["voters"].keys()) | set(self.current_module["tmrErrNets"].keys())
