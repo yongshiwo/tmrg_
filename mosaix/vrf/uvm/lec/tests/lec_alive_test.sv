@@ -1,9 +1,8 @@
 `ifndef _LEC_ALIVE_TEST__SV
 `define _LEC_ALIVE_TEST__SV
 
-class lec_alive_test_seq extends lec_base_seq;
+class lec_alive_test_seq extends lec_base_test_seq;
     `uvm_object_utils(lec_alive_test_seq)
-    `uvm_declare_p_sequencer(lec_vsqr)
 
     function new(string name = "lec_alive_test_seq");
         super.new(name);
@@ -26,6 +25,7 @@ class lec_alive_test_seq extends lec_base_seq;
 
     task body();
         `uvm_info("ALIVE_TEST_SEQ", "Clean Elaboration", UVM_LOW)
+        boot();
         slow_control_alive();
     endtask
 

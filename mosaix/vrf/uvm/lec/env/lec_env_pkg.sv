@@ -10,5 +10,6 @@ package lec_env_pkg;
     `include "lec_env.sv"
 
     `include "lec_base_seq.sv"
+    `include "lec_boot_seq.sv"
 
 endpackage
