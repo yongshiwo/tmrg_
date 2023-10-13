@@ -1,0 +1,6 @@
++incdir+$CLK_UVC_DIR/tb
+$CLK_UVC_DIR/tb/clk_gen_uvc_dut.sv
+$CLK_UVC_DIR/tb/clk_gen_uvc_tb_if.sv
+$CLK_UVC_DIR/tb/clk_gen_uvc_hdl_tb.sv
+$CLK_UVC_DIR/tb/clk_gen_uvc_hvl_tb.sv
+$CLK_UVC_DIR/tb/clk_gen_uvc_tb.sv

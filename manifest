@@ -1,0 +1,14 @@
+from tmake import use, env
+
+use("sim")
+
+env(
+    name = "clk_gen_uvc",
+    desc = "Clock generator UVC",
+    vrf_files = [
+        "sv/clk_gen_uvc_interface.sv",
+        "sv/clk_gen_uvc_pkg.sv",
+    ],
+    vrf_incdirs = ["sv"],
+    vrf_framework = "uvm"
+)
