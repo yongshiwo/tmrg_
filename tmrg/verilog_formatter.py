@@ -525,7 +525,7 @@ class VerilogFormatter:
             header.append(tokens.get("return_type")[0])
 
         if "return_range" in tokens:
-            header.append(self.format(tokens.get("return_range")))
+            header.append(self._format_Range(tokens.get("return_range")))
 
         header = " ".join(header)
         if header:
@@ -534,12 +534,12 @@ class VerilogFormatter:
         oStr = "function " + header + tokens.get("name")[0] + ";\n"
 
         for item in tokens.get("tfDecl"):
-            oStr += i + "\t" + self.format(item)
+            oStr += ("\n").join([i+"\t"+x for x in self.format(item).splitlines()])+"\n"
 
         for item in tokens.get("statements"):
-            oStr += i + "\t" + self.format(item)
+            oStr += ("\n").join([i+"\t"+x for x in self.format(item).splitlines()])+"\n"
 
-        oStr += "\n" + i + "endfunction\n"
+        oStr += i + "endfunction\n\n"
         return oStr
 
     def _format_Module(self, tokens, i=""):
