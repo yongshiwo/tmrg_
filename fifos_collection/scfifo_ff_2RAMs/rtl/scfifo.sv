@@ -13,20 +13,20 @@
 //=============================================================================
 
 module scfifo #(
-  parameter [9:0] FIFO_DEPTH = 128,            // change here the FIFO's depth
-  parameter [9:0] BIT_WIDTH  = 20,             // change here the bit-width of each FIFO entry (word)
-  parameter [9:0] AFULL_CNT  = FIFO_DEPTH - 1, // change here the counter for afull assertion
-  parameter [9:0] BIT_WIDTH_CTR  = 2           // change here the bit-width of each entry in the MEM where the control data will be stored
+  parameter  FIFO_DEPTH = 160,            // change here the FIFO's depth
+  parameter  BIT_WIDTH  = 15,             // change here the bit-width of each FIFO entry (word)
+  parameter  AFULL_CNT  = FIFO_DEPTH - 1, // change here the counter for afull assertion
+  parameter  BIT_WIDTH_CTR  = 2           // change here the bit-width of each entry in the MEM where the control data will be stored
   )
 (
   // Inputs
-  input                    clk_t,
-  input                    clk_b,              //non-triplicated clock
+  input                            clk_t,
+  input                            clk_b,          //non-triplicated clock
   input                            rst_n,
-  input        [BIT_WIDTH-1:0]     wr_data_loc_in, // write input data to the MEM where the location data will be stored
-  input        [BIT_WIDTH_CTR-1:0] wr_data_ctr_in, // write input data to the MEM where the control data will be stored
-  input                            read_en,
-  input                            write_en,
+  input  logic [BIT_WIDTH-1:0]     wr_data_loc_in, // write input data to the MEM where the location data will be stored
+  input  logic [BIT_WIDTH_CTR-1:0] wr_data_ctr_in, // write input data to the MEM where the control data will be stored
+  input  logic                     read_en,
+  input  logic                     write_en,
 
   // Outputs
   output logic [BIT_WIDTH-1:0]     rd_data_loc_out, // read output data from the MEM where the location data are stored
@@ -52,9 +52,6 @@ logic [$clog2(FIFO_DEPTH):0] status_cnt;
 logic [$clog2(FIFO_DEPTH)-1:0] rd_pointer;
 logic [$clog2(FIFO_DEPTH)-1:0] wr_pointer;
 
-localparam EMPTY_CNT = {($clog2(FIFO_DEPTH)+1){1'b0}};
-
-
 //=============================================================================
 //                              Combinational logic
 //=============================================================================
@@ -62,7 +59,7 @@ localparam EMPTY_CNT = {($clog2(FIFO_DEPTH)+1){1'b0}};
 assign empty = &(~status_cnt);
 assign afull = (status_cnt >= AFULL_CNT);
 assign full = (status_cnt == FIFO_DEPTH);
-assign error = (read_en && (status_cnt == EMPTY_CNT)) || (write_en && (status_cnt == FIFO_DEPTH));
+assign error = (read_en && (status_cnt == {($clog2(FIFO_DEPTH)+1){1'b0}})) || (write_en && (status_cnt == FIFO_DEPTH));
 
 //=============================================================================
 //                              Internal Modules
@@ -108,7 +105,7 @@ write_ptr(
 counter #(
   .CYCLIC(0),
   .DATAWIDTH($clog2(FIFO_DEPTH)+1),
-  .FIFO_DEPTH(FIFO_DEPTH)
+  .FIFO_DEPTH(FIFO_DEPTH+1)
 )
 fifo_statuscnt(
   // Inputs
@@ -131,13 +128,11 @@ ffbased_ram  #(
 )
 SPRAM_data(
   // Inputs
-  .rst_n(rst_n),
   .A1(wr_pointer),
   .A2(rd_pointer),
   .CEB1(clk_b),
   .CEB2(clk_t),
   .WEB1(write_en),
-  .REB1(read_en),
   .IO1(wr_data_loc_in),
   .IO1_ctr(wr_data_ctr_in),
 

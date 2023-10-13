@@ -13,18 +13,18 @@
 
 module ffbased_ram_ctr_2 #(
     // Parameters
-    parameter [9:0] FIFO_DEPTH = 128,
-    parameter [9:0] BIT_WIDTH_CTR = 2
+    parameter  FIFO_DEPTH = 128,
+    parameter  BIT_WIDTH_CTR = 2
 ) (
     // Inputs
-    input [$clog2(FIFO_DEPTH) - 1:0] A2,
+    input logic [$clog2(FIFO_DEPTH) - 1:0] A2,
     input CEB1,
-    input [BIT_WIDTH_CTR - 1:0] IO1,
-    input del_wraccess,
-    input [$clog2(FIFO_DEPTH) - 1:0] wr_addr,
+    input logic [BIT_WIDTH_CTR - 1:0] IO1,
+    input logic del_wraccess,
+    input logic [$clog2(FIFO_DEPTH) - 1:0] wr_addr,
 
     // Outputs
-    output [BIT_WIDTH_CTR - 1:0] IO2
+    output logic [BIT_WIDTH_CTR - 1:0] IO2
 );
 
   //=============================================================================
@@ -59,7 +59,7 @@ module ffbased_ram_ctr_2 #(
 
   // generates RAM bits
   generate
-    for (i = 0; i < FIFO_DEPTH; i = i + 1) begin
+    for (i = 0; i < FIFO_DEPTH; i = i + 1) begin:ram_gen_tmr
       //clock gating using rtl logic
       assign clkmem_gated[i] = (wr_addr == i)?del_wraccess && CEB1:0;
       assign clkmem_gatedInt[i] = clkmem_gated[i] | tmrError;

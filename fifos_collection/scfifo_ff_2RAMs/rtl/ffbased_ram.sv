@@ -10,24 +10,22 @@
 
 module ffbased_ram #(
     // Parameters
-    parameter [9:0] FIFO_DEPTH = 128,
-    parameter [9:0] BIT_WIDTH = 20,
-    parameter [9:0] BIT_WIDTH_CTR = 2
+    parameter  FIFO_DEPTH = 128,
+    parameter  BIT_WIDTH = 20,
+    parameter  BIT_WIDTH_CTR = 2
 ) (
     // Inputs
-    input rst_n,
-    input [$clog2(FIFO_DEPTH) - 1:0] A1,
-    input [$clog2(FIFO_DEPTH) - 1:0] A2,
+    input logic [$clog2(FIFO_DEPTH) - 1:0] A1,
+    input logic [$clog2(FIFO_DEPTH) - 1:0] A2,
     input CEB1,
     input CEB2,
-    input [BIT_WIDTH - 1:0] IO1,
-    input [BIT_WIDTH_CTR - 1:0] IO1_ctr,
-    input WEB1,
-    input REB1,
+    input logic [BIT_WIDTH - 1:0]      IO1,
+    input logic [BIT_WIDTH_CTR - 1:0]  IO1_ctr,
+    input logic                        WEB1,
 
     // Outputs
-    output [BIT_WIDTH - 1:0] IO2,
-    output [BIT_WIDTH_CTR - 1:0] IO2_ctr
+    output logic [BIT_WIDTH - 1:0]     IO2,
+    output logic [BIT_WIDTH_CTR - 1:0] IO2_ctr
 );
 
   //=============================================================================
@@ -60,7 +58,7 @@ module ffbased_ram #(
 
   // generates RAM bits
   generate
-    for (i = 0; i < FIFO_DEPTH; i = i + 1) begin
+    for (i = 0; i < FIFO_DEPTH; i = i + 1) begin:ram_gen_nontmr
       ////clock gating using an available clock gating cell
       //S2CGCLRD4 CG_preserve (
       //  .CK (CEB1),
