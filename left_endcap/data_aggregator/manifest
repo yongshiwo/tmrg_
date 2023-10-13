@@ -7,6 +7,7 @@ from tmake import use, target, env, test, load, lib, exceptions
 load("../../tools/tmake_tpsco65isc_flowkit")   # load the flow external to tmake repo
 use("tpsco65isc_flowkit")                         # use the loaded flow
 load("../../tools/tpsco65isc_base/tmake_tpsco65isc") # load tpsco65isc library manifest
+load("../../slow_control")
 
 use("tmrg")
 use("sim")
@@ -34,7 +35,8 @@ rtl_files=[
 target(
     name="data_aggregator",
     top="data_aggregator",
-    rtl_files= rtl_files + model_files,
+    rtl_files= rtl_files,
+    includes= ["sc_data_aggregator_endpoint"],
     libs=["TPS65ISC_STD_12T_1P2V_LVT"]
 )
 

@@ -30,19 +30,23 @@ package sc_lec_regs_pkg;
 
 
    //--------------------------------------------------------------------
-   // Class: ro_1_reg
+   // Class: data_router_4_0_cfg_reg
    // 
    //--------------------------------------------------------------------
 
-   class ro_1_reg extends uvm_reg;
-      `uvm_object_utils(ro_1_reg)
+   class data_router_4_0_cfg_reg extends uvm_reg;
+      `uvm_object_utils(data_router_4_0_cfg_reg)
 
-      uvm_reg_field f; 
+      rand uvm_reg_field mux4; 
+      rand uvm_reg_field mux3; 
+      rand uvm_reg_field mux2; 
+      rand uvm_reg_field mux1; 
+      rand uvm_reg_field mux0; 
 
 
       // Function: new
       // 
-      function new(string name = "ro_1_reg");
+      function new(string name = "data_router_4_0_cfg_reg");
          super.new(name, 16, UVM_NO_COVERAGE);
       endfunction
 
@@ -50,28 +54,36 @@ package sc_lec_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
+         mux4 = uvm_reg_field::type_id::create("mux4");
+         mux3 = uvm_reg_field::type_id::create("mux3");
+         mux2 = uvm_reg_field::type_id::create("mux2");
+         mux1 = uvm_reg_field::type_id::create("mux1");
+         mux0 = uvm_reg_field::type_id::create("mux0");
 
-         f.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         mux4.configure(this, 3, 12, "RW", 0, 3'b100, 1, 1, 0);
+         mux3.configure(this, 3, 9, "RW", 0, 3'b011, 1, 1, 0);
+         mux2.configure(this, 3, 6, "RW", 0, 3'b010, 1, 1, 0);
+         mux1.configure(this, 3, 3, "RW", 0, 3'b001, 1, 1, 0);
+         mux0.configure(this, 3, 0, "RW", 0, 3'b000, 1, 1, 0);
       endfunction
    endclass
 
 
 
    //--------------------------------------------------------------------
-   // Class: ro_2_reg
+   // Class: data_router_5_cfg_reg
    // 
    //--------------------------------------------------------------------
 
-   class ro_2_reg extends uvm_reg;
-      `uvm_object_utils(ro_2_reg)
+   class data_router_5_cfg_reg extends uvm_reg;
+      `uvm_object_utils(data_router_5_cfg_reg)
 
-      uvm_reg_field f; 
+      rand uvm_reg_field mux5; 
 
 
       // Function: new
       // 
-      function new(string name = "ro_2_reg");
+      function new(string name = "data_router_5_cfg_reg");
          super.new(name, 16, UVM_NO_COVERAGE);
       endfunction
 
@@ -79,28 +91,32 @@ package sc_lec_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
+         mux5 = uvm_reg_field::type_id::create("mux5");
 
-         f.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         mux5.configure(this, 3, 0, "RW", 0, 3'b101, 1, 1, 0);
       endfunction
    endclass
 
 
 
    //--------------------------------------------------------------------
-   // Class: ro_3_reg
+   // Class: hsch1_cfg_reg
    // 
    //--------------------------------------------------------------------
 
-   class ro_3_reg extends uvm_reg;
-      `uvm_object_utils(ro_3_reg)
+   class hsch1_cfg_reg extends uvm_reg;
+      `uvm_object_utils(hsch1_cfg_reg)
 
-      uvm_reg_field f; 
+      rand uvm_reg_field uplink_test_pattern; 
+      rand uvm_reg_field uplink_interleaver_bypass; 
+      rand uvm_reg_field uplink_fec_bypass; 
+      rand uvm_reg_field uplink_scrambler_rst; 
+      rand uvm_reg_field uplink_scrambler_bypass; 
 
 
       // Function: new
       // 
-      function new(string name = "ro_3_reg");
+      function new(string name = "hsch1_cfg_reg");
          super.new(name, 16, UVM_NO_COVERAGE);
       endfunction
 
@@ -108,28 +124,39 @@ package sc_lec_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
+         uplink_test_pattern = uvm_reg_field::type_id::create("uplink_test_pattern");
+         uplink_interleaver_bypass = uvm_reg_field::type_id::create("uplink_interleaver_bypass");
+         uplink_fec_bypass = uvm_reg_field::type_id::create("uplink_fec_bypass");
+         uplink_scrambler_rst = uvm_reg_field::type_id::create("uplink_scrambler_rst");
+         uplink_scrambler_bypass = uvm_reg_field::type_id::create("uplink_scrambler_bypass");
 
-         f.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         uplink_test_pattern.configure(this, 4, 4, "RW", 0, 4'h0, 1, 1, 0);
+         uplink_interleaver_bypass.configure(this, 1, 3, "RW", 0, 1'b1, 1, 1, 0);
+         uplink_fec_bypass.configure(this, 1, 2, "RW", 0, 1'b1, 1, 1, 0);
+         uplink_scrambler_rst.configure(this, 1, 1, "RW", 0, 1'b0, 1, 1, 0);
+         uplink_scrambler_bypass.configure(this, 1, 0, "RW", 0, 1'b1, 1, 1, 0);
       endfunction
    endclass
 
 
 
    //--------------------------------------------------------------------
-   // Class: ro_4_reg
+   // Class: hsch1_gwt_cfg_reg
    // 
    //--------------------------------------------------------------------
 
-   class ro_4_reg extends uvm_reg;
-      `uvm_object_utils(ro_4_reg)
+   class hsch1_gwt_cfg_reg extends uvm_reg;
+      `uvm_object_utils(hsch1_gwt_cfg_reg)
 
-      uvm_reg_field f; 
+      rand uvm_reg_field gwt_startup_enable; 
+      rand uvm_reg_field dll_confirm_count_select; 
+      rand uvm_reg_field dll_lock_threshold; 
+      rand uvm_reg_field gwt_psi_en; 
 
 
       // Function: new
       // 
-      function new(string name = "ro_4_reg");
+      function new(string name = "hsch1_gwt_cfg_reg");
          super.new(name, 16, UVM_NO_COVERAGE);
       endfunction
 
@@ -137,28 +164,34 @@ package sc_lec_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
+         gwt_startup_enable = uvm_reg_field::type_id::create("gwt_startup_enable");
+         dll_confirm_count_select = uvm_reg_field::type_id::create("dll_confirm_count_select");
+         dll_lock_threshold = uvm_reg_field::type_id::create("dll_lock_threshold");
+         gwt_psi_en = uvm_reg_field::type_id::create("gwt_psi_en");
 
-         f.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         gwt_startup_enable.configure(this, 1, 9, "RW", 0, 1'b1, 1, 1, 0);
+         dll_confirm_count_select.configure(this, 2, 7, "RW", 0, 2'b01, 1, 1, 0);
+         dll_lock_threshold.configure(this, 6, 1, "RW", 0, 6'b000010, 1, 1, 0);
+         gwt_psi_en.configure(this, 1, 0, "RW", 0, 1'b1, 1, 1, 0);
       endfunction
    endclass
 
 
 
    //--------------------------------------------------------------------
-   // Class: ro_5_reg
+   // Class: hsch1_gwt_lock_status_reg
    // 
    //--------------------------------------------------------------------
 
-   class ro_5_reg extends uvm_reg;
-      `uvm_object_utils(ro_5_reg)
+   class hsch1_gwt_lock_status_reg extends uvm_reg;
+      `uvm_object_utils(hsch1_gwt_lock_status_reg)
 
-      uvm_reg_field f; 
+      uvm_reg_field lock_gwt; 
 
 
       // Function: new
       // 
-      function new(string name = "ro_5_reg");
+      function new(string name = "hsch1_gwt_lock_status_reg");
          super.new(name, 16, UVM_NO_COVERAGE);
       endfunction
 
@@ -166,28 +199,28 @@ package sc_lec_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
+         lock_gwt = uvm_reg_field::type_id::create("lock_gwt");
 
-         f.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         lock_gwt.configure(this, 1, 0, "RO", 0, None, 1, 0, 0);
       endfunction
    endclass
 
 
 
    //--------------------------------------------------------------------
-   // Class: ro_6_reg
+   // Class: hsch1_uplink_pattern_hi_cfg_reg
    // 
    //--------------------------------------------------------------------
 
-   class ro_6_reg extends uvm_reg;
-      `uvm_object_utils(ro_6_reg)
+   class hsch1_uplink_pattern_hi_cfg_reg extends uvm_reg;
+      `uvm_object_utils(hsch1_uplink_pattern_hi_cfg_reg)
 
-      uvm_reg_field f; 
+      rand uvm_reg_field constant_test_pattern; 
 
 
       // Function: new
       // 
-      function new(string name = "ro_6_reg");
+      function new(string name = "hsch1_uplink_pattern_hi_cfg_reg");
          super.new(name, 16, UVM_NO_COVERAGE);
       endfunction
 
@@ -195,28 +228,28 @@ package sc_lec_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
+         constant_test_pattern = uvm_reg_field::type_id::create("constant_test_pattern");
 
-         f.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         constant_test_pattern.configure(this, 16, 0, "RW", 0, 16'h0000, 1, 1, 1);
       endfunction
    endclass
 
 
 
    //--------------------------------------------------------------------
-   // Class: ro_7_reg
+   // Class: hsch1_uplink_pattern_lo_cfg_reg
    // 
    //--------------------------------------------------------------------
 
-   class ro_7_reg extends uvm_reg;
-      `uvm_object_utils(ro_7_reg)
+   class hsch1_uplink_pattern_lo_cfg_reg extends uvm_reg;
+      `uvm_object_utils(hsch1_uplink_pattern_lo_cfg_reg)
 
-      uvm_reg_field f; 
+      rand uvm_reg_field constant_test_pattern; 
 
 
       // Function: new
       // 
-      function new(string name = "ro_7_reg");
+      function new(string name = "hsch1_uplink_pattern_lo_cfg_reg");
          super.new(name, 16, UVM_NO_COVERAGE);
       endfunction
 
@@ -224,28 +257,32 @@ package sc_lec_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
+         constant_test_pattern = uvm_reg_field::type_id::create("constant_test_pattern");
 
-         f.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         constant_test_pattern.configure(this, 16, 0, "RW", 0, 16'h0001, 1, 1, 1);
       endfunction
    endclass
 
 
 
    //--------------------------------------------------------------------
-   // Class: ro_8_reg
+   // Class: hsch2_cfg_reg
    // 
    //--------------------------------------------------------------------
 
-   class ro_8_reg extends uvm_reg;
-      `uvm_object_utils(ro_8_reg)
+   class hsch2_cfg_reg extends uvm_reg;
+      `uvm_object_utils(hsch2_cfg_reg)
 
-      uvm_reg_field f; 
+      rand uvm_reg_field uplink_test_pattern; 
+      rand uvm_reg_field uplink_interleaver_bypass; 
+      rand uvm_reg_field uplink_fec_bypass; 
+      rand uvm_reg_field uplink_scrambler_rst; 
+      rand uvm_reg_field uplink_scrambler_bypass; 
 
 
       // Function: new
       // 
-      function new(string name = "ro_8_reg");
+      function new(string name = "hsch2_cfg_reg");
          super.new(name, 16, UVM_NO_COVERAGE);
       endfunction
 
@@ -253,28 +290,39 @@ package sc_lec_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
+         uplink_test_pattern = uvm_reg_field::type_id::create("uplink_test_pattern");
+         uplink_interleaver_bypass = uvm_reg_field::type_id::create("uplink_interleaver_bypass");
+         uplink_fec_bypass = uvm_reg_field::type_id::create("uplink_fec_bypass");
+         uplink_scrambler_rst = uvm_reg_field::type_id::create("uplink_scrambler_rst");
+         uplink_scrambler_bypass = uvm_reg_field::type_id::create("uplink_scrambler_bypass");
 
-         f.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         uplink_test_pattern.configure(this, 4, 4, "RW", 0, 4'h0, 1, 1, 0);
+         uplink_interleaver_bypass.configure(this, 1, 3, "RW", 0, 1'b1, 1, 1, 0);
+         uplink_fec_bypass.configure(this, 1, 2, "RW", 0, 1'b1, 1, 1, 0);
+         uplink_scrambler_rst.configure(this, 1, 1, "RW", 0, 1'b0, 1, 1, 0);
+         uplink_scrambler_bypass.configure(this, 1, 0, "RW", 0, 1'b1, 1, 1, 0);
       endfunction
    endclass
 
 
 
    //--------------------------------------------------------------------
-   // Class: rw_1_reg
+   // Class: hsch2_gwt_cfg_reg
    // 
    //--------------------------------------------------------------------
 
-   class rw_1_reg extends uvm_reg;
-      `uvm_object_utils(rw_1_reg)
+   class hsch2_gwt_cfg_reg extends uvm_reg;
+      `uvm_object_utils(hsch2_gwt_cfg_reg)
 
-      rand uvm_reg_field f; 
+      rand uvm_reg_field gwt_startup_enable; 
+      rand uvm_reg_field dll_confirm_count_select; 
+      rand uvm_reg_field dll_lock_threshold; 
+      rand uvm_reg_field gwt_psi_en; 
 
 
       // Function: new
       // 
-      function new(string name = "rw_1_reg");
+      function new(string name = "hsch2_gwt_cfg_reg");
          super.new(name, 16, UVM_NO_COVERAGE);
       endfunction
 
@@ -282,28 +330,34 @@ package sc_lec_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
+         gwt_startup_enable = uvm_reg_field::type_id::create("gwt_startup_enable");
+         dll_confirm_count_select = uvm_reg_field::type_id::create("dll_confirm_count_select");
+         dll_lock_threshold = uvm_reg_field::type_id::create("dll_lock_threshold");
+         gwt_psi_en = uvm_reg_field::type_id::create("gwt_psi_en");
 
-         f.configure(this, 1, 0, "RW", 0, 1'b0, 1, 1, 0);
+         gwt_startup_enable.configure(this, 1, 9, "RW", 0, 1'b1, 1, 1, 0);
+         dll_confirm_count_select.configure(this, 2, 7, "RW", 0, 2'b01, 1, 1, 0);
+         dll_lock_threshold.configure(this, 6, 1, "RW", 0, 6'b000010, 1, 1, 0);
+         gwt_psi_en.configure(this, 1, 0, "RW", 0, 1'b1, 1, 1, 0);
       endfunction
    endclass
 
 
 
    //--------------------------------------------------------------------
-   // Class: rw_2_reg
+   // Class: hsch2_gwt_lock_status_reg
    // 
    //--------------------------------------------------------------------
 
-   class rw_2_reg extends uvm_reg;
-      `uvm_object_utils(rw_2_reg)
+   class hsch2_gwt_lock_status_reg extends uvm_reg;
+      `uvm_object_utils(hsch2_gwt_lock_status_reg)
 
-      rand uvm_reg_field f; 
+      uvm_reg_field lock_gwt; 
 
 
       // Function: new
       // 
-      function new(string name = "rw_2_reg");
+      function new(string name = "hsch2_gwt_lock_status_reg");
          super.new(name, 16, UVM_NO_COVERAGE);
       endfunction
 
@@ -311,28 +365,28 @@ package sc_lec_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
+         lock_gwt = uvm_reg_field::type_id::create("lock_gwt");
 
-         f.configure(this, 1, 0, "RW", 0, 1'b0, 1, 1, 0);
+         lock_gwt.configure(this, 1, 0, "RO", 0, None, 1, 0, 0);
       endfunction
    endclass
 
 
 
    //--------------------------------------------------------------------
-   // Class: rw_3_reg
+   // Class: hsch2_uplink_pattern_hi_cfg_reg
    // 
    //--------------------------------------------------------------------
 
-   class rw_3_reg extends uvm_reg;
-      `uvm_object_utils(rw_3_reg)
+   class hsch2_uplink_pattern_hi_cfg_reg extends uvm_reg;
+      `uvm_object_utils(hsch2_uplink_pattern_hi_cfg_reg)
 
-      rand uvm_reg_field f; 
+      rand uvm_reg_field constant_test_pattern; 
 
 
       // Function: new
       // 
-      function new(string name = "rw_3_reg");
+      function new(string name = "hsch2_uplink_pattern_hi_cfg_reg");
          super.new(name, 16, UVM_NO_COVERAGE);
       endfunction
 
@@ -340,28 +394,28 @@ package sc_lec_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
+         constant_test_pattern = uvm_reg_field::type_id::create("constant_test_pattern");
 
-         f.configure(this, 1, 0, "RW", 0, 1'b0, 1, 1, 0);
+         constant_test_pattern.configure(this, 16, 0, "RW", 0, 16'h0000, 1, 1, 1);
       endfunction
    endclass
 
 
 
    //--------------------------------------------------------------------
-   // Class: rw_4_reg
+   // Class: hsch2_uplink_pattern_lo_cfg_reg
    // 
    //--------------------------------------------------------------------
 
-   class rw_4_reg extends uvm_reg;
-      `uvm_object_utils(rw_4_reg)
+   class hsch2_uplink_pattern_lo_cfg_reg extends uvm_reg;
+      `uvm_object_utils(hsch2_uplink_pattern_lo_cfg_reg)
 
-      rand uvm_reg_field f; 
+      rand uvm_reg_field constant_test_pattern; 
 
 
       // Function: new
       // 
-      function new(string name = "rw_4_reg");
+      function new(string name = "hsch2_uplink_pattern_lo_cfg_reg");
          super.new(name, 16, UVM_NO_COVERAGE);
       endfunction
 
@@ -369,28 +423,32 @@ package sc_lec_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
+         constant_test_pattern = uvm_reg_field::type_id::create("constant_test_pattern");
 
-         f.configure(this, 1, 0, "RW", 0, 1'b0, 1, 1, 0);
+         constant_test_pattern.configure(this, 16, 0, "RW", 0, 16'h0001, 1, 1, 1);
       endfunction
    endclass
 
 
 
    //--------------------------------------------------------------------
-   // Class: rw_5_reg
+   // Class: hsch3_cfg_reg
    // 
    //--------------------------------------------------------------------
 
-   class rw_5_reg extends uvm_reg;
-      `uvm_object_utils(rw_5_reg)
+   class hsch3_cfg_reg extends uvm_reg;
+      `uvm_object_utils(hsch3_cfg_reg)
 
-      rand uvm_reg_field f; 
+      rand uvm_reg_field uplink_test_pattern; 
+      rand uvm_reg_field uplink_interleaver_bypass; 
+      rand uvm_reg_field uplink_fec_bypass; 
+      rand uvm_reg_field uplink_scrambler_rst; 
+      rand uvm_reg_field uplink_scrambler_bypass; 
 
 
       // Function: new
       // 
-      function new(string name = "rw_5_reg");
+      function new(string name = "hsch3_cfg_reg");
          super.new(name, 16, UVM_NO_COVERAGE);
       endfunction
 
@@ -398,28 +456,39 @@ package sc_lec_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
+         uplink_test_pattern = uvm_reg_field::type_id::create("uplink_test_pattern");
+         uplink_interleaver_bypass = uvm_reg_field::type_id::create("uplink_interleaver_bypass");
+         uplink_fec_bypass = uvm_reg_field::type_id::create("uplink_fec_bypass");
+         uplink_scrambler_rst = uvm_reg_field::type_id::create("uplink_scrambler_rst");
+         uplink_scrambler_bypass = uvm_reg_field::type_id::create("uplink_scrambler_bypass");
 
-         f.configure(this, 1, 0, "RW", 0, 1'b0, 1, 1, 0);
+         uplink_test_pattern.configure(this, 4, 4, "RW", 0, 4'h0, 1, 1, 0);
+         uplink_interleaver_bypass.configure(this, 1, 3, "RW", 0, 1'b1, 1, 1, 0);
+         uplink_fec_bypass.configure(this, 1, 2, "RW", 0, 1'b1, 1, 1, 0);
+         uplink_scrambler_rst.configure(this, 1, 1, "RW", 0, 1'b0, 1, 1, 0);
+         uplink_scrambler_bypass.configure(this, 1, 0, "RW", 0, 1'b1, 1, 1, 0);
       endfunction
    endclass
 
 
 
    //--------------------------------------------------------------------
-   // Class: rw_6_reg
+   // Class: hsch3_gwt_cfg_reg
    // 
    //--------------------------------------------------------------------
 
-   class rw_6_reg extends uvm_reg;
-      `uvm_object_utils(rw_6_reg)
+   class hsch3_gwt_cfg_reg extends uvm_reg;
+      `uvm_object_utils(hsch3_gwt_cfg_reg)
 
-      rand uvm_reg_field f; 
+      rand uvm_reg_field gwt_startup_enable; 
+      rand uvm_reg_field dll_confirm_count_select; 
+      rand uvm_reg_field dll_lock_threshold; 
+      rand uvm_reg_field gwt_psi_en; 
 
 
       // Function: new
       // 
-      function new(string name = "rw_6_reg");
+      function new(string name = "hsch3_gwt_cfg_reg");
          super.new(name, 16, UVM_NO_COVERAGE);
       endfunction
 
@@ -427,28 +496,34 @@ package sc_lec_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
+         gwt_startup_enable = uvm_reg_field::type_id::create("gwt_startup_enable");
+         dll_confirm_count_select = uvm_reg_field::type_id::create("dll_confirm_count_select");
+         dll_lock_threshold = uvm_reg_field::type_id::create("dll_lock_threshold");
+         gwt_psi_en = uvm_reg_field::type_id::create("gwt_psi_en");
 
-         f.configure(this, 1, 0, "RW", 0, 1'b0, 1, 1, 0);
+         gwt_startup_enable.configure(this, 1, 9, "RW", 0, 1'b1, 1, 1, 0);
+         dll_confirm_count_select.configure(this, 2, 7, "RW", 0, 2'b01, 1, 1, 0);
+         dll_lock_threshold.configure(this, 6, 1, "RW", 0, 6'b000010, 1, 1, 0);
+         gwt_psi_en.configure(this, 1, 0, "RW", 0, 1'b1, 1, 1, 0);
       endfunction
    endclass
 
 
 
    //--------------------------------------------------------------------
-   // Class: rw_7_reg
+   // Class: hsch3_gwt_lock_status_reg
    // 
    //--------------------------------------------------------------------
 
-   class rw_7_reg extends uvm_reg;
-      `uvm_object_utils(rw_7_reg)
+   class hsch3_gwt_lock_status_reg extends uvm_reg;
+      `uvm_object_utils(hsch3_gwt_lock_status_reg)
 
-      rand uvm_reg_field f; 
+      uvm_reg_field lock_gwt; 
 
 
       // Function: new
       // 
-      function new(string name = "rw_7_reg");
+      function new(string name = "hsch3_gwt_lock_status_reg");
          super.new(name, 16, UVM_NO_COVERAGE);
       endfunction
 
@@ -456,28 +531,28 @@ package sc_lec_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
+         lock_gwt = uvm_reg_field::type_id::create("lock_gwt");
 
-         f.configure(this, 1, 0, "RW", 0, 1'b0, 1, 1, 0);
+         lock_gwt.configure(this, 1, 0, "RO", 0, None, 1, 0, 0);
       endfunction
    endclass
 
 
 
    //--------------------------------------------------------------------
-   // Class: rw_8_reg
+   // Class: hsch3_uplink_pattern_hi_cfg_reg
    // 
    //--------------------------------------------------------------------
 
-   class rw_8_reg extends uvm_reg;
-      `uvm_object_utils(rw_8_reg)
+   class hsch3_uplink_pattern_hi_cfg_reg extends uvm_reg;
+      `uvm_object_utils(hsch3_uplink_pattern_hi_cfg_reg)
 
-      rand uvm_reg_field f; 
+      rand uvm_reg_field constant_test_pattern; 
 
 
       // Function: new
       // 
-      function new(string name = "rw_8_reg");
+      function new(string name = "hsch3_uplink_pattern_hi_cfg_reg");
          super.new(name, 16, UVM_NO_COVERAGE);
       endfunction
 
@@ -485,9 +560,574 @@ package sc_lec_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
+         constant_test_pattern = uvm_reg_field::type_id::create("constant_test_pattern");
 
-         f.configure(this, 1, 0, "RW", 0, 1'b0, 1, 1, 0);
+         constant_test_pattern.configure(this, 16, 0, "RW", 0, 16'h0000, 1, 1, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch3_uplink_pattern_lo_cfg_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch3_uplink_pattern_lo_cfg_reg extends uvm_reg;
+      `uvm_object_utils(hsch3_uplink_pattern_lo_cfg_reg)
+
+      rand uvm_reg_field constant_test_pattern; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch3_uplink_pattern_lo_cfg_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         constant_test_pattern = uvm_reg_field::type_id::create("constant_test_pattern");
+
+         constant_test_pattern.configure(this, 16, 0, "RW", 0, 16'h0001, 1, 1, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch4_cfg_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch4_cfg_reg extends uvm_reg;
+      `uvm_object_utils(hsch4_cfg_reg)
+
+      rand uvm_reg_field uplink_test_pattern; 
+      rand uvm_reg_field uplink_interleaver_bypass; 
+      rand uvm_reg_field uplink_fec_bypass; 
+      rand uvm_reg_field uplink_scrambler_rst; 
+      rand uvm_reg_field uplink_scrambler_bypass; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch4_cfg_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         uplink_test_pattern = uvm_reg_field::type_id::create("uplink_test_pattern");
+         uplink_interleaver_bypass = uvm_reg_field::type_id::create("uplink_interleaver_bypass");
+         uplink_fec_bypass = uvm_reg_field::type_id::create("uplink_fec_bypass");
+         uplink_scrambler_rst = uvm_reg_field::type_id::create("uplink_scrambler_rst");
+         uplink_scrambler_bypass = uvm_reg_field::type_id::create("uplink_scrambler_bypass");
+
+         uplink_test_pattern.configure(this, 4, 4, "RW", 0, 4'h0, 1, 1, 0);
+         uplink_interleaver_bypass.configure(this, 1, 3, "RW", 0, 1'b1, 1, 1, 0);
+         uplink_fec_bypass.configure(this, 1, 2, "RW", 0, 1'b1, 1, 1, 0);
+         uplink_scrambler_rst.configure(this, 1, 1, "RW", 0, 1'b0, 1, 1, 0);
+         uplink_scrambler_bypass.configure(this, 1, 0, "RW", 0, 1'b1, 1, 1, 0);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch4_gwt_cfg_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch4_gwt_cfg_reg extends uvm_reg;
+      `uvm_object_utils(hsch4_gwt_cfg_reg)
+
+      rand uvm_reg_field gwt_startup_enable; 
+      rand uvm_reg_field dll_confirm_count_select; 
+      rand uvm_reg_field dll_lock_threshold; 
+      rand uvm_reg_field gwt_psi_en; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch4_gwt_cfg_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         gwt_startup_enable = uvm_reg_field::type_id::create("gwt_startup_enable");
+         dll_confirm_count_select = uvm_reg_field::type_id::create("dll_confirm_count_select");
+         dll_lock_threshold = uvm_reg_field::type_id::create("dll_lock_threshold");
+         gwt_psi_en = uvm_reg_field::type_id::create("gwt_psi_en");
+
+         gwt_startup_enable.configure(this, 1, 9, "RW", 0, 1'b1, 1, 1, 0);
+         dll_confirm_count_select.configure(this, 2, 7, "RW", 0, 2'b01, 1, 1, 0);
+         dll_lock_threshold.configure(this, 6, 1, "RW", 0, 6'b000010, 1, 1, 0);
+         gwt_psi_en.configure(this, 1, 0, "RW", 0, 1'b1, 1, 1, 0);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch4_gwt_lock_status_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch4_gwt_lock_status_reg extends uvm_reg;
+      `uvm_object_utils(hsch4_gwt_lock_status_reg)
+
+      uvm_reg_field lock_gwt; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch4_gwt_lock_status_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         lock_gwt = uvm_reg_field::type_id::create("lock_gwt");
+
+         lock_gwt.configure(this, 1, 0, "RO", 0, None, 1, 0, 0);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch4_uplink_pattern_hi_cfg_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch4_uplink_pattern_hi_cfg_reg extends uvm_reg;
+      `uvm_object_utils(hsch4_uplink_pattern_hi_cfg_reg)
+
+      rand uvm_reg_field constant_test_pattern; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch4_uplink_pattern_hi_cfg_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         constant_test_pattern = uvm_reg_field::type_id::create("constant_test_pattern");
+
+         constant_test_pattern.configure(this, 16, 0, "RW", 0, 16'h0000, 1, 1, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch4_uplink_pattern_lo_cfg_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch4_uplink_pattern_lo_cfg_reg extends uvm_reg;
+      `uvm_object_utils(hsch4_uplink_pattern_lo_cfg_reg)
+
+      rand uvm_reg_field constant_test_pattern; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch4_uplink_pattern_lo_cfg_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         constant_test_pattern = uvm_reg_field::type_id::create("constant_test_pattern");
+
+         constant_test_pattern.configure(this, 16, 0, "RW", 0, 16'h0001, 1, 1, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch5_cfg_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch5_cfg_reg extends uvm_reg;
+      `uvm_object_utils(hsch5_cfg_reg)
+
+      rand uvm_reg_field uplink_test_pattern; 
+      rand uvm_reg_field uplink_interleaver_bypass; 
+      rand uvm_reg_field uplink_fec_bypass; 
+      rand uvm_reg_field uplink_scrambler_rst; 
+      rand uvm_reg_field uplink_scrambler_bypass; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch5_cfg_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         uplink_test_pattern = uvm_reg_field::type_id::create("uplink_test_pattern");
+         uplink_interleaver_bypass = uvm_reg_field::type_id::create("uplink_interleaver_bypass");
+         uplink_fec_bypass = uvm_reg_field::type_id::create("uplink_fec_bypass");
+         uplink_scrambler_rst = uvm_reg_field::type_id::create("uplink_scrambler_rst");
+         uplink_scrambler_bypass = uvm_reg_field::type_id::create("uplink_scrambler_bypass");
+
+         uplink_test_pattern.configure(this, 4, 4, "RW", 0, 4'h0, 1, 1, 0);
+         uplink_interleaver_bypass.configure(this, 1, 3, "RW", 0, 1'b1, 1, 1, 0);
+         uplink_fec_bypass.configure(this, 1, 2, "RW", 0, 1'b1, 1, 1, 0);
+         uplink_scrambler_rst.configure(this, 1, 1, "RW", 0, 1'b0, 1, 1, 0);
+         uplink_scrambler_bypass.configure(this, 1, 0, "RW", 0, 1'b1, 1, 1, 0);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch5_gwt_cfg_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch5_gwt_cfg_reg extends uvm_reg;
+      `uvm_object_utils(hsch5_gwt_cfg_reg)
+
+      rand uvm_reg_field gwt_startup_enable; 
+      rand uvm_reg_field dll_confirm_count_select; 
+      rand uvm_reg_field dll_lock_threshold; 
+      rand uvm_reg_field gwt_psi_en; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch5_gwt_cfg_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         gwt_startup_enable = uvm_reg_field::type_id::create("gwt_startup_enable");
+         dll_confirm_count_select = uvm_reg_field::type_id::create("dll_confirm_count_select");
+         dll_lock_threshold = uvm_reg_field::type_id::create("dll_lock_threshold");
+         gwt_psi_en = uvm_reg_field::type_id::create("gwt_psi_en");
+
+         gwt_startup_enable.configure(this, 1, 9, "RW", 0, 1'b1, 1, 1, 0);
+         dll_confirm_count_select.configure(this, 2, 7, "RW", 0, 2'b01, 1, 1, 0);
+         dll_lock_threshold.configure(this, 6, 1, "RW", 0, 6'b000010, 1, 1, 0);
+         gwt_psi_en.configure(this, 1, 0, "RW", 0, 1'b1, 1, 1, 0);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch5_gwt_lock_status_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch5_gwt_lock_status_reg extends uvm_reg;
+      `uvm_object_utils(hsch5_gwt_lock_status_reg)
+
+      uvm_reg_field lock_gwt; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch5_gwt_lock_status_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         lock_gwt = uvm_reg_field::type_id::create("lock_gwt");
+
+         lock_gwt.configure(this, 1, 0, "RO", 0, None, 1, 0, 0);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch5_uplink_pattern_hi_cfg_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch5_uplink_pattern_hi_cfg_reg extends uvm_reg;
+      `uvm_object_utils(hsch5_uplink_pattern_hi_cfg_reg)
+
+      rand uvm_reg_field constant_test_pattern; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch5_uplink_pattern_hi_cfg_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         constant_test_pattern = uvm_reg_field::type_id::create("constant_test_pattern");
+
+         constant_test_pattern.configure(this, 16, 0, "RW", 0, 16'h0000, 1, 1, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch5_uplink_pattern_lo_cfg_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch5_uplink_pattern_lo_cfg_reg extends uvm_reg;
+      `uvm_object_utils(hsch5_uplink_pattern_lo_cfg_reg)
+
+      rand uvm_reg_field constant_test_pattern; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch5_uplink_pattern_lo_cfg_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         constant_test_pattern = uvm_reg_field::type_id::create("constant_test_pattern");
+
+         constant_test_pattern.configure(this, 16, 0, "RW", 0, 16'h0001, 1, 1, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch6_cfg_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch6_cfg_reg extends uvm_reg;
+      `uvm_object_utils(hsch6_cfg_reg)
+
+      rand uvm_reg_field uplink_test_pattern; 
+      rand uvm_reg_field uplink_interleaver_bypass; 
+      rand uvm_reg_field uplink_fec_bypass; 
+      rand uvm_reg_field uplink_scrambler_rst; 
+      rand uvm_reg_field uplink_scrambler_bypass; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch6_cfg_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         uplink_test_pattern = uvm_reg_field::type_id::create("uplink_test_pattern");
+         uplink_interleaver_bypass = uvm_reg_field::type_id::create("uplink_interleaver_bypass");
+         uplink_fec_bypass = uvm_reg_field::type_id::create("uplink_fec_bypass");
+         uplink_scrambler_rst = uvm_reg_field::type_id::create("uplink_scrambler_rst");
+         uplink_scrambler_bypass = uvm_reg_field::type_id::create("uplink_scrambler_bypass");
+
+         uplink_test_pattern.configure(this, 4, 4, "RW", 0, 4'h0, 1, 1, 0);
+         uplink_interleaver_bypass.configure(this, 1, 3, "RW", 0, 1'b1, 1, 1, 0);
+         uplink_fec_bypass.configure(this, 1, 2, "RW", 0, 1'b1, 1, 1, 0);
+         uplink_scrambler_rst.configure(this, 1, 1, "RW", 0, 1'b0, 1, 1, 0);
+         uplink_scrambler_bypass.configure(this, 1, 0, "RW", 0, 1'b1, 1, 1, 0);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch6_gwt_cfg_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch6_gwt_cfg_reg extends uvm_reg;
+      `uvm_object_utils(hsch6_gwt_cfg_reg)
+
+      rand uvm_reg_field gwt_startup_enable; 
+      rand uvm_reg_field dll_confirm_count_select; 
+      rand uvm_reg_field dll_lock_threshold; 
+      rand uvm_reg_field gwt_psi_en; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch6_gwt_cfg_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         gwt_startup_enable = uvm_reg_field::type_id::create("gwt_startup_enable");
+         dll_confirm_count_select = uvm_reg_field::type_id::create("dll_confirm_count_select");
+         dll_lock_threshold = uvm_reg_field::type_id::create("dll_lock_threshold");
+         gwt_psi_en = uvm_reg_field::type_id::create("gwt_psi_en");
+
+         gwt_startup_enable.configure(this, 1, 9, "RW", 0, 1'b1, 1, 1, 0);
+         dll_confirm_count_select.configure(this, 2, 7, "RW", 0, 2'b01, 1, 1, 0);
+         dll_lock_threshold.configure(this, 6, 1, "RW", 0, 6'b000010, 1, 1, 0);
+         gwt_psi_en.configure(this, 1, 0, "RW", 0, 1'b1, 1, 1, 0);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch6_gwt_lock_status_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch6_gwt_lock_status_reg extends uvm_reg;
+      `uvm_object_utils(hsch6_gwt_lock_status_reg)
+
+      uvm_reg_field lock_gwt; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch6_gwt_lock_status_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         lock_gwt = uvm_reg_field::type_id::create("lock_gwt");
+
+         lock_gwt.configure(this, 1, 0, "RO", 0, None, 1, 0, 0);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch6_uplink_pattern_hi_cfg_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch6_uplink_pattern_hi_cfg_reg extends uvm_reg;
+      `uvm_object_utils(hsch6_uplink_pattern_hi_cfg_reg)
+
+      rand uvm_reg_field constant_test_pattern; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch6_uplink_pattern_hi_cfg_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         constant_test_pattern = uvm_reg_field::type_id::create("constant_test_pattern");
+
+         constant_test_pattern.configure(this, 16, 0, "RW", 0, 16'h0000, 1, 1, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: hsch6_uplink_pattern_lo_cfg_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class hsch6_uplink_pattern_lo_cfg_reg extends uvm_reg;
+      `uvm_object_utils(hsch6_uplink_pattern_lo_cfg_reg)
+
+      rand uvm_reg_field constant_test_pattern; 
+
+
+      // Function: new
+      // 
+      function new(string name = "hsch6_uplink_pattern_lo_cfg_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         constant_test_pattern = uvm_reg_field::type_id::create("constant_test_pattern");
+
+         constant_test_pattern.configure(this, 16, 0, "RW", 0, 16'h0001, 1, 1, 1);
+      endfunction
+   endclass
+
+
+
+   //--------------------------------------------------------------------
+   // Class: timeout_wdg_cfg_reg
+   // 
+   //--------------------------------------------------------------------
+
+   class timeout_wdg_cfg_reg extends uvm_reg;
+      `uvm_object_utils(timeout_wdg_cfg_reg)
+
+      rand uvm_reg_field timeout_cnt_lock_dagg; 
+      rand uvm_reg_field timeout_cnt_lock_gwt; 
+      rand uvm_reg_field timeout_en; 
+      rand uvm_reg_field watchdog_en; 
+
+
+      // Function: new
+      // 
+      function new(string name = "timeout_wdg_cfg_reg");
+         super.new(name, 16, UVM_NO_COVERAGE);
+      endfunction
+
+
+      // Function: build
+      // 
+      virtual function void build();
+         timeout_cnt_lock_dagg = uvm_reg_field::type_id::create("timeout_cnt_lock_dagg");
+         timeout_cnt_lock_gwt = uvm_reg_field::type_id::create("timeout_cnt_lock_gwt");
+         timeout_en = uvm_reg_field::type_id::create("timeout_en");
+         watchdog_en = uvm_reg_field::type_id::create("watchdog_en");
+
+         timeout_cnt_lock_dagg.configure(this, 8, 7, "RW", 0, 8'hfe, 1, 1, 0);
+         timeout_cnt_lock_gwt.configure(this, 5, 2, "RW", 0, 5'b11110, 1, 1, 0);
+         timeout_en.configure(this, 1, 1, "RW", 0, 1'b1, 1, 1, 0);
+         watchdog_en.configure(this, 1, 0, "RW", 0, 1'b1, 1, 1, 0);
       endfunction
    endclass
 
@@ -506,22 +1146,39 @@ package sc_lec_regs_pkg;
    class sc_lec_reg_block extends uvm_reg_block;
       `uvm_object_utils(sc_lec_reg_block)
 
-      rand rw_1_reg rw_1; 
-      rand rw_2_reg rw_2; 
-      rand rw_3_reg rw_3; 
-      rand rw_4_reg rw_4; 
-      rand rw_5_reg rw_5; 
-      rand rw_6_reg rw_6; 
-      rand rw_7_reg rw_7; 
-      rand rw_8_reg rw_8; 
-      rand ro_1_reg ro_1; 
-      rand ro_2_reg ro_2; 
-      rand ro_3_reg ro_3; 
-      rand ro_4_reg ro_4; 
-      rand ro_5_reg ro_5; 
-      rand ro_6_reg ro_6; 
-      rand ro_7_reg ro_7; 
-      rand ro_8_reg ro_8; 
+      rand data_router_4_0_cfg_reg data_router_4_0_cfg; 
+      rand data_router_5_cfg_reg data_router_5_cfg; 
+      rand timeout_wdg_cfg_reg timeout_wdg_cfg; 
+      rand hsch1_cfg_reg hsch1_cfg; 
+      rand hsch1_uplink_pattern_hi_cfg_reg hsch1_uplink_pattern_hi_cfg; 
+      rand hsch1_uplink_pattern_lo_cfg_reg hsch1_uplink_pattern_lo_cfg; 
+      rand hsch1_gwt_cfg_reg hsch1_gwt_cfg; 
+      rand hsch1_gwt_lock_status_reg hsch1_gwt_lock_status; 
+      rand hsch2_cfg_reg hsch2_cfg; 
+      rand hsch2_uplink_pattern_hi_cfg_reg hsch2_uplink_pattern_hi_cfg; 
+      rand hsch2_uplink_pattern_lo_cfg_reg hsch2_uplink_pattern_lo_cfg; 
+      rand hsch2_gwt_cfg_reg hsch2_gwt_cfg; 
+      rand hsch2_gwt_lock_status_reg hsch2_gwt_lock_status; 
+      rand hsch3_cfg_reg hsch3_cfg; 
+      rand hsch3_uplink_pattern_hi_cfg_reg hsch3_uplink_pattern_hi_cfg; 
+      rand hsch3_uplink_pattern_lo_cfg_reg hsch3_uplink_pattern_lo_cfg; 
+      rand hsch3_gwt_cfg_reg hsch3_gwt_cfg; 
+      rand hsch3_gwt_lock_status_reg hsch3_gwt_lock_status; 
+      rand hsch4_cfg_reg hsch4_cfg; 
+      rand hsch4_uplink_pattern_hi_cfg_reg hsch4_uplink_pattern_hi_cfg; 
+      rand hsch4_uplink_pattern_lo_cfg_reg hsch4_uplink_pattern_lo_cfg; 
+      rand hsch4_gwt_cfg_reg hsch4_gwt_cfg; 
+      rand hsch4_gwt_lock_status_reg hsch4_gwt_lock_status; 
+      rand hsch5_cfg_reg hsch5_cfg; 
+      rand hsch5_uplink_pattern_hi_cfg_reg hsch5_uplink_pattern_hi_cfg; 
+      rand hsch5_uplink_pattern_lo_cfg_reg hsch5_uplink_pattern_lo_cfg; 
+      rand hsch5_gwt_cfg_reg hsch5_gwt_cfg; 
+      rand hsch5_gwt_lock_status_reg hsch5_gwt_lock_status; 
+      rand hsch6_cfg_reg hsch6_cfg; 
+      rand hsch6_uplink_pattern_hi_cfg_reg hsch6_uplink_pattern_hi_cfg; 
+      rand hsch6_uplink_pattern_lo_cfg_reg hsch6_uplink_pattern_lo_cfg; 
+      rand hsch6_gwt_cfg_reg hsch6_gwt_cfg; 
+      rand hsch6_gwt_lock_status_reg hsch6_gwt_lock_status; 
 
       uvm_reg_map sc_lec_reg_block_map; 
 
@@ -536,89 +1193,174 @@ package sc_lec_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         rw_1 = rw_1_reg::type_id::create("rw_1");
-         rw_1.configure(this);
-         rw_1.build();
+         data_router_4_0_cfg = data_router_4_0_cfg_reg::type_id::create("data_router_4_0_cfg");
+         data_router_4_0_cfg.configure(this);
+         data_router_4_0_cfg.build();
 
-         rw_2 = rw_2_reg::type_id::create("rw_2");
-         rw_2.configure(this);
-         rw_2.build();
+         data_router_5_cfg = data_router_5_cfg_reg::type_id::create("data_router_5_cfg");
+         data_router_5_cfg.configure(this);
+         data_router_5_cfg.build();
 
-         rw_3 = rw_3_reg::type_id::create("rw_3");
-         rw_3.configure(this);
-         rw_3.build();
+         timeout_wdg_cfg = timeout_wdg_cfg_reg::type_id::create("timeout_wdg_cfg");
+         timeout_wdg_cfg.configure(this);
+         timeout_wdg_cfg.build();
 
-         rw_4 = rw_4_reg::type_id::create("rw_4");
-         rw_4.configure(this);
-         rw_4.build();
+         hsch1_cfg = hsch1_cfg_reg::type_id::create("hsch1_cfg");
+         hsch1_cfg.configure(this);
+         hsch1_cfg.build();
 
-         rw_5 = rw_5_reg::type_id::create("rw_5");
-         rw_5.configure(this);
-         rw_5.build();
+         hsch1_uplink_pattern_hi_cfg = hsch1_uplink_pattern_hi_cfg_reg::type_id::create("hsch1_uplink_pattern_hi_cfg");
+         hsch1_uplink_pattern_hi_cfg.configure(this);
+         hsch1_uplink_pattern_hi_cfg.build();
 
-         rw_6 = rw_6_reg::type_id::create("rw_6");
-         rw_6.configure(this);
-         rw_6.build();
+         hsch1_uplink_pattern_lo_cfg = hsch1_uplink_pattern_lo_cfg_reg::type_id::create("hsch1_uplink_pattern_lo_cfg");
+         hsch1_uplink_pattern_lo_cfg.configure(this);
+         hsch1_uplink_pattern_lo_cfg.build();
 
-         rw_7 = rw_7_reg::type_id::create("rw_7");
-         rw_7.configure(this);
-         rw_7.build();
+         hsch1_gwt_cfg = hsch1_gwt_cfg_reg::type_id::create("hsch1_gwt_cfg");
+         hsch1_gwt_cfg.configure(this);
+         hsch1_gwt_cfg.build();
 
-         rw_8 = rw_8_reg::type_id::create("rw_8");
-         rw_8.configure(this);
-         rw_8.build();
+         hsch1_gwt_lock_status = hsch1_gwt_lock_status_reg::type_id::create("hsch1_gwt_lock_status");
+         hsch1_gwt_lock_status.configure(this);
+         hsch1_gwt_lock_status.build();
 
-         ro_1 = ro_1_reg::type_id::create("ro_1");
-         ro_1.configure(this);
-         ro_1.build();
+         hsch2_cfg = hsch2_cfg_reg::type_id::create("hsch2_cfg");
+         hsch2_cfg.configure(this);
+         hsch2_cfg.build();
 
-         ro_2 = ro_2_reg::type_id::create("ro_2");
-         ro_2.configure(this);
-         ro_2.build();
+         hsch2_uplink_pattern_hi_cfg = hsch2_uplink_pattern_hi_cfg_reg::type_id::create("hsch2_uplink_pattern_hi_cfg");
+         hsch2_uplink_pattern_hi_cfg.configure(this);
+         hsch2_uplink_pattern_hi_cfg.build();
 
-         ro_3 = ro_3_reg::type_id::create("ro_3");
-         ro_3.configure(this);
-         ro_3.build();
+         hsch2_uplink_pattern_lo_cfg = hsch2_uplink_pattern_lo_cfg_reg::type_id::create("hsch2_uplink_pattern_lo_cfg");
+         hsch2_uplink_pattern_lo_cfg.configure(this);
+         hsch2_uplink_pattern_lo_cfg.build();
 
-         ro_4 = ro_4_reg::type_id::create("ro_4");
-         ro_4.configure(this);
-         ro_4.build();
+         hsch2_gwt_cfg = hsch2_gwt_cfg_reg::type_id::create("hsch2_gwt_cfg");
+         hsch2_gwt_cfg.configure(this);
+         hsch2_gwt_cfg.build();
 
-         ro_5 = ro_5_reg::type_id::create("ro_5");
-         ro_5.configure(this);
-         ro_5.build();
+         hsch2_gwt_lock_status = hsch2_gwt_lock_status_reg::type_id::create("hsch2_gwt_lock_status");
+         hsch2_gwt_lock_status.configure(this);
+         hsch2_gwt_lock_status.build();
 
-         ro_6 = ro_6_reg::type_id::create("ro_6");
-         ro_6.configure(this);
-         ro_6.build();
+         hsch3_cfg = hsch3_cfg_reg::type_id::create("hsch3_cfg");
+         hsch3_cfg.configure(this);
+         hsch3_cfg.build();
 
-         ro_7 = ro_7_reg::type_id::create("ro_7");
-         ro_7.configure(this);
-         ro_7.build();
+         hsch3_uplink_pattern_hi_cfg = hsch3_uplink_pattern_hi_cfg_reg::type_id::create("hsch3_uplink_pattern_hi_cfg");
+         hsch3_uplink_pattern_hi_cfg.configure(this);
+         hsch3_uplink_pattern_hi_cfg.build();
 
-         ro_8 = ro_8_reg::type_id::create("ro_8");
-         ro_8.configure(this);
-         ro_8.build();
+         hsch3_uplink_pattern_lo_cfg = hsch3_uplink_pattern_lo_cfg_reg::type_id::create("hsch3_uplink_pattern_lo_cfg");
+         hsch3_uplink_pattern_lo_cfg.configure(this);
+         hsch3_uplink_pattern_lo_cfg.build();
+
+         hsch3_gwt_cfg = hsch3_gwt_cfg_reg::type_id::create("hsch3_gwt_cfg");
+         hsch3_gwt_cfg.configure(this);
+         hsch3_gwt_cfg.build();
+
+         hsch3_gwt_lock_status = hsch3_gwt_lock_status_reg::type_id::create("hsch3_gwt_lock_status");
+         hsch3_gwt_lock_status.configure(this);
+         hsch3_gwt_lock_status.build();
+
+         hsch4_cfg = hsch4_cfg_reg::type_id::create("hsch4_cfg");
+         hsch4_cfg.configure(this);
+         hsch4_cfg.build();
+
+         hsch4_uplink_pattern_hi_cfg = hsch4_uplink_pattern_hi_cfg_reg::type_id::create("hsch4_uplink_pattern_hi_cfg");
+         hsch4_uplink_pattern_hi_cfg.configure(this);
+         hsch4_uplink_pattern_hi_cfg.build();
+
+         hsch4_uplink_pattern_lo_cfg = hsch4_uplink_pattern_lo_cfg_reg::type_id::create("hsch4_uplink_pattern_lo_cfg");
+         hsch4_uplink_pattern_lo_cfg.configure(this);
+         hsch4_uplink_pattern_lo_cfg.build();
+
+         hsch4_gwt_cfg = hsch4_gwt_cfg_reg::type_id::create("hsch4_gwt_cfg");
+         hsch4_gwt_cfg.configure(this);
+         hsch4_gwt_cfg.build();
+
+         hsch4_gwt_lock_status = hsch4_gwt_lock_status_reg::type_id::create("hsch4_gwt_lock_status");
+         hsch4_gwt_lock_status.configure(this);
+         hsch4_gwt_lock_status.build();
+
+         hsch5_cfg = hsch5_cfg_reg::type_id::create("hsch5_cfg");
+         hsch5_cfg.configure(this);
+         hsch5_cfg.build();
+
+         hsch5_uplink_pattern_hi_cfg = hsch5_uplink_pattern_hi_cfg_reg::type_id::create("hsch5_uplink_pattern_hi_cfg");
+         hsch5_uplink_pattern_hi_cfg.configure(this);
+         hsch5_uplink_pattern_hi_cfg.build();
+
+         hsch5_uplink_pattern_lo_cfg = hsch5_uplink_pattern_lo_cfg_reg::type_id::create("hsch5_uplink_pattern_lo_cfg");
+         hsch5_uplink_pattern_lo_cfg.configure(this);
+         hsch5_uplink_pattern_lo_cfg.build();
+
+         hsch5_gwt_cfg = hsch5_gwt_cfg_reg::type_id::create("hsch5_gwt_cfg");
+         hsch5_gwt_cfg.configure(this);
+         hsch5_gwt_cfg.build();
+
+         hsch5_gwt_lock_status = hsch5_gwt_lock_status_reg::type_id::create("hsch5_gwt_lock_status");
+         hsch5_gwt_lock_status.configure(this);
+         hsch5_gwt_lock_status.build();
+
+         hsch6_cfg = hsch6_cfg_reg::type_id::create("hsch6_cfg");
+         hsch6_cfg.configure(this);
+         hsch6_cfg.build();
+
+         hsch6_uplink_pattern_hi_cfg = hsch6_uplink_pattern_hi_cfg_reg::type_id::create("hsch6_uplink_pattern_hi_cfg");
+         hsch6_uplink_pattern_hi_cfg.configure(this);
+         hsch6_uplink_pattern_hi_cfg.build();
+
+         hsch6_uplink_pattern_lo_cfg = hsch6_uplink_pattern_lo_cfg_reg::type_id::create("hsch6_uplink_pattern_lo_cfg");
+         hsch6_uplink_pattern_lo_cfg.configure(this);
+         hsch6_uplink_pattern_lo_cfg.build();
+
+         hsch6_gwt_cfg = hsch6_gwt_cfg_reg::type_id::create("hsch6_gwt_cfg");
+         hsch6_gwt_cfg.configure(this);
+         hsch6_gwt_cfg.build();
+
+         hsch6_gwt_lock_status = hsch6_gwt_lock_status_reg::type_id::create("hsch6_gwt_lock_status");
+         hsch6_gwt_lock_status.configure(this);
+         hsch6_gwt_lock_status.build();
 
          sc_lec_reg_block_map = create_map("sc_lec_reg_block_map", 'h0, 2, UVM_LITTLE_ENDIAN, 1);
          default_map = sc_lec_reg_block_map;
 
-         sc_lec_reg_block_map.add_reg(rw_1, 'h0, "RW");
-         sc_lec_reg_block_map.add_reg(rw_2, 'h1, "RW");
-         sc_lec_reg_block_map.add_reg(rw_3, 'h2, "RW");
-         sc_lec_reg_block_map.add_reg(rw_4, 'h3, "RW");
-         sc_lec_reg_block_map.add_reg(rw_5, 'h4, "RW");
-         sc_lec_reg_block_map.add_reg(rw_6, 'h5, "RW");
-         sc_lec_reg_block_map.add_reg(rw_7, 'h6, "RW");
-         sc_lec_reg_block_map.add_reg(rw_8, 'h7, "RW");
-         sc_lec_reg_block_map.add_reg(ro_1, 'h8, "RO");
-         sc_lec_reg_block_map.add_reg(ro_2, 'h9, "RO");
-         sc_lec_reg_block_map.add_reg(ro_3, 'ha, "RO");
-         sc_lec_reg_block_map.add_reg(ro_4, 'hb, "RO");
-         sc_lec_reg_block_map.add_reg(ro_5, 'hc, "RO");
-         sc_lec_reg_block_map.add_reg(ro_6, 'hd, "RO");
-         sc_lec_reg_block_map.add_reg(ro_7, 'he, "RO");
-         sc_lec_reg_block_map.add_reg(ro_8, 'hf, "RO");
+         sc_lec_reg_block_map.add_reg(data_router_4_0_cfg, 'h0, "RW");
+         sc_lec_reg_block_map.add_reg(data_router_5_cfg, 'h1, "RW");
+         sc_lec_reg_block_map.add_reg(timeout_wdg_cfg, 'h2, "RW");
+         sc_lec_reg_block_map.add_reg(hsch1_cfg, 'h3, "RW");
+         sc_lec_reg_block_map.add_reg(hsch1_uplink_pattern_hi_cfg, 'h4, "RW");
+         sc_lec_reg_block_map.add_reg(hsch1_uplink_pattern_lo_cfg, 'h5, "RW");
+         sc_lec_reg_block_map.add_reg(hsch1_gwt_cfg, 'h6, "RW");
+         sc_lec_reg_block_map.add_reg(hsch1_gwt_lock_status, 'h7, "RO");
+         sc_lec_reg_block_map.add_reg(hsch2_cfg, 'h8, "RW");
+         sc_lec_reg_block_map.add_reg(hsch2_uplink_pattern_hi_cfg, 'h9, "RW");
+         sc_lec_reg_block_map.add_reg(hsch2_uplink_pattern_lo_cfg, 'ha, "RW");
+         sc_lec_reg_block_map.add_reg(hsch2_gwt_cfg, 'hb, "RW");
+         sc_lec_reg_block_map.add_reg(hsch2_gwt_lock_status, 'hc, "RO");
+         sc_lec_reg_block_map.add_reg(hsch3_cfg, 'hd, "RW");
+         sc_lec_reg_block_map.add_reg(hsch3_uplink_pattern_hi_cfg, 'he, "RW");
+         sc_lec_reg_block_map.add_reg(hsch3_uplink_pattern_lo_cfg, 'hf, "RW");
+         sc_lec_reg_block_map.add_reg(hsch3_gwt_cfg, 'h10, "RW");
+         sc_lec_reg_block_map.add_reg(hsch3_gwt_lock_status, 'h11, "RO");
+         sc_lec_reg_block_map.add_reg(hsch4_cfg, 'h12, "RW");
+         sc_lec_reg_block_map.add_reg(hsch4_uplink_pattern_hi_cfg, 'h13, "RW");
+         sc_lec_reg_block_map.add_reg(hsch4_uplink_pattern_lo_cfg, 'h14, "RW");
+         sc_lec_reg_block_map.add_reg(hsch4_gwt_cfg, 'h15, "RW");
+         sc_lec_reg_block_map.add_reg(hsch4_gwt_lock_status, 'h16, "RO");
+         sc_lec_reg_block_map.add_reg(hsch5_cfg, 'h17, "RW");
+         sc_lec_reg_block_map.add_reg(hsch5_uplink_pattern_hi_cfg, 'h18, "RW");
+         sc_lec_reg_block_map.add_reg(hsch5_uplink_pattern_lo_cfg, 'h19, "RW");
+         sc_lec_reg_block_map.add_reg(hsch5_gwt_cfg, 'h1a, "RW");
+         sc_lec_reg_block_map.add_reg(hsch5_gwt_lock_status, 'h1b, "RO");
+         sc_lec_reg_block_map.add_reg(hsch6_cfg, 'h1c, "RW");
+         sc_lec_reg_block_map.add_reg(hsch6_uplink_pattern_hi_cfg, 'h1d, "RW");
+         sc_lec_reg_block_map.add_reg(hsch6_uplink_pattern_lo_cfg, 'h1e, "RW");
+         sc_lec_reg_block_map.add_reg(hsch6_gwt_cfg, 'h1f, "RW");
+         sc_lec_reg_block_map.add_reg(hsch6_gwt_lock_status, 'h20, "RO");
 
          lock_model();
       endfunction

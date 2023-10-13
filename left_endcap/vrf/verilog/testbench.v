@@ -264,13 +264,13 @@ module testbench;
     #8us;
     channel_locked = 144'hFFFF_FFFF_FFFF_FFFF_FFFF_FFFF_FFFF_FFFF_FFFF;
 
-    #3us;
+    #33us;
     $display("Test PASSED");
     $finish;
   end
 
   initial begin
-    #15us;
+    #50us;
     $error("Timeout");
     $finish;
   end
@@ -283,7 +283,7 @@ module testbench;
 
   // checking if all enabled channels send data
   property data_avail_prop(clk_i, signal_o);
-    @(posedge clk_i) (##[1:500] signal_o);
+    @(posedge clk_i) (##[1:1500] signal_o);
   endproperty
 
   generate

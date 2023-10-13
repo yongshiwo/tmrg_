@@ -222,35 +222,35 @@ module PhaseGenWrapper (
       .serial_data_lr5_i(serial_data_lr5_i),
 
       // Delay line outputs
-      .gen_phases_ch0_lr0_o(gen_phase_ch0_lr0_o),
-      .gen_phases_ch1_lr0_o(gen_phase_ch1_lr0_o),
-      .gen_phases_ch2_lr0_o(gen_phase_ch2_lr0_o),
-      .gen_phases_ch3_lr0_o(gen_phase_ch3_lr0_o),
+      .gen_phases_ch0_lr0_o(gen_phases_ch0_lr0_o),
+      .gen_phases_ch1_lr0_o(gen_phases_ch1_lr0_o),
+      .gen_phases_ch2_lr0_o(gen_phases_ch2_lr0_o),
+      .gen_phases_ch3_lr0_o(gen_phases_ch3_lr0_o),
 
-      .gen_phases_ch0_lr1_o(gen_phase_ch0_lr1_o),
-      .gen_phases_ch1_lr1_o(gen_phase_ch1_lr1_o),
-      .gen_phases_ch2_lr1_o(gen_phase_ch2_lr1_o),
-      .gen_phases_ch3_lr1_o(gen_phase_ch3_lr1_o),
+      .gen_phases_ch0_lr1_o(gen_phases_ch0_lr1_o),
+      .gen_phases_ch1_lr1_o(gen_phases_ch1_lr1_o),
+      .gen_phases_ch2_lr1_o(gen_phases_ch2_lr1_o),
+      .gen_phases_ch3_lr1_o(gen_phases_ch3_lr1_o),
 
-      .gen_phases_ch0_lr2_o(gen_phase_ch0_lr2_o),
-      .gen_phases_ch1_lr2_o(gen_phase_ch1_lr2_o),
-      .gen_phases_ch2_lr2_o(gen_phase_ch2_lr2_o),
-      .gen_phases_ch3_lr2_o(gen_phase_ch3_lr2_o),
+      .gen_phases_ch0_lr2_o(gen_phases_ch0_lr2_o),
+      .gen_phases_ch1_lr2_o(gen_phases_ch1_lr2_o),
+      .gen_phases_ch2_lr2_o(gen_phases_ch2_lr2_o),
+      .gen_phases_ch3_lr2_o(gen_phases_ch3_lr2_o),
 
-      .gen_phases_ch0_lr3_o(gen_phase_ch0_lr3_o),
-      .gen_phases_ch1_lr3_o(gen_phase_ch1_lr3_o),
-      .gen_phases_ch2_lr3_o(gen_phase_ch2_lr3_o),
-      .gen_phases_ch3_lr3_o(gen_phase_ch3_lr3_o),
+      .gen_phases_ch0_lr3_o(gen_phases_ch0_lr3_o),
+      .gen_phases_ch1_lr3_o(gen_phases_ch1_lr3_o),
+      .gen_phases_ch2_lr3_o(gen_phases_ch2_lr3_o),
+      .gen_phases_ch3_lr3_o(gen_phases_ch3_lr3_o),
 
-      .gen_phases_ch0_lr4_o(gen_phase_ch0_lr4_o),
-      .gen_phases_ch1_lr4_o(gen_phase_ch1_lr4_o),
-      .gen_phases_ch2_lr4_o(gen_phase_ch2_lr4_o),
-      .gen_phases_ch3_lr4_o(gen_phase_ch3_lr4_o),
+      .gen_phases_ch0_lr4_o(gen_phases_ch0_lr4_o),
+      .gen_phases_ch1_lr4_o(gen_phases_ch1_lr4_o),
+      .gen_phases_ch2_lr4_o(gen_phases_ch2_lr4_o),
+      .gen_phases_ch3_lr4_o(gen_phases_ch3_lr4_o),
 
-      .gen_phases_ch0_lr5_o(gen_phase_ch0_lr5_o),
-      .gen_phases_ch1_lr5_o(gen_phase_ch1_lr5_o),
-      .gen_phases_ch2_lr5_o(gen_phase_ch2_lr5_o),
-      .gen_phases_ch3_lr5_o(gen_phase_ch3_lr5_o)
+      .gen_phases_ch0_lr5_o(gen_phases_ch0_lr5_o),
+      .gen_phases_ch1_lr5_o(gen_phases_ch1_lr5_o),
+      .gen_phases_ch2_lr5_o(gen_phases_ch2_lr5_o),
+      .gen_phases_ch3_lr5_o(gen_phases_ch3_lr5_o)
   );
 
 endmodule

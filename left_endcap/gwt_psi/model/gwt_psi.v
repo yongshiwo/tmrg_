@@ -39,15 +39,17 @@ module gwt_psi (
   reg [3:0] cnt;
 
   // PLL analog macro cell
-
+  reg dllLate_rndm;
   parameter BasePeriodFs = 25_000_000.0;
   reg pll_clk10G24;  // if this model needs to be synthesized, this signal has to come from outside
   initial pll_clk10G24 = 0;
   always #(BasePeriodFs / 256 / 2) pll_clk10G24 = !pll_clk10G24;
 
   always @(posedge pll_clk10G24) begin
-    if (!RN_dig) cnt <= #1 4'd0;
-    else cnt <= #1 cnt + 4'd1;
+    if (!RN_dig) begin
+      cnt <= #1 4'd0;
+      dllLate_rndm <= #1 0;
+    end else cnt <= #1 cnt + 4'd1;
   end
 
   assign pll_clk640M = cnt[3];
@@ -96,7 +98,7 @@ module gwt_psi (
   );
 
   // DLL late simulator
-  reg dllLate_rndm;
+
   always @(posedge pll_clk640M) begin
     if (!RN_dig) dllLate_rndm <= #1 0;
     else dllLate_rndm <= #1 !dllLate_rndm;

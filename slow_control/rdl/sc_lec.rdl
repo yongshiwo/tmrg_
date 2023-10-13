@@ -4,13 +4,36 @@ addrmap sc_lec {
     default hw = r;
     default regwidth = 16;
 
-    <% for( $n = 1; $n <= 3; $n += 1 ) { %>
     reg {
         field {
-            desc = "Enables watchdog in high speed channel";
+            desc = "Selects a number of data group from data aggregator to be directed to a hi speed channel";
+        } mux0[3] = 3'b000;
+        field {
+            desc = "Selects a number of data group from data aggregator to be directed to a hi speed channel";
+        } mux1[3] = 3'b001;
+        field {
+            desc = "Selects a number of data group from data aggregator to be directed to a hi speed channel";
+        } mux2[3] = 3'b010;
+        field {
+            desc = "Selects a number of data group from data aggregator to be directed to a hi speed channel";
+        } mux3[3] = 3'b011;
+        field {
+            desc = "Selects a number of data group from data aggregator to be directed to a hi speed channel";
+        } mux4[3] = 3'b100;
+    } data_router_4_0_cfg;
+
+    reg {
+        field {
+            desc = "Selects a number of data group from data aggregator to be directed to a hi speed channel";
+        } mux5[3] = 3'b101;
+    } data_router_5_cfg;
+
+    reg {
+        field {
+            desc = "Enables watchdog in left endcap";
         } watchdog_en[1] = 1'b1;
         field {
-            desc = "Enables timeout in high speed channel";
+            desc = "Enables timeout in left endcap";
         } timeout_en[1] = 1'b1;
         field {
             desc = "Sets timeout counter value used while waiting for GWT-PSI lock";
@@ -18,56 +41,13 @@ addrmap sc_lec {
         field {
             desc = "Sets timeout counter value used while waiting for data aggregator lock";
         } timeout_cnt_lock_dagg[8] = 8'b1111_1110;
-    } hsch<%=$n%>_start_cfg;
+    } timeout_wdg_cfg;
+
+
+    <% for( $n = 1; $n <= 6; $n += 1 ) { %>
+
 
     reg {
-        field {
-            desc = "Each bit enables one channel from 16-1 range in data aggregator.";
-        } enable_channel[16] = 16'hFFFF;
-    } hsch<%=$n%>_en_16_1;
-
-    reg {
-        <% for( $m = 1; $m <= 6; $m += 1 ) { %>
-        field {
-            desc = "Sets tracking mode for line receiver: 2'd0 - FixedPhase; 2'd1 - AutoStartup; 2'd2 - Continuous; 2'd3 - ContinousInitialPhase.";
-        } track_mode_lr<%=$m%>[2] = 2'b01;
-        <% } %>
-    } hsch<%=$n%>_lr_mode;
-
-    reg {
-        <% for( $m = 1; $m <= 4; $m += 1 ) { %>
-        field {
-            desc = "Each bit corresponds to single channel in line receiver. When asserted it forces the channel to re-start phase locking process.";
-        } train_channel_lr<%=$m%>[4] = 4'b0000;
-        <% } %>
-    } hsch<%=$n%>_train_lr_4_1;
-
-    reg {
-        <% for( $m = 5; $m <= 6; $m += 1 ) { %>
-        field {
-            desc = "Each bit corresponds to single channel in line receiver. When asserted it forces the channel to re-start phase locking process.";
-        } train_channel_lr<%=$m%>[4] = 4'b0000;
-        <% } %>
-        field {
-            desc = "Each bit enables one channel from 24-17 range in data aggregator.";
-        } enable_channel[8] = 8'hFF;
-    } hsch<%=$n%>_train_lr_6_5_en_24_17;
-
-    <% for( $m = 1; $m <= 6; $m += 1 ) { %>
-    reg {
-        field {
-            desc = "Set initial phase for channels in line receiver. Each 4 bit nibble corresponds to a single channel.";
-        } phase_set_lr<%=$m%>[16] = 16'b0010_0010_0010_0010;
-    } hsch<%=$n%>_phase_lr<%=$m%>;
-    <% } %>
-
-    reg {
-        field {
-            desc = "Enables data gating in data aggregator";
-        } data_gating_en[1] = 1'b1;
-        field {
-            desc = "When asserted it prevents data aggregator from unlock in the continuous tracking mode";
-        } re_init_en[1] = 1'b1;
         field {
             desc = "Enables bypassing of data scrambling in uplink";
         } uplink_scrambler_bypass[1] = 1'b1;
@@ -91,14 +71,14 @@ addrmap sc_lec {
             desc = "Sets the high byte of constant test pattern word";
         } constant_test_pattern[16] = 16'h0000;
 
-    } hsch<%=$n%>_uplink_pattern_hi;
+    } hsch<%=$n%>_uplink_pattern_hi_cfg;
 
     reg {
         field {
             desc = "Sets the low byte of constant test pattern word";
         } constant_test_pattern[16] = 16'h0001;
 
-    } hsch<%=$n%>_uplink_pattern_lo;
+    } hsch<%=$n%>_uplink_pattern_lo_cfg;
 
     reg {
         field {
@@ -118,93 +98,11 @@ addrmap sc_lec {
 
     reg {
         field {
-            desc = "Sets the counter for prbs checker";
-        } prbs_cnt[4] = 4'hF;
-        field {
-            desc = "Each bit sets the prbs mode for one line receiver: {lr6, lr5, lr4, lr3, lr2, lr1}";
-        } prbs_mode[6] = 6'd0;
-        field {
-            desc = "Each bit enables prbs checker in one line receiver: {lr6, lr5, lr4, lr3, lr2, lr1}";
-        } prbs_on[6] = 6'd0;
-
-    } hsch<%=$n%>_prbs_cfg;
-
-    reg {
-        field {
-            sw = r;
-            hw = rw;
-            desc = "GWT-PSI timeout counter";
-        } timeout_count_gwt_psi[5];
-        field {
-            sw = r;
-            hw = rw;
-            desc = "Data aggregator timeout counter";
-        } timeout_count_data_agg[8];
-    } hsch<%=$n%>_start_status;
-
-    <% for( $m = 1; $m <= 6; $m += 1 ) { %>
-    reg {
-        field {
-            sw = r;
-            hw = rw;
-            desc = "Phase chosen in line receiver. Each 4 bit nibble corresponds to a single channel";
-        } phase_get_lr[16];
-    } hsch<%=$n%>_lr<%=$m%>;
-    <% } %>
-
-    reg {
-        field {
-            sw = r;
-            hw = rw;
-            desc = "Lock status of channels 16-1 in data aggregator: {ch16, ..., ch1}";
-        } lock[16];
-    } hsch<%=$n%>_lock_16_1;
-
-    reg {
-        field {
             sw = r;
             hw = rw;
             desc = "Lock status of GWT-PSI serializer";
         } lock_gwt[1];
-        field {
-            sw = r;
-            hw = rw;
-            desc = "Lock status of channels 24-17 in data aggregator: {ch24, ..., ch17}";
-        } lock[8];
-    } hsch<%=$n%>_lock_gwt_24_17;
-
-    reg {
-        <% for( $m = 1; $m <= 4; $m += 1 ) { %>
-        field {
-            sw = r;
-            hw = rw;
-            desc = "PRBS checker error status in line receiver. Each bit corresponds to a single channel in line receiver: {ch4, ch3, ch2, ch1}";
-        } prbs_error_lr<%=$m%>[4];
-        <% } %>
-    } hsch<%=$n%>_prbs_lr_4_1;
-
-    reg {
-        <% for( $m = 5; $m <= 6; $m += 1 ) { %>
-        field {
-            sw = r;
-            hw = rw;
-            desc = "PRBS checker error status in line receiver. Each bit corresponds to a single channel in line receiver: {ch4, ch3, ch2, ch1}";
-        } prbs_error_lr<%=$m%>[4];
-        <% } %>
-        field {
-            sw = r;
-            hw = rw;
-            desc = "PRBS checker valid signal stating that the test was succesful: {ch24, ..., ch17}";
-        } prbs_valid_ch24_ch17[8];
-    } hsch<%=$n%>_prbs_lr_6_5_valid_24_17;
-
-    reg {
-        field {
-            sw = r;
-            hw = rw;
-            desc = "PRBS checker valid signal stating that the test was succesful: {ch16, ..., ch1}";
-        } prbs_valid_ch16_ch1[16];
-    } hsch<%=$n%>_prbs_valid_16_1;
+    } hsch<%=$n%>_gwt_lock_status;
 
     <% } %>
 };
