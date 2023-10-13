@@ -1,0 +1,59 @@
+"""
+Left endcap UVM env
+"""
+from tmake import env, test
+
+env(
+    name        = "lec_uvm_env",
+    desc        = "LEC UVM Env that is reusable in MOSAIX",
+    vrf_files   = [
+        "env/lec_env_pkg.sv",
+        "tb/lec_tb_if.sv",
+        "tb/lec_tb_hvl.sv",
+    ],
+    vrf_incdirs = [
+        "env",
+        "env/seqlib",
+    ],
+)
+
+env(
+    name            = "lec_uvm_top",
+    desc            = "Tmake Env for LEC uvm tests",
+    default_sim     = "xcelium",
+    vrf_framework   = "uvm",
+    target          = "lec",
+    includes        = [
+        "lec_uvm_env",
+        "slow_control_uvc",
+    ],
+    vrf_files       = [
+        "tests/lec_tests_pkg.sv",
+        "tb/lec_tb_hdl.sv",
+        "tb/lec_tb_top.sv",
+    ],
+    vrf_incdirs     = [
+        "tests",
+    ],
+    vrf_options     = {
+        "xcelium":[
+            "-access +rw",
+            "-64bit",
+            "-uvmhome CDNS-1.2",
+            "-top lec_env_pkg",
+            "-top lec_tests_pkg",
+            "-top uvm_pkg",
+            "-top lec_tb_top",
+        ],
+    },
+    vrf_defines     = [
+        "NTC",
+        "RECREM"
+    ],
+)
+
+test(
+    name                = "AliveTest",
+    includes            = ["lec_uvm_top"],
+    vrf_framework_top   = "lec_alive_test",
+)
