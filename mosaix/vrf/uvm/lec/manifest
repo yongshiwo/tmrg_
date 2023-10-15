@@ -9,6 +9,7 @@ env(
     vrf_files   = [
         "env/lec_env_pkg.sv",
         "tb/lec_tb_if.sv",
+        "tb/lec_gpio_if.sv",
         "tb/lec_tb_hvl.sv",
     ],
     vrf_incdirs = [

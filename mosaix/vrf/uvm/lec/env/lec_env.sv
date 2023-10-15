@@ -8,6 +8,7 @@ class lec_env extends uvm_env;
     slow_control_agent  pm_agent;
     clk_gen_uvc_env     clk_env;
     clk_gen_uvc_env_cfg clk_env_cfg;
+    virtual lec_gpio_if gpio_if;
 
     `uvm_component_utils(lec_env)
 
@@ -27,12 +28,17 @@ class lec_env extends uvm_env;
         clk_env_cfg.add_active_agent(.do_randomize(1'b0), .base_unit(1ps));
         uvm_config_db#(clk_gen_uvc_env_cfg)::set(this, "clk_env", "cfg", clk_env_cfg);
         clk_env = clk_gen_uvc_env::type_id::create("clk_env", this);
+
+        if (!uvm_config_db#(virtual lec_gpio_if)::get(this, "", "gpio_if", gpio_if)) begin
+            `uvm_fatal("LEC_ENV", "gpio_if not set properly")
+        end
     endfunction
 
     virtual function void connect_phase(uvm_phase phase);
         vsqr.sc_sqr     = sc_agent.sequencer;
         vsqr.pm_sqr     = pm_agent.sequencer;
         vsqr.clk_sqr    = clk_env.agents[0].sqr;
+        vsqr.gpio_if    = gpio_if;
     endfunction
 
     virtual task run_phase(uvm_phase phase);

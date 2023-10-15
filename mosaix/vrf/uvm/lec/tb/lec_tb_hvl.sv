@@ -17,6 +17,7 @@ module lec_tb_hvl #(
     assign tb_if.SYNC_n = ~tb_if.SYNC_p;
     assign tb_if.GRSTB_n = ~tb_if.GRSTB_p;
 
+    //slow_control SC-bus
     slow_control_if sc_if();
     slow_control_ti #(
         .PATH({ENV_PATH,".sc_agent"}),
@@ -27,6 +28,7 @@ module lec_tb_hvl #(
     assign tb_if.SCWR_p = sc_if.wr;
     assign sc_if.rd = tb_if.SCRD_p;
 
+    //slow_control PM-bus
     slow_control_if pm_if();
     slow_control_ti #(
         .PATH({ENV_PATH,".pm_agent"}),
@@ -37,9 +39,16 @@ module lec_tb_hvl #(
     assign tb_if.PMWR_p = pm_if.wr;
     assign pm_if.rd = tb_if.PMRD_p;
 
+    //Clock generator
     clk_gen_uvc_interface clk_if();
     assign tb_if.GCLK_p = clk_if.clk;
     initial uvm_config_db#(virtual clk_gen_uvc_interface)::set(null, $psprintf("%s.clk_env.agents[0]", ENV_PATH), "vif", clk_if);
+
+    //Reset and sync
+    lec_gpio_if gpio_if();
+    assign tb_if.GRSTB_p = gpio_if.rst_b;
+    assign tb_if.SYNC_p  = gpio_if.sync;
+    initial uvm_config_db#(virtual lec_gpio_if)::set(null, ENV_PATH, "gpio_if", gpio_if);
 
 endmodule
 `endif
