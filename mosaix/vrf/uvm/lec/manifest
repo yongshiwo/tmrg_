@@ -34,6 +34,7 @@ env(
         "tests/lec_tests_pkg.sv",
         "tb/lec_tb_hdl.sv",
         "tb/lec_tb_top.sv",
+        "tb/lec_serial_driver.sv",
     ],
     vrf_incdirs     = [
         "tests",
