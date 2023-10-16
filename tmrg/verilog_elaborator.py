@@ -546,6 +546,32 @@ class VerilogElaborator():
         res["total_size"] = total_size
         return res
 
+    def _elaborate_delaySpec(self, tokens):
+        tocheck = []
+        if "alphanum" in tokens[1]:
+            if tokens[1].get("alphanum").startswith("`"):
+                return
+
+            tocheck.append(tokens[1].get("alphanum"))
+        elif "expr" in tokens[1]:
+            res = self.getLeftRightHandSide(tokens[1])
+            tocheck = res["right"]
+        else:
+            return
+
+        for symbol in tocheck:
+            if symbol in self.current_module["params"]:
+                continue
+
+            if symbol in self.current_module["nets"]:
+                if not symbol in self.current_module["constraints"]:
+                    logging.warning("Variable %s is in a delay expression. Marking it as do_not_triplicate." % symbol)
+                    self.current_module["constraints"][symbol] = False
+                elif self.current_module["constraints"][symbol]:
+                    logging.warning("Variable %s is in a delay expression, but is to be triplicated! This is not supported." % symbol)
+            else:
+                logging.warning("Delay expression %s references unknown symbol %s." % (tokens[1], symbol))
+
     def _elaborate_structdecl(self, tokens):
         self.current_module["structs"][tokens.get("id")[0]] = self.__structdecl(tokens)
 

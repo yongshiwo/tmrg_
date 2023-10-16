@@ -618,10 +618,17 @@ class VerilogFormatter:
     def _format_return(self, tokens, i=""):
         return "return " + self.format(tokens.get("expr"))
 
-    def _format_Delay(self, tokens, i=""):
-        oStr = ""
-        for t in tokens:
+    def _format_delaySpec(self, tokens, i=""):
+        oStr = "#"
+        for t in tokens[1]:
             oStr += self.format(t)
+
+        if len(tokens) == 3:
+            if oStr[-1].isalpha():
+                oStr += " "
+
+            oStr += tokens[2]
+
         return oStr
 
     def _format_Condition(self, tokens, i=""):

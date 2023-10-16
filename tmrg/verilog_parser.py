@@ -269,13 +269,14 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         # Delays
         delayArg = (
-                     Regex(r"[0-9]+(\.[0-9]+)?(fs|ps|ns|us|ms|s)?") |
-                     number |
-                     Word(alphanums+"$_") | #identifier ^
-                     ( "(" + Group( delimitedList( mintypmaxExpr | self.expr ) ) + ")" )
-                   ).setName("delayArg")
+            Group(
+                number.setResultsName("number") |
+                Word(alphanums+"$_`").setResultsName("alphanum") | #identifier ^
+                ( "(" + Group( delimitedList( mintypmaxExpr | self.expr ) ).setResultsName("expr") + ")" )
+            ) + Optional(oneOf("fs ps ns us ms s"))
+        ).setName("delayArg")
 
-        delay = Group( "#" + delayArg ).setName("delay").setResultsName("delay")
+        delay = Group( "#" + delayArg ).setName("delay").setResultsName("delaySpec")
         delayOrEventControl = delay | eventControl
 
         # Assignments

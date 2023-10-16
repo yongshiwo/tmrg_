@@ -39,6 +39,10 @@ def test_tmrg_stats(tmrg, capfd):
     assert not tmrg([file_in_test_dir("verilog/fsm01.v"), "--stats"])
     assert_output_streams(capfd, expect_stdout_empty=False, expect_in_stdout=["Total number of files parsed:", "Total number of lines parsed"])
 
+def test_tmrg_warning_delay_reference(tmrg, capfd):
+    assert not tmrg([file_in_test_dir("verilog/delay.v")])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Variable del is in a delay expression. Marking it as do_not_triplicate."])
+
 def test_tmrg_warning_left_hand_side_concatenation(tmrg, capfd):
     assert not tmrg([file_in_test_dir("verilog/leftSideConcatenation.v")])
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Unsupported syntax : concat on left hand side of the assignment ({r1,r2} = din).", "Output may be incorrect."])
@@ -94,7 +98,6 @@ class TestTmrgOnSingleVerilogFile():
             "verilog/wire.v",
             "verilog/arrays.v",
             "verilog/comb02.v",
-            "verilog/delay.v",
             "verilog/forLoop.v",
             "verilog/for.v",
             "verilog/hier02.v",
