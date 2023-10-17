@@ -10,25 +10,30 @@
 // REVISION HISTORY
 // VERSION  DATE        AUTHOR              DESCRIPTION
 // 1.00     2023-03-31  Arseniy Vitkovskiy  Initial version
+// 1.10     2023-10-17  Arseniy Vitkovskiy  Added TOWERSEMI65 STD_13T_DFM_1P2V_LVT
 // -----------------------------------------------------------------------------
 // TITLE       : Delay cell wrapper
 // DESCRIPTION : Wrapper for the following delay libcells:
-//               DEL200MD1BWP35P140
-//               DEL200MD1BWP35P140LVT
-//               DEL200MD1BWP35P140UHVT
-//               DEL200MD1BWP35P140ULVT
-//               DEL025D1BWP7T35P140UHVT
-//               DEL025D1BWP7T35P140ULVT
-//               DEL200MD1BWP7T40P140
-//               DEL200MD1BWP7T40P140LVT
-//               DEL025D1BWP7T40P140UHVT
-//               DEL050MD1BWP7T40P140UHVT
-//               DEL075MD1BWP7T40P140UHVT
-//               DEL100MD1BWP7T40P140UHVT
-//               DEL150MD1BWP7T40P140UHVT
-//               DEL200MD1BWP7T40P140UHVT
-//               DEL250MD1BWP7T40P140UHVT
-//               DEL200MD1BWP7T40P140ULVT
+//               TSMC28:
+//               - DEL200MD1BWP35P140
+//               - DEL200MD1BWP35P140LVT
+//               - DEL200MD1BWP35P140UHVT
+//               - DEL200MD1BWP35P140ULVT
+//               - DEL025D1BWP7T35P140UHVT
+//               - DEL025D1BWP7T35P140ULVT
+//               - DEL200MD1BWP7T40P140
+//               - DEL200MD1BWP7T40P140LVT
+//               - DEL025D1BWP7T40P140UHVT
+//               - DEL050MD1BWP7T40P140UHVT
+//               - DEL075MD1BWP7T40P140UHVT
+//               - DEL100MD1BWP7T40P140UHVT
+//               - DEL150MD1BWP7T40P140UHVT
+//               - DEL200MD1BWP7T40P140UHVT
+//               - DEL250MD1BWP7T40P140UHVT
+//               - DEL200MD1BWP7T40P140ULVT
+//               TOWERSEMI65:
+//               - DFMDL01D1
+//               - DFMDL02D1
 //               
 // LANGUAGE    : Verilog IEEE 1364-2001
 // -----------------------------------------------------------------------------
@@ -351,6 +356,44 @@ generate case(CELL_NAME_P)
       /* synopsys translate_on */
       z_o = del_stage_w[DLY_STAGES_P];
   end
+  
+  // TOWERSEMI 65nm STD_13T_DFM_1P2V_LVT ---------------------------------------
+  "DFMDL01D1": begin: dly_wrp_cell_g
+    wire [DLY_STAGES_P:0] del_stage_w;
+    assign del_stage_w[0] = d_i;
+    genvar i;
+    for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
+      DFMDL01D1 del_cell_manual_u (
+        .A (del_stage_w[i]), 
+        .Y (del_stage_w[i+1])
+      );
+    end
+    assign 
+      /* synopsys translate_off */
+      // TODO: Find out cell delay
+      #(0.1 * DLY_STAGES_P)
+      /* synopsys translate_on */
+      z_o = del_stage_w[DLY_STAGES_P];
+  end
+  
+  "DFMDL02D1": begin: dly_wrp_cell_g
+    wire [DLY_STAGES_P:0] del_stage_w;
+    assign del_stage_w[0] = d_i;
+    genvar i;
+    for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
+      DFMDL02D1 del_cell_manual_u (
+        .A (del_stage_w[i]), 
+        .Y (del_stage_w[i+1])
+      );
+    end
+    assign 
+      /* synopsys translate_off */
+      // TODO: Find out cell delay
+      #(0.2 * DLY_STAGES_P)
+      /* synopsys translate_on */
+      z_o = del_stage_w[DLY_STAGES_P];
+  end
+  
   // Wrong library cell parameter ----------------------------------------------
   default: begin: dly_cell_wrp_wrong_cell_name_g
     wrong_cell_name_m wrong_cell_name_u (

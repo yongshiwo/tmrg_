@@ -10,11 +10,15 @@
 // REVISION HISTORY
 // VERSION  DATE        AUTHOR              DESCRIPTION
 // 1.00     2023-06-21  Arseniy Vitkovskiy  Initial version
+// 1.10     2023-10-17  Arseniy Vitkovskiy  Added TOWERSEMI65 STD_13T_DFM_1P2V_LVT
 // -----------------------------------------------------------------------------
 // TITLE       : D flip-flop cell wrapper
 // DESCRIPTION : Wrapper for the following D flip-flop libcells:
-//               DFCNQD1BWP7T35P140ULVT
-//               
+//               TSMC28:
+//               - DFCNQD1BWP7T35P140ULVT
+//               TOWERSEMI65:
+//               - DFMDFFRHQD1
+//               - DFMDFFRHQD4
 // LANGUAGE    : Verilog IEEE 1364-2001
 // -----------------------------------------------------------------------------
 // STATUS      : 
@@ -81,6 +85,37 @@ generate case (CELL_NAME_P)
       .D   (d_i),
       .CP  (clk_i),
       .CDN (rst_i),
+      .Q   (q_w)
+    );
+    assign q_o  =  q_w;
+    // USAGE NOTE: Negative output should not be used with this cell
+    assign qn_o = ~q_w;
+  end
+
+  // TOWERSEMI 65nm STD_13T_DFM_1P2V_LVT ---------------------------------------
+  "DFMDFFRHQD1": 
+  begin: dff_wrp_cell_g
+    wire q_w;
+    DFMDFFRHQD1
+    dff_cell_manual_u(
+      .CK  (clk_i),
+      .D   (d_i),
+      .RN  (rst_i),
+      .Q   (q_w)
+    );
+    assign q_o  =  q_w;
+    // USAGE NOTE: Negative output should not be used with this cell
+    assign qn_o = ~q_w;
+  end
+
+  "DFMDFFRHQD4": 
+  begin: dff_wrp_cell_g
+    wire q_w;
+    DFMDFFRHQD4
+    dff_cell_manual_u(
+      .CK  (clk_i),
+      .D   (d_i),
+      .RN  (rst_i),
       .Q   (q_w)
     );
     assign q_o  =  q_w;
