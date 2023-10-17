@@ -34,15 +34,15 @@ create_flow_step -name init_floorplan -owner design {
       <%? {init_floorplan_file} return "read_floorplan [get_flow_config init_floorplan_file]" %>
   } else {
       # Estimate periphery from periphery_pin_locations.py script;
-      # 3562.8 x 207
+      # 3556.8 x 207
       create_floorplan -core_margins_by die -site $floorplan_site -die_size \
-              3562.8 \
+              3556.8 \
               207 \
               0 0 0 0
       # cut floorplan for PMC block
-      split_row -area [expr 3562.8 - 24 - 64] 0 3562.8 [expr 2.6*70]
-      create_route_blockage -all {route} -rects "[expr 3562.8 - 24 - 64] 0 3562.8 [expr 2.6*70]"
-      create_place_blockage -rects "[expr 3562.8 - 24 - 64] 0 3562.8 [expr 2.6*70]"
+      split_row -area [expr 3556.8 - 24 - 64] 0 3556.8 [expr 2.6*70]
+      create_route_blockage -all {route} -rects "[expr 3556.8 - 24 - 64] 0 3556.8 [expr 2.6*70 - 1.3]" -spacing 0
+      create_place_blockage -rects "[expr 3556.8 - 24 - 64] 0 3556.8 [expr 2.6*70 - 1.3]"
 
       # place IO pins
       source ../config/pin_placement.tcl
@@ -51,9 +51,12 @@ create_flow_step -name init_floorplan -owner design {
       add_stripes \
         -nets {VDD VSS} \
         -layer M4 -direction vertical \
-        -width 6 -spacing 10.0 \
-        -number_of_sets 40 \
-        -extend_to design_boundary -create_pins 1 -start_from left \
+        -width 6 \
+        -spacing [expr 2*22.8 -6 ] \
+        -set_to_set_distance  [expr 4*22.8 ] \
+        -start_from left \
+        -start 0 \
+        -extend_to design_boundary -create_pins 1 \
         -switch_layer_over_obs false -max_same_layer_jog_length 2 \
         -pad_core_ring_top_layer_limit ZA -pad_core_ring_bottom_layer_limit M1 -block_ring_top_layer_limit ZA -block_ring_bottom_layer_limit M1 \
         -use_wire_group 0 -snap_wire_center_to_grid none

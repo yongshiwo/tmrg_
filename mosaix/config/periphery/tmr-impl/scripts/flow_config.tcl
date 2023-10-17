@@ -207,12 +207,7 @@ create_flow_step -name create_space_groups -owner flow {
 # STEP add_endcaps
 ##############################################################################
 create_flow_step -name add_endcaps -owner flow {
-  if {[get_flow_config add_endcaps_left_edge_cell] != ""} {
-      set_db add_endcaps_left_edge  [get_flow_config add_endcaps_left_edge_cell]
-  }
-  if {[get_flow_config add_endcaps_right_edge] != ""} {
-      set_db add_endcaps_right_edge [get_flow_config add_endcaps_right_edge_cell]
-  }
+  puts [get_flow_config add_endcaps_left_edge_cell]
   add_endcaps -core_boundary_only -prefix ENDCAP
 }
 
@@ -429,7 +424,6 @@ create_flow_step -name run_calibre_drc -owner flow {
   exec sed -i "s|_{LAYOUTPATH}|$current_dir/../../output/[get_flow_config design_name].gds|g" calibre.drc.runset
   exec sed -i "s|_{cellName}|[get_flow_config design_name]|g" calibre.drc.runset
   exec sed -i "s|_{libName}|[get_flow_config design_name]|g" calibre.drc.runset
-  exec sed -i "s|_{outpath}|$results_dir|g" calibre.drc.runset
   exec sed -i "s|_{layoutView}|layout|g" calibre.drc.runset
 
   catch {exec calibre -gui -drc -runset calibre.drc.runset -batch}

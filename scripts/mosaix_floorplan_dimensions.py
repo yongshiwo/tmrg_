@@ -22,6 +22,7 @@ PERIPHERY_H = (
     6 + 207 + 6 + 24 + 7
 )  # 20231009 ; from 07-MOSS2-DESIGN/PEDRO/MOSS2/hier/MOSAIX_lite.drawio
 PADS_H = 374  # 20231002 ; from Szymon: 374u, including isolation
+PADS_H = 210  # 20231012 ; optimized pads, incld. isolations
 
 # Widths
 DCOL_W = 2 * PIXEL_W
@@ -78,6 +79,7 @@ out_str = [
     f"\n# TILE_H                              : '{TILE_H}'",
     f"\n# MATRIX_W                            : '{MATRIX_W}'",
     f"\n# MATRIX_H                            : '{MATRIX_H}'",
+    f"\n# MATRIX_SENSITIVE_W                  : '{MATRIX_SENSITIVE_W}'",
     f"\n# POWER_STRIPE_W                      : '{POWER_STRIPE_W}'",
     f"\n# BIAS_LINES_WIDTH                    : '{BIAS_LINES_WIDTH}'",
     f"\n# BIASING_H                           : '{BIASING_H}'",
