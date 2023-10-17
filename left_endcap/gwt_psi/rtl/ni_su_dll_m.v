@@ -10,6 +10,7 @@
 // REVISION HISTORY
 // VERSION  DATE        AUTHOR              DESCRIPTION
 // 1.00     2023-09-29  Arseniy Vitkovskiy  Initial version
+// 1.01     2023-10-17  Arseniy Vitkovskiy  Removed rst_fb_i 
 // -----------------------------------------------------------------------------
 // TITLE       : DLL startup FSM
 // DESCRIPTION : FSM that pushes DLL towards the target frequency
@@ -25,10 +26,10 @@
 module ni_su_dll_m #(
   parameter CFG_WIDTH_P =  2                                                     // DLL startup configuration width
 )(
-  input                    clk_ref_i,
-  input                    clk_fb_i,
-  input                    rst_ref_i,
-  input                    rst_fb_i,
+  input                    clk_ref_i,                                            // Reference clock
+  input                    clk_fb_i,                                             // Feedback clock
+  input                    rst_ref_i,                                            // Reference reset (async set, sync. release with clk_ref_i)
+//  input                    rst_fb_i,
   input  [CFG_WIDTH_P-1:0] cfg_i,
   input                    en_i,
   output                   force_o
@@ -55,8 +56,8 @@ module ni_su_dll_m #(
   end
 
   // Frequency error detector
-  always @(posedge clk_fb_i or `GD_RST_FEDGE_C(rst_fb_i)) begin: fe_detector_l
-    if (`GD_RST_ACTIVE_C(rst_fb_i)) begin
+  always @(posedge clk_fb_i or `GD_RST_FEDGE_C(rst_ref_i)) begin: fe_detector_l
+    if (`GD_RST_ACTIVE_C(rst_ref_i)) begin
       fe_r <= 1'b0;
     end
     else begin

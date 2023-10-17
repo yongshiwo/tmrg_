@@ -69,47 +69,25 @@ module ni_digital_if_m #(
   
   reg [NE_DATA_WIDTH_P-1:0] rdata_n_r;
 
-
-  // PLL reset synchronizers
-  ni_sync_rst_m #(
-    .TECH_LIB_VEND_P  ("BEHAVIORAL"),
-    .SYNC_STAGES_P    (2)
-  )
-  rst_ref_pll_sync_u (
-    .clk_i     (clk_ref_pll_i),
-    .rst_in_i  (rst_pll_i),
-    .rst_out_o (rst_ref_pll_sync_w) 
-  ); 
-
-  ni_sync_rst_m #(
-    .TECH_LIB_VEND_P  ("BEHAVIORAL"),
-    .SYNC_STAGES_P    (2)
-  )
-  rst_fb_pll_sync_u (
-    .clk_i     (clk_fb_pll_i),
-    .rst_in_i  (rst_pll_i),
-    .rst_out_o (rst_fb_pll_sync_w) 
-  ); 
-
   // PLL lock detector
+  // TODO: Set delay and flip-flop cells
   ni_lock_det_m #(
-    .DFFs_CELL_NAME_P ("BEHAVIORAL"),
+    .DFFs_CELL_NAME_P ("DFMDFFRHQD1"),
     .DLY1_CELL_NAME_P ("BEHAVIORAL"),
-    .DLY1_BEH_STAGE_P (0.010),
+    .DLY1_BEH_STAGE_P (0.020),
     .DLY1_STAGES_P    (1),
-    .DLY2_CELL_NAME_P ("BEHAVIORAL"),
-    .DLY2_BEH_STAGE_P (0.100),
+    .DLY2_CELL_NAME_P ("DFMDL02D1"),
+    .DLY2_BEH_STAGE_P (0.200),
     .DLY2_STAGES_P    (1)
   )
   pll_lock_detector_u ( 
     .clk_ref_i (clk_ref_pll_i),
-    .rst_ref_i (rst_ref_pll_sync_w),
     .clk_fb_i  (clk_fb_pll_i),
-    .rst_fb_i  (rst_fb_pll_sync_w),
+    .rst_i     (rst_pll_i),
     .lock_o    (lock_pll_o)
   );
 
-  // DLL reset synchronizers
+  // DLL reset synchronizer
   ni_sync_rst_m #(
     .TECH_LIB_VEND_P  ("BEHAVIORAL"),
     .SYNC_STAGES_P    (2)
@@ -120,31 +98,21 @@ module ni_digital_if_m #(
     .rst_out_o (rst_ref_dll_sync_w) 
   ); 
 
-  ni_sync_rst_m #(
-    .TECH_LIB_VEND_P  ("BEHAVIORAL"),
-    .SYNC_STAGES_P    (2)
-  )
-  rst_fb_dll_sync_u (
-    .clk_i     (clk_fb_dll_i),
-    .rst_in_i  (rst_dll_i),
-    .rst_out_o (rst_fb_dll_sync_w) 
-  ); 
-
   // DLL lock detector
+  // TODO: Set delay and flip-flop cells
   ni_lock_det_m #(
-    .DFFs_CELL_NAME_P ("BEHAVIORAL"),
+    .DFFs_CELL_NAME_P ("DFMDFFRHQD1"),
     .DLY1_CELL_NAME_P ("BEHAVIORAL"),
-    .DLY1_BEH_STAGE_P (0.001),
+    .DLY1_BEH_STAGE_P (0.010),
     .DLY1_STAGES_P    (1),
-    .DLY2_CELL_NAME_P ("BEHAVIORAL"),
-    .DLY2_BEH_STAGE_P (0.010),
+    .DLY2_CELL_NAME_P ("DFMDL01D1"),
+    .DLY2_BEH_STAGE_P (0.100),
     .DLY2_STAGES_P    (1)
   )
   dll_lock_detector_u ( 
     .clk_ref_i (clk_ref_dll_i),
-    .rst_ref_i (rst_ref_dll_sync_w),
     .clk_fb_i  (clk_fb_dll_i),
-    .rst_fb_i  (rst_fb_dll_sync_w),
+    .rst_i     (rst_ref_dll_sync_w),
     .lock_o    (lock_dll_o)
   );
 
@@ -156,15 +124,11 @@ module ni_digital_if_m #(
     .clk_ref_i (clk_ref_dll_i),
     .clk_fb_i  (clk_fb_dll_i),
     .rst_ref_i (rst_ref_dll_sync_w),
-    .rst_fb_i  (rst_fb_dll_sync_w),
     .cfg_i     (cfg_su_dll_i),
     .en_i      (en_su_dll_i),
     .force_o   (force_su_dll_o)
   );
   
-//  GWTLockDetector U1 (.reset (rst_dll_i), .clock (clk_ref_dll_i), .dllLate (dllLate), .Threshold_for_DLL_Lock (thre_su_dll_i), .DLL_Lock (lock_dll_o));
-//  dllStartUp U2 ( .clock (clk_ref_dll_i), .dllConfirmCountSelect (cfg_su_dll_i), .reset(rst_dll_i), .GWTEnable (en_dp_i), .startUpEnable (en_su_dll_i), .dllLate (dllLate), .dllForceDown (force_su_dll_o));
-
   // Datapath Reset synchronizers
   ni_sync_rst_m #(
     .TECH_LIB_VEND_P  ("BEHAVIORAL"),
