@@ -4,7 +4,7 @@ class lec_boot_seq extends lec_base_seq;
 
     int clk_period_ps = 3124;
     int clk_jitter_ps = 50;
-    int reset_propogation_time_ps = 10*clk_period_ps;
+    int reset_propogation_time_ns = 1500;
 
     `uvm_object_utils(lec_boot_seq)
 
@@ -26,7 +26,7 @@ class lec_boot_seq extends lec_base_seq;
 
     task reset();
         p_sequencer.gpio_if.rst_b = 1'b0;
-        #(reset_propogation_time_ps*1ps);
+        #(reset_propogation_time_ns*1ns);
         p_sequencer.gpio_if.rst_b = 1'b1;
     endtask
 
