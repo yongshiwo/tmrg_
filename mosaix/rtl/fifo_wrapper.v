@@ -26,8 +26,9 @@
 
 
 module fifo_wrapper #(
-    parameter width = 16,
-    parameter depth = 128,
+    parameter width = 17,
+    parameter width_ctr = 2,
+    parameter depth = 160,
     parameter ae_level = 1,
     parameter af_level = 1,
     parameter err_mode = 0,
@@ -52,15 +53,22 @@ module fifo_wrapper #(
 
   scfifo #(
       .FIFO_DEPTH(depth),
-      .BIT_WIDTH (width)
+      //    .BIT_WIDTH (width-width_ctr),
+      .BIT_WIDTH (width),
+      .AFULL_CNT (depth - 1)
+      //.BIT_WIDTH_CTR (width_ctr)
   ) scfifo_inst (
       .clk_t   (clk_t_i),
       .clk_b   (clk_b_i),
       .rst_n   (rst_n),
       .data_in (data_in),
+      // .wr_data_loc_in (data_in[width-1:2]),
+      // .wr_data_ctr_in (data_in[1:0]),
       .read_en (~pop_req_n),
       .write_en(~push_req_n),
       .data_out(data_out),
+      //.rd_data_loc_out(data_out[width-1:2]),
+      //.rd_data_ctr_out(data_out[1:0]),
       .empty   (empty),
       .afull   (almost_full),
       .full    (full),

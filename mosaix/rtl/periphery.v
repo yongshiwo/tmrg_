@@ -22,7 +22,7 @@
 
 
 module periphery #(
-    parameter FifoDepth          = 128,
+    parameter FifoDepth          = 160,
     parameter NumberOfCols       = 156,
     parameter NumberOfRows       = 427,
     parameter NumberOfDoubleCols = NumberOfCols / 2,

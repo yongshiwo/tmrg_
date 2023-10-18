@@ -12,14 +12,14 @@ create_generated_clock -name clk_40MbaseB     -divide_by 4 -source [get_pins clk
 create_generated_clock -name clk_40MbaseC     -divide_by 4 -source [get_pins clk_div_inst/clk_i] [get_pins clk_div_inst/clk_40Mbase_oC]     -domain DOMAIN_CLK_BASE
 create_generated_clock -name clk_40Mbase_fifo -divide_by 4 -source [get_pins clk_div_inst/clk_i] [get_pins clk_div_inst/clk_40Mbase_fifo_o] -domain DOMAIN_CLK_BASE
 
-set_clock_transition  0.2  [all_clocks]
-set_clock_uncertainty 0.2  [all_clocks]
-set_clock_uncertainty 0.2 -setup -from [all_clocks] -to [all_clocks]
+set_clock_transition  0.75  [all_clocks]
+#set_clock_uncertainty 0.2  [all_clocks]
+set_clock_uncertainty 0.3 -setup -from [all_clocks] -to [all_clocks]
 set_clock_uncertainty 0.05 -hold -from [all_clocks] -to [all_clocks]
 
 set_max_fanout 1 [all_inputs]
-set_max_transition 0.5 [current_design]
-set_input_transition 0.1  [all_inputs]
+set_max_transition 0.75 [current_design]
+set_input_transition 0.75  [all_inputs]
 
 # async or quasi-static signals
 set static_inputs "\
