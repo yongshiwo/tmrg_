@@ -13,7 +13,9 @@ class slow_control_driver extends uvm_driver#(slow_control_txn_item);
         if (!uvm_config_db#(slow_control_agent_cfg)::get(this, "", "cfg", cfg)) begin
             `uvm_fatal(get_name(), "Unable to retrieve handle to config object")
         end
-        drv_bfm = cfg.drv_bfm;
+        if (!uvm_config_db#(virtual slow_control_driver_bfm)::get(this, "", "drv_bfm", drv_bfm)) begin
+            `uvm_fatal(get_name(), "Unable to retrieve handle to driver bfm")
+        end
     endfunction
 
     virtual task run_phase(uvm_phase phase);
@@ -23,6 +25,7 @@ class slow_control_driver extends uvm_driver#(slow_control_txn_item);
         drv_bfm.start_clk();
         forever begin
             seq_item_port.get_next_item(txn);
+            `uvm_info("SLOW_CONTROL_DRIVER", $psprintf("txn\n%s", txn.sprint()), UVM_HIGH)
             drv_bfm.drive_txn(txn);
             seq_item_port.item_done();
         end

@@ -1,8 +1,5 @@
 class slow_control_agent_cfg extends uvm_object;
 
-    virtual slow_control_monitor_bfm mon_bfm;
-    virtual slow_control_driver_bfm  drv_bfm;
-
     uvm_active_passive_enum active = UVM_ACTIVE;
     bit has_functional_coverage = 1;
     bit has_scoreboard = 1;

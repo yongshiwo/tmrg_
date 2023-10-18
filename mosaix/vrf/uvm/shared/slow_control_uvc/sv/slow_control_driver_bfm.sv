@@ -1,6 +1,7 @@
 interface slow_control_driver_bfm(
-    output logic clk,
+    output logic clk_wr,
     output logic wr,
+    input  logic clk_rd,
     input  logic rd
 );
 
@@ -10,12 +11,11 @@ interface slow_control_driver_bfm(
     /////////////////////////////////////////////////////////////////////
     // Clock generator
     bit clk_enabled;
-    bit clk_running;
 
-    int clk_jitter_ps = 0;
-    int clk_period_ps = int'(1000000/2.5);
+    int clk_jitter_ps;
+    int clk_period_ps;
 
-    function automatic void configure_clk(real freq_mhz = 40.0, int jitter_ps = 0);
+    function automatic void configure_clk(real freq_mhz, int jitter_ps);
         clk_period_ps = int'(1000000/freq_mhz);
         clk_jitter_ps = jitter_ps;
     endfunction
@@ -24,24 +24,18 @@ interface slow_control_driver_bfm(
         clk_enabled = 1;
     endfunction
 
-    task automatic halt_clk();
-        clk_enabled = 0;
-        wait(clk_running == 1'b0);
-    endtask
-
     bit clk_ideal; //Only used for debug
 
     int jl, jh; //jitter
 
     initial begin : clock_toggle_thread
-        clk = 1'b0;
+        clk_wr = 1'b0;
         clk_ideal = 1'b0;
         forever begin
             jl = 0;
             jh = 0;
             wait(clk_enabled === 1'b1);
             #($urandom_range(0, clk_period_ps-1)*1ps);
-            clk_running = 1'b1;
             fork
                 while(clk_enabled === 1'b1) begin
                     #((clk_period_ps/2)*1ps) clk_ideal = ~clk_ideal;
@@ -49,27 +43,22 @@ interface slow_control_driver_bfm(
                 end
                 while(clk_enabled === 1'b1) begin
                     assert(std::randomize(jl) with {jl inside {[-clk_jitter_ps:clk_jitter_ps]};});
-                    #(((clk_period_ps/2) + jl - jh)*1ps) clk = ~clk;
+                    #(((clk_period_ps/2) + jl - jh)*1ps) clk_wr = ~clk_wr;
                     assert(std::randomize(jh) with {jh inside {[-clk_jitter_ps:clk_jitter_ps]};});
-                    #(((clk_period_ps/2) - jl + jh)*1ps) clk = ~clk;
+                    #(((clk_period_ps/2) - jl + jh)*1ps) clk_wr = ~clk_wr;
                 end
             join
-            clk_running = 1'b0;
         end
     end
     ////////////////////////////////////////////////////////////////////
 
-    bit clk_rx;
-    longint phase_delay_ps, clk_edge_ps;
-    int reg_addr_width = 7;
-    int reg_data_width = 16;
+    int reg_addr_width;
+    int reg_data_width;
 
     function automatic void configure_widths(int data_w, int addr_w);
         reg_addr_width = addr_w;
         reg_data_width = data_w;
     endfunction
-
-    always @(clk) clk_rx <= #(phase_delay_ps*1ps) clk;
 
     initial wr = 1'b0;
 
@@ -78,7 +67,7 @@ interface slow_control_driver_bfm(
         txn.serialize(ser_dat, reg_addr_width, reg_data_width);
 
         for(int i=0 ; i<ser_dat.size() ; ++i) begin
-            @(posedge clk);
+            @(posedge clk_wr);
             wr <= ser_dat[i];
         end
 
@@ -90,14 +79,13 @@ interface slow_control_driver_bfm(
             fork begin
                 fork
                     begin
-                        @(posedge rd);
-                        phase_delay_ps = ($time - clk_edge_ps) % clk_period_ps;
-                        if(phase_delay_ps == 0) #1ps;
-                        @(posedge clk_rx);
-                        dser_dat.push_back(1'b1);
+                        do begin
+                            @(posedge clk_rd);
+                            if(rd === 1'b1) dser_dat.push_back(1'b1);
+                        end while(rd !== 1'b1);
                     end
                     begin
-                        repeat(timeout_cntr) @(posedge clk);
+                        repeat(timeout_cntr) @(posedge clk_wr);
                         rsp_timedout = 1'b1;
                     end
                 join_any
@@ -107,13 +95,11 @@ interface slow_control_driver_bfm(
             txn.rsp_timedout = rsp_timedout;
             if(!txn.rsp_timedout) begin
                 repeat(txn.width(reg_addr_width, reg_data_width)-1) begin
-                    @(posedge clk_rx);
+                    @(posedge clk_rd);
                     dser_dat.push_back(rd);
                 end
                 txn.deserialize(dser_dat, reg_addr_width, reg_data_width, SLOW_CONTROL_RSP);
             end
-            phase_delay_ps = 64'd0;
-
         end
 
     endtask
