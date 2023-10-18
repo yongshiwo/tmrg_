@@ -24,7 +24,6 @@ module slow_control_ti #(
         .dat_o(drv_wr_enc)
     );
     slow_control_man_dec drv_rd_decoder(
-        .clk_i(sc_if.clk),
         .dat_i(sc_if.rd),
         .dat_o(drv_rd_dec)
     );
@@ -42,12 +41,10 @@ module slow_control_ti #(
     logic mon_rd, mon_rd_dec;
 
     slow_control_man_dec mon_wr_decoder(
-        .clk_i(sc_if.clk),
         .dat_i(sc_if.wr),
         .dat_o(mon_wr_dec)
     );
     slow_control_man_dec mon_rd_decoder(
-        .clk_i(sc_if.clk),
         .dat_i(sc_if.rd),
         .dat_o(mon_rd_dec)
     );
@@ -71,6 +68,8 @@ module slow_control_ti #(
         cfg.has_scoreboard = HAS_SCOREBOARD;
         cfg.reg_addr_width = REG_ADDR_WIDTH;
         cfg.reg_data_width = REG_DATA_WIDTH;
+        cfg.clk_freq_mhz = 2.5;
+        cfg.clk_jitter_ps = 200;
         uvm_config_db #(slow_control_agent_cfg)::set(null, {PATH,"*"}, "cfg", cfg);
     end
 
