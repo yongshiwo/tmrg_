@@ -12,6 +12,7 @@ env(
         "lpgbt_rx_uvc",
     ],
     vrf_files   = [
+        "../../../../slow_control/vrf/uvm/gen/sc_lec_regs_pkg.sv",
         "env/lec_env_pkg.sv",
         "tb/lec_tb_if.sv",
         "tb/lec_gpio_if.sv",
