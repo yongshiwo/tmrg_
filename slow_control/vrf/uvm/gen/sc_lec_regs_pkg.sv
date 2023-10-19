@@ -166,7 +166,7 @@ package sc_lec_regs_pkg;
       virtual function void build();
          lock = uvm_reg_field::type_id::create("lock");
 
-         lock.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         lock.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 
@@ -197,8 +197,8 @@ package sc_lec_regs_pkg;
          lock = uvm_reg_field::type_id::create("lock");
          lock_gwt = uvm_reg_field::type_id::create("lock_gwt");
 
-         lock.configure(this, 8, 1, "RO", 0, None, 1, 0, 0);
-         lock_gwt.configure(this, 1, 0, "RO", 0, None, 1, 0, 0);
+         lock.configure(this, 8, 1, "RO", 0, 8'h00, 1, 0, 0);
+         lock_gwt.configure(this, 1, 0, "RO", 0, 1'b0, 1, 0, 0);
       endfunction
    endclass
 
@@ -227,7 +227,7 @@ package sc_lec_regs_pkg;
       virtual function void build();
          phase_get_lr = uvm_reg_field::type_id::create("phase_get_lr");
 
-         phase_get_lr.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         phase_get_lr.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 
@@ -256,7 +256,7 @@ package sc_lec_regs_pkg;
       virtual function void build();
          phase_get_lr = uvm_reg_field::type_id::create("phase_get_lr");
 
-         phase_get_lr.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         phase_get_lr.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 
@@ -285,7 +285,7 @@ package sc_lec_regs_pkg;
       virtual function void build();
          phase_get_lr = uvm_reg_field::type_id::create("phase_get_lr");
 
-         phase_get_lr.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         phase_get_lr.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 
@@ -314,7 +314,7 @@ package sc_lec_regs_pkg;
       virtual function void build();
          phase_get_lr = uvm_reg_field::type_id::create("phase_get_lr");
 
-         phase_get_lr.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         phase_get_lr.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 
@@ -343,7 +343,7 @@ package sc_lec_regs_pkg;
       virtual function void build();
          phase_get_lr = uvm_reg_field::type_id::create("phase_get_lr");
 
-         phase_get_lr.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         phase_get_lr.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 
@@ -372,7 +372,7 @@ package sc_lec_regs_pkg;
       virtual function void build();
          phase_get_lr = uvm_reg_field::type_id::create("phase_get_lr");
 
-         phase_get_lr.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         phase_get_lr.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 
@@ -660,10 +660,10 @@ package sc_lec_regs_pkg;
          prbs_error_lr2 = uvm_reg_field::type_id::create("prbs_error_lr2");
          prbs_error_lr1 = uvm_reg_field::type_id::create("prbs_error_lr1");
 
-         prbs_error_lr4.configure(this, 4, 12, "RO", 0, None, 1, 0, 0);
-         prbs_error_lr3.configure(this, 4, 8, "RO", 0, None, 1, 0, 0);
-         prbs_error_lr2.configure(this, 4, 4, "RO", 0, None, 1, 0, 0);
-         prbs_error_lr1.configure(this, 4, 0, "RO", 0, None, 1, 0, 0);
+         prbs_error_lr4.configure(this, 4, 12, "RO", 0, 4'h0, 1, 0, 0);
+         prbs_error_lr3.configure(this, 4, 8, "RO", 0, 4'h0, 1, 0, 0);
+         prbs_error_lr2.configure(this, 4, 4, "RO", 0, 4'h0, 1, 0, 0);
+         prbs_error_lr1.configure(this, 4, 0, "RO", 0, 4'h0, 1, 0, 0);
       endfunction
    endclass
 
@@ -696,9 +696,9 @@ package sc_lec_regs_pkg;
          prbs_error_lr6 = uvm_reg_field::type_id::create("prbs_error_lr6");
          prbs_error_lr5 = uvm_reg_field::type_id::create("prbs_error_lr5");
 
-         prbs_valid_ch24_ch17.configure(this, 8, 8, "RO", 0, None, 1, 0, 1);
-         prbs_error_lr6.configure(this, 4, 4, "RO", 0, None, 1, 0, 0);
-         prbs_error_lr5.configure(this, 4, 0, "RO", 0, None, 1, 0, 0);
+         prbs_valid_ch24_ch17.configure(this, 8, 8, "RO", 0, 8'h00, 1, 0, 1);
+         prbs_error_lr6.configure(this, 4, 4, "RO", 0, 4'h0, 1, 0, 0);
+         prbs_error_lr5.configure(this, 4, 0, "RO", 0, 4'h0, 1, 0, 0);
       endfunction
    endclass
 
@@ -727,7 +727,7 @@ package sc_lec_regs_pkg;
       virtual function void build();
          prbs_valid_ch16_ch1 = uvm_reg_field::type_id::create("prbs_valid_ch16_ch1");
 
-         prbs_valid_ch16_ch1.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         prbs_valid_ch16_ch1.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 
@@ -796,8 +796,8 @@ package sc_lec_regs_pkg;
          timeout_count_data_agg = uvm_reg_field::type_id::create("timeout_count_data_agg");
          timeout_count_gwt_psi = uvm_reg_field::type_id::create("timeout_count_gwt_psi");
 
-         timeout_count_data_agg.configure(this, 8, 5, "RO", 0, None, 1, 0, 0);
-         timeout_count_gwt_psi.configure(this, 5, 0, "RO", 0, None, 1, 0, 0);
+         timeout_count_data_agg.configure(this, 8, 5, "RO", 0, 8'h00, 1, 0, 0);
+         timeout_count_gwt_psi.configure(this, 5, 0, "RO", 0, 5'b00000, 1, 0, 0);
       endfunction
    endclass
 
@@ -1071,7 +1071,7 @@ package sc_lec_regs_pkg;
       virtual function void build();
          lock = uvm_reg_field::type_id::create("lock");
 
-         lock.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         lock.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 
@@ -1102,8 +1102,8 @@ package sc_lec_regs_pkg;
          lock = uvm_reg_field::type_id::create("lock");
          lock_gwt = uvm_reg_field::type_id::create("lock_gwt");
 
-         lock.configure(this, 8, 1, "RO", 0, None, 1, 0, 0);
-         lock_gwt.configure(this, 1, 0, "RO", 0, None, 1, 0, 0);
+         lock.configure(this, 8, 1, "RO", 0, 8'h00, 1, 0, 0);
+         lock_gwt.configure(this, 1, 0, "RO", 0, 1'b0, 1, 0, 0);
       endfunction
    endclass
 
@@ -1132,7 +1132,7 @@ package sc_lec_regs_pkg;
       virtual function void build();
          phase_get_lr = uvm_reg_field::type_id::create("phase_get_lr");
 
-         phase_get_lr.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         phase_get_lr.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 
@@ -1161,7 +1161,7 @@ package sc_lec_regs_pkg;
       virtual function void build();
          phase_get_lr = uvm_reg_field::type_id::create("phase_get_lr");
 
-         phase_get_lr.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         phase_get_lr.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 
@@ -1190,7 +1190,7 @@ package sc_lec_regs_pkg;
       virtual function void build();
          phase_get_lr = uvm_reg_field::type_id::create("phase_get_lr");
 
-         phase_get_lr.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         phase_get_lr.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 
@@ -1219,7 +1219,7 @@ package sc_lec_regs_pkg;
       virtual function void build();
          phase_get_lr = uvm_reg_field::type_id::create("phase_get_lr");
 
-         phase_get_lr.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         phase_get_lr.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 
@@ -1248,7 +1248,7 @@ package sc_lec_regs_pkg;
       virtual function void build();
          phase_get_lr = uvm_reg_field::type_id::create("phase_get_lr");
 
-         phase_get_lr.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         phase_get_lr.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 
@@ -1277,7 +1277,7 @@ package sc_lec_regs_pkg;
       virtual function void build();
          phase_get_lr = uvm_reg_field::type_id::create("phase_get_lr");
 
-         phase_get_lr.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         phase_get_lr.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 
@@ -1565,10 +1565,10 @@ package sc_lec_regs_pkg;
          prbs_error_lr2 = uvm_reg_field::type_id::create("prbs_error_lr2");
          prbs_error_lr1 = uvm_reg_field::type_id::create("prbs_error_lr1");
 
-         prbs_error_lr4.configure(this, 4, 12, "RO", 0, None, 1, 0, 0);
-         prbs_error_lr3.configure(this, 4, 8, "RO", 0, None, 1, 0, 0);
-         prbs_error_lr2.configure(this, 4, 4, "RO", 0, None, 1, 0, 0);
-         prbs_error_lr1.configure(this, 4, 0, "RO", 0, None, 1, 0, 0);
+         prbs_error_lr4.configure(this, 4, 12, "RO", 0, 4'h0, 1, 0, 0);
+         prbs_error_lr3.configure(this, 4, 8, "RO", 0, 4'h0, 1, 0, 0);
+         prbs_error_lr2.configure(this, 4, 4, "RO", 0, 4'h0, 1, 0, 0);
+         prbs_error_lr1.configure(this, 4, 0, "RO", 0, 4'h0, 1, 0, 0);
       endfunction
    endclass
 
@@ -1601,9 +1601,9 @@ package sc_lec_regs_pkg;
          prbs_error_lr6 = uvm_reg_field::type_id::create("prbs_error_lr6");
          prbs_error_lr5 = uvm_reg_field::type_id::create("prbs_error_lr5");
 
-         prbs_valid_ch24_ch17.configure(this, 8, 8, "RO", 0, None, 1, 0, 1);
-         prbs_error_lr6.configure(this, 4, 4, "RO", 0, None, 1, 0, 0);
-         prbs_error_lr5.configure(this, 4, 0, "RO", 0, None, 1, 0, 0);
+         prbs_valid_ch24_ch17.configure(this, 8, 8, "RO", 0, 8'h00, 1, 0, 1);
+         prbs_error_lr6.configure(this, 4, 4, "RO", 0, 4'h0, 1, 0, 0);
+         prbs_error_lr5.configure(this, 4, 0, "RO", 0, 4'h0, 1, 0, 0);
       endfunction
    endclass
 
@@ -1632,7 +1632,7 @@ package sc_lec_regs_pkg;
       virtual function void build();
          prbs_valid_ch16_ch1 = uvm_reg_field::type_id::create("prbs_valid_ch16_ch1");
 
-         prbs_valid_ch16_ch1.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         prbs_valid_ch16_ch1.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 
@@ -1701,8 +1701,8 @@ package sc_lec_regs_pkg;
          timeout_count_data_agg = uvm_reg_field::type_id::create("timeout_count_data_agg");
          timeout_count_gwt_psi = uvm_reg_field::type_id::create("timeout_count_gwt_psi");
 
-         timeout_count_data_agg.configure(this, 8, 5, "RO", 0, None, 1, 0, 0);
-         timeout_count_gwt_psi.configure(this, 5, 0, "RO", 0, None, 1, 0, 0);
+         timeout_count_data_agg.configure(this, 8, 5, "RO", 0, 8'h00, 1, 0, 0);
+         timeout_count_gwt_psi.configure(this, 5, 0, "RO", 0, 5'b00000, 1, 0, 0);
       endfunction
    endclass
 
@@ -1976,7 +1976,7 @@ package sc_lec_regs_pkg;
       virtual function void build();
          lock = uvm_reg_field::type_id::create("lock");
 
-         lock.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         lock.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 
@@ -2007,8 +2007,8 @@ package sc_lec_regs_pkg;
          lock = uvm_reg_field::type_id::create("lock");
          lock_gwt = uvm_reg_field::type_id::create("lock_gwt");
 
-         lock.configure(this, 8, 1, "RO", 0, None, 1, 0, 0);
-         lock_gwt.configure(this, 1, 0, "RO", 0, None, 1, 0, 0);
+         lock.configure(this, 8, 1, "RO", 0, 8'h00, 1, 0, 0);
+         lock_gwt.configure(this, 1, 0, "RO", 0, 1'b0, 1, 0, 0);
       endfunction
    endclass
 
@@ -2037,7 +2037,7 @@ package sc_lec_regs_pkg;
       virtual function void build();
          phase_get_lr = uvm_reg_field::type_id::create("phase_get_lr");
 
-         phase_get_lr.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         phase_get_lr.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 
@@ -2066,7 +2066,7 @@ package sc_lec_regs_pkg;
       virtual function void build();
          phase_get_lr = uvm_reg_field::type_id::create("phase_get_lr");
 
-         phase_get_lr.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         phase_get_lr.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 
@@ -2095,7 +2095,7 @@ package sc_lec_regs_pkg;
       virtual function void build();
          phase_get_lr = uvm_reg_field::type_id::create("phase_get_lr");
 
-         phase_get_lr.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         phase_get_lr.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 
@@ -2124,7 +2124,7 @@ package sc_lec_regs_pkg;
       virtual function void build();
          phase_get_lr = uvm_reg_field::type_id::create("phase_get_lr");
 
-         phase_get_lr.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         phase_get_lr.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 
@@ -2153,7 +2153,7 @@ package sc_lec_regs_pkg;
       virtual function void build();
          phase_get_lr = uvm_reg_field::type_id::create("phase_get_lr");
 
-         phase_get_lr.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         phase_get_lr.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 
@@ -2182,7 +2182,7 @@ package sc_lec_regs_pkg;
       virtual function void build();
          phase_get_lr = uvm_reg_field::type_id::create("phase_get_lr");
 
-         phase_get_lr.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         phase_get_lr.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 
@@ -2470,10 +2470,10 @@ package sc_lec_regs_pkg;
          prbs_error_lr2 = uvm_reg_field::type_id::create("prbs_error_lr2");
          prbs_error_lr1 = uvm_reg_field::type_id::create("prbs_error_lr1");
 
-         prbs_error_lr4.configure(this, 4, 12, "RO", 0, None, 1, 0, 0);
-         prbs_error_lr3.configure(this, 4, 8, "RO", 0, None, 1, 0, 0);
-         prbs_error_lr2.configure(this, 4, 4, "RO", 0, None, 1, 0, 0);
-         prbs_error_lr1.configure(this, 4, 0, "RO", 0, None, 1, 0, 0);
+         prbs_error_lr4.configure(this, 4, 12, "RO", 0, 4'h0, 1, 0, 0);
+         prbs_error_lr3.configure(this, 4, 8, "RO", 0, 4'h0, 1, 0, 0);
+         prbs_error_lr2.configure(this, 4, 4, "RO", 0, 4'h0, 1, 0, 0);
+         prbs_error_lr1.configure(this, 4, 0, "RO", 0, 4'h0, 1, 0, 0);
       endfunction
    endclass
 
@@ -2506,9 +2506,9 @@ package sc_lec_regs_pkg;
          prbs_error_lr6 = uvm_reg_field::type_id::create("prbs_error_lr6");
          prbs_error_lr5 = uvm_reg_field::type_id::create("prbs_error_lr5");
 
-         prbs_valid_ch24_ch17.configure(this, 8, 8, "RO", 0, None, 1, 0, 1);
-         prbs_error_lr6.configure(this, 4, 4, "RO", 0, None, 1, 0, 0);
-         prbs_error_lr5.configure(this, 4, 0, "RO", 0, None, 1, 0, 0);
+         prbs_valid_ch24_ch17.configure(this, 8, 8, "RO", 0, 8'h00, 1, 0, 1);
+         prbs_error_lr6.configure(this, 4, 4, "RO", 0, 4'h0, 1, 0, 0);
+         prbs_error_lr5.configure(this, 4, 0, "RO", 0, 4'h0, 1, 0, 0);
       endfunction
    endclass
 
@@ -2537,7 +2537,7 @@ package sc_lec_regs_pkg;
       virtual function void build();
          prbs_valid_ch16_ch1 = uvm_reg_field::type_id::create("prbs_valid_ch16_ch1");
 
-         prbs_valid_ch16_ch1.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         prbs_valid_ch16_ch1.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 
@@ -2606,8 +2606,8 @@ package sc_lec_regs_pkg;
          timeout_count_data_agg = uvm_reg_field::type_id::create("timeout_count_data_agg");
          timeout_count_gwt_psi = uvm_reg_field::type_id::create("timeout_count_gwt_psi");
 
-         timeout_count_data_agg.configure(this, 8, 5, "RO", 0, None, 1, 0, 0);
-         timeout_count_gwt_psi.configure(this, 5, 0, "RO", 0, None, 1, 0, 0);
+         timeout_count_data_agg.configure(this, 8, 5, "RO", 0, 8'h00, 1, 0, 0);
+         timeout_count_gwt_psi.configure(this, 5, 0, "RO", 0, 5'b00000, 1, 0, 0);
       endfunction
    endclass
 
