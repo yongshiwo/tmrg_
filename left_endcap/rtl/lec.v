@@ -244,7 +244,7 @@ module lec (
 
   reg [3:0] rst_d;
   integer j;
-  // this is to keep the reset of control logic longer than of clock_manager
+  // this is to keep the reset of control a bit longer than other circuits
   always @(posedge clk40fsm) begin
     rst_d[3] <= #1 rst;
     for (j = 0; j < 3; j = j + 1) begin
@@ -254,7 +254,6 @@ module lec (
 
   clock_manager clock_manager (
       .clk_i(GCLK),
-      .rst_i(rst),
       .clk40fsm_o(clk40fsm),
       .clk40_o(clk40),
       .clk80_o(clk80),
@@ -563,7 +562,7 @@ module lec (
 
   timeout_manager timeout_manager (
       .clk_i(clk40fsm),
-      .rst_i(rst_d[0]),
+      .rst_i(rst),
       .enable_i(cfg_rw_timeout_wdg_cfg__timeout_en),
       .lock_gwt_psi_i(gwt_psi_lock),
       .enable_gwt_psi_i(enable_gwt_psi),
@@ -577,7 +576,7 @@ module lec (
 
   watchdog watchdog (
       .clk_i(clk40fsm),
-      .rst_i(rst_d[0]),
+      .rst_i(rst),
       .enable_i(enable_watchdog),
       .lock_gwt_psi_i(gwt_psi_lock),
       .enable_gwt_psi_i(enable_gwt_psi),
@@ -589,7 +588,7 @@ module lec (
 
   powerup_manager powerup_manager (
       .clk_i(clk40fsm),
-      .rst_i(rst_d[0]),
+      .rst_i(rst),
       .lock_gwt_psi_i(gwt_psi_lock),
       .enable_gwt_psi_i(enable_gwt_psi),
       .lock_dagg_i(dagg_lock),
@@ -610,7 +609,6 @@ endmodule
 
 module clock_manager (
     input wire clk_i,  // 320 MHz
-    input wire rst_i,
     output wire clk40fsm_o,
     output wire clk40_o,
     output wire clk80_o,
@@ -620,9 +618,15 @@ module clock_manager (
 
   reg [2:0] cnt;
 
+  // synopsys translate_off
+  initial begin
+    cnt = $urandom();
+  end
+  // synopsys translate_on
+
+
   always @(posedge clk_i) begin
-    if (rst_i) cnt <= #1 3'd0;
-    else cnt <= #1 cnt + 3'd1;
+    cnt <= #1 cnt + 3'd1;
   end
 
   assign clk320_o = !clk_i;

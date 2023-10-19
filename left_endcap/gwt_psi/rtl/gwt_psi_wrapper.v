@@ -19,20 +19,6 @@ module gwt_psi_wrapper (
     output wire        data_out_bar_o
 );
 
-  reg [4:0] cnt;
-  reg rst;
-  always @(posedge clk_gwt_psi_ref_40M_i) begin
-    if (!reset_analog_core_i) begin
-      cnt <= #1 4'd0;
-      rst <= #1 1;
-    end else if (cnt == 5'h1F) begin
-      rst <= #1 1;
-    end else begin
-      cnt <= #1 cnt + 4'd1;
-      rst <= #1 0;
-    end
-  end
-
   gwt_psi gwt_psi (
       .clock_write(clk_fifo_wr_320M_i),
       .clk_ref_40MHz(clk_gwt_psi_ref_40M_i),

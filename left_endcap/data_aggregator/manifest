@@ -35,7 +35,7 @@ rtl_files=[
 target(
     name="data_aggregator",
     top="data_aggregator",
-    rtl_files= rtl_files,
+    rtl_files= rtl_files + model_files,
     includes= ["sc_data_aggregator_endpoint"],
     libs=["TPS65ISC_STD_12T_1P2V_LVT"]
 )
@@ -64,7 +64,7 @@ try:
         "SKEW2": "liberty/phase_generator_skew2.lib",
     }
     lib(
-        name= "phase_generator",
+        name= "phase_generator_macrocell",
         v_files=v_files,
         lib_files=l_files,
         layout_info="oa/phase_generator"

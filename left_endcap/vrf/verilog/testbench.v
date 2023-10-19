@@ -508,6 +508,9 @@ module tb_lec_serializer #(
     output wire [5:0] cnt_o
 );
 
+  //real variable_delay = $dist_uniform(1,0,100);
+  integer random_delay;
+
   reg [WordWidth-1:0] data_d = 0;
   reg [WordWidth-1:0] data_init = 0;
   assign data_o = data_d[WordWidth-1];
@@ -526,15 +529,16 @@ module tb_lec_serializer #(
       data_d <= #1 0;
       cnt <= #1 0;
     end else begin
+      random_delay = $urandom_range(100_000, 1_000_000);  // values in fs
       if (!cnt) begin
-        data_d <= #1 data_init;
-        cnt <= #1 cnt + 1;
+        data_d <= #random_delay data_init;
+        cnt <= #random_delay cnt + 1;
       end else if (cnt < WordWidth - 1) begin
-        data_d <= #1{data_d[WordWidth-2:0], 1'b0};
-        cnt <= #1 cnt + 1;
+        data_d <= #random_delay{data_d[WordWidth-2:0], 1'b0};
+        cnt <= #random_delay cnt + 1;
       end else begin
-        cnt <= #1 0;
-        data_d <= #1{data_d[WordWidth-2:0], 1'b0};
+        cnt <= #random_delay 0;
+        data_d <= #random_delay{data_d[WordWidth-2:0], 1'b0};
       end
     end
   end
