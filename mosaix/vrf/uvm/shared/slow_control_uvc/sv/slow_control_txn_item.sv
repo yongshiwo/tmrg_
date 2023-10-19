@@ -74,4 +74,26 @@ class slow_control_txn_item extends uvm_sequence_item;
         end
     endfunction
 
+    //Returns 1'b1 when transaction structure is valid
+    function bit is_valid_txn();
+        if(req_hdr != SLOW_CONTROL_HDR) return 1'b0;
+        if(req_rw == SLOW_CONTROL_RD) begin
+            if(rsp_hdr != SLOW_CONTROL_HDR) return 1'b0;
+            if(rsp_rw != req_rw) return 1'b0;
+            if(rsp_reg_addr != req_reg_addr) return 1'b0;
+            if(rsp_dev_addr != req_dev_addr) return 1'b0;
+            if(rsp_timedout != 1'b1) return 1'b0;
+        end
+        return 1'b1;
+    endfunction
+
+    //return 1'b1 if the transaction is addressed to a given endpoint
+    function bit is_addressed_to_endpoint(slow_control_dev_addr_t dev_addr, bit bcast_enable, slow_control_dev_addr_t bcast_addr = 0);
+        if(req_rw == SLOW_CONTROL_WR) begin
+            return ( (req_dev_addr == dev_addr) || ((bcast_enable == 1'b1) && (req_dev_addr == bcast_addr)) );
+        end else begin
+            return (req_dev_addr == dev_addr);
+        end
+    endfunction
+
 endclass

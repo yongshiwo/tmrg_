@@ -6,7 +6,7 @@ package slow_control_pkg;
     `include "slow_control_types.sv"
     `include "slow_control_txn_item.sv"
     `include "slow_control_agent_cfg.sv"
-    //`include "slow_control_reg_adapter.sv"
+    `include "slow_control_reg_adapter.sv"
     `include "slow_control_driver.sv"
     `include "slow_control_monitor.sv"
     `include "slow_control_sequencer.sv"
