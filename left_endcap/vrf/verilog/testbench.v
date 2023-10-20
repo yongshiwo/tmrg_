@@ -128,7 +128,7 @@ module testbench;
 `ifdef TMR
 
 `else
-  lec dut (
+  lec_core dut (
       .HSDATATOP_p_o(data_off_chip[5:3]),
       .HSDATATOP_n_o(data_off_chip_n[5:3]),
       .PMWR_p_i(tb_PMWR_p),

@@ -17,7 +17,7 @@ use("tmrg")
 use("sim")
 
 rtl_files = [
-    "rtl/lec.v",
+    "rtl/lec_core.v",
     "rtl/lec_interfaces.v",
     "rtl/sbb_lec_interface_wrapper.v",
     "../mosaix/rtl/reset_sync.v",
