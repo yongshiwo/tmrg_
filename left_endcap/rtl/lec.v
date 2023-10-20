@@ -606,11 +606,8 @@ module clock_manager (
   assign rst_risedge = rst_resampled & ~rst_delay;
 
   always @(posedge clk_i) begin
-    cnt <= cnt + 3'd1;
-  end
-
-  initial begin
-    cnt = $urandom();
+    if (rst_risedge) cnt <= #1 3'd0;
+    else cnt <= #1 cnt + 3'd1;
   end
 
   assign clk320_o = !clk_i;
