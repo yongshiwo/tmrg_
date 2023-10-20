@@ -44,7 +44,12 @@ module ni_gwt_psi_m (
   output        sdata_n_o,
   // Digital monitor IF
   output        lock_pll_o,
-  output        lock_dll_o
+  output        lock_dll_o,
+  output  [5:0] monitor_o,
+  // Bandgap and LDO configuration IF
+  input         rst_bgr_i,
+  input   [1:0] cfg_ldo_i,
+  input   [7:0] cfg_bgr_i
 );
 
   wire clk_fb_pll_w, clk_r_w, clk_ref_dll_w, clk_fb_dll_w;
@@ -106,7 +111,12 @@ module ni_gwt_psi_m (
     .clk_fb_dll_o   (clk_fb_dll_w),
     .force_su_dll_i (force_su_dll_w),
     .sdata_o        (sdata_o),
-    ._sdata_o       (sdata_n_o)
+    ._sdata_o       (sdata_n_o),
+    
+    .rst_bgr_i      (rst_bgr_i),
+    .cfg_ldo_i      (cfg_ldo_i),
+    .cfg_bgr_i      (cfg_bgr_i),
+    .monitor_o      (monitor_o)
   );
 
 endmodule

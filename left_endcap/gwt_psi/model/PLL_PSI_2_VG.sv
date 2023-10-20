@@ -29,7 +29,7 @@ wire [31:0]  data_sel;
 wire [31:0] _data_sel;
 wire [31:0] sel;
 assign clk_fb_pll = out_dcd[31] ;
-DCD_10_VG U0 ( .in_dcd(clk_ref), .out_dcd(out_dcd) , ._out_dcd(_out_dcd)  ,  .cntr(cntr) ); 
+DCD_10_VG U0 ( .in_dcd(clk_ref & en_pll), .out_dcd(out_dcd) , ._out_dcd(_out_dcd)  ,  .cntr(cntr) ); 
 APD_LPF_5_VG U1  (.RN(RN) , .in_dcd(clk_ref) , .out_dcd(out_dcd[31]), .cntr(cntr), .q_pd(dllLate)  );
 EC_6_VG U2 ( ._out_dcd(_out_dcd),  .out_dcd(out_dcd), .data_sel(data_sel), ._data_sel(_data_sel), .sel( sel)  );
 MUX_5_VG  U3 (.data_sel(data_sel), .data_out(out_clock_640MHz) );

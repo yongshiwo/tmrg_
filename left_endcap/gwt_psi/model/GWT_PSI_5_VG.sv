@@ -6,7 +6,8 @@
 
  `celldefine
 
-module GWT_PSI_5_VG ( _driver_out, dllLate, driver_out, VDD, VDD_driver, VDD_ring,
+module GWT_PSI_5_VG #(parameter cntr_r_ini = 11'b00100000000 ) 
+( _driver_out, dllLate, driver_out, VDD, VDD_driver, VDD_ring,
 VSS, VSS_driver, VSS_ring, Vcntr, curr_ref, CP_cur, RN, _data, _vcntrForceDown,
 data, dllForceDown, in_dl_640M, rst_vcntr, start_up_En, clk_ref_dll, clk_fb_dll );
 
@@ -44,9 +45,9 @@ wire [15:0] _data_sel;
 assign clk_ref_dll = in_dl_640M;
 assign clk_fb_dll = out_dcd[15]; 
 
-DCD_6_VG      U0 ( ._out_dcd(_out_dcd), .out_dcd(out_dcd), .cntr(cntr), .in_dcd(in_dl_640M) );
+DCD_6_VG      U0 ( ._out_dcd(_out_dcd), .out_dcd(out_dcd), .cntr(cntr), .in_dcd(in_dl_640M & _vcntrForceDown) );
 EC_4_VG       U1 ( ._data_sel(_data_sel), .data_sel(data_sel), .sel(sel), ._data(_data), ._out_dcd(_out_dcd), .data(data), .out_dcd(out_dcd) );
-APD_LPF_2_VG  U2 ( .RN(RN), .in_dcd(in_dl_640M), .out_dcd(out_dcd[15]), .start_up_EN(start_up_En), .dllForceDown(dllForceDown), ._vcntrForceDown(_vcntrForceDown), .cntr(cntr), .q_pd(dllLate) );
+APD_LPF_2_VG  #(.cntr_r_ini(cntr_r_ini)) U2 ( .RN(RN), .in_dcd(in_dl_640M), .out_dcd(out_dcd[15]), .start_up_EN(start_up_En), .dllForceDown(dllForceDown), ._vcntrForceDown(_vcntrForceDown), .cntr(cntr), .q_pd(dllLate) );
 MUX_3_VG      U3 ( ._data_out(_driver_out),  .data_out(driver_out), ._data_sel(_data_sel), .data_sel(data_sel) );
 
 
@@ -162,7 +163,8 @@ endmodule : DCD_6_VG
 //systemVerilog HDL for "ITS3", "APD_LPF_2_VG" "systemVerilog"
 
 
-module APD_LPF_2_VG ( RN, in_dcd, out_dcd, start_up_EN, dllForceDown, _vcntrForceDown,
+module APD_LPF_2_VG #(parameter cntr_r_ini = 11'b00100000000 )
+( RN, in_dcd, out_dcd, start_up_EN, dllForceDown, _vcntrForceDown,
 cntr, q_pd );
 
   input wire logic start_up_EN;
@@ -177,7 +179,7 @@ cntr, q_pd );
 
 PD_1_VG U0 (.in_dcd(in_dcd) , .out_dcd(out_dcd) , .RN(RN), .q_pd(q_pd));
 
-APD_LPF_3_VG U1 ( .RN(RN) , .q_pd(q_pd), .out_dcd(out_dcd) , .start_up_EN(start_up_EN), .dllForceDown(dllForceDown), ._vcntrForceDown(_vcntrForceDown), .cntr(cntr) ) ;
+APD_LPF_3_VG  #(.cntr_r_ini(cntr_r_ini))  U1( .RN(RN) , .q_pd(q_pd), .out_dcd(out_dcd) , .start_up_EN(start_up_EN), .dllForceDown(dllForceDown), ._vcntrForceDown(_vcntrForceDown), .cntr(cntr) ) ;
 
 endmodule : APD_LPF_2_VG
 
@@ -185,14 +187,15 @@ endmodule : APD_LPF_2_VG
 
 //systemVerilog HDL for "ITS3", "APD_LPF_3_VG" "systemVerilog"
 
-module APD_LPF_3_VG ( 
-input       RN ,
-input       q_pd,
-input      out_dcd ,
-input     start_up_EN,
-input    dllForceDown,
-input    _vcntrForceDown,
-output  [10:0] cntr
+module APD_LPF_3_VG 
+#(parameter cntr_r_ini = 11'b00100000000 )
+( input       RN ,
+  input       q_pd,
+  input      out_dcd ,
+  input     start_up_EN,
+  input    dllForceDown,
+  input    _vcntrForceDown,
+  output  [10:0] cntr
  ) ;
  
 assign B =  ~(dllForceDown & start_up_EN) ;
@@ -210,7 +213,8 @@ assign cntr = cntr_next_w[12] ? 11'b00000000000 : cntr_next_w[11] ? 11'b11111111
 always @ (posedge out_dcd or negedge RN)
 begin  
   if (!RN)
-      cntr_r <= 11'b00100000000;    //use this to check the operation of in the DLL self-locking mode
+   cntr_r <= cntr_r_ini;
+//    cntr_r <= 11'b00100000000;    //use this to check the operation of in the DLL self-locking mode
 //    cntr_r <= 11'b11111111111;   //use this to check the operation of the  external DLL startup state machine 
   else
     cntr_r <= cntr;

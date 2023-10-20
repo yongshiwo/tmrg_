@@ -21,11 +21,6 @@ RB_TB_DIR  := $(RB_DIR)/vrf/verilog
 # Source files list
 # -----------------
 VERILOG_SRC_FILES += \
-  $(RB_MOD_DIR)/GWTFifo.sv \
-  $(RB_MOD_DIR)/GWTSerializer.sv \
-  $(RB_MOD_DIR)/PLL_PSI_2_VG.sv \
-  $(RB_MOD_DIR)/GWT_PSI_5_VG.sv \
-  $(RB_MOD_DIR)/Analog_unit_PSI_1_VG.sv \
   $(RB_INC_DIR)/ni_generic_defines.vh \
   $(RB_RTL_DIR)/ni_dff_cell_wrp_m.v \
   $(RB_RTL_DIR)/ni_dly_cell_wrp_m.v \
@@ -78,7 +73,13 @@ TECH_SYN_DIR =
 # -----------------------
 SIM_LIBS = \
   $(TECH_SIM_DIR)/ccs_13T_DFM_LVT__udp.v \
-  $(TECH_SIM_DIR)/ccs_13T_DFM_LVT_.v
+  $(TECH_SIM_DIR)/ccs_13T_DFM_LVT_.v \
+  $(RB_MOD_DIR)/GWTFifo.sv \
+  $(RB_MOD_DIR)/GWTSerializer.sv \
+  $(RB_MOD_DIR)/PLL_PSI_2_VG.sv \
+  $(RB_MOD_DIR)/GWT_PSI_5_VG.sv \
+  $(RB_MOD_DIR)/Analog_unit_PSI_1_VG.sv \
+  $(RB_MOD_DIR)/BGR_LDO_1_VG.sv \
   
 # Simulation tool configuration
 #------------------------------
