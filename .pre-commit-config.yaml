@@ -4,7 +4,10 @@ exclude:  |
         .*/impl/scripts/flow/.*|
         .*/tmr-impl/scripts/dist.py$|
         .*/tmr-impl/scripts/flow/.*|
-        tools/.*
+        tools/.*|
+        mosaix/vrf/uvm/lec/uvcs/lpgbt_rx_uvc/sv/lpgbt_data_path/from_lpgbt_repo/.*|
+        mosaix/vrf/uvm/shared/clk_gen_uvc/.*|
+        mosaix/vrf/uvm/shared/toolbox/.*
     )$
 
 repos:
