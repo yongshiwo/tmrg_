@@ -1,53 +1,105 @@
 `timescale 1ns/10fs
 
+`define SCLK_REF_D DUT.analog_unit_u.U1.sel
+
 module ni_gwt_psi_tb;
 
-  localparam CLK_REF_HPER_P = 12.5;
-  localparam CLK_DP_HPER_P = 1.5625;
+  localparam CLK_REF_HPER_P = 12.5ns;
+  localparam CLK_DP_HPER_P = 1.5625ns;
+  localparam TEST_WORDS_NUM_P = 100;
   
   bit clk_ref, clk_dp;
   bit rst_ref, rst_dll, rst_dp;
   bit en_dp;
-  bit [31:0] pdata_i;
+  bit [31:0] pdata;
+  bit chk;
+  bit [31:0] test_data [0:TEST_WORDS_NUM_P-1];
   
   logic lock_pll_w, lock_dll_w;
+  logic sdata, sdata_n;
+  logic [31:0] rdata_mon;
 
   always #CLK_REF_HPER_P clk_ref <= !clk_ref;
   always #CLK_DP_HPER_P clk_dp <= !clk_dp;
   
-  // Reset
-  initial begin
-    #5;
+  // Configure and Reset
+  initial begin: reset_cfg_l
+    integer w;
+    // Data initialization
+    for (w = 0; w <= TEST_WORDS_NUM_P-1; w = w + 1) begin
+      test_data[w] = $random();
+    end
+    #5ns;
+    // Set configuration
     rst_ref = 1'b0;
     rst_dll = 1'b0;
     rst_dp  = 1'b0;
-    en_dp   = 1'b0;
-    #100;
+    en_dp   = 1'b1;
+    #100ns;
+    // Start the reset sequence
     rst_ref = 1'b1;
     // Wait for PLL lock
     while (!lock_pll_w) begin
       wait (lock_pll_w);
       repeat (5) @(posedge clk_ref);
     end
-    #100;
+    #100ns;
     rst_dll = 1'b1;
-/*  ERROR: DLL model does not lock!
     // Wait for DLL lock
     while (!lock_dll_w) begin
       wait (lock_dll_w);
       repeat (5) @(posedge clk_dp); // TODO: Refer to clk_ref_dll posedge
     end
-*/
-    #100;
+    #100ns;
     rst_dp  = 1'b1;
   end
   
-  // Data
-  initial begin
-    wait (rst_dp) #10000 en_dp = 1'b1;
-    @(posedge clk_dp) #0.1 pdata_i = 32'hDEAD_BEEF;
-//    @(posedge clk_dp) #1 en_dp = 1'b0;
-    #1000 $finish;
+  // Send Parallel Data
+  initial begin: send_pdata_l
+    integer w;
+    wait (rst_dp) #100ns;
+    for (w = 0; w <= TEST_WORDS_NUM_P-1; w = w + 1) begin
+      @(posedge clk_dp) #0.1ns pdata = test_data[w];
+    end
+    #1000ns en_dp = 1'b0;
+    #1000ns $finish;
+  end
+
+  // Serial to parallel data converter and checker
+  initial begin: rx_checker_l
+    integer i, j, w;
+    wait (rst_dp & en_dp);
+    i = 0;
+    for (w = 0; w <= TEST_WORDS_NUM_P-1; w = w + 1) begin
+      i = 0;
+      while (i <= 31) begin
+        @(`SCLK_REF_D) #10fs;
+        rdata_mon[i] = sdata;
+        chk = (rdata_mon[i] == test_data[w][i]);
+        if (chk) begin
+          i = i + 1;
+        end
+        else begin
+          j = 0;
+          rdata_mon = rdata_mon >> 1;
+          while ((j != i) && (i > 0)) begin
+            while ((j < i) && (rdata_mon[j] == test_data[w][j])) begin
+              j = j + 1;
+            end
+            if (j != i) begin
+              rdata_mon = rdata_mon >> 1;
+              i = i - 1;
+            end
+          end
+        end
+      end
+      if (test_data[w] == rdata_mon) begin
+        $display($time, " - Received data (%3d): %8h", w, rdata_mon);
+      end
+      else begin
+        $error("Checker: Sent test data %8h and received serial data %8h are not equal!", test_data[w], rdata_mon);
+      end
+    end
   end
 
 ni_gwt_psi_m DUT (
@@ -55,7 +107,7 @@ ni_gwt_psi_m DUT (
   .clk_dp_i     (clk_dp),
   .rst_dp_i     (rst_dp),
   .en_dp_i      (en_dp),
-  .pdata_i      (pdata_i),
+  .pdata_i      (pdata),
   // Digital configuration IF
   .cfg_su_dll_i (2'b00),
   .en_su_dll_i  (1'b0),
@@ -67,8 +119,8 @@ ni_gwt_psi_m DUT (
   .rst_dll_i    (rst_dll),
   .cfg_dll_i    (3'b000),
   // Serial data IF
-  .sdata_o      (),
-  .sdata_n_o    (),
+  .sdata_o      (sdata),
+  .sdata_n_o    (sdata_n),
   // Digital monitor IF
   .lock_pll_o   (lock_pll_w),
   .lock_dll_o   (lock_dll_w)

@@ -46,6 +46,7 @@ INC_DIR += \
   
 TB_SRC_FILE += \
   $(RB_TB_DIR)/testbenchGWTFifo.v \
+  $(RB_TB_DIR)/test_bench_Analog_unit_PSI_1_VG.sv \
   $(RB_TB_DIR)/ni_gwt_psi_tb.sv
 
 # Reference libraries
@@ -61,6 +62,7 @@ REF_LIBS +=
 # ---------------
 #TOP_NAME = testbenchGWTFifo
 TOP_NAME = ni_gwt_psi_tb
+#TOP_NAME = test_bench_Analog_unit_PSI_1_VG
 DEFINE_LST += \
   FUNCTIONAL
 PARAMETERS_LST =
