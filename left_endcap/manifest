@@ -70,7 +70,7 @@ target(
             "lpgbtlink_tx",
             ],
     libs=[
-          "TPS65ISC_STD_12T_1P2V_LVT",
+          "STD_13T_DFM_1P2V_LVT",
           "gwt_psi_blackbox",
           "phase_generator_macrocell",
           "stitched_backbone",

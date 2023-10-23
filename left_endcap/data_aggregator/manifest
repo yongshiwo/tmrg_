@@ -30,6 +30,7 @@ rtl_files=[
         "rtl/ePortRxSampler.v",
         "rtl/ePortRxSamplerSlice.v",
         "rtl/prbs_checker.v",
+        "rtl/clk_gate_cell.v",
     ]
 
 target(
@@ -37,7 +38,7 @@ target(
     top="data_aggregator",
     rtl_files= rtl_files + model_files,
     includes= ["sc_data_aggregator_endpoint"],
-    libs=["TPS65ISC_STD_12T_1P2V_LVT"]
+    libs=["STD_13T_DFM_1P2V_LVT"]
 )
 
 env(

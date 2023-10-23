@@ -26,7 +26,7 @@ target(
     name="gwt_psi",
     top="gwt_psi",
     rtl_files=rtl_files + model_files,
-    libs=["TPS65ISC_STD_12T_1P2V_LVT"]
+    libs=["STD_13T_DFM_1P2V_LVT"]
 )
 
 env(
