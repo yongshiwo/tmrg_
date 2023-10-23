@@ -151,8 +151,6 @@ module lec_core (
   assign lec_pmrd = t_sbb_pmrd || b_sbb_pmrd;
   wire [71:0] t_sbb_tx_data;
   wire [71:0] b_sbb_tx_data;
-  wire [ 2:0] t_hsdata;
-  wire [ 2:0] b_hsdata;
 
   lec_interfaces lec_interfaces (
       //DIFF global pins
@@ -234,7 +232,7 @@ module lec_core (
   // ////////////////////////////////////////////////////////////////
   // clock divider and reset synchronizer
   wire rst;
-  wire clk40fsm, clk40, clk80, clk320;
+  wire clk20, clk40fsm, clk40, clk80, clk320;
 
   reset_sync reset_sync (  //async reset sync release
       .clk_i(GCLK),
@@ -254,6 +252,7 @@ module lec_core (
 
   clock_manager clock_manager (
       .clk_i(GCLK),
+      .clk20timeout_o(clk20),
       .clk40fsm_o(clk40fsm),
       .clk40_o(clk40),
       .clk80_o(clk80),
@@ -296,8 +295,8 @@ module lec_core (
   assign sc_lec_rst = rst_d[0];
   assign sc_lec_wr = lec_scwr;
 
-  wire [5:0] dagg_scrd;
-  assign lec_scrd = t_sbb_scrd || b_sbb_scrd || dagg_scrd;
+  wire [5:0] dagg_scrd, hsch_scrd;
+  assign lec_scrd = t_sbb_scrd || b_sbb_scrd || dagg_scrd || hsch_scrd;
 
   // ////////////////////////////////////////////////////////////////
   // data signal definitions
@@ -359,18 +358,11 @@ module lec_core (
   assign enable_ch_dagg_flat[23:0] = enable_ch_dagg[0];
 
   wire [5:0] enable_gwt_psi;
-  assign enable_gwt_psi[5] = cfg_rw_hsch6_gwt_cfg__gwt_psi_en;
-  assign enable_gwt_psi[4] = cfg_rw_hsch5_gwt_cfg__gwt_psi_en;
-  assign enable_gwt_psi[3] = cfg_rw_hsch4_gwt_cfg__gwt_psi_en;
-  assign enable_gwt_psi[2] = cfg_rw_hsch3_gwt_cfg__gwt_psi_en;
-  assign enable_gwt_psi[1] = cfg_rw_hsch2_gwt_cfg__gwt_psi_en;
-  assign enable_gwt_psi[0] = cfg_rw_hsch1_gwt_cfg__gwt_psi_en;
-
   wire [23:0] dagg_prbs_valid[6];
 
   // ////////////////////////////////////////////////////////////////
   // data aggregator sc_endpoint address
-  wire [7:0] dagg_addr[6];
+  wire [8:0] dagg_addr[6];
   assign dagg_addr[5] = {4'd13, 1'b1, 3'b110, 1'b1};
   assign dagg_addr[4] = {4'd13, 1'b1, 3'b101, 1'b1};
   assign dagg_addr[3] = {4'd13, 1'b1, 3'b100, 1'b1};
@@ -379,106 +371,14 @@ module lec_core (
   assign dagg_addr[0] = {4'd13, 1'b1, 3'b001, 1'b1};
 
   // ////////////////////////////////////////////////////////////////
-  // high speed channel registers
-  assign cfg_ro_hsch6_gwt_lock_status__lock_gwt = gwt_psi_lock[5];
-  assign cfg_ro_hsch5_gwt_lock_status__lock_gwt = gwt_psi_lock[4];
-  assign cfg_ro_hsch4_gwt_lock_status__lock_gwt = gwt_psi_lock[3];
-  assign cfg_ro_hsch3_gwt_lock_status__lock_gwt = gwt_psi_lock[2];
-  assign cfg_ro_hsch2_gwt_lock_status__lock_gwt = gwt_psi_lock[1];
-  assign cfg_ro_hsch1_gwt_lock_status__lock_gwt = gwt_psi_lock[0];
-
-  wire [5:0] hsch_uplink_scrambler_bypass;
-  assign hsch_uplink_scrambler_bypass = {
-    cfg_rw_hsch6_cfg__uplink_scrambler_bypass,
-    cfg_rw_hsch5_cfg__uplink_scrambler_bypass,
-    cfg_rw_hsch4_cfg__uplink_scrambler_bypass,
-    cfg_rw_hsch3_cfg__uplink_scrambler_bypass,
-    cfg_rw_hsch2_cfg__uplink_scrambler_bypass,
-    cfg_rw_hsch1_cfg__uplink_scrambler_bypass
-  };
-  wire [5:0] hsch_uplink_scrambler_rst;
-  assign hsch_uplink_scrambler_rst = {
-    cfg_rw_hsch6_cfg__uplink_scrambler_rst,
-    cfg_rw_hsch5_cfg__uplink_scrambler_rst,
-    cfg_rw_hsch4_cfg__uplink_scrambler_rst,
-    cfg_rw_hsch3_cfg__uplink_scrambler_rst,
-    cfg_rw_hsch2_cfg__uplink_scrambler_rst,
-    cfg_rw_hsch1_cfg__uplink_scrambler_rst
-  };
-  wire [5:0] hsch_uplink_fec_bypass;
-  assign hsch_uplink_fec_bypass = {
-    cfg_rw_hsch6_cfg__uplink_fec_bypass,
-    cfg_rw_hsch5_cfg__uplink_fec_bypass,
-    cfg_rw_hsch4_cfg__uplink_fec_bypass,
-    cfg_rw_hsch3_cfg__uplink_fec_bypass,
-    cfg_rw_hsch2_cfg__uplink_fec_bypass,
-    cfg_rw_hsch1_cfg__uplink_fec_bypass
-  };
-  wire [5:0] hsch_uplink_interleaver_bypass;
-  assign hsch_uplink_interleaver_bypass = {
-    cfg_rw_hsch6_cfg__uplink_interleaver_bypass,
-    cfg_rw_hsch5_cfg__uplink_interleaver_bypass,
-    cfg_rw_hsch4_cfg__uplink_interleaver_bypass,
-    cfg_rw_hsch3_cfg__uplink_interleaver_bypass,
-    cfg_rw_hsch2_cfg__uplink_interleaver_bypass,
-    cfg_rw_hsch1_cfg__uplink_interleaver_bypass
-  };
-  wire [5:0] hsch_gwt_startup_enable;
-  assign hsch_gwt_startup_enable = {
-    cfg_rw_hsch6_gwt_cfg__gwt_startup_enable,
-    cfg_rw_hsch5_gwt_cfg__gwt_startup_enable,
-    cfg_rw_hsch4_gwt_cfg__gwt_startup_enable,
-    cfg_rw_hsch3_gwt_cfg__gwt_startup_enable,
-    cfg_rw_hsch2_gwt_cfg__gwt_startup_enable,
-    cfg_rw_hsch1_gwt_cfg__gwt_startup_enable
-  };
-  wire [3:0] hsch_uplink_test_pattern[6];
-  assign hsch_uplink_test_pattern[5] = cfg_rw_hsch6_cfg__uplink_test_pattern;
-  assign hsch_uplink_test_pattern[4] = cfg_rw_hsch5_cfg__uplink_test_pattern;
-  assign hsch_uplink_test_pattern[3] = cfg_rw_hsch4_cfg__uplink_test_pattern;
-  assign hsch_uplink_test_pattern[2] = cfg_rw_hsch3_cfg__uplink_test_pattern;
-  assign hsch_uplink_test_pattern[1] = cfg_rw_hsch2_cfg__uplink_test_pattern;
-  assign hsch_uplink_test_pattern[0] = cfg_rw_hsch1_cfg__uplink_test_pattern;
-  wire [31:0] hsch_constant_test_pattern[6];
-  assign hsch_constant_test_pattern[5] = {
-    cfg_rw_hsch6_uplink_pattern_hi_cfg__constant_test_pattern,
-    cfg_rw_hsch6_uplink_pattern_lo_cfg__constant_test_pattern
-  };
-  assign hsch_constant_test_pattern[4] = {
-    cfg_rw_hsch5_uplink_pattern_hi_cfg__constant_test_pattern,
-    cfg_rw_hsch5_uplink_pattern_lo_cfg__constant_test_pattern
-  };
-  assign hsch_constant_test_pattern[3] = {
-    cfg_rw_hsch4_uplink_pattern_hi_cfg__constant_test_pattern,
-    cfg_rw_hsch4_uplink_pattern_lo_cfg__constant_test_pattern
-  };
-  assign hsch_constant_test_pattern[2] = {
-    cfg_rw_hsch3_uplink_pattern_hi_cfg__constant_test_pattern,
-    cfg_rw_hsch3_uplink_pattern_lo_cfg__constant_test_pattern
-  };
-  assign hsch_constant_test_pattern[1] = {
-    cfg_rw_hsch2_uplink_pattern_hi_cfg__constant_test_pattern,
-    cfg_rw_hsch2_uplink_pattern_lo_cfg__constant_test_pattern
-  };
-  assign hsch_constant_test_pattern[0] = {
-    cfg_rw_hsch1_uplink_pattern_hi_cfg__constant_test_pattern,
-    cfg_rw_hsch1_uplink_pattern_lo_cfg__constant_test_pattern
-  };
-  wire [5:0] hsch_gwt_dll_thr[6];
-  assign hsch_gwt_dll_thr[5] = cfg_rw_hsch6_gwt_cfg__dll_lock_threshold;
-  assign hsch_gwt_dll_thr[4] = cfg_rw_hsch5_gwt_cfg__dll_lock_threshold;
-  assign hsch_gwt_dll_thr[3] = cfg_rw_hsch4_gwt_cfg__dll_lock_threshold;
-  assign hsch_gwt_dll_thr[2] = cfg_rw_hsch3_gwt_cfg__dll_lock_threshold;
-  assign hsch_gwt_dll_thr[1] = cfg_rw_hsch2_gwt_cfg__dll_lock_threshold;
-  assign hsch_gwt_dll_thr[0] = cfg_rw_hsch1_gwt_cfg__dll_lock_threshold;
-  wire [1:0] hsch_gwt_dll_cnt_select[6];
-  assign hsch_gwt_dll_cnt_select[5] = cfg_rw_hsch6_gwt_cfg__dll_confirm_count_select;
-  assign hsch_gwt_dll_cnt_select[4] = cfg_rw_hsch5_gwt_cfg__dll_confirm_count_select;
-  assign hsch_gwt_dll_cnt_select[3] = cfg_rw_hsch4_gwt_cfg__dll_confirm_count_select;
-  assign hsch_gwt_dll_cnt_select[2] = cfg_rw_hsch3_gwt_cfg__dll_confirm_count_select;
-  assign hsch_gwt_dll_cnt_select[1] = cfg_rw_hsch2_gwt_cfg__dll_confirm_count_select;
-  assign hsch_gwt_dll_cnt_select[0] = cfg_rw_hsch1_gwt_cfg__dll_confirm_count_select;
-
+  // high speed channel sc_endpoint address
+  wire [8:0] hsch_addr[6];
+  assign hsch_addr[5] = {4'd13, 1'b1, 3'b110, 1'b0};
+  assign hsch_addr[4] = {4'd13, 1'b1, 3'b101, 1'b0};
+  assign hsch_addr[3] = {4'd13, 1'b1, 3'b100, 1'b0};
+  assign hsch_addr[2] = {4'd13, 1'b1, 3'b011, 1'b0};
+  assign hsch_addr[1] = {4'd13, 1'b1, 3'b010, 1'b0};
+  assign hsch_addr[0] = {4'd13, 1'b1, 3'b001, 1'b0};
 
   data_router data_router (
       .group0_mux_i (cfg_rw_data_router_4_0_cfg__mux0),
@@ -545,24 +445,20 @@ module lec_core (
           .data_aligned_i(data_group_routed[i]),
           .data_o(hi_speed_data_p[i]),
           .data_bar_o(hi_speed_data_n[i]),
-          .sc_uplink_scrambler_bypass_i(hsch_uplink_scrambler_bypass[i]),
-          .sc_uplink_scrambler_reset_i(hsch_uplink_scrambler_rst[i]),
-          .sc_uplink_fec_bypass_i(hsch_uplink_fec_bypass[i]),
-          .sc_uplink_interleaver_bypass_i(hsch_uplink_interleaver_bypass[i]),
-          .sc_uplink_test_pattern_i(hsch_uplink_test_pattern[i]),
-          .sc_uplink_constant_test_pattern_i(hsch_constant_test_pattern[i]),
-          .sc_gwt_psi_enable_i(enable_gwt_psi[i]),
-          .sc_dll_lock_threshold_i(hsch_gwt_dll_thr[i]),
-          .sc_dll_confirm_count_select_i(hsch_gwt_dll_cnt_select[i]),
-          .sc_startup_enable_i(hsch_gwt_startup_enable[i]),
-          .sc_gwt_dll_locked_o(gwt_psi_lock[i])
+          .sc_clk_i(lec_scclk),
+          .sc_rst_i(rst_d[0]),
+          .sc_wr_i(lec_scwr),
+          .sc_rd_o(hsch_scrd[i]),
+          .sc_addr_i(hsch_addr[i]),
+          .gwt_dll_locked_o(gwt_psi_lock[i]),
+          .gwt_enabled_o(enable_gwt_psi[i])
       );
     end
   endgenerate
 
   timeout_manager timeout_manager (
-      .clk_i(clk40fsm),
-      .rst_i(rst),
+      .clk_i(clk20),
+      .rst_i(rst_d[0]),
       .enable_i(cfg_rw_timeout_wdg_cfg__timeout_en),
       .lock_gwt_psi_i(gwt_psi_lock),
       .enable_gwt_psi_i(enable_gwt_psi),
@@ -576,7 +472,7 @@ module lec_core (
 
   watchdog watchdog (
       .clk_i(clk40fsm),
-      .rst_i(rst),
+      .rst_i(rst_d[0]),
       .enable_i(enable_watchdog),
       .lock_gwt_psi_i(gwt_psi_lock),
       .enable_gwt_psi_i(enable_gwt_psi),
@@ -609,6 +505,7 @@ endmodule
 
 module clock_manager (
     input wire clk_i,  // 320 MHz
+    output wire clk20timeout_o,
     output wire clk40fsm_o,
     output wire clk40_o,
     output wire clk80_o,
@@ -616,7 +513,7 @@ module clock_manager (
     output wire clk320_o
 );
 
-  reg [2:0] cnt;
+  reg [3:0] cnt;
 
   // synopsys translate_off
   initial begin
@@ -626,7 +523,7 @@ module clock_manager (
 
 
   always @(posedge clk_i) begin
-    cnt <= #1 cnt + 3'd1;
+    cnt <= #1 cnt - 4'd1;
   end
 
   assign clk320_o = !clk_i;
@@ -634,4 +531,5 @@ module clock_manager (
   assign clk80_o = !cnt[1];
   assign clk40_o = !cnt[2];
   assign clk40fsm_o = !cnt[2];
+  assign clk20timeout_o = !cnt[3];
 endmodule

@@ -33,7 +33,7 @@ module data_aggregator (
     input sc_rst_i,
     input sc_wr_i,
     output sc_rd_o,
-    input [7:0] sc_addr_i,
+    input [8:0] sc_addr_i,
 
     // Data:
     input  [23:0] data_i,
@@ -60,8 +60,8 @@ module data_aggregator (
   // sc_endpoint - carbon copy from mosaix_rtl/slow_control/rtl/gen/sc_lec_endpoint_inst.svh
   `include "sc_data_aggregator_endpoint_inst.svh"
 
-  assign sc_data_aggregator_address = {sc_addr_i, 1'b1};
-  assign sc_data_aggregator_bcast_address = {sc_addr_i, 1'b1};
+  assign sc_data_aggregator_address = sc_addr_i;
+  assign sc_data_aggregator_bcast_address = sc_addr_i;
   assign sc_data_aggregator_bcast_enable = 1'b1;
   assign sc_data_aggregator_clk = sc_clk_i;
   assign sc_data_aggregator_rst = sc_rst_i;

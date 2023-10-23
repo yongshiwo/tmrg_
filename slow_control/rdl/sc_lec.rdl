@@ -40,69 +40,7 @@ addrmap sc_lec {
         } timeout_cnt_lock_gwt[5] = 5'b1_1110;
         field {
             desc = "Sets timeout counter value used while waiting for data aggregator lock";
-        } timeout_cnt_lock_dagg[8] = 8'b1111_1110;
+        } timeout_cnt_lock_dagg[9] = 9'b11111_1110;
     } timeout_wdg_cfg;
 
-
-    <% for( $n = 1; $n <= 6; $n += 1 ) { %>
-
-
-    reg {
-        field {
-            desc = "Enables bypassing of data scrambling in uplink";
-        } uplink_scrambler_bypass[1] = 1'b1;
-        field {
-            desc = "When asserted resets scrambler in uplink";
-        } uplink_scrambler_rst[1] = 1'b0;
-        field {
-            desc = "Enables bypassing of forward error correction in uplink";
-        } uplink_fec_bypass[1] = 1'b1;
-        field {
-            desc = "Enables bypassing of interleaver in uplink";
-        } uplink_interleaver_bypass[1] = 1'b1;
-        field {
-            desc = "Sets one of the patterns that is send further instead of data";
-        } uplink_test_pattern[4] = 4'b0000;
-
-    } hsch<%=$n%>_cfg;
-
-    reg {
-        field {
-            desc = "Sets the high byte of constant test pattern word";
-        } constant_test_pattern[16] = 16'h0000;
-
-    } hsch<%=$n%>_uplink_pattern_hi_cfg;
-
-    reg {
-        field {
-            desc = "Sets the low byte of constant test pattern word";
-        } constant_test_pattern[16] = 16'h0001;
-
-    } hsch<%=$n%>_uplink_pattern_lo_cfg;
-
-    reg {
-        field {
-            desc = "Enables the GWT-PSI serializer";
-        } gwt_psi_en[1] = 1'b1;
-        field {
-            desc = "Threshold for the DLL lock";
-        } dll_lock_threshold[6] = 6'b00_1010;
-        field {
-            desc = "Sets the count value for startup procedure";
-        } dll_confirm_count_select[2] = 2'b01;
-        field {
-            desc = "Enables the startup procedure";
-        } gwt_startup_enable[1] = 1'b1;
-
-    } hsch<%=$n%>_gwt_cfg;
-
-    reg {
-        field {
-            sw = r;
-            hw = rw;
-            desc = "Lock status of GWT-PSI serializer";
-        } lock_gwt[1];
-    } hsch<%=$n%>_gwt_lock_status;
-
-    <% } %>
 };

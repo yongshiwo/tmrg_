@@ -19,9 +19,11 @@
 **  2023/06/20 Piotr Dorosz    : Created                                       *
 **                                                                             *
 ********************************************************************************/
-`timescale 1ps / 1ps
 
-module delay_line (
+
+module delay_line #(
+    parameter Width = 28
+) (
     input wire delay_line_i,
     input wire sampling_clock_i,
     output wire [14:0] taps_o
@@ -33,8 +35,8 @@ module delay_line (
   // tmrg default do_not_triplicate
   // -------------------------------------------------------------------------- //
 
-  wire [27:0] delay_cell;
-  reg [14:0] tap_ff;
+  wire [Width-1:0] delay_cell;
+  reg [Width/2:0] tap_ff;
 
   integer j;
 
@@ -46,7 +48,7 @@ module delay_line (
 
   genvar i;
   generate
-    for (i = 1; i < 28; i = i + 1) begin : gen_dl
+    for (i = 1; i < Width; i = i + 1) begin : gen_dl
       delay_cell dl_preserve (
           .bit_i(delay_cell[i-1]),
           .bit_o(delay_cell[i])
@@ -57,7 +59,7 @@ module delay_line (
   //---- Sampling delay line ----//
   always @(posedge sampling_clock_i) begin
     tap_ff[0] <= delay_line_i;
-    for (j = 0; j < 14; j = j + 1) begin
+    for (j = 0; j < Width / 2; j = j + 1) begin
       tap_ff[j+1] <= delay_cell[2*j+1];
     end
   end
@@ -66,10 +68,10 @@ module delay_line (
 
 endmodule
 
-
+`timescale 1ps / 1ps
 module delay_cell (
-    input wire bit_i,
-    input wire bit_o
+    input  wire bit_i,
+    output wire bit_o
 );
 
   // -------------------------------------------------------------------------- //
@@ -80,7 +82,7 @@ module delay_cell (
   reg bit_tmp;
 
   always @(*) begin
-    bit_tmp = #400 bit_i;  // delay of the cell ~400 ps
+    bit_tmp = #400ps bit_i;  // delay of the cell ~400 ps
   end
 
   assign bit_o = bit_tmp;

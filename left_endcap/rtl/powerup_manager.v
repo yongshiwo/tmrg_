@@ -112,13 +112,25 @@ module powerup_manager (
               rst_gwt_fifo[i] <= #1 0;
             end
           end
+          for (i = 0; i < 36; i = i + 1) begin
+            if (!lock_enabled_4ch_dagg[i]) begin
+              rst_dagg_4channels[i] <= #1 1;
+            end
+          end
         end
         FSM_WAIT_FOR_SERIALIZER: begin
           if (lock_enabled_ch_gwt_psi == 6'h3F) state <= #1 FSM_RESET_DATA_AGGR;
           else state <= #1 FSM_WAIT_FOR_SERIALIZER;
+
+          for (i = 0; i < 36; i = i + 1) begin
+            if (!lock_enabled_4ch_dagg[i]) begin
+              rst_dagg_4channels[i] <= #1 1;
+            end
+          end
         end
         FSM_RESET_DATA_AGGR: begin
           state <= #1 FSM_WAIT_FOR_DATA_AGGR;
+
           for (i = 0; i < 36; i = i + 1) begin
             if (!lock_enabled_4ch_dagg[i]) begin
               rst_dagg_4channels[i] <= #1 1;

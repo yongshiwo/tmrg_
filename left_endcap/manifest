@@ -1,8 +1,7 @@
 """
 Left endcap logic
 """
-import logging
-from tmake import use, target, env, test, load, exceptions
+from tmake import use, target, env, test, load
 
 load("../tools/tmake_tpsco65isc_flowkit")   # load the flow external to tmake repo
 use("tpsco65isc_flowkit")                         # use the loaded flow
@@ -21,6 +20,8 @@ rtl_files = [
     "rtl/lec_interfaces.v",
     "rtl/sbb_lec_interface_wrapper.v",
     "../mosaix/rtl/reset_sync.v",
+    "../mosaix/rtl/sbb_tx_wrapper.v",
+    "../mosaix/rtl/sbb_rx_wrapper.v",
     "gwt_psi/rtl/gwt_psi_wrapper.v",
     "rtl/hi_speed_channel.v",
     "rtl/data_router.v",
@@ -64,6 +65,8 @@ target(
     includes=[
             "slow_control_phy",
             "sc_lec_endpoint",
+            "sc_data_aggregator_endpoint",
+            "sc_hsch_endpoint",
             "lpgbtlink_tx",
             ],
     libs=[
@@ -81,31 +84,8 @@ env(
 )
 
 test(
-    name="sanity_test",
+    name="compilation_test",
     includes=["lec_base_env"],
     vrf_files=["vrf/verilog/testbench.v"],
     default_sim="xcelium"
 )
-
-try:
-    target(
-        name="lec_netlist",
-        top="lec_netlist",
-        rtl_files=["implementation/lec/impl/output/lec.v"] + gwt_model_files + dagg_model_files,
-        libs=["TPS65ISC_STD_12T_1P2V_LVT"]
-    )
-
-    env(
-    name="lec_netlist_env",
-    target="lec_netlist",
-    vrf_files=[]
-    )
-
-    test(
-    name="sanity_test",
-    includes=["lec_netlist_env"],
-    vrf_files=["vrf/verilog/testbench.v"],
-    default_sim="xcelium"
-    )
-except exceptions.TmakeFileError as e_str:
-    logging.error("%s", str(e_str))
