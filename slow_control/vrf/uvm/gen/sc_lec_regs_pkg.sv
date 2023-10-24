@@ -30,19 +30,23 @@ package sc_lec_regs_pkg;
 
 
    //--------------------------------------------------------------------
-   // Class: ro_1_reg
+   // Class: data_router_4_0_cfg_reg
    // 
    //--------------------------------------------------------------------
 
-   class ro_1_reg extends uvm_reg;
-      `uvm_object_utils(ro_1_reg)
+   class data_router_4_0_cfg_reg extends uvm_reg;
+      `uvm_object_utils(data_router_4_0_cfg_reg)
 
-      uvm_reg_field f; 
+      rand uvm_reg_field mux4; 
+      rand uvm_reg_field mux3; 
+      rand uvm_reg_field mux2; 
+      rand uvm_reg_field mux1; 
+      rand uvm_reg_field mux0; 
 
 
       // Function: new
       // 
-      function new(string name = "ro_1_reg");
+      function new(string name = "data_router_4_0_cfg_reg");
          super.new(name, 16, UVM_NO_COVERAGE);
       endfunction
 
@@ -50,28 +54,36 @@ package sc_lec_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
+         mux4 = uvm_reg_field::type_id::create("mux4");
+         mux3 = uvm_reg_field::type_id::create("mux3");
+         mux2 = uvm_reg_field::type_id::create("mux2");
+         mux1 = uvm_reg_field::type_id::create("mux1");
+         mux0 = uvm_reg_field::type_id::create("mux0");
 
-         f.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         mux4.configure(this, 3, 12, "RW", 0, 3'b100, 1, 1, 0);
+         mux3.configure(this, 3, 9, "RW", 0, 3'b011, 1, 1, 0);
+         mux2.configure(this, 3, 6, "RW", 0, 3'b010, 1, 1, 0);
+         mux1.configure(this, 3, 3, "RW", 0, 3'b001, 1, 1, 0);
+         mux0.configure(this, 3, 0, "RW", 0, 3'b000, 1, 1, 0);
       endfunction
    endclass
 
 
 
    //--------------------------------------------------------------------
-   // Class: ro_2_reg
+   // Class: data_router_5_cfg_reg
    // 
    //--------------------------------------------------------------------
 
-   class ro_2_reg extends uvm_reg;
-      `uvm_object_utils(ro_2_reg)
+   class data_router_5_cfg_reg extends uvm_reg;
+      `uvm_object_utils(data_router_5_cfg_reg)
 
-      uvm_reg_field f; 
+      rand uvm_reg_field mux5; 
 
 
       // Function: new
       // 
-      function new(string name = "ro_2_reg");
+      function new(string name = "data_router_5_cfg_reg");
          super.new(name, 16, UVM_NO_COVERAGE);
       endfunction
 
@@ -79,28 +91,31 @@ package sc_lec_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
+         mux5 = uvm_reg_field::type_id::create("mux5");
 
-         f.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         mux5.configure(this, 3, 0, "RW", 0, 3'b101, 1, 1, 0);
       endfunction
    endclass
 
 
 
    //--------------------------------------------------------------------
-   // Class: ro_3_reg
+   // Class: timeout_wdg_cfg_reg
    // 
    //--------------------------------------------------------------------
 
-   class ro_3_reg extends uvm_reg;
-      `uvm_object_utils(ro_3_reg)
+   class timeout_wdg_cfg_reg extends uvm_reg;
+      `uvm_object_utils(timeout_wdg_cfg_reg)
 
-      uvm_reg_field f; 
+      rand uvm_reg_field timeout_cnt_lock_dagg; 
+      rand uvm_reg_field timeout_cnt_lock_gwt; 
+      rand uvm_reg_field timeout_en; 
+      rand uvm_reg_field watchdog_en; 
 
 
       // Function: new
       // 
-      function new(string name = "ro_3_reg");
+      function new(string name = "timeout_wdg_cfg_reg");
          super.new(name, 16, UVM_NO_COVERAGE);
       endfunction
 
@@ -108,386 +123,15 @@ package sc_lec_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
-
-         f.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
-      endfunction
-   endclass
-
-
-
-   //--------------------------------------------------------------------
-   // Class: ro_4_reg
-   // 
-   //--------------------------------------------------------------------
-
-   class ro_4_reg extends uvm_reg;
-      `uvm_object_utils(ro_4_reg)
-
-      uvm_reg_field f; 
-
-
-      // Function: new
-      // 
-      function new(string name = "ro_4_reg");
-         super.new(name, 16, UVM_NO_COVERAGE);
-      endfunction
-
-
-      // Function: build
-      // 
-      virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
-
-         f.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
-      endfunction
-   endclass
-
-
-
-   //--------------------------------------------------------------------
-   // Class: ro_5_reg
-   // 
-   //--------------------------------------------------------------------
-
-   class ro_5_reg extends uvm_reg;
-      `uvm_object_utils(ro_5_reg)
-
-      uvm_reg_field f; 
-
-
-      // Function: new
-      // 
-      function new(string name = "ro_5_reg");
-         super.new(name, 16, UVM_NO_COVERAGE);
-      endfunction
-
-
-      // Function: build
-      // 
-      virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
-
-         f.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
-      endfunction
-   endclass
-
-
-
-   //--------------------------------------------------------------------
-   // Class: ro_6_reg
-   // 
-   //--------------------------------------------------------------------
-
-   class ro_6_reg extends uvm_reg;
-      `uvm_object_utils(ro_6_reg)
-
-      uvm_reg_field f; 
-
-
-      // Function: new
-      // 
-      function new(string name = "ro_6_reg");
-         super.new(name, 16, UVM_NO_COVERAGE);
-      endfunction
-
-
-      // Function: build
-      // 
-      virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
-
-         f.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
-      endfunction
-   endclass
-
-
-
-   //--------------------------------------------------------------------
-   // Class: ro_7_reg
-   // 
-   //--------------------------------------------------------------------
-
-   class ro_7_reg extends uvm_reg;
-      `uvm_object_utils(ro_7_reg)
-
-      uvm_reg_field f; 
-
-
-      // Function: new
-      // 
-      function new(string name = "ro_7_reg");
-         super.new(name, 16, UVM_NO_COVERAGE);
-      endfunction
-
-
-      // Function: build
-      // 
-      virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
-
-         f.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
-      endfunction
-   endclass
-
-
-
-   //--------------------------------------------------------------------
-   // Class: ro_8_reg
-   // 
-   //--------------------------------------------------------------------
-
-   class ro_8_reg extends uvm_reg;
-      `uvm_object_utils(ro_8_reg)
-
-      uvm_reg_field f; 
-
-
-      // Function: new
-      // 
-      function new(string name = "ro_8_reg");
-         super.new(name, 16, UVM_NO_COVERAGE);
-      endfunction
-
-
-      // Function: build
-      // 
-      virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
-
-         f.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
-      endfunction
-   endclass
-
-
-
-   //--------------------------------------------------------------------
-   // Class: rw_1_reg
-   // 
-   //--------------------------------------------------------------------
-
-   class rw_1_reg extends uvm_reg;
-      `uvm_object_utils(rw_1_reg)
-
-      rand uvm_reg_field f; 
-
-
-      // Function: new
-      // 
-      function new(string name = "rw_1_reg");
-         super.new(name, 16, UVM_NO_COVERAGE);
-      endfunction
-
-
-      // Function: build
-      // 
-      virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
-
-         f.configure(this, 1, 0, "RW", 0, 1'b0, 1, 1, 0);
-      endfunction
-   endclass
-
-
-
-   //--------------------------------------------------------------------
-   // Class: rw_2_reg
-   // 
-   //--------------------------------------------------------------------
-
-   class rw_2_reg extends uvm_reg;
-      `uvm_object_utils(rw_2_reg)
-
-      rand uvm_reg_field f; 
-
-
-      // Function: new
-      // 
-      function new(string name = "rw_2_reg");
-         super.new(name, 16, UVM_NO_COVERAGE);
-      endfunction
-
-
-      // Function: build
-      // 
-      virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
-
-         f.configure(this, 1, 0, "RW", 0, 1'b0, 1, 1, 0);
-      endfunction
-   endclass
-
-
-
-   //--------------------------------------------------------------------
-   // Class: rw_3_reg
-   // 
-   //--------------------------------------------------------------------
-
-   class rw_3_reg extends uvm_reg;
-      `uvm_object_utils(rw_3_reg)
-
-      rand uvm_reg_field f; 
-
-
-      // Function: new
-      // 
-      function new(string name = "rw_3_reg");
-         super.new(name, 16, UVM_NO_COVERAGE);
-      endfunction
-
-
-      // Function: build
-      // 
-      virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
-
-         f.configure(this, 1, 0, "RW", 0, 1'b0, 1, 1, 0);
-      endfunction
-   endclass
-
-
-
-   //--------------------------------------------------------------------
-   // Class: rw_4_reg
-   // 
-   //--------------------------------------------------------------------
-
-   class rw_4_reg extends uvm_reg;
-      `uvm_object_utils(rw_4_reg)
-
-      rand uvm_reg_field f; 
-
-
-      // Function: new
-      // 
-      function new(string name = "rw_4_reg");
-         super.new(name, 16, UVM_NO_COVERAGE);
-      endfunction
-
-
-      // Function: build
-      // 
-      virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
-
-         f.configure(this, 1, 0, "RW", 0, 1'b0, 1, 1, 0);
-      endfunction
-   endclass
-
-
-
-   //--------------------------------------------------------------------
-   // Class: rw_5_reg
-   // 
-   //--------------------------------------------------------------------
-
-   class rw_5_reg extends uvm_reg;
-      `uvm_object_utils(rw_5_reg)
-
-      rand uvm_reg_field f; 
-
-
-      // Function: new
-      // 
-      function new(string name = "rw_5_reg");
-         super.new(name, 16, UVM_NO_COVERAGE);
-      endfunction
-
-
-      // Function: build
-      // 
-      virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
-
-         f.configure(this, 1, 0, "RW", 0, 1'b0, 1, 1, 0);
-      endfunction
-   endclass
-
-
-
-   //--------------------------------------------------------------------
-   // Class: rw_6_reg
-   // 
-   //--------------------------------------------------------------------
-
-   class rw_6_reg extends uvm_reg;
-      `uvm_object_utils(rw_6_reg)
-
-      rand uvm_reg_field f; 
-
-
-      // Function: new
-      // 
-      function new(string name = "rw_6_reg");
-         super.new(name, 16, UVM_NO_COVERAGE);
-      endfunction
-
-
-      // Function: build
-      // 
-      virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
-
-         f.configure(this, 1, 0, "RW", 0, 1'b0, 1, 1, 0);
-      endfunction
-   endclass
-
-
-
-   //--------------------------------------------------------------------
-   // Class: rw_7_reg
-   // 
-   //--------------------------------------------------------------------
-
-   class rw_7_reg extends uvm_reg;
-      `uvm_object_utils(rw_7_reg)
-
-      rand uvm_reg_field f; 
-
-
-      // Function: new
-      // 
-      function new(string name = "rw_7_reg");
-         super.new(name, 16, UVM_NO_COVERAGE);
-      endfunction
-
-
-      // Function: build
-      // 
-      virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
-
-         f.configure(this, 1, 0, "RW", 0, 1'b0, 1, 1, 0);
-      endfunction
-   endclass
-
-
-
-   //--------------------------------------------------------------------
-   // Class: rw_8_reg
-   // 
-   //--------------------------------------------------------------------
-
-   class rw_8_reg extends uvm_reg;
-      `uvm_object_utils(rw_8_reg)
-
-      rand uvm_reg_field f; 
-
-
-      // Function: new
-      // 
-      function new(string name = "rw_8_reg");
-         super.new(name, 16, UVM_NO_COVERAGE);
-      endfunction
-
-
-      // Function: build
-      // 
-      virtual function void build();
-         f = uvm_reg_field::type_id::create("f");
-
-         f.configure(this, 1, 0, "RW", 0, 1'b0, 1, 1, 0);
+         timeout_cnt_lock_dagg = uvm_reg_field::type_id::create("timeout_cnt_lock_dagg");
+         timeout_cnt_lock_gwt = uvm_reg_field::type_id::create("timeout_cnt_lock_gwt");
+         timeout_en = uvm_reg_field::type_id::create("timeout_en");
+         watchdog_en = uvm_reg_field::type_id::create("watchdog_en");
+
+         timeout_cnt_lock_dagg.configure(this, 9, 7, "RW", 0, 9'b111111110, 1, 1, 0);
+         timeout_cnt_lock_gwt.configure(this, 5, 2, "RW", 0, 5'b11110, 1, 1, 0);
+         timeout_en.configure(this, 1, 1, "RW", 0, 1'b1, 1, 1, 0);
+         watchdog_en.configure(this, 1, 0, "RW", 0, 1'b1, 1, 1, 0);
       endfunction
    endclass
 
@@ -506,22 +150,9 @@ package sc_lec_regs_pkg;
    class sc_lec_reg_block extends uvm_reg_block;
       `uvm_object_utils(sc_lec_reg_block)
 
-      rand rw_1_reg rw_1; 
-      rand rw_2_reg rw_2; 
-      rand rw_3_reg rw_3; 
-      rand rw_4_reg rw_4; 
-      rand rw_5_reg rw_5; 
-      rand rw_6_reg rw_6; 
-      rand rw_7_reg rw_7; 
-      rand rw_8_reg rw_8; 
-      rand ro_1_reg ro_1; 
-      rand ro_2_reg ro_2; 
-      rand ro_3_reg ro_3; 
-      rand ro_4_reg ro_4; 
-      rand ro_5_reg ro_5; 
-      rand ro_6_reg ro_6; 
-      rand ro_7_reg ro_7; 
-      rand ro_8_reg ro_8; 
+      rand data_router_4_0_cfg_reg data_router_4_0_cfg; 
+      rand data_router_5_cfg_reg data_router_5_cfg; 
+      rand timeout_wdg_cfg_reg timeout_wdg_cfg; 
 
       uvm_reg_map sc_lec_reg_block_map; 
 
@@ -536,89 +167,24 @@ package sc_lec_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         rw_1 = rw_1_reg::type_id::create("rw_1");
-         rw_1.configure(this);
-         rw_1.build();
+         data_router_4_0_cfg = data_router_4_0_cfg_reg::type_id::create("data_router_4_0_cfg");
+         data_router_4_0_cfg.configure(this);
+         data_router_4_0_cfg.build();
 
-         rw_2 = rw_2_reg::type_id::create("rw_2");
-         rw_2.configure(this);
-         rw_2.build();
+         data_router_5_cfg = data_router_5_cfg_reg::type_id::create("data_router_5_cfg");
+         data_router_5_cfg.configure(this);
+         data_router_5_cfg.build();
 
-         rw_3 = rw_3_reg::type_id::create("rw_3");
-         rw_3.configure(this);
-         rw_3.build();
-
-         rw_4 = rw_4_reg::type_id::create("rw_4");
-         rw_4.configure(this);
-         rw_4.build();
-
-         rw_5 = rw_5_reg::type_id::create("rw_5");
-         rw_5.configure(this);
-         rw_5.build();
-
-         rw_6 = rw_6_reg::type_id::create("rw_6");
-         rw_6.configure(this);
-         rw_6.build();
-
-         rw_7 = rw_7_reg::type_id::create("rw_7");
-         rw_7.configure(this);
-         rw_7.build();
-
-         rw_8 = rw_8_reg::type_id::create("rw_8");
-         rw_8.configure(this);
-         rw_8.build();
-
-         ro_1 = ro_1_reg::type_id::create("ro_1");
-         ro_1.configure(this);
-         ro_1.build();
-
-         ro_2 = ro_2_reg::type_id::create("ro_2");
-         ro_2.configure(this);
-         ro_2.build();
-
-         ro_3 = ro_3_reg::type_id::create("ro_3");
-         ro_3.configure(this);
-         ro_3.build();
-
-         ro_4 = ro_4_reg::type_id::create("ro_4");
-         ro_4.configure(this);
-         ro_4.build();
-
-         ro_5 = ro_5_reg::type_id::create("ro_5");
-         ro_5.configure(this);
-         ro_5.build();
-
-         ro_6 = ro_6_reg::type_id::create("ro_6");
-         ro_6.configure(this);
-         ro_6.build();
-
-         ro_7 = ro_7_reg::type_id::create("ro_7");
-         ro_7.configure(this);
-         ro_7.build();
-
-         ro_8 = ro_8_reg::type_id::create("ro_8");
-         ro_8.configure(this);
-         ro_8.build();
+         timeout_wdg_cfg = timeout_wdg_cfg_reg::type_id::create("timeout_wdg_cfg");
+         timeout_wdg_cfg.configure(this);
+         timeout_wdg_cfg.build();
 
          sc_lec_reg_block_map = create_map("sc_lec_reg_block_map", 'h0, 2, UVM_LITTLE_ENDIAN, 1);
          default_map = sc_lec_reg_block_map;
 
-         sc_lec_reg_block_map.add_reg(rw_1, 'h0, "RW");
-         sc_lec_reg_block_map.add_reg(rw_2, 'h1, "RW");
-         sc_lec_reg_block_map.add_reg(rw_3, 'h2, "RW");
-         sc_lec_reg_block_map.add_reg(rw_4, 'h3, "RW");
-         sc_lec_reg_block_map.add_reg(rw_5, 'h4, "RW");
-         sc_lec_reg_block_map.add_reg(rw_6, 'h5, "RW");
-         sc_lec_reg_block_map.add_reg(rw_7, 'h6, "RW");
-         sc_lec_reg_block_map.add_reg(rw_8, 'h7, "RW");
-         sc_lec_reg_block_map.add_reg(ro_1, 'h8, "RO");
-         sc_lec_reg_block_map.add_reg(ro_2, 'h9, "RO");
-         sc_lec_reg_block_map.add_reg(ro_3, 'ha, "RO");
-         sc_lec_reg_block_map.add_reg(ro_4, 'hb, "RO");
-         sc_lec_reg_block_map.add_reg(ro_5, 'hc, "RO");
-         sc_lec_reg_block_map.add_reg(ro_6, 'hd, "RO");
-         sc_lec_reg_block_map.add_reg(ro_7, 'he, "RO");
-         sc_lec_reg_block_map.add_reg(ro_8, 'hf, "RO");
+         sc_lec_reg_block_map.add_reg(data_router_4_0_cfg, 'h0, "RW");
+         sc_lec_reg_block_map.add_reg(data_router_5_cfg, 'h1, "RW");
+         sc_lec_reg_block_map.add_reg(timeout_wdg_cfg, 'h2, "RW");
 
          lock_model();
       endfunction

@@ -1,0 +1,6 @@
+-f $TOOLBOX_DIR/toolbox.fl
+-f $PIN_UVC_DIR/sv/pin_uvc_sv.fl
+-f $CLK_UVC_DIR/sv/clk_gen_uvc_sv.fl
+-f $CLK_UVC_DIR/sve/clk_gen_uvc_sve.fl
+-f $CLK_UVC_DIR/test/clk_gen_uvc_test.fl
+-f $CLK_UVC_DIR/tb/clk_gen_uvc_tb.fl

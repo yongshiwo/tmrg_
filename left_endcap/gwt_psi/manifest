@@ -20,14 +20,13 @@ model_files = [
     "model/gwt_psi.v",
     "model/GWTDigital_1_VG.sv",
     "model/GWTSerializer.sv",
-    "model/poorsman_pll.v",
 ]
 
 target(
     name="gwt_psi",
     top="gwt_psi",
     rtl_files=rtl_files + model_files,
-    libs=["TPS65ISC_STD_12T_1P2V_LVT"]
+    libs=["STD_13T_DFM_1P2V_LVT"]
 )
 
 env(
@@ -45,19 +44,19 @@ test(
 
 # library creation for top integration
 try:
-    v_files = rtl_files + model_files
+    v_files = model_files
     l_files = {
+        "TYP":   "liberty/gwt_psi_typ.lib",
         "MAX":   "liberty/gwt_psi_max.lib",
         "MIN":   "liberty/gwt_psi_min.lib",
-        "TYP":   "liberty/gwt_psi_typ.lib",
         "SKEW1": "liberty/gwt_psi_skew1.lib",
         "SKEW2": "liberty/gwt_psi_skew2.lib",
     }
     lib(
-        name= "gwt_psi",
+        name= "gwt_psi_blackbox",
         v_files=v_files,
         lib_files=l_files,
-        layout_info="oa/gwt_psi"
+        layout_info="oa/gwt_psi_blackbox"
     )
 except (
         exceptions.TmakeFileError,

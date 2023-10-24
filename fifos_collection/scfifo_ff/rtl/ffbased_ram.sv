@@ -27,8 +27,9 @@ module ffbased_ram #(
     output [BIT_WIDTH - 1:0] IO2
 );
 
-// Triplication
-// add here tmrg tool command
+  // Triplication
+  // tmrg default do_not_triplicate
+
   //=============================================================================
   //                             Internal Signals
   //=============================================================================

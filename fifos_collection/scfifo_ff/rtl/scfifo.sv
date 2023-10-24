@@ -16,7 +16,8 @@ module scfifo #(
   )
 (
   // Inputs
-  input                    clk,
+  input                    clk_t,
+  input                    clk_b,
   input                    rst_n,
   input                    sclr,
   input [BIT_WIDTH-1:0]    data_in,
@@ -33,7 +34,8 @@ module scfifo #(
 
 // Triplication
 // Add here tmrg command
-
+// tmrg default triplicate
+// tmrg do_not_triplicate clk_b
 
 //=============================================================================
 //                               Internal Signals
@@ -68,7 +70,7 @@ counter #(
 )
 read_ptr(
   // Inputs
-  .clk(clk),
+  .clk(clk_t),
   .rst_n(rst_n),
   .sclr(sclr),
   .sset(1'b0),
@@ -88,7 +90,7 @@ counter #(
 )
 write_ptr(
   // Inputs
-  .clk(clk),
+  .clk(clk_t),
   .rst_n(rst_n),
   .sclr(sclr),
   .sset(1'b0),
@@ -109,7 +111,7 @@ counter #(
 )
 fifo_statuscnt(
   // Inputs
-  .clk(clk),
+  .clk(clk_t),
   .rst_n(rst_n),
   .sclr(sclr),
   .sset(1'b0),
@@ -133,7 +135,7 @@ SPRAM(
   .sclr(sclr),
   .A1(wr_pointer),
   .A2(rd_pointer),
-  .CEB1(clk),
+  .CEB1(clk_b),
   .WEB1(!write_en),
   .REB1(read_en),
   .IO1(data_in),

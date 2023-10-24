@@ -30,35 +30,6 @@ package sc_tile_periphery_regs_pkg;
 
 
    //--------------------------------------------------------------------
-   // Class: clock_config_reg
-   // 
-   //--------------------------------------------------------------------
-
-   class clock_config_reg extends uvm_reg;
-      `uvm_object_utils(clock_config_reg)
-
-      rand uvm_reg_field base_clk_rate; 
-
-
-      // Function: new
-      // 
-      function new(string name = "clock_config_reg");
-         super.new(name, 16, UVM_NO_COVERAGE);
-      endfunction
-
-
-      // Function: build
-      // 
-      virtual function void build();
-         base_clk_rate = uvm_reg_field::type_id::create("base_clk_rate");
-
-         base_clk_rate.configure(this, 1, 0, "RW", 0, 1'b0, 1, 1, 0);
-      endfunction
-   endclass
-
-
-
-   //--------------------------------------------------------------------
    // Class: integration_window_config_reg
    // 
    //--------------------------------------------------------------------
@@ -113,7 +84,7 @@ package sc_tile_periphery_regs_pkg;
       virtual function void build();
          intg_window_counter = uvm_reg_field::type_id::create("intg_window_counter");
 
-         intg_window_counter.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         intg_window_counter.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 
@@ -161,7 +132,6 @@ package sc_tile_periphery_regs_pkg;
    class sc_tile_periphery_reg_block extends uvm_reg_block;
       `uvm_object_utils(sc_tile_periphery_reg_block)
 
-      rand clock_config_reg clock_config; 
       rand readout_config_reg readout_config; 
       rand integration_window_config_reg integration_window_config; 
       rand integration_window_readout_reg integration_window_readout; 
@@ -179,10 +149,6 @@ package sc_tile_periphery_regs_pkg;
       // Function: build
       // 
       virtual function void build();
-         clock_config = clock_config_reg::type_id::create("clock_config");
-         clock_config.configure(this);
-         clock_config.build();
-
          readout_config = readout_config_reg::type_id::create("readout_config");
          readout_config.configure(this);
          readout_config.build();
@@ -198,10 +164,9 @@ package sc_tile_periphery_regs_pkg;
          sc_tile_periphery_reg_block_map = create_map("sc_tile_periphery_reg_block_map", 'h0, 2, UVM_LITTLE_ENDIAN, 1);
          default_map = sc_tile_periphery_reg_block_map;
 
-         sc_tile_periphery_reg_block_map.add_reg(clock_config, 'h0, "RW");
-         sc_tile_periphery_reg_block_map.add_reg(readout_config, 'h1, "RW");
-         sc_tile_periphery_reg_block_map.add_reg(integration_window_config, 'h2, "RW");
-         sc_tile_periphery_reg_block_map.add_reg(integration_window_readout, 'h3, "RO");
+         sc_tile_periphery_reg_block_map.add_reg(readout_config, 'h0, "RW");
+         sc_tile_periphery_reg_block_map.add_reg(integration_window_config, 'h1, "RW");
+         sc_tile_periphery_reg_block_map.add_reg(integration_window_readout, 'h2, "RO");
 
          lock_model();
       endfunction

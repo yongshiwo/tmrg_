@@ -35,7 +35,8 @@ logic error;
 //                            DUT (Device Under Test)
 //=============================================================================
  scfifo_4x18 dut(
-.clk (clk),
+.clk_t (clk),
+.clk_b (clk),
 .rst_n (rst_n),
 .sclr (sclr),
 .data_in (data_in),

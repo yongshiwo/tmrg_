@@ -7,6 +7,9 @@
 # How to run:
 #  ./cern.cshrc.tpsco65isc.modules.csh
 # ##################################################################################################
+# Script path to generate local home directory
+set GEN_LOCAL_HOME=/uelec/Projets/CDS_6/Pixel/TOWER/TOWER_TPS65ISC/mosaix/scripts/gen_local_home.sh
+set GEN_LOCAL_LIBS=/uelec/Projets/CDS_6/Pixel/TOWER/TOWER_TPS65ISC/mosaix/scripts/gen_local_libs.sh
 
 setenv MODULEPATH /uelec/libs/module
 
@@ -14,39 +17,39 @@ module purge
 module remove-path PATH /usr/sbin:/usr/local/sbin
 
 # set license servers
-module load lic/iphc lic/in2p3
+module load cds/lic/iphc cds/lic/in2p3
 
 # SGE batch system
 # module load lbs/sge/mic-eng/default-SGE_8.1.9-1
 
 # Simulation/verification tools
-module load europactice/2022_2023/spectre-21.10
-module load europactice/2022_2023/xcelium-22.03
+module load cds/europactice/2022_2023/spectre-21.10
+module load cds/europactice/2022_2023/xcelium-22.03
 # module load cds/vmgr/200/VMANAGER_20.03.005
 
 # Mentor's Questa
 # module load mgc/questa-core-prime/QUESTA-CORE-PRIME_2021.4_1
 
 # digital tools
-module load europactice/2022_2023/cfm-22.10
-module load europactice/2022_2023/genus-21.15
+module load cds/europactice/2022_2023/cfm-22.10
+module load cds/europactice/2022_2023/genus-21.15
 
 # other digital tools are 20.x :
-module load europactice/2022_2023/innovusExport-21.35
-module load europactice/2022_2023/ssv-21.15
+module load cds/europactice/2022_2023/innovusExport-21.35
+module load cds/europactice/2022_2023/ssv-21.15
 
 # full custom etc
-module load europactice/2022_2023/ic-6.18
-module load europactice/2022_2023/quantus-21.11
-module load europactice/2022_2023/pvs-21.12
-# module load mgc/calibre/CALIBRE_2021.3_35.19
+module load cds/europactice/2022_2023/ic-6.18
+module load cds/europactice/2022_2023/quantus-21.11
+module load cds/europactice/2022_2023/pvs-21.12
+module load siemens/calibre/calibre-21
 
 # cliosoft
 # module load cliosoft/sos/sos_7.05.p9
-use clio-sos7.05p9
+module load cliosoft/sos7.05p9
 
 # liberate
-module load europactice/2022_2023/liberate-21.77
+module load cds/europactice/2022_2023/liberate-21.77
 
 
 # VCS
@@ -69,9 +72,20 @@ setenv DMUMASK 027
 setenv UUMASK 027
 umask ${UUMASK}
 
-setenv CDS_WORKAREA /Local/${USER}/mosaix/workAreas/${USER}
-mkdir -p ${CDS_WORKAREA}/homedir/virtual
+set TMPFILE="`mktemp`"
+
+# Generates Local Home directory
+if ( -e ${GEN_LOCAL_HOME} ) then
+  ${GEN_LOCAL_HOME} ${TMPFILE}
+endif
+# Generates link to the in the local directory to the save space
+if ( -e ${GEN_LOCAL_LIBS} ) then
+  ${GEN_LOCAL_LIBS}
+endif
+setenv CDS_WORKAREA "`cat ${TMPFILE}`"
 setenv HOME ${CDS_WORKAREA}/homedir/virtual
+
+rm -f {TMPFILE}
 
 unsetenv TOOLPATH
 
