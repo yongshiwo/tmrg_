@@ -72,13 +72,13 @@ module ni_digital_if_m #(
   // PLL lock detector
   // TODO: Set delay and flip-flop cells
   ni_lock_det_m #(
-    .DFFs_CELL_NAME_P ("DFMDFFRHQD1"),
-    .DLY1_CELL_NAME_P ("BEHAVIORAL"),
-    .DLY1_BEH_STAGE_P (0.020),
+    .DFFs_CELL_NAME_P ("DFMDFFRHQD4"),
+    .DLY1_CELL_NAME_P ("DFMDL01D1"),
+    .DLY1_BEH_STAGE_P (0.130),
     .DLY1_STAGES_P    (1),
     .DLY2_CELL_NAME_P ("DFMDL02D1"),
-    .DLY2_BEH_STAGE_P (0.200),
-    .DLY2_STAGES_P    (1)
+    .DLY2_BEH_STAGE_P (0.300),
+    .DLY2_STAGES_P    (10)
   )
   pll_lock_detector_u ( 
     .clk_ref_i (clk_ref_pll_i),
@@ -99,14 +99,13 @@ module ni_digital_if_m #(
   ); 
 
   // DLL lock detector
-  // TODO: Set delay and flip-flop cells
   ni_lock_det_m #(
-    .DFFs_CELL_NAME_P ("DFMDFFRHQD1"),
-    .DLY1_CELL_NAME_P ("BEHAVIORAL"),
-    .DLY1_BEH_STAGE_P (0.010),
+    .DFFs_CELL_NAME_P ("DFMDFFRHQD4"),
+    .DLY1_CELL_NAME_P ("DFMDL01D1"),
+    .DLY1_BEH_STAGE_P (0.130),
     .DLY1_STAGES_P    (1),
-    .DLY2_CELL_NAME_P ("DFMDL01D1"),
-    .DLY2_BEH_STAGE_P (0.100),
+    .DLY2_CELL_NAME_P ("DFMDL02D1"),
+    .DLY2_BEH_STAGE_P (0.300),
     .DLY2_STAGES_P    (1)
   )
   dll_lock_detector_u ( 

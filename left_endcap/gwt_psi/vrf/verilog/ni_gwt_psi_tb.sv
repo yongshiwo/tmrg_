@@ -1,6 +1,7 @@
 `timescale 1ns/10fs
 
 `define SCLK_REF_D DUT.analog_unit_u.U1.sel
+`define CLK_DLL_D DUT.analog_unit_u.clk_ref_dll_o
 
 module ni_gwt_psi_tb;
 
@@ -26,6 +27,7 @@ module ni_gwt_psi_tb;
   // Configure and Reset
   initial begin: reset_cfg_l
     integer w;
+    bit filtered_pll_lock, filtered_dll_lock;
     // Data initialization
     for (w = 0; w <= TEST_WORDS_NUM_P-1; w = w + 1) begin
       test_data[w] = $random();
@@ -45,18 +47,38 @@ module ni_gwt_psi_tb;
     #100ns;
     rst_ref = 1'b1;
     // Wait for PLL lock
-    while (!lock_pll_w) begin
-      wait (lock_pll_w);
-      repeat (5) @(posedge clk_ref);
+    filtered_pll_lock = 0;
+    // 1us pulse filter
+    while (!filtered_pll_lock) begin
+      @(posedge lock_pll_w);
+      fork
+        begin
+          @(negedge lock_pll_w);
+          filtered_pll_lock = 0;
+        end
+        begin
+          #1us;
+          filtered_pll_lock = 1;
+        end
+      join_any
     end
-    #100ns;
     rst_dll = 1'b1;
     // Wait for DLL lock
-    while (!lock_dll_w) begin
-      wait (lock_dll_w);
-      repeat (5) @(posedge clk_dp); // TODO: Refer to clk_ref_dll posedge
+    filtered_dll_lock = 0;
+    // 1us pulse filter
+    while (!filtered_dll_lock) begin
+      @(posedge lock_dll_w);
+      fork
+        begin
+          @(negedge lock_dll_w);
+          filtered_dll_lock = 0;
+        end
+        begin
+          #1us;
+          filtered_dll_lock = 1;
+        end
+      join_any
     end
-    #100ns;
     rst_dp  = 1'b1;
   end
   
@@ -121,7 +143,7 @@ ni_gwt_psi_m DUT (
   // Digital data IF
   .clk_dp_i     (clk_dp),
   .rst_dp_i     (rst_dp),
-  .en_dp_i      (en_dp),
+  .en_i         (en_dp),
   .pdata_i      (pdata),
   // Digital configuration IF
   .cfg_su_dll_i (2'b00),

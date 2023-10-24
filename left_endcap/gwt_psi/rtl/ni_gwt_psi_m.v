@@ -27,7 +27,7 @@ module ni_gwt_psi_m (
   // Digital data IF
   input         clk_dp_i,
   input         rst_dp_i,
-  input         en_dp_i,
+  input         en_i,
   input  [31:0] pdata_i,
   // Digital configuration IF
   input   [1:0] cfg_su_dll_i,
@@ -42,7 +42,7 @@ module ni_gwt_psi_m (
   // Serial data IF
   output        sdata_o,
   output        sdata_n_o,
-  // Digital monitor IF
+  // Monitor IF
   output        lock_pll_o,
   output        lock_dll_o,
   output  [5:0] monitor_o,
@@ -67,7 +67,7 @@ module ni_gwt_psi_m (
     .clk_w_i        (clk_dp_i),
     .clk_r_i        (clk_r_w),
     .rst_dp_i       (rst_dp_i),
-    .en_dp_i        (en_dp_i),
+    .en_dp_i        (en_i),
     .wdata_i        (pdata_i),
     .rdata_pe_o     (rdata_pe_w),
     .rdata_pe_n_o   (rdata_pe_n_w),
@@ -93,7 +93,7 @@ module ni_gwt_psi_m (
 
   Analog_unit_PSI_1_VG 
   analog_unit_u ( 
-    .en_i           (en_dp_i),
+    .en_i           (en_i),
     .rst_pll_i      (rst_ref_i),
     .cfg_pll_i      (cfg_pll_i),
     .clk_ref_i      (clk_ref_i),

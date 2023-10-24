@@ -370,8 +370,7 @@ generate case(CELL_NAME_P)
     end
     assign 
       /* synopsys translate_off */
-      // TODO: Find out cell delay
-      #(0.1 * DLY_STAGES_P)
+      #(0.12 * DLY_STAGES_P)
       /* synopsys translate_on */
       z_o = del_stage_w[DLY_STAGES_P];
   end
@@ -388,8 +387,7 @@ generate case(CELL_NAME_P)
     end
     assign 
       /* synopsys translate_off */
-      // TODO: Find out cell delay
-      #(0.2 * DLY_STAGES_P)
+      #(0.3 * DLY_STAGES_P)
       /* synopsys translate_on */
       z_o = del_stage_w[DLY_STAGES_P];
   end
