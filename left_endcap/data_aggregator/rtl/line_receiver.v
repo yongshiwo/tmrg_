@@ -24,7 +24,7 @@
  *  2015/06/26 Szymon Kulis    : Untriplicated
  *  2015/08/14 Szymon Kulis    : Modified for lpGBT
  *  2023/06/20 Piotr Dorosz    : Adapted for MOSAIX
- *
+ *  2023/09/28 Piotr Dorosz    : Moved phase generator outside line_receiver
  **/
 
 
@@ -35,8 +35,14 @@ module line_receiver (
     input clk_80_i,
     input clk_160_i,
 
-    // Serial data inputs:
-    input [3:0] serial_data_i,
+    // Clocks outputs:
+    output [3:0] sampling_clocks_o,
+
+    // Data inputs:
+    input [14:0] ch0out_i,
+    input [14:0] ch1out_i,
+    input [14:0] ch2out_i,
+    input [14:0] ch3out_i,
 
     // Control inputs:
     input       data_gating_enable_i,
@@ -64,6 +70,15 @@ module line_receiver (
     output [3:0] prbs_error_o,
     output [3:0] prbs_valid_o,
 
+    output [14:0] cell_enable_ch0_o,
+    output [14:0] cell_enable_ch1_o,
+    output [14:0] cell_enable_ch2_o,
+    output [14:0] cell_enable_ch3_o,
+    output [14:0] cell_buffer_enable_ch0_o,
+    output [14:0] cell_buffer_enable_ch1_o,
+    output [14:0] cell_buffer_enable_ch2_o,
+    output [14:0] cell_buffer_enable_ch3_o,
+
     // Status outputs:
     output [3:0] channel_locked_o
 );
@@ -74,30 +89,20 @@ module line_receiver (
   // tmrg default triplicate
   // tmrg do_not_triplicate serial_data_i
   // tmrg do_not_triplicate VDD VSS
-  // tmrg do_not_triplicate phase_generator
-  // tmrg do_not_triplicate sampling_clocks re_sampling_clocks
-  // tmrg do_not_triplicate ch0out
-  // tmrg do_not_triplicate ch1out
-  // tmrg do_not_triplicate ch2out
-  // tmrg do_not_triplicate ch3out
+  // tmrg do_not_triplicate sampling_clocks_o re_sampling_clocks
+  // tmrg do_not_triplicate ch0out_i
+  // tmrg do_not_triplicate ch1out_i
+  // tmrg do_not_triplicate ch2out_i
+  // tmrg do_not_triplicate ch3out_i
   // tmrg do_not_triplicate serial_data_aligned
   // tmrg do_not_triplicate clk_80_i clk_160_i clk_40_i edge_clock
   // -------------------------------------------------------------------------- //
-
-
-  wire [3:0] sampling_clocks;
 
   // sampling clock going to the resampling DFF
   wire [3:0] re_sampling_clocks;
 
   // 40Mhz clock to resample "edges" (xor outputs)
   wire [3:0] edge_clock;
-
-  wire [14:0] cell_enable_ch0, cell_enable_ch1, cell_enable_ch2, cell_enable_ch3;
-
-  wire [14:0] cell_buffer_enable_ch0, cell_buffer_enable_ch1, cell_buffer_enable_ch2, cell_buffer_enable_ch3;
-
-  wire [14:0] ch0out, ch1out, ch2out, ch3out;
 
   // Bit boundaries detection:
   wire [13:1] bit_edge_ch0, bit_edge_ch1, bit_edge_ch2, bit_edge_ch3;
@@ -121,42 +126,6 @@ module line_receiver (
            phase_select_grey_ch3;
 
   // -------------------------------------------------------------------------------------------------------------------------------------------------------- //
-  // Phase Generator ------------------------------------------------------------------------------------------------------------------------------------------ //
-  // -------------------------------------------------------------------------------------------------------------------------------------------------------- //
-  PhaseGenWrapper phase_generator (
-      // Sampling clocks
-      .sampling_clocks_i(sampling_clocks),
-
-      // Delay line controll
-      .ch0_bias_enable_i(enable_channel_i[0]),
-      .ch1_bias_enable_i(enable_channel_i[1]),
-      .ch2_bias_enable_i(enable_channel_i[2]),
-      .ch3_bias_enable_i(enable_channel_i[3]),
-
-      .ch0_cell_enable_i(cell_enable_ch0),
-      .ch1_cell_enable_i(cell_enable_ch1),
-      .ch2_cell_enable_i(cell_enable_ch2),
-      .ch3_cell_enable_i(cell_enable_ch3),
-
-      .ch0_cell_buffer_enable_i(cell_buffer_enable_ch0),
-      .ch1_cell_buffer_enable_i(cell_buffer_enable_ch1),
-      .ch2_cell_buffer_enable_i(cell_buffer_enable_ch2),
-      .ch3_cell_buffer_enable_i(cell_buffer_enable_ch3),
-
-      // Delay lines inputs:
-      .ch0_i(serial_data_i[0]),
-      .ch1_i(serial_data_i[1]),
-      .ch2_i(serial_data_i[2]),
-      .ch3_i(serial_data_i[3]),
-
-      // Delay line outputs
-      .ch0_o(ch0out),
-      .ch1_o(ch1out),
-      .ch2_o(ch2out),
-      .ch3_o(ch3out)
-  );
-
-  // -------------------------------------------------------------------------------------------------------------------------------------------------------- //
   // Data Sampler ------------------------------------------------------------------------------------------------------------------------------------------- //
   // -------------------------------------------------------------------------------------------------------------------------------------------------------- //
   ePortRxSampler data_sampler (
@@ -171,10 +140,10 @@ module line_receiver (
       .edge_clock(edge_clock),
 
       // Input serial data, multiple phases:
-      .ch0_serial_data_phases(ch0out),
-      .ch1_serial_data_phases(ch1out),
-      .ch2_serial_data_phases(ch2out),
-      .ch3_serial_data_phases(ch3out),
+      .ch0_serial_data_phases(ch0out_i),
+      .ch1_serial_data_phases(ch1out_i),
+      .ch2_serial_data_phases(ch2out_i),
+      .ch3_serial_data_phases(ch3out_i),
 
       // Selected sample:
       .ch0_serial_data_out(serial_data_aligned[0]),
@@ -257,14 +226,14 @@ module line_receiver (
       .phase_select_channel1_grey_o(phase_select_grey_ch1),
       .phase_select_channel2_grey_o(phase_select_grey_ch2),
       .phase_select_channel3_grey_o(phase_select_grey_ch3),
-      .ch0_cell_enable_o(cell_enable_ch0),
-      .ch1_cell_enable_o(cell_enable_ch1),
-      .ch2_cell_enable_o(cell_enable_ch2),
-      .ch3_cell_enable_o(cell_enable_ch3),
-      .ch0_cell_buffer_enable_o(cell_buffer_enable_ch0),
-      .ch1_cell_buffer_enable_o(cell_buffer_enable_ch1),
-      .ch2_cell_buffer_enable_o(cell_buffer_enable_ch2),
-      .ch3_cell_buffer_enable_o(cell_buffer_enable_ch3),
+      .ch0_cell_enable_o(cell_enable_ch0_o),
+      .ch1_cell_enable_o(cell_enable_ch1_o),
+      .ch2_cell_enable_o(cell_enable_ch2_o),
+      .ch3_cell_enable_o(cell_enable_ch3_o),
+      .ch0_cell_buffer_enable_o(cell_buffer_enable_ch0_o),
+      .ch1_cell_buffer_enable_o(cell_buffer_enable_ch1_o),
+      .ch2_cell_buffer_enable_o(cell_buffer_enable_ch2_o),
+      .ch3_cell_buffer_enable_o(cell_buffer_enable_ch3_o),
       .enable_edge_clock_o(enable_edge_clock),
 
       // Status outputs:
@@ -291,7 +260,7 @@ module line_receiver (
       .clk_80_des_o(clk_80_des),
       .clk_160_des_o(clk_160_des),
       .edge_clock(edge_clock),
-      .sampling_clocks(sampling_clocks),
+      .sampling_clocks(sampling_clocks_o),
       .resampling_clocks(re_sampling_clocks)
   );
 
