@@ -41,6 +41,9 @@ define_feature:
   report_dynamic_ir:
     description: Report dynamic rail analysis
     type: bool
+  apply_cts_ndr:
+    description: Apply the non-default-rules to the CTS
+    type: bool
 
 # Optional features in the above table can enabled below by adding them as space separated options
 #   eg: features: -report_inline -report_lec

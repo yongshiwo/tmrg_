@@ -107,28 +107,36 @@ create_flow_step -name assemble_design -owner design {
 create_flow_step -name add_clock_route_types -owner design {
   #- define route_types and/or route_rules
 
-  create_route_rule -name cts_4x_space_4x_width \
-    -spacing_multiplier {M1:M4 4} \
-    -width_multiplier {M1:M4 4} \
-    -generate_via
-  create_route_rule -name cts_3x_space_3x_width \
-    -spacing_multiplier {M1:M4 3} \
-    -width_multiplier {M1:M4 3} \
-    -generate_via
-  create_route_rule -name cts_2x_space_2x_width \
-    -spacing_multiplier {M1:M4 2} \
-    -width_multiplier {M1:M4 2} \
-    -generate_via
+  create_route_type -name cts_top   -top_preferred_layer [get_flow_config routing_layers top] \
+                                    -bottom_preferred_layer M2
+  create_route_type -name cts_trunk -top_preferred_layer [get_flow_config routing_layers top] \
+                                    -bottom_preferred_layer M2
+  create_route_type -name cts_leaf  -top_preferred_layer [get_flow_config routing_layers top] \
+                                    -bottom_preferred_layer M2
 
-  create_route_type -name cts_leaf \
-    -route_rule cts_2x_space_2x_width
+  if {[get_feature -feature apply_cts_ndr]} {
+    create_route_rule -name cts_4x_space_4x_width \
+      -spacing_multiplier {M1:M4 4} \
+      -width_multiplier {M1:M4 4} \
+      -generate_via
+    create_route_rule -name cts_3x_space_3x_width \
+      -spacing_multiplier {M1:M4 3} \
+      -width_multiplier {M1:M4 3} \
+      -generate_via
+    create_route_rule -name cts_2x_space_2x_width \
+      -spacing_multiplier {M1:M4 2} \
+      -width_multiplier {M1:M4 2} \
+      -generate_via
 
-  create_route_type -name cts_trunk \
-    -route_rule cts_3x_space_3x_width
+    create_route_type -name cts_leaf \
+      -route_rule cts_2x_space_2x_width
 
-  create_route_type -name cts_top \
-    -route_rule cts_4x_space_4x_width
+    create_route_type -name cts_trunk \
+      -route_rule cts_3x_space_3x_width
 
+    create_route_type -name cts_top \
+      -route_rule cts_4x_space_4x_width
+  }
   set_db cts_route_type_top  cts_top
   set_db cts_route_type_trunk cts_trunk
   set_db cts_route_type_leaf  cts_leaf
