@@ -547,15 +547,15 @@ class VerilogFormatter:
         modname = header[1]
         oStr = "module %s" % modname
         if "parameterList" in header:
-            oStr += " #(\n  "
+            oStr += " #(\n"
             defs = []
             for p in header.get("parameterList"):
                 label = []
                 if "attrs" in p:
-                    label.append(self.format(p.get("attrs")[0]))
+                    label.append(self.format(p.get("attrs")))
 
                 if "type" in p:
-                    label.append(self.format(p.get("type")[0]))
+                    label.append(self.format(p.get("type")))
 
                 if "range_or_size" in p:
                     label.append(self.format(p.get("range_or_size")[0]))
