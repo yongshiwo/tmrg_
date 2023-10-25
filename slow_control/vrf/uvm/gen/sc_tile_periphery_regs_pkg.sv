@@ -84,7 +84,7 @@ package sc_tile_periphery_regs_pkg;
       virtual function void build();
          intg_window_counter = uvm_reg_field::type_id::create("intg_window_counter");
 
-         intg_window_counter.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         intg_window_counter.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 

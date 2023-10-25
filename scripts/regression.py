@@ -67,9 +67,9 @@ tests = {
     "lec": [
         {
             "dir": "left_endcap",
-            "cmd": "tmake -t sanity_test lec-vrf",
+            "cmd": "tmake -t compilation_test lec-vrf",
             "simulator_options": {"icarus": "-g2012", "questa": "-mfcu"},
-            "info": "LEC sanity test",
+            "info": "LEC compilation test",
         },
         # missing tmr test
     ],

@@ -195,3 +195,5 @@ test(
     vrf_files=["vrf/verilog/mosaix_sanity_test.v"],
     default_sim="xcelium",
 )
+
+load("vrf/uvm")
