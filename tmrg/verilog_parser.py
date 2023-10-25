@@ -323,29 +323,30 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                                     Suppress(self.semi)
                                   ).setResultsName("localparamDecl")
 
-
-        typed_declaration = (
+        standard_typed_declaration = ( \
+            (
                 (
-                    (
-                        Optional(Group(self.net_types).setResultsName("net_type")) +
-                        Group(self.data_types).setResultsName("standard_type")
-                    ) | Group(self.net_types).setResultsName("net_type")
-                ) +
-                Optional(modifiers).setResultsName("attrs") +
-                Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
-                Group( delimitedList( regIdentifier )).setResultsName("identifiers")
-            ) ^ (
-                Optional(Group(self.net_types).setResultsName("net_type")) +
-                custom_type.setResultsName("custom_type") +
-                Optional(modifiers).setResultsName("attrs") +
-                Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
-                Group( delimitedList( regIdentifier )).setResultsName("identifiers")
-            )
+                    Optional(Group(self.net_types).setResultsName("net_type")) +
+                    Group(self.data_types).setResultsName("standard_type")
+                ) | Group(self.net_types).setResultsName("net_type")
+            ) +
+            Optional(modifiers).setResultsName("attrs") +
+            Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
+            Group( delimitedList( regIdentifier )).setResultsName("identifiers")
+        )
 
-        port = (
+        custom_typed_declaration = (
+            Optional(Group(self.net_types).setResultsName("net_type")) +
+            custom_type.setResultsName("custom_type") +
+            Optional(modifiers).setResultsName("attrs") +
+            Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
+            Group( delimitedList( regIdentifier )).setResultsName("identifiers")
+        )
+
+        standard_type_port = (
             directions.setResultsName("dir") + delimitedList(
             Group(
-                typed_declaration
+                standard_typed_declaration
             ).setResultsName("typed") | Group(
                 Optional(modifiers).setResultsName("attrs") +
                 Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
@@ -353,16 +354,33 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             ).setResultsName("untyped")
         ))
 
-        self.portHdr  = Group(port).setName("portHdr").setResultsName("portHdr")
-        self.portBody = Group(port + Suppress(self.semi) ).setName("portBody").setResultsName("portBody")
+        custom_type_port = (
+            directions.setResultsName("dir") + delimitedList(
+            Group(
+                custom_typed_declaration
+            ).setResultsName("typed") | Group(
+                Optional(modifiers).setResultsName("attrs") +
+                Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
+                Group( delimitedList( regIdentifier )).setResultsName("identifiers")
+            ).setResultsName("untyped")
+        ))
 
-        self.netDecl = Group(
-                typed_declaration +
+        self.standardTypePortHdr  = Group(standard_type_port).setName("portHdr").setResultsName("portHdr")
+        self.standardTypePortBody = Group(standard_type_port + Suppress(self.semi) ).setName("portBody").setResultsName("portBody")
+        self.customTypePortHdr  = Group(custom_type_port).setName("portHdr").setResultsName("portHdr")
+        self.customTypePortBody = Group(custom_type_port + Suppress(self.semi) ).setName("portBody").setResultsName("portBody")
+
+        self.standardTypeNetDecl = Group(
+                standard_typed_declaration +
                 Suppress(self.semi)
         ).setResultsName("netDecl")
 
-        self.netDeclWAssignInline = (
-            Group(
+        self.customTypeNetDecl = Group(
+                custom_typed_declaration +
+                Suppress(self.semi)
+        ).setResultsName("netDecl")
+
+        self.standardTypeNetDeclWAssignInline = Group(
                 (
                     (
                         Optional(Group(self.net_types).setResultsName("net_type")) +
@@ -373,7 +391,9 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                 Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
                 Group(Optional( delay )).setResultsName("delay") +
                 Group( delimitedList( self.assignment ) ).setResultsName("assignments")
-            ).setResultsName("netDeclWAssign") | Group(
+            ).setResultsName("netDeclWAssign")
+        
+        self.customTypeNetDeclWAssignInline = Group(
                 Optional(Group(self.net_types).setResultsName("net_type")) +
                 custom_type.setResultsName("custom_type") +
                 Optional(modifiers).setResultsName("attrs") +
@@ -381,9 +401,9 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                 Group(Optional( delay )).setResultsName("delay") +
                 Group( delimitedList( self.assignment ) ).setResultsName("assignments")
             ).setResultsName("netDeclWAssign")
-        )
 
-        self.netDeclWAssign = self.netDeclWAssignInline + Suppress(self.semi)
+        self.standardTypeNetDeclWAssign = self.standardTypeNetDeclWAssignInline + Suppress(self.semi)
+        self.customTypeNetDeclWAssign = self.customTypeNetDeclWAssignInline + Suppress(self.semi)
 
         timeDecl = Group( "time" + delimitedList( regIdentifier ) + self.semi ).setResultsName("timeDecl")
         strength0 = oneOf("supply0  strong0  pull0  weak0  highz0")
@@ -395,11 +415,12 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         eventDecl = Group( "event" + delimitedList( identifier ) + self.semi )
 
         blockDecl = (
+            self.standardTypeNetDecl |
             parameterDecl |
             localParameterDecl |
             timeDecl |
             eventDecl |
-            self.netDecl
+            self.customTypeNetDecl
             )
 
         synopsys=Keyword(self.forbidden_char+"synopsys")
@@ -426,7 +447,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Group( forever + self.stmt ).setResultsName("forever") |\
             Group( repeat + "(" + self.expr + ")" + self.stmt ) |\
             Group( while_ + "(" + self.expr + ")" + self.stmt ) |\
-            Group( for_ + Suppress("(") + Group(self.assignment|self.netDeclWAssignInline).setResultsName("for1") + Suppress(self.semi) + Group( self.expr ).setResultsName("expr@for2") + Suppress(self.semi) + Group(self.assignment | self.incr_decr).setResultsName("for3") + Suppress(")") + Group(self.stmt).setResultsName("stmt") ).setResultsName("forstmt") |\
+            Group( for_ + Suppress("(") + Group(self.assignment|self.standardTypeNetDeclWAssignInline|self.customTypeNetDeclWAssignInline).setResultsName("for1") + Suppress(self.semi) + Group( self.expr ).setResultsName("expr@for2") + Suppress(self.semi) + Group(self.assignment | self.incr_decr).setResultsName("for3") + Suppress(")") + Group(self.stmt).setResultsName("stmt") ).setResultsName("forstmt") |\
             Group( self.incr_decr + self.semi ) |\
             Group( fork + ZeroOrMore( self.stmt ) + join ) |\
             Group( fork + ":" + identifier + ZeroOrMore( blockDecl ) + ZeroOrMore( self.stmt ) + end ) |\
@@ -485,11 +506,13 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             ).setResultsName("continuousAssign")
 
         tfDecl = (
+            self.standardTypePortBody |
+            self.standardTypeNetDecl |
             parameterDecl |
             localParameterDecl |
-            self.portBody |
             timeDecl |
-            self.netDecl
+            self.customTypeNetDecl |
+            self.customTypePortBody
             ).setResultsName("tfDecl")
 
         functionDecl = Group(
@@ -510,7 +533,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         self.structDecl = Group(
                 "typedef struct packed" +
                 Suppress("{") +
-                Group(ZeroOrMore( self.netDecl )).setResultsName("fields") +
+                Group(ZeroOrMore( self.standardTypeNetDecl | self.customTypeNetDecl)).setResultsName("fields") +
                 Suppress ("}") +
                 Group(identifier).setResultsName("id") +
                 Suppress(self.semi)
@@ -723,7 +746,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         generate_module_loop_statement = Group( Suppress(for_) +
             Suppress("(")  +
-            Group(Optional(self.assignment|self.genVarDeclInline|self.netDeclWAssignInline)).setResultsName("for1") +
+            Group(Optional(self.assignment|self.genVarDeclInline|self.standardTypeNetDeclWAssignInline|self.customTypeNetDeclWAssignInline)).setResultsName("for1") +
             Suppress(self.semi) +
             Group(self.expr).setResultsName("expr@for2") +
             Suppress(self.semi) +
@@ -733,10 +756,11 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         ).setResultsName("generate_module_loop_statement")
 
         self.moduleOrGenerateItem << (
+            self.standardTypePortBody |
+            self.standardTypeNetDecl |
             parameterDecl |
             self.synopsys_directives |
             localParameterDecl |
-            self.portBody |
             self.continuousAssign |
             self.genVarDecl |
             package_import_declaration |
@@ -750,8 +774,8 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             self.alwaysStmt |
             task |
             functionDecl |
-            self.netDecl |
-            self.netDeclWAssign |
+            self.standardTypeNetDeclWAssign |
+            self.customTypeNetDeclWAssign |
             self.directive_doNotTriplicate |
             self.directive_triplicate |
             self.directive_default |
@@ -769,7 +793,9 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             self.moduleInstantiation |
             generate_module_loop_statement |
             generate_if_else_statement |
-            generate_if_statement
+            generate_if_statement |
+            self.customTypeNetDecl |
+            self.customTypePortBody
         )
 
         generate_body =  OneOrMore(self.moduleOrGenerateItem)# |generate_module_loop_statement
@@ -823,7 +849,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Optional(
                 Suppress("(") +
                 Optional(Group(
-                    delimitedList(self.portHdr) | # ANSI
+                    delimitedList(self.standardTypePortHdr ^ self.customTypePortHdr) | # ANSI
                     delimitedList(self.port)      # Non-ANSI
                 ).setResultsName("ports")) +
                 Suppress(")")
@@ -837,7 +863,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                  self.endmodule +
                  Group(Optional(":" + identifier)) ).setName("module").setResultsName("module")
 
-        udpDecl = self.portBody | self.netDecl
+        udpDecl = self.standardTypePortBody | self.standardTypeNetDecl | self.customTypeNetDecl | self.customTypePortBody
         udpInitVal = (Regex("1'[bB][01xX]") | Regex("[01xX]")).setName("udpInitVal")
         udpInitialStmt = Group( "initial" +
             identifier + "=" + udpInitVal + self.semi ).setName("udpInitialStmt")

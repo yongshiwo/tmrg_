@@ -1005,14 +1005,16 @@ class TMR(VerilogElaborator):
                     if _arange:
                         _arange = " "+_arange
 
-                    newModuleItems.insert(0, self.vp.portBody.parseString("input  %s%s%s;" % (_range, _a, _arange))[0])
-                    newModuleItems.insert(0, self.vp.portBody.parseString("input  %s%s%s;" % (_range, _b, _arange))[0])
-                    newModuleItems.insert(0, self.vp.portBody.parseString("input  %s%s%s;" % (_range, _c, _arange))[0])
-                    newModuleItems.insert(0, self.vp.portBody.parseString("output %s%s%s;" % (_range, voteNet, _arange))[0])
-                    newModuleItems.insert(0, self.vp.netDecl.parseString("%s %s%s%s;" % (_type, _range, _o, _arange))[0])
-                    wrapperWires.insert  (0, self.vp.netDecl.parseString("%s %s%s%s;" % (_type, _range, _a, _arange))[0])
-                    wrapperWires.insert  (0, self.vp.netDecl.parseString("%s %s%s%s;" % (_type, _range, _b, _arange))[0])
-                    wrapperWires.insert  (0, self.vp.netDecl.parseString("%s %s%s%s;" % (_type, _range, _c, _arange))[0])
+                    parser_element = self.vp.customTypeNetDecl if net["is_custom_type"] else self.vp.standardTypeNetDecl
+
+                    newModuleItems.insert(0, self.vp.standardTypePortBody.parseString("input  %s%s%s;" % (_range, _a, _arange))[0])
+                    newModuleItems.insert(0, self.vp.standardTypePortBody.parseString("input  %s%s%s;" % (_range, _b, _arange))[0])
+                    newModuleItems.insert(0, self.vp.standardTypePortBody.parseString("input  %s%s%s;" % (_range, _c, _arange))[0])
+                    newModuleItems.insert(0, self.vp.standardTypePortBody.parseString("output %s%s%s;" % (_range, voteNet, _arange))[0])
+                    newModuleItems.insert(0, parser_element.parseString("%s %s%s%s;" % (_type, _range, _o, _arange))[0])
+                    wrapperWires.insert  (0, parser_element.parseString("%s %s%s%s;" % (_type, _range, _a, _arange))[0])
+                    wrapperWires.insert  (0, parser_element.parseString("%s %s%s%s;" % (_type, _range, _b, _arange))[0])
+                    wrapperWires.insert  (0, parser_element.parseString("%s %s%s%s;" % (_type, _range, _c, _arange))[0])
 
                     portsToAddVoted.append(_a)
                     portsToAddVoted.append(_b)
@@ -1230,16 +1232,18 @@ class TMR(VerilogElaborator):
 
         addWires = item["addWires"]
 
+        parser_element = self.vp.customTypeNetDecl if item["is_custom_type"] else self.vp.standardTypeNetDecl
+
         if voter_not_fanout:
             if addWires == "output":
                 logging.debug("Adding output %s %s%s%s;" % (_type, _range, _o, _arange))
-                resPre.append(self.vp.netDecl.parseString("%s %s%s%s;" % (_type, _range, _o, _arange))[0])
+                resPre.append(parser_element.parseString("%s %s%s%s;" % (_type, _range, _o, _arange))[0])
 
             elif addWires == "input":
                 logging.debug("Adding input %s %s, %s, %s" % (_type, _a, _b, _c))
-                resPre.append(self.vp.netDecl.parseString("%s %s%s%s;" % (_type, _range, _a, _arange))[0])
-                resPre.append(self.vp.netDecl.parseString("%s %s%s%s;" % (_type, _range, _b, _arange))[0])
-                resPre.append(self.vp.netDecl.parseString("%s %s%s%s;" % (_type, _range, _c, _arange))[0])
+                resPre.append(parser_element.parseString("%s %s%s%s;" % (_type, _range, _a, _arange))[0])
+                resPre.append(parser_element.parseString("%s %s%s%s;" % (_type, _range, _b, _arange))[0])
+                resPre.append(parser_element.parseString("%s %s%s%s;" % (_type, _range, _c, _arange))[0])
 
             cell = "majorityVoter" + self.options.common_cells_postfix
             if "majority_voter_cell" in self.current_module["constraints"]:
@@ -1248,18 +1252,18 @@ class TMR(VerilogElaborator):
             if "tmrError" in self.current_module["nets"]:
                 resErr.append(_err)
             else:
-                resPre.append(self.vp.netDecl.parseString("wor %s;" % _err)[0])
+                resPre.append(self.vp.standardTypeNetDecl.parseString("wor %s;" % _err)[0])
 
         else:
             if addWires == "output":
                 logging.debug("Adding output %s %s, %s , %s" % (_type, _a, _b, _c))
-                resPre.append(self.vp.netDecl.parseString("%s %s %s %s;" % (_type, _range, _a, _arange))[0])
-                resPre.append(self.vp.netDecl.parseString("%s %s %s %s;" % (_type, _range, _b, _arange))[0])
-                resPre.append(self.vp.netDecl.parseString("%s %s %s %s;" % (_type, _range, _c, _arange))[0])
+                resPre.append(parser_element.parseString("%s %s %s %s;" % (_type, _range, _a, _arange))[0])
+                resPre.append(parser_element.parseString("%s %s %s %s;" % (_type, _range, _b, _arange))[0])
+                resPre.append(parser_element.parseString("%s %s %s %s;" % (_type, _range, _c, _arange))[0])
 
             elif addWires == "input":
                 logging.debug("Adding input %s %s" % (_type, _in))
-                resPre.append(self.vp.netDecl.parseString("%s %s %s %s;" % (_type, _range, _in, _arange))[0])
+                resPre.append(parser_element.parseString("%s %s %s %s;" % (_type, _range, _in, _arange))[0])
 
             cell = "fanout" + self.options.common_cells_postfix
             if "fanout_cell" in self.current_module["constraints"]:
@@ -1361,7 +1365,7 @@ class TMR(VerilogElaborator):
             for group in sorted(groups):
                 newport = "tmrError%s" % group
                 if self.current_module["portMode"] == "ANSI":
-                    newport = self.vp.portHdr.parseString("output %s" % newport)[0]
+                    newport = self.vp.standardTypePortHdr.parseString("output %s" % newport)[0]
                     newports.append(newport)
                 else:
                     newports.append(newport)
@@ -1400,16 +1404,16 @@ class TMR(VerilogElaborator):
             # add wires for all error signals
             if len(errSignals):
                 for signal in sorted(errSignals):
-                    moduleBody.insert(0, self.vp.netDecl.parseString("wor %s;" % signal)[0])
+                    moduleBody.insert(0, self.vp.standardTypeNetDecl.parseString("wor %s;" % signal)[0])
 
             # after all voters are added, we can create an "OR" of all them
             if "tmrError" in self.current_module["nets"]:
                 if self.current_module["constraints"]["tmrErrorOut"]:
                     if self.current_module["portMode"] == "non-ANSI":
-                        moduleBody.insert(0, self.vp.portBody.parseString("output tmrError%s;" % group)[0])
+                        moduleBody.insert(0, self.vp.standardTypePortBody.parseString("output tmrError%s;" % group)[0])
                 else:
                     if not self.current_module["constraints"]["tmrErrorOut"]:
-                        moduleBody.insert(0, self.vp.netDecl.parseString("wire tmrError%s;" % group)[0])
+                        moduleBody.insert(0, self.vp.standardTypeNetDecl.parseString("wire tmrError%s;" % group)[0])
                         logging.debug("Adding wire tmrError%s;" % group)
 
                 sep = ""
