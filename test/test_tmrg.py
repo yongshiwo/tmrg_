@@ -95,6 +95,7 @@ class TestTmrgOnSingleVerilogFile():
             "verilog/inlineif01.v",
             "verilog/mux.v",
             "verilog/params.v",
+            "verilog/delay2.v",
             "verilog/tmr1.v",
             "verilog/wire.v",
             "verilog/arrays.v",
