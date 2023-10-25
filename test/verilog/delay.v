@@ -6,6 +6,7 @@ module delay;
   // tmrg do_not_triplicate del_ref
 
   wire [5:0] del = 5;
+  wire [1:0] del1 = 1;
   wire [5:0] del2 = 5;
 
   wire [5:0] del3 = 5;
@@ -23,6 +24,7 @@ module delay;
       #500 us;
       #del;
       #del ns;
+      #del1 ns;
       #`DEL;
       #(`DEL+1);
       #(`DEL+del);
