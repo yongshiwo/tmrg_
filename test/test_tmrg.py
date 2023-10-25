@@ -83,6 +83,7 @@ class TestTmrgOnSingleVerilogFile():
             "verilog/logic.v",
             "verilog/params4.v",
             "verilog/params5.v",
+            "verilog/params6.v",
             "verilog/testsRadu.v",
             "verilog/var.v",
             "verilog/instanceInOut.v",
