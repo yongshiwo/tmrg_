@@ -23,7 +23,7 @@
 // verilog_lint: waive-start parameter-name-style
 // verilog_lint: waive-start module-parameter
 
-`timescale 1ps / 1ps
+
 
 module fifo_wrapper #(
     parameter width = 16,
@@ -33,7 +33,8 @@ module fifo_wrapper #(
     parameter err_mode = 0,
     parameter rst_mode = 0
 ) (
-    input wire clk,
+    input wire clk_t_i,
+    input wire clk_b_i,
     input wire rst_i,
     input wire push_req_n,
     input wire pop_req_n,
@@ -46,7 +47,8 @@ module fifo_wrapper #(
     output wire error,
     output wire [width-1 : 0] data_out
 );
-  // tmrg default do_not_triplicate
+  // tmrg default triplicate
+  // tmrg do_not_triplicate clk_b_i
 
   wire rst_n = ~rst_i;
 
@@ -54,7 +56,8 @@ module fifo_wrapper #(
       .FIFO_DEPTH(depth),
       .BIT_WIDTH (width)
   ) scfifo_inst (
-      .clk(clk),
+      .clk_t(clk_t_i),
+      .clk_b(clk_b_i),
       .rst_n(rst_n),
       .sclr(1'b0),
       .data_in(data_in),

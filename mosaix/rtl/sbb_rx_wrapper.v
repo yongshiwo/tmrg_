@@ -16,11 +16,12 @@
 **                                                                             *
 **                                                                             *
 **  History:                                                                   *
-**  2023/08/03 Pedro Leitao    : Created                                       *
+**  2023/06/21 Pedro Leitao    : Created                                       *
 **                                                                             *
 ********************************************************************************/
 
-`timescale 1ps / 1ps
+
+
 module sbb_rx_wrapper (
     input  wire diff_p_i,
     input  wire diff_n_i,

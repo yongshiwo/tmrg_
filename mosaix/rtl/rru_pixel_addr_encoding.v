@@ -17,10 +17,11 @@
 **                                                                             *
 **  History:                                                                   *
 **  2023/06/05 Pedro Leitao    : Maximum number of PE: 32                      *
+**  2023/08/29 Manuel Viqueira Rodriguez    : Changing bit encoding            *
 **                                                                             *
 ********************************************************************************/
 
-`timescale 1ps / 1ps
+
 module rru_pixel_addr_encoding #(
     parameter NumberOfDoubleCols = 32,
     parameter NumberOfRows = 512,
@@ -41,15 +42,20 @@ module rru_pixel_addr_encoding #(
 
   integer index;
   always @* begin
-    column_clear   = 0;
-    addr_parity    = 0;
-    pixel_addr_dec = 0;
+    column_clear   = {NumberOfDoubleCols{1'b0}};
+    addr_parity    = 1'b0;
+    pixel_addr_dec = {OuputBitWidth{1'b0}};
     //  Maximum number of PE: 32
     for (index = NumberOfDoubleCols - 1; index >= 0; index = index - 1) begin : gen_addr_dec
       if (valid_hit_i[index]) begin
-        column_clear   = 1 << index;
-        addr_parity    = ^{index[4:0], pixel_addr_i[index*AddrBitWidth+:AddrBitWidth]};
-        pixel_addr_dec = {addr_parity, index[4:0], pixel_addr_i[index*AddrBitWidth+:AddrBitWidth]};
+        column_clear = 1 << index;
+        addr_parity = ^{index[4:0], pixel_addr_i[index*AddrBitWidth+:AddrBitWidth]};
+        pixel_addr_dec = {
+          addr_parity,
+          pixel_addr_i[((index*AddrBitWidth)+1)+:AddrBitWidth-1],
+          index[4:0],
+          pixel_addr_i[index*AddrBitWidth]
+        };
       end
     end
   end

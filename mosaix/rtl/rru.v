@@ -22,7 +22,7 @@
 **                                                                             *
 ********************************************************************************/
 
-`timescale 1ps / 1ps
+
 module rru #(
     parameter RRUAddr = 0,
     parameter NumberOfDoubleCols = 32,
@@ -43,12 +43,13 @@ module rru #(
     input wire pe_clear_intg_global_i,
     input wire pe_clear_ro_global_i,
 
-    output wire [NumberOfDoubleCols-1:0] pe_pixel_reset_o,
-    input wire [NumberOfDoubleCols*AddrBitWidth-1:0] pe_pixel_addr_i,
-    input wire [NumberOfDoubleCols-1:0] pe_valid_hit_i,
-    output wire [NumberOfDoubleCols-1:0] pe_clear_intg_o,
-    output wire [NumberOfDoubleCols-1:0] pe_clear_ro_o,
-    output wire [NumberOfDoubleCols-1:0] pe_frame_pulse_o,
+
+    output wire [NumberOfDoubleCols-1:0] perip_frame_o,
+    output wire [NumberOfDoubleCols-1:0] perip_pix_rst_o,
+    output wire [NumberOfDoubleCols-1:0] perip_clr_int_o,
+    output wire [NumberOfDoubleCols-1:0] perip_clr_ro_o,
+    input wire [NumberOfDoubleCols*AddrBitWidth-1:0] perip_hit_row_addr_i,
+    input wire [NumberOfDoubleCols-1:0] perip_hit_valid_i,
 
     input wire cfg_rru_mode_i,
 
@@ -59,14 +60,6 @@ module rru #(
   // tmrg default triplicate
   // tmrg do_not_triplicate clk_base_fifo_i
 
-  // valid_hit means there is data to be readback from PE
-  wire [NumberOfDoubleCols-1:0] valid_hit;
-  assign valid_hit = pe_valid_hit_i;
-
-  // resampling pixel_addr output from the matrix
-  wire [NumberOfDoubleCols*AddrBitWidth-1:0] pixel_addr;
-  assign pixel_addr = pe_pixel_addr_i;
-
   // encode the pixel hit from {valid_hit_i, pixel_addr_i} to pixel_addr_dec
   wire [15:0] pixel_addr_16b;
   wire [NumberOfDoubleCols-1:0] pe_column_reset;
@@ -75,8 +68,8 @@ module rru #(
       .NumberOfDoubleCols(NumberOfDoubleCols),
       .NumberOfRows(NumberOfRows)
   ) rru_pixel_addr_encoding (
-      .valid_hit_i (valid_hit),
-      .pixel_addr_i(pixel_addr),
+      .valid_hit_i (perip_hit_valid_i),
+      .pixel_addr_i(perip_hit_row_addr_i),
       .pixel_addr_o(pixel_addr_16b),
       .pe_clear_o  (pe_column_reset)
   );
@@ -104,10 +97,10 @@ module rru #(
       .pixel_addr_16b_i(pixel_addr_16b),
       .pe_to_clear_i(pe_column_reset),
 
-      .pe_frame_pulse_o(pe_frame_pulse_o),
-      .pe_pixel_reset_o(pe_pixel_reset_o),
-      .pe_clear_intg_o(pe_clear_intg_o),
-      .pe_clear_ro_o(pe_clear_ro_o),
+      .perip_frame_o  (perip_frame_o),
+      .perip_pix_rst_o(perip_pix_rst_o),
+      .perip_clr_int_o(perip_clr_int_o),
+      .perip_clr_ro_o (perip_clr_ro_o),
 
       .tx_data_load_word_i(tx_data_load_word_i),
       .tx_data_valid_o(tx_data_valid_o),

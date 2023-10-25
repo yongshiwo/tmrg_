@@ -20,7 +20,7 @@
  *                                                                             *
  ******************************************************************************/
 
-`timescale 1ps / 1ps
+
 
 module sbb_buffer_wrapper #(
     parameter Top1Bottom0 = 1

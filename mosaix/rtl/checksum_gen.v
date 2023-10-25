@@ -21,7 +21,7 @@
 **                                                                             *
 ********************************************************************************/
 
-`timescale 1ps / 1ps
+
 
 module checksum_gen (
     input wire clk_i,     // loader clock input, 40 MHz or 20 MHz
@@ -34,7 +34,9 @@ module checksum_gen (
 
   // tmrg default triplicate
 
-  reg [7:0] checksum;
+  reg  [7:0] checksum;
+  reg  [7:0] checksum_next;
+  wire [7:0] checksum_nextVoted = checksum_next;
   wire [7:0] checksum_xor_new, checksum_xor;
 
 
@@ -48,12 +50,16 @@ module checksum_gen (
   endgenerate
 
 
+  always @(*) begin
+    if (load_xor_i) begin
+      if (start_checksum_i) checksum_next = checksum_xor_new;
+      else checksum_next = checksum_xor;
+    end else checksum_next = checksum;
+  end
+
   always @(posedge clk_i) begin
-    if (rst_i) checksum <= #1 0;
-    else if (load_xor_i) begin
-      if (start_checksum_i) checksum <= #1 checksum_xor_new;
-      else checksum <= #1 checksum_xor;
-    end
+    if (rst_i) checksum <= 8'b00000000;
+    else checksum <= checksum_nextVoted;
   end
 
 

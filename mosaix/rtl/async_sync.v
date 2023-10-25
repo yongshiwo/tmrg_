@@ -16,11 +16,11 @@
 **                                                                             *
 **                                                                             *
 **  History:                                                                   *
-**  2023/06/21 Pedro Leitao    : Created                                       *
+**  2023/06/21 Pedro Leitao    : Created N-stage synchronizer                  *
 **                                                                             *
 ********************************************************************************/
 
-`timescale 1ps / 1ps
+
 
 module async_sync #(
     parameter NumbersOfStages = 2
@@ -39,7 +39,7 @@ module async_sync #(
     next_sync_rs = {sync_rs, async_i};
   end
   always @(posedge clk_i) begin
-    sync_rs <= #1 next_sync_rsVoted;
+    sync_rs <= next_sync_rsVoted;
   end
 
   assign sync_o = sync_rs[NumbersOfStages-1];

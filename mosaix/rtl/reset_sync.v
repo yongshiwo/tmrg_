@@ -20,7 +20,7 @@
 **                                                                             *
 ********************************************************************************/
 
-`timescale 1ps / 1ps
+
 
 module reset_sync (  //async reset sync release
     input  wire clk_i,
@@ -28,22 +28,22 @@ module reset_sync (  //async reset sync release
     output wire sync_reset_o
 );
 
-  wire async_reset_voted = async_reset_b_i;
-  reg [2:0] sreg;
-  wire [2:0] nextsreg;
-  wire [2:0] nextsreg_voted = nextsreg;
+  wire async_reset_bVoted = async_reset_b_i;  // extra protection level
 
-  assign nextsreg = {sreg[1:0], 1'b0};
-  always @(posedge clk_i or negedge async_reset_voted) begin
-    if (async_reset_voted == 1'b0) begin
-      sreg <= #1 3'b111;
+  reg [2:0] sreg, next_sreg;
+  wire [2:0] next_sregVoted = next_sreg;
+  always @* begin
+    next_sreg = {sreg[1:0], 1'b0};
+  end
+
+  always @(posedge clk_i or negedge async_reset_bVoted) begin
+    if (async_reset_bVoted == 1'b0) begin
+      sreg <= 3'b111;
     end else begin
-      sreg <= #1 nextsreg_voted;
+      sreg <= next_sregVoted;
     end
   end
 
-  wire reset_internal = sreg[2];
-  wire reset_internal_voted = reset_internal;
-  assign sync_reset_o = reset_internal_voted;
+  assign sync_reset_o = sreg[2];
 
 endmodule

@@ -238,6 +238,25 @@ endif
 if ( $CDSSYMLINK ) then
   mkdir -p $root_dir/cdslibs/pixel_matrix
   ln -sf $root_dir/../cdslibs/pixel_matrix/oa $root_dir/cdslibs/pixel_matrix/oa
+  ln -sf $root_dir/../cdslibs/stitched_backbone/oa $root_dir/stitched_backbone/oa
+endif
+
+set UPDATE_TMRG=0
+if ( $UPDATE_TMRG ) then
+
+  set mpath=tools/tmrg
+  set mname=tmrg
+  set murl=ssh://git@gitlab.cern.ch:7999/tmrg/tmrg.git
+  set mbranch=structs_wip
+  git submodule deinit $mpath
+  git rm -r --cached $mpath
+  rm -rf $mpath
+  git commit -m "Removed $mpath submodule"
+  git remote add -f $mname $murl
+  git subtree add --prefix $mpath $mname $mbranch --squash
+  git commit -a -m "$mname cleaned up"
+  git fetch $murl $mbranch
+
 endif
 
 if ( $UPDATE_TPSCO65ISCBASE_GITSUBTREE ) then

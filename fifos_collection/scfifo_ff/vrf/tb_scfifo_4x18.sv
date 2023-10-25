@@ -10,7 +10,7 @@ timeprecision 1ps;
 
 
 localparam clock_period = 32;
-localparam depth = 128;
+localparam depth = 100;
 localparam bitwidth = 22;
 
 //=============================================================================
@@ -37,7 +37,8 @@ logic error;
 //=============================================================================
 scfifo #(.FIFO_DEPTH (depth), .BIT_WIDTH(bitwidth)) dut(
 // scfifo(
-.clk (clk),
+.clk_t (clk),
+.clk_b (clk),
 .rst_n (rst_n),
 .sclr (sclr),
 .data_in (data_in),
