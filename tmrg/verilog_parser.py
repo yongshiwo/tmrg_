@@ -219,6 +219,9 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                    Regex(r"[+-]?[0-9]+(\.[0-9_]*)?([0-9_]*)?([Ee][+-]?[0-9_]+)?") \
                   ).setName("numeric")
 
+        # Time
+        timeDelay = Regex(r'[0-9]+(\.[0-9_]*)?([fpnum]?s)')
+
         # Expressions
         self.expr = Forward()
 
@@ -234,7 +237,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         funcCall = Group(identifier + "(" + Group(Optional( Group(delimitedList( Group(self.expr) )) )) + ")").setResultsName("funcCall")
 
         mintypmaxExpr = Group( self.expr + ":" + self.expr + ":" + self.expr ).setName("mintypmax")
-        primary = ( number |
+        primary = ( timeDelay | number |
                     ("(" + mintypmaxExpr + ")" ) |
                     ( "(" + Group(self.expr) + ")" ).setName("nestedExpr") |
                     (identifier + "::" + identifier) |
@@ -268,20 +271,24 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         eventControl = Group( "@" + eventExpr ).setName("eventCtrl").setResultsName("eventCtrl")
 
         # Delays
-        delayArg = (
-            Group(
+        delayArg = Group(
+                timeDelay |
                 number.setResultsName("number") |
-                Word(alphanums+"$_`").setResultsName("alphanum") | #identifier ^
+                Word(alphanums+"$_`").setResultsName("alphanum") |
                 ( "(" + Group( delimitedList( mintypmaxExpr | self.expr ) ).setResultsName("expr") + ")" )
-            ) + Optional(oneOf("fs ps ns us ms s"))
-        ).setName("delayArg")
+            ).setName("delayArg")
 
         delay = Group( "#" + delayArg ).setName("delay").setResultsName("delaySpec")
         delayOrEventControl = delay | eventControl
 
+        standaloneDelay = ("#" + Group(
+                number.setResultsName("number") |
+                Word(alphanums+"$_`").setResultsName("alphanum")
+            ) + oneOf("fs ps ns us ms s"))
+
         # Assignments
         lvalue = Group(regReference | concat).setResultsName("lvalue")
-        self.assignment   = Group( lvalue + oneOf("= += -= |= ^= &= *= /= <<= >>= <<<= >>>= %=").setResultsName("op") + Optional(Group(delayOrEventControl).setResultsName("delayOrEventControl")) + Group(self.expr).setResultsName("expr@rvalue") ).setResultsName( "assignment" )
+        self.assignment = Group( lvalue + oneOf("= += -= |= ^= &= *= /= <<= >>= <<<= >>>= %=").setResultsName("op") + Optional(Group(delayOrEventControl).setResultsName("delayOrEventControl")) + Group(self.expr).setResultsName("expr@rvalue") ).setResultsName( "assignment" )
 
         self.incr_decr   = Group( regReference + oneOf("++ --")).setResultsName( "incr_decr" )
 
@@ -411,7 +418,10 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         self.stmt <<  ( Group( begin  +  ZeroOrMore( self.stmt )  + end ).setName("beginend").setResultsName("beginend") | \
             Group( if_ + condition + stmtOrNull +  else_ + stmtOrNull ).setName("ifelse").setResultsName("ifelse") | \
             Group( if_ + condition + stmtOrNull  ).setName("if").setResultsName("if") |\
-            Group( delayOrEventControl + stmtOrNull ).setResultsName("delayStm") |\
+            ( \
+                Group(standaloneDelay + self.semi).setResultsName("standaloneDelay") ^\
+                Group( delayOrEventControl + stmtOrNull ).setResultsName("delayStm") \
+            ) |\
             Group( Group(Optional(unique)) + case + Suppress("(") + Group(self.expr) + Suppress(")") +  Group(OneOrMore( caseItem )) + endcase ).setResultsName("case") |\
             Group( forever + self.stmt ).setResultsName("forever") |\
             Group( repeat + "(" + self.expr + ")" + self.stmt ) |\

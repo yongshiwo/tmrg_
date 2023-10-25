@@ -546,6 +546,9 @@ class VerilogElaborator():
         res["total_size"] = total_size
         return res
 
+    def _elaborate_standalonedelay(self, tokens):
+        self._elaborate_delaySpec(tokens)
+
     def _elaborate_delaySpec(self, tokens):
         tocheck = []
         if "alphanum" in tokens[1]:
@@ -907,7 +910,8 @@ class VerilogElaborator():
         :return:
         """
         if not isinstance(tokens, ParseResults):
-            logging.debug("Unable to elaborate tokens of type %s: %s" % (str(type(tokens)), tokens))
+            if not isinstance(tokens, str):
+                logging.debug("Unable to elaborate tokens of type %s: %s" % (str(type(tokens)), tokens))
             return
 
         name = str(tokens.getName()).lower()
