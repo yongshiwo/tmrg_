@@ -11,6 +11,11 @@
 // VERSION  DATE        AUTHOR              DESCRIPTION
 // 1.00     2023-03-31  Arseniy Vitkovskiy  Initial version
 // 1.10     2023-10-17  Arseniy Vitkovskiy  Added TOWERSEMI65 STD_13T_DFM_1P2V_LVT
+// 1.20     2023-10-25  Arseniy Vitkovskiy  Bug fix in delay modeling:
+//                                          Since continuous assign statement 
+//                                          swallowed short pulses, changed it for
+//                                          a nonblocking assignment to represent
+//                                          correct transport delay.
 // -----------------------------------------------------------------------------
 // TITLE       : Delay cell wrapper
 // DESCRIPTION : Wrapper for the following delay libcells:
@@ -72,339 +77,331 @@ module ni_dly_cell_wrp_m #(
 `endif
 /* synopsys translate_on */
 
-generate case(CELL_NAME_P)
+  wire [DLY_STAGES_P-1:0] del_stage_w;
+  reg    [DLY_STAGES_P:0] del_stage_r;
 
-  // Behavioral implementation
-  "BEHAVIORAL": begin: dly_cell_wrp_beh_g
-    assign 
-      /* synopsys translate_off */
-      #(BEH_DLY_STAGE_P*DLY_STAGES_P) 
-      /* synopsys translate_on */
-      z_o = d_i;
-  end
-  // TSMC28 tcbn28hpcplusbwp35p140 ---------------------------------------------
-  "DEL200MD1BWP35P140": begin: dly_wrp_cell_g
-    wire [DLY_STAGES_P:0] del_stage_w;
-    assign del_stage_w[0] = d_i;
-    genvar i;
-    for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
-      DEL200MD1BWP35P140 del_cell_manual_u (
-        .I (del_stage_w[i]), 
-        .Z (del_stage_w[i+1])
-      );
-    end
-    assign 
-      /* synopsys translate_off */
-      #(0.2 * DLY_STAGES_P)
-      /* synopsys translate_on */
-      z_o = del_stage_w[DLY_STAGES_P];
-  end
+  always @*
+    del_stage_r[0] = d_i;
 
-  "DEL200MD1BWP35P140LVT": begin: dly_wrp_cell_g
-    wire [DLY_STAGES_P:0] del_stage_w;
-    assign del_stage_w[0] = d_i;
-    genvar i;
-    for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
-      DEL200MD1BWP35P140LVT del_cell_manual_u (
-        .I (del_stage_w[i]), 
-        .Z (del_stage_w[i+1])
-      );
-    end
-    assign 
-      /* synopsys translate_off */
-      #(0.2 * DLY_STAGES_P)
-      /* synopsys translate_on */
-      z_o = del_stage_w[DLY_STAGES_P];
-  end
+  generate case(CELL_NAME_P)
 
-  "DEL200MD1BWP35P140UHVT": begin: dly_wrp_cell_g
-    wire [DLY_STAGES_P:0] del_stage_w;
-    assign del_stage_w[0] = d_i;
-    genvar i;
-    for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
-      DEL200MD1BWP35P140UHVT del_cell_manual_u (
-        .I (del_stage_w[i]), 
-        .Z (del_stage_w[i+1])
-      );
+    // Behavioral implementation
+    "BEHAVIORAL": begin: dly_cell_wrp_beh_g
+      genvar i;
+      for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
+        always @*
+          del_stage_r[i+1] <= 
+          /* synopsys translate_off */
+            #BEH_DLY_STAGE_P
+          /* synopsys translate_on */
+            del_stage_r[i];
+      end
     end
-    assign 
-      /* synopsys translate_off */
-      #(0.2 * DLY_STAGES_P)
-      /* synopsys translate_on */
-      z_o = del_stage_w[DLY_STAGES_P];
-  end
+    // TSMC28 tcbn28hpcplusbwp35p140 ---------------------------------------------
+    "DEL200MD1BWP35P140": begin: dly_wrp_cell_g
+      genvar i;
+      for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
+        DEL200MD1BWP35P140 del_cell_manual_u (
+          .I (del_stage_r[i]), 
+          .Z (del_stage_w[i])
+        );
+        always @*
+          del_stage_r[i+1] <= 
+          /* synopsys translate_off */
+            #0.2 
+          /* synopsys translate_on */
+            del_stage_w[i];
+      end
+    end
 
-  "DEL200MD1BWP35P140ULVT": begin: dly_wrp_cell_g
-    wire [DLY_STAGES_P:0] del_stage_w;
-    assign del_stage_w[0] = d_i;
-    genvar i;
-    for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
-      DEL200MD1BWP35P140ULVT del_cell_manual_u (
-        .I (del_stage_w[i]), 
-        .Z (del_stage_w[i+1])
-      );
+    "DEL200MD1BWP35P140LVT": begin: dly_wrp_cell_g
+      genvar i;
+      for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
+        DEL200MD1BWP35P140LVT del_cell_manual_u (
+          .I (del_stage_r[i]), 
+          .Z (del_stage_w[i])
+        );
+        always @*
+          del_stage_r[i+1] <= 
+          /* synopsys translate_off */
+            #0.2 
+          /* synopsys translate_on */
+            del_stage_w[i];
+      end
     end
-    assign 
-      /* synopsys translate_off */
-      #(0.2 * DLY_STAGES_P)
-      /* synopsys translate_on */
-      z_o = del_stage_w[DLY_STAGES_P];
-  end
 
-  // TSMC28 tcbn28hpcplusbwp7t35p140 -------------------------------------------
-  "DEL025D1BWP7T35P140UHVT": begin: dly_wrp_cell_g
-    wire [DLY_STAGES_P:0] del_stage_w;
-    assign del_stage_w[0] = d_i;
-    genvar i;
-    for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
-      DEL025D1BWP7T35P140UHVT del_cell_manual_u (
-        .I (del_stage_w[i]), 
-        .Z (del_stage_w[i+1])
-      );
+    "DEL200MD1BWP35P140UHVT": begin: dly_wrp_cell_g
+      genvar i;
+      for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
+        DEL200MD1BWP35P140UHVT del_cell_manual_u (
+          .I (del_stage_r[i]), 
+          .Z (del_stage_w[i])
+        );
+        always @*
+          del_stage_r[i+1] <= 
+          /* synopsys translate_off */
+            #0.2 
+          /* synopsys translate_on */
+            del_stage_w[i];
+      end
     end
-    assign 
-      /* synopsys translate_off */
-      #(0.025 * DLY_STAGES_P)
-      /* synopsys translate_on */
-      z_o = del_stage_w[DLY_STAGES_P];
-  end
 
-  "DEL025D1BWP7T35P140ULVT": begin: dly_wrp_cell_g
-    wire [DLY_STAGES_P:0] del_stage_w;
-    assign del_stage_w[0] = d_i;
-    genvar i;
-    for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
-      DEL025D1BWP7T35P140ULVT del_cell_manual_u (
-        .I (del_stage_w[i]), 
-        .Z (del_stage_w[i+1])
-      );
+    "DEL200MD1BWP35P140ULVT": begin: dly_wrp_cell_g
+      genvar i;
+      for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
+        DEL200MD1BWP35P140ULVT del_cell_manual_u (
+          .I (del_stage_r[i]), 
+          .Z (del_stage_w[i])
+        );
+        always @*
+          del_stage_r[i+1] <= 
+          /* synopsys translate_off */
+            #0.2 
+          /* synopsys translate_on */
+            del_stage_w[i];
+      end
     end
-    assign 
-      /* synopsys translate_off */
-      #(0.025 * DLY_STAGES_P)
-      /* synopsys translate_on */
-      z_o = del_stage_w[DLY_STAGES_P];
-  end
 
-  // TSMC28 tcbn28hpcplusbwp7t40p140 -------------------------------------------
-  "DEL200MD1BWP7T40P140": begin: dly_wrp_cell_g
-    wire [DLY_STAGES_P:0] del_stage_w;
-    assign del_stage_w[0] = d_i;
-    genvar i;
-    for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
-      DEL200MD1BWP7T40P140 del_cell_manual_u (
-        .I (del_stage_w[i]), 
-        .Z (del_stage_w[i+1])
-      );
+    // TSMC28 tcbn28hpcplusbwp7t35p140 -------------------------------------------
+    "DEL025D1BWP7T35P140UHVT": begin: dly_wrp_cell_g
+      genvar i;
+      for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
+        DEL025D1BWP7T35P140UHVT del_cell_manual_u (
+          .I (del_stage_r[i]), 
+          .Z (del_stage_w[i])
+        );
+        always @*
+          del_stage_r[i+1] <= 
+          /* synopsys translate_off */
+            #0.025 
+          /* synopsys translate_on */
+            del_stage_w[i];
+      end
     end
-    assign 
-      /* synopsys translate_off */
-      #(0.2 * DLY_STAGES_P)
-      /* synopsys translate_on */
-      z_o = del_stage_w[DLY_STAGES_P];
-  end
 
-  "DEL200MD1BWP7T40P140LVT": begin: dly_wrp_cell_g
-    wire [DLY_STAGES_P:0] del_stage_w;
-    assign del_stage_w[0] = d_i;
-    genvar i;
-    for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
-      DEL200MD1BWP7T40P140LVT del_cell_manual_u (
-        .I (del_stage_w[i]), 
-        .Z (del_stage_w[i+1])
-      );
+    "DEL025D1BWP7T35P140ULVT": begin: dly_wrp_cell_g
+      genvar i;
+      for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
+        DEL025D1BWP7T35P140ULVT del_cell_manual_u (
+          .I (del_stage_r[i]), 
+          .Z (del_stage_w[i])
+        );
+        always @*
+          del_stage_r[i+1] <= 
+          /* synopsys translate_off */
+            #0.025 
+          /* synopsys translate_on */
+            del_stage_w[i];
+      end
     end
-    assign 
-      /* synopsys translate_off */
-      #(0.2 * DLY_STAGES_P)
-      /* synopsys translate_on */
-      z_o = del_stage_w[DLY_STAGES_P];
-  end
 
-  "DEL025D1BWP7T40P140UHVT": begin: dly_wrp_cell_g
-    wire [DLY_STAGES_P:0] del_stage_w;
-    assign del_stage_w[0] = d_i;
-    genvar i;
-    for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
-      DEL025D1BWP7T40P140UHVT del_cell_manual_u (
-        .I (del_stage_w[i]), 
-        .Z (del_stage_w[i+1])
-      );
+    // TSMC28 tcbn28hpcplusbwp7t40p140 -------------------------------------------
+    "DEL200MD1BWP7T40P140": begin: dly_wrp_cell_g
+      genvar i;
+      for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
+        DEL200MD1BWP7T40P140 del_cell_manual_u (
+          .I (del_stage_r[i]), 
+          .Z (del_stage_w[i])
+        );
+        always @*
+          del_stage_r[i+1] <= 
+          /* synopsys translate_off */
+            #0.2 
+          /* synopsys translate_on */
+            del_stage_w[i];
+      end
     end
-    assign 
-      /* synopsys translate_off */
-      #(0.025 * DLY_STAGES_P)
-      /* synopsys translate_on */
-      z_o = del_stage_w[DLY_STAGES_P];
-  end
 
-  "DEL050MD1BWP7T40P140UHVT": begin: dly_wrp_cell_g
-    wire [DLY_STAGES_P:0] del_stage_w;
-    assign del_stage_w[0] = d_i;
-    genvar i;
-    for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
-      DEL050MD1BWP7T40P140UHVT del_cell_manual_u (
-        .I (del_stage_w[i]), 
-        .Z (del_stage_w[i+1])
-      );
+    "DEL200MD1BWP7T40P140LVT": begin: dly_wrp_cell_g
+      genvar i;
+      for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
+        DEL200MD1BWP7T40P140LVT del_cell_manual_u (
+          .I (del_stage_r[i]), 
+          .Z (del_stage_w[i])
+        );
+        always @*
+          del_stage_r[i+1] <= 
+          /* synopsys translate_off */
+            #0.2 
+          /* synopsys translate_on */
+            del_stage_w[i];
+      end
     end
-    assign 
-      /* synopsys translate_off */
-      #(0.050 * DLY_STAGES_P)
-      /* synopsys translate_on */
-      z_o = del_stage_w[DLY_STAGES_P];
-  end
 
-  "DEL075MD1BWP7T40P140UHVT": begin: dly_wrp_cell_g
-    wire [DLY_STAGES_P:0] del_stage_w;
-    assign del_stage_w[0] = d_i;
-    genvar i;
-    for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
-      DEL075MD1BWP7T40P140UHVT del_cell_manual_u (
-        .I (del_stage_w[i]), 
-        .Z (del_stage_w[i+1])
-      );
+    "DEL025D1BWP7T40P140UHVT": begin: dly_wrp_cell_g
+      genvar i;
+      for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
+        DEL025D1BWP7T40P140UHVT del_cell_manual_u (
+          .I (del_stage_r[i]), 
+          .Z (del_stage_w[i])
+        );
+        always @*
+          del_stage_r[i+1] <= 
+          /* synopsys translate_off */
+            #0.025 
+          /* synopsys translate_on */
+            del_stage_w[i];
+      end
     end
-    assign 
-      /* synopsys translate_off */
-      #(0.075 * DLY_STAGES_P)
-      /* synopsys translate_on */
-      z_o = del_stage_w[DLY_STAGES_P];
-  end
 
-  "DEL100MD1BWP7T40P140UHVT": begin: dly_wrp_cell_g
-    wire [DLY_STAGES_P:0] del_stage_w;
-    assign del_stage_w[0] = d_i;
-    genvar i;
-    for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
-      DEL100MD1BWP7T40P140UHVT del_cell_manual_u (
-        .I (del_stage_w[i]), 
-        .Z (del_stage_w[i+1])
-      );
+    "DEL050MD1BWP7T40P140UHVT": begin: dly_wrp_cell_g
+      genvar i;
+      for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
+        DEL050MD1BWP7T40P140UHVT del_cell_manual_u (
+          .I (del_stage_r[i]), 
+          .Z (del_stage_w[i])
+        );
+        always @*
+          del_stage_r[i+1] <= 
+          /* synopsys translate_off */
+            #0.050 
+          /* synopsys translate_on */
+            del_stage_w[i];
+      end
     end
-    assign 
-      /* synopsys translate_off */
-      #(0.100 * DLY_STAGES_P)
-      /* synopsys translate_on */
-      z_o = del_stage_w[DLY_STAGES_P];
-  end
 
-  "DEL150MD1BWP7T40P140UHVT": begin: dly_wrp_cell_g
-    wire [DLY_STAGES_P:0] del_stage_w;
-    assign del_stage_w[0] = d_i;
-    genvar i;
-    for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
-      DEL150MD1BWP7T40P140UHVT del_cell_manual_u (
-        .I (del_stage_w[i]), 
-        .Z (del_stage_w[i+1])
-      );
+    "DEL075MD1BWP7T40P140UHVT": begin: dly_wrp_cell_g
+      genvar i;
+      for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
+        DEL075MD1BWP7T40P140UHVT del_cell_manual_u (
+          .I (del_stage_r[i]), 
+          .Z (del_stage_w[i])
+        );
+        always @*
+          del_stage_r[i+1] <= 
+          /* synopsys translate_off */
+            #0.075 
+          /* synopsys translate_on */
+            del_stage_w[i];
+      end
     end
-    assign 
-      /* synopsys translate_off */
-      #(0.150 * DLY_STAGES_P)
-      /* synopsys translate_on */
-      z_o = del_stage_w[DLY_STAGES_P];
-  end
 
-  "DEL200MD1BWP7T40P140UHVT": begin: dly_wrp_cell_g
-    wire [DLY_STAGES_P:0] del_stage_w;
-    assign del_stage_w[0] = d_i;
-    genvar i;
-    for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
-      DEL200MD1BWP7T40P140UHVT del_cell_manual_u (
-        .I (del_stage_w[i]), 
-        .Z (del_stage_w[i+1])
-      );
+    "DEL100MD1BWP7T40P140UHVT": begin: dly_wrp_cell_g
+      genvar i;
+      for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
+        DEL100MD1BWP7T40P140UHVT del_cell_manual_u (
+          .I (del_stage_r[i]), 
+          .Z (del_stage_w[i])
+        );
+        always @*
+          del_stage_r[i+1] <= 
+          /* synopsys translate_off */
+            #0.100 
+          /* synopsys translate_on */
+            del_stage_w[i];
+      end
     end
-    assign 
-      /* synopsys translate_off */
-      #(0.2 * DLY_STAGES_P)
-      /* synopsys translate_on */
-      z_o = del_stage_w[DLY_STAGES_P];
-  end
 
-  "DEL250MD1BWP7T40P140UHVT": begin: dly_wrp_cell_g
-    wire [DLY_STAGES_P:0] del_stage_w;
-    assign del_stage_w[0] = d_i;
-    genvar i;
-    for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
-      DEL250MD1BWP7T40P140UHVT del_cell_manual_u (
-        .I (del_stage_w[i]), 
-        .Z (del_stage_w[i+1])
-      );
+    "DEL150MD1BWP7T40P140UHVT": begin: dly_wrp_cell_g
+      genvar i;
+      for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
+        DEL150MD1BWP7T40P140UHVT del_cell_manual_u (
+          .I (del_stage_r[i]), 
+          .Z (del_stage_w[i])
+        );
+        always @*
+          del_stage_r[i+1] <= 
+          /* synopsys translate_off */
+            #0.150
+          /* synopsys translate_on */
+            del_stage_w[i];
+      end
     end
-    assign 
-      /* synopsys translate_off */
-      #(0.250 * DLY_STAGES_P)
-      /* synopsys translate_on */
-      z_o = del_stage_w[DLY_STAGES_P];
-  end
 
-  "DEL200MD1BWP7T40P140ULVT": begin: dly_wrp_cell_g
-    wire [DLY_STAGES_P:0] del_stage_w;
-    assign del_stage_w[0] = d_i;
-    genvar i;
-    for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
-      DEL200MD1BWP7T40P140ULVT del_cell_manual_u (
-        .I (del_stage_w[i]), 
-        .Z (del_stage_w[i+1])
-      );
+    "DEL200MD1BWP7T40P140UHVT": begin: dly_wrp_cell_g
+      genvar i;
+      for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
+        DEL200MD1BWP7T40P140UHVT del_cell_manual_u (
+          .I (del_stage_r[i]), 
+          .Z (del_stage_w[i])
+        );
+        always @*
+          del_stage_r[i+1] <= 
+          /* synopsys translate_off */
+            #0.2 
+          /* synopsys translate_on */
+            del_stage_w[i];
+      end
     end
-    assign 
-      /* synopsys translate_off */
-      #(0.2 * DLY_STAGES_P)
-      /* synopsys translate_on */
-      z_o = del_stage_w[DLY_STAGES_P];
-  end
-  
-  // TOWERSEMI 65nm STD_13T_DFM_1P2V_LVT ---------------------------------------
-  "DFMDL01D1": begin: dly_wrp_cell_g
-    wire [DLY_STAGES_P:0] del_stage_w;
-    assign del_stage_w[0] = d_i;
-    genvar i;
-    for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
-      DFMDL01D1 del_cell_manual_u (
-        .A (del_stage_w[i]), 
-        .Y (del_stage_w[i+1])
-      );
-    end
-    assign 
-      /* synopsys translate_off */
-      #(0.12 * DLY_STAGES_P)
-      /* synopsys translate_on */
-      z_o = del_stage_w[DLY_STAGES_P];
-  end
-  
-  "DFMDL02D1": begin: dly_wrp_cell_g
-    wire [DLY_STAGES_P:0] del_stage_w;
-    assign del_stage_w[0] = d_i;
-    genvar i;
-    for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
-      DFMDL02D1 del_cell_manual_u (
-        .A (del_stage_w[i]), 
-        .Y (del_stage_w[i+1])
-      );
-    end
-    assign 
-      /* synopsys translate_off */
-      #(0.3 * DLY_STAGES_P)
-      /* synopsys translate_on */
-      z_o = del_stage_w[DLY_STAGES_P];
-  end
-  
-  // Wrong library cell parameter ----------------------------------------------
-  default: begin: dly_cell_wrp_wrong_cell_name_g
-    wrong_cell_name_m wrong_cell_name_u (
-      .A ()
-    );
-  end
 
-endcase endgenerate
+    "DEL250MD1BWP7T40P140UHVT": begin: dly_wrp_cell_g
+      genvar i;
+      for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
+        DEL250MD1BWP7T40P140UHVT del_cell_manual_u (
+          .I (del_stage_r[i]), 
+          .Z (del_stage_w[i])
+        );
+        always @*
+          del_stage_r[i+1] <= 
+          /* synopsys translate_off */
+            #0.250 
+          /* synopsys translate_on */
+            del_stage_w[i];
+      end
+    end
+
+    "DEL200MD1BWP7T40P140ULVT": begin: dly_wrp_cell_g
+      genvar i;
+      for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
+        DEL200MD1BWP7T40P140ULVT del_cell_manual_u (
+          .I (del_stage_r[i]), 
+          .Z (del_stage_w[i])
+        );
+        always @*
+          del_stage_r[i+1] <= 
+          /* synopsys translate_off */
+            #0.2 
+          /* synopsys translate_on */
+            del_stage_w[i];
+      end
+    end
+    
+    // TOWERSEMI 65nm STD_13T_DFM_1P2V_LVT ---------------------------------------
+    "DFMDL01D1": begin: dly_wrp_cell_g
+      genvar i;
+      for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
+        DFMDL01D1 del_cell_manual_u (
+          .A (del_stage_r[i]), 
+          .Y (del_stage_w[i])
+        );
+        always @*
+          del_stage_r[i+1] <= 
+          /* synopsys translate_off */
+            #0.12
+          /* synopsys translate_on */
+            del_stage_w[i];
+      end
+    end
+    
+    "DFMDL02D1": begin: dly_wrp_cell_g
+      genvar i;
+      for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
+        DFMDL02D1 del_cell_manual_u (
+          .A (del_stage_r[i]), 
+          .Y (del_stage_w[i])
+        );
+        always @*
+          del_stage_r[i+1] <= 
+          /* synopsys translate_off */
+            #0.3 
+          /* synopsys translate_on */
+            del_stage_w[i];
+      end
+    end
+    
+    // Wrong library cell parameter ----------------------------------------------
+    default: begin: dly_cell_wrp_wrong_cell_name_g
+      wrong_cell_name_m wrong_cell_name_u (
+        .A ()
+      );
+    end
+
+  endcase endgenerate
+
+  assign z_o = del_stage_r[DLY_STAGES_P];
 
 endmodule
 
-// ===================================================================== SVN tag
-// $Id:  $
 // ================================================================ Footer begin
 // END OF FILE
 // ================================================================== Footer end

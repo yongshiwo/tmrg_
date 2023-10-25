@@ -48,7 +48,7 @@ module ni_gwt_psi_tb;
     rst_ref = 1'b1;
     // Wait for PLL lock
     filtered_pll_lock = 0;
-    // 1us pulse filter
+    // 3us pulse filter
     while (!filtered_pll_lock) begin
       @(posedge lock_pll_w);
       fork
@@ -57,7 +57,7 @@ module ni_gwt_psi_tb;
           filtered_pll_lock = 0;
         end
         begin
-          #1us;
+          #3us;
           filtered_pll_lock = 1;
         end
       join_any
@@ -65,7 +65,7 @@ module ni_gwt_psi_tb;
     rst_dll = 1'b1;
     // Wait for DLL lock
     filtered_dll_lock = 0;
-    // 1us pulse filter
+    // 3us pulse filter
     while (!filtered_dll_lock) begin
       @(posedge lock_dll_w);
       fork
@@ -74,7 +74,7 @@ module ni_gwt_psi_tb;
           filtered_dll_lock = 0;
         end
         begin
-          #1us;
+          #3us;
           filtered_dll_lock = 1;
         end
       join_any
