@@ -106,7 +106,7 @@ module ni_digital_if_m #(
     .DLY1_STAGES_P    (1),
     .DLY2_CELL_NAME_P ("DFMDL02D1"),
     .DLY2_BEH_STAGE_P (0.300),
-    .DLY2_STAGES_P    (1)
+    .DLY2_STAGES_P    (3)  // Must be more than 1 DFMDL02D1 stage
   )
   dll_lock_detector_u ( 
     .clk_ref_i (clk_ref_dll_i),
