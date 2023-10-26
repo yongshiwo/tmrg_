@@ -38,17 +38,21 @@ nav:
     - On-chip communication: under_construnction.md
     - Off-chip communication: under_construnction.md
     - Slow Control: under_construnction.md
-    - Matrices:
-      - Double Column: under_construnction.md
-      - Pixel:  under_construnction.md
-      - Analog pixel part:  under_construnction.md
-      - Digital pixel part:  under_construnction.md
+    - Left endcap:  under_construnction.md
+    - Right endcap:  under_construnction.md
+    - Repeated sensor unit:
+      - Tiles: under_construnction.md
+      - Matrices:
+        - Double Column: under_construnction.md
+        - Pixel:  under_construnction.md
+        - Analog pixel part:  under_construnction.md
+        - Digital pixel part:  under_construnction.md
+      - Unit Bias: under_construnction.md
+      - Periphery: under_construnction.md
     - Design-for-manufacturing: under_construnction.md
     - Radiation hardness: under_construnction.md
     - Testability: under_construnction.md
     - Functional verification: under_construnction.md
-    - Unit Bias: under_construnction.md
-    - Periphery: under_construnction.md
 
   - Datasheet:
     - under_construnction.md
