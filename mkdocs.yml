@@ -28,16 +28,15 @@ nav:
   - Introduction: index.md
 
   - Specifications:
-    - Architecture: under_construnction.md
-    - Interfaces: under_construnction.md
-    - Powering scheme: under_construnction.md
-    - On-chip communication: under_construnction.md
-    - Off-chip communication: under_construnction.md
-    - Slow Control: under_construnction.md
-    - Left endcap:  under_construnction.md
-    - Right endcap:  under_construnction.md
+    - Introduction: specs/specs_intro.md
+    - Architecture: specs/specs_arch.md
+    - Left endcap:
+      - Introduction: specs/specs_lec.md
+      - LEC data router: specs/specs_lec_data_router.md
+    - Right endcap:  specs/specs_rec.md
     - Repeated sensor unit:
-      - Tiles: under_construnction.md
+      - Introduction: specs/rsu.md
+      - Tiles: specs/specs_tiles.md
       - Matrices:
         - Double Column: under_construnction.md
         - Pixel:  under_construnction.md
@@ -45,6 +44,14 @@ nav:
         - Digital pixel part:  under_construnction.md
       - Unit Bias: under_construnction.md
       - Periphery: under_construnction.md
+      - Tile pads: under_construnction.md
+    - Interfaces:
+      - High speed IOs: under_construnction.md
+      - Low speed IOs: under_construnction.md
+    - Powering scheme: under_construnction.md
+    - On-chip communication: under_construnction.md
+    - Off-chip communication: under_construnction.md
+    - Slow Control: under_construnction.md
     - Design-for-manufacturing: under_construnction.md
     - Radiation hardness: under_construnction.md
     - Testability: under_construnction.md

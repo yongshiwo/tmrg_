@@ -21,11 +21,7 @@
 #                                                                              #
 # **************************************************************************** #
 
-# Check that we are calling this script from the right place
-if ($PWD != $MOSAIX_GIT_ROOT) then
-  echo "[ERROR] Please run this script from git root ('$MOSAIX_GIT_ROOT')"
-  exit 1
-endif
+cd $MOSAIX_GIT_ROOT
 
 # install if necessary
 venv/bin/pip install mkdocs mkdocs-material mkdocs-static-i18n
@@ -39,3 +35,5 @@ rm mkdocs.yml
 mv mkdocs.yml.bk mkdocs.yml
 venv/bin/mkdocs build -d build_doc/${BRANCH_NAME}
 firefox  build_doc/${BRANCH_NAME}/index.html &
+
+cd -
