@@ -7,16 +7,6 @@ Data routing scheme needs to be chosen for the following reasons:
 - Ensure redundancy of data paths inside LEC in case any of the off-chip links gets broken during operation/mounting the ITS3 layer
 - Gurantee maximum data rate in LEC (160 Mb/s x 144 + encoding)
 
-Main highlights of the design:
-- 144 tiles in MOSAIX
-- 144 on-chip links between tiles and LEC (144 data inputs in LEC)
-- 160 Mb/s data rate through on-chip links
-- Data is
-
-LEC has two main functions to perform:
-- Provide all control signals to RSUs, including clock and reset
-- Collect data coming from RSUs and send it off-chip
-
 ## Concept 1 - Automatic data routing
 ![](figures/lec_automatic_data_router.png)
 
