@@ -10,6 +10,10 @@ edit_uri: 'blob/master/docs'
 theme:
   name: material
   font: false
+  features:
+    - navigation.instant
+    - navigation.instant.progress
+    - navigation.tabs
 extra_css:
   - stylesheets/fonts.css
 
@@ -25,18 +29,41 @@ plugins:
   - search
 
 nav:
-  - Home: index.md
-  - Introduction: introduction.md
-  - Pinout: pinout.md
-  - Left endcap:
-    - lec.md
-    - Block diagram: lec_block_diagram.md
-  - Slow Control:
-    - Overview: slow_control_overview.md
-    - Endpoint Register Map:
-        - SC LEC: gen/sc_lec_regs.md
-        - SC Tile Bias: gen/sc_tile_bias_regs.md
-        - SC Tile Periphery: gen/sc_tile_periphery_regs.md
-        - PM LEC: gen/pm_lec_regs.md
-        - PM Tile: gen/pm_tile_regs.md
-        - PM SBB: gen/pm_sbb_regs.md
+  - Introduction: index.md
+
+  - Specifications:
+    - Architecture: under_construnction.md
+    - Interfaces: under_construnction.md
+    - Powering scheme: under_construnction.md
+    - On-chip communication: under_construnction.md
+    - Off-chip communication: under_construnction.md
+    - Slow Control: under_construnction.md
+    - Matrices:
+      - Double Column: under_construnction.md
+      - Pixel:  under_construnction.md
+      - Analog pixel part:  under_construnction.md
+      - Digital pixel part:  under_construnction.md
+    - Design-for-manufacturing: under_construnction.md
+    - Radiation hardness: under_construnction.md
+    - Testability: under_construnction.md
+    - Functional verification: under_construnction.md
+    - Unit Bias: under_construnction.md
+    - Periphery: under_construnction.md
+
+  - Datasheet:
+    - under_construnction.md
+
+  - User Manual:
+    - Pinout: pinout.md
+    - Left endcap:
+      - lec.md
+      - Block diagram: lec_block_diagram.md
+    - Slow Control:
+      - Overview: slow_control_overview.md
+      - Endpoint Register Map:
+          - SC LEC: gen/sc_lec_regs.md
+          - SC Tile Bias: gen/sc_tile_bias_regs.md
+          - SC Tile Periphery: gen/sc_tile_periphery_regs.md
+          - PM LEC: gen/pm_lec_regs.md
+          - PM Tile: gen/pm_tile_regs.md
+          - PM SBB: gen/pm_sbb_regs.md
