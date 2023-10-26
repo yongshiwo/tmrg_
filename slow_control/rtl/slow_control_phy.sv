@@ -7,7 +7,7 @@
 // File          : slow_control_phy.sv
 // Author        : Ioannis Tsiokanos
 // Created       :
-// Last modified : 03.08.2023
+// Last modified : 26.10.2023
 // ============================================================================
 // Comments      : sc_phy based on oversampling. The very first bit needs to be
 //                 a manchester encoded 0. The circuit detects a parametrizable
@@ -22,7 +22,7 @@ module  slow_control_phy #(
   parameter IDLE_SIZE = 8           // change here the number of 0s in the IDLE transactions
   )
 (
-    input  logic rst_n,             // input active low async reset
+    input  logic rst_n,             // input active low reset from reset synchronizer
     input  logic clk_i,             // global fast input clk (160 MHz)
     input  logic wr_i,              // manchester encoded input to the ASIC
     output logic rd_o,              // manchester encoded output of the ASIC
@@ -44,7 +44,6 @@ logic data_trans;                   // write input data tranisition
 logic [7:0] rd_clk_o_counter;       // counter that helps to generate the manchester encoded read output data
 logic rd_en;                        // eanbele signal that helps to generate the manchester encoded read output data
 
-
 //FSM signals
 // Declare state as enum. Gray encoding  !! enum is not supported by tmrg tool
 //enum logic [2:0] {FSM_IDLE = 3'b000, FSM_IDLE_1 = 3'b001, FSM_INIT_0 = 3'b011, FSM_INIT_00 = 3'b010, FSM_TRANS = 3'b110} state, state_next;
@@ -55,15 +54,16 @@ localparam [2:0]
   FSM_INIT_00 = 3'b010,
   FSM_TRANS = 3'b110;
 
-logic [2:0] state, state_next;
+logic   [2:0] state;
+logic   [2:0] state_next;
 
 // 8-bit counters (max value than can be presented:127 - enough to identify clock period in the worst-case scenario of clk_i = 320MHz and input data rate = 1.25MHz)
 logic [7:0]     clk_counter, clk_counter_next,clk_counter_prev,clk_counter_prev_next, clk_counter_idle,clk_counter_idle_next, pattern_counter, pattern_counter_next,clk_o_counter;                                                                               // counter to generate the divided clock
 logic           clk_div, clk_div_next;                 // divided slow clock
-
+logic           read_ready;                            // read_data from endpoints can be read
 
  //FSM Sequential logic
-always_ff @(posedge clk_i) begin
+always @(posedge clk_i) begin
   if (rst_n) begin                                     // reset
     state            <= FSM_IDLE;
     clk_counter      <= 8'b0;
@@ -90,14 +90,13 @@ end
     pattern_counter_next  = pattern_counter;
     state_next            = state;
     clk_counter_next      = clk_counter;
-
     case (state)
 
       FSM_IDLE: begin                                  // stay to this state until reset and the first write input data transition
         clk_div_next         = 1'b0;
         pattern_counter_next = 8'b0;
-        clk_counter_next      = 8'b0;
-        if (data_trans) begin
+        clk_counter_next     = 8'b0;
+        if (data_trans && !(wr_sample_man^clk_div)) begin
           state_next            = FSM_IDLE_1;
         end
         else begin
@@ -131,7 +130,7 @@ end
         if (data_trans) begin
           clk_counter_prev_next = clk_counter_next;                                           // clk_counter_prev_next counts the number of fast clock cycles between the previous serial input (nrz 0) and the current one
           clk_div_next          = ~clk_div;
-          if (!((wr_sample_man^clk_o)) && (clk_counter_next == clk_counter_idle_next)) begin  // decode/detection of nrz 0
+          if (!((wr_sample_man^clk_o)) && (clk_counter == clk_counter_idle_next)) begin       // decode/detection of nrz 0
             state_next           = FSM_INIT_00;
             pattern_counter_next = 8'b0;                                                      // detection of the 1st "0" of the sequence of nrz 0s
             clk_counter_next     = 8'b0;                                                      // reset the clock counter
@@ -149,12 +148,12 @@ end
         end
       end
 
-      FSM_INIT_00: begin                                                                      // state to detect a fixed number of consecutive nrz 0s
-        if (pattern_counter < (((IDLE_SIZE - 1'b1) << 1) - 2)) begin                          // pattern counter counts the input data transitions. For "IDLE_SIZE" consequtive 0s: pattent_counter == ((2 x (IDLE_SIZE -1)) - 2)
+      FSM_INIT_00: begin                                                                       // state to detect a fixed number of consecutive 0s
+        if (pattern_counter < (((IDLE_SIZE - 1'b1) << 1) - 2)) begin                           // pattern counter counts the input data transitions. For "IDLE_SIZE" consequtive 0s: pattent_counter == ((2 x (IDLE_SIZE -1)) - 2)
          if (data_trans) begin
-           if (clk_counter_prev_next == clk_counter_next) begin                               // tranzitions across consecutive manchester encoded 0s have the same length (fast clock cycles)
+           if (clk_counter_prev_next == clk_counter) begin                                     // tranzitions across consecutive manchester encoded 0s have the same length (fast clock cycles)
              clk_div_next             = ~clk_div;
-             if (!(wr_sample_man^clk_o)) begin                                                // decode/detection of nrz 0
+             if (!(wr_sample_man^clk_o)) begin                                                 // decode/detection of nrz 0
                  pattern_counter_next = pattern_counter + 1'b1;
                  state_next           = FSM_INIT_00;
                  clk_counter_next     = 8'b0;
@@ -185,6 +184,14 @@ end
 
       FSM_TRANS: begin                                                                         // transmission phase (atm FSM stays there until reset)
        state_next                     = FSM_TRANS;
+       if (clk_counter < 3) begin                                                              // this can be removed. It verifies that the output read data can be read 2 cycles after entering FSM_TRANS state
+        read_ready = 0;
+        clk_counter_next = clk_counter + 1'b1;
+       end
+       else begin
+        clk_counter_next = 3;
+        read_ready = 1;
+       end
       end
 
 
@@ -194,62 +201,62 @@ end
   endcase
 end
 
-
 //2-flip-flops syncronizer for write input data
-always_ff @(posedge clk_i or posedge rst_n) begin
-    if(rst_n) begin
-        wr_sync_1 <= 1'b0;
-    end
-    else begin
+always @(posedge clk_i) begin
         wr_sync_1 <= wr_i;
-    end
 end
 
-always_ff @(posedge clk_i or posedge rst_n) begin
-    if(rst_n) begin
-        wr_sync_2 <= 1'b0;
-    end
-    else begin
+always @(posedge clk_i) begin
         wr_sync_2 <= wr_sync_1;
-    end
 end
 
 //sample the write sync data (manchester encoded)
-always_ff @(posedge clk_i) begin
+always @(posedge clk_i) begin
     wr_sample_man   <= wr_sync_2;
 end
-
 
 assign data_trans = wr_sample_man ^ wr_sync_2;                  // indicates input data transition
 
 //write output assignemt
-assign wr_o_temp = (state == FSM_TRANS)?wr_sample_man^clk_o:1'b0;
+assign wr_o_temp = (state == FSM_TRANS)?(data_trans && !clk_o_counter)?wr_sync_2^clk_o:wr_sample_man^clk_o:1'b0;
+
 //negedge FF to avoid glitches
 always_ff @(negedge clk_i) begin
   wr_o <= wr_o_temp;
 end
 
 //generate the output slow clock
-always_ff @(posedge clk_i or posedge rst_n) begin
+always @(posedge clk_i) begin
     if (rst_n) begin
         clk_o_counter <= 8'b0;
         clk_o <= 1'b0;
     end
     else begin
-        if ((state != FSM_IDLE) && (state !=FSM_IDLE_1)) begin   // output slow clock will be generated only when the FSM is not in the 2 idle states
-             if (clk_o_counter < clk_counter_idle_next ) begin   // clk_counter_idle_next denotes the the number of fast CCs in a half period of clk_o (forever #clk_counter_idle/2 clk_0 = !clk_o)
+        if ((state != FSM_IDLE) && (state !=FSM_IDLE_1)) begin              // output slow clock will be generated only when the FSM is not in the 2 idle states
+          if (data_trans && (clk_o_counter > clk_counter_idle_next)) begin  // clk_counter_idle_next denotes the the number of fast CCs in a half period of clk_o (forever #clk_counter_idle/2 clk_0 = !clk_o)
+            clk_o_counter <= clk_o_counter;
+          end
+          else if (data_trans && ((clk_o_counter == 1) || !clk_o_counter)) begin
+            clk_o_counter <= clk_o_counter;
+          end
+          else if (data_trans && (clk_o_counter == (clk_counter_idle_next -1'b1))) begin
+            clk_o <= ~clk_o;
+            clk_o_counter <= 8'b0;
+          end
+          else begin
+            if (clk_o_counter < clk_counter_idle_next) begin
               clk_o_counter <= clk_o_counter + 1'b1;
             end
             else begin
-                clk_o <= ~clk_o;
-                clk_o_counter <= 8'b0;
+               clk_o <= ~clk_o;
+               clk_o_counter <= 8'b0;
             end
+          end
         end
         else begin
             clk_o <= clk_o;
         end
     end
-
 end
 
 //////////////////////////////////////////////////
@@ -257,44 +264,48 @@ end
 //////////////////////////////////////////////////
 
 //2-flip-flops syncronizer for read input data
-always_ff @(posedge clk_i) begin
-  //if(rst_n) begin
-  //      rd_sync_1 <= 1'b0;
-  //end
-  //else
+always @(posedge clk_i) begin
   rd_sync_1 <= rd_i;
 end
 
-always_ff @(posedge clk_i) begin
-  //if(rst_n) begin
-  //      rd_sync_2 <= 1'b0;
-  //end
-  //else
+always @(posedge clk_i) begin
   rd_sync_2 <= rd_sync_1;
 end
 
+always @(posedge clk_i) begin
+  rd_sample_nrz <= rd_sync_2;
+end
 //////////////////////////////////////////////////
 // Manchester encoder
 //assign rd_o = rd_sync_2 ^ clk_o;
 //////////////////////////////////////////////////
 
+logic rd_data_trans;
+
+assign rd_data_trans = rd_sample_nrz ^ rd_sync_2;                  // indicates read data transition
+
 //generate the manchester encoded data
-always_ff @(posedge clk_i or posedge rst_n) begin
+always @(posedge clk_i) begin
     if (rst_n) begin
         rd_clk_o_counter <= 8'b0;
         rd_en            <= 0;
     end
     else begin
-     if (state == FSM_TRANS) begin                                // generate read output data only when FSM is in the transmission phase
-      if (rd_clk_o_counter < (clk_counter_idle + 1'b1) ) begin
-        rd_clk_o_counter <= rd_clk_o_counter + 1'b1;
-        rd_o <= rd_sync_2 ^ !rd_en;
+     if (state == FSM_TRANS && read_ready) begin                   // generate read output data only when FSM is in the transmission phase
+      if (rd_data_trans && (rd_clk_o_counter!=0)) begin
+        rd_clk_o_counter <= 8'b0;
       end
       else begin
-          rd_en   <= ~rd_en;
-          rd_clk_o_counter <= 8'd1;
+        if (rd_clk_o_counter < (clk_counter_idle) ) begin
+          rd_clk_o_counter <= rd_clk_o_counter + 1'b1;
+          rd_o <= rd_sync_2 ^ !rd_en;
+        end
+        else begin
+            rd_en   <= ~rd_en;
+            rd_clk_o_counter <= 8'b0;
+        end
       end
-    end
+     end
      else begin
       rd_clk_o_counter <= 8'b0;
       rd_en <= 0;
@@ -302,7 +313,6 @@ always_ff @(posedge clk_i or posedge rst_n) begin
     end
 
 end
-
 
 endmodule
 `endif

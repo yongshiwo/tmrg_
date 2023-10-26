@@ -22,8 +22,8 @@ module slow_control_serdes #(
     input  logic        bcast_enable,
 
     //Slow control interface
-    input  logic clk,
-    input  logic rst,
+    input  logic clk, // slow clock from slow_control_phy
+    input  logic rst, // syncronous de-assertion from RST_SYNC
     input  logic wr,
     output logic rd,
 
@@ -77,7 +77,7 @@ module slow_control_serdes #(
   logic tx_en, tx_en_next;
 
   //Sequential logic
-  always @(posedge clk) begin
+  always @(posedge clk or posedge rst) begin
     if (rst) begin
       rx_hdr      <= {TXN_WIDTH_FIELD_HDR{1'b0}};
       rx_rw       <= 1'b0;
