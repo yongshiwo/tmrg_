@@ -36,16 +36,18 @@ nav:
     - Right endcap:  specs/specs_rec.md
     - Repeated sensor unit:
       - Introduction: specs/rsu.md
-      - Tiles: specs/specs_tiles.md
-      - Matrices:
-        - Double Column: under_construnction.md
-        - Pixel:  under_construnction.md
-        - Analog pixel part:  under_construnction.md
-        - Digital pixel part:  under_construnction.md
-      - Unit Bias: under_construnction.md
-      - Periphery: under_construnction.md
-      - Tile pads: under_construnction.md
+    - Tiles: specs/specs_tiles.md
+    - Matrices:
+      - Double Column: under_construnction.md
+      - Pixel:  under_construnction.md
+      - Analog pixel part:  under_construnction.md
+      - Digital pixel part:  under_construnction.md
+    - Unit Bias: under_construnction.md
+    - Periphery: under_construnction.md
     - Interfaces:
+      - Tile pads: under_construnction.md
+      - Left endcap pads: under_construnction.md
+      - Right endcap pads: under_construnction.md
       - High speed IOs: under_construnction.md
       - Low speed IOs: under_construnction.md
     - Powering scheme: under_construnction.md
@@ -57,8 +59,8 @@ nav:
     - Testability: under_construnction.md
     - Functional verification: under_construnction.md
 
-  - Datasheet:
-    - under_construnction.md
+  #- Datasheet:
+  #  - under_construnction.md
 
   - User Manual:
     - Pinout: pinout.md
