@@ -7,6 +7,17 @@ Data routing scheme needs to be chosen for the following reasons:
 - Ensure redundancy of data paths inside LEC in case any of the off-chip links gets broken during operation/mounting the ITS3 layer
 - Gurantee maximum data rate in LEC (160 Mb/s x 144 + encoding)
 
+## Design guidelines
+- 144 x 160 Mb/s = 23.04 Gb/s of input data rate
+- 24 x 4 bit @ 40 MHz = 3.84 Gb/s per group (data aggregator)
+- lpGBT encoder has 112 bits of data space in FEC5 (5.12 Gb/s mode) -> 112 bit / 4bit (input from 1 channel) = 28 channels
+  - This means that in FEC5 mode we can encode and send data from 28 channels instead of only 24 channels
+- We have 8 available serializers:
+  - 5.12 Gb/s mode: 8 x 5.12 Gb/s = 40.96 Gb/s available data bandwith
+  - 10.24 Gb/s mode: 8 x 10.24 Gb/s = 81.92 Gb/s available data bandwith
+  - To send all data off-chip without splitting the groups we need 6 links (5.12 Gb mode) or 3 links (10.24 Gb mode)
+  - Therefore we have redundancy of 2 or 5 links (depending on the mode) that can be turned off (if not needed) or rerouted (if any of the links gets damaged)
+
 ## Concept 1 - Automatic data routing
 ![](figures/lec_automatic_data_router.png)
 
