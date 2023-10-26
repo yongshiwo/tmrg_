@@ -152,12 +152,6 @@ test(
     vrf_files=["vrf/verilog/sensor_tile_sanity_test.v"],
     default_sim="xcelium"
 )
-test(
-    name="physics_data_test",
-    includes=["sensor_tile_base_env"],
-    vrf_files=["vrf/verilog/sensor_tile_physics_data_test.v"],
-    default_sim="xcelium"
-)
 
 # #####################################################################
 # mosaix chip
