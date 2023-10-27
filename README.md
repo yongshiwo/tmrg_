@@ -216,6 +216,16 @@ lrwxrwxrwx. 1 pevicent mic-tower65  126 Oct 26 13:08 implementation -> /cephfs/m
 The `implementation` folder used by tmake now resides in the scratch volume, yielding a faster implementation runtime.
 To keep separation of multiple implementation folders, the `date_hour` and `gitbranch` are added in the implementation path at `create_implementation_folder` runtime.
 
+## Verification guidelines
+
+This section is still a draft.
+
+### Formal flows
+
+The following workflows with Jasper gold are supported. Follow the links for further guidelines on how to use the flows.
+
+1. [Formal fault injection and verification](mosaix/vrf/jasper/fsv/README.md)
+
 ## Documentation contribution guidelines
 
 - The website for the documentation is located in https://www.cern.ch/mosaix

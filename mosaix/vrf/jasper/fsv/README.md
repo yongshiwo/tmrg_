@@ -5,9 +5,15 @@ This directory contains files necessary to perform formal fault injection. A com
 For more information on jasper gold kindly refer to Cadence support pages.
 
 ## Quick Start
+To setup Jasper:
+```
+cd $MOSAIX_GIT_ROOT/mosaix/vrf/jasper/
+source setup.csh
+```
 
 To run the analysis:
 ```
+cd $MOSAIX_GIT_ROOT/mosaix/vrf/jasper/fsv
 jg -fsv
 <In the GUI under File->TCL Scripts->Source... choose periphery.tcl>
 ```
