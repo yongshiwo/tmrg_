@@ -1,7 +1,7 @@
 # Left endcap data routing scheme
-Ola Slettevoll Groettvik
-Pedro Leitao
-Piotr Dorosz
+- Ola Slettevoll Groettvik
+- Pedro Leitao
+- Piotr Dorosz
 
 ## Motivation
 Data routing scheme needs to be chosen for the following reasons:
