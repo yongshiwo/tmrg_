@@ -1,5 +1,3 @@
-## Design team
-
 The names are sorted alphabetically.
 
 ### CERN
@@ -7,3 +5,5 @@ The names are sorted alphabetically.
 ### IPHC
 
 ### NIKHEF
+
+### INFN
