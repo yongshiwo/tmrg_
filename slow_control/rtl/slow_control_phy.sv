@@ -15,6 +15,10 @@
 //                 to the endpoins. It automatically detects the data input rate
 //                 and adjusts the output clock period accordingly.The user should
 //                 reset the design each time the input data rate changes.
+// ============================================================================
+// ToDo          : 2 FF-based synchronizers may not be a reliable solution for
+//                 receiving write input data from the user and read data from
+//                 enpoints. Considering a data recovery scheme based on oversampling
 //=============================================================================
 //=============================================================================
 
@@ -184,12 +188,12 @@ end
 
       FSM_TRANS: begin                                                                         // transmission phase (atm FSM stays there until reset)
        state_next                     = FSM_TRANS;
-       if (clk_counter < 3) begin                                                              // this can be removed. It verifies that the output read data can be read 2 cycles after entering FSM_TRANS state
+       if (clk_counter < 2) begin                                                              // this should be removed. It verifies that the output read data can be read 2 cycles after entering FSM_TRANS state
         read_ready = 0;
         clk_counter_next = clk_counter + 1'b1;
        end
        else begin
-        clk_counter_next = 3;
+        clk_counter_next = 2;
         read_ready = 1;
        end
       end
@@ -217,11 +221,12 @@ end
 
 assign data_trans = wr_sample_man ^ wr_sync_2;                  // indicates input data transition
 
-//write output assignemt
-assign wr_o_temp = (state == FSM_TRANS)?(data_trans && !clk_o_counter)?wr_sync_2^clk_o:wr_sample_man^clk_o:1'b0;
+//write output assignemt. Manchester decoder
+//temporal write decoded data (wr_o_temp) = wr_sync_2 ^ clk_o only if at data transition time clk_o_counter = 0. Otherwise wr_o_temp = wr_sample_man ^ clk_o
+assign wr_o_temp = (state == FSM_TRANS)? (data_trans && !clk_o_counter)? (wr_sync_2 ^ clk_o): (wr_sample_man ^ clk_o): 1'b0;
 
 //negedge FF to avoid glitches
-always_ff @(negedge clk_i) begin
+always @(negedge clk_i) begin
   wr_o <= wr_o_temp;
 end
 
@@ -272,17 +277,12 @@ always @(posedge clk_i) begin
   rd_sync_2 <= rd_sync_1;
 end
 
-always @(posedge clk_i) begin
-  rd_sample_nrz <= rd_sync_2;
-end
 //////////////////////////////////////////////////
 // Manchester encoder
-//assign rd_o = rd_sync_2 ^ clk_o;
+logic rd_o_test;
+assign rd_o_test = rd_sync_2 ^ clk_o;
 //////////////////////////////////////////////////
 
-logic rd_data_trans;
-
-assign rd_data_trans = rd_sample_nrz ^ rd_sync_2;                  // indicates read data transition
 
 //generate the manchester encoded data
 always @(posedge clk_i) begin
@@ -291,21 +291,16 @@ always @(posedge clk_i) begin
         rd_en            <= 0;
     end
     else begin
-     if (state == FSM_TRANS && read_ready) begin                   // generate read output data only when FSM is in the transmission phase
-      if (rd_data_trans && (rd_clk_o_counter!=0)) begin
-        rd_clk_o_counter <= 8'b0;
+     if (state == FSM_TRANS && read_ready) begin                                // generate read output data only when FSM is in the transmission phase
+      if (rd_clk_o_counter < (clk_counter_idle) ) begin
+        rd_clk_o_counter <= rd_clk_o_counter + 1'b1;
+        rd_o <= rd_sync_2 ^ !rd_en;
       end
       else begin
-        if (rd_clk_o_counter < (clk_counter_idle) ) begin
-          rd_clk_o_counter <= rd_clk_o_counter + 1'b1;
-          rd_o <= rd_sync_2 ^ !rd_en;
-        end
-        else begin
-            rd_en   <= ~rd_en;
-            rd_clk_o_counter <= 8'b0;
-        end
+          rd_en   <= ~rd_en;
+          rd_clk_o_counter <= 8'b0;
       end
-     end
+    end
      else begin
       rd_clk_o_counter <= 8'b0;
       rd_en <= 0;
