@@ -6,3 +6,4 @@ from tmake import load
 
 load("shared")
 load("lec")
+load("tile")
