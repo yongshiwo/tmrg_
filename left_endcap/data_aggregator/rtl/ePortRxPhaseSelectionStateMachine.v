@@ -77,7 +77,8 @@ module ePortRxPhaseSelectionStateMachine (
   localparam ChTotalWidth = 7;  // ChFilterWidth + 4;
   localparam TrCountWidth = 6;  // ChFilterWidth + 3
   localparam ChTargetEdgeDistance = 4;  // because of -1 in frist transition
-  localparam COUNTERFULL = {(TrCountWidth) {1'b1}};
+  //localparam COUNTERFULL = {(TrCountWidth) {1'b1}};
+  localparam COUNTERFULL = 6'b111101;
 
   reg [ChTotalWidth-1:0] phase_select_filter_next;
   reg [TrCountWidth-1:0] transition_count_next;

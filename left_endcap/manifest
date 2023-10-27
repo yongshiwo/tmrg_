@@ -6,33 +6,75 @@ from tmake import use, target, env, test, load
 load("../tools/tmake_tpsco65isc_flowkit")   # load the flow external to tmake repo
 use("tpsco65isc_flowkit")                         # use the loaded flow
 load("../tools/tpsco65isc_base/tmake_tpsco65isc") # load tpsco65isc library manifest
-load("hi_speed_channel")
 load("../slow_control")
 load("../stitched_backbone")
+load("data_aggregator")
+load("lpgbtlink")
+load("gwt_psi")
 
 use("tmrg")
 use("sim")
 
 rtl_files = [
-    "rtl/lec.v",
+    "rtl/lec_core.v",
     "rtl/lec_interfaces.v",
     "rtl/sbb_lec_interface_wrapper.v",
     "../mosaix/rtl/reset_sync.v",
+    "../mosaix/rtl/sbb_tx_wrapper.v",
+    "../mosaix/rtl/sbb_rx_wrapper.v",
+    "gwt_psi/rtl/gwt_psi_wrapper.v",
+    "rtl/hi_speed_channel.v",
+    "rtl/data_router.v",
+    "rtl/powerup_manager.v",
+    "rtl/timeout_manager.v",
+    "rtl/watchdog.v",
+]
+
+dagg_rtl_files = [
+    "data_aggregator/rtl/data_aggregator.v",
+    "data_aggregator/rtl/ePortRxClockSelectionLogic.v",
+    "data_aggregator/rtl/ePortRxDelayCellEnableLogic.v",
+    "data_aggregator/rtl/ePortRxDeSerializer.v",
+    "data_aggregator/rtl/ePortRxGreyEncoder.v",
+    "data_aggregator/rtl/line_receiver.v",
+    "data_aggregator/rtl/ePortRxPhaseSelectionLogic.v",
+    "data_aggregator/rtl/ePortRxPhaseSelectionMux.v",
+    "data_aggregator/rtl/ePortRxPhaseSelectionStateMachine.v",
+    "data_aggregator/rtl/ePortRxReg.v",
+    "data_aggregator/rtl/PhaseGenWrapper.v",
+    "data_aggregator/rtl/ePortRxSampler.v",
+    "data_aggregator/rtl/ePortRxSamplerSlice.v",
+    "data_aggregator/rtl/prbs_checker.v",
+]
+
+gwt_model_files = [
+    "gwt_psi/model/gwt_psi.v",
+    "gwt_psi/model/GWTDigital_1_VG.sv",
+    "gwt_psi/model/GWTSerializer.sv",
+]
+
+dagg_model_files = [
+    "data_aggregator/rtl/phase_generator.v",
+    "data_aggregator/rtl/delay_line.v",
 ]
 
 target(
     name="lec",
     top="lec",
-    rtl_files=rtl_files,
+    rtl_files=rtl_files+gwt_model_files+dagg_rtl_files,
     includes=[
-            "hi_speed_ch",
-            "sc_lec_endpoint",
             "slow_control_phy",
+            "sc_lec_endpoint",
+            "sc_data_aggregator_endpoint",
+            "sc_hsch_endpoint",
+            "lpgbtlink_tx",
             ],
     libs=[
-        "TPS65ISC_STD_12T_1P2V_LVT",
-        "stitched_backbone",
-        ]
+          "STD_13T_DFM_1P2V_LVT",
+          "gwt_psi_blackbox",
+          "phase_generator_macrocell",
+          "stitched_backbone",
+          ]
 )
 
 env(
@@ -42,7 +84,7 @@ env(
 )
 
 test(
-    name="sanity_test",
+    name="compilation_test",
     includes=["lec_base_env"],
     vrf_files=["vrf/verilog/testbench.v"],
     default_sim="xcelium"

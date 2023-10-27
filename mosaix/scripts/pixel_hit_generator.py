@@ -23,7 +23,7 @@ STROBE_RATE = {
 }
 
 STROBE_LENGTH = 1.0 / STROBE_RATE[STROBE_RATE_LEVEL]  # in s
-NSTROBES = 50
+NSTROBES = 1e3
 
 #### Parameters of LHC:
 
@@ -132,7 +132,7 @@ def strobe_interaction_probability(
 
 #### Parameters of MOSAIX
 
-REGIONS_STUDIED = 3
+REGIONS_STUDIED = 4
 CPOWER_UNIT_LENGTH_Z = 3.531e-3 + (0.24e-3 / 6)
 X_LENGTH = 3.531e-3 / REGIONS_STUDIED
 Y_LENGTH = 9.782e-3 - 0.18e-3 - 0.52e-3
@@ -185,7 +185,7 @@ def generate_event():
         * 100
     )
 
-    for region_i in range(REGIONS_STUDIED):
+    for region_i in range(REGIONS_STUDIED - 1, 0, -1):
         particles[region_i] += rng.poisson(particle_mean_region)
 
     for subevent in range(pileup):
@@ -196,10 +196,10 @@ def generate_event():
             cParticleDensityPbPbCent[Z_SELECTED] * cent * CREGIONS_AREA * 100 * 100
         )
 
-        for region_i in range(REGIONS_STUDIED):
+        for region_i in range(REGIONS_STUDIED - 1, 0, -1):
             particles[region_i] += rng.poisson(particle_mean_region)
 
-    for region_i in range(REGIONS_STUDIED):
+    for region_i in range(REGIONS_STUDIED - 1, 0, -1):
         f.write(
             str(
                 int(
