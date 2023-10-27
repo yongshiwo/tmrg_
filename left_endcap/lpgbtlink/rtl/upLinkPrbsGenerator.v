@@ -22,6 +22,7 @@
  *  History:
  *  2017/05/22 Szymon Kulis    : Created
  *  2023/05/10 Pedro Leitao    : Added verible waivers, adapted to ER2 stitched chip. set function to 'static'
+ *  2023/10/23 Piotr Dorosz    : changed clock gating cell to a generic module instantiation
  *
  **/
 // verilog_lint: waive-start parameter-name-style
@@ -77,10 +78,10 @@ module upLinkPrbsGenerator (
   wire clk40Mgated;
   //`define clk_gating_cell(INST_NAME,CLK,CLKG,ENABLE) S2CGCLRD4 INST_NAME(.CK(CLK),.E(ENABLE),.GCK(CLKG))
   //`clk_gating_cell(CG,clk40M,clk40Mgated,enable)
-  S2CGCLRD4 CG_preserve (
-      .CK (clk40M),
-      .E  (enable),
-      .GCK(clk40Mgated)
+  clk_gate_cell clk40Mgated_preserve (
+      .clk_i (clk40M),
+      .en_i  (enable),
+      .clkg_o(clk40Mgated)
   );
 
   always @(posedge clk40Mgated or negedge enable)

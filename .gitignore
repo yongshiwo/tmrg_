@@ -6,6 +6,7 @@ implementation
 slow_control/.work
 slow_control/config
 slow_control/verification
+left_endcap/verification
 pixel_matrices/pixel_matrix_hl_model/config
 stitched_backbone/oa
 jgproject/

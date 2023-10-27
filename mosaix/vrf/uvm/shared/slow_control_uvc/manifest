@@ -1,0 +1,22 @@
+""" Manifest for slow_control_uvc """
+from tmake import use, env
+
+use("sim")
+
+env (
+    name = "slow_control_uvc",
+    desc = "UVC for MOSS chip style serial control interfaces",
+    vrf_files = [
+        "sv/slow_control_pkg.sv",
+        "sv/slow_control_driver_bfm.sv",
+        "sv/slow_control_monitor_bfm.sv",
+        "sv/slow_control_man_enc.sv",
+        "sv/slow_control_man_dec.sv",
+        "sv/slow_control_if.sv",
+        "sv/slow_control_ti.sv",
+    ],
+    vrf_incdirs = [
+        "sv",
+    ],
+    vrf_framework = "uvm"
+)

@@ -30,7 +30,7 @@ module frame_sm (
     input wire frame_pulse_i,
     input wire [3:0] frame_counter_i,
     input wire cfg_rru_mode_i,  // 0 -> frame crop, 1 -> frame drop
-    input wire [2:0] any_valid_hit_region_i,  // any valid hit in the entire power unit
+    input wire any_valid_hit_in_matrix_i,  // any valid hit in the matrix
     output wire [3:0] commited_frame_o,
     output wire pe_frame_pulse_global_o,  // gated frame pulse to the PE
     output wire pe_clear_intg_global_o,  // gated general intg clear
@@ -170,7 +170,7 @@ module frame_sm (
     end
   end
 
-  assign any_valid_hit_global = |any_valid_hit_region_i;
+  assign any_valid_hit_global = any_valid_hit_in_matrix_i;
 
   assign commited_frame_o = commited_frame;
 

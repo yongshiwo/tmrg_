@@ -1,0 +1,8 @@
+"""
+All UVM vrf collaterals for running tmake tests
+"""
+
+from tmake import load
+
+load("shared")
+load("lec")
