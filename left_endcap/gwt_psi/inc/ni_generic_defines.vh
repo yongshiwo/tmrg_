@@ -34,12 +34,12 @@
 //   always @(posedge clk_i or `GD_RST_FEDGE_C(reset_i)) begin
 //     if (`GD_RST_ACTIVE_C(reset_i))
 //       reg <= init_reg_val;
-//     else 
+//     else
 //       reg <= wire;
 //   end
 
 // Debug messages enable
-`define GD_DEBUG_MSG_ON_C 
+`define GD_DEBUG_MSG_ON_C
 
 `endif  // NI_GENERIC_DEFINES__
 

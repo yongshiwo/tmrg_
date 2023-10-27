@@ -10,14 +10,14 @@
 // REVISION HISTORY
 // VERSION  DATE        AUTHOR              DESCRIPTION
 // 1.00     2018-04-06  Arseniy Vitkovskiy  Initial version
-// 1.10     2023-08-30  Arseniy Vitkovskiy  Fixed the number of synchronization 
-//                                          stages to be exactly equal to 
+// 1.10     2023-08-30  Arseniy Vitkovskiy  Fixed the number of synchronization
+//                                          stages to be exactly equal to
 //                                          SYNC_STAGES_P (was SYNC_STAGES_P+1)
 // -----------------------------------------------------------------------------
 // TITLE       : Level Synchronizer
 // DESCRIPTION : Synchronizes asynchronous input signal to destination clock
 //               Requirements:
-//                - Input data value must be stable for at least three 
+//                - Input data value must be stable for at least three
 //                  desination clock edges
 // LANGUAGE    : Verilog IEEE 1364-2001
 // -----------------------------------------------------------------------------
@@ -37,7 +37,7 @@ module ni_sync_l2l_m #(
   input  level_in_i,                                                             // Asynchronous input level (source clock domain)
   output level_out_o                                                             // Synchronous output level (destination clock domain)
 );
-  
+
   // Block instantiation correctness check and report
 /* synopsys translate_off */
 `ifdef GD_DEBUG_MSG_ON_C
@@ -57,7 +57,7 @@ module ni_sync_l2l_m #(
 `endif
 /* synopsys translate_on */
 
-  generate 
+  generate
     case (TECH_LIB_VEND_P)
       "BEHAVIORAL": begin: sync_l2l_behav_reg
         reg [SYNC_STAGES_P-2:0] level_out_reg;
@@ -73,7 +73,7 @@ module ni_sync_l2l_m #(
       end
 /*
       "TSMC65": begin: sync_l2l_tsmc65_reg
-    
+
       end
 */
       default: begin: sync_l2l_wrong_tech_lib_vend_p_reg

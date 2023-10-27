@@ -1,13 +1,10 @@
 //systemVerilog HDL for "ITS3", "stimulus_GWT_1_VG" "systemVerilog"
 `timescale 1ns/10fs
-`define NTC 1
-`define RECREM 1
-`define setuphold 1 
 
- `celldefine
-
-module GWT_PSI_5_VG #(parameter cntr_r_ini = 11'b00100000000 ) 
-( _driver_out, dllLate, driver_out, VDD, VDD_driver, VDD_ring,
+module GWT_PSI_5_VG #(
+// verilog_lint: waive parameter-name-style
+parameter cntr_r_ini = 11'b00100000000
+)( _driver_out, dllLate, driver_out, VDD, VDD_driver, VDD_ring,
 VSS, VSS_driver, VSS_ring, Vcntr, curr_ref, CP_cur, RN, _data, _vcntrForceDown,
 data, dllForceDown, in_dl_640M, rst_vcntr, start_up_En, clk_ref_dll, clk_fb_dll );
 
@@ -34,7 +31,7 @@ data, dllForceDown, in_dl_640M, rst_vcntr, start_up_En, clk_ref_dll, clk_fb_dll 
   output clk_ref_dll;
   output clk_fb_dll;
 
- 
+
 wire [10:0]  cntr ;
 wire [15:0]  out_dcd;
 wire [15:0] _out_dcd;
@@ -43,7 +40,7 @@ wire [15:0]  data_sel;
 wire [15:0] _data_sel;
 
 assign clk_ref_dll = in_dl_640M;
-assign clk_fb_dll = out_dcd[15]; 
+assign clk_fb_dll = out_dcd[15];
 
 DCD_6_VG      U0 ( ._out_dcd(_out_dcd), .out_dcd(out_dcd), .cntr(cntr), .in_dcd(in_dl_640M & _vcntrForceDown) );
 EC_4_VG       U1 ( ._data_sel(_data_sel), .data_sel(data_sel), .sel(sel), ._data(_data), ._out_dcd(_out_dcd), .data(data), .out_dcd(out_dcd) );
@@ -51,7 +48,7 @@ APD_LPF_2_VG  #(.cntr_r_ini(cntr_r_ini)) U2 ( .RN(RN), .in_dcd(in_dl_640M), .out
 MUX_3_VG      U3 ( ._data_out(_driver_out),  .data_out(driver_out), ._data_sel(_data_sel), .data_sel(data_sel) );
 
 
-endmodule : GWT_PSI_5_VG 
+endmodule : GWT_PSI_5_VG
 
 
 //systemVerilog HDL for "ITS3", "DCD_5_VG" "systemVerilog"
@@ -59,7 +56,7 @@ endmodule : GWT_PSI_5_VG
 
 `timescale 1ps/10fs
 
-module DCD_5_VG ( 
+module DCD_5_VG (
 input  in_dcd ,
 output reg out_dcd,
 output _out_dcd,
@@ -68,9 +65,10 @@ input  [10:0] cntr);
 
 assign  _out_dcd = !out_dcd ;
 wire [10:0] in ;
-wire [10:0] in_del; 
+wire [10:0] in_del;
 real delay_total ;
-parameter delay_com  = 20;  
+// verilog_lint: waive-start parameter-name-style
+parameter delay_com  = 20;
 parameter delay_0    = 0.06      ;
 
 parameter delay_1     = delay_0*2    ;
@@ -83,14 +81,15 @@ parameter delay_7     = delay_0*128  ;
 parameter delay_8     = delay_0*256  ;
 parameter delay_9     = delay_0*512  ;
 parameter delay_10    = delay_0*1024 ;
+// verilog_lint: waive-stop parameter-name-style
 
 
-assign delay_total = delay_com + delay_0*!cntr[0] + delay_1*!cntr[1] + delay_2*!cntr[2] + delay_3*!cntr[3] + delay_4*!cntr[4] + delay_5*!cntr[5] + delay_6*!cntr[6] + delay_7*!cntr[7] + delay_8*!cntr[8] + delay_9*!cntr[9] + delay_10*!cntr[10]     ; 
+assign delay_total = delay_com + delay_0*!cntr[0] + delay_1*!cntr[1] + delay_2*!cntr[2] + delay_3*!cntr[3] + delay_4*!cntr[4] + delay_5*!cntr[5] + delay_6*!cntr[6] + delay_7*!cntr[7] + delay_8*!cntr[8] + delay_9*!cntr[9] + delay_10*!cntr[10]     ;
 
 /*
 always @*
 begin
-	out_dcd  <= #delay_total in_dcd ;
+  out_dcd  <= #delay_total in_dcd ;
 end
 */
 
@@ -163,18 +162,20 @@ endmodule : DCD_6_VG
 //systemVerilog HDL for "ITS3", "APD_LPF_2_VG" "systemVerilog"
 
 
-module APD_LPF_2_VG #(parameter cntr_r_ini = 11'b00100000000 )
-( RN, in_dcd, out_dcd, start_up_EN, dllForceDown, _vcntrForceDown,
+module APD_LPF_2_VG #(
+// verilog_lint: waive parameter-name-style
+parameter cntr_r_ini = 11'b00100000000
+)( RN, in_dcd, out_dcd, start_up_EN, dllForceDown, _vcntrForceDown,
 cntr, q_pd );
 
-  input wire logic start_up_EN;
-  input wire logic _vcntrForceDown;
+  input wire start_up_EN;
+  input wire _vcntrForceDown;
   inout q_pd;
-  input wire logic out_dcd;
-  input wire logic in_dcd;
-  output wire logic  [10:0] cntr;
-  input wire logic RN;
-  input wire logic dllForceDown;
+  input wire out_dcd;
+  input wire in_dcd;
+  output wire [10:0] cntr;
+  input wire RN;
+  input wire dllForceDown;
 
 
 PD_1_VG U0 (.in_dcd(in_dcd) , .out_dcd(out_dcd) , .RN(RN), .q_pd(q_pd));
@@ -187,7 +188,8 @@ endmodule : APD_LPF_2_VG
 
 //systemVerilog HDL for "ITS3", "APD_LPF_3_VG" "systemVerilog"
 
-module APD_LPF_3_VG 
+module APD_LPF_3_VG
+// verilog_lint: waive parameter-name-style
 #(parameter cntr_r_ini = 11'b00100000000 )
 ( input       RN ,
   input       q_pd,
@@ -197,25 +199,25 @@ module APD_LPF_3_VG
   input    _vcntrForceDown,
   output  [10:0] cntr
  ) ;
- 
+
 assign B =  ~(dllForceDown & start_up_EN) ;
 assign Y =  q_pd & (B & _vcntrForceDown) ;
 
- 
+
 reg          [10:0] cntr_r;
 wire  signed [12:0] cntr_next_w;
 
 
 assign cntr_next_w = cntr_r + Y - !Y;
-//assign cntr = cntr_next_w[10:0]; 
-assign cntr = cntr_next_w[12] ? 11'b00000000000 : cntr_next_w[11] ? 11'b11111111111 :  cntr_next_w[10:0]; 
+//assign cntr = cntr_next_w[10:0];
+assign cntr = cntr_next_w[12] ? 11'b00000000000 : cntr_next_w[11] ? 11'b11111111111 :  cntr_next_w[10:0];
 
 always @ (posedge out_dcd or negedge RN)
-begin  
+begin
   if (!RN)
    cntr_r <= cntr_r_ini;
 //    cntr_r <= 11'b00100000000;    //use this to check the operation of in the DLL self-locking mode
-//    cntr_r <= 11'b11111111111;   //use this to check the operation of the  external DLL startup state machine 
+//    cntr_r <= 11'b11111111111;   //use this to check the operation of the  external DLL startup state machine
   else
     cntr_r <= cntr;
 end
@@ -230,19 +232,19 @@ endmodule: APD_LPF_3_VG
 //systemVerilog HDL for "ITS3", "PD_1_VG" "systemVerilog"
 
 
-module PD_1_VG ( 
-input  in_dcd , 
+module PD_1_VG (
+input  in_dcd ,
 input  out_dcd ,
-input RN, 
+input RN,
 output reg q_pd);
 
 always @ (posedge out_dcd or negedge RN)
           begin
-                   if (RN == 1'b0)                     	                     	   
-                           q_pd <= 1'b0 ;                          
-                   else       
-                           q_pd <=  in_dcd  ;                                                                                                                        
-		  end    
+                   if (RN == 1'b0)
+                           q_pd <= 1'b0 ;
+                   else
+                           q_pd <=  in_dcd  ;
+      end
 endmodule : PD_1_VG
 
 
@@ -301,7 +303,7 @@ output sel
 assign sel = !(_PH | PH_next);
 assign   _data_sel_out = !(_data_in & sel);
 assign    data_sel_out = !(data_in & sel);
-endmodule : EC_3_VG 
+endmodule : EC_3_VG
 
 //systemVerilog HDL for "ITS3", "MUX_3_VG" "systemVerilog"
 

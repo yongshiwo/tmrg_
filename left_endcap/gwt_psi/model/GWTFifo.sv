@@ -51,18 +51,18 @@ input reset;
 input [NIB-1:0] d;
 output reg [NIB-1:0] q ;
 
-   
+
      always @ (posedge clk or negedge reset)
                 begin
-                   if (reset == 1'b0) 
-		   begin
+                   if (reset == 1'b0)
+       begin
                            q <= {NIB{1'b0}} ;
-                   end 
-		   else if (enable == 1'b1) 
-		    begin
+                   end
+       else if (enable == 1'b1)
+        begin
                             q <= d;
                     end
-		  end                   
+      end
  endmodule
 
 
@@ -76,18 +76,18 @@ input reset;
 input [NIB-1:0] d;
 output reg [NIB-1:0] q ;
 
-   
+
      always @ (posedge clk or negedge reset)
                 begin
-                   if (reset == 1'b0) 
-		   begin
+                   if (reset == 1'b0)
+       begin
                            q <= {NIB{1'b0}};
-                   end 
-		   else  
-		    begin
+                   end
+       else
+        begin
                             q <= d;
                     end
-		  end                   
+      end
  endmodule
 
 
@@ -101,8 +101,8 @@ output reg [1:0] q ;
 
 always @(posedge clk or negedge reset)
 begin
-	if (reset == 1'b0)	q <= 2'b00;    
-	else	                q <= q + 1'b1;
+  if (reset == 1'b0)  q <= 2'b00;
+  else                  q <= q + 1'b1;
 end
 
 endmodule
@@ -121,6 +121,7 @@ always @ (sel) begin
          2'b01 : out <= 4'b0010;
          2'b10 : out <= 4'b0100;
          2'b11 : out <= 4'b1000;
+         default: ;
       endcase
    end
 endmodule
@@ -138,8 +139,8 @@ output reg [2:0] q ;
 
 always @(posedge clk or negedge reset)
 begin
-	if (reset == 1'b0)	q <= 3'b000;    
-	else	                q <= q + 1'b1;
+  if (reset == 1'b0)  q <= 3'b000;
+  else                  q <= q + 1'b1;
 end
 
 endmodule
@@ -157,10 +158,11 @@ always @ (a or b or c or d or  f or g or h or k or sel) begin
          3'b001 : out <= b;
          3'b010 : out <= c;
          3'b011 : out <= d;
-    	 3'b100 : out <= f;
-	     3'b101 : out <= g;
+       3'b100 : out <= f;
+       3'b101 : out <= g;
          3'b110 : out <= h;
          3'b111 : out <= k;
+         default: ;
       endcase
    end
 endmodule

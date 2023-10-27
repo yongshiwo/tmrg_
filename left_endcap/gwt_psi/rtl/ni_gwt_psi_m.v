@@ -13,8 +13,8 @@
 // 1.00     2023-09-04  Arseniy Vitkovskiy  Initial version
 // -----------------------------------------------------------------------------
 // TITLE       : GWT PSI
-// DESCRIPTION : 
-//              
+// DESCRIPTION :
+//
 // LANGUAGE    : Verilog IEEE 1364-2005
 // -----------------------------------------------------------------------------
 // STATUS      : (Development/Verified/Silicon proven)
@@ -56,7 +56,7 @@ module ni_gwt_psi_m (
   wire [7:0] rdata_pe_w, rdata_pe_n_w, rdata_ne_w, rdata_ne_n_w;
   wire [15:0] rdata_w, rdata_n_w;
   wire force_su_dll_w;
-  
+
   ni_digital_if_m #(
     .WDATA_WIDTH_P       (32),
 //    .THRE_SU_DLL_WIDTH_P (6),
@@ -87,12 +87,12 @@ module ni_gwt_psi_m (
     .rst_pll_i      (rst_ref_i),
     .lock_pll_o     (lock_pll_o)
   );
-  
+
   assign rdata_w   = {rdata_pe_w,   rdata_ne_w};
   assign rdata_n_w = {rdata_pe_n_w, rdata_ne_n_w};
 
-  Analog_unit_PSI_1_VG 
-  analog_unit_u ( 
+  Analog_unit_PSI_1_VG
+  analog_unit_u (
     .en_i           (en_i),
     .rst_pll_i      (rst_ref_i),
     .cfg_pll_i      (cfg_pll_i),
@@ -101,7 +101,7 @@ module ni_gwt_psi_m (
     .clk_dp_o       (),
     .clk_r_o        (clk_r_w),
     .clk_fb_pll_o   (clk_fb_pll_w),
-    
+
     .rst_dll_i      (rst_dll_i),
     .en_su_dll_i    (en_su_dll_i),
     .cfg_dll_i      (cfg_dll_i),
@@ -112,7 +112,7 @@ module ni_gwt_psi_m (
     .force_su_dll_i (force_su_dll_w),
     .sdata_o        (sdata_o),
     ._sdata_o       (sdata_n_o),
-    
+
     .rst_bgr_i      (rst_bgr_i),
     .cfg_ldo_i      (cfg_ldo_i),
     .cfg_bgr_i      (cfg_bgr_i),

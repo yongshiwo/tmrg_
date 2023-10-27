@@ -21,7 +21,7 @@
 //               - DFMDFFRHQD4
 // LANGUAGE    : Verilog IEEE 1364-2001
 // -----------------------------------------------------------------------------
-// STATUS      : 
+// STATUS      :
 // ===================================================================== SVN tag
 // $Id:  $
 // ================================================================== Header end
@@ -38,7 +38,7 @@ module ni_dff_cell_wrp_m #(
   output qn_o
 );
 
-  
+
 // Block instantiation correctness check and report
 /* synopsys translate_off */
 `ifdef GD_DEBUG_MSG_ON_C
@@ -61,7 +61,7 @@ module ni_dff_cell_wrp_m #(
 generate case (CELL_NAME_P)
 
   // Behavioral implementation
-  "BEHAVIORAL": 
+  "BEHAVIORAL":
   begin: dff_cell_wrp_beh_g
     reg q_r;
     always @(posedge clk_i or negedge rst_i)
@@ -75,12 +75,12 @@ generate case (CELL_NAME_P)
     assign q_o  =  q_r;
     assign qn_o = ~q_r;
   end
-  
+
   // TSMC28 tcbn28hpcplusbwp7t35p140ulvt ---------------------------------------
-  "DFCNQD1BWP7T35P140ULVT": 
+  "DFCNQD1BWP7T35P140ULVT":
   begin: dff_wrp_cell_g
     wire q_w;
-    DFCNQD1BWP7T35P140ULVT 
+    DFCNQD1BWP7T35P140ULVT
     dff_cell_manual_u(
       .D   (d_i),
       .CP  (clk_i),
@@ -93,7 +93,7 @@ generate case (CELL_NAME_P)
   end
 
   // TOWERSEMI 65nm STD_13T_DFM_1P2V_LVT ---------------------------------------
-  "DFMDFFRHQD1": 
+  "DFMDFFRHQD1":
   begin: dff_wrp_cell_g
     wire q_w;
     DFMDFFRHQD1
@@ -108,7 +108,7 @@ generate case (CELL_NAME_P)
     assign qn_o = ~q_w;
   end
 
-  "DFMDFFRHQD4": 
+  "DFMDFFRHQD4":
   begin: dff_wrp_cell_g
     wire q_w;
     DFMDFFRHQD4

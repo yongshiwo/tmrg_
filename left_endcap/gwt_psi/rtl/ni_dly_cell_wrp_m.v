@@ -12,7 +12,7 @@
 // 1.00     2023-03-31  Arseniy Vitkovskiy  Initial version
 // 1.10     2023-10-17  Arseniy Vitkovskiy  Added TOWERSEMI65 STD_13T_DFM_1P2V_LVT
 // 1.20     2023-10-25  Arseniy Vitkovskiy  Bug fix in delay modeling:
-//                                          Since continuous assign statement 
+//                                          Since continuous assign statement
 //                                          swallowed short pulses, changed it for
 //                                          a nonblocking assignment to represent
 //                                          correct transport delay.
@@ -39,10 +39,10 @@
 //               TOWERSEMI65:
 //               - DFMDL01D1
 //               - DFMDL02D1
-//               
+//
 // LANGUAGE    : Verilog IEEE 1364-2001
 // -----------------------------------------------------------------------------
-// STATUS      : 
+// STATUS      :
 // ===================================================================== SVN tag
 // $Id:  $
 // ================================================================== Header end
@@ -90,7 +90,7 @@ module ni_dly_cell_wrp_m #(
       genvar i;
       for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
         always @*
-          del_stage_r[i+1] <= 
+          del_stage_r[i+1] <=
           /* synopsys translate_off */
             #BEH_DLY_STAGE_P
           /* synopsys translate_on */
@@ -102,13 +102,13 @@ module ni_dly_cell_wrp_m #(
       genvar i;
       for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
         DEL200MD1BWP35P140 del_cell_manual_u (
-          .I (del_stage_r[i]), 
+          .I (del_stage_r[i]),
           .Z (del_stage_w[i])
         );
         always @*
-          del_stage_r[i+1] <= 
+          del_stage_r[i+1] <=
           /* synopsys translate_off */
-            #0.2 
+            #0.2
           /* synopsys translate_on */
             del_stage_w[i];
       end
@@ -118,13 +118,13 @@ module ni_dly_cell_wrp_m #(
       genvar i;
       for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
         DEL200MD1BWP35P140LVT del_cell_manual_u (
-          .I (del_stage_r[i]), 
+          .I (del_stage_r[i]),
           .Z (del_stage_w[i])
         );
         always @*
-          del_stage_r[i+1] <= 
+          del_stage_r[i+1] <=
           /* synopsys translate_off */
-            #0.2 
+            #0.2
           /* synopsys translate_on */
             del_stage_w[i];
       end
@@ -134,13 +134,13 @@ module ni_dly_cell_wrp_m #(
       genvar i;
       for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
         DEL200MD1BWP35P140UHVT del_cell_manual_u (
-          .I (del_stage_r[i]), 
+          .I (del_stage_r[i]),
           .Z (del_stage_w[i])
         );
         always @*
-          del_stage_r[i+1] <= 
+          del_stage_r[i+1] <=
           /* synopsys translate_off */
-            #0.2 
+            #0.2
           /* synopsys translate_on */
             del_stage_w[i];
       end
@@ -150,13 +150,13 @@ module ni_dly_cell_wrp_m #(
       genvar i;
       for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
         DEL200MD1BWP35P140ULVT del_cell_manual_u (
-          .I (del_stage_r[i]), 
+          .I (del_stage_r[i]),
           .Z (del_stage_w[i])
         );
         always @*
-          del_stage_r[i+1] <= 
+          del_stage_r[i+1] <=
           /* synopsys translate_off */
-            #0.2 
+            #0.2
           /* synopsys translate_on */
             del_stage_w[i];
       end
@@ -167,13 +167,13 @@ module ni_dly_cell_wrp_m #(
       genvar i;
       for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
         DEL025D1BWP7T35P140UHVT del_cell_manual_u (
-          .I (del_stage_r[i]), 
+          .I (del_stage_r[i]),
           .Z (del_stage_w[i])
         );
         always @*
-          del_stage_r[i+1] <= 
+          del_stage_r[i+1] <=
           /* synopsys translate_off */
-            #0.025 
+            #0.025
           /* synopsys translate_on */
             del_stage_w[i];
       end
@@ -183,13 +183,13 @@ module ni_dly_cell_wrp_m #(
       genvar i;
       for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
         DEL025D1BWP7T35P140ULVT del_cell_manual_u (
-          .I (del_stage_r[i]), 
+          .I (del_stage_r[i]),
           .Z (del_stage_w[i])
         );
         always @*
-          del_stage_r[i+1] <= 
+          del_stage_r[i+1] <=
           /* synopsys translate_off */
-            #0.025 
+            #0.025
           /* synopsys translate_on */
             del_stage_w[i];
       end
@@ -200,13 +200,13 @@ module ni_dly_cell_wrp_m #(
       genvar i;
       for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
         DEL200MD1BWP7T40P140 del_cell_manual_u (
-          .I (del_stage_r[i]), 
+          .I (del_stage_r[i]),
           .Z (del_stage_w[i])
         );
         always @*
-          del_stage_r[i+1] <= 
+          del_stage_r[i+1] <=
           /* synopsys translate_off */
-            #0.2 
+            #0.2
           /* synopsys translate_on */
             del_stage_w[i];
       end
@@ -216,13 +216,13 @@ module ni_dly_cell_wrp_m #(
       genvar i;
       for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
         DEL200MD1BWP7T40P140LVT del_cell_manual_u (
-          .I (del_stage_r[i]), 
+          .I (del_stage_r[i]),
           .Z (del_stage_w[i])
         );
         always @*
-          del_stage_r[i+1] <= 
+          del_stage_r[i+1] <=
           /* synopsys translate_off */
-            #0.2 
+            #0.2
           /* synopsys translate_on */
             del_stage_w[i];
       end
@@ -232,13 +232,13 @@ module ni_dly_cell_wrp_m #(
       genvar i;
       for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
         DEL025D1BWP7T40P140UHVT del_cell_manual_u (
-          .I (del_stage_r[i]), 
+          .I (del_stage_r[i]),
           .Z (del_stage_w[i])
         );
         always @*
-          del_stage_r[i+1] <= 
+          del_stage_r[i+1] <=
           /* synopsys translate_off */
-            #0.025 
+            #0.025
           /* synopsys translate_on */
             del_stage_w[i];
       end
@@ -248,13 +248,13 @@ module ni_dly_cell_wrp_m #(
       genvar i;
       for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
         DEL050MD1BWP7T40P140UHVT del_cell_manual_u (
-          .I (del_stage_r[i]), 
+          .I (del_stage_r[i]),
           .Z (del_stage_w[i])
         );
         always @*
-          del_stage_r[i+1] <= 
+          del_stage_r[i+1] <=
           /* synopsys translate_off */
-            #0.050 
+            #0.050
           /* synopsys translate_on */
             del_stage_w[i];
       end
@@ -264,13 +264,13 @@ module ni_dly_cell_wrp_m #(
       genvar i;
       for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
         DEL075MD1BWP7T40P140UHVT del_cell_manual_u (
-          .I (del_stage_r[i]), 
+          .I (del_stage_r[i]),
           .Z (del_stage_w[i])
         );
         always @*
-          del_stage_r[i+1] <= 
+          del_stage_r[i+1] <=
           /* synopsys translate_off */
-            #0.075 
+            #0.075
           /* synopsys translate_on */
             del_stage_w[i];
       end
@@ -280,13 +280,13 @@ module ni_dly_cell_wrp_m #(
       genvar i;
       for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
         DEL100MD1BWP7T40P140UHVT del_cell_manual_u (
-          .I (del_stage_r[i]), 
+          .I (del_stage_r[i]),
           .Z (del_stage_w[i])
         );
         always @*
-          del_stage_r[i+1] <= 
+          del_stage_r[i+1] <=
           /* synopsys translate_off */
-            #0.100 
+            #0.100
           /* synopsys translate_on */
             del_stage_w[i];
       end
@@ -296,11 +296,11 @@ module ni_dly_cell_wrp_m #(
       genvar i;
       for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
         DEL150MD1BWP7T40P140UHVT del_cell_manual_u (
-          .I (del_stage_r[i]), 
+          .I (del_stage_r[i]),
           .Z (del_stage_w[i])
         );
         always @*
-          del_stage_r[i+1] <= 
+          del_stage_r[i+1] <=
           /* synopsys translate_off */
             #0.150
           /* synopsys translate_on */
@@ -312,13 +312,13 @@ module ni_dly_cell_wrp_m #(
       genvar i;
       for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
         DEL200MD1BWP7T40P140UHVT del_cell_manual_u (
-          .I (del_stage_r[i]), 
+          .I (del_stage_r[i]),
           .Z (del_stage_w[i])
         );
         always @*
-          del_stage_r[i+1] <= 
+          del_stage_r[i+1] <=
           /* synopsys translate_off */
-            #0.2 
+            #0.2
           /* synopsys translate_on */
             del_stage_w[i];
       end
@@ -328,13 +328,13 @@ module ni_dly_cell_wrp_m #(
       genvar i;
       for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
         DEL250MD1BWP7T40P140UHVT del_cell_manual_u (
-          .I (del_stage_r[i]), 
+          .I (del_stage_r[i]),
           .Z (del_stage_w[i])
         );
         always @*
-          del_stage_r[i+1] <= 
+          del_stage_r[i+1] <=
           /* synopsys translate_off */
-            #0.250 
+            #0.250
           /* synopsys translate_on */
             del_stage_w[i];
       end
@@ -344,51 +344,51 @@ module ni_dly_cell_wrp_m #(
       genvar i;
       for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
         DEL200MD1BWP7T40P140ULVT del_cell_manual_u (
-          .I (del_stage_r[i]), 
+          .I (del_stage_r[i]),
           .Z (del_stage_w[i])
         );
         always @*
-          del_stage_r[i+1] <= 
+          del_stage_r[i+1] <=
           /* synopsys translate_off */
-            #0.2 
+            #0.2
           /* synopsys translate_on */
             del_stage_w[i];
       end
     end
-    
+
     // TOWERSEMI 65nm STD_13T_DFM_1P2V_LVT ---------------------------------------
     "DFMDL01D1": begin: dly_wrp_cell_g
       genvar i;
       for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
         DFMDL01D1 del_cell_manual_u (
-          .A (del_stage_r[i]), 
+          .A (del_stage_r[i]),
           .Y (del_stage_w[i])
         );
         always @*
-          del_stage_r[i+1] <= 
+          del_stage_r[i+1] <=
           /* synopsys translate_off */
             #0.12
           /* synopsys translate_on */
             del_stage_w[i];
       end
     end
-    
+
     "DFMDL02D1": begin: dly_wrp_cell_g
       genvar i;
       for (i = 0; i < DLY_STAGES_P; i=i+1) begin: dly_stage_g
         DFMDL02D1 del_cell_manual_u (
-          .A (del_stage_r[i]), 
+          .A (del_stage_r[i]),
           .Y (del_stage_w[i])
         );
         always @*
-          del_stage_r[i+1] <= 
+          del_stage_r[i+1] <=
           /* synopsys translate_off */
-            #0.3 
+            #0.3
           /* synopsys translate_on */
             del_stage_w[i];
       end
     end
-    
+
     // Wrong library cell parameter ----------------------------------------------
     default: begin: dly_cell_wrp_wrong_cell_name_g
       wrong_cell_name_m wrong_cell_name_u (

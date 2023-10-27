@@ -14,7 +14,7 @@
 // -----------------------------------------------------------------------------
 // TITLE       : Digital interface for GWT-PSI
 // DESCRIPTION : Digital interface provides clock domain crossing and data width
-//               conversion of continuous data stream towards the analog 
+//               conversion of continuous data stream towards the analog
 //               serializer block. Main features:
 //               - Input data stream: 32b @32MHz
 //               - Output datastream: 16b @640MHz (8b double data rate)
@@ -28,7 +28,6 @@
 
 module ni_digital_if_m #(
   parameter WDATA_WIDTH_P       = 32,                                            // Write data width
-//  parameter THRE_SU_DLL_WIDTH_P =  6,                                            // DLL startup threshold width
   parameter CFG_SU_DLL_WIDTH_P  =  2,                                            // DLL startup configuration width
   // Do not change parameters below:
   parameter RDATA_WIDTH_P   = WDATA_WIDTH_P/2,                                   // Read data width is half the write data width
@@ -49,10 +48,8 @@ module ni_digital_if_m #(
   input                            clk_ref_dll_i,
   input                            clk_fb_dll_i,
   input                            rst_dll_i,
-//  input  [THRE_SU_DLL_WIDTH_P-1:0] thre_su_dll_i,               ///> Threshold for consecutives 0s or 1s : range: 4 ...64
   input   [CFG_SU_DLL_WIDTH_P-1:0] cfg_su_dll_i,
   input                            en_su_dll_i,
-//  input                            dllLate,				                         	///> Output of the Phase Detector in the DLL cell
   output                           lock_dll_o,
   output                           force_su_dll_o,
   // PLL IF
@@ -66,7 +63,7 @@ module ni_digital_if_m #(
   wire rst_ref_pll_sync_w, rst_fb_pll_sync_w;
   wire rst_ref_dll_sync_w, rst_fb_dll_sync_w;
   wire [RDATA_WIDTH_P-1:0] rdata_w;
-  
+
   reg [NE_DATA_WIDTH_P-1:0] rdata_n_r;
 
   // PLL lock detector
@@ -80,7 +77,7 @@ module ni_digital_if_m #(
     .DLY2_BEH_STAGE_P (0.300),
     .DLY2_STAGES_P    (10)
   )
-  pll_lock_detector_u ( 
+  pll_lock_detector_u (
     .clk_ref_i (clk_ref_pll_i),
     .clk_fb_i  (clk_fb_pll_i),
     .rst_i     (rst_pll_i),
@@ -95,8 +92,8 @@ module ni_digital_if_m #(
   rst_ref_dll_sync_u (
     .clk_i     (clk_ref_dll_i),
     .rst_in_i  (rst_dll_i),
-    .rst_out_o (rst_ref_dll_sync_w) 
-  ); 
+    .rst_out_o (rst_ref_dll_sync_w)
+  );
 
   // DLL lock detector
   ni_lock_det_m #(
@@ -108,7 +105,7 @@ module ni_digital_if_m #(
     .DLY2_BEH_STAGE_P (0.300),
     .DLY2_STAGES_P    (2)
   )
-  dll_lock_detector_u ( 
+  dll_lock_detector_u (
     .clk_ref_i (clk_ref_dll_i),
     .clk_fb_i  (clk_fb_dll_i),
     .rst_i     (rst_ref_dll_sync_w),
@@ -127,7 +124,7 @@ module ni_digital_if_m #(
     .en_i      (en_su_dll_i),
     .force_o   (force_su_dll_o)
   );
-  
+
   // Datapath Reset synchronizers
   ni_sync_rst_m #(
     .TECH_LIB_VEND_P  ("BEHAVIORAL"),
@@ -136,8 +133,8 @@ module ni_digital_if_m #(
   rst_w_sync_u (
     .clk_i     (clk_w_i),
     .rst_in_i  (rst_dp_i),
-    .rst_out_o (rst_w_sync_w) 
-  ); 
+    .rst_out_o (rst_w_sync_w)
+  );
 
   ni_sync_l2l_m #(
     .TECH_LIB_VEND_P ("BEHAVIORAL"),
@@ -148,8 +145,8 @@ module ni_digital_if_m #(
     .clk_i       (clk_r_i),
     .rst_i       (rst_dp_i),
     .level_in_i  (rst_w_sync_w),
-    .level_out_o (rst_r_sync_w) 
-  );  
+    .level_out_o (rst_r_sync_w)
+  );
 
   // Asynchronous stream FIFO
   ni_stream_afifo_m #(

@@ -3,7 +3,7 @@
 // All rights reserved
 // -----------------------------------------------------------------------------
 // FILE NAME         : ni_lock_det_m.v
-// DEVELOPERs        : Vladimir Gromov, 
+// DEVELOPERs        : Vladimir Gromov,
 //                     Arseniy Vitkovskiy
 // DEVELOPER'S EMAIL : vgromov@nikhef.nl
 //                     arseniyv@nikhef.nl
@@ -13,17 +13,18 @@
 // VERSION  DATE        AUTHOR              DESCRIPTION
 // 1.00     2023-04-04  Arseniy Vitkovskiy  Initial version
 // 1.00.A   2023-10-10  Arseniy Vitkovskiy  Refurbished version. Changed input IF
-// 1.10.A   2023-10-17  Arseniy Vitkovskiy  Removed synchronousely deasserted 
+// 1.10.A   2023-10-17  Arseniy Vitkovskiy  Removed synchronousely deasserted
 //                                          resets
 // -----------------------------------------------------------------------------
 // TITLE       : PLL lock detector
 // DESCRIPTION : Detects lock state of the PLL
 // LANGUAGE    : Verilog IEEE 1364-2001
 // -----------------------------------------------------------------------------
-// STATUS      : 
+// STATUS      :
 // ===================================================================== SVN tag
 
 module ni_lock_det_m #(
+  // verilog_lint: waive parameter-name-style
   parameter DFFs_CELL_NAME_P = "BEHAVIORAL",
   parameter DLY1_CELL_NAME_P = "BEHAVIORAL",
   parameter DLY1_BEH_STAGE_P = 0.01,
@@ -31,7 +32,7 @@ module ni_lock_det_m #(
   parameter DLY2_CELL_NAME_P = "BEHAVIORAL",
   parameter DLY2_BEH_STAGE_P = 0.01,
   parameter DLY2_STAGES_P    = 1
-)( 
+)(
   input  clk_ref_i,                                                              // Reference clock
   input  clk_fb_i,                                                               // Feedback clock
   input  rst_i,                                                                  // Common async reset
@@ -44,7 +45,7 @@ module ni_lock_det_m #(
   wire pre_lock_w;
   reg  early_lock_r, late_lock_r;
 
-  // Phase Error Detector 
+  // Phase Error Detector
   // ---------------------
   ni_dff_cell_wrp_m #(
     .CELL_NAME_P (DFFs_CELL_NAME_P)
@@ -127,7 +128,7 @@ module ni_lock_det_m #(
 
   assign lock_o = early_lock_r & late_lock_r;
 
-endmodule 
+endmodule
 
 // ================================================================ Footer begin
 // END OF FILE

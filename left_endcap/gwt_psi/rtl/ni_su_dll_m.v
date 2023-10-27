@@ -10,11 +10,11 @@
 // REVISION HISTORY
 // VERSION  DATE        AUTHOR              DESCRIPTION
 // 1.00     2023-09-29  Arseniy Vitkovskiy  Initial version
-// 1.01     2023-10-17  Arseniy Vitkovskiy  Removed rst_fb_i 
+// 1.01     2023-10-17  Arseniy Vitkovskiy  Removed rst_fb_i
 // -----------------------------------------------------------------------------
 // TITLE       : DLL startup FSM
 // DESCRIPTION : FSM that pushes DLL towards the target frequency
-//              
+//
 // LANGUAGE    : Verilog IEEE 1364-2005
 // -----------------------------------------------------------------------------
 // STATUS      : (Development/Verified/Silicon proven)
@@ -35,11 +35,13 @@ module ni_su_dll_m #(
   output                   force_o
 );
 
+  // verilog_lint: waive-start parameter-name-style
   localparam INIT_S          = 2'b00;
   localparam FORCE_DOWN_S    = 2'b01;
   localparam EARLY_CONFIRM_S = 2'b10;
   localparam FREE_RUN_S      = 2'b11;
-  
+  // verilog_lint: waive-stop parameter-name-style
+
   reg  [1:0] curr_state_r, next_state_r;
   reg [11:0] curr_count_r, next_count_r, stop_count_r;
   reg fe_r;
@@ -48,10 +50,11 @@ module ni_su_dll_m #(
   // Counter limit decoder
   always @* begin: cfg_decoder_l
     case(cfg_i)
-      2'b00: stop_count_r = 12'b000000111111;
-      2'b01: stop_count_r = 12'b000100000000;
-      2'b10: stop_count_r = 12'b001000000000;
-      2'b11: stop_count_r = 12'b100000000000;
+        2'b00: stop_count_r = 12'b000000111111;
+        2'b01: stop_count_r = 12'b000100000000;
+        2'b10: stop_count_r = 12'b001000000000;
+        2'b11: stop_count_r = 12'b100000000000;
+      default: stop_count_r = 12'b000000111111;
     endcase
   end
 
@@ -112,9 +115,15 @@ module ni_su_dll_m #(
         next_count_r = 12'b000000000000;
         next_state_r = FREE_RUN_S;
       end
+
+      default: begin
+        force_down_r = 1'b0;
+        next_count_r = 12'b000000000000;
+        next_state_r = INIT_S;
+      end
     endcase
   end
-  
+
   // FSM state registers
   always @(posedge clk_ref_i or `GD_RST_FEDGE_C(rst_ref_i)) begin: fsm_state_reg
     if (`GD_RST_ACTIVE_C(rst_ref_i)) begin

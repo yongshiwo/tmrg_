@@ -5,32 +5,35 @@
 
 module ni_gwt_psi_tb;
 
+  // verilog_lint: waive-start parameter-name-style
   localparam CLK_REF_HPER_P = 12.5ns;
   localparam CLK_DP_HPER_P = 1.5625ns;
   localparam TEST_WORDS_NUM_P = 100;
-  
+  // verilog_lint: waive-stop parameter-name-style
+
   bit clk_ref, clk_dp;
   bit rst_ref, rst_dll, rst_dp, rst_bgr;
   bit en_dp;
   bit [31:0] pdata;
   bit chk;
+  // verilog_lint: waive unpacked-dimensions-range-ordering
   bit [31:0] test_data [0:TEST_WORDS_NUM_P-1];
   bit error;
-  
+
   logic lock_pll_w, lock_dll_w;
   logic sdata, sdata_n;
   logic [31:0] rdata_mon;
 
   always #CLK_REF_HPER_P clk_ref <= !clk_ref;
   always #CLK_DP_HPER_P clk_dp <= !clk_dp;
-  
+
   // Configure and Reset
   initial begin: reset_cfg_l
     integer w;
     bit filtered_pll_lock, filtered_dll_lock;
     // Data initialization
     for (w = 0; w <= TEST_WORDS_NUM_P-1; w = w + 1) begin
-      test_data[w] = $random();
+      test_data[w] = $urandom();
     end
     #5ns;
     // Set configuration
@@ -81,7 +84,7 @@ module ni_gwt_psi_tb;
     end
     rst_dp  = 1'b1;
   end
-  
+
   // Send Parallel Data
   initial begin: send_pdata_l
     integer w;
@@ -132,7 +135,7 @@ module ni_gwt_psi_tb;
     else $fatal("FAILED! Due to wrong received data...");
     $finish;
   end
-  
+
   // Watchdog
   initial begin
     #500us;

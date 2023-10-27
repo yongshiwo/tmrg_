@@ -15,7 +15,7 @@
 //                                          option.
 // -----------------------------------------------------------------------------
 // TITLE       : Stream asynchronous FIFO
-// DESCRIPTION : The FIFO provides continuous data stream between two clock 
+// DESCRIPTION : The FIFO provides continuous data stream between two clock
 //               domains. It is designed for the case when:
 //               - read clock is twice the write clock frequency
 //               - read data width is half the write data width
@@ -46,28 +46,31 @@ module ni_stream_afifo_m #(
   output [RDATA_WIDTH_P-1:0] rdata_o                                             // Read data (half the write data width)
 );
 
+  // verilog_lint: waive-start parameter-name-style
   localparam FIFO_DEPTH_LP = 4;
   localparam FIFO_WADDR_WIDTH_LP = $clog2(FIFO_DEPTH_LP);
   localparam FIFO_RADDR_WIDTH_LP = $clog2(2*FIFO_DEPTH_LP);
+  localparam [FIFO_WADDR_WIDTH_LP-1:0] WSEL_INIT_LP = 2;
+  localparam [FIFO_RADDR_WIDTH_LP:0] RSEL_INIT_LP = 0;
+  // verilog_lint: waive-stop parameter-name-style
   // ---------------------------------------------------------------------------
-  // Initial values of the select signals along with synchronization stages 
+  // Initial values of the select signals along with synchronization stages
   // determine the number of clk_r_i clock cycles between write and read operations
   // ---------------------------------------------------------------------------
   // Write select as binary counter
-  localparam [FIFO_WADDR_WIDTH_LP-1:0] WSEL_INIT_LP = 2;
   reg  [FIFO_WADDR_WIDTH_LP-1:0] wsel_r;
   wire [FIFO_WADDR_WIDTH_LP-1:0] wsel_next_w;
 
   // Read select as binary counter
-  localparam [FIFO_RADDR_WIDTH_LP:0] RSEL_INIT_LP = 0;
   reg    [FIFO_RADDR_WIDTH_LP-1:0] rsel_r;
   wire   [FIFO_RADDR_WIDTH_LP-1:0] rsel_next_w;
   // ---------------------------------------------------------------------------
-  
+
+  // verilog_lint: waive unpacked-dimensions-range-ordering
   reg [WDATA_WIDTH_P-1:0] memory_r [0:FIFO_DEPTH_LP-1];
   reg [RDATA_WIDTH_P-1:0] rdata_r, rdata_next_r;
   reg                     en_r;
-  
+
   // Register the enable signal for further synchronization
   always @(posedge clk_w_i or `GD_RST_FEDGE_C(rst_w_i)) begin: en_reg
     if (`GD_RST_ACTIVE_C(rst_w_i)) begin
@@ -98,7 +101,7 @@ module ni_stream_afifo_m #(
   // ---------------------------------------------------------------------------
   genvar i;
   generate
-    for (i = 0; i < FIFO_DEPTH_LP; i = i + 1) begin: mem_word_l
+    for (i = 0; i < FIFO_DEPTH_LP; i = i + 1) begin: g_mem_word_l
       always @(posedge clk_w_i or `GD_RST_FEDGE_C(rst_w_i)) begin: mem_word_reg
         if (`GD_RST_ACTIVE_C(rst_w_i)) begin
           memory_r[i] <= {WDATA_WIDTH_P{1'b0}};
@@ -123,7 +126,7 @@ module ni_stream_afifo_m #(
     .clk_i       (clk_r_i),
     .rst_i       (rst_r_i),
     .level_in_i  (en_r),
-    .level_out_o (en_sync_w) 
+    .level_out_o (en_sync_w)
   );
   // ---------------------------------------------------------------------------
   // Read select
@@ -139,7 +142,7 @@ module ni_stream_afifo_m #(
       rsel_r <= rsel_next_w;
     end
   end
-  
+
   // ---------------------------------------------------------------------------
   // Read MUX
   // ---------------------------------------------------------------------------
@@ -147,7 +150,7 @@ module ni_stream_afifo_m #(
     // Binary counter implementation
     rdata_next_r = memory_r[rsel_r[FIFO_RADDR_WIDTH_LP-1:1]][rsel_r[0]*RDATA_WIDTH_P +: RDATA_WIDTH_P];
   end
-  
+
   // ---------------------------------------------------------------------------
   // Readout register
   // ---------------------------------------------------------------------------
@@ -159,9 +162,9 @@ module ni_stream_afifo_m #(
       rdata_r <= rdata_next_r;
     end
   end
-  
+
   assign rdata_o = rdata_r;
- 
+
 endmodule
 
 `endif // NI_STREAM_AFIFO

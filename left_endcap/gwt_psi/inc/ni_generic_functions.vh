@@ -14,7 +14,7 @@
 // TITLE       : Generic functions
 // DESCRIPTION : This header file contains generic functions to be used in the
 //               entire project.
-//               In order to use functions from this file, it must be included 
+//               In order to use functions from this file, it must be included
 //               inside the module body as following:
 //               `include "ni_generic_functions.vh"
 // LANGUAGE    : Verilog IEEE 1364-2005
@@ -31,7 +31,7 @@
       value = value>>1;
     end
   endfunction
-  
+
   // Least common multiple
   function automatic integer lcm_f;
   input integer val_a;
@@ -40,7 +40,7 @@
   begin
     if ((val_a == 0) || (val_b == 0)) begin
       lcm_f = 0;
-    end 
+    end
     else begin
       if (val_a > val_b) begin
         max = val_a;

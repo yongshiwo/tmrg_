@@ -10,15 +10,15 @@
 // REVISION HISTORY
 // VERSION  DATE        AUTHOR              DESCRIPTION
 // 1.00     2018-11-18  Arseniy Vitkovskiy  Initial version
-// 1.10     2023-09-08  Arseniy Vitkovskiy  Substituted RSTSYNC_ALEVEL_P with 
-//                                          `GD_RST_ALEVEL_C from 
+// 1.10     2023-09-08  Arseniy Vitkovskiy  Substituted RSTSYNC_ALEVEL_P with
+//                                          `GD_RST_ALEVEL_C from
 //                                          ni_generic_defines.vh file.
 // -----------------------------------------------------------------------------
 // TITLE       : Reset Synchronizer
 // DESCRIPTION : Synchronizes asynchronous Reset signal to destination clock
 // LANGUAGE    : Verilog IEEE 1364-2001
 // -----------------------------------------------------------------------------
-// STATUS      : 
+// STATUS      :
 // ================================================================== Header end
 
 `ifndef NI_SYNC_RST
@@ -33,13 +33,13 @@ module ni_sync_rst_m #(
   input  rst_in_i,                                                               // Asynchronously released reset signal (source clock domain)
   output rst_out_o                                                               // Synchronously released reset signal (destination clock domain)
 );
-  
+
   // Block instantiation correctness check and report
 /* synopsys translate_off */
 `ifdef GD_DEBUG_MSG_ON_C
   initial begin
     if ((TECH_LIB_VEND_P != "BEHAVIORAL") ||
-        (SYNC_STAGES_P < 2)               
+        (SYNC_STAGES_P < 2)
 //        (RSTSYNC_ALEVEL_P > 1)
         ) begin
       $display("%m: ERROR!\tBlock parameters assertion failed.");
@@ -58,9 +58,9 @@ generate case (TECH_LIB_VEND_P)
 
   // Behavioral implementation
   "BEHAVIORAL": begin: sync_rst_behav_reg
-    
+
     reg [SYNC_STAGES_P-1:0] rst_out_reg;
-    
+
     always @(posedge clk_i or `GD_RST_FEDGE_C(rst_in_i)) begin: sync_stages_reg
       if (`GD_RST_ACTIVE_C(rst_in_i)) begin
         rst_out_reg <= {SYNC_STAGES_P{`GD_RST_ALEVEL_C}};
