@@ -28,15 +28,15 @@ nav:
 
   - Introduction:
     - Introduction: index.md
-    - Contributors: contributors.md
-    - List of publications: list_of_publications.md
+    - Contributors: misc/contributors.md
+    - List of publications: misc/list_of_publications.md
 
   - Specifications:
     - Introduction: specs/specs_intro.md
     - Architecture: specs/specs_arch.md
     - Interfaces: specs/specs_interfaces.md
     - Left endcap:
-      - Introduction: lec.md
+      - Introduction: specs/specs_lec.md
       - LEC data router: specs/specs_lec_data_router.md
     - Right endcap:  specs/specs_rec.md
     - Tile: specs/specs_tiles.md
