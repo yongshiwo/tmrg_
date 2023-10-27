@@ -78,6 +78,31 @@ module slow_control_ti #(
         initial uvm_config_db #(virtual slow_control_monitor_bfm)::set(null, {PATH,"*"}, "mon_bfm", mon_bfm);
     end
 
+    if((!MANCHESTER_CODING_ENABLE)&IS_ACTIVE) begin:NRZ_ENCODED_DRIVER
+        //Driver
+        //TODO: if clock is removed then generate implement a simple CDR
+        slow_control_driver_bfm drv_bfm (
+            .clk_wr (sc_if.clk),
+            .clk_rd (sc_if.clk),
+            .wr     (sc_if.wr),
+            .rd     (sc_if.rd)
+        );
+
+        initial uvm_config_db #(virtual slow_control_driver_bfm)::set(null, {PATH,"*"}, "drv_bfm", drv_bfm);
+    end
+
+    if(!MANCHESTER_CODING_ENABLE) begin:NRZ_ENCODED_MONITOR
+        //Monitor
+        slow_control_monitor_bfm mon_bfm (
+            .clk_wr (sc_if.clk),
+            .clk_rd (sc_if.clk),
+            .wr     (sc_if.wr),
+            .rd     (sc_if.rd)
+        );
+
+        initial uvm_config_db #(virtual slow_control_monitor_bfm)::set(null, {PATH,"*"}, "mon_bfm", mon_bfm);
+    end
+
     //Config
     initial begin
         slow_control_agent_cfg cfg;

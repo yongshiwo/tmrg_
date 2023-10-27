@@ -33,6 +33,7 @@ env(
         "toolbox",
     ],
     vrf_files       = [
+        "tests/tile_tests_pkg.sv",
         "tb/tile_tb_hdl.sv",
         "tb/tile_tb_top.sv",
     ],
@@ -45,6 +46,7 @@ env(
             "-64bit",
             "-uvmhome CDNS-1.2",
             "-top tile_env_pkg",
+            "-top tile_tests_pkg",
             "-top uvm_pkg",
             "-top tile_tb_top",
         ],

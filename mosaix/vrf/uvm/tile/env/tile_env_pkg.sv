@@ -5,4 +5,11 @@ package tile_env_pkg;
 
     `include "uvm_macros.svh"
 
+    `include "tile_vsqr.sv"
+    `include "tile_env_cfg.sv"
+    `include "tile_env.sv"
+
+    `include "tile_base_seq.sv"
+    `include "tile_boot_seq.sv"
+
 endpackage

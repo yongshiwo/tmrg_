@@ -25,6 +25,7 @@ module tile_tb_hvl #(
         .PATH({ENV_PATH,".sc_agent"}),
         .REG_ADDR_WIDTH(7),
         .REG_DATA_WIDTH(16),
+        .MANCHESTER_CODING_ENABLE(1'b0),
         .IS_ACTIVE(IS_ACTIVE)
     ) sc_ti (sc_if);
 
