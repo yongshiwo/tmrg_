@@ -29,13 +29,14 @@ rtl_files = [
     "rtl/upLinkPatternGenerator.v",
     "rtl/upLinkPrbsGenerator.v",
     "rtl/upLinkScrambler.v",
+    "../data_aggregator/rtl/clk_gate_cell.v",
 ]
 
 target(
     name="lpgbtlink_tx",
     top="lpgbtlink_tx",
     rtl_files=rtl_files,
-    libs=["TPS65ISC_STD_12T_1P2V_LVT"]
+    libs=["STD_13T_DFM_1P2V_LVT"]
 )
 
 env(

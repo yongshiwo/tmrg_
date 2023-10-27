@@ -6,16 +6,16 @@ import sys
 # pylint: disable=line-too-long, unspecified-encoding, invalid-name, consider-using-f-string, R0801
 
 # Files names
-if len(sys.argv) != 3:
+if len(sys.argv) < 1:
     PIXEL_HITS_FILE = "pixel_hits.txt"
     STIMULI_FILE = "physics_data_test.stimuli"
 else:
     PIXEL_HITS_FILE = sys.argv[1]
     STIMULI_FILE = sys.argv[2]
 
-MAKE_PLOTS = False
+MAKE_PLOTS = True
 
-NR_REGIONS = 3  # Number of regions
+NR_REGIONS = 4  # Number of regions
 NR_DOUBLE_COLUMNS = 26  # Number of columns per region
 INTEGRATION_PERIOD = 10  # Integration period in us
 NR_ROWS = 427
@@ -153,6 +153,7 @@ if MAKE_PLOTS:
     try:
         import matplotlib.pyplot as plt
     except ModuleNotFoundError:
+        print("No 'matplotlib.pyplot' found.")
         sys.exit()
 
     r_pixel_hit_dic = {}
