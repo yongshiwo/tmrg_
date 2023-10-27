@@ -1,5 +1,6 @@
 # Left endcap data routing scheme
-
+Ola Slettevoll Groettvik
+Pedro Leitao
 Piotr Dorosz
 
 ## Motivation
