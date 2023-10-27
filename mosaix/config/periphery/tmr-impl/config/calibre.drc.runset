@@ -5,11 +5,11 @@
 *drcLayoutLibrary: _{libName}
 *drcLayoutView: _{layoutView}
 *drcLayoutGetFromViewer: 0
-*drcResultsFile: _{outpath}/_{libName}.drc.results
-*drcRHDBFile: _{outpath}/_{libName}.rhdb
-*drcSummaryFile: _{outpath}/_{libName}.drc.summary
+*drcResultsFile: _{libName}.drc.results
+*drcRHDBFile: _{libName}.rhdb
+*drcSummaryFile: _{libName}.drc.summary
 *drcScaleAreaCoords: 0
-*drcDFMDefaultsResultsFile: _{outpath}/_{libName}.dfmDefaults.db
+*drcDFMDefaultsResultsFile: _{libName}.dfmDefaults.db
 *cmnWarnLayoutOverwrite: 0
 *cmnPromptSaveRunset: 0
 *cmnShowOptions: 1
