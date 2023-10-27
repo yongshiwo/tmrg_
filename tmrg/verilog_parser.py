@@ -323,15 +323,18 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                                     Suppress(self.semi)
                                   ).setResultsName("localparamDecl")
 
-        standard_typed_declaration = ( \
+        standard_typed_declaration_header = (
             (
                 (
                     Optional(Group(self.net_types).setResultsName("net_type")) +
                     Group(self.data_types).setResultsName("standard_type")
                 ) | Group(self.net_types).setResultsName("net_type")
-            ) +
-            Optional(modifiers).setResultsName("attrs") +
-            Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
+            ) + Optional(modifiers).setResultsName("attrs") +
+            Group(ZeroOrMore(self.range)).setResultsName("packed_ranges")
+        )
+
+        standard_typed_declaration = ( \
+            standard_typed_declaration_header +
             Group( delimitedList( regIdentifier )).setResultsName("identifiers")
         )
 
@@ -538,6 +541,22 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                 Group(identifier).setResultsName("id") +
                 Suppress(self.semi)
         ).setName("structDecl").setResultsName("structDecl")
+
+        enumElement = Group(
+            Group(identifier).setResultsName("name") + Optional(
+                Suppress("=") +
+                Group(self.expr).setResultsName("expr@rvalue")
+            )
+        )
+
+        self.enumDecl = Group(
+                "typedef enum" + Group(standard_typed_declaration_header).setResultsName("type") +
+                Suppress("{") +
+                Group(delimitedList( enumElement )).setResultsName("fields") +
+                Suppress ("}") +
+                Group(identifier).setResultsName("id") +
+                Suppress(self.semi)
+        ).setName("enumDecl").setResultsName("enumDecl")
 
         self.genVarDecl = Group(Keyword("genvar") +
                                 Group(delimitedList(self.expr)) +
@@ -767,6 +786,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             timeDecl |
             eventDecl |
             self.structDecl |
+            self.enumDecl |
             self.gateDecl |
             parameterOverride |
             specifyBlock |
@@ -897,7 +917,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             udpTableDefn +
             "endprimitive" )
 
-        verilogbnf = (OneOrMore( self.module | udp | self.comp_directive | self.structDecl) + StringEnd()).setName("top").setResultsName("top")
+        verilogbnf = (OneOrMore( self.module | udp | self.comp_directive | self.structDecl | self.enumDecl ) + StringEnd()).setName("top").setResultsName("top")
 
         verilogbnf.ignore( cppStyleComment )
 

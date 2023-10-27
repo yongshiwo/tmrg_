@@ -46,7 +46,6 @@ def mul(l):
 
     return r
 
-
 def tmr_reg_list(tokens):
     newtokens = ParseResults([], name=tokens.getName())
     for element in tokens:
@@ -58,7 +57,6 @@ def tmr_reg_list(tokens):
         else:
             newtokens.append(element)
     return newtokens
-
 
 class CmdConstrainParser:
     def __init__(self):
@@ -98,7 +96,6 @@ class CmdConstrainParser:
             return self.directiveItem.parseString(s)
         except:
             raise ErrorMessage("Error during parsing command line provided constrains (%s)" % s)
-
 
 class TMR(VerilogElaborator):
     def __init__(self, options, args):
@@ -1216,7 +1213,7 @@ class TMR(VerilogElaborator):
 
         _range = " ".join([i["range"] for i in item["packed_ranges"]])
 
-        _type_size = self.current_module["structs"][item["type"]]["total_size"] if item["is_custom_type"] else LinearExpression(1)
+        _type_size = self.current_module["types"][item["type"]].size if item["is_custom_type"] else LinearExpression(1)
 
         _size = _type_size
         for i in item["packed_ranges"]:
@@ -1387,7 +1384,7 @@ class TMR(VerilogElaborator):
                         if k.getName() == "netDecl" and "custom_type" in k:
                             _type = k.get("custom_type")[0]
                             for i,t in enumerate(moduleBody):
-                                if t.getName() == "structDecl" and t.get("id")[0] == _type:
+                                if t.getName() in ["structDecl", "enumDecl"] and t.get("id")[0] == _type:
                                     loc = i+1
 
                         moduleBody.insert(loc, k)
@@ -1622,7 +1619,8 @@ class TMR(VerilogElaborator):
                 continue
 
             # If a struct, treat it accordingly.
-            if self.current_module["nets"][netname]["type"] in self.current_module["structs"]:
+            _type = self.current_module["nets"][netname]["type"]
+            if _type in self.current_module["types"] and isinstance(self.current_module["types"][_type], Structure):
                 if netfield:
                     tokens[k][0] = netname + ext + "." + netfield
                 else:
@@ -1691,18 +1689,21 @@ class TMR(VerilogElaborator):
             netname, netfield = self.split_name(net)
 
             if netname not in self.current_module["nets"]:
-                if net in self.current_module["params"]:
+                if netname[0] == '`':
+                    logging.debug("SHOULDTRIPLICATE Found macro %s. Ignoring." % net)
+
+                elif net in self.current_module["params"]:
                     logging.debug("SHOULDTRIPLICATE Found parameter %s. Ignoring." % net)
 
-                elif netname[0] == '`':
-                    logging.debug("SHOULDTRIPLICATE Found macro %s. Ignoring." % net)
+                elif self.__is_enum_element(net):
+                    logging.debug("SHOULDTRIPLICATE Found enum element %s. Ignoring." % net)
 
                 elif netname in self.current_module["instances"]:
                     # TODO: This could - in principle - be triplicateable.
                     logging.debug("SHOULDTRIPLICATE Found instance name %s. Assuming %s is a hierarchical reference. Ignoring." % (netname, net))
 
                 else:
-                    logging.warning("%s cannot be recognized as neither parameter, macro, or hierarchical reference. Leaving it untouched." % net)
+                    logging.warning("%s cannot be recognized as neither macro, parameter, enumeration element, nor hierarchical reference. Leaving it untouched." % net)
 
             else:
                 if self.current_module["nets"][netname]["tmr"]:
@@ -2339,8 +2340,6 @@ proc constrainNet netName {
                 logging.debug("Coping output file from '%s' to '%s'" % (fsdc, fcopy))
                 shutil.copyfile(fsdc, fcopy)
 
-
-
 def main():
     OptionParser.format_epilog = lambda self, formatter: self.epilog
     parser = OptionParser(version="TMRG %s" % tmrg_version(),
@@ -2407,7 +2406,6 @@ def main():
     exit_code = 0
     try:
         (options, args) = parser.parse_args()
-
 
         if options.verbose == 0:
             consoleHandler.setLevel(logging.WARNING)

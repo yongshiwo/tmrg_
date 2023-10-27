@@ -304,6 +304,16 @@ else:
 
     LinearExpression.reduce = reduce
 
+class Structure:
+    def __init__(self):
+        self.fields = []
+        self.size = 0
+
+class Enumeration:
+    def __init__(self):
+        self.fields = []
+        self.size = 32
+
 class ErrorMessage(BaseException):
     def __init__(self, s):
         BaseException.__init__(self, s)
@@ -346,7 +356,7 @@ class VerilogElaborator():
 
         self.trace = True
 
-        self.structs = {}
+        self.types = {}
 
         self.config = cp.ConfigParser()
         self.scriptDir = os.path.abspath(os.path.dirname(__file__))
@@ -398,18 +408,21 @@ class VerilogElaborator():
                     netname, netfields = self.split_name(fullname)
 
                     if not netname in self.current_module["nets"]:
-                        if fullname in self.current_module["params"]:
+                        if netname[0] == '`':
+                            logging.debug("%s is a macro. Leaving it untouched." % fullname)
+
+                        elif fullname in self.current_module["params"]:
                             logging.debug("%s is a parameter. Leaving it untouched." % fullname)
 
-                        elif netname[0] == '`':
-                            logging.debug("%s is a macro. Leaving it untouched." % fullname)
+                        elif self.__is_enum_element(fullname):
+                            logging.debug("%s is an enumeration element. Leaving it untouched." % fullname)
 
                         elif netname in self.current_module["instances"]:
                             # TODO: This could - in principle - be triplicateable.
                             logging.debug("%s is an instance name. Assuming %s is a hierarchical reference. Leaving it untouched." % (netname, fullname))
 
                         else:
-                            logging.info("%s cannot be recognized as neither parameter, macro, or hierarchical reference. Leaving it untouched." % fullname)
+                            logging.info("%s cannot be recognized as neither macro, parameter, enumeration element, nor hierarchical reference. Leaving it untouched." % fullname)
 
                         return res
 
@@ -487,13 +500,35 @@ class VerilogElaborator():
                 self.current_module["nets"][name] = {"attributes": _atrs, "packed_ranges": [], "unpacked_ranges": [],  "type": "int", "is_custom_type" : False, "dnt" : False}
                 logging.debug("integerDecl: Adding net: %s" % self.current_module["nets"][name])
 
+    def __enumdecl(self, tokens):
+        fields = tokens.get("fields")
+        res = Enumeration()
+
+        # Size
+        res.size = LinearExpression(1)
+        _type = tokens.get("type")
+
+        packed_ranges = self.__elaborate_ranges(_type.get("packed_ranges"))
+        for prange in packed_ranges:
+            res.size *= prange["len"]
+
+        for field in fields:
+            res.fields.append(field.get("name")[0])
+
+            """ Field value is not needed
+            if "expr@rvalue" in field:
+                value = field.get("expr@rvalue")
+            """
+
+        return res
+
     def __structdecl(self, tokens):
         fields = tokens.get("fields")
 
-        res = {}
+        res = Structure()
 
-        res["fields"] = {}
-        total_size = LinearExpression(0)
+        res.fields = {}
+        res.size = LinearExpression(0)
         for field in fields:
             _atrs = ""
             if "attrs" in field:
@@ -507,16 +542,11 @@ class VerilogElaborator():
             else:
                 _type = field.get("custom_type")[0]
 
-                _structs = None
-                if hasattr(self, "current_module"):
-                    _structs = self.current_module["structs"]
-                else:
-                    _structs = self.structs
+                _types = self.__get_types()
+                if _type not in _types:
+                    raise ErrorMessage("Unknown net type `%s`. Available types: `%s`. Cannot proceed!" % (_type, ", ".join(_types.keys())))
 
-                if _type not in _structs:
-                    raise ErrorMessage("Unknown net type `%s`. Available types: `%s`. Cannot proceed!" % (_type, ", ".join(_structs.keys())))
-
-                _len = _structs[_type]["total_size"]
+                _len = _types[_type].size
                 _from = _len - 1
                 _range = "[%s:0]" % _len
 
@@ -533,7 +563,7 @@ class VerilogElaborator():
                 size *= prange["len"]
 
             for reg in field.get("identifiers"):
-                res["fields"][reg.get("name")[0]] = {
+                res.fields[reg.get("name")[0]] = {
                     "atrs": _atrs,
                     "type": field[0],
                     "packed_ranges" : packed_ranges,
@@ -541,9 +571,8 @@ class VerilogElaborator():
                     "size" : size
                 }
 
-                total_size += size
+                res.size += size
 
-        res["total_size"] = total_size
         return res
 
     def _elaborate_standalonedelay(self, tokens):
@@ -575,8 +604,23 @@ class VerilogElaborator():
             else:
                 logging.warning("Delay expression %s references unknown symbol %s." % (tokens[1], symbol))
 
+    def _elaborate_enumdecl(self, tokens):
+        self.current_module["types"][tokens.get("id")[0]] = self.__enumdecl(tokens)
+
     def _elaborate_structdecl(self, tokens):
-        self.current_module["structs"][tokens.get("id")[0]] = self.__structdecl(tokens)
+        self.current_module["types"][tokens.get("id")[0]] = self.__structdecl(tokens)
+
+    def __get_types(self, name=None):
+        _types = None
+        if hasattr(self, "current_module"):
+            _types = self.current_module["types"]
+        else:
+            _types = self.types
+
+        return _types
+
+    def __is_custom_type(self, name):
+        return name in self.__get_types()
 
     def _elaborate_netdecl(self, tokens):
         _atrs = ""
@@ -590,8 +634,8 @@ class VerilogElaborator():
         elif "custom_type" in tokens:
             _type = tokens.get("custom_type")[0]
 
-            if _type not in self.current_module["structs"]:
-                raise ErrorMessage("Unknown net type `%s`. Available types: `%s`. Cannot proceed!" % (_type, ", ".join(list(self.current_module["structs"].keys()))))
+            if not self.__is_custom_type(_type):
+                raise ErrorMessage("Unknown net type `%s`. Available types: `%s`. Cannot proceed!" % (_type, ", ".join(list(self.current_module["types"].keys()))))
 
             custom = True
 
@@ -599,16 +643,25 @@ class VerilogElaborator():
 
         for identifier in tokens.get("identifiers"):
             name = identifier.get("name")[0]
-            if not name in self.current_module["nets"]:
-                self.current_module["nets"][name] = {
-                    "attributes": _atrs,
-                    "type": str(_type),
-                    "packed_ranges" : packed_ranges,
-                    "unpacked_ranges" : self.__elaborate_ranges(identifier.get("unpacked_ranges")),
-                    "is_custom_type" : custom,
-                    "dnt" : False
-                }
-                logging.debug("netdecl: Adding net %s: %s" % (name, self.current_module["nets"][name]))
+
+            if name in self.current_module["nets"]:
+                logging.debug("Detected redefinition of net: %s" % name)
+                logging.debug("Please note that TMRG doesn't distinguish redefinitions in `ifdef constructs, nor treats inline net assignments as different namespaces. Thus, this might be legal.")
+                continue
+            else:
+                enum_name = self.__is_enum_element(name)
+
+                if enum_name:
+                    logging.error("Symbol %s is already an element of enumeration %s." % (name, enum_name))
+
+            self.current_module["nets"][name] = {
+                "attributes": _atrs,
+                "type": str(_type),
+                "packed_ranges" : packed_ranges,
+                "unpacked_ranges" : self.__elaborate_ranges(identifier.get("unpacked_ranges")),
+                "is_custom_type" : custom,
+                "dnt" : False
+            }
 
     def _elaborate_moduleinstantiation(self, tokens):
         identifier = tokens.get("moduleName")[0]
@@ -636,10 +689,11 @@ class VerilogElaborator():
 
             field_parsed = True
 
-            if self.current_module["nets"][netname]["type"] not in self.current_module["structs"]:
+            _type = self.current_module["nets"][netname]["type"]
+            if _type not in self.current_module["types"] or not isinstance(self.current_module["types"][_types], Structure):
                 raise ErrorMessage("Trying to access field %s of %s, which is not a struct" % (field, netname))
 
-            fields = self.current_module["structs"][self.current_module["nets"][netname]["type"]]["fields"]
+            fields = self.current_module["types"][_type].fields
 
             if field not in fields:
                 raise ErrorMessage("Field %s is not a field of struct %s. Available fields are: %s" % (field, netname, fields))
@@ -707,7 +761,6 @@ class VerilogElaborator():
                 is_custom = True
 
             key = "typed"
-
 
         if "attrs" in tokens.get(key):
             _atrs  = self.vf.format(tokens.get(key).get("attrs"))
@@ -805,6 +858,24 @@ class VerilogElaborator():
     def _elaborate_paramdecl(self, tokens):
         self._elaborate_localparamdecl(tokens, type="param")
 
+    def __get_enum_elements(self):
+        flattened = []
+
+        [flattened.extend(i) for i in self.__get_types() if isinstance(i, Enumeration)]
+        return flattened
+
+    def __is_enum_element(self, name):
+        _types = self.__get_types()
+
+        for t in _types:
+            if not isinstance(_types[t], Enumeration):
+                continue
+
+            if name in _types[t].fields:
+                return t
+
+        return False
+
     def _elaborate_netDeclWAssign(self, tokens):
         _atrs = ""
         if "attrs" in tokens:
@@ -821,8 +892,19 @@ class VerilogElaborator():
         packed_ranges = self.__elaborate_ranges(tokens.get("packed_ranges"))
 
         for assignment in tokens.get("assignments"):
-            ids = self.getLeftRightHandSide(assignment)
             name = self.vf.format(assignment.get("lvalue")[0])
+
+            if name in self.current_module["nets"]:
+                logging.debug("Detected redefinition of net: %s" % name)
+                logging.debug("Please note that TMRG doesn't distinguish redefinitions in `ifdef constructs, nor treats inline net assignments as different namespaces. Thus, this might be legal.")
+                continue
+            else:
+                enum_name = self.__is_enum_element(name)
+
+                if enum_name:
+                    logging.error("Symbol %s is already an element of enumeration %s." % (name, enum_name))
+
+            ids = self.getLeftRightHandSide(assignment)
             unpacked = []
             if assignment.get("lvalue")[0].getName() == "reg_reference":
                 range_or_field = assignment.get("lvalue")[0].get("range_or_field")
@@ -839,15 +921,14 @@ class VerilogElaborator():
                         dnt = True
                         break
 
-            if not name in self.current_module["nets"]:
-                self.current_module["nets"][name] = {
-                        "attributes": _atrs,
-                        "packed_ranges" : packed_ranges,
-                        "type": _type,
-                        "unpacked_ranges" : unpacked,
-                        "is_custom_type"  : custom,
-                        "dnt"             : dnt
-                    }
+            self.current_module["nets"][name] = {
+                    "attributes": _atrs,
+                    "packed_ranges" : packed_ranges,
+                    "type": _type,
+                    "unpacked_ranges" : unpacked,
+                    "is_custom_type"  : custom,
+                    "dnt"             : dnt
+                }
 
     def _elaborate_directive_default(self, tokens):
         tmr = False
@@ -1195,7 +1276,13 @@ class VerilogElaborator():
             for item in tokens:
                 if item.getName() == "structDecl":
                     name = item.get("id")[0]
-                    self.structs[name] = self.__structdecl(item)
+                    self.types[name] = self.__structdecl(item)
+                    continue
+
+                if item.getName() == "enumDecl":
+                    name = item.get("id")[0]
+                    self.types[name] = self.__enumdecl(item)
+                    continue
 
                 if item.getName() == "module":
                     moduleHdr = item[0]
@@ -1206,7 +1293,7 @@ class VerilogElaborator():
                     logging.debug("= "*50)
                     self.current_module = {"instances": {}, "nets": {}, "name": moduleName, "io": {}, "constraints": {"dnt": False},
                                            "instantiated": 0, "file": fname, "fanouts": {}, "voters": {}, "params": {}, "portMode": "non-ANSI",
-                                           "tmrErrNets": {}, "structs" : self.structs}
+                                           "tmrErrNets": {}, "types" : self.types.copy()}
 
                     if "parameterList" in moduleHdr:
                         for param in moduleHdr.get("parameterList"):
@@ -1253,7 +1340,7 @@ class VerilogElaborator():
                 logging.debug("= "*50)
                 logging.info("Module %s (%s)" % (moduleName, fname))
                 logging.debug("= "*50)
-                self.current_module = {"instances": {}, "nets": {}, "name": moduleName, "io": {}, "constraints": {}, "instantiated": 0, "file": fname, "fanouts": {}, "voters": {}, "lib": fname, "portMode": "non-ANSI", "params": {}, "structs" : self.structs}
+                self.current_module = {"instances": {}, "nets": {}, "name": moduleName, "io": {}, "constraints": {}, "instantiated": 0, "file": fname, "fanouts": {}, "voters": {}, "lib": fname, "portMode": "non-ANSI", "params": {}, "types" : self.types}
 
                 if "parameterList" in moduleHdr:
                     for param in moduleHdr.get("parameterList"):

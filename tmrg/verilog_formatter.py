@@ -192,15 +192,7 @@ class VerilogFormatter:
 
         for assignment in tokens.get("assignments"):
             assignment_str = self._format_assignment(assignment)
-            oStr += "%s %s%s" % (label, assignment_str, ending)
-        return oStr
-
-    def _format_customDeclwAssign(self, tokens, i=""):
-        oStr = i
-        label = str(tokens.get("custom_type")[0])
-        for assignment in tokens.get("assignments"):
-            assignment_str = self._format_assignment(assignment)
-            oStr += "%s %s;\n" % (label, assignment_str)
+            oStr += "%s%s%s" % (label, assignment_str, ending)
         return oStr
 
     def _format_realDecl(self, tokens, i=""):
@@ -692,6 +684,42 @@ class VerilogFormatter:
     def _format_to(self, tokens, i=""):
         return self._format_Expr(tokens)
 
+    def _format_enumDecl(self, tokens, i=""):
+        oStr = i + "typedef enum "
+
+        label = []
+        _type = tokens.get("type")
+        if "net_type" in _type:
+            label.append(_type.get("net_type")[0])
+
+        if "standard_type" in _type:
+            label.append(_type.get("standard_type")[0])
+        else:
+            label.append(_type.get("custom_type")[0])
+
+        if "attrs" in _type:
+            label.append(_type.get("attrs"))
+
+        for r in _type.get("packed_ranges"):
+            label.append(self.format(r))
+
+        oStr += " ".join(label) + " {"
+
+        fields = []
+        for f in tokens.get("fields"):
+            field = f.get("name")[0]
+
+            if "expr@rvalue" in f:
+                field += " = " + self._format_Expr(f.get("expr@rvalue"))
+
+            fields.append(field)
+
+        oStr += ", ".join(fields)
+
+        oStr += "} " + tokens.get("id")[0] + ";\n"
+
+        return oStr
+
     def _format_structDecl(self, tokens, i=""):
         oStr = tokens[0] + " { \n"
 
@@ -907,17 +935,3 @@ class VerilogFormatter:
 
     def __call__(self, tokens, i=""):
         return self.format(tokens, i)
-
-
-def prettyPrint(f, tokens, ident=0):
-    IS = "  "
-
-    def formInputOutput(f, tokens, ident=0, label="input"):
-        spec = ""
-        if len(tokens) > 2:
-            spec = resultLine(tokens[1]).rstrip()
-            ports = tokens[2]
-        else:
-            ports = tokens[1]
-        for port in ports:
-            f.write(IS*ident+"%s %s %s;\n" % (label, spec, port))
