@@ -4,7 +4,7 @@
 
 ### RTL version
 
-(Post here the commit hash(es) in which the bug was observed, if possible not for which hash the bug was introduced)
+(Post here the commit hash(es) in which the bug was observed.  If known, indicate the commit where the bug was introduced)
 
 ### Steps to reproduce
 
