@@ -61,16 +61,16 @@ def assert_output_streams(
     assert bool(err) ^ expect_stderr_empty, "stderr_lenght:%d stdout_lenght:%d" % (len(err), len(out)) + err
 
     for string in expect_in_stdout:
-        assert string in out
+        assert string in out, "Expected ```\n"+string+"\n``` in stdout. Got: ```\n"+out+"\n```"
 
     for string in expect_in_stderr:
-        assert string in err
+        assert string in err, "Expected ```\n"+string+"\n``` in stderr. Got: ```\n"+err+"\n```"
 
     for string in forbid_in_stdout:
-        assert string not in out
+        assert string not in out, "Expected ```\n"+string+"\n``` not in stdout. Got: ```\n"+out+"\n```"
 
     for string in forbid_in_stderr:
-        assert string not in err
+        assert string not in err, "Expected ```\n"+string+"\n``` not in stderr. Got: ```\n"+err+"\n```"
 
 def file_in_test_dir(file_name):
     return os.path.join(os.path.dirname(__file__), file_name)
