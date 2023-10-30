@@ -491,17 +491,17 @@ def main():
 
     epilog += """\nExamples:
 
-  regresion.py -c 4
+  regression.py -c 4
     | Run basic (sanity) tests on local machine.
     | Limit execution to 4 cores
 
-  regresion.py -a -b
+  regression.py -a -b
     | Run all test in batch mode.
 
-  regresion.py -r ePortRxMixedMode -r ePortRx -b
+  regression.py -r ePortRxMixedMode -r ePortRx -b
     | Run all test related to ePortRx in batch mode.
 
-  regresion.py -r dataPath
+  regression.py -r dataPath
     | Run all tests related to the dataPath on local machine .
     | Limit execution to 8 cores.
 

@@ -113,7 +113,7 @@ addrmap sc_data_aggregator {
         field {
             sw = r;
             hw = rw;
-            desc = "PRBS checker valid signal stating that the test was succesful: {ch24, ..., ch17}";
+            desc = "PRBS checker valid signal stating that the test was successful: {ch24, ..., ch17}";
         } ch_24_17[8];
     } prbs_valid_24_17_status;
 
@@ -121,7 +121,7 @@ addrmap sc_data_aggregator {
         field {
             sw = r;
             hw = rw;
-            desc = "PRBS checker valid signal stating that the test was succesful: {ch16, ..., ch1}";
+            desc = "PRBS checker valid signal stating that the test was successful: {ch16, ..., ch1}";
         } ch_16_1[16];
     } prbs_valid_16_1_status;
 

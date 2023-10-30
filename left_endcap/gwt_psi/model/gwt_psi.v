@@ -1,6 +1,6 @@
 /*******************************************************************************
 // GWT-PSI serializer block provided by NIKHEF
-// self containted block with:
+// self contained block with:
 //    - digital control
 //    - serializer
 //    - PLL
