@@ -112,7 +112,7 @@ module frame_sm (
       Reading: begin
         pe_frame_pulse_next = 1'b0;
 
-        //In case there was a strobe skipped,, the state machine must write a Header and a Trailer in the FIFO to denote the missed strobe.
+        //In case there was a strobe skipped, the state machine must write a Header and a Trailer in the FIFO to denote the missed strobe.
         if (frame_pulse_i && cfg_rru_mode_i) begin
           sm_frame_count_state_next = ClearingIntgReg;
           pe_clear_intg_next = 1'b1;
