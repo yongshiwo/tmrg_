@@ -6,7 +6,7 @@ The latest version (highest in this file) is the running version.
 When updating it, keep in mind.
 A [template](#[template]) is available at the end with the different sections.
 
-## [0.1.0]
+## [1.0.0]
 ### Added
 - Changelog
 - Release script
