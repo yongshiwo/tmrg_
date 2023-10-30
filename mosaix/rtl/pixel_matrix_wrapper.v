@@ -48,7 +48,7 @@ module pixel_matrix_wrapper #(
     input  wire [SColRowAddrBitW-1:0]                       perip_cfg_row_addr_i,   // row address where cfg_pulse_en and cfg_mask have to be applied
 
     // Connections from BIAS unit
-    // ---------- BIAS to AFE  ----------
+    // ---------- BIAS to analog FE  ----------
     input wire [NumberOfDoubleCols-1:0] ubias_ibias_i,    // IBIAS
     input wire [NumberOfDoubleCols-1:0] ubias_ireset_i,   // IRESET
     input wire [NumberOfDoubleCols-1:0] ubias_idb_i,      // IDB

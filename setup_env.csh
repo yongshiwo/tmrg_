@@ -209,7 +209,7 @@ if ( $INSTALL_VENV ) then
   venv/bin/pip install -e tools/tmake
   venv/bin/pip install -e tools/tmrg
 
-  # pre-commit should be loaded everytime venv is loaded
+  # pre-commit should be loaded every time venv is loaded
   echo "pre-commit install"  >> venv/bin/activate.csh
   echo "pre-commit install"  >> venv/bin/activate
 
