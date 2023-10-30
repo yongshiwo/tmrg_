@@ -68,7 +68,7 @@ deployment:
 
 # NOTE: SUPER_SECRET_TOKEN needs to be set as CI variable (**NOT PROTECTED** but **MASKED**)
 release:
-  image: gitlab-registry.cern.ch/tmrg/tmrg/pylint
+  image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_ubuntu20
   stage: release
   when: manual
   allow_failure: true

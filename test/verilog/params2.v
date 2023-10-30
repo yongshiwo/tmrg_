@@ -1,5 +1,5 @@
 module paramtest #(parameter f=3) (input clk,input d, output q);
-  paramtest3 #(.f(3),.p1(3),.p2(3),.k(3)) x (.clk(clk),.d(d),.q(q));
+  paramtest3 #(.f(3),.k(3)) x (.clk(clk),.d(d),.q(q));
 endmodule
 
 module paramtest2 (input clk,input d, output q);
