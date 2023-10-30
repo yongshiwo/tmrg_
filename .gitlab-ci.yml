@@ -22,7 +22,7 @@ regression_ubuntu18_python2:
   <<: *regression
 
 regression_ubuntu20_python3:
-  image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_ubuntu20
+  image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_ubuntu20:release
   <<: *regression
 
 doc_build_not_master:
@@ -68,7 +68,7 @@ deployment:
 
 # NOTE: SUPER_SECRET_TOKEN needs to be set as CI variable (**NOT PROTECTED** but **MASKED**)
 release:
-  image: gitlab-registry.cern.ch/tmrg/tmrg/pylint
+  image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_ubuntu20:release
   stage: release
   when: manual
   allow_failure: true
