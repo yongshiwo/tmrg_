@@ -178,7 +178,53 @@ There are 4 main actions: Create, Checkout, Checkin, Cancel
 
 
 ## Digital workflow guidelines
-*TBD*
+
+This section is still draft.
+
+### Implementation folder
+
+The CERN digital flow uses tmake. In order to speed up implementation, it is advised to work on the `/scratch` folder, as unlike the user's workarea, there is no versioning of this volume.
+
+A script, `create_implementation_folder`, creates the `implementation` folder in scratch volume and generates a symbolic link. Example:
+
+```
+[venv] pevicent@lxmicp020 /projects/TOWER65/devel65/V1.0Tests/workAreas/pevicent/MOSAIX/mosaix_rtl/mosaix (61-second-iteration-on-periphery-implementation) > ls -ltr
+total 45
+drwxr-x---. 5 pevicent mic-tower65    5 Sep 20 09:17 config/
+-rwxr-x---. 1 pevicent mic-tower65 4058 Sep 29 16:47 run_power_analysis.csh*
+drwxr-xr-x. 2 pevicent mic-users      9 Oct  9 09:37 scripts/
+drwxr-x---. 3 pevicent mic-users      3 Oct 10 20:12 verification/
+drwxr-x---. 4 pevicent mic-tower65    4 Oct 25 13:43 vrf/
+drwxr-x---. 2 pevicent mic-tower65   36 Oct 25 13:43 rtl/
+-rw-r-----. 1 pevicent mic-tower65 4864 Oct 26 12:55 manifest
+```
+
+```
+[venv] pevicent@lxmicp020 /projects/TOWER65/devel65/V1.0Tests/workAreas/pevicent/MOSAIX/mosaix_rtl/mosaix (61-second-iteration-on-periphery-implementation) > create_implementation_folder
+[venv] pevicent@lxmicp020 /projects/TOWER65/devel65/V1.0Tests/workAreas/pevicent/MOSAIX/mosaix_rtl/mosaix (61-second-iteration-on-periphery-implementation) > ls -ltr
+total 53
+drwxr-x---. 5 pevicent mic-tower65    5 Sep 20 09:17 config/
+-rwxr-x---. 1 pevicent mic-tower65 4058 Sep 29 16:47 run_power_analysis.csh*
+drwxr-xr-x. 2 pevicent mic-users      9 Oct  9 09:37 scripts/
+drwxr-x---. 3 pevicent mic-users      3 Oct 10 20:12 verification/
+drwxr-x---. 4 pevicent mic-tower65    4 Oct 25 13:43 vrf/
+drwxr-x---. 2 pevicent mic-tower65   36 Oct 25 13:43 rtl/
+-rw-r-----. 1 pevicent mic-tower65 4864 Oct 26 12:55 manifest
+lrwxrwxrwx. 1 pevicent mic-tower65  126 Oct 26 13:08 implementation -> /cephfs/micscr02/scratch/pevicent/MOSAIX/20231026_130810-61-second-iteration-on-periphery-implementation/mosaix/implementation/
+```
+
+The `implementation` folder used by tmake now resides in the scratch volume, yielding a faster implementation runtime.
+To keep separation of multiple implementation folders, the `date_hour` and `gitbranch` are added in the implementation path at `create_implementation_folder` runtime.
+
+## Verification guidelines
+
+This section is still a draft.
+
+### Formal flows
+
+The following workflows with Jasper gold are supported. Follow the links for further guidelines on how to use the flows.
+
+1. [Formal fault injection and verification](mosaix/vrf/jasper/fsv/README.md)
 
 ## Documentation contribution guidelines
 

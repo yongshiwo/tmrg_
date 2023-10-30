@@ -38,70 +38,33 @@ module frame_pulse_generator (
   // 1'b1 - Generates self frame pulse, when `frame_pulse_threshold_i` is reached
 
   // /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-  // clock gating generation
-  localparam bit [1:0] TotalModes = 2'b10;
-  wire [TotalModes-1:0] clk_mode_en;
-  wire [TotalModes-1:0] clk_mode_gated;
-  generate
-    for (genvar i = 0; i < TotalModes; i = i + 1) begin : gen_clkg_frame_pulser
-      assign clk_mode_en[i] = frame_pulse_mode_i == i | rst_i;
-      S2CGCLRD4 CG_mode_preserve (
-          .CK (clk_i),
-          .E  (clk_mode_en[i]),
-          .GCK(clk_mode_gated[i])
-      );
-    end
-  endgenerate
+  // clock gating scheme
+  reg [1:0] counter_en_n;
+  always @(negedge clk_i)
+    counter_en_n <= {
+      frame_pulse_mode_i, ~frame_pulse_mode_i
+    };  // this should ensure good timing
 
-  // singal declarations
-  reg  [TotalModes-1:0] frame_pulse;
-  reg  [TotalModes-1:0] next_frame_pulse;
-  wire [TotalModes-1:0] next_frame_pulseVoted = next_frame_pulse;
+  wire [1:0] clk_gated;
+  assign clk_gated[0] = clk_i & counter_en_n[0];
+  assign clk_gated[1] = clk_i & counter_en_n[1];
 
-  // /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-  // Mode 0 - sync_i based
-  reg [1:0] sync_edge_del, next_sync_edge_del;
-  wire [1:0] next_sync_edge_delVoted = next_sync_edge_del;
+  wire [1:0] frame_pulse;
 
-  always @* begin
-    next_sync_edge_del  = {sync_edge_del[0], sync_i};
-    next_frame_pulse[0] = (sync_edge_del == 2'b01);
-  end
+  frame_pulse_generator_sync_based frame_pulse_generator_sync_based_inst (
+      .clk_i(clk_gated[0]),
+      .rst_i(rst_i),
+      .sync_i(sync_i),
+      .frame_pulse_o(frame_pulse[0])
+  );
 
-  always @(posedge clk_mode_gated[0]) begin
-    if (rst_i) begin
-      sync_edge_del  <= 2'b00;
-      frame_pulse[0] <= {TotalModes{1'b0}};
-    end else begin
-      sync_edge_del  <= next_sync_edge_delVoted;
-      frame_pulse[0] <= next_frame_pulseVoted[0];
-    end
-  end
-
-  // /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-  // Mode 1 - self generated
-  reg [14:0] frame_pulse_selfgen_counter, next_frame_pulse_selfgen_counter;
-  wire [14:0] next_frame_pulse_selfgen_counterVoted = next_frame_pulse_selfgen_counter;
-
-  always @* begin
-    if (frame_pulse_selfgen_counter >= frame_pulse_threshold_i) begin
-      next_frame_pulse_selfgen_counter <= {15{1'b0}};
-      next_frame_pulse[1] <= 1'b1;
-    end else begin
-      next_frame_pulse_selfgen_counter <= frame_pulse_selfgen_counter + 1;
-      next_frame_pulse[1] <= 1'b0;
-    end
-  end
-
-  always @(posedge clk_mode_gated[1]) begin
-    if (rst_i) begin
-      frame_pulse_selfgen_counter <= {15{1'b0}};
-      frame_pulse[1]              <= 1'b0;
-    end else begin
-      frame_pulse_selfgen_counter <= next_frame_pulse_selfgen_counterVoted;
-      frame_pulse[1]              <= next_frame_pulseVoted[1];
-    end
-  end
+  frame_pulse_generator_self_gen frame_pulse_generator_self_gen_inst (
+      .clk_i(clk_gated[1]),
+      .rst_i(rst_i),
+      .sync_i(sync_i),
+      .frame_pulse_threshold_i(frame_pulse_threshold_i),
+      .frame_pulse_o(frame_pulse[1])
+  );
 
   assign frame_pulse_o = frame_pulse[frame_pulse_mode_i];
 
@@ -116,4 +79,79 @@ module frame_pulse_generator (
       .signal_i(frame_pulse_o),
       .count_o (frame_pulse_counter_o)
   );
+endmodule
+
+
+module frame_pulse_generator_sync_based (
+    input  wire clk_i,
+    input  wire rst_i,
+    input  wire sync_i,
+    output wire frame_pulse_o
+);
+
+  // tmrg default triplicate
+
+  reg [1:0] sync_rs, next_sync_rs;
+  wire [1:0] next_sync_rsVoted = next_sync_rs;
+  reg frame_pulse, next_frame_pulse;
+  wire [1:0] next_frame_pulseVoted = next_frame_pulse;
+  always @* begin
+    next_sync_rs = {next_sync_rs[0], sync_i};
+    next_frame_pulse = sync_rs == 2'b01;
+  end
+
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
+      sync_rs <= 2'b00;
+      frame_pulse <= 1'b0;
+    end else begin
+      sync_rs <= next_sync_rsVoted;
+      frame_pulse <= next_frame_pulseVoted;
+    end
+  end
+
+  assign frame_pulse_o = frame_pulse;
+
+endmodule
+
+module frame_pulse_generator_self_gen (
+    input wire clk_i,
+    input wire rst_i,
+    input wire sync_i,
+    input wire [14:0] frame_pulse_threshold_i,
+    output wire frame_pulse_o
+);
+
+  // tmrg default triplicate
+
+  reg [14:0] counter, next_counter;
+  wire [14:0] next_counterVoted = next_counter;
+  reg frame_pulse, next_frame_pulse;
+  wire next_frame_pulseVoted = next_frame_pulse;
+
+  always @* begin
+    if (counter >= frame_pulse_threshold_i) begin
+      next_counter = {15{1'b0}};
+      next_frame_pulse = 1'b1;
+    end else if (sync_i) begin
+      next_counter = {15{1'b0}};
+      next_frame_pulse = 1'b0;
+    end else begin
+      next_counter = counter + 1;
+      next_frame_pulse = 1'b0;
+    end
+  end
+
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
+      counter <= {15{1'b0}};
+      frame_pulse <= 1'b0;
+    end else begin
+      counter <= next_counterVoted;
+      frame_pulse <= next_frame_pulseVoted;
+    end
+  end
+
+  assign frame_pulse_o = frame_pulse;
+
 endmodule
