@@ -20,6 +20,11 @@ markdown_extensions:
   - pymdownx.inlinehilite
   - pymdownx.snippets
   - pymdownx.superfences
+  - pymdownx.critic
+  - pymdownx.caret
+  - pymdownx.keys
+  - pymdownx.mark
+  - pymdownx.tilde
 
 plugins:
   - search
@@ -40,6 +45,7 @@ nav:
       - LEC data router: specs/specs_lec_data_router.md
     - Right endcap:  specs/specs_rec.md
     - Tile: specs/specs_tiles.md
+    - Hit Data Readout: specs/specs_hit_data_readout.md
     - Unit Bias: specs/specs_unit_bias.md
     - Periphery: specs/specs_periphery.md
     - Powering scheme: specs/specs_powering_scheme.md

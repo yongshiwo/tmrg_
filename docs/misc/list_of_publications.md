@@ -1,5 +1,5 @@
 ### Developments of stitched monolithic pixel sensors towards the ALICE ITS3
-- [https://doi.org/10.1016/j.nima.2023.168018](https://doi.org/10.1016/j.nima.2023.168018)
+  - [https://doi.org/10.1016/j.nima.2023.168018](https://doi.org/10.1016/j.nima.2023.168018)
 
 ### Development of a Stitched Monolithic Pixel Sensor prototype (MOSS chip) towards the ITS3 upgrade of the ALICE Inner Tracking System
   - TWEPP 2022
