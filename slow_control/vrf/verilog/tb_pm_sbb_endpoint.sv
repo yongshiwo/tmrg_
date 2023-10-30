@@ -131,7 +131,7 @@ module tb_pm_sbb_endpoint;
                slow_control_wr = 1'b0;
             end
 
-            begin //recieve read response from sc_serdes
+            begin //receive read response from sc_serdes
                 while(rx.hdr !== HDR_PATTERN) begin
                     wait_clk(1);
                     rx = {rx[TXN_WIDTH-2:0], slow_control_rd};

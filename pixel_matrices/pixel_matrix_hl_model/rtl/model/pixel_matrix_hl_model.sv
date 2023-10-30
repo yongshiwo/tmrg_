@@ -46,7 +46,7 @@ module pixel_matrix_hl_model #(
     input  logic [SColRowAddrBitW-1:0]                      perip_cfg_row_addr_i,   // row address where cfg_pulse_en and cfg_mask have to be applied
 
     // Connections from BIAS unit
-    // ---------- BIAS to AFE  ----------
+    // ---------- BIAS to analog FE  ----------
     input  logic [NumberOfDoubleCols-1:0]                   ubias_ibias_i,          // IBIAS
     input  logic [NumberOfDoubleCols-1:0]                   ubias_ireset_i,         // IRESET
     input  logic [NumberOfDoubleCols-1:0]                   ubias_idb_i,            // IDB
@@ -59,7 +59,7 @@ module pixel_matrix_hl_model #(
     input  logic [NumberOfDoubleCols-1:0]                   ubias_vpulsel_i         // VPULSEL
 );
 
-    //AFE internal signals
+    //analog FE internal signals
     bit   [NumberOfRows-1:0][NumberOfCols-1:0] i_hit;
 
     //Digital Pixel IOs
@@ -108,7 +108,7 @@ module pixel_matrix_hl_model #(
     ///////////////////////////////////////////////////////////////////////////////////////////////////
     //Digital pixel logic
 
-    //Memory cells random initilization
+    //Memory cells random initialization
     initial begin
         foreach(i_reg_q[row,col]) begin
             if($test$plusargs("MATRIX_INIT_RAND")) begin

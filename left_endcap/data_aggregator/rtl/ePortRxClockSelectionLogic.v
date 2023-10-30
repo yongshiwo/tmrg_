@@ -23,7 +23,7 @@
  *  2011/09/28 Paulo Moreira   : Created
  *  2015/06/26 Szymon Kulis    : Untriplicated
  *  2015/08/14 Szymon Kulis    : Modified for lpGBT
- *  2020/02/02 Szymon Kulis    : Completly rewritten for lpGBTv1
+ *  2020/02/02 Szymon Kulis    : Completely rewritten for lpGBTv1
  *  2023/06/20 Piotr Dorosz    : Adapted for MOSAIX
  *
  **/

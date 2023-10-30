@@ -142,7 +142,7 @@ package sc_data_aggregator_regs_pkg;
       virtual function void build();
          ch_16_1 = uvm_reg_field::type_id::create("ch_16_1");
 
-         ch_16_1.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         ch_16_1.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 
@@ -171,7 +171,7 @@ package sc_data_aggregator_regs_pkg;
       virtual function void build();
          lock = uvm_reg_field::type_id::create("lock");
 
-         lock.configure(this, 8, 0, "RO", 0, None, 1, 0, 1);
+         lock.configure(this, 8, 0, "RO", 0, 8'h00, 1, 0, 1);
       endfunction
    endclass
 
@@ -200,7 +200,7 @@ package sc_data_aggregator_regs_pkg;
       virtual function void build();
          lr1 = uvm_reg_field::type_id::create("lr1");
 
-         lr1.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         lr1.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 
@@ -229,7 +229,7 @@ package sc_data_aggregator_regs_pkg;
       virtual function void build();
          lr2 = uvm_reg_field::type_id::create("lr2");
 
-         lr2.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         lr2.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 
@@ -258,7 +258,7 @@ package sc_data_aggregator_regs_pkg;
       virtual function void build();
          lr3 = uvm_reg_field::type_id::create("lr3");
 
-         lr3.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         lr3.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 
@@ -287,7 +287,7 @@ package sc_data_aggregator_regs_pkg;
       virtual function void build();
          lr4 = uvm_reg_field::type_id::create("lr4");
 
-         lr4.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         lr4.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 
@@ -316,7 +316,7 @@ package sc_data_aggregator_regs_pkg;
       virtual function void build();
          lr5 = uvm_reg_field::type_id::create("lr5");
 
-         lr5.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         lr5.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 
@@ -345,7 +345,7 @@ package sc_data_aggregator_regs_pkg;
       virtual function void build();
          lr6 = uvm_reg_field::type_id::create("lr6");
 
-         lr6.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         lr6.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 
@@ -583,7 +583,7 @@ package sc_data_aggregator_regs_pkg;
       virtual function void build();
          lr_4_1 = uvm_reg_field::type_id::create("lr_4_1");
 
-         lr_4_1.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         lr_4_1.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 
@@ -612,7 +612,7 @@ package sc_data_aggregator_regs_pkg;
       virtual function void build();
          lr_6_5 = uvm_reg_field::type_id::create("lr_6_5");
 
-         lr_6_5.configure(this, 8, 0, "RO", 0, None, 1, 0, 1);
+         lr_6_5.configure(this, 8, 0, "RO", 0, 8'h00, 1, 0, 1);
       endfunction
    endclass
 
@@ -641,7 +641,7 @@ package sc_data_aggregator_regs_pkg;
       virtual function void build();
          ch_16_1 = uvm_reg_field::type_id::create("ch_16_1");
 
-         ch_16_1.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         ch_16_1.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 
@@ -670,7 +670,7 @@ package sc_data_aggregator_regs_pkg;
       virtual function void build();
          ch_24_17 = uvm_reg_field::type_id::create("ch_24_17");
 
-         ch_24_17.configure(this, 8, 0, "RO", 0, None, 1, 0, 1);
+         ch_24_17.configure(this, 8, 0, "RO", 0, 8'h00, 1, 0, 1);
       endfunction
    endclass
 
