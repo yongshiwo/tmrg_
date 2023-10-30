@@ -58,7 +58,7 @@ module frame_sm (
   wire [15:0] commited_frame_nextVoted = commited_frame_next;
 
 
-  // States of frame statemachine, for controling current status of frame
+  // States of frame statemachine, for controlling current status of frame
   localparam bit [2:0] Idle = 3'b000;
   localparam bit [2:0] Waiting = 3'b001;
   localparam bit [2:0] FramePulse = 3'b010;
@@ -112,7 +112,7 @@ module frame_sm (
       Reading: begin
         pe_frame_pulse_next = 1'b0;
 
-        //In case there was a strobe skiped, the state machine must write a Header and a Trailer in the FIFO to denote the missed strobe.
+        //In case there was a strobe skipped,, the state machine must write a Header and a Trailer in the FIFO to denote the missed strobe.
         if (frame_pulse_i && cfg_rru_mode_i) begin
           sm_frame_count_state_next = ClearingIntgReg;
           pe_clear_intg_next = 1'b1;
