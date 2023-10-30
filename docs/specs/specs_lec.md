@@ -15,7 +15,9 @@ Control signals are provided and managed by a slow control architecture. This is
 ### Data readout
 
 ![](figures/lec_readout_principle.png)
+
 Features of incoming data:
+
 - Data coming from RSU (repeating sensor unit) has unknown phase.
 - Each of the transmission links (72 top and 72 bottom) has different phase.
 - Rebuffering stages (BUF) on the transmission links are introducing additional jitter (50 ps per each BUF)
@@ -25,7 +27,11 @@ Features of incoming data:
 - We would like to sample the data in the middle of an eye openning to account for jitter and phase shift
 
 ## Requirements
+
 ![](figures/lec_block_diagram.png)
+
+Requirements:
+
 - There are 144 independent transmission links in total, each one should have its own phase aligner
 - Each transmission link is toggling at 160 Mbit/s rate
 - The incoming data should be sampled in the middle of the eye opening
