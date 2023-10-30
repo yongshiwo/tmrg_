@@ -109,9 +109,9 @@ workspace/
 Example: library called `pixel_matrix_example`
 
 - The OA library location should be: `MOSAIX/cdslibs/<libName>/oa/<libName>`
-- All testbench material should **NOT** be in the design library, but in a separete library: `MOSAIX/cdslibs/<libName>_tb/oa/<libName>_tb`
+- All testbench material should **NOT** be in the design library, but in a separate library: `MOSAIX/cdslibs/<libName>_tb/oa/<libName>_tb`
 - The top cell of the library should have the same name as the library, example: library name: pixel_matrix_example; cell name: pixel_matrix_example
-- The library should be referenced to the tech library (not attched!), see below for example using Virtuoso, where it is referenced to the tpsco65isc analog tech lib:
+- The library should be referenced to the tech library (not attached!), see below for example using Virtuoso, where it is referenced to the tpsco65isc analog tech lib:
 
 ![image.png](./docs/readme/images/create_new_lib.png)
 
@@ -267,7 +267,7 @@ The script `make_doc` will generate the documentation and launch firefox in the 
 1. europractice tools management from [here](https://gitlab.cern.ch/tpsco/tpsco65isc/tpsco65isc_base)
 
 ## Add another institute
-- The definitions to load tools are located in `tools/tpsco65isc_base/*.modules.europractice.csh` and this is specific to institue (CERN, IPHC, NIKHEF, ...)
+- The definitions to load tools are located in `tools/tpsco65isc_base/*.modules.europractice.csh` and this is specific to institute (CERN, IPHC, NIKHEF, ...)
 - The sourcing of the right file is handled by `setup_env.csh`, depending on the host name
 
 Example:

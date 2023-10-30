@@ -4,7 +4,7 @@
 ####################################################################################################
 # MMMC Config
 ####################################################################################################
-# Flow paramters which relate to multi-mode, multi-corner (mmmc) setup.  The majority of items will
+# Flow parameters which relate to multi-mode, multi-corner (mmmc) setup.  The majority of items will
 # be consumed in the mmmc_config.tcl file
 ####################################################################################################
 

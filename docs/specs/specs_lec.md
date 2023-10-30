@@ -24,7 +24,7 @@ Features of incoming data:
     - Worst case value for the longest link with 24 BUFs (2 per each RSU):
         - 24 x 50 ps = 1200 ps, which is 20% of eye opening @ 160 Mbit/s
         - This does not account with the accumulated jitter from the clock propagation (left to right)
-- We would like to sample the data in the middle of an eye openning to account for jitter and phase shift
+- We would like to sample the data in the middle of an eye opening to account for jitter and phase shift
 
 ## Requirements
 

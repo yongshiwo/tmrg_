@@ -1,6 +1,6 @@
 # Flowkit v19.10-s021_1
 ################################################################################
-# This file contains content which is used to customize the refererence flow
+# This file contains content which is used to customize the reference flow
 # process.  Commands such as 'create_flow', 'create_flow_step' and 'edit_flow'
 # would be most prevalent.  For example:
 #

@@ -24,7 +24,7 @@ stages:
 
 # linting / pre-commit hooks
 lint:
-  image: registry.cern.ch/docker.io/library/python:3.8-slim-bullseye
+  image: registry.cern.ch/docker.io/library/python:3.6-slim-bullseye
   stage: lint
   script:
   - - export DEBIAN_FRONTEND=noninteractive

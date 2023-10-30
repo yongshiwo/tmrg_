@@ -16,7 +16,7 @@
 # 1.00     2018-11-18  Vladimir Gromov     Initial version
 # 1.10     2018-11-28  Arseniy Vitkovskiy  Refined constraints
 # ------------------------------------------------------------------------------
-# TITLE       : Synthesis Constrants for GWTDigital
+# TITLE       : Synthesis Constraints for GWTDigital
 # PURPOSE     : LOGIC
 # DESCRIPTION :                                              (Short description)
 # SDC VERSION :                                                   (Default: 1.7)
