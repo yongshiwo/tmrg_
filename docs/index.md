@@ -2,7 +2,7 @@
 
 ## Preamble
 
-The MOSAIX documention is currently divided in two parts:
+The MOSAIX documentation is currently divided in two parts:
 
   - [Specifications](specs/specs_intro): Section describing the chip's specifications.
   - Endpoints Register Map: Section where the register access is stored.
