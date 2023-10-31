@@ -44,7 +44,7 @@ Data routing scheme needs to be chosen for the following reasons:
 
 ### Specifications:
 - **data_router** operates in parallel for each **frame_storage** to ensure maximum data rate
-- **data_router** is responsible for keeping track of which **hi speed channel** is busy to propagate data frame to an available link. **hi_speed_link** does not know where the data comes froma slow control architecture.
+- **data_router** is responsible for keeping track of which **hi speed channel** is busy to propagate data frame to an available link. **hi_speed_link** does not know where the data comes from.
 - Data frame cannot be splitted between **hi_speed_channels**. Only full frame is sent to a given output link.
 
 ### Pros
