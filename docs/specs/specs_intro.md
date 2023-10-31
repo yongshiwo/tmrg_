@@ -1,38 +1,38 @@
-# Specifications introduction
+Introduction
 
 {==
 
-work in progress !
+This is work in progress!
 
 ==}
 
-The **Specifications section** is to be used to hold the specifications of the MOSAIX chip.
+The **Design Specifications** section is to be used to hold the design specifications of the MOSAIX chip.
 
-This section is to be used as reference during the chip design. It will allow the designers, stakeholders and users to discuss the specifications of the chip. In summary, if it is on the main documentation branch, it is the current specification. This means this is the perfect forum to challenge, discuss and modify within reason the specifications of the chip.
+This section is to be used as reference during the chip design. It will allow the designers, stakeholders and users to discuss the design specifications of the chip. In summary, if it is on the main documentation branch, it is the current design specification. This means this is the perfect forum to challenge, discuss and modify within reason the design specifications of the chip.
 
-The `navigation` of the Specifications section follows a similar structure of the existent on CERNBox.
+This is to not be confused with system requirements.
 
-A list of the subchapter description is below. The description is not extensive and should be used as guideline. It is follow as flat index in order to facilitate finding the block.
+A list of the subchapters description is below. The description is not extensive and should be used as guideline. It follows a flat index in order to facilitate finding the relevant blocks.
 
 - The [Architecture](../specs_arch) chapter holds the physical dimensions of the MOASIX, including the wafer placement in ER2. It also includes the basic block diagram of the MOSAIX and its basic concepts.
 - The [Interfaces](../specs_interfaces) chapter describes the chip interfaces: electrical, geographical, ..
-- The [Left endcap](../specs_lec) chapter holds the specifications for the left endcap. However, it doesn't cover specific block details, such as the differential IOs, padring, serializer or lpGBT-tx.
+- The [Left endcap](../specs_lec) chapter holds the specifications for the left endcap. However, it doesn't cover specific block details, such as the differential IOs, padring, serializer or lpGBTtx.
 - The [GWT-PSI](../specs_interfaces) chapter describes the standalone 10.24 Gb/s GWT-PSI serializer block
-- The [lpGBT-tx](../specs_lpgbttx) chapter ...
-- The [Right endcap](../specs_rec) chapter ...
-- The [Repeated Sensor Unit](../specs_rsu) chapter ...
-- The [Tile](../specs_tile) chapter ...
-- The [Powering scheme](../specs_powering_scheme) chapter ...
-- The [Periphery](../specs_periphery) chapter ...
-- The [Hit Data Readout](../specs_hit_data_readout) chapter ...
+- The [lpGBTtx](../specs_lpgbttx) chapter describes the lpGBTtx block.
+- The [Right endcap](../specs_rec) chapter describes the right endcap design specifications.
+- The [Repeated Sensor Unit](../specs_rsu) chapter describes the Repeated Sensor Unit (RSU) design specification.
+- The [Tile](../specs_tile) chapter describes the tile design specification.
+- The [Powering scheme](../specs_powering_scheme) chapter describes the powering scheme. This includes power domain, power pads, isolations, etc.
+- The [Periphery](../specs_periphery) chapter describes the periphery.
+- The [Hit Data Readout](../specs_hit_data_readout) chapter describes the readout scheme, from the pixel matrix to the tile's 160 Mb/s serializer.
 - The Matrices chapter is divided in several subchapters:
     * The [Pixel Matrix](../specs_pixel_matrix)
     * The [Double Column](../specs_double_column)
     * The [Pixel](../specs_pixel)
-- The [Unit Bias](../specs_unit_bias)
-- The [On-chip communication](../specs_sbb)
-- The [Slow Control](../slow_control)
-- The [Design-for-manufacturing](../specs_dfm)
-- The [Radiation hardness](../specs_radhard)
-- The [Testability](../specs_testability)
-- The [Functional verification](../specs_functional_verification)
+- The [Unit Bias](../specs_unit_bias) describes tile's unit bias.
+- The [On-chip communication](../specs_sbb) describes the on-chip communication over the stitched backbone.
+- The [Slow Control](../slow_control) describes the slow control. This includes the Chip Control and Power Management slow control.
+- The [Design-for-manufacturing](../specs_dfm) describes the adopted techniques on the DFM.
+- The [Radiation hardness](../specs_radhard) describes the expected  radiation level and the radiation hardness the chip should cope with.
+- The [Testability](../specs_testability) describes the added testability. For example, testout mux or reference for the unit bias at the tile level.
+- The [Functional verification](../specs_functional_verification) describes the verification plan.
