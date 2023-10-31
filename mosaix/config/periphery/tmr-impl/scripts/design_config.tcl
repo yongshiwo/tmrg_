@@ -33,29 +33,35 @@ create_flow_step -name init_floorplan -owner design {
   if {![string is space [get_flow_config init_floorplan_file]]} {
       <%? {init_floorplan_file} return "read_floorplan [get_flow_config init_floorplan_file]" %>
   } else {
-      # estimate an initial floorplan; credit card size; 10um spacing
+      # Estimate periphery from periphery_pin_locations.py script;
+      # 3556.8 x 207
       create_floorplan -core_margins_by die -site $floorplan_site -die_size \
-              [expr (10833 - 22.6*10)/3 - 10] \
-              [expr 20.8*10 - 10] \
+              3556.8 \
+              207 \
               0 0 0 0
+      # cut floorplan for PMC block
+      split_row -area [expr 3556.8 - 24 - 64] 0 3556.8 [expr 2.6*70]
+      create_route_blockage -all {route} -rects "[expr 3556.8 - 24 - 64] 0 3556.8 [expr 2.6*70 - 1.3]" -spacing 0
+      create_place_blockage -rects "[expr 3556.8 - 24 - 64] 0 3556.8 [expr 2.6*70 - 1.3]"
+
       # place IO pins
       source ../config/pin_placement.tcl
+
       # add power rails and stripes
-      add_rings \
-        -nets {VDD VSS} -type core_rings -follow core \
-        -layer {top M3 bottom M3 left M4 right M4} \
-        -width {top 4 bottom 4 left 4 right 4} \
-        -spacing {top 2.0 bottom 2.0 left 2.0 right 2.0} \
-        -offset {top 2 bottom 2 left 2 right 2} \
-        -center 0 -extend_corners {} -threshold 0 -jog_distance 0 -snap_wire_center_to_grid none
       add_stripes \
         -nets {VDD VSS} \
         -layer M4 -direction vertical \
-        -width 2 -spacing 1.0 -number_of_sets 2 \
-        -extend_to design_boundary -create_pins 1 -start_from bottom \
+        -width 6 \
+        -spacing [expr 2*22.8 -6 ] \
+        -set_to_set_distance  [expr 4*22.8 ] \
+        -start_from left \
+        -start 0 \
+        -extend_to design_boundary -create_pins 1 \
         -switch_layer_over_obs false -max_same_layer_jog_length 2 \
-        -pad_core_ring_top_layer_limit AP -pad_core_ring_bottom_layer_limit M1 -block_ring_top_layer_limit AP -block_ring_bottom_layer_limit M1 \
+        -pad_core_ring_top_layer_limit ZA -pad_core_ring_bottom_layer_limit M1 -block_ring_top_layer_limit ZA -block_ring_bottom_layer_limit M1 \
         -use_wire_group 0 -snap_wire_center_to_grid none
+
+      # route special
       route_special
   }
   <%? {init_def_files} return "foreach def_file [list [get_flow_config init_def_files]] { read_def \$def_file }" %>
@@ -100,6 +106,7 @@ create_flow_step -name assemble_design -owner design {
 ##############################################################################
 create_flow_step -name add_clock_route_types -owner design {
   #- define route_types and/or route_rules
+
   create_route_type -name cts_top   -top_preferred_layer [get_flow_config routing_layers top] \
                                     -bottom_preferred_layer M2
   create_route_type -name cts_trunk -top_preferred_layer [get_flow_config routing_layers top] \
@@ -107,9 +114,33 @@ create_flow_step -name add_clock_route_types -owner design {
   create_route_type -name cts_leaf  -top_preferred_layer [get_flow_config routing_layers top] \
                                     -bottom_preferred_layer M2
 
+  if {[get_feature -feature apply_cts_ndr]} {
+    create_route_rule -name cts_4x_space_4x_width \
+      -spacing_multiplier {M1:M4 4} \
+      -width_multiplier {M1:M4 4} \
+      -generate_via
+    create_route_rule -name cts_3x_space_3x_width \
+      -spacing_multiplier {M1:M4 3} \
+      -width_multiplier {M1:M4 3} \
+      -generate_via
+    create_route_rule -name cts_2x_space_2x_width \
+      -spacing_multiplier {M1:M4 2} \
+      -width_multiplier {M1:M4 2} \
+      -generate_via
+
+    create_route_type -name cts_leaf \
+      -route_rule cts_2x_space_2x_width
+
+    create_route_type -name cts_trunk \
+      -route_rule cts_3x_space_3x_width
+
+    create_route_type -name cts_top \
+      -route_rule cts_4x_space_4x_width
+  }
   set_db cts_route_type_top  cts_top
   set_db cts_route_type_trunk cts_trunk
   set_db cts_route_type_leaf  cts_leaf
+
 }
 
 ##############################################################################

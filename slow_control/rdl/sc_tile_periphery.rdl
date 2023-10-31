@@ -23,7 +23,7 @@ addrmap sc_tile_periphery {
         field {
             sw = r;
             hw = rw;
-            desc = "Integration window counter (16 bits); resetable via slow control command XX";
+            desc = "Integration window counter (16 bits); resettable via slow control command XX";
         } intg_window_counter[16];
     } integration_window_readout;
 

@@ -17,7 +17,7 @@ target(
   top="sbb_periphery_interface",
   rtl_files=["liberty/stitched_backbone.v"],
   libs=[
-    "TPS65ISC_STD_12T_1P2V_LVT",
+    "STD_13T_DFM_1P2V_LVT",
   ]
 )
 

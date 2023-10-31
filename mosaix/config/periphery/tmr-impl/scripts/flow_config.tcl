@@ -1,6 +1,6 @@
 # Flowkit v19.10-s021_1
 ################################################################################
-# This file contains content which is used to customize the refererence flow
+# This file contains content which is used to customize the reference flow
 # process.  Commands such as 'create_flow', 'create_flow_step' and 'edit_flow'
 # would be most prevalent.  For example:
 #
@@ -207,7 +207,8 @@ create_flow_step -name create_space_groups -owner flow {
 # STEP add_endcaps
 ##############################################################################
 create_flow_step -name add_endcaps -owner flow {
-  add_endcaps
+  puts [get_flow_config add_endcaps_left_edge_cell]
+  add_endcaps -core_boundary_only -prefix ENDCAP
 }
 
 ##############################################################################
@@ -423,7 +424,6 @@ create_flow_step -name run_calibre_drc -owner flow {
   exec sed -i "s|_{LAYOUTPATH}|$current_dir/../../output/[get_flow_config design_name].gds|g" calibre.drc.runset
   exec sed -i "s|_{cellName}|[get_flow_config design_name]|g" calibre.drc.runset
   exec sed -i "s|_{libName}|[get_flow_config design_name]|g" calibre.drc.runset
-  exec sed -i "s|_{outpath}|$results_dir|g" calibre.drc.runset
   exec sed -i "s|_{layoutView}|layout|g" calibre.drc.runset
 
   catch {exec calibre -gui -drc -runset calibre.drc.runset -batch}

@@ -24,7 +24,7 @@ stages:
 
 # linting / pre-commit hooks
 lint:
-  image: registry.cern.ch/docker.io/library/python:3.8-slim-bullseye
+  image: registry.cern.ch/docker.io/library/python:3.6-slim-bullseye
   stage: lint
   script:
   - - export DEBIAN_FRONTEND=noninteractive
@@ -59,7 +59,7 @@ regression-xcelium:
     - mkdir -p logs
     - /bin/tcsh setup_env.csh --nogui --install_venv
     - source venv/bin/activate
-    - ./scripts/regression.py -c 2 -s xcelium --zero-warnings -r mosaix -r generic -r physics_data_test -r fifo_collection -r slow_control -r lec
+    - ./scripts/regression.py -c 2 -s xcelium --zero-warnings -r lec -r periphery -r sensor_tile -r mosaix -r generic -r fifo_collection -r slow_control
   artifacts:
     expire_in: 1 week
     when: always

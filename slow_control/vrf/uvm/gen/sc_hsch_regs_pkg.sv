@@ -90,7 +90,7 @@ package sc_hsch_regs_pkg;
       virtual function void build();
          lock = uvm_reg_field::type_id::create("lock");
 
-         lock.configure(this, 1, 0, "RO", 0, None, 1, 0, 0);
+         lock.configure(this, 1, 0, "RO", 0, 1'b0, 1, 0, 0);
       endfunction
    endclass
 

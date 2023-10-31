@@ -35,7 +35,7 @@ module upLinkPrbsGenerator (
     // output data:
     output reg [127:0] prbsData,
 
-    // controll signals
+    // control signals
     input [3:0] pattern
 );
 

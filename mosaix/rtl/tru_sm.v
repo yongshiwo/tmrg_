@@ -25,26 +25,28 @@
 
 
 
-module tru_sm (
+module tru_sm #(
+    parameter NrOfRrus = 4
+) (
     input wire clk_i,
     input wire rst_i,
-    input wire [2:0] rru_tx_data_valid_i,
-    input wire [3*17-1:0] rru_tx_data_17b_i,
+    input wire [NrOfRrus-1:0] rru_tx_data_valid_i,
+    input wire [NrOfRrus*17-1:0] rru_tx_data_17b_i,
     input wire tx_data_load_word_i,
     input wire [7:0] checksum_i,
 
     output wire start_checksum_o,
-    output wire [2:0] rru_tx_data_load_o,
+    output wire [NrOfRrus-1:0] rru_tx_data_load_o,
     output wire [15:0] tx_data_16b_o
 );
   // tmrg default triplicate
 
   // signals
-  reg  [15:0] tx_data_16b_next;
+  reg [15:0] tx_data_16b_next;
   wire [15:0] tx_data_16b_nextVoted = tx_data_16b_next;
 
-  reg  [ 2:0] rru_tx_data_load_next;
-  wire [ 2:0] rru_tx_data_load_nextVoted = rru_tx_data_load_next;
+  reg [NrOfRrus-1:0] rru_tx_data_load_next;
+  wire [NrOfRrus-1:0] rru_tx_data_load_nextVoted = rru_tx_data_load_next;
 
   reg [1:0] region_beign_read, region_beign_read_next;
   wire [1:0] region_beign_read_nextVoted = region_beign_read_next;
@@ -69,10 +71,10 @@ module tru_sm (
   reg [1:0] sm_state, sm_state_next;
   wire [1:0] sm_state_nextVoted = sm_state_next;
 
-  reg [2:0] region_complete, region_complete_next;
-  wire [2:0] region_complete_nextVoted = region_complete_next;
+  reg [NrOfRrus-1:0] region_complete, region_complete_next;
+  wire [NrOfRrus-1:0] region_complete_nextVoted = region_complete_next;
 
-  reg [2:0] rru_tx_data_load;
+  reg [NrOfRrus-1:0] rru_tx_data_load;
 
   reg [15:0] tx_data_16b;
   reg start_checksum;
@@ -106,7 +108,7 @@ module tru_sm (
 
       start_checksum_next = 1'b1;
       change_region_next = 1'b0;
-      rru_tx_data_load_next = 3'd0;
+      rru_tx_data_load_next = {NrOfRrus{1'b0}};
       tx_data_16b_next = 16'hBEEF;
       region_complete_next = region_complete;
       frame_counter_read_next = frame_counter_read;
@@ -119,8 +121,8 @@ module tru_sm (
 
           if (!(rru_tx_data_valid_i == 0)) begin
             frame_counter_read_next = frame_counter_read + 1;
-            //analize which regions are empty to skip them
-            for (int i = 0; i < 3; i++) begin
+            //analyze which regions are empty to skip them
+            for (int i = 0; i < NrOfRrus; i++) begin
               if (rru_tx_data_17b_i[16+i*17-:2] == 2'b11) begin
                 region_complete_next[i] = 3'd1;
                 if (rru_tx_data_17b_i[i*17+:1] == 1'b1) data_lost = 1'b1;
@@ -148,7 +150,7 @@ module tru_sm (
         end
 
         Data: begin
-          rru_tx_data_load_next = {{2{1'b0}}, 1'b1} << region_beign_read;
+          rru_tx_data_load_next = {{(NrOfRrus - 1) {1'b0}}, 1'b1} << region_beign_read;
           if (control_bits == 2'b01) begin
             region_complete_next[region_beign_read] = 1'b1;
             if (&(region_complete | rru_tx_data_load_next)) begin
@@ -224,9 +226,9 @@ module tru_sm (
       end  //Continue reading the frame in the following region
       else begin
 
-        for (int j = 0; j < 3; j++) begin
+        for (int j = 0; j < NrOfRrus; j++) begin
           region_checked = j + region_beign_read + 1;
-          if (region_checked >= 4'd3) region_checked = region_checked - 3;
+          if (region_checked >= NrOfRrus) region_checked = region_checked - NrOfRrus;
           if (!region_complete[region_checked]) begin
             if (!complete) begin
               region_beign_read_next = region_checked;
@@ -249,7 +251,7 @@ module tru_sm (
   always @(posedge clk_i) begin
     if (rst_i) begin
       tx_data_16b <= {16{1'b0}};
-      rru_tx_data_load <= 3'd0;
+      rru_tx_data_load <= {NrOfRrus{1'b0}};
 
       region_beign_read <= 2'b10;
       region_beign_read_following <= 2'b10;
@@ -288,6 +290,6 @@ module tru_sm (
   assign start_checksum_o = start_checksum;
   assign tx_data_16b_o = tx_data_16b;
 
-  assign rru_tx_data_load_o = rru_tx_data_load & {3{tx_data_load_word_delayed}};
+  assign rru_tx_data_load_o = rru_tx_data_load & {NrOfRrus{tx_data_load_word_delayed}};
 
 endmodule
