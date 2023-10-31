@@ -13,7 +13,7 @@ The block diagram below depicts a brief overview of the pm and sc interfaces (fo
 As shown, the user sends data to a slow control block at physical layer (sc_phy or pm_phy) which is placed at left end cap. Then, the sc_phy (or pm_phy) block transmits the received data/command to the proper endpoint (sc_endpoint or pm_endpoint) and receives back the response from the endpoints. In what follows, the architecture of the sc_phy block is described in a more detailed way.
 
 ## Slow Control Physical layer
-The sc_phy block receives write input data from the outer world with a slow rate (e.g., 2.5MHz). However, those data are not aligned with the internal fast clock at 160MHz; and thus one of the primary goals of the sc_phy is to correctly receive the data and align them with the slow clock (e.g., 2.5MHz) which is used off-chip to send the write data. After aligning the write input data with the slow clock, the next step is to transimt the write data along with the slow clock to the endpoints (at readout periphery or power-management/unit-bias). Moreover, the sc_phy receives the reply from the endpoints and sends the corresponding data to the user off-chip.
+The sc_phy block receives write input data from the outer world with a slow rate (e.g., 2.5MHz). However, those data are not aligned with the internal fast clock at 160MHz; and thus one of the primary goals of the sc_phy is to correctly receive the data and align them with the slow clock (e.g., 2.5MHz) which is used off-chip to send the write data. After aligning the write input data with the slow clock, the next step is to transmit the write data along with the slow clock to the endpoints (at readout periphery or power-management/unit-bias). Moreover, the sc_phy receives the reply from the endpoints and sends the corresponding data to the user off-chip.
 
 The high-level architecture of the sc_phy block is depicted in the block diagram below:
 ![](./figures/slow_control/sc_phy_bd.png)
@@ -30,7 +30,7 @@ while the following table shows the input and outputs signals of the sc_phy alon
 
 
 ### Manchester encoding
-Manchester coding is utilized to communicate with the outter world. Therefore, the binary data received (i.e., wr_i) and sent (i.e., rd_o) off-chip are not transmitted as nrz, but they follow the manchster coding technique expained below:
+Manchester coding is utilized to communicate with the outter world. Therefore, the binary data received (i.e., wr_i) and sent (i.e., rd_o) off-chip are not transmitted as nrz, but they follow the manchester coding technique explained below:
 
 - Logical '0' is encoded as a fall tranzision (1 -> 0), i.e., from high to low ![](./figures/slow_control/manc_code_ft.png)
 - Logical '1' is encoded as a rise tranzision (0 -> 1), i.e., from low to high ![](./figures/slow_control/manc_code_rt.png)
