@@ -1,0 +1,39 @@
+""" Manifest for lpgbt_rx_uvc """
+from tmake import env
+
+env (
+    name = "lpgbt_rx_uvc",
+    desc = "UVC for lpGBT style RX",
+    vrf_files = [
+        "sv/lpgbt_data_path/from_lpgbt_repo/descrambler51bitOrder49.v",
+        "sv/lpgbt_data_path/from_lpgbt_repo/descrambler58bitOrder58.v",
+        "sv/lpgbt_data_path/from_lpgbt_repo/descrambler60bitOrder58.v",
+        "sv/lpgbt_data_path/from_lpgbt_repo/descrambler53bitOrder49.v",
+        "sv/lpgbt_data_path/from_lpgbt_repo/mockupDataRouter.v",
+        "sv/lpgbt_data_path/from_lpgbt_repo/gf_add_4_mockup.v",
+        "sv/lpgbt_data_path/from_lpgbt_repo/gf_add_5_mockup.v",
+        "sv/lpgbt_data_path/from_lpgbt_repo/gf_inv_4_mockup.v",
+        "sv/lpgbt_data_path/from_lpgbt_repo/gf_inv_5_mockup.v",
+        "sv/lpgbt_data_path/from_lpgbt_repo/gf_log_4_mockup.v",
+        "sv/lpgbt_data_path/from_lpgbt_repo/gf_log_5_mockup.v",
+        "sv/lpgbt_data_path/from_lpgbt_repo/gf_multBy2_4_mockup.v",
+        "sv/lpgbt_data_path/from_lpgbt_repo/gf_multBy2_5_mockup.v",
+        "sv/lpgbt_data_path/from_lpgbt_repo/gf_mult_4_mockup.v",
+        "sv/lpgbt_data_path/from_lpgbt_repo/gf_mult_5_mockup.v",
+        "sv/lpgbt_data_path/from_lpgbt_repo/rs_decoder_N15K13_mockup.v",
+        "sv/lpgbt_data_path/from_lpgbt_repo/rs_decoder_N31K29_mockup.v",
+        "sv/lpgbt_data_path/from_lpgbt_repo/upLinkDeinterleaver_mockup.v",
+        "sv/lpgbt_data_path/from_lpgbt_repo/upLinkDescrambler_mockup.v",
+        "sv/lpgbt_data_path/from_lpgbt_repo/upLinkFECDecoder_mockup.v",
+
+        "sv/lpgbt_data_path/lpgbt_rx_cdr.sv",
+        "sv/lpgbt_data_path/lpgbt_rx_frame_recovery.sv",
+        "sv/lpgbt_data_path/lpgbt_data_path.sv",
+        "sv/lpgbt_rx_if.sv",
+        "sv/lpgbt_rx_ti.sv",
+    ],
+    vrf_incdirs = [
+        "sv",
+    ],
+    vrf_framework = "uvm"
+)

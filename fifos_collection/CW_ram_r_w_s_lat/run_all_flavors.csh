@@ -1,6 +1,6 @@
 #!/bin/tcsh -e
 
-rm -rf implemetation config
+rm -rf implementation config
 
 # running one at a time
 

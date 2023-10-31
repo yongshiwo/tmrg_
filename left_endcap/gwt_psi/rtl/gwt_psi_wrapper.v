@@ -34,5 +34,4 @@ module gwt_psi_wrapper (
       .driver_out(data_out_o),
       ._driver_out(data_out_bar_o)
   );
-
 endmodule

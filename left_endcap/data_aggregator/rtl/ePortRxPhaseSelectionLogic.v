@@ -199,12 +199,14 @@ module ePortRxPhaseSelectionLogic (
     if (reset_channel_i) pssm_clock_gate = 1'b1;  // needed for fixed mode to update lock
   end
 
+  // clock gating for phase selection state machine
   wire clk_40_ipssm;
-  S2CGCLRD4 cg (
-      .CK (clk_40_i),
-      .GCK(clk_40_ipssm),
-      .E  (pssm_clock_gate)
-  );
+  reg  enable_flop;
+
+  always @(negedge clk_40_i) begin
+    enable_flop <= pssm_clock_gate;
+  end
+  assign clk_40_ipssm = clk_40_i & enable_flop;
 
   ePortRxPhaseSelectionStateMachine eprxpssm (
       // Clocks inputs:

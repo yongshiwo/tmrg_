@@ -22,6 +22,7 @@
  *  History:
  *  2016/06/08 Szymon Kulis  : Created
  *  2023/06/20 Piotr Dorosz  : Adapted for MOSAIX
+ *  2023/09/28 Piotr Dorosz  : Placed 24 delay lines inside
  *
  **/
 
@@ -30,33 +31,109 @@ module PhaseGenWrapper (
     //    input          VDD,
     //    input          VSS,
     // Sampling clock
-    input [3:0] sampling_clocks_i,
+    input [3:0] sampling_clocks_lr0_i,
+    input [3:0] sampling_clocks_lr1_i,
+    input [3:0] sampling_clocks_lr2_i,
+    input [3:0] sampling_clocks_lr3_i,
+    input [3:0] sampling_clocks_lr4_i,
+    input [3:0] sampling_clocks_lr5_i,
 
-    // Delay line controll
-    input        ch0_bias_enable_i,         // to be assigned
-    input        ch1_bias_enable_i,         // to be assigned
-    input        ch2_bias_enable_i,         // to be assigned
-    input        ch3_bias_enable_i,         // to be assigned
-    input [14:0] ch0_cell_enable_i,         // to be assigned
-    input [14:0] ch1_cell_enable_i,         // to be assigned
-    input [14:0] ch2_cell_enable_i,         // to be assigned
-    input [14:0] ch3_cell_enable_i,         // to be assigned
-    input [14:0] ch0_cell_buffer_enable_i,  // to be assigned
-    input [14:0] ch1_cell_buffer_enable_i,  // to be assigned
-    input [14:0] ch2_cell_buffer_enable_i,  // to be assigned
-    input [14:0] ch3_cell_buffer_enable_i,  // to be assigned
+    // Delay line control
+    input [3:0] enable_lr0_i,  // to be assigned
+    input [3:0] enable_lr1_i,  // to be assigned
+    input [3:0] enable_lr2_i,  // to be assigned
+    input [3:0] enable_lr3_i,  // to be assigned
+    input [3:0] enable_lr4_i,  // to be assigned
+    input [3:0] enable_lr5_i,  // to be assigned
+
+    // Delay line enable signals LR0
+    input [14:0] ch0_cell_enable_lr0_i,  // to be assigned
+    input [14:0] ch1_cell_enable_lr0_i,  // to be assigned
+    input [14:0] ch2_cell_enable_lr0_i,  // to be assigned
+    input [14:0] ch3_cell_enable_lr0_i,  // to be assigned
+    input [14:0] ch0_cell_buffer_enable_lr0_i,  // to be assigned
+    input [14:0] ch1_cell_buffer_enable_lr0_i,  // to be assigned
+    input [14:0] ch2_cell_buffer_enable_lr0_i,  // to be assigned
+    input [14:0] ch3_cell_buffer_enable_lr0_i,  // to be assigned
+    // Delay line enable signals LR1
+    input [14:0] ch0_cell_enable_lr1_i,  // to be assigned
+    input [14:0] ch1_cell_enable_lr1_i,  // to be assigned
+    input [14:0] ch2_cell_enable_lr1_i,  // to be assigned
+    input [14:0] ch3_cell_enable_lr1_i,  // to be assigned
+    input [14:0] ch0_cell_buffer_enable_lr1_i,  // to be assigned
+    input [14:0] ch1_cell_buffer_enable_lr1_i,  // to be assigned
+    input [14:0] ch2_cell_buffer_enable_lr1_i,  // to be assigned
+    input [14:0] ch3_cell_buffer_enable_lr1_i,  // to be assigned
+    // Delay line enable signals LR2
+    input [14:0] ch0_cell_enable_lr2_i,  // to be assigned
+    input [14:0] ch1_cell_enable_lr2_i,  // to be assigned
+    input [14:0] ch2_cell_enable_lr2_i,  // to be assigned
+    input [14:0] ch3_cell_enable_lr2_i,  // to be assigned
+    input [14:0] ch0_cell_buffer_enable_lr2_i,  // to be assigned
+    input [14:0] ch1_cell_buffer_enable_lr2_i,  // to be assigned
+    input [14:0] ch2_cell_buffer_enable_lr2_i,  // to be assigned
+    input [14:0] ch3_cell_buffer_enable_lr2_i,  // to be assigned
+    // Delay line enable signals LR3
+    input [14:0] ch0_cell_enable_lr3_i,  // to be assigned
+    input [14:0] ch1_cell_enable_lr3_i,  // to be assigned
+    input [14:0] ch2_cell_enable_lr3_i,  // to be assigned
+    input [14:0] ch3_cell_enable_lr3_i,  // to be assigned
+    input [14:0] ch0_cell_buffer_enable_lr3_i,  // to be assigned
+    input [14:0] ch1_cell_buffer_enable_lr3_i,  // to be assigned
+    input [14:0] ch2_cell_buffer_enable_lr3_i,  // to be assigned
+    input [14:0] ch3_cell_buffer_enable_lr3_i,  // to be assigned
+    // Delay line enable signals LR4
+    input [14:0] ch0_cell_enable_lr4_i,  // to be assigned
+    input [14:0] ch1_cell_enable_lr4_i,  // to be assigned
+    input [14:0] ch2_cell_enable_lr4_i,  // to be assigned
+    input [14:0] ch3_cell_enable_lr4_i,  // to be assigned
+    input [14:0] ch0_cell_buffer_enable_lr4_i,  // to be assigned
+    input [14:0] ch1_cell_buffer_enable_lr4_i,  // to be assigned
+    input [14:0] ch2_cell_buffer_enable_lr4_i,  // to be assigned
+    input [14:0] ch3_cell_buffer_enable_lr4_i,  // to be assigned
+    // Delay line enable signals LR5
+    input [14:0] ch0_cell_enable_lr5_i,  // to be assigned
+    input [14:0] ch1_cell_enable_lr5_i,  // to be assigned
+    input [14:0] ch2_cell_enable_lr5_i,  // to be assigned
+    input [14:0] ch3_cell_enable_lr5_i,  // to be assigned
+    input [14:0] ch0_cell_buffer_enable_lr5_i,  // to be assigned
+    input [14:0] ch1_cell_buffer_enable_lr5_i,  // to be assigned
+    input [14:0] ch2_cell_buffer_enable_lr5_i,  // to be assigned
+    input [14:0] ch3_cell_buffer_enable_lr5_i,  // to be assigned
 
     // Delay lines inputs:
-    input ch0_i,
-    input ch1_i,
-    input ch2_i,
-    input ch3_i,
+    input [3:0] serial_data_lr0_i,
+    input [3:0] serial_data_lr1_i,
+    input [3:0] serial_data_lr2_i,
+    input [3:0] serial_data_lr3_i,
+    input [3:0] serial_data_lr4_i,
+    input [3:0] serial_data_lr5_i,
 
     // Delay line outputs
-    output [14:0] ch0_o,
-    output [14:0] ch1_o,
-    output [14:0] ch2_o,
-    output [14:0] ch3_o
+    output [14:0] gen_phases_ch0_lr0_o,
+    output [14:0] gen_phases_ch1_lr0_o,
+    output [14:0] gen_phases_ch2_lr0_o,
+    output [14:0] gen_phases_ch3_lr0_o,
+    output [14:0] gen_phases_ch0_lr1_o,
+    output [14:0] gen_phases_ch1_lr1_o,
+    output [14:0] gen_phases_ch2_lr1_o,
+    output [14:0] gen_phases_ch3_lr1_o,
+    output [14:0] gen_phases_ch0_lr2_o,
+    output [14:0] gen_phases_ch1_lr2_o,
+    output [14:0] gen_phases_ch2_lr2_o,
+    output [14:0] gen_phases_ch3_lr2_o,
+    output [14:0] gen_phases_ch0_lr3_o,
+    output [14:0] gen_phases_ch1_lr3_o,
+    output [14:0] gen_phases_ch2_lr3_o,
+    output [14:0] gen_phases_ch3_lr3_o,
+    output [14:0] gen_phases_ch0_lr4_o,
+    output [14:0] gen_phases_ch1_lr4_o,
+    output [14:0] gen_phases_ch2_lr4_o,
+    output [14:0] gen_phases_ch3_lr4_o,
+    output [14:0] gen_phases_ch0_lr5_o,
+    output [14:0] gen_phases_ch1_lr5_o,
+    output [14:0] gen_phases_ch2_lr5_o,
+    output [14:0] gen_phases_ch3_lr5_o
 );
 
   // -------------------------------------------------------------------------- //
@@ -65,30 +142,115 @@ module PhaseGenWrapper (
   // tmrg default do_not_triplicate
   // -------------------------------------------------------------------------- //
 
-  wire [3:0] ch_all_in;
-  assign ch_all_in[3] = ch3_i;
-  assign ch_all_in[2] = ch2_i;
-  assign ch_all_in[1] = ch1_i;
-  assign ch_all_in[0] = ch0_i;
-  // verilog_lint: waive-start unpacked-dimensions-range-ordering
-  wire [14:0] ch_all_out[3:0];
+  phase_generator phase_generator (
+      // Sampling clocks
+      .sampling_clocks_lr0_i(sampling_clocks_lr0_i),
+      .sampling_clocks_lr1_i(sampling_clocks_lr1_i),
+      .sampling_clocks_lr2_i(sampling_clocks_lr2_i),
+      .sampling_clocks_lr3_i(sampling_clocks_lr3_i),
+      .sampling_clocks_lr4_i(sampling_clocks_lr4_i),
+      .sampling_clocks_lr5_i(sampling_clocks_lr5_i),
 
-  genvar i;
-  generate
-    for (i = 0; i < 4; i = i + 1) begin : g_delay_line
-      delay_line #(
-          .Width(28)
-      ) dl (
-          .delay_line_i(ch_all_in[i]),
-          .sampling_clock_i(sampling_clocks_i[i]),
-          .taps_o(ch_all_out[i])
-      );
-    end
-  endgenerate
+      // Delay line control
+      .enable_lr0_i(enable_lr0_i),
+      .enable_lr1_i(enable_lr1_i),
+      .enable_lr2_i(enable_lr2_i),
+      .enable_lr3_i(enable_lr3_i),
+      .enable_lr4_i(enable_lr4_i),
+      .enable_lr5_i(enable_lr5_i),
 
-  assign ch0_o = ch_all_out[0];
-  assign ch1_o = ch_all_out[1];
-  assign ch2_o = ch_all_out[2];
-  assign ch3_o = ch_all_out[3];
+      .ch0_cell_enable_lr0_i(ch0_cell_enable_lr0_i),
+      .ch1_cell_enable_lr0_i(ch1_cell_enable_lr0_i),
+      .ch2_cell_enable_lr0_i(ch2_cell_enable_lr0_i),
+      .ch3_cell_enable_lr0_i(ch3_cell_enable_lr0_i),
+      .ch0_cell_buffer_enable_lr0_i(ch0_cell_buffer_enable_lr0_i),
+      .ch1_cell_buffer_enable_lr0_i(ch1_cell_buffer_enable_lr0_i),
+      .ch2_cell_buffer_enable_lr0_i(ch2_cell_buffer_enable_lr0_i),
+      .ch3_cell_buffer_enable_lr0_i(ch3_cell_buffer_enable_lr0_i),
+
+      .ch0_cell_enable_lr1_i(ch0_cell_enable_lr1_i),
+      .ch1_cell_enable_lr1_i(ch1_cell_enable_lr1_i),
+      .ch2_cell_enable_lr1_i(ch2_cell_enable_lr1_i),
+      .ch3_cell_enable_lr1_i(ch3_cell_enable_lr1_i),
+      .ch0_cell_buffer_enable_lr1_i(ch0_cell_buffer_enable_lr1_i),
+      .ch1_cell_buffer_enable_lr1_i(ch1_cell_buffer_enable_lr1_i),
+      .ch2_cell_buffer_enable_lr1_i(ch2_cell_buffer_enable_lr1_i),
+      .ch3_cell_buffer_enable_lr1_i(ch3_cell_buffer_enable_lr1_i),
+
+      .ch0_cell_enable_lr2_i(ch0_cell_enable_lr2_i),
+      .ch1_cell_enable_lr2_i(ch1_cell_enable_lr2_i),
+      .ch2_cell_enable_lr2_i(ch2_cell_enable_lr2_i),
+      .ch3_cell_enable_lr2_i(ch3_cell_enable_lr2_i),
+      .ch0_cell_buffer_enable_lr2_i(ch0_cell_buffer_enable_lr2_i),
+      .ch1_cell_buffer_enable_lr2_i(ch1_cell_buffer_enable_lr2_i),
+      .ch2_cell_buffer_enable_lr2_i(ch2_cell_buffer_enable_lr2_i),
+      .ch3_cell_buffer_enable_lr2_i(ch3_cell_buffer_enable_lr2_i),
+
+      .ch0_cell_enable_lr3_i(ch0_cell_enable_lr3_i),
+      .ch1_cell_enable_lr3_i(ch1_cell_enable_lr3_i),
+      .ch2_cell_enable_lr3_i(ch2_cell_enable_lr3_i),
+      .ch3_cell_enable_lr3_i(ch3_cell_enable_lr3_i),
+      .ch0_cell_buffer_enable_lr3_i(ch0_cell_buffer_enable_lr3_i),
+      .ch1_cell_buffer_enable_lr3_i(ch1_cell_buffer_enable_lr3_i),
+      .ch2_cell_buffer_enable_lr3_i(ch2_cell_buffer_enable_lr3_i),
+      .ch3_cell_buffer_enable_lr3_i(ch3_cell_buffer_enable_lr3_i),
+
+      .ch0_cell_enable_lr4_i(ch0_cell_enable_lr4_i),
+      .ch1_cell_enable_lr4_i(ch1_cell_enable_lr4_i),
+      .ch2_cell_enable_lr4_i(ch2_cell_enable_lr4_i),
+      .ch3_cell_enable_lr4_i(ch3_cell_enable_lr4_i),
+      .ch0_cell_buffer_enable_lr4_i(ch0_cell_buffer_enable_lr4_i),
+      .ch1_cell_buffer_enable_lr4_i(ch1_cell_buffer_enable_lr4_i),
+      .ch2_cell_buffer_enable_lr4_i(ch2_cell_buffer_enable_lr4_i),
+      .ch3_cell_buffer_enable_lr4_i(ch3_cell_buffer_enable_lr4_i),
+
+      .ch0_cell_enable_lr5_i(ch0_cell_enable_lr5_i),
+      .ch1_cell_enable_lr5_i(ch1_cell_enable_lr5_i),
+      .ch2_cell_enable_lr5_i(ch2_cell_enable_lr5_i),
+      .ch3_cell_enable_lr5_i(ch3_cell_enable_lr5_i),
+      .ch0_cell_buffer_enable_lr5_i(ch0_cell_buffer_enable_lr5_i),
+      .ch1_cell_buffer_enable_lr5_i(ch1_cell_buffer_enable_lr5_i),
+      .ch2_cell_buffer_enable_lr5_i(ch2_cell_buffer_enable_lr5_i),
+      .ch3_cell_buffer_enable_lr5_i(ch3_cell_buffer_enable_lr5_i),
+
+      // Delay lines inputs:
+      .serial_data_lr0_i(serial_data_lr0_i),
+      .serial_data_lr1_i(serial_data_lr1_i),
+      .serial_data_lr2_i(serial_data_lr2_i),
+      .serial_data_lr3_i(serial_data_lr3_i),
+      .serial_data_lr4_i(serial_data_lr4_i),
+      .serial_data_lr5_i(serial_data_lr5_i),
+
+      // Delay line outputs
+      .gen_phases_ch0_lr0_o(gen_phases_ch0_lr0_o),
+      .gen_phases_ch1_lr0_o(gen_phases_ch1_lr0_o),
+      .gen_phases_ch2_lr0_o(gen_phases_ch2_lr0_o),
+      .gen_phases_ch3_lr0_o(gen_phases_ch3_lr0_o),
+
+      .gen_phases_ch0_lr1_o(gen_phases_ch0_lr1_o),
+      .gen_phases_ch1_lr1_o(gen_phases_ch1_lr1_o),
+      .gen_phases_ch2_lr1_o(gen_phases_ch2_lr1_o),
+      .gen_phases_ch3_lr1_o(gen_phases_ch3_lr1_o),
+
+      .gen_phases_ch0_lr2_o(gen_phases_ch0_lr2_o),
+      .gen_phases_ch1_lr2_o(gen_phases_ch1_lr2_o),
+      .gen_phases_ch2_lr2_o(gen_phases_ch2_lr2_o),
+      .gen_phases_ch3_lr2_o(gen_phases_ch3_lr2_o),
+
+      .gen_phases_ch0_lr3_o(gen_phases_ch0_lr3_o),
+      .gen_phases_ch1_lr3_o(gen_phases_ch1_lr3_o),
+      .gen_phases_ch2_lr3_o(gen_phases_ch2_lr3_o),
+      .gen_phases_ch3_lr3_o(gen_phases_ch3_lr3_o),
+
+      .gen_phases_ch0_lr4_o(gen_phases_ch0_lr4_o),
+      .gen_phases_ch1_lr4_o(gen_phases_ch1_lr4_o),
+      .gen_phases_ch2_lr4_o(gen_phases_ch2_lr4_o),
+      .gen_phases_ch3_lr4_o(gen_phases_ch3_lr4_o),
+
+      .gen_phases_ch0_lr5_o(gen_phases_ch0_lr5_o),
+      .gen_phases_ch1_lr5_o(gen_phases_ch1_lr5_o),
+      .gen_phases_ch2_lr5_o(gen_phases_ch2_lr5_o),
+      .gen_phases_ch3_lr5_o(gen_phases_ch3_lr5_o)
+  );
 
 endmodule

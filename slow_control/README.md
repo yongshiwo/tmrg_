@@ -1,6 +1,6 @@
 # Slow Control
 
-This directory contains all the collaterals related to MOSAIX slow control. Most of the collaterals are generated from the RDL desciption of address map. Following is the list of generated files:
+This directory contains all the collaterals related to MOSAIX slow control. Most of the collaterals are generated from the RDL description of address map. Following is the list of generated files:
 
 1. `rtl/gen/*_regs.sv` : RTL for registers in the endpoint
 2. `rtl/gen/*_endpoint.sv` : RTL for the endpoint
