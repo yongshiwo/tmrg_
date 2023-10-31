@@ -14,6 +14,9 @@ extra_css:
   - stylesheets/fonts.css
 
 markdown_extensions:
+  - def_list
+  - pymdownx.tasklist:
+      custom_checkbox: true
   - attr_list
   - pymdownx.highlight:
       anchor_linenums: true

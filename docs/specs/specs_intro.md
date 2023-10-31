@@ -25,10 +25,10 @@ A list of the subchapter description is below. The description is not extensive 
 - The [Powering scheme](../specs_powering_scheme) chapter ...
 - The [Periphery](../specs_periphery) chapter ...
 - The [Hit Data Readout](../specs_hit_data_readout) chapter ...
-- The Matrices chapter is subdivided in several:
-  - The [Pixel Matrix](../specs_pixel_matrix)
-  - The [Double Column](../specs_double_column)
-  - The [Pixel](../specs_pixel)
+- The Matrices chapter is divided in several subchapters:
+    * The [Pixel Matrix](../specs_pixel_matrix)
+    * The [Double Column](../specs_double_column)
+    * The [Pixel](../specs_pixel)
 - The [Unit Bias](../specs_unit_bias)
 - The [On-chip communication](../specs_sbb)
 - The [Slow Control](../slow_control)
