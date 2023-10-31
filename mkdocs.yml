@@ -43,19 +43,20 @@ nav:
     - Left endcap:
       - Introduction: specs/specs_lec.md
       - LEC data router: specs/specs_lec_data_router.md
+    - GWT-PSI: specs/specs_gwt_psi.md
+    - lpGBT-tx: specs/specs_lpgbttx.md
     - Right endcap:  specs/specs_rec.md
+    - Repeated Sensor Unit: specs/specs_rsu.md
     - Tile: specs/specs_tiles.md
-    - Hit Data Readout: specs/specs_hit_data_readout.md
-    - Unit Bias: specs/specs_unit_bias.md
-    - Periphery: specs/specs_periphery.md
     - Powering scheme: specs/specs_powering_scheme.md
+    - Periphery: specs/specs_periphery.md
+    - Hit Data Readout: specs/specs_hit_data_readout.md
     - Matrices:
       - Pixel Matrix: specs/specs_pixel_matrix.md
       - Double Column: specs/specs_double_column.md
       - Pixel:  specs/specs_pixel.md
+    - Unit Bias: specs/specs_unit_bias.md
     - On-chip communication: specs/specs_sbb.md
-    - GWT-PSI: specs/specs_gwt_psi.md
-    - lpGBT-tx: specs/lpgbttx.md
     - Slow Control: specs/slow_control.md
     - Design-for-manufacturing: specs/specs_dfm.md
     - Radiation hardness: specs/specs_radhard.md
@@ -63,7 +64,6 @@ nav:
     - Functional verification: specs/specs_functional_verification.md
 
   - Endpoints Register Map:
-    - Slow Control: slow_control_intro.md
     - Chip Control:
       - LEC: gen/sc_lec_regs.md
       - LEC data aggregators: gen/sc_data_aggregator_regs.md
