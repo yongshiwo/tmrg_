@@ -9,14 +9,14 @@ Data routing scheme needs to be chosen for the following reasons:
   - Optical fiber gets broken and cannot be replaced
   - VTRx+ channel driver is damaged and operate below requirements
   - VTRx+ module (4 links) fails and cannot be replaced
-- Gurantee maximum data rate in LEC (160 Mb/s x 144 + encoding)
+- Guarantee maximum data rate in LEC (160 Mb/s x 144 + encoding)
 
 ## Design guidelines
 - 144 x 160 Mb/s = 23.04 Gb/s of input data rate
 - 24 x 4 bit @ 40 MHz = 3.84 Gb/s per group (data aggregator)
 - We have 8 available serializers:
-  - 5.12 Gb/s mode: 8 x 5.12 Gb/s = 40.96 Gb/s available data bandwith
-  - 10.24 Gb/s mode: 8 x 10.24 Gb/s = 81.92 Gb/s available data bandwith
+  - 5.12 Gb/s mode: 8 x 5.12 Gb/s = 40.96 Gb/s available data bandwidth
+  - 10.24 Gb/s mode: 8 x 10.24 Gb/s = 81.92 Gb/s available data bandwdith
   - To send all data off-chip without splitting the groups we need 6 links (5.12 Gb mode) or 3 links (10.24 Gb mode)
   - Therefore we have redundancy of 2 or 5 links (depending on the mode) that can be turned off (if not needed) or rerouted (if any of the links gets damaged)
 
@@ -45,7 +45,7 @@ Data routing scheme needs to be chosen for the following reasons:
 ### Specifications:
 - **data_router** operates in parallel for each **frame_storage** to ensure maximum data rate
 - **data_router** is responsible for keeping track of which **hi speed channel** is busy to propagate data frame to an available link. **hi_speed_link** does not know where the data comes from.
-- Data frame cannot be splitted between **hi_speed_channels**. Only full frame is sent to a given output link.
+- Data frame cannot be split between **hi_speed_channels**. Only full frame is sent to a given output link.
 
 ### Pros
 - Maximizes redundancy: can potentially deal with the loss of a complete VTRx+ module (must be simulated and proven)
@@ -59,6 +59,13 @@ Data routing scheme needs to be chosen for the following reasons:
 - Simulations required to ensure how black events are dealt with with various numbers of links available
 
 ## FEC5 vs FEC12
+
+### Measurements
+![](figures/lec_fec_compare.png)
+- Blue curve is a FEC counter (FEC/Bits)
+- Green curve is BER (Error/Bits)
+The FEC coding gain is calculated by comparing the first occurrence of errors with FEC.
+
 
 ### On-chip links per lpGBT encoder
 lpGBT encoder has data space available dependent on speed mode and chosen FEC mode. Each input link sends 4 bits @ 40 MHz. One lpGBT encoder can handle data from the following number of links:
