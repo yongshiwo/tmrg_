@@ -182,6 +182,7 @@ if ( $INSTALL_VENV ) then
   venv/bin/pip install pylint
   venv/bin/pip install mako
   venv/bin/pip install systemrdl-compiler
+  venv/bin/pip install peakrdl-uvm
 
   # install verible
   rm -rf tools/verible
