@@ -30,7 +30,7 @@ module frame_sm (
     input wire frame_pulse_i,
     input wire [3:0] frame_counter_i,
     input wire cfg_rru_mode_i,  // 0 -> frame crop, 1 -> frame drop
-    input wire [2:0] any_valid_hit_region_i,  // any valid hit in the entire power unit
+    input wire any_valid_hit_in_matrix_i,  // any valid hit in the matrix
     output wire [3:0] commited_frame_o,
     output wire pe_frame_pulse_global_o,  // gated frame pulse to the PE
     output wire pe_clear_intg_global_o,  // gated general intg clear
@@ -58,7 +58,7 @@ module frame_sm (
   wire [15:0] commited_frame_nextVoted = commited_frame_next;
 
 
-  // States of frame statemachine, for controling current status of frame
+  // States of frame statemachine, for controlling current status of frame
   localparam bit [2:0] Idle = 3'b000;
   localparam bit [2:0] Waiting = 3'b001;
   localparam bit [2:0] FramePulse = 3'b010;
@@ -112,7 +112,7 @@ module frame_sm (
       Reading: begin
         pe_frame_pulse_next = 1'b0;
 
-        //In case there was a strobe skiped, the state machine must write a Header and a Trailer in the FIFO to denote the missed strobe.
+        //In case there was a strobe skipped, the state machine must write a Header and a Trailer in the FIFO to denote the missed strobe.
         if (frame_pulse_i && cfg_rru_mode_i) begin
           sm_frame_count_state_next = ClearingIntgReg;
           pe_clear_intg_next = 1'b1;
@@ -170,7 +170,7 @@ module frame_sm (
     end
   end
 
-  assign any_valid_hit_global = |any_valid_hit_region_i;
+  assign any_valid_hit_global = any_valid_hit_in_matrix_i;
 
   assign commited_frame_o = commited_frame;
 

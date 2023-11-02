@@ -1,0 +1,128 @@
+addrmap sc_data_aggregator {
+    name = "Data aggregator endpoint registers on SC bus";
+    default sw = rw;
+    default hw = r;
+    default regwidth = 16;
+
+    reg {
+        field {
+            desc = "Each bit enables one channel from 16-1 range in data aggregator.";
+        } ch_16_1[16] = 16'hFFFF;
+    } enable_channel_16_1_cfg;
+
+    reg {
+        field {
+            desc = "Each bit enables one channel from 16-1 range in data aggregator.";
+        } ch_24_17[8] = 8'hFF;
+    } enable_channel_24_17_cfg;
+
+    reg {
+        field {
+            desc = "Sets tracking mode for 6 line receivers (2 bits per 1 line receiver): 2'd0 - FixedPhase; 2'd1 - AutoStartup; 2'd2 - Continuous; 2'd3 - ContinousInitialPhase.";
+        } lr_all[12] = 12'b0101_0101_0101;
+    } track_mode_cfg;
+
+    reg {
+        <% for( $m = 1; $m <= 4; $m += 1 ) { %>
+        field {
+            desc = "Each bit corresponds to single channel in line receiver. When asserted it forces the channel to re-start phase locking process.";
+        } lr<%=$m%>[4] = 4'b0000;
+        <% } %>
+    } train_channel_4_1_cfg;
+
+    reg {
+        <% for( $m = 5; $m <= 6; $m += 1 ) { %>
+        field {
+            desc = "Each bit corresponds to single channel in line receiver. When asserted it forces the channel to re-start phase locking process.";
+        } lr<%=$m%>[4] = 4'b0000;
+        <% } %>
+    } train_channel_6_5_cfg;
+
+    <% for( $m = 1; $m <= 6; $m += 1 ) { %>
+    reg {
+        field {
+            desc = "Set initial phase for channels in line receiver. Each 4 bit nibble corresponds to a single channel.";
+        } lr<%=$m%>[16] = 16'b0010_0010_0010_0010;
+    } phase_set_lr<%=$m%>_cfg;
+    <% } %>
+
+    reg {
+        field {
+            desc = "Enables data gating in data aggregator";
+        } data_gating_en[1] = 1'b1;
+        field {
+            desc = "When asserted it prevents data aggregator from unlock in the continuous tracking mode";
+        } re_init_en[1] = 1'b1;
+    } control_cfg;
+
+    reg {
+        field {
+            desc = "Sets the counter for prbs checker";
+        } prbs_cnt[4] = 4'hF;
+        field {
+            desc = "Each bit sets the prbs mode for one line receiver: {lr6, lr5, lr4, lr3, lr2, lr1}";
+        } prbs_mode[6] = 6'd0;
+        field {
+            desc = "Each bit enables prbs checker in one line receiver: {lr6, lr5, lr4, lr3, lr2, lr1}";
+        } prbs_on[6] = 6'd0;
+    } prbs_cfg;
+
+    <% for( $m = 1; $m <= 6; $m += 1 ) { %>
+    reg {
+        field {
+            sw = r;
+            hw = rw;
+            desc = "Phase chosen in line receiver. Each 4 bit nibble corresponds to a single channel";
+        } lr<%=$m%>[16];
+    } phase_get_lr<%=$m%>_status;
+    <% } %>
+
+    reg {
+        field {
+            sw = r;
+            hw = rw;
+            desc = "Lock status of channels 16-1 in data aggregator: {ch16, ..., ch1}";
+        } ch_16_1[16];
+    } lock_16_1_status;
+
+    reg {
+        field {
+            sw = r;
+            hw = rw;
+            desc = "Lock status of channels 24-17 in data aggregator: {ch24, ..., ch17}";
+        } lock[8];
+    } lock_24_17_status_status;
+
+    reg {
+        field {
+            sw = r;
+            hw = rw;
+            desc = "PRBS checker error status in 4 line receivers. Each bit corresponds to a single channel in line receiver: {ch4, ch3, ch2, ch1}";
+        } lr_4_1[16];
+    } prbs_error_4_1_status;
+
+    reg {
+        field {
+            sw = r;
+            hw = rw;
+            desc = "PRBS checker error status in 2 line receivers. Each bit corresponds to a single channel in line receiver: {ch4, ch3, ch2, ch1}";
+        } lr_6_5[8];
+    } prbs_error_6_5_status;
+
+    reg {
+        field {
+            sw = r;
+            hw = rw;
+            desc = "PRBS checker valid signal stating that the test was successful: {ch24, ..., ch17}";
+        } ch_24_17[8];
+    } prbs_valid_24_17_status;
+
+    reg {
+        field {
+            sw = r;
+            hw = rw;
+            desc = "PRBS checker valid signal stating that the test was successful: {ch16, ..., ch1}";
+        } ch_16_1[16];
+    } prbs_valid_16_1_status;
+
+};

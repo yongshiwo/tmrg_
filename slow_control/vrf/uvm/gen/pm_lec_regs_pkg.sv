@@ -52,7 +52,7 @@ package pm_lec_regs_pkg;
       virtual function void build();
          f = uvm_reg_field::type_id::create("f");
 
-         f.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         f.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 
@@ -81,7 +81,7 @@ package pm_lec_regs_pkg;
       virtual function void build();
          f = uvm_reg_field::type_id::create("f");
 
-         f.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         f.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 
@@ -110,7 +110,7 @@ package pm_lec_regs_pkg;
       virtual function void build();
          f = uvm_reg_field::type_id::create("f");
 
-         f.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         f.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 
@@ -139,7 +139,7 @@ package pm_lec_regs_pkg;
       virtual function void build();
          f = uvm_reg_field::type_id::create("f");
 
-         f.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         f.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 
@@ -168,7 +168,7 @@ package pm_lec_regs_pkg;
       virtual function void build();
          f = uvm_reg_field::type_id::create("f");
 
-         f.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         f.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 
@@ -197,7 +197,7 @@ package pm_lec_regs_pkg;
       virtual function void build();
          f = uvm_reg_field::type_id::create("f");
 
-         f.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         f.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 
@@ -226,7 +226,7 @@ package pm_lec_regs_pkg;
       virtual function void build();
          f = uvm_reg_field::type_id::create("f");
 
-         f.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         f.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 
@@ -255,7 +255,7 @@ package pm_lec_regs_pkg;
       virtual function void build();
          f = uvm_reg_field::type_id::create("f");
 
-         f.configure(this, 16, 0, "RO", 0, None, 1, 0, 1);
+         f.configure(this, 16, 0, "RO", 0, 16'h0000, 1, 0, 1);
       endfunction
    endclass
 

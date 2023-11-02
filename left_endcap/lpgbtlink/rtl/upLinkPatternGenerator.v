@@ -40,7 +40,7 @@ module upLinkPatternGenerator (
     // output data:
     output reg [127:0] outputDataFrame,
 
-    // controll signals
+    // control signals
     input [3:0] pattern
 );
 
