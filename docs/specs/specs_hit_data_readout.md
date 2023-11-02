@@ -8,7 +8,7 @@
 - Information from every integration window must be sent (Except for error messages)
 - This information must be continuous in time (intg_win0, intg_win1, intg_wind2 ... and NOT intg_win0, intg_win2, intg_wind1)
 - The protocol assumes 16-bit words with IDLE. This allows to have word delimitation, facilitating the receiver and decoder in the FPGAs
-- In case there is an overflow in any FIFO, the tile must recover itself.
+- In case of overflow or loss of coordination, the tile readout must recovers itself. This means that without any external reset, it has to recover the time coordination among all components.
 - Operation mode, full frame readout [name proposal: frame drop]. The readout should be able to ship out 1 full frame regardless of the number of hits.
 
 ## 2) Readout protocol
