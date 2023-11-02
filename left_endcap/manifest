@@ -22,7 +22,7 @@ rtl_files = [
     "../mosaix/rtl/reset_sync.v",
     "../mosaix/rtl/sbb_tx_wrapper.v",
     "../mosaix/rtl/sbb_rx_wrapper.v",
-    "gwt_psi/rtl/gwt_psi_wrapper.v",
+    "rtl/gwt_psi_wrapper.v",
     "rtl/hi_speed_channel.v",
     "rtl/data_router.v",
     "rtl/powerup_manager.v",
@@ -47,12 +47,6 @@ dagg_rtl_files = [
     "data_aggregator/rtl/prbs_checker.v",
 ]
 
-gwt_model_files = [
-    "gwt_psi/model/gwt_psi.v",
-    "gwt_psi/model/GWTDigital_1_VG.sv",
-    "gwt_psi/model/GWTSerializer.sv",
-]
-
 dagg_model_files = [
     "data_aggregator/rtl/phase_generator.v",
     "data_aggregator/rtl/delay_line.v",
@@ -61,17 +55,17 @@ dagg_model_files = [
 target(
     name="lec",
     top="lec",
-    rtl_files=rtl_files+gwt_model_files+dagg_rtl_files,
+    rtl_files=rtl_files+dagg_rtl_files,
     includes=[
             "slow_control_phy",
             "sc_lec_endpoint",
             "sc_data_aggregator_endpoint",
             "sc_hsch_endpoint",
             "lpgbtlink_tx",
+            "gwt_psi"
             ],
     libs=[
           "STD_13T_DFM_1P2V_LVT",
-          "gwt_psi_blackbox",
           "phase_generator_macrocell",
           "stitched_backbone",
           ]

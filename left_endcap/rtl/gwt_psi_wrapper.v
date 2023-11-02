@@ -19,6 +19,7 @@ module gwt_psi_wrapper (
     output wire        data_out_bar_o
 );
 
+  /*
   gwt_psi gwt_psi (
       .clock_write(clk_fifo_wr_320M_i),
       .clk_ref_40MHz(clk_gwt_psi_ref_40M_i),
@@ -34,4 +35,35 @@ module gwt_psi_wrapper (
       .driver_out(data_out_o),
       ._driver_out(data_out_bar_o)
   );
+  */
+
+  ni_gwt_psi_m gwt_psi (
+      // Digital data IF
+      .clk_dp_i    (clk_dp),
+      .rst_dp_i    (rst_dp),
+      .en_i        (en_dp),
+      .pdata_i     (pdata),
+      // Digital configuration IF
+      .cfg_su_dll_i(2'b00),
+      .en_su_dll_i (1'b0),
+      // PLL IF
+      .clk_ref_i   (clk_ref),
+      .rst_ref_i   (rst_ref),
+      .cfg_pll_i   (19'd0),
+      // DLL IF
+      .rst_dll_i   (rst_dll),
+      .cfg_dll_i   (3'b000),
+      // Serial data IF
+      .sdata_o     (sdata),
+      .sdata_n_o   (sdata_n),
+      // Digital monitor IF
+      .lock_pll_o  (lock_pll_w),
+      .lock_dll_o  (lock_dll_w),
+      .monitor_o   (),
+      // Bandgap and LDO configuration IF
+      .rst_bgr_i   (rst_bgr),
+      .cfg_ldo_i   (2'b00),
+      .cfg_bgr_i   (8'b0000_0000)
+  );
+
 endmodule
