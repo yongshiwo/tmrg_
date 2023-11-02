@@ -21,6 +21,7 @@ Important specification questions:
   - In the case that no tile address is sent in every packet, still should we send periodically or under demand through slow control the tile address?
 
 
+**Testing if this is uploaded in the web**
 Depending on these questions, 4 protocols are proposed. For explaining the protocols, it are assumed the usage of 3 regions:
 
 ### 2.1) Protocol 1, region header and tile trailer:
