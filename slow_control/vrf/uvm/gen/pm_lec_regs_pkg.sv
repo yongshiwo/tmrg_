@@ -4,12 +4,12 @@ package pm_lec_regs_pkg;
     `include "uvm_macros.svh"
     import uvm_pkg::*;
     
-    // Reg - pm_lec::rw_1
-    class pm_lec__rw_1 extends uvm_reg;
-        `uvm_object_utils(pm_lec__rw_1)
+    // Reg - pm_lec::dummy_rw_1
+    class pm_lec__dummy_rw_1 extends uvm_reg;
+        `uvm_object_utils(pm_lec__dummy_rw_1)
         rand uvm_reg_field f;
 
-        function new(string name = "pm_lec__rw_1");
+        function new(string name = "pm_lec__dummy_rw_1");
             super.new(name, 16, UVM_NO_COVERAGE);
         endfunction : new
 
@@ -17,14 +17,14 @@ package pm_lec_regs_pkg;
             this.f = uvm_reg_field::type_id::create("f");
             this.f.configure(this, 1, 0, "RW", 0, 'h0, 1, 1, 0);
         endfunction : build
-    endclass : pm_lec__rw_1
+    endclass : pm_lec__dummy_rw_1
 
-    // Reg - pm_lec::rw_2
-    class pm_lec__rw_2 extends uvm_reg;
-        `uvm_object_utils(pm_lec__rw_2)
+    // Reg - pm_lec::dummy_rw_2
+    class pm_lec__dummy_rw_2 extends uvm_reg;
+        `uvm_object_utils(pm_lec__dummy_rw_2)
         rand uvm_reg_field f;
 
-        function new(string name = "pm_lec__rw_2");
+        function new(string name = "pm_lec__dummy_rw_2");
             super.new(name, 16, UVM_NO_COVERAGE);
         endfunction : new
 
@@ -32,14 +32,14 @@ package pm_lec_regs_pkg;
             this.f = uvm_reg_field::type_id::create("f");
             this.f.configure(this, 1, 0, "RW", 0, 'h0, 1, 1, 0);
         endfunction : build
-    endclass : pm_lec__rw_2
+    endclass : pm_lec__dummy_rw_2
 
-    // Reg - pm_lec::rw_3
-    class pm_lec__rw_3 extends uvm_reg;
-        `uvm_object_utils(pm_lec__rw_3)
+    // Reg - pm_lec::dummy_rw_3
+    class pm_lec__dummy_rw_3 extends uvm_reg;
+        `uvm_object_utils(pm_lec__dummy_rw_3)
         rand uvm_reg_field f;
 
-        function new(string name = "pm_lec__rw_3");
+        function new(string name = "pm_lec__dummy_rw_3");
             super.new(name, 16, UVM_NO_COVERAGE);
         endfunction : new
 
@@ -47,14 +47,14 @@ package pm_lec_regs_pkg;
             this.f = uvm_reg_field::type_id::create("f");
             this.f.configure(this, 1, 0, "RW", 0, 'h0, 1, 1, 0);
         endfunction : build
-    endclass : pm_lec__rw_3
+    endclass : pm_lec__dummy_rw_3
 
-    // Reg - pm_lec::rw_4
-    class pm_lec__rw_4 extends uvm_reg;
-        `uvm_object_utils(pm_lec__rw_4)
+    // Reg - pm_lec::dummy_rw_4
+    class pm_lec__dummy_rw_4 extends uvm_reg;
+        `uvm_object_utils(pm_lec__dummy_rw_4)
         rand uvm_reg_field f;
 
-        function new(string name = "pm_lec__rw_4");
+        function new(string name = "pm_lec__dummy_rw_4");
             super.new(name, 16, UVM_NO_COVERAGE);
         endfunction : new
 
@@ -62,14 +62,14 @@ package pm_lec_regs_pkg;
             this.f = uvm_reg_field::type_id::create("f");
             this.f.configure(this, 1, 0, "RW", 0, 'h0, 1, 1, 0);
         endfunction : build
-    endclass : pm_lec__rw_4
+    endclass : pm_lec__dummy_rw_4
 
-    // Reg - pm_lec::rw_5
-    class pm_lec__rw_5 extends uvm_reg;
-        `uvm_object_utils(pm_lec__rw_5)
+    // Reg - pm_lec::dummy_rw_5
+    class pm_lec__dummy_rw_5 extends uvm_reg;
+        `uvm_object_utils(pm_lec__dummy_rw_5)
         rand uvm_reg_field f;
 
-        function new(string name = "pm_lec__rw_5");
+        function new(string name = "pm_lec__dummy_rw_5");
             super.new(name, 16, UVM_NO_COVERAGE);
         endfunction : new
 
@@ -77,14 +77,14 @@ package pm_lec_regs_pkg;
             this.f = uvm_reg_field::type_id::create("f");
             this.f.configure(this, 1, 0, "RW", 0, 'h0, 1, 1, 0);
         endfunction : build
-    endclass : pm_lec__rw_5
+    endclass : pm_lec__dummy_rw_5
 
-    // Reg - pm_lec::rw_6
-    class pm_lec__rw_6 extends uvm_reg;
-        `uvm_object_utils(pm_lec__rw_6)
+    // Reg - pm_lec::dummy_rw_6
+    class pm_lec__dummy_rw_6 extends uvm_reg;
+        `uvm_object_utils(pm_lec__dummy_rw_6)
         rand uvm_reg_field f;
 
-        function new(string name = "pm_lec__rw_6");
+        function new(string name = "pm_lec__dummy_rw_6");
             super.new(name, 16, UVM_NO_COVERAGE);
         endfunction : new
 
@@ -92,14 +92,14 @@ package pm_lec_regs_pkg;
             this.f = uvm_reg_field::type_id::create("f");
             this.f.configure(this, 1, 0, "RW", 0, 'h0, 1, 1, 0);
         endfunction : build
-    endclass : pm_lec__rw_6
+    endclass : pm_lec__dummy_rw_6
 
-    // Reg - pm_lec::rw_7
-    class pm_lec__rw_7 extends uvm_reg;
-        `uvm_object_utils(pm_lec__rw_7)
+    // Reg - pm_lec::dummy_rw_7
+    class pm_lec__dummy_rw_7 extends uvm_reg;
+        `uvm_object_utils(pm_lec__dummy_rw_7)
         rand uvm_reg_field f;
 
-        function new(string name = "pm_lec__rw_7");
+        function new(string name = "pm_lec__dummy_rw_7");
             super.new(name, 16, UVM_NO_COVERAGE);
         endfunction : new
 
@@ -107,14 +107,14 @@ package pm_lec_regs_pkg;
             this.f = uvm_reg_field::type_id::create("f");
             this.f.configure(this, 1, 0, "RW", 0, 'h0, 1, 1, 0);
         endfunction : build
-    endclass : pm_lec__rw_7
+    endclass : pm_lec__dummy_rw_7
 
-    // Reg - pm_lec::rw_8
-    class pm_lec__rw_8 extends uvm_reg;
-        `uvm_object_utils(pm_lec__rw_8)
+    // Reg - pm_lec::dummy_rw_8
+    class pm_lec__dummy_rw_8 extends uvm_reg;
+        `uvm_object_utils(pm_lec__dummy_rw_8)
         rand uvm_reg_field f;
 
-        function new(string name = "pm_lec__rw_8");
+        function new(string name = "pm_lec__dummy_rw_8");
             super.new(name, 16, UVM_NO_COVERAGE);
         endfunction : new
 
@@ -122,7 +122,7 @@ package pm_lec_regs_pkg;
             this.f = uvm_reg_field::type_id::create("f");
             this.f.configure(this, 1, 0, "RW", 0, 'h0, 1, 1, 0);
         endfunction : build
-    endclass : pm_lec__rw_8
+    endclass : pm_lec__dummy_rw_8
 
     // Reg - pm_lec::ro_1
     class pm_lec__ro_1 extends uvm_reg;
@@ -247,14 +247,14 @@ package pm_lec_regs_pkg;
     // Addrmap - pm_lec
     class pm_lec extends uvm_reg_block;
         `uvm_object_utils(pm_lec)
-        rand pm_lec__rw_1 rw_1;
-        rand pm_lec__rw_2 rw_2;
-        rand pm_lec__rw_3 rw_3;
-        rand pm_lec__rw_4 rw_4;
-        rand pm_lec__rw_5 rw_5;
-        rand pm_lec__rw_6 rw_6;
-        rand pm_lec__rw_7 rw_7;
-        rand pm_lec__rw_8 rw_8;
+        rand pm_lec__dummy_rw_1 dummy_rw_1;
+        rand pm_lec__dummy_rw_2 dummy_rw_2;
+        rand pm_lec__dummy_rw_3 dummy_rw_3;
+        rand pm_lec__dummy_rw_4 dummy_rw_4;
+        rand pm_lec__dummy_rw_5 dummy_rw_5;
+        rand pm_lec__dummy_rw_6 dummy_rw_6;
+        rand pm_lec__dummy_rw_7 dummy_rw_7;
+        rand pm_lec__dummy_rw_8 dummy_rw_8;
         rand pm_lec__ro_1 ro_1;
         rand pm_lec__ro_2 ro_2;
         rand pm_lec__ro_3 ro_3;
@@ -270,46 +270,46 @@ package pm_lec_regs_pkg;
 
         virtual function void build();
             this.default_map = create_map("reg_map", 0, 2, UVM_NO_ENDIAN);
-            this.rw_1 = pm_lec__rw_1::type_id::create("rw_1");
-            this.rw_1.configure(this);
+            this.dummy_rw_1 = pm_lec__dummy_rw_1::type_id::create("dummy_rw_1");
+            this.dummy_rw_1.configure(this);
 
-            this.rw_1.build();
-            this.default_map.add_reg(this.rw_1, 'h0);
-            this.rw_2 = pm_lec__rw_2::type_id::create("rw_2");
-            this.rw_2.configure(this);
+            this.dummy_rw_1.build();
+            this.default_map.add_reg(this.dummy_rw_1, 'h0);
+            this.dummy_rw_2 = pm_lec__dummy_rw_2::type_id::create("dummy_rw_2");
+            this.dummy_rw_2.configure(this);
 
-            this.rw_2.build();
-            this.default_map.add_reg(this.rw_2, 'h2);
-            this.rw_3 = pm_lec__rw_3::type_id::create("rw_3");
-            this.rw_3.configure(this);
+            this.dummy_rw_2.build();
+            this.default_map.add_reg(this.dummy_rw_2, 'h2);
+            this.dummy_rw_3 = pm_lec__dummy_rw_3::type_id::create("dummy_rw_3");
+            this.dummy_rw_3.configure(this);
 
-            this.rw_3.build();
-            this.default_map.add_reg(this.rw_3, 'h4);
-            this.rw_4 = pm_lec__rw_4::type_id::create("rw_4");
-            this.rw_4.configure(this);
+            this.dummy_rw_3.build();
+            this.default_map.add_reg(this.dummy_rw_3, 'h4);
+            this.dummy_rw_4 = pm_lec__dummy_rw_4::type_id::create("dummy_rw_4");
+            this.dummy_rw_4.configure(this);
 
-            this.rw_4.build();
-            this.default_map.add_reg(this.rw_4, 'h6);
-            this.rw_5 = pm_lec__rw_5::type_id::create("rw_5");
-            this.rw_5.configure(this);
+            this.dummy_rw_4.build();
+            this.default_map.add_reg(this.dummy_rw_4, 'h6);
+            this.dummy_rw_5 = pm_lec__dummy_rw_5::type_id::create("dummy_rw_5");
+            this.dummy_rw_5.configure(this);
 
-            this.rw_5.build();
-            this.default_map.add_reg(this.rw_5, 'h8);
-            this.rw_6 = pm_lec__rw_6::type_id::create("rw_6");
-            this.rw_6.configure(this);
+            this.dummy_rw_5.build();
+            this.default_map.add_reg(this.dummy_rw_5, 'h8);
+            this.dummy_rw_6 = pm_lec__dummy_rw_6::type_id::create("dummy_rw_6");
+            this.dummy_rw_6.configure(this);
 
-            this.rw_6.build();
-            this.default_map.add_reg(this.rw_6, 'ha);
-            this.rw_7 = pm_lec__rw_7::type_id::create("rw_7");
-            this.rw_7.configure(this);
+            this.dummy_rw_6.build();
+            this.default_map.add_reg(this.dummy_rw_6, 'ha);
+            this.dummy_rw_7 = pm_lec__dummy_rw_7::type_id::create("dummy_rw_7");
+            this.dummy_rw_7.configure(this);
 
-            this.rw_7.build();
-            this.default_map.add_reg(this.rw_7, 'hc);
-            this.rw_8 = pm_lec__rw_8::type_id::create("rw_8");
-            this.rw_8.configure(this);
+            this.dummy_rw_7.build();
+            this.default_map.add_reg(this.dummy_rw_7, 'hc);
+            this.dummy_rw_8 = pm_lec__dummy_rw_8::type_id::create("dummy_rw_8");
+            this.dummy_rw_8.configure(this);
 
-            this.rw_8.build();
-            this.default_map.add_reg(this.rw_8, 'he);
+            this.dummy_rw_8.build();
+            this.default_map.add_reg(this.dummy_rw_8, 'he);
             this.ro_1 = pm_lec__ro_1::type_id::create("ro_1");
             this.ro_1.configure(this);
 
