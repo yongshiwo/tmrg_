@@ -33,6 +33,15 @@ nav:
     - Block diagram: lec_block_diagram.md
   - Slow Control:
     - Overview: slow_control_overview.md
+    - Design Specifications: slow_control_specs.md
+    - Core slow control interface (slow_control_sc):
+        - SC_PHY: slow_control_phy.md
+        - SC_ENDPOINT:
+    - Power management slow control interface:
+        - PM_PHY:
+        - PM_ENDPOINT:
+        - PM_MC:
+        - PM_SC:
     - Endpoint Register Map:
         - SC LEC: gen/sc_lec_regs.md
         - SC Tile Bias: gen/sc_tile_bias_regs.md
