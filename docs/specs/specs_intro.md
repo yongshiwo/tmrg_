@@ -17,7 +17,7 @@ A list of the subchapters description is below. The description is not extensive
 - The [Architecture](../specs_arch) chapter holds the physical dimensions of the MOASIX, including the wafer placement in ER2. It also includes the basic block diagram of the MOSAIX and its basic concepts.
 - The [Interfaces](../specs_interfaces) chapter describes the chip interfaces: electrical, geographical, ..
 - The [Left endcap](../specs_lec) chapter holds the specifications for the left endcap. However, it doesn't cover specific block details, such as the differential IOs, padring, serializer or lpGBTtx.
-- The [GWT-PSI](../specs_interfaces) chapter describes the standalone 10.24 Gb/s GWT-PSI serializer block
+- The [GWT-PSI](../specs_gwt_psi) chapter describes the standalone 10.24 Gb/s GWT-PSI serializer block
 - The [lpGBTtx](../specs_lpgbttx) chapter describes the lpGBTtx block.
 - The [Right endcap](../specs_rec) chapter describes the right endcap design specifications.
 - The [Repeated Sensor Unit](../specs_rsu) chapter describes the Repeated Sensor Unit (RSU) design specification.
