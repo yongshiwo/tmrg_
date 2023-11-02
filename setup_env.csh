@@ -62,6 +62,11 @@ set UPDATE_TMAKE_FLOWKIT_GITSUBTREE=0
 # **************************************************************************** #
 # Argument selection
 
+# Forces --nogui when argument list is bigger than 0
+if ($# > 0) then
+    set NO_GUI=1
+endif
+
 foreach i ( $* )
   if ("$i" == "--nogui" ) then
     set NO_GUI=1
