@@ -227,7 +227,10 @@ if ( $INIT_SOS ) then
     soscmd newworkarea CERNSRV05 CERN_MIC_MOSAIX . -LCACHED
     soscmd populate .
     touch workspace/cds.priv.lib
-    echo "SOFTINCLUDE cds.proj.lib" > workspace/cds.lib
+    echo "# WAITING: Automatically generated." > workspace/cds.lib
+    echo "# WAITING: Move all personal libraries to 'cds.priv.lib'." >> workspace/cds.lib
+    echo "# WAITING: Move all project libraries to 'cds.proj.lib'." >> workspace/cds.lib
+    echo "SOFTINCLUDE cds.proj.lib" >> workspace/cds.lib
     echo "SOFTINCLUDE cds.priv.lib" >> workspace/cds.lib
     cd $root_dir
 endif
