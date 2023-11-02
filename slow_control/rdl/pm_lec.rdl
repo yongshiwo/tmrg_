@@ -7,9 +7,9 @@ addrmap pm_lec {
     <% for( $n = 1; $n <= 8; $n += 1 ) { %>
     reg {
         field {
-            desc = "Dummy RW registers ";
+            desc = "Dummy RW registers";
         } f = 16'h0;
-    } rw_<%=$n%>;
+    } dummy_rw_<%=$n%>;
     <% } %>
 
     <% for( $n = 1; $n <= 8; $n += 1 ) { %>
