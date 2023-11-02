@@ -4,27 +4,21 @@
 ## 1) Requirements from system level
 
 -  1 link between tile and left endcap of up-to 160 Mbit/s.
-
-
 -  The solution must be frame-based, in which the hits detected during an integration time are transferred together.
 - Information from every integration window must be sent (Except for error messages)
-
 - This information must be continuous in time (intg_win0, intg_win1, intg_wind2 ... and NOT intg_win0, intg_win2, intg_wind1)
-
 - The protocol assumes 16-bit words with IDLE. This allows to have word delimitation, facilitating the receiver and decoder in the FPGAs
-
 - In case there is an overflow in any FIFO, the tile must recover itself.
-
 - Operation mode, full frame readout [name proposal: frame drop]. The readout should be able to ship out 1 full frame regardless of the number of hits.
 
 ## 2) Readout protocol
 Important specification questions:
-    - How many bits of the frame counter shall we send in each frame?
-    - Do we need to send the full frame counter periodically? only when there is an error? On-demand through slow control?
-    - Checksums help in detecting possible bit flips through the readout. How frequently and how many bits should it have? At the end of every frame packet? Only in frame packets with hits?
-    - Should we try to add at the end of every critical word (header, trailers, frame drop, empty frame and error message) a parity bit?
-    - Are tile addresses required for every packet?
-    - In the case that no tile address is sent in every packet, still should we send periodically or under demand through slow control the tile address?
+  - How many bits of the frame counter shall we send in each frame?
+  - Do we need to send the full frame counter periodically? only when there is an error? On-demand through slow control?
+  - Checksums help in detecting possible bit flips through the readout. How frequently and how many bits should it have? At the end of every frame packet? Only in frame packets with hits?
+  - Should we try to add at the end of every critical word (header, trailers, frame drop, empty frame and error message) a parity bit?
+  - Are tile addresses required for every packet?
+  - In the case that no tile address is sent in every packet, still should we send periodically or under demand through slow control the tile address?
 
 
 Depending on these questions, 4 protocols are proposed. For explaining the protocols, it are assumed the usage of 3 regions:
