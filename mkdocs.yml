@@ -38,6 +38,7 @@ nav:
     - Introduction: index.md
     - Contributors: misc/contributors.md
     - List of publications: misc/list_of_publications.md
+    - Nomenclature: misc/nomenclature.md
 
   - Requirements:
     - Introduction: req/req_intro.md
