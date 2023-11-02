@@ -227,6 +227,9 @@ if ( $INIT_SOS ) then
     soscmd newworkarea CERNSRV05 CERN_MIC_MOSAIX . -LCACHED
     soscmd populate .
     touch workspace/cds.priv.lib
+    if ( -f workspace/cds.lib ) then
+      cp workspace/cds.lib workspace/cds.lib.bk.`date +"%Y%m%d_%H%M%S"`
+    endif
     echo "# WAITING: Automatically generated." > workspace/cds.lib
     echo "# WAITING: Move all personal libraries to 'cds.priv.lib'." >> workspace/cds.lib
     echo "# WAITING: Move all project libraries to 'cds.proj.lib'." >> workspace/cds.lib
