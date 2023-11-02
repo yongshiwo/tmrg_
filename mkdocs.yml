@@ -39,6 +39,9 @@ nav:
     - Contributors: misc/contributors.md
     - List of publications: misc/list_of_publications.md
 
+  - Requirements:
+    - Introduction: req/req_intro.md
+
   - Design specifications:
     - Introduction: specs/specs_intro.md
     - Architecture: specs/specs_arch.md
