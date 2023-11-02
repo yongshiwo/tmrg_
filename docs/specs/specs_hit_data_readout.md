@@ -4,11 +4,17 @@
 ## 1) Requirements from system level
 
 -  1 link between tile and left endcap of up-to 160 Mbit/s.
+
+
 -  The solution must be frame-based, in which the hits detected during an integration time are transferred together.
 - Information from every integration window must be sent (Except for error messages)
+
 - This information must be continuous in time (intg_win0, intg_win1, intg_wind2 ... and NOT intg_win0, intg_win2, intg_wind1)
+
 - The protocol assumes 16-bit words with IDLE. This allows to have word delimitation, facilitating the receiver and decoder in the FPGAs
+
 - In case there is an overflow in any FIFO, the tile must recover itself.
+
 - Operation mode, full frame readout [name proposal: frame drop]. The readout should be able to ship out 1 full frame regardless of the number of hits.
 
 ## 2) Readout protocol
