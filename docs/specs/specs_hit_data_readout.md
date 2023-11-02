@@ -13,15 +13,15 @@
 
 ## 2) Readout protocol
 Important specification questions:
-  - How many bits of the frame counter shall we send in each frame?
-  - Do we need to send the full frame counter periodically? only when there is an error? On-demand through slow control?
-  - Checksums help in detecting possible bit flips through the readout. How frequently and how many bits should it have? At the end of every frame packet? Only in frame packets with hits?
-  - Should we try to add at the end of every critical word (header, trailers, frame drop, empty frame and error message) a parity bit?
-  - Are tile addresses required for every packet?
-  - In the case that no tile address is sent in every packet, still should we send periodically or under demand through slow control the tile address?
+
+- How many bits of the frame counter shall we send in each frame?
+- Do we need to send the full frame counter periodically? only when there is an error? On-demand through slow control?
+- Checksums help in detecting possible bit flips through the readout. How frequently and how many bits should it have? At the end of every frame packet? Only in frame packets with hits?
+- Should we try to add at the end of every critical word (header, trailers, frame drop, empty frame and error message) a parity bit?
+- Are tile addresses required for every packet?
+- In the case that no tile address is sent in every packet, still should we send periodically or under demand through slow control the tile address?
 
 
-**Testing if this is uploaded in the web**
 Depending on these questions, 4 protocols are proposed. For explaining the protocols, it are assumed the usage of 3 regions:
 
 ### 2.1) Protocol 1, region header and tile trailer:
