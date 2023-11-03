@@ -43,35 +43,24 @@ Depending if the tile address is required or not, the protocol can have the foll
 
 
 Protocol case scenarios and words sent:
-- Hits on all 3 regions:
-  |IDLE|RegionHeader|Data|RegionHeader|Data|RegionHeader|Data|TileTrailer|IDLE|
+- Hits on all 3 regions: |IDLE|RegionHeader|Data|RegionHeader|Data|RegionHeader|Data|TileTrailer|IDLE|
 
-- Hits on 1 region:
-  |IDLE|Region_header|Data|TileTrailer|IDLE|
+- Hits on 1 region: |IDLE|Region_header|Data|TileTrailer|IDLE|
 
-- No hits:
-  |IDLE|EmptyFrame|IDLE|
-    - Alternatively, "TileTrailer" could be sent as well to send as well a checksum:
-      |IDLE|EmptyFrame|TileTrailer|IDLE|
+- No hits: |IDLE|EmptyFrame|IDLE|
+    - Alternatively, "TileTrailer" could be sent as well to send as well a checksum: |IDLE|EmptyFrame|TileTrailer|IDLE|
 
 - In the eventuality that a FIFO gets full and frames are dropped, 2 possible messages can be sent:
-    - Option 1, send as many "FrameDrop" words as frames were dropped:
-      |FrameDrop|...|FrameDrop|IDLE|
-    - Option 2, send 1 "Framejump", with the full frame counter (In the protocol tables, it will be like a special kind of error message):
-      |Framejump|Framejump|IDLE|
-
+    - Option 1, send as many "FrameDrop" words as frames were dropped: |FrameDrop|...|FrameDrop|IDLE|
+    - Option 2, send 1 "Framejump", with the full frame counter (In the protocol tables, it will be like a special kind of error message): |Framejump|Framejump|IDLE|
     - Both options have advantages and disadvantages. In terms of implementation difficulty, link occupancy and FIFO usage, it are almost identical as they are special cases that will occur <10^-3 of the cases.
     - For both options, "TileTrailer" could be sent as well to add checksum:
       |FrameDrop|TileTrailer|IDLE|
       |Framejump|Framejump|TileTrailer|IDLE|
 
-- In the eventuality of an error, an error message composed of 2 words and a "frame_drop" will be shipped. This allows to send the full frame counter:
+- In the eventuality of an error, an error message composed of 2 words and a "frame_drop" will be shipped. This allows to send the full frame counter: |FrameDrop|ERROR_MSG_1|ERROR_MSG_2|IDLE|
 
-  |FrameDrop|ERROR_MSG_1|ERROR_MSG_2|IDLE|
-
-- If we want to send the full frame counter periodically or under demand through slow control, we can use a special ERROR message for doing this:
-
-  |TileAdress|TileAdress|IDLE|
+- If we want to send the full frame counter periodically or under demand through slow control, we can use a special ERROR message for doing this: |TileAdress|TileAdress|IDLE|
 
 
 
@@ -93,12 +82,9 @@ Protocol case scenarios and words sent:
 
 Protocol case scenarios and words sent:
 
-- Hits on all 3 regions:
-  |IDLE|RegionHeader|Data|RegionHeader|Data|RegionHeader|Data|IDLE|
+- Hits on all 3 regions: |IDLE|RegionHeader|Data|RegionHeader|Data|RegionHeader|Data|IDLE|
 
-- Hits on 1 region:
-
-  |IDLE|Region_header|Data|IDLE|
+- Hits on 1 region: |IDLE|Region_header|Data|IDLE|
 
 
 
@@ -111,13 +97,9 @@ Useful in the case we want to extend the frame counter and send the tile address
 
 Protocol case scenarios and words sent:
 
-- Hits on all 3 regions:
+- Hits on all 3 regions: |IDLE|TileHeader|RegionHeader|Data|RegionHeader|Data|RegionHeader|Data|TileTrailer|IDLE|
 
-  |IDLE|TileHeader|RegionHeader|Data|RegionHeader|Data|RegionHeader|Data|TileTrailer|IDLE|
-
-- Hits on 1 region:
-
-  |IDLE|TileHeader|Region_header|Data|TileTrailer|IDLE|
+- Hits on 1 region: |IDLE|TileHeader|Region_header|Data|TileTrailer|IDLE|
 
 
 
@@ -139,29 +121,20 @@ Depending if the tile address is required or not, the protocol can have the foll
 
 Protocol case scenarios and words sent:
 
-- Hits on all 3 regions:
+- Hits on all 3 regions: |IDLE|RegionHeader|Data|RegionTrailer|RegionHeader|Data|RegionTrailer|RegionHeader|Data|RegionTrailer|IDLE|
 
-  |IDLE|RegionHeader|Data|RegionTrailer|RegionHeader|Data|RegionTrailer|RegionHeader|Data|RegionTrailer|IDLE|
+- Hits on 1 region: |IDLE|Region_header|Data|RegionTrailer|EmptyFrame|EmptyFrame|IDLE|
 
-- Hits on 1 region:
-
-  |IDLE|Region_header|Data|RegionTrailer|EmptyFrame|EmptyFrame|IDLE|
-
-- No hits:
-
-  |IDLE|EmptyFrame|EmptyFrame|EmptyFrame|IDLE|
+- No hits: |IDLE|EmptyFrame|EmptyFrame|EmptyFrame|IDLE|
 
 - In the eventuality that a FIFO gets full and frames are dropped, 2 possible messages can be sent:
     - Option 1, send as many "FrameDrop" words as frames were dropped. Note that each FrameDrop will be per region and dropped frame: |FrameDrop|...|FrameDrop|IDLE|
 
     - Option 2, send a "Framejump", with the full frame counter. Note that each frame jump will be composed of 2 protocol words similar as the error message and that a different "FrameJump" will be required for each region: |Framejump|Framejump|Framejump|Framejump|Framejump|Framejump|IDLE|
 
-- In the eventuality of error, like an overflow among the FIFOs. An error message composed of 2 words and a "frame_drop" will be shipped. This could be sent at region level or tile level:
+- In the eventuality of error, like an overflow among the FIFOs. An error message composed of 2 words and a "frame_drop" will be shipped. This could be sent at region level or tile level: |FrameDrop|ERROR_MSG_1|ERROR_MSG_2|IDLE|
 
-  |FrameDrop|ERROR_MSG_1|ERROR_MSG_2|IDLE|
-
-- If we want to send the full frame counter periodically or under demand through slow control, we can use the ERROR message with a special error code for doing this. This could be sent at region level or tile level:
-  |FrameDrop|ERROR_MSG_1|ERROR_MSG_2|IDLE|
+- If we want to send the full frame counter periodically or under demand through slow control, we can use the ERROR message with a special error code for doing this. This could be sent at region level or tile level: |FrameDrop|ERROR_MSG_1|ERROR_MSG_2|IDLE|
 
 
 
