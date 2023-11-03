@@ -43,7 +43,9 @@ A slow control transaction consists of the following fields:
 | ADDR_BIT_W | 18               | 9                |
 | DATA_BIT_W | 16               | 8                |
 
-Slow control initiator (a controller in DAQ or test system) may initiate a WRITE or a READ transaction over the slow control input port of the ASIC. WRITE transactions are always posted, i.e. ASIC doesn't send any response for a write transaction (Is this correct??). ASIC sends a READ response transaction on the slow control output port when it receives and decodes a valid READ transaction.
+Slow control initiator (a controller in DAQ or test system) may initiate a WRITE or a READ transaction over the slow control input port of the ASIC. While WRITE transactions are always posted, ASIC sends a READ response transaction on the slow control output port when it receives and decodes a valid READ transaction.
+
+```Open question: Are WRITE  transactions are always posted (i.e. ASIC doesn't send any response for a write transaction)? ```
 
 READ transactions from the initiator must not be pipelined. In other words, the initiator must wait for a response to READ transaction before initiating another READ/WRITE transaction. READ response transaction has the same format as READ transaction.
 
@@ -74,6 +76,7 @@ SC and PD IOs to the ASIC are CLPS (CERN Low Power Signalling) compliant.
 
 Since PM and SC slow controls are independent, they present two independent address spaces to the user. Address space is word addressible. Word size for PM space is 1 byte and word size for SC space is 2 bytes. https://mosaixdoc.docs.cern.ch/master/gen/sc_lec_regs/ summarizes slow_control_pm and slow_control_sc address maps. Note that not all addresses within the address space are accessible.
 
+```Open question: Do the power management registers in the tile have address space (I would assume no due to the serial type daisy-chain arrangement of those)? ```
 
 In what follows, the architecture of the slow_control_pm and slow_control_sc interfaces are described in a more detailed way.
 
@@ -127,36 +130,39 @@ Answer: The global input clock runs at 320MHz. The fast clock used in sc_phy in 
 
 - ```Open question 4: What will be the mechanism within the sc_phy to receive the read data form the endpoints? ```
 
--- Answer: At the moment, a 2 FF-synchronizer is used, but this needs to be carefully reconsidered. We might use a similar data recovery mechanism that will be used in the sc_enpoints in the case where the slow clock is not transmitted by the sc_phy.
+-- Answer: At the moment, a 2 FF-synchronizer is used, but this needs to be carefully reconsidered. We might use a similar data recovery mechanism that will be used in the sc_endpoints in the case where the slow clock is not transmitted by the sc_phy.
 
 # Slow control power management interface (slow_control_pm)
-The power management slow control interface follows a different approach than the slow_control_sc. In particular, there are 2 power management main controllers (PM_MC), placed in the LEC, which propagate the data to the power management secondary controllers (PM_SC) in the tiles. This is achieved through a daisy chaining method where PM_MCs are connected in series. This is illustrated in the following block diagram.
+The power management slow control interface follows a different approach than the slow_control_sc. In particular, there are 2 power management main controllers (PM_MC), placed in the LEC, which propagate the write data to the power management secondary controllers (PM_SC) in the tiles. This is achieved through a daisy chaining method where PM_SCs are connected in series. This is illustrated in the following block diagram.
 
 ![](./figures/slow_control/slow_control_pm_bd.png)
 
 slow_control_pm architecture follows some consecutive steps, which are described in the following paragraphs.
 
-***Step 1***: pm_phy receives the serial data from the user. Following a similar approach with the one used in the sc_phy, pm_phy recovers the clock and slow data, and then, it sends those data to the pm_enpoint which is placed in LEC.
+***Step 1***: pm_phy receives the serial, write data from the user. Following a similar approach with the one used in the sc_phy, pm_phy recovers the clock and slow data, and then, it sends those data to the pm_endpoint which is placed in LEC.
 
-```Open question 1: Do we send the slow clock from pm_mc to the first pm_sc block in the tile?```
-
-***Step 2***:  pm_enpoints receive the write nrz data from pm_phy and configure some special registers (responsible for powering up the chip??) in the LEC.
+***Step 2***:  pm_endpoints receive the write nrz data from pm_phy and configure some special registers (responsible for powering up the chip??) in the LEC.
 
 ***Step 3***: Once the special registers are configured, pm_endpoints send an acknowledge to the pm_mc. Then, the pm_mc is responsible to configure the target switch in the tiles by sending the proper data to the controllers located in the tiles.
 
 ***Step 4***: The data sent form the PM_MC to the first PM_SC found in the tile, are propagated to the rest of the PM_SCs though a serial manner. PM_SCs have serial input and output connections to allow for series connection (aka daisy chaining) of those controllers. This is achieved through daisy chained shift registers.
 
-***Step 5***: Once the write data (from PM_MC) are propagated to the whole chain of PM_SCs in the tiles, the value of the last power management register (configured by PM_SC in the last tile) is read back. The readback word is stored in a slow_control_pm register at the LEC. This is done through pm_endpoints.
+***Step 5***: Once a read transaction is executed, the values of the power management registers in the tiles, are read back through the whole chain of PM_SCs again serially. The readback word is stored in a slow_control_pm register at the LEC. This is done through pm_endpoints.
 
 ***Step 6***: The read data from the pm_endpoints are sent to the pm_phy which is responsible for manchester encoding and transmit them to the user offchip at the target slow control rate.
 
+***pm_mngt*** block's architecture is similar to sc_mngt.
 
-***pm_phy:*** block's architecture in the write-related part (receiving data offchip) is similar to what explained above for the sc_phy. The first goal of this block is to recover clock and data from the manchester encoded data received by the user offchip. Then, pm_phy configures some special registers at LEC through the pm_enpoints.
+***pm_phy*** block's architecture in the write-related part (receiving data offchip) is similar to what explained above for the sc_phy. The first goal of this block is to recover clock and data from the manchester encoded data received by the user offchip. Then, pm_phy configures some special registers at LEC through the pm_enpoints.
 
-***pm_endpoint:***
+***pm_endpoint*** receives write data from the pm_phy and configures the special power management registers on the LEC. Then, it sends the appropriate data to the pm_mc. pm_endpoint is also responsible for storing the readback word received by PM_SCs on the tiles.
 
-***pm_mngt:*** block's architecture is similar to sc_mngt.
+***pm_mc:*** block receives the response from the pm_endpoint and configures/monitors the target switches in the tiles. pm_mc drives the daisy chaining connection across the secondary controllers in the tiles. Further, it receives the read data from the the tiles and send those data to the pm_endpoint.
 
-***pm_mc:*** block receives the response from the pm_endpoint and configures/monitors the target switches in the tiles. pm_mc drives the daisy chaining connection across the secondary controllers in the tiles. Further, it receives the read data from the the tiles and send those data to the pm_endpoint
+***pm_sc*** block is used to configure switches and SBB on the tiles. There are several PM_SCs blocks across the tiles connected through a serial type daisy-chain arrangement which is shown next:
 
-***pm_sc:***
+![](./figures/slow_control/pm_sc.png)
+
+As shown, this is a bidirectional shift register which shifts data right side (write transaction) or left side (read transaction) based on the value of the "read" signal. If the read is high, then the data will be moved to the right side; and if the read is low, then data will be moved to the left side.
+
+- ```Open question 1: Do we really need the latch in the PM_SC? A single FF may suffice.```
