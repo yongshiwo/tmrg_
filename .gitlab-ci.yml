@@ -19,8 +19,8 @@ before_script:
 # CI stages
 stages:
     - lint
-    - test
     - build_doc
+    - test
 
 # linting / pre-commit hooks
 lint:
