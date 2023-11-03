@@ -219,8 +219,8 @@ Comparison:
 - Advantages option 2:
     - Robustness in case priority encoder cannot work at 40 MHz.
 - Disadvantages option 2:
-  - Extra logic in RTL, more power and area.
-  - If readout logic works at 20 MHz, integration periods of 2 us cannot cope with 100kHz Pb-Pb interaction rate. Integration periods of 5 us and 10 us will be the only ones possible.
+    - Extra logic in RTL, more power and area.
+    - If readout logic works at 20 MHz, integration periods of 2 us cannot cope with 100kHz Pb-Pb interaction rate. Integration periods of 5 us and 10 us will be the only ones possible.
 
 
 ### 3.2) Mode of operation, drop integration registers or block connection between pixel front-end and integration registers?:
@@ -230,19 +230,19 @@ Comparison:
 - **Option 1**: If hits remain in the read pixels once the integration period is over, the hits stored in the integration registers are flushed, and the state machine continues reading the data stored in the read flipflops
     - Front-end of the pixel (reset to the integration registers sent when dropping frame):
 
-  ![](./figures/readout_periphery/Frontend_drop_int_reg.png)
+    ![](./figures/readout_periphery/Frontend_drop_int_reg.png)
 
     - Waveform in readout periphery option 1:
 
-  ![](./figures/readout_periphery/Waveform_drop_int_reg.png)
+    ![](./figures/readout_periphery/Waveform_drop_int_reg.png)
 
 - **Option 2** (supposing 3 regions):
 
-  -  If hits remain in the read pixels once the integration period is over, the pixel front-end will be disconnected from the integration registers, keeping the last integrated frame until the readout is complete.
-  -  Front-end of the pixel (block_pixel_frontend signal sent for dropping frame):
-  ![](./figures/readout_periphery/Frontend_block_int_reg.png)
-  - Waveform in readout periphery option 2:
-  ![](./figures/readout_periphery/Waveform_block_int_reg.png)
+    -  If hits remain in the read pixels once the integration period is over, the pixel front-end will be disconnected from the integration registers, keeping the last integrated frame until the readout is complete.
+    -  Front-end of the pixel (block_pixel_frontend signal sent for dropping frame):
+    ![](./figures/readout_periphery/Frontend_block_int_reg.png)
+    - Waveform in readout periphery option 2:
+    ![](./figures/readout_periphery/Waveform_block_int_reg.png)
 
 
 - Comparison among approaches:
