@@ -62,6 +62,11 @@ set UPDATE_TMAKE_FLOWKIT_GITSUBTREE=0
 # **************************************************************************** #
 # Argument selection
 
+# Forces --nogui when argument list is bigger than 0
+if ($# > 0) then
+    set NO_GUI=1
+endif
+
 foreach i ( $* )
   if ("$i" == "--nogui" ) then
     set NO_GUI=1
@@ -182,6 +187,7 @@ if ( $INSTALL_VENV ) then
   venv/bin/pip install pylint
   venv/bin/pip install mako
   venv/bin/pip install systemrdl-compiler
+  venv/bin/pip install peakrdl-uvm
 
   # install verible
   rm -rf tools/verible
