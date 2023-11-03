@@ -17,6 +17,7 @@ Control signals are provided and managed by a slow control architecture. This is
 ![](figures/lec_readout_principle.png)
 
 Features of incoming data:
+
 - Data coming from tiles has unknown phase.
 - Each of the transmission links (72 top and 72 bottom) has different phase.
 - Rebuffering stages (BUF) on the transmission links are introducing additional jitter (50 ps per each BUF)
