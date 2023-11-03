@@ -29,10 +29,11 @@ lint:
   script:
   - - export DEBIAN_FRONTEND=noninteractive
     - apt-get update -y
-    - apt-get --no-install-recommends install -y git subversion tcsh wget
+    - apt-get --no-install-recommends install -y git subversion tcsh wget make
     - ./setup_env.csh --nogui --install_venv
     - source venv/bin/activate
     - pre-commit run --all-files --show-diff-on-failure
+    - make -C $MOSAIX_GIT_ROOT/slow_control/scripts/ clean all check_latest
 
 #2023-08-17 PedroLeitao : we have dropped support for questa, sticking only with xcelium
 #regression-questa:
