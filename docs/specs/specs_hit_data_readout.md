@@ -184,20 +184,24 @@ In the next table, the fraction of collisions with lost hits for 1 segment, 2 us
 Advantages and disadvantages of each option:
 
 Protocol 1:
+
 - Current baseline
 - Sends checksum and frame counter.
 - Good link occupancy and losses
 
 Protocol 2:
+
 - No checksum at packet level
 - Best link occupancy and losses
 
 Protocol 3:
+
 - Redundant information
 - Worst performance in readout
 - Allow complete independence of the RRU_sm, which can write the packet directly in the FIFO which is read out directly in the tru.
 
 Protocol 4:
+
 - Only useful if tile address is required in every packet and frame counter needs more than 3 bits in each frame.
 - Less readout performance than the current baseline.
 
@@ -253,19 +257,23 @@ Comparison:
 ### 3.3) Data written in FIFO, FIFO width:
 
 What to write in the FIFO? We propose 2 options:
- - Option 1 (Write in the FIFO the exact word to be sent later on through the link):
-    - 16 bits width (same as protocol)
-    - Complex triplication (What to protect?)
-    - Logic repeated redundantly for each region
-    - More need for depth as both frame start and frame end cannot include pixel hit positions in the same word
 
- - Option 2 (Write in the FIFO start of frame, data, and end of frame encoded in 2 bits):
-    - Current baseline
-    - FIFO width is 17 bits: [frame_start][frame_end][15 bit address]
-    - Triplication only needed for [frame_start] and [frame_end] bits
-    - Simplified logic in the region, more complex logic in the top level
+- Option 1 (Write in the FIFO the exact word to be sent later on through the link):
+
+  - 16 bits width (same as protocol)
+  - Complex triplication (What to protect?)
+  - Logic repeated redundantly for each region
+  - More need for depth as both frame start and frame end cannot include pixel hit positions in the same word
+
+- Option 2 (Write in the FIFO start of frame, data, and end of frame encoded in 2 bits):
+
+  - Current baseline
+  - FIFO width is 17 bits: [frame_start][frame_end][15 bit address]
+  - Triplication only needed for [frame_start] and [frame_end] bits
+  - Simplified logic in the region, more complex logic in the top level
 
 In the case of option 2, we can store frame start and end together with data. However, it is impossible to know which pixel address is the last one as the *any_valid_hit* and the *pixel_adress* change together. This means that only after writing the value to the FIFO, it will be possible to know if it was the last value or not. This behavior brings two possibilities:
+
 -  Add a pipeline state between matrix and FIFO, allowing the possibility to know in advance which is the last pixel address
 -  Write together with the end of frame word a checksum of the frame. This solution allows the detection of possible bit flips occurring in the FIFO.
 
