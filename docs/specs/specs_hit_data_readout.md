@@ -259,23 +259,21 @@ Comparison:
 What to write in the FIFO? We propose 2 options:
 
 - Option 1 (Write in the FIFO the exact word to be sent later on through the link):
-
-  - 16 bits width (same as protocol)
-  - Complex triplication (What to protect?)
-  - Logic repeated redundantly for each region
-  - More need for depth as both frame start and frame end cannot include pixel hit positions in the same word
+    - 16 bits width (same as protocol)
+    - Complex triplication (What to protect?)
+    - Logic repeated redundantly for each region
+    - More need for depth as both frame start and frame end cannot include pixel hit positions in the same word
 
 - Option 2 (Write in the FIFO start of frame, data, and end of frame encoded in 2 bits):
-
-  - Current baseline
-  - FIFO width is 17 bits: [frame_start][frame_end][15 bit address]
-  - Triplication only needed for [frame_start] and [frame_end] bits
-  - Simplified logic in the region, more complex logic in the top level
+    - Current baseline
+    - FIFO width is 17 bits: [frame_start][frame_end][15 bit address]
+    - Triplication only needed for [frame_start] and [frame_end] bits
+    - Simplified logic in the region, more complex logic in the top level
 
 In the case of option 2, we can store frame start and end together with data. However, it is impossible to know which pixel address is the last one as the *any_valid_hit* and the *pixel_adress* change together. This means that only after writing the value to the FIFO, it will be possible to know if it was the last value or not. This behavior brings two possibilities:
 
--  Add a pipeline state between matrix and FIFO, allowing the possibility to know in advance which is the last pixel address
--  Write together with the end of frame word a checksum of the frame. This solution allows the detection of possible bit flips occurring in the FIFO.
+- Add a pipeline state between matrix and FIFO, allowing the possibility to know in advance which is the last pixel address
+- Write together with the end of frame word a checksum of the frame. This solution allows the detection of possible bit flips occurring in the FIFO.
 
 The **option 2 with adding a checksum in the FIFO** with the frame end marker is considered the best option in terms of robustness and resource usage.
 
