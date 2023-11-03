@@ -38,7 +38,7 @@ module PhaseGenWrapper (
     input [3:0] sampling_clocks_lr4_i,
     input [3:0] sampling_clocks_lr5_i,
 
-    // Delay line controll
+    // Delay line control
     input [3:0] enable_lr0_i,  // to be assigned
     input [3:0] enable_lr1_i,  // to be assigned
     input [3:0] enable_lr2_i,  // to be assigned
@@ -151,7 +151,7 @@ module PhaseGenWrapper (
       .sampling_clocks_lr4_i(sampling_clocks_lr4_i),
       .sampling_clocks_lr5_i(sampling_clocks_lr5_i),
 
-      // Delay line controll
+      // Delay line control
       .enable_lr0_i(enable_lr0_i),
       .enable_lr1_i(enable_lr1_i),
       .enable_lr2_i(enable_lr2_i),

@@ -42,7 +42,7 @@ module upLinkDataPath (
     input [15:0] txData4,
     input [15:0] txData5,
 
-    // controll signals
+    // control signals
     input          scramblerBypass,
     input          interleaverBypass,
     input          fecBypass,

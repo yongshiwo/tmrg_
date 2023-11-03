@@ -22,7 +22,7 @@
 **  2023/07/20 Manuel Viqueira Rodriguez    : rru working for both modes of operation. Send always region header and trailer.  *
 **  2023/07/27 Manuel Viqueira Rodriguez    : New protocol implemented.        *
 **  2023/08/07 Pedro Leitao    : Replaced generates with defines               *
-**  2023/08/24 Manuel Viqueira Rodriguez    : Replaced defines with generates for tmr compatibility, substitude frame counter with async_counter *
+**  2023/08/24 Manuel Viqueira Rodriguez    : Replaced defines with generates for tmr compatibility, substitute frame counter with async_counter *
 **                                                                             *
 ********************************************************************************/
 

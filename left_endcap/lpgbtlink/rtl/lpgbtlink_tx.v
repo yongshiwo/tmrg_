@@ -16,7 +16,7 @@
  *                                                                             *
  *  History:                                                                   *
  *  2023/04/04 Pedro Leitao    : Created simple wrapper with TX only           *
- *  2023/04/05 Pedro Leitao    : Adapted to ER2 stitched chip neeeds           *
+ *  2023/04/05 Pedro Leitao    : Adapted to ER2 stitched chip needs            *
  *                                 - only FEC12, no IC/EC                      *
  *                                 - reduced pattern generation features       *
  *  2023/05/26 Pedro Leitao    : Removed tx_data_rate, forced to 5GFEC12       *

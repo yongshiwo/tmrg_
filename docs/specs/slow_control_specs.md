@@ -1,5 +1,5 @@
 # Slow Control Specifications
-Mosaix's configuration and monitoring registers will be accesed through a two-wire (one input and one output), serial communication protocol, namely slow control.
+Mosaix's configuration and monitoring registers will be accessed through a two-wire (one input and one output), serial communication protocol, namely slow control.
 
 ```Requirement 1: Slow control should be a serial protocol running at a slow rate```
 
@@ -56,7 +56,7 @@ Table below shows example WRITE, READ and READ-response transactions:
 | ---------------- | ----------------- | -------- | ---- | ------------------------------------------------------------------- | ----------------------------- |
 | WRITE            | Input to the ASIC | 4'b1010  | 1'b0 | Any valid register address                                          | Data to write to the register |
 | READ             | Input to the ASIC | 4'b1010  | 1'b1 | Any valid register address                                          | 16'd0 (or 8'd0)               |
-| READ-response    | Ouput of the ASIC | 4'b10101 | 1'b1 | Register address as specified in the corresponding READ transaction | Value of the register                              |
+| READ-response    | Output of the ASIC | 4'b10101 | 1'b1 | Register address as specified in the corresponding READ transaction | Value of the register                              |
 
 
 ### Physical Layer
@@ -65,10 +65,10 @@ Transactions are always transmitted in MSB first order over the serial link. Bit
 
 ```Requirement 3: Slow control inputs (pm_wr_i, sc_wr_i) and outputs (pm_rd_o, sc_rd_o) should be manchester encoded to achieve DC balance```
 
-Manchester coding is utilized to communicate with the outter world. Therefore, the binary data received (i.e., wr_i) and sent (i.e., rd_o) off-chip are not transmitted as nrz, but they follow the manchester coding technique explained below:
+Manchester coding is utilized to communicate with the outer world. Therefore, the binary data received (i.e., wr_i) and sent (i.e., rd_o) off-chip are not transmitted as nrz, but they follow the manchester coding technique explained below:
 
-- Logical '0' is encoded as a fall tranzision (1 -> 0), i.e., from high to low ![](./figures/slow_control/manc_code_ft.png)
-- Logical '1' is encoded as a rise tranzision (0 -> 1), i.e., from low to high ![](./figures/slow_control/manc_code_rt.png)
+- Logical '0' is encoded as a fall transition (1 -> 0), i.e., from high to low ![](./figures/slow_control/manc_code_ft.png)
+- Logical '1' is encoded as a rise transition (0 -> 1), i.e., from low to high ![](./figures/slow_control/manc_code_rt.png)
 
 SC and PD IOs to the ASIC are CLPS (CERN Low Power Signalling) compliant.
 
@@ -107,7 +107,7 @@ Moreover, the sc_phy receives the reply from the endpoints and sends the corresp
 | Answer  | Dynamic data transmission rate  | Fixed data transmission rate  |
 | ------- | ------------------------------ | ---------------------------- |
 | Pros    | Flexible scheme, user can adjust the transmission rate   | easier architecture, no need of sending the slow clock to the endpoints   |
-| Cons    | Complicated architecture, need of sending the slow clock from sc_phy to sc_enpoints | user should always send data at the same rate
+| Cons    | Complicated architecture, need of sending the slow clock from sc_phy to sc_endpoints | user should always send data at the same rate
 
 - ```Open question 2: What would be the clock frequency of the fast clock used in sc_phy? At the moment, fast clock runs at 160MHz ```
 

@@ -14,38 +14,78 @@ extra_css:
   - stylesheets/fonts.css
 
 markdown_extensions:
+  - def_list
+  - pymdownx.tasklist:
+      custom_checkbox: true
   - attr_list
   - pymdownx.highlight:
       anchor_linenums: true
   - pymdownx.inlinehilite
   - pymdownx.snippets
   - pymdownx.superfences
+  - pymdownx.critic
+  - pymdownx.caret
+  - pymdownx.keys
+  - pymdownx.mark
+  - pymdownx.tilde
 
 plugins:
   - search
 
 nav:
-  - Home: index.md
-  - Introduction: introduction.md
-  - Pinout: pinout.md
-  - Left endcap:
-    - lec.md
-    - Block diagram: lec_block_diagram.md
-  - Slow Control:
-    - Overview: slow_control_overview.md
-    - Design Specifications: slow_control_specs.md
-    - Core slow control interface (slow_control_sc):
-        - SC_PHY: slow_control_phy.md
+
+  - Introduction:
+    - Introduction: index.md
+    - Contributors: misc/contributors.md
+    - List of publications: misc/list_of_publications.md
+    - Nomenclature: misc/nomenclature.md
+
+  - Requirements:
+    - Introduction: req/req_intro.md
+
+  - Design specifications:
+    - Introduction: specs/specs_intro.md
+    - Architecture: specs/specs_arch.md
+    - Interfaces: specs/specs_interfaces.md
+    - Left endcap:
+      - Introduction: specs/specs_lec.md
+      - LEC data router: specs/specs_lec_data_router.md
+    - GWT-PSI: specs/specs_gwt_psi.md
+    - lpGBT-tx: specs/specs_lpgbttx.md
+    - Right endcap:  specs/specs_rec.md
+    - Repeated Sensor Unit: specs/specs_rsu.md
+    - Tile: specs/specs_tiles.md
+    - Powering scheme: specs/specs_powering_scheme.md
+    - Periphery: specs/specs_periphery.md
+    - Hit Data Readout: specs/specs_hit_data_readout.md
+    - Matrices:
+      - Pixel Matrix: specs/specs_pixel_matrix.md
+      - Double Column: specs/specs_double_column.md
+      - Pixel:  specs/specs_pixel.md
+    - Unit Bias: specs/specs_unit_bias.md
+    - On-chip communication: specs/specs_sbb.md
+    - Slow Control: specs/slow_control_specs.md
+      - Core slow control interface (slow_control_sc):
+        - SC_PHY: specs/slow_control_phy.md
         - SC_ENDPOINT:
-    - Power management slow control interface:
+      - Power management slow control interface:
         - PM_PHY:
         - PM_ENDPOINT:
         - PM_MC:
         - PM_SC:
-    - Endpoint Register Map:
-        - SC LEC: gen/sc_lec_regs.md
-        - SC Tile Bias: gen/sc_tile_bias_regs.md
-        - SC Tile Periphery: gen/sc_tile_periphery_regs.md
-        - PM LEC: gen/pm_lec_regs.md
-        - PM Tile: gen/pm_tile_regs.md
-        - PM SBB: gen/pm_sbb_regs.md
+    - Design-for-manufacturing: specs/specs_dfm.md
+    - Radiation hardness: specs/specs_radhard.md
+    - Testability: specs/specs_testability.md
+    - Functional verification: specs/specs_functional_verification.md
+
+  - Endpoints Register Map:
+    - Chip Control:
+      - LEC: gen/sc_lec_regs.md
+      - LEC data aggregators: gen/sc_data_aggregator_regs.md
+      - LEC high speed channel: gen/sc_hsch_regs.md
+      - Tile Bias: gen/sc_tile_bias_regs.md
+      - Tile Periphery: gen/sc_tile_periphery_regs.md
+    - Power Management:
+      - LEC: gen/pm_lec_regs.md
+      - Tile: gen/pm_tile_regs.md
+      - SBB: gen/pm_sbb_regs.md

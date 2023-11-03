@@ -33,7 +33,7 @@ module upLinkScrambler (
     // input data:
     input [101:0] dataFec12,
 
-    // controll signals:
+    // control signals:
     input reset,
     input bypass,
 
