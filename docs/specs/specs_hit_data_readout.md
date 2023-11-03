@@ -1,5 +1,7 @@
 
-# Readout periphery specs
+# Hit Data Readout
+
+This chapter is dedicated to the hit information on chip readout. In other words, how the pixel hit addresses for the different time windows are sent from the pixel matrix to the left endcap.
 
 ## 1) Requirements from system level
 
@@ -28,12 +30,15 @@ Depending on these questions, 4 protocols are proposed. For explaining the proto
 
 This is the current baseline, as it can provide a good balance between checksum, integration counter and occupancy of the link with the left endcap.
 Depending if the tile address is required or not, the protocol can have the following words:
+
 - In case the tile address is needed in every frame packet:
-    ![](./figures/readout_periphery/Protocol1_tile_address.png)
+
+![](./figures/readout_periphery/Protocol1_tile_address.png)
 
 
 - In case the tile address is NOT needed in every frame packet:
-    ![](./figures/readout_periphery/Protocol1_no_tile_address.png)
+
+![](./figures/readout_periphery/Protocol1_no_tile_address.png)
 
 
 
@@ -60,10 +65,12 @@ Protocol case scenarios and words sent:
       |FrameDrop|TileTrailer|IDLE|
       |Framejump|Framejump|TileTrailer|IDLE|
 
-- In the eventuality of an ?error?, an error message composed of 2 words and a "frame_drop" will be shipped. This allows to send the full frame counter:
+- In the eventuality of an error, an error message composed of 2 words and a "frame_drop" will be shipped. This allows to send the full frame counter:
+
   |FrameDrop|ERROR_MSG_1|ERROR_MSG_2|IDLE|
 
 - If we want to send the full frame counter periodically or under demand through slow control, we can use a special ERROR message for doing this:
+
   |TileAdress|TileAdress|IDLE|
 
 
@@ -73,13 +80,16 @@ Protocol case scenarios and words sent:
 If we want to improve the link occupancy and we do not care much about the checksum, the tile trailer could be removed:
 
 Depending if the tile address is required or not, the protocol can have the following words:
+
 - In case the tile address is needed in every frame packet:
-  ![](./figures/readout_periphery/Protocol2_tile_address.png)
+
+![](./figures/readout_periphery/Protocol2_tile_address.png)
 
 Protocol case scenarios and words sent:
 
 - In case the tile address is NOT needed in every frame packet:
-  ![](./figures/readout_periphery/Protocol2_no_tile_address.png)
+
+![](./figures/readout_periphery/Protocol2_no_tile_address.png)
 
 Protocol case scenarios and words sent:
 
@@ -87,6 +97,7 @@ Protocol case scenarios and words sent:
   |IDLE|RegionHeader|Data|RegionHeader|Data|RegionHeader|Data|IDLE|
 
 - Hits on 1 region:
+
   |IDLE|Region_header|Data|IDLE|
 
 
@@ -101,9 +112,11 @@ Useful in the case we want to extend the frame counter and send the tile address
 Protocol case scenarios and words sent:
 
 - Hits on all 3 regions:
+
   |IDLE|TileHeader|RegionHeader|Data|RegionHeader|Data|RegionHeader|Data|TileTrailer|IDLE|
 
 - Hits on 1 region:
+
   |IDLE|TileHeader|Region_header|Data|TileTrailer|IDLE|
 
 
@@ -114,31 +127,40 @@ Protocol case scenarios and words sent:
 If we want to ensure full independence of the regions and keep the tru as simple as possible, a RegionTrailer can be used, sending always independent messages for each region:
 
 Depending if the tile address is required or not, the protocol can have the following words:
+
 - In case the tile address is needed in every frame packet:
-  ![](./figures/readout_periphery/Protocol4_tile_address.png)
+
+![](./figures/readout_periphery/Protocol4_tile_address.png)
 
 - In case the tile address is NOT needed in every frame packet:
-  ![](./figures/readout_periphery/Protocol4_no_tile_address.png)
+
+![](./figures/readout_periphery/Protocol4_no_tile_address.png)
 
 
 Protocol case scenarios and words sent:
 
 - Hits on all 3 regions:
+
   |IDLE|RegionHeader|Data|RegionTrailer|RegionHeader|Data|RegionTrailer|RegionHeader|Data|RegionTrailer|IDLE|
 
 - Hits on 1 region:
+
   |IDLE|Region_header|Data|RegionTrailer|EmptyFrame|EmptyFrame|IDLE|
 
 - No hits:
+
   |IDLE|EmptyFrame|EmptyFrame|EmptyFrame|IDLE|
 
 - In the eventuality that a FIFO gets full and frames are dropped, 2 possible messages can be sent:
     - Option 1, send as many "FrameDrop" words as frames were dropped. Note that each FrameDrop will be per region and dropped frame:
+
       |FrameDrop|...|FrameDrop|IDLE|
     - Option 2, send a "Framejump", with the full frame counter. Note that each frame jump will be composed of 2 protocol words similar as the error message and that a different "FrameJump" will be required for each region:
+
       |Framejump|Framejump|Framejump|Framejump|Framejump|Framejump|IDLE|
 
-- In the eventuality of ?error?, like an overflow among the FIFOs. An error message composed of 2 words and a "frame_drop" will be shipped. This could be sent at region level or tile level:
+- In the eventuality of error, like an overflow among the FIFOs. An error message composed of 2 words and a "frame_drop" will be shipped. This could be sent at region level or tile level:
+
   |FrameDrop|ERROR_MSG_1|ERROR_MSG_2|IDLE|
 
 - If we want to send the full frame counter periodically or under demand through slow control, we can use the ERROR message with a special error code for doing this. This could be sent at region level or tile level:
@@ -155,26 +177,29 @@ The next table compares the different protocols proposed in terms of the percent
 
 ![](./figures/readout_periphery/Protocol_comparison.png)
 
+In the next table, the fraction of collisions with lost hits for 1 segment, 2 us integration period under various regions used, FIFO depths and protocols proposed are shown:
+
+![](./figures/readout_periphery/Fraction_of_collisionsLost_protocols.png)
 
 Advantages and disadvantages of each option:
 
 Protocol 1:
-   - Current baseline
-   - Sends checksum and frame counter.
-   - Good link occupancy
+- Current baseline
+- Sends checksum and frame counter.
+- Good link occupancy and losses
 
 Protocol 2:
-   - No checksum at packet level
-   - Best link occupancy
+- No checksum at packet level
+- Best link occupancy and losses
 
 Protocol 3:
-   - Redundant information
-   - Worst performance in readout
-   - Allow complete independence of the RRU_sm, which can write the packet directly in the FIFO which is read out directly in the tru.
+- Redundant information
+- Worst performance in readout
+- Allow complete independence of the RRU_sm, which can write the packet directly in the FIFO which is read out directly in the tru.
 
 Protocol 4:
-   - Only useful if tile address is required in every packet and frame counter needs more than 3 bits in each frame.
-   - Less readout performance than the current baseline.
+- Only useful if tile address is required in every packet and frame counter needs more than 3 bits in each frame.
+- Less readout performance than the current baseline.
 
 After analysing them, the **protocol 1** seems the best possible option.
 
@@ -186,30 +211,34 @@ After analysing them, the **protocol 1** seems the best possible option.
 -  Option 2: As a matter of security, a clock divider can be allocated in the chip allowing to work at 40 MHz and 20 MHz while keeping in both cases the link between tile and left endcap at 160 MHz.
 
 Comparison:
+
 - Advantages option 2:
     - Robustness in case priority encoder cannot work at 40 MHz.
 - Disadvantages option 2:
-    - Extra logic in RTL, more power and area.
-    - If readout logic works at 20 MHz, integration periods of 2 us cannot cope with 100kHz Pb-Pb interaction rate. Integration periods of 5 us and 10 us will be the only ones possible.
+  - Extra logic in RTL, more power and area.
+  - If readout logic works at 20 MHz, integration periods of 2 us cannot cope with 100kHz Pb-Pb interaction rate. Integration periods of 5 us and 10 us will be the only ones possible.
 
 
 ### 3.2) Mode of operation, drop integration registers or block connection between pixel front-end and integration registers?:
 
 - **Idea: read two full blackout events, back to back** The idea of the frame drop mode of operation is to ensure that frames with interesting events that cause a high amount of pixel hits are read completely. However, due to timewalk, some pixel hits of these interesting events can fall in the next frame. To ensure both frames are read successfully, the integration registers from the next frame are frozen and kept until the read registers are read. To do so, the connection between the pixel front-end and integration register must be blocked while the readout registers are not read.
 
-- Operation mode option 1:
-        -  If hits remain in the read pixels once the integration period is over, the hits stored in the integration registers are flushed, and the state machine continues reading the data stored in the read flipflops
-        -  Front-end of the pixel (reset to the integration registers sent when dropping frame):
-            ![](./figures/readout_periphery/Frontend_drop_int_reg.png)
-        -  Waveform in readout periphery option 1:
-            ![](./figures/readout_periphery/Waveform_drop_int_reg.png)
+- **Option 1**: If hits remain in the read pixels once the integration period is over, the hits stored in the integration registers are flushed, and the state machine continues reading the data stored in the read flipflops
+    - Front-end of the pixel (reset to the integration registers sent when dropping frame):
 
-- Operation mode option 2 (supposing 3 regions):
-        -  If hits remain in the read pixels once the integration period is over, the pixel front-end will be disconnected from the integration registers, keeping the last integrated frame until the readout is complete.
-        -  Front-end of the pixel (block_pixel_frontend signal sent for dropping frame):
-            ![](./figures/readout_periphery/Frontend_block_int_reg.png)
-        - Waveform in readout periphery option 2:
-            ![](./figures/readout_periphery/Waveform_block_int_reg.png)
+  ![](./figures/readout_periphery/Frontend_drop_int_reg.png)
+
+    - Waveform in readout periphery option 1:
+
+  ![](./figures/readout_periphery/Waveform_drop_int_reg.png)
+
+- **Option 2** (supposing 3 regions):
+
+  -  If hits remain in the read pixels once the integration period is over, the pixel front-end will be disconnected from the integration registers, keeping the last integrated frame until the readout is complete.
+  -  Front-end of the pixel (block_pixel_frontend signal sent for dropping frame):
+  ![](./figures/readout_periphery/Frontend_block_int_reg.png)
+  - Waveform in readout periphery option 2:
+  ![](./figures/readout_periphery/Waveform_block_int_reg.png)
 
 
 - Comparison among approaches:
@@ -237,13 +266,10 @@ What to write in the FIFO? We propose 2 options:
     - Simplified logic in the region, more complex logic in the top level
 
 In the case of option 2, we can store frame start and end together with data. However, it is impossible to know which pixel address is the last one as the *any_valid_hit* and the *pixel_adress* change together. This means that only after writing the value to the FIFO, it will be possible to know if it was the last value or not. This behavior brings two possibilities:
-   -  Add a pipeline state between matrix and FIFO, allowing the possibility to know in advance which is the last pixel address
-   -  Write together with the end of frame word a checksum of the frame. This solution allows the detection of possible bit flips occurring in the FIFO.
+-  Add a pipeline state between matrix and FIFO, allowing the possibility to know in advance which is the last pixel address
+-  Write together with the end of frame word a checksum of the frame. This solution allows the detection of possible bit flips occurring in the FIFO.
 
 The **option 2 with adding a checksum in the FIFO** with the frame end marker is considered the best option in terms of robustness and resource usage.
-
-
-
 
 ### 3.4) FIFO depth and number of regions (Supposing protocols 3 or 9):
 
