@@ -63,7 +63,6 @@ tests = {
             "simulator_options": {
                 "icarus": "-g2012",
                 "questa": "-mfcu",
-                "xcelium": "-define FUNCTIONAL",
             },
             "info": "LEC compilation test",
         },
