@@ -152,12 +152,9 @@ Protocol case scenarios and words sent:
   |IDLE|EmptyFrame|EmptyFrame|EmptyFrame|IDLE|
 
 - In the eventuality that a FIFO gets full and frames are dropped, 2 possible messages can be sent:
-    - Option 1, send as many "FrameDrop" words as frames were dropped. Note that each FrameDrop will be per region and dropped frame:
+    - Option 1, send as many "FrameDrop" words as frames were dropped. Note that each FrameDrop will be per region and dropped frame: |FrameDrop|...|FrameDrop|IDLE|
 
-      |FrameDrop|...|FrameDrop|IDLE|
-    - Option 2, send a "Framejump", with the full frame counter. Note that each frame jump will be composed of 2 protocol words similar as the error message and that a different "FrameJump" will be required for each region:
-
-      |Framejump|Framejump|Framejump|Framejump|Framejump|Framejump|IDLE|
+    - Option 2, send a "Framejump", with the full frame counter. Note that each frame jump will be composed of 2 protocol words similar as the error message and that a different "FrameJump" will be required for each region: |Framejump|Framejump|Framejump|Framejump|Framejump|Framejump|IDLE|
 
 - In the eventuality of error, like an overflow among the FIFOs. An error message composed of 2 words and a "frame_drop" will be shipped. This could be sent at region level or tile level:
 
