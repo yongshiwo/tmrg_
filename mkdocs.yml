@@ -64,15 +64,15 @@ nav:
       - Pixel:  specs/specs_pixel.md
     - Unit Bias: specs/specs_unit_bias.md
     - On-chip communication: specs/specs_sbb.md
-    - Slow Control: specs/slow_control_specs.md
-      - Core slow control interface (slow_control_sc):
-        - SC_PHY: specs/slow_control_phy.md
-        - SC_ENDPOINT:
+    - Slow Control: specs/specs_slow_control.md
+      - Core slow control interface:
+        - SC_PHY: specs/specs_slow_control_phy.md
+        - SC_ENDPOINT: specs/specs_slow_control_sc_endpoint.md
       - Power management slow control interface:
-        - PM_PHY:
-        - PM_ENDPOINT:
-        - PM_MC:
-        - PM_SC:
+        - PM_PHY: specs/specs_slow_control_pm_phy.md
+        - PM_ENDPOINT: specs/specs_slow_control_pm_endpoint.md
+        - PM_MC: specs/specs_slow_control_pm_mc.md
+        - PM_SC: specs/specs_slow_control_pm_sc.md
     - Design-for-manufacturing: specs/specs_dfm.md
     - Radiation hardness: specs/specs_radhard.md
     - Testability: specs/specs_testability.md
