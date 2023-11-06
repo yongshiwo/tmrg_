@@ -81,5 +81,11 @@ test(
     name="compilation_test",
     includes=["lec_base_env"],
     vrf_files=["vrf/verilog/testbench.v"],
+    vrf_defines=["FUNCTIONAL"],
+    vrf_options = {
+                    "xcelium":[
+                        "+access+r",
+                    ],
+    },
     default_sim="xcelium"
 )
