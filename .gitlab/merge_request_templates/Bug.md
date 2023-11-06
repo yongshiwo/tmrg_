@@ -1,5 +1,5 @@
 ### Issue
-Provide a link to the original issue or bug report.
+(Provide a link to the original issue or bug report. Use Gitlab keywords if the MR should close issue, e.g. "Closes #issue_number")
 
 ### Problem
 (Describe the critical issue or bug being addressed)
