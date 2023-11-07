@@ -15,7 +15,7 @@ RB_RTL_DIR := $(RB_DIR)/rtl
 RB_INC_DIR := $(RB_DIR)/inc
 RB_MOD_DIR  := $(RB_DIR)/model
 RB_TB_DIR  := $(RB_DIR)/vrf/verilog
-#RB_VIP_DIR := $(RB_TB_DIR)/vip 
+#RB_VIP_DIR := $(RB_TB_DIR)/vip
 #RB_SDC_DIR := $(RB_DIR)/sdc
 
 # Source files list
@@ -43,7 +43,6 @@ TB_SRC_FILE += \
   $(RB_TB_DIR)/testbenchGWTFifo.v \
   $(RB_TB_DIR)/ni_gwt_psi_tb.sv
 
-#  $(RB_TB_DIR)/test_bench_Analog_unit_PSI_1_VG.sv \
 
 # Reference libraries
 # -------------------
