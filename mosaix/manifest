@@ -67,7 +67,7 @@ target(
     top="async_counter",
     rtl_files=["rtl/async_counter.v"],
     libs=[
-        "TPS65ISC_STD_12T_1P2V_LVT",
+        "STD_13T_DFM_1P2V_LVT",
     ]
 )
 env(
@@ -131,7 +131,7 @@ target(
         "sc_tile_bias_endpoint",
     ],
     libs=[
-        "TPS65ISC_STD_12T_1P2V_LVT",
+        "STD_13T_DFM_1P2V_LVT",
         "pixel_matrix_hl_model",
     ]
 )
@@ -152,6 +152,39 @@ test(
     vrf_files=["vrf/verilog/sensor_tile_sanity_test.v"],
     default_sim="xcelium"
 )
+# #####################################################################
+# single mosaix floorplan (partitions flow) -> smosaixfp
+# used to generate lec, rsu and rec partitions
+# defines the floorplan, timing budget, block pins, power planning and blockages
+target(
+    name="smosaixfp",
+    top="smosaix",
+    rtl_files=[
+        "rtl/defines/smosaixfp.defines.v",
+        "rtl/mosaix.v",
+        "rtl/lec_wrapper.v",
+        "rtl/rsu_wrapper.v",
+        "rtl/rec_wrapper.v",
+    ],
+    includes=[
+    ],
+    libs=[
+        "STD_13T_DFM_1P2V_LVT",
+    ],
+)
+
+env(
+    name="smosaixfp_base_env",
+    target="smosaixfp",
+    vrf_files=[
+    ],
+)
+test(
+    name="compilation_test",
+    includes=["smosaixfp_base_env"],
+    vrf_files=["vrf/verilog/compilation_test.v"],
+    default_sim="xcelium",
+)
 
 # #####################################################################
 # mosaix chip
@@ -165,7 +198,7 @@ target(
         "pm_sbb_endpoint",
     ],
     libs=[
-        "TPS65ISC_STD_12T_1P2V_LVT",
+        "STD_13T_DFM_1P2V_LVT",
     ],
 )
 

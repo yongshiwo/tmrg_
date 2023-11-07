@@ -25,8 +25,8 @@
 module rec_wrapper (
 
     // top mosaix connections
-    input  wire [   4:0] t_sbb_addr_p_i,     // static address, all tie-lows
-    input  wire [   4:0] t_sbb_addr_n_i,     // static address, all tie-lows
+    input  wire [   3:0] t_sbb_addr_p_i,     // static address, all tie-lows
+    input  wire [   3:0] t_sbb_addr_n_i,     // static address, all tie-lows
     input  wire          t_sbb_clk_p_i,      // 160 MHz clock, differential
     input  wire          t_sbb_clk_n_i,      // 160 MHz clock, differential
     input  wire          t_sbb_rst_bar_p_i,  // quasi-static, reset bar
@@ -51,8 +51,8 @@ module rec_wrapper (
     output wire          t_sbb_pmrd_n_o,     // slow control read, 2.5 Mbps
 
     // bottom mosaix connections
-    input  wire [   4:0] b_sbb_addr_p_i,     // static address, all tie-lows
-    input  wire [   4:0] b_sbb_addr_n_i,     // static address, all tie-lows
+    input  wire [   3:0] b_sbb_addr_p_i,     // static address, all tie-lows
+    input  wire [   3:0] b_sbb_addr_n_i,     // static address, all tie-lows
     input  wire          b_sbb_clk_p_i,      // 160 MHz clock, differential
     input  wire          b_sbb_clk_n_i,      // 160 MHz clock, differential
     input  wire          b_sbb_rst_bar_p_i,  // quasi-static, reset bar
@@ -77,24 +77,62 @@ module rec_wrapper (
     output wire          b_sbb_pmrd_n_o      // slow control read, 2.5 Mbps
 );
 
-  // all inputs are to connected to dummy load for load balancing
-  // all outputs are to be tied
-  reg sbb_scrd = 1'b0;
-  assign t_sbb_scrd_p_o = sbb_scrd;
-  assign t_sbb_scrd_n_o = ~sbb_scrd;
-  assign b_sbb_scrd_p_o = sbb_scrd;
-  assign b_sbb_scrd_n_o = ~sbb_scrd;
+`ifndef CREATE_PARTITIONS
 
-  reg [72-1:0] sbb_tx_data = 0;
-  assign t_sbb_tx_data_p_o = sbb_tx_data;
-  assign t_sbb_tx_data_n_o = ~sbb_tx_data;
-  assign b_sbb_tx_data_p_o = sbb_tx_data;
-  assign b_sbb_tx_data_n_o = ~sbb_tx_data;
 
-  reg sbb_pmrd = 1'b0;
-  assign t_sbb_pmrd_p_o = sbb_pmrd;
-  assign t_sbb_pmrd_n_o = ~sbb_pmrd;
-  assign b_sbb_pmrd_p_o = sbb_pmrd;
-  assign b_sbb_pmrd_n_o = ~sbb_pmrd;
+  rec rec_inst (
+      // top mosaix
+      .t_sbb_addr_p_i(t_sbb_addr_p_i),
+      .t_sbb_addr_n_i(t_sbb_addr_n_i),
+      .t_sbb_clk_p_i(t_sbb_clk_p_i),
+      .t_sbb_clk_n_i(t_sbb_clk_n_i),
+      .t_sbb_rst_bar_p_i(t_sbb_rst_bar_p_i),
+      .t_sbb_rst_bar_n_i(t_sbb_rst_bar_n_i),
+      .t_sbb_sync_p_i(t_sbb_sync_p_i),
+      .t_sbb_sync_n_i(t_sbb_sync_n_i),
+      .t_sbb_scclk_p_i(t_sbb_scclk_p_i),
+      .t_sbb_scclk_n_i(t_sbb_scclk_n_i),
+      .t_sbb_scwr_p_i(t_sbb_scwr_p_i),
+      .t_sbb_scwr_n_i(t_sbb_scwr_n_i),
+      .t_sbb_scrd_p_o(t_sbb_scrd_p_o),
+      .t_sbb_scrd_n_o(t_sbb_scrd_n_o),
+      .t_sbb_tx_data_p_o(t_sbb_tx_data_p_o),
+      .t_sbb_tx_data_n_o(t_sbb_tx_data_n_o),
+      .t_sbb_pmclk_p_i(t_sbb_pmclk_p_i),
+      .t_sbb_pmclk_n_i(t_sbb_pmclk_n_i),
+      .t_sbb_pmrstb_p_i(t_sbb_pmrstb_p_i),
+      .t_sbb_pmrstb_n_i(t_sbb_pmrstb_n_i),
+      .t_sbb_pmwr_p_i(t_sbb_pmwr_p_i),
+      .t_sbb_pmwr_n_i(t_sbb_pmwr_n_i),
+      .t_sbb_pmrd_p_o(t_sbb_pmrd_p_o),
+      .t_sbb_pmrd_n_o(t_sbb_pmrd_n_o),
 
+      // bottom mosaix
+      .b_sbb_addr_p_i(b_sbb_addr_p_i),
+      .b_sbb_addr_n_i(b_sbb_addr_n_i),
+      .b_sbb_clk_p_i(b_sbb_clk_p_i),
+      .b_sbb_clk_n_i(b_sbb_clk_n_i),
+      .b_sbb_rst_bar_p_i(b_sbb_rst_bar_p_i),
+      .b_sbb_rst_bar_n_i(b_sbb_rst_bar_n_i),
+      .b_sbb_sync_p_i(b_sbb_sync_p_i),
+      .b_sbb_sync_n_i(b_sbb_sync_n_i),
+      .b_sbb_scclk_p_i(b_sbb_scclk_p_i),
+      .b_sbb_scclk_n_i(b_sbb_scclk_n_i),
+      .b_sbb_scwr_p_i(b_sbb_scwr_p_i),
+      .b_sbb_scwr_n_i(b_sbb_scwr_n_i),
+      .b_sbb_scrd_p_o(b_sbb_scrd_p_o),
+      .b_sbb_scrd_n_o(b_sbb_scrd_n_o),
+      .b_sbb_tx_data_p_o(b_sbb_tx_data_p_o),
+      .b_sbb_tx_data_n_o(b_sbb_tx_data_n_o),
+      .b_sbb_pmclk_p_i(b_sbb_pmclk_p_i),
+      .b_sbb_pmclk_n_i(b_sbb_pmclk_n_i),
+      .b_sbb_pmrstb_p_i(b_sbb_pmrstb_p_i),
+      .b_sbb_pmrstb_n_i(b_sbb_pmrstb_n_i),
+      .b_sbb_pmwr_p_i(b_sbb_pmwr_p_i),
+      .b_sbb_pmwr_n_i(b_sbb_pmwr_n_i),
+      .b_sbb_pmrd_p_o(b_sbb_pmrd_p_o),
+      .b_sbb_pmrd_n_o(b_sbb_pmrd_n_o)
+  );
+
+`endif
 endmodule

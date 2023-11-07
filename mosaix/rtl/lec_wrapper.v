@@ -24,8 +24,10 @@
 
 module lec_wrapper (
     // differential IOs
-    output wire [2:0] HSDATATOP_p_o,
-    output wire [2:0] HSDATATOP_n_o,
+    output wire [3:0] HSDATATOP_p_o,
+    output wire [3:0] HSDATATOP_n_o,
+    output wire [3:0] HSDATABOT_p_o,
+    output wire [3:0] HSDATABOT_n_o,
     input wire PMWR_p_i,
     input wire PMWR_n_i,
     output wire PMRD_p_o,
@@ -40,38 +42,36 @@ module lec_wrapper (
     input wire SCWR_n_i,
     output wire SCRD_p_o,
     output wire SCRD_n_o,
-    output wire [2:0] HSDATABOT_p_o,
-    output wire [2:0] HSDATABOT_n_o,
 
     // top mosaix connections
-    output wire [   4:0] t_sbb_addr_p_o,     // static address, all tie-lows
-    output wire [   4:0] t_sbb_addr_n_o,     // static address, all tie-lows
-    output wire          t_sbb_clk_p_o,      // 160 MHz clock, differential
-    output wire          t_sbb_clk_n_o,      // 160 MHz clock, differential
-    output wire          t_sbb_rst_bar_p_o,  // quasi-static, reset bar
-    output wire          t_sbb_rst_bar_n_o,  // quasi-static, reset bar
-    output wire          t_sbb_sync_p_o,     // very slow clock (>1us), async
-    output wire          t_sbb_sync_n_o,     // very slow clock (>1us), async
-    output wire          t_sbb_scclk_p_o,    // slow control clock, 2.5 MHz
-    output wire          t_sbb_scclk_n_o,    // slow control clock, 2.5 MHz
-    output wire          t_sbb_scwr_p_o,     // slow control write, 2.5 Mbps
-    output wire          t_sbb_scwr_n_o,     // slow control write, 2.5 Mbps
-    input  wire          t_sbb_scrd_p_i,     // slow control write
-    input  wire          t_sbb_scrd_n_i,     // slow control write
-    input  wire [72-1:0] t_sbb_tx_data_p_i,  // 2x72 160Mbps link
-    input  wire [72-1:0] t_sbb_tx_data_n_i,  // 2x72 160Mbps link
-    output wire          t_sbb_pmclk_p_o,    // 2.5 MHz clock
-    output wire          t_sbb_pmclk_n_o,    // 2.5 MHz clock
-    output wire          t_sbb_pmrstb_p_o,   // quasi-static, reset bar
-    output wire          t_sbb_pmrstb_n_o,   // quasi-static, reset bar
-    output wire          t_sbb_pmwr_p_o,     // slow control write, 2.5 Mbps
-    output wire          t_sbb_pmwr_n_o,     // slow control write, 2.5 Mbps
-    input  wire          t_sbb_pmrd_p_i,     // slow control read, 2.5 Mbps
-    input  wire          t_sbb_pmrd_n_i,     // slow control read, 2.5 Mbps
+    output wire [ 3:0] t_sbb_addr_p_o,     // static address, all tie-lows
+    output wire [ 3:0] t_sbb_addr_n_o,     // static address, all tie-lows
+    output wire        t_sbb_clk_p_o,      // 160 MHz clock, differential
+    output wire        t_sbb_clk_n_o,      // 160 MHz clock, differential
+    output wire        t_sbb_rst_bar_p_o,  // quasi-static, reset bar
+    output wire        t_sbb_rst_bar_n_o,  // quasi-static, reset bar
+    output wire        t_sbb_sync_p_o,     // very slow clock (>1us), async
+    output wire        t_sbb_sync_n_o,     // very slow clock (>1us), async
+    output wire        t_sbb_scclk_p_o,    // slow control clock, 2.5 MHz
+    output wire        t_sbb_scclk_n_o,    // slow control clock, 2.5 MHz
+    output wire        t_sbb_scwr_p_o,     // slow control write, 2.5 Mbps
+    output wire        t_sbb_scwr_n_o,     // slow control write, 2.5 Mbps
+    input  wire        t_sbb_scrd_p_i,     // slow control write
+    input  wire        t_sbb_scrd_n_i,     // slow control write
+    input  wire [71:0] t_sbb_tx_data_p_i,  // 2x72 160Mbps link
+    input  wire [71:0] t_sbb_tx_data_n_i,  // 2x72 160Mbps link
+    output wire        t_sbb_pmclk_p_o,    // 2.5 MHz clock
+    output wire        t_sbb_pmclk_n_o,    // 2.5 MHz clock
+    output wire        t_sbb_pmrstb_p_o,   // quasi-static, reset bar
+    output wire        t_sbb_pmrstb_n_o,   // quasi-static, reset bar
+    output wire        t_sbb_pmwr_p_o,     // slow control write, 2.5 Mbps
+    output wire        t_sbb_pmwr_n_o,     // slow control write, 2.5 Mbps
+    input  wire        t_sbb_pmrd_p_i,     // slow control read, 2.5 Mbps
+    input  wire        t_sbb_pmrd_n_i,     // slow control read, 2.5 Mbps
 
     // bottom mosaix connections
-    output wire [   4:0] b_sbb_addr_p_o,     // static address, all tie-lows
-    output wire [   4:0] b_sbb_addr_n_o,     // static address, all tie-lows
+    output wire [   3:0] b_sbb_addr_p_o,     // static address, all tie-lows
+    output wire [   3:0] b_sbb_addr_n_o,     // static address, all tie-lows
     output wire          b_sbb_clk_p_o,      // 160 MHz clock, differential
     output wire          b_sbb_clk_n_o,      // 160 MHz clock, differential
     output wire          b_sbb_rst_bar_p_o,  // quasi-static, reset bar
@@ -96,7 +96,8 @@ module lec_wrapper (
     input  wire          b_sbb_pmrd_n_i      // slow control read, 2.5 Mbps
 );
 
-  lec lec (
+`ifndef CREATE_PARTITIONS
+  lec_core lec (
       .HSDATATOP_p_o(HSDATATOP_p_o),
       .HSDATATOP_n_o(HSDATATOP_n_o),
       .PMWR_p_i(PMWR_p_i),
@@ -168,5 +169,6 @@ module lec_wrapper (
       .b_sbb_pmrd_p_i(b_sbb_pmrd_p_i),
       .b_sbb_pmrd_n_i(b_sbb_pmrd_n_i)
   );
+`endif
 
 endmodule
