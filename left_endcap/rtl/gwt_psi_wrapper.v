@@ -20,8 +20,6 @@
 **                                                                             *
 ********************************************************************************/
 
-`timescale 1ps / 1ps
-
 module gwt_psi_wrapper (
     input  wire        clk_i,
     input  wire        rst_i,
