@@ -43,7 +43,6 @@ TB_SRC_FILE += \
   $(RB_TB_DIR)/testbenchGWTFifo.v \
   $(RB_TB_DIR)/ni_gwt_psi_tb.sv
 
-
 # Reference libraries
 # -------------------
 ## These libraries were compiled in Vivado for ISE using 
