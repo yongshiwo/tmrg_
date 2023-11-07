@@ -14,12 +14,25 @@ use("tmrg")
 use("sim")
 
 rtl_files = [
-    "rtl/gwt_psi_wrapper.v",
+    "inc/ni_generic_defines.vh",
+    "rtl/ni_dff_cell_wrp_m.v",
+    "rtl/ni_digital_if_m.v",
+    "rtl/ni_dly_cell_wrp_m.v",
+    "rtl/ni_gwt_psi_m.v",
+    "rtl/ni_lock_det_m.v",
+    "rtl/ni_stream_afifo_m.v",
+    "rtl/ni_su_dll_m.v",
+    "rtl/ni_sync_l2l_m.v",
+    "rtl/ni_sync_rst_m.v",
 ]
+
 model_files = [
-    "model/gwt_psi.v",
-    "model/GWTDigital_1_VG.sv",
+    "model/Analog_unit_PSI_1_VG.sv",
+    "model/BGR_LDO_1_VG.sv",
+    "model/GWT_PSI_5_VG.sv",
+    "model/GWTFifo.sv",
     "model/GWTSerializer.sv",
+    "model/PLL_PSI_2_VG.sv",
 ]
 
 target(
@@ -38,7 +51,8 @@ env(
 test(
     name="sanity_test",
     includes=["gwt_psi_base_env"],
-    vrf_files=["vrf/verilog/testbench.v"],
+    vrf_files=["vrf/verilog/ni_gwt_psi_tb.sv"],
+    vrf_defines=["FUNCTIONAL",],
     default_sim="xcelium"
 )
 
