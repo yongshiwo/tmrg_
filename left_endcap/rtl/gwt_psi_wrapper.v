@@ -4,66 +4,54 @@
 `timescale 1ps / 1ps
 
 module gwt_psi_wrapper (
-    input  wire        clk_gwt_psi_ref_40M_i,       // 40M reference for GWT serializer
-    input  wire        clk_fifo_wr_320M_i,          // fifo write clk at 320M
-    input  wire [31:0] data_32b_320M_i,             // fifo data to be written
-    input  wire        reset_digital_i,
-    input  wire        reset_fifo_i,
-    input  wire        reset_analog_core_i,
-    input  wire        gwt_psi_enable,
-    input  wire [ 5:0] dll_lock_threshold_i,
-    input  wire [ 1:0] dll_confirm_count_select_i,
-    output wire        dll_lock_o,
-    input  wire        startup_enable_i,
-    output wire        data_out_o,
-    output wire        data_out_bar_o
+    input  wire        clk_i,
+    input  wire        rst_i,
+    input  wire        en_i,
+    input  wire [31:0] data_32b_320M_i,
+    input  wire [ 1:0] cfg_su_dll_i,
+    input  wire        en_su_dll_i,
+    input  wire        clk_ref_i,
+    input  wire        rst_ref_i,
+    input  wire [18:0] cfg_pll_i,
+    input  wire        rst_dll_i,
+    input  wire [ 2:0] cfg_dll_i,
+    input  wire        rst_bgr_i,
+    input  wire [ 1:0] cfg_ldo_i,
+    input  wire [ 7:0] cfg_bgr_i,
+    output wire        lock_pll_o,
+    output wire        lock_dll_o,
+    output wire [ 5:0] monitor_o,
+    output wire        sdata_o,
+    output wire        sdata_n_o
 );
-
-  /*
-  gwt_psi gwt_psi (
-      .clock_write(clk_fifo_wr_320M_i),
-      .clk_ref_40MHz(clk_gwt_psi_ref_40M_i),
-      .RN_dig(reset_digital_i),
-      .RN_fifo(reset_fifo_i),
-      .RN_analog(reset_analog_core_i),
-      .GWTEnable(gwt_psi_enable),
-      .dataIn(data_32b_320M_i),
-      .Threshold_for_DLL_Lock(dll_lock_threshold_i),
-      .DLL_Lock(dll_lock_o),
-      .dllConfirmCountSelect(dll_confirm_count_select_i),
-      .startUpEnable(startup_enable_i),
-      .driver_out(data_out_o),
-      ._driver_out(data_out_bar_o)
-  );
-  */
 
   ni_gwt_psi_m gwt_psi (
       // Digital data IF
-      .clk_dp_i    (clk_dp),
-      .rst_dp_i    (rst_dp),
-      .en_i        (en_dp),
-      .pdata_i     (pdata),
+      .clk_dp_i    (clk_i),
+      .rst_dp_i    (rst_i),
+      .en_i        (en_i),
+      .pdata_i     (data_32b_320M_i),
       // Digital configuration IF
-      .cfg_su_dll_i(2'b00),
-      .en_su_dll_i (1'b0),
+      .cfg_su_dll_i(cfg_su_dll_i),
+      .en_su_dll_i (en_su_dll_i),
       // PLL IF
-      .clk_ref_i   (clk_ref),
-      .rst_ref_i   (rst_ref),
-      .cfg_pll_i   (19'd0),
+      .clk_ref_i   (clk_ref_i),
+      .rst_ref_i   (rst_ref_i),
+      .cfg_pll_i   (cfg_pll_i),
       // DLL IF
-      .rst_dll_i   (rst_dll),
-      .cfg_dll_i   (3'b000),
+      .rst_dll_i   (rst_dll_i),
+      .cfg_dll_i   (cfg_dll_i),
       // Serial data IF
-      .sdata_o     (sdata),
-      .sdata_n_o   (sdata_n),
+      .sdata_o     (sdata_o),
+      .sdata_n_o   (sdata_n_o),
       // Digital monitor IF
-      .lock_pll_o  (lock_pll_w),
-      .lock_dll_o  (lock_dll_w),
-      .monitor_o   (),
+      .lock_pll_o  (lock_pll_o),
+      .lock_dll_o  (lock_dll_o),
+      .monitor_o   (monitor_o),
       // Bandgap and LDO configuration IF
-      .rst_bgr_i   (rst_bgr),
-      .cfg_ldo_i   (2'b00),
-      .cfg_bgr_i   (8'b0000_0000)
+      .rst_bgr_i   (rst_bgr_i),
+      .cfg_ldo_i   (cfg_ldo_i),
+      .cfg_bgr_i   (cfg_bgr_i)
   );
 
 endmodule
