@@ -113,7 +113,7 @@ always @(posedge clk) begin
  end
 end
 
-//store the output data to an arrary for verification reasons
+//store the output data to an array for verification reasons
 always @(negedge clk) begin
   if(!rst_n) begin
     read_cnt = 0;

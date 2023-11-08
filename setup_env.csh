@@ -62,6 +62,11 @@ set UPDATE_TMAKE_FLOWKIT_GITSUBTREE=0
 # **************************************************************************** #
 # Argument selection
 
+# Forces --nogui when argument list is bigger than 0
+if ($# > 0) then
+    set NO_GUI=1
+endif
+
 foreach i ( $* )
   if ("$i" == "--nogui" ) then
     set NO_GUI=1
@@ -182,6 +187,7 @@ if ( $INSTALL_VENV ) then
   venv/bin/pip install pylint
   venv/bin/pip install mako
   venv/bin/pip install systemrdl-compiler
+  venv/bin/pip install peakrdl-uvm
 
   # install verible
   rm -rf tools/verible
@@ -209,7 +215,7 @@ if ( $INSTALL_VENV ) then
   venv/bin/pip install -e tools/tmake
   venv/bin/pip install -e tools/tmrg
 
-  # pre-commit should be loaded everytime venv is loaded
+  # pre-commit should be loaded every time venv is loaded
   echo "pre-commit install"  >> venv/bin/activate.csh
   echo "pre-commit install"  >> venv/bin/activate
 
@@ -227,6 +233,14 @@ if ( $INIT_SOS ) then
     soscmd newworkarea CERNSRV05 CERN_MIC_MOSAIX . -LCACHED
     soscmd populate .
     touch workspace/cds.priv.lib
+    if ( -f workspace/cds.lib ) then
+      cp workspace/cds.lib workspace/cds.lib.bk.`date +"%Y%m%d_%H%M%S"`
+    endif
+    echo "# WAITING: Automatically generated." > workspace/cds.lib
+    echo "# WAITING: Move all personal libraries to 'cds.priv.lib'." >> workspace/cds.lib
+    echo "# WAITING: Move all project libraries to 'cds.proj.lib'." >> workspace/cds.lib
+    echo "SOFTINCLUDE cds.proj.lib" >> workspace/cds.lib
+    echo "SOFTINCLUDE cds.priv.lib" >> workspace/cds.lib
     cd $root_dir
 endif
 

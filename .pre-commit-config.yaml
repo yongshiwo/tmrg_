@@ -24,6 +24,8 @@ repos:
                 slow_control/vrf/uvm/gen/sc_tile_periphery_regs_pkg.sv|
                 slow_control/vrf/uvm/gen/sc_tile_bias_regs_pkg.sv|
                 slow_control/vrf/uvm/gen/sc_lec_regs_pkg.sv|
+                slow_control/vrf/uvm/gen/sc_data_aggregator_regs_pkg.sv|
+                slow_control/vrf/uvm/gen/sc_hsch_regs_pkg.sv|
 
             )$
     -   id: end-of-file-fixer
@@ -63,3 +65,12 @@ repos:
         language: system
         args: [--rules_config, .rules.verible_lint]
         types: [verilog]
+-   repo: https://github.com/codespell-project/codespell
+    rev: v1.16.0
+    hooks:
+    -   id: codespell
+        name: codespell
+        description: Checks for common misspellings in text files.
+        entry: codespell --ignore-words ignore-spelling-words.txt
+        language: python
+        types: [text]

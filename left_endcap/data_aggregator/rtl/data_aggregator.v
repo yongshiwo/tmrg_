@@ -276,7 +276,7 @@ module data_aggregator (
       .sampling_clocks_lr4_i(sampling_clk[4]),
       .sampling_clocks_lr5_i(sampling_clk[5]),
 
-      // Delay line controll
+      // Delay line control
       .enable_lr0_i(enable_channel[0]),
       .enable_lr1_i(enable_channel[1]),
       .enable_lr2_i(enable_channel[2]),
