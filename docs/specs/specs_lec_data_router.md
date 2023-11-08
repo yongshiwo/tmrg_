@@ -4,7 +4,7 @@
 - Piotr Dorosz
 
 ## Motivation
-Data routing scheme needs to be chosen for the following reasons:
+Reasons for having a data routing scheme:
 - Ensure redundancy of data paths inside LEC in case of a failure/malfunction of the off-chip uplink:
   - We assume that the entire VTRX+ can be damaged (4 uplinks) and cannot be replaced
 - The maximum possible bandwidth in the LEC should be ensured (160 Mb/s x 144 + encoding). This means a possibility to cope with ”black events” (triggering all pixels in the chip):
@@ -35,7 +35,7 @@ Data aggregator data rates:
     - 40 Mb/s input data rate: 24 x 40 Mb/s = 0.96 Gb/s
 - Output:
   - Normal operation:
-    - All 24 x 4 bits @40MHz need to be processed
+    - 4 bits @40MHz from each link need to be processed
     - **24 x 4 bits @40MHz** = 3.84 Gb/s
   - Failure operation:
     - 80 Mb/s input data rate:
