@@ -1,2 +1,1 @@
-`define RSU1
-`define CREATE_PARTITIONS
+`define SMOSAIXFP

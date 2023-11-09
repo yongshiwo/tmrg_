@@ -20,16 +20,6 @@
 **                                                                             *
 ********************************************************************************/
 
-// Selection of number of RSUs. Default is RSU12
-`ifdef RSU1
-`define MOD_NAME smosaix
-`define NR_RSU 1
-`else
-`define RSU12
-`define MOD_NAME mosaix
-`define NR_RSU 12
-`endif
-
 // LEC IOs. Need to understand how to include power aware RTL simulations
 // Power IOs:
 //   - PSUB
@@ -54,6 +44,19 @@
 //   - SVSS
 
 // verilog_lint: waive-start module-filename
+
+`ifdef SMOSAIXFP
+  `define MOD_NAME smosaixfp
+  `define NR_RSU 1
+  `define CREATE_PARTITIONS
+`elsif SMOSAIX
+  `define MOD_NAME smosaix
+  `define NR_RSU 1
+`elsif MOSAIX
+  `define MOD_NAME mosaix
+  `define NR_RSU 12
+`else
+`endif
 
 module `MOD_NAME
 (
@@ -131,7 +134,7 @@ module `MOD_NAME
   wire [`NR_RSU:0] b_sbb_pmrd_n;
 
 
-  lec_wrapper lec_wrapper_inst (
+  lec lec_inst (
       // pad interface
       .HSDATATOP_p_o(HSDATATOP_p_o),
       .HSDATATOP_n_o(HSDATATOP_n_o),
@@ -206,7 +209,7 @@ module `MOD_NAME
   );
 
   `define RSU(index) \
-    rsu_wrapper rsu_wrapper_inst_``index (\
+    rsu rsu_inst_``index (\
       .t_sbb_addr_p_i(t_sbb_addr_p[index]),\
       .t_sbb_addr_n_i(t_sbb_addr_n[index]),\
       .t_sbb_addr_p_o(t_sbb_addr_p[index+1]),\
@@ -306,21 +309,21 @@ module `MOD_NAME
     );
 
   `RSU(0)
-`ifdef RSU12
-  `RSU(1)
-  `RSU(2)
-  `RSU(3)
-  `RSU(4)
-  `RSU(5)
-  `RSU(6)
-  `RSU(7)
-  `RSU(8)
-  `RSU(9)
-  `RSU(10)
-  `RSU(11)
-`endif
+  `ifdef MOSAIX
+    `RSU(1)
+    `RSU(2)
+    `RSU(3)
+    `RSU(4)
+    `RSU(5)
+    `RSU(6)
+    `RSU(7)
+    `RSU(8)
+    `RSU(9)
+    `RSU(10)
+    `RSU(11)
+  `endif
 
-  rec_wrapper rec_wrapper_inst (
+  rec rec_inst (
       // top mosaix
       .t_sbb_addr_p_i(t_sbb_addr_p[`NR_RSU]),
       .t_sbb_addr_n_i(t_sbb_addr_n[`NR_RSU]),
