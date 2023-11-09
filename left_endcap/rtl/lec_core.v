@@ -320,7 +320,7 @@ module lec_core (
 
   // ////////////////////////////////////////////////////////////////
   // lock signal definitions
-  wire [5:0] gwt_psi_lock;
+  wire [5:0] gwt_psi_ready;
   wire [23:0] dagg_channel_locked[6];
   wire [143:0] dagg_lock;
   assign dagg_lock[23:0] = dagg_channel_locked[0];
@@ -336,9 +336,7 @@ module lec_core (
   wire [5:0] rst_gwt_psi_from_watchdog;
   wire [35:0] rst_dagg_from_timeout;
   wire [35:0] rst_dagg_from_watchdog;
-  wire [5:0] rst_gwt_analog;
-  wire [5:0] rst_gwt_digital;
-  wire [5:0] rst_gwt_fifo;
+  wire [5:0] n_rst_gwt_psi;
   wire [35:0] rst_dagg_4channels;
 
   // ////////////////////////////////////////////////////////////////
@@ -439,9 +437,7 @@ module lec_core (
           .clk_80_i(clk80_array[i]),
           .clk_160_i(clk160_array[i]),
           .clk_320_i(clk320_array[i]),
-          .rst_gwt_analog_i(rst_gwt_analog[i]),
-          .rst_gwt_digital_i(rst_gwt_digital[i]),
-          .rst_gwt_fifo_i(rst_gwt_fifo[i]),
+          .n_rst_gwt_psi_i(n_rst_gwt_psi[i]),
           .data_aligned_i(data_group_routed[i]),
           .data_o(hi_speed_data_p[i]),
           .data_bar_o(hi_speed_data_n[i]),
@@ -450,8 +446,8 @@ module lec_core (
           .sc_wr_i(lec_scwr),
           .sc_rd_o(hsch_scrd[i]),
           .sc_addr_i(hsch_addr[i]),
-          .gwt_dll_locked_o(gwt_psi_lock[i]),
-          .gwt_enabled_o(enable_gwt_psi[i])
+          .gwt_psi_ready_o(gwt_psi_ready[i]),
+          .gwt_psi_enabled_o(enable_gwt_psi[i])
       );
     end
   endgenerate
@@ -460,7 +456,7 @@ module lec_core (
       .clk_i(clk20),
       .rst_i(rst_d[0]),
       .enable_i(cfg_rw_timeout_wdg_cfg__timeout_en),
-      .lock_gwt_psi_i(gwt_psi_lock),
+      .gwt_psi_ready_i(gwt_psi_ready),
       .enable_gwt_psi_i(enable_gwt_psi),
       .lock_dagg_i(dagg_lock),
       .enable_channel_dagg_i(enable_ch_dagg_flat),
@@ -474,7 +470,7 @@ module lec_core (
       .clk_i(clk40fsm),
       .rst_i(rst_d[0]),
       .enable_i(enable_watchdog),
-      .lock_gwt_psi_i(gwt_psi_lock),
+      .gwt_psi_ready_i(gwt_psi_ready),
       .enable_gwt_psi_i(enable_gwt_psi),
       .lock_dagg_i(dagg_lock),
       .enable_channel_dagg_i(enable_ch_dagg_flat),
@@ -485,7 +481,7 @@ module lec_core (
   powerup_manager powerup_manager (
       .clk_i(clk40fsm),
       .rst_i(rst),
-      .lock_gwt_psi_i(gwt_psi_lock),
+      .gwt_psi_ready_i(gwt_psi_ready),
       .enable_gwt_psi_i(enable_gwt_psi),
       .lock_dagg_i(dagg_lock),
       .enable_channel_dagg_i(enable_ch_dagg_flat),
@@ -494,42 +490,8 @@ module lec_core (
       .wdg_rst_dagg_4channels_i(rst_dagg_from_watchdog),
       .tio_rst_gwt_psi_i(rst_gwt_psi_from_timeout),
       .tio_rst_dagg_4channels_i(rst_dagg_from_timeout),
-      .rst_gwt_analog_o(rst_gwt_analog),
-      .rst_gwt_digital_o(rst_gwt_digital),
-      .rst_gwt_fifo_o(rst_gwt_fifo),
+      .n_rst_gwt_psi_o(n_rst_gwt_psi),
       .rst_dagg_4channels_o(rst_dagg_4channels)
   );
 
-
-endmodule
-
-module clock_manager (
-    input wire clk_i,  // 320 MHz
-    output wire clk20timeout_o,
-    output wire clk40fsm_o,
-    output wire clk40_o,
-    output wire clk80_o,
-    output wire clk160_o,
-    output wire clk320_o
-);
-
-  reg [3:0] cnt;
-
-  // synopsys translate_off
-  initial begin
-    cnt = $urandom();
-  end
-  // synopsys translate_on
-
-
-  always @(posedge clk_i) begin
-    cnt <= #1 cnt - 4'd1;
-  end
-
-  assign clk320_o = !clk_i;
-  assign clk160_o = !cnt[0];
-  assign clk80_o = !cnt[1];
-  assign clk40_o = !cnt[2];
-  assign clk40fsm_o = !cnt[2];
-  assign clk20timeout_o = !cnt[3];
 endmodule

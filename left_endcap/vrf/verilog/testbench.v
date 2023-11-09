@@ -175,7 +175,7 @@ module testbench;
     #3000ns;
     rst = 0;
 
-    #1us;
+    #30us;
     $display("Test PASSED");
     $finish;
   end

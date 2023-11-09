@@ -28,6 +28,7 @@ rtl_files = [
     "rtl/powerup_manager.v",
     "rtl/timeout_manager.v",
     "rtl/watchdog.v",
+    "rtl/clock_manager.v",
 ]
 
 dagg_rtl_files = [
