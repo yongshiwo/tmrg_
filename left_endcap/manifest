@@ -58,6 +58,7 @@ dagg_model_files = [
     "data_aggregator/rtl/delay_line.v",
 ]
 
+
 target(
     name="lec",
     top="lec",
@@ -87,5 +88,32 @@ test(
     name="compilation_test",
     includes=["lec_base_env"],
     vrf_files=["vrf/verilog/testbench.v"],
+    default_sim="xcelium"
+)
+
+
+target(
+    name="lecfp",
+    top="lecfp",
+    rtl_files=[
+      "rtl/defines/lecfp.defines.v",
+      "rtl/lec.v",
+    ],
+    includes=[
+            ],
+    libs=[
+          "STD_13T_DFM_1P2V_LVT",
+          ]
+)
+env(
+    name="lecfp_base_env",
+    target="lecfp",
+    vrf_files=[]
+)
+
+test(
+    name="compilation_test",
+    includes=["lecfp_base_env"],
+    vrf_files=["vrf/verilog/compilation_test.v"],
     default_sim="xcelium"
 )

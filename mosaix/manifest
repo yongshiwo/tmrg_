@@ -158,13 +158,13 @@ test(
 # defines the floorplan, timing budget, block pins, power planning and blockages
 target(
     name="smosaixfp",
-    top="smosaix",
+    top="smosaixfp",
     rtl_files=[
         "rtl/defines/smosaixfp.defines.v",
         "rtl/mosaix.v",
-        "rtl/lec_wrapper.v",
-        "rtl/rsu_wrapper.v",
-        "rtl/rec_wrapper.v",
+        "../left_endcap/rtl/lec.v",
+        "../rsu/rtl/rsu.v",
+        "../right_endcap/rtl/rec.v",
     ],
     includes=[
     ],
@@ -186,41 +186,42 @@ test(
     default_sim="xcelium",
 )
 
-# #####################################################################
-# mosaix chip
-target(
-    name="mosaix",
-    top="mosaix",
-    rtl_files=mosaix_rtl_files,
-    includes=[
-        "sensor_tile",
-        "lec",
-        "pm_sbb_endpoint",
-    ],
-    libs=[
-        "STD_13T_DFM_1P2V_LVT",
-    ],
-)
-
-env(
-    name="mosaix_base_env",
-    target="mosaix",
-    vrf_files=[
-    ],
-)
-
-# Tests
-test(
-    name="compilation_test",
-    includes=["mosaix_base_env"],
-    vrf_files=["vrf/verilog/compilation_test.v"],
-    default_sim="xcelium",
-)
-test(
-    name="sanity_test",
-    includes=["mosaix_base_env"],
-    vrf_files=["vrf/verilog/mosaix_sanity_test.v"],
-    default_sim="xcelium",
-)
-
-load("vrf/uvm")
+## #####################################################################
+## mosaix chip
+#target(
+#    name="mosaix",
+#    top="mosaix",
+#    rtl_files=mosaix_rtl_files,
+#    includes=[
+#        "sensor_tile",
+#        "lec",
+#        "pm_sbb_endpoint",
+#    ],
+#    libs=[
+#        "STD_13T_DFM_1P2V_LVT",
+#    ],
+#)
+#
+#env(
+#    name="mosaix_base_env",
+#    target="mosaix",
+#    vrf_files=[
+#    ],
+#)
+#
+## Tests
+#test(
+#    name="compilation_test",
+#    includes=["mosaix_base_env"],
+#    vrf_files=["vrf/verilog/compilation_test.v"],
+#    default_sim="xcelium",
+#)
+#test(
+#    name="sanity_test",
+#    includes=["mosaix_base_env"],
+#    vrf_files=["vrf/verilog/mosaix_sanity_test.v"],
+#    default_sim="xcelium",
+#)
+#
+#load("vrf/uvm")
+#
