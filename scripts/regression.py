@@ -65,6 +65,15 @@ tests = {
         },
         # missing tmr test
     ],
+    "rec": [
+        {
+            "dir": "right_endcap",
+            "cmd": "tmake -t compilation_test rec-vrf",
+            "simulator_options": {"icarus": "-g2012", "questa": "-mfcu"},
+            "info": "REC compilation test",
+        },
+        # missing tmr test
+    ],
     "slow_control": [
         # Add other tests here
     ]
