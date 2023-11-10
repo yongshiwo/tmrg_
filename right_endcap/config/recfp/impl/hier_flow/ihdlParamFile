@@ -1,4 +1,4 @@
-dest_sch_lib := rec
+dest_sch_lib := recfp
 ref_lib_list := basic, US_8ths, tps65isc_digital_tech, STD_13T_DFM_1P2V_LVT
 schematic_view_name := schematic
 symbol_view_name := symbol
