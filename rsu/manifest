@@ -1,0 +1,80 @@
+"""
+Repeated sensor unit manifest
+"""
+import logging
+from tmake import use, target, env, test, load, lib, exceptions
+
+load("../tools/tmake_tpsco65isc_flowkit")         # load the flow external to tmake repo
+load("../tools/tpsco65isc_base/tmake_tpsco65isc") # load tpsco65isc library manifest
+use("tpsco65isc_flowkit")                         # use the loaded flow
+use("tmrg")
+use("sim")
+
+target(
+    name="rsu",
+    top="rsu",
+    rtl_files=[
+        "rtl/defines/rsu.defines.v",
+        "rtl/rsu.v",
+        # ....
+    ],
+    includes=[
+    ],
+    libs=[
+        "STD_13T_DFM_1P2V_LVT",
+    ]
+)
+
+target(
+    name="rsufp",
+    top="rsufp",
+    rtl_files=[
+        "rtl/defines/rsufp.defines.v",
+        "rtl/rsu.v",
+    ],
+    includes=[
+    ],
+    libs=[
+        "STD_13T_DFM_1P2V_LVT",
+    ]
+)
+
+for rsu_type in ["rsu", "rsufp"]:
+    env(
+        name=rsu_type+"_base_env",
+        target=rsu_type,
+        vrf_files=[]
+    )
+
+    test(
+        name="compilation_test",
+        includes=[rsu_type + "_base_env"],
+        vrf_files=["vrf/verilog/compilation_test.v"],
+        default_sim="xcelium"
+    )
+
+
+# rsu libraries
+for rsu_type in ["rsu", "rsufp"]:
+
+    try:
+        lib(
+            name= rsu_type,
+            v_files=[
+                "implementation/"+rsu_type+"/impl/output/"+rsu_type+".v",
+            ],
+            lib_files={
+                "TYP":   "implementation/"+rsu_type+"/impl/output/"+rsu_type+"_typ.lib",
+                "MAX":   "implementation/"+rsu_type+"/impl/output/"+rsu_type+"_max.lib",
+                "MIN":   "implementation/"+rsu_type+"/impl/output/"+rsu_type+"_min.lib",
+                "SKEW1": "implementation/"+rsu_type+"/impl/output/"+rsu_type+"_skew1.lib",
+                "SKEW2": "implementation/"+rsu_type+"/impl/output/"+rsu_type+"_skew2.lib",
+            },
+            layout_info="implementation/"+rsu_type+"/impl/output/oa/"+rsu_type
+        )
+    except (
+            exceptions.TmakeFileError,
+            exceptions.TmakeManifestError,
+            FileNotFoundError,
+            ) as e_str:
+        logging.warning("Unable to create lib '%s' (%s)", rsu_type , str(e_str))

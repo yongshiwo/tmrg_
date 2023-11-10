@@ -44,6 +44,7 @@ create_ground_nets -nets { GAVSS }
 create_ground_nets -nets { GDVSS }
 create_ground_nets -nets { TXVSS }
 create_ground_nets -nets { SVSS }
+create_ground_nets -nets { PSUB }
 
 # Create power domains
 create_power_domain -name pd_default -default

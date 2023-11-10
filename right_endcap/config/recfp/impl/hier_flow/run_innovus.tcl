@@ -55,7 +55,7 @@ create_floorplan -core_margins_by die -site $floorplan_site -die_size \
     $smosaixfp_h \
     $die_to_core $die_to_core $die_to_core $die_to_core
 
-read_power_intent -cpf ../hier_flow/$design_name.cpf
+read_power_intent -cpf ../hier_flow/power.cpf
 commit_power_intent
 
 if {1} {
