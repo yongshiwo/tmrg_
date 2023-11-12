@@ -57,6 +57,7 @@
   `define RSU_MOD_NAME rsufp
   `define REC_MOD_NAME recfp
   `define NR_RSU 12
+  `define RSU12
 `elsif SMOSAIX
   `define MOSAIX_MOD_NAME smosaix
   `define LEC_MOD_NAME lec
@@ -69,6 +70,7 @@
   `define RSU_MOD_NAME rsu
   `define REC_MOD_NAME rec
   `define NR_RSU 12
+  `define RSU12
 `else
 `endif
 
@@ -323,7 +325,7 @@ module `MOSAIX_MOD_NAME
     );
 
   `RSU(`RSU_MOD_NAME,0)
-  `ifdef MOSAIX
+  `ifdef RSU12
     `RSU(`RSU_MOD_NAME,1)
     `RSU(`RSU_MOD_NAME,2)
     `RSU(`RSU_MOD_NAME,3)

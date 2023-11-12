@@ -47,9 +47,9 @@ set die_to_core 0
 set lec_w  4500
 set rsu_w 21666
 set rec_w  1500
-set smosaixfp_w [expr $lec_w + $rsu_w + $rec_w]
-set smosaixfp_h 19564
 set nr_rsu 1
+set smosaixfp_w [expr $lec_w + $nr_rsu*$rsu_w + $rec_w]
+set smosaixfp_h 19564
 
 create_floorplan -core_margins_by die -site $floorplan_site -die_size \
     $smosaixfp_w \
@@ -60,11 +60,11 @@ read_power_intent -cpf ../hier_flow/power.cpf
 commit_power_intent
 
 # place objects
-set_db inst:smosaixfp/lec_inst   .location "0 0"
+set_db inst:${design_name}/lec_inst   .location "0 0"
 for {set i 0} {$i < ${nr_rsu}} {incr i} {
-   set_db inst:smosaixfp/rsu_inst_${i} .location "[expr $lec_w + $i*$rsu_w] 0"
+   set_db inst:${design_name}/rsu_inst_${i} .location "[expr $lec_w + $i*$rsu_w] 0"
 }
-set_db inst:smosaixfp/rec_inst   .location "[expr $lec_w + $rsu_w] 0"
+set_db inst:${design_name}/rec_inst   .location "[expr $lec_w + $nr_rsu*$rsu_w] 0"
 
 # place pins
 #(missing)
