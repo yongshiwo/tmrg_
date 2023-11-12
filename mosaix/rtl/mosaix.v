@@ -46,19 +46,32 @@
 // verilog_lint: waive-start module-filename
 
 `ifdef SMOSAIXFP
-  `define MOD_NAME smosaixfp
+  `define MOSAIX_MOD_NAME smosaixfp
+  `define LEC_MOD_NAME lecfp
+  `define RSU_MOD_NAME rsufp
+  `define REC_MOD_NAME recfp
   `define NR_RSU 1
-  `define CREATE_PARTITIONS
 `elsif SMOSAIX
-  `define MOD_NAME smosaix
+  `define MOSAIX_MOD_NAME smosaix
+  `define LEC_MOD_NAME lec
+  `define RSU_MOD_NAME rsu
+  `define REC_MOD_NAME rec
   `define NR_RSU 1
 `elsif MOSAIX
-  `define MOD_NAME mosaix
+  `define MOSAIX_MOD_NAME mosaix
+  `define LEC_MOD_NAME lec
+  `define RSU_MOD_NAME rsu
+  `define REC_MOD_NAME rec
   `define NR_RSU 12
 `else
+  `define MOSAIX_MOD_NAME mosaix
+  `define LEC_MOD_NAME lec
+  `define RSU_MOD_NAME rsu
+  `define REC_MOD_NAME rec
+  `define NR_RSU 12
 `endif
 
-module `MOD_NAME
+module `MOSAIX_MOD_NAME
 (
 
     output wire [3:0] HSDATATOP_p_o,
@@ -134,7 +147,7 @@ module `MOD_NAME
   wire [`NR_RSU:0] b_sbb_pmrd_n;
 
 
-  lec lec_inst (
+  `LEC_MOD_NAME lec_inst (
       // pad interface
       .HSDATATOP_p_o(HSDATATOP_p_o),
       .HSDATATOP_n_o(HSDATATOP_n_o),
@@ -208,8 +221,8 @@ module `MOD_NAME
       .b_sbb_pmrd_n_i(b_sbb_pmrd_n[0])
   );
 
-  `define RSU(index) \
-    rsu rsu_inst_``index (\
+  `define RSU(mod_name, index) \
+      mod_name rsu_inst_``index (\
       .t_sbb_addr_p_i(t_sbb_addr_p[index]),\
       .t_sbb_addr_n_i(t_sbb_addr_n[index]),\
       .t_sbb_addr_p_o(t_sbb_addr_p[index+1]),\
@@ -308,22 +321,22 @@ module `MOD_NAME
       .b_sbb_pmrd_n_i(b_sbb_pmrd_n[index+1])\
     );
 
-  `RSU(0)
+  `RSU(`RSU_MOD_NAME,0)
   `ifdef MOSAIX
-    `RSU(1)
-    `RSU(2)
-    `RSU(3)
-    `RSU(4)
-    `RSU(5)
-    `RSU(6)
-    `RSU(7)
-    `RSU(8)
-    `RSU(9)
-    `RSU(10)
-    `RSU(11)
+    `RSU(`RSU_MOD_NAME,1)
+    `RSU(`RSU_MOD_NAME,2)
+    `RSU(`RSU_MOD_NAME,3)
+    `RSU(`RSU_MOD_NAME,4)
+    `RSU(`RSU_MOD_NAME,5)
+    `RSU(`RSU_MOD_NAME,6)
+    `RSU(`RSU_MOD_NAME,7)
+    `RSU(`RSU_MOD_NAME,8)
+    `RSU(`RSU_MOD_NAME,9)
+    `RSU(`RSU_MOD_NAME,10)
+    `RSU(`RSU_MOD_NAME,11)
   `endif
 
-  rec rec_inst (
+  `REC_MOD_NAME rec_inst (
       // top mosaix
       .t_sbb_addr_p_i(t_sbb_addr_p[`NR_RSU]),
       .t_sbb_addr_n_i(t_sbb_addr_n[`NR_RSU]),

@@ -11,6 +11,8 @@ load("../fifos_collection/scfifo_ff")             # flip-flop based fifo
 load("../fifos_collection/scfifo_lat")            # latched based fifo
 load("../slow_control")
 load("../left_endcap")
+load("../rsu")
+load("../right_endcap")
 load("../stitched_backbone")
 
 use("tpsco65isc_flowkit")                         # use the loaded flow
@@ -162,14 +164,14 @@ target(
     rtl_files=[
         "rtl/defines/smosaixfp.defines.v",
         "rtl/mosaix.v",
-        "../left_endcap/rtl/lec.v",
-        "../rsu/rtl/rsu.v",
-        "../right_endcap/rtl/rec.v",
     ],
     includes=[
     ],
     libs=[
         "STD_13T_DFM_1P2V_LVT",
+        "lecfp",
+        "rsufp",
+        "recfp",
     ],
 )
 

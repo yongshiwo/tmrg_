@@ -193,12 +193,12 @@ if ( $INSTALL_VENV ) then
   rm -rf tools/verible
   mkdir -p tools/verible
   cd tools/verible
-  wget https://github.com/chipsalliance/verible/releases/download/v0.0-2884-g42c9491b/verible-v0.0-2884-g42c9491b-CentOS-7.9.2009-Core-x86_64.tar.gz
+  wget https://github.com/chipsalliance/verible/releases/download/v0.0-3428-gcfcbb82b/verible-v0.0-3428-gcfcbb82b-CentOS-7.9.2009-Core-x86_64.tar.gz
   tar xf verible*.tar.gz
   rm -rf verible*.tar.gz*
   cd $root_dir
-  echo "setenv PATH $root_dir/tools/verible/verible-v0.0-2884-g42c9491b/bin:"'$PATH' >> venv/bin/activate.csh
-  echo "export PATH=$root_dir/tools/verible/verible-v0.0-2884-g42c9491b/bin:"'$PATH' >> venv/bin/activate
+  echo "setenv PATH $root_dir/tools/verible/verible-v0.0-3428-gcfcbb82b/bin:"'$PATH' >> venv/bin/activate.csh
+  echo "export PATH=$root_dir/tools/verible/verible-v0.0-3428-gcfcbb82b/bin:"'$PATH' >> venv/bin/activate
 
   # inject project variables in venv script
   echo "setenv CERN_MIC_TJ65_PDK $root_dir/../CERN_MIC_TJ65_PDK"  >> venv/bin/activate.csh
