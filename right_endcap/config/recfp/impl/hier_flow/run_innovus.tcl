@@ -118,4 +118,4 @@ write_db -oa_lib_cell_view "$design_name $design_name layout"
 write_oa_abstract -oa_lib $design_name -oa_view abstract -stripe_pin all -top_layer ZA -cut_obs
 
 write_netlist ../output/lvs.v -exclude_leaf_cells -include_pg_ports
-exec env CDS_AUTO_CKIN=none ihdl +DUMB_SCH -PARAM ../hier_flow/ihdlParamFile ../output/lvs.v
+exec env CDS_AUTO_CKIN=none ihdl +DUMB_SCH -PARAM ../hier_flow/ihdlParamFile ../output/lvs.v > verilog_in.rpt

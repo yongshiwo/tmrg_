@@ -39,42 +39,42 @@ target(
     ]
 )
 
-for rsu_type in ["rsu", "rsufp"]:
+for target_type in ["rsu", "rsufp"]:
     env(
-        name=rsu_type+"_base_env",
-        target=rsu_type,
+        name=target_type+"_base_env",
+        target=target_type,
         vrf_files=[]
     )
 
     test(
         name="compilation_test",
-        includes=[rsu_type + "_base_env"],
+        includes=[target_type + "_base_env"],
         vrf_files=["vrf/verilog/compilation_test.v"],
         default_sim="xcelium"
     )
 
 
 # rsu libraries
-for rsu_type in ["rsu", "rsufp"]:
+for target_type in ["rsu", "rsufp"]:
 
     try:
         lib(
-            name= rsu_type,
+            name= target_type,
             v_files=[
-                "implementation/"+rsu_type+"/impl/output/"+rsu_type+".v",
+                "implementation/"+target_type+"/impl/output/"+target_type+".v",
             ],
             lib_files={
-                "TYP":   "implementation/"+rsu_type+"/impl/output/"+rsu_type+"_typ.lib",
-                "MAX":   "implementation/"+rsu_type+"/impl/output/"+rsu_type+"_max.lib",
-                "MIN":   "implementation/"+rsu_type+"/impl/output/"+rsu_type+"_min.lib",
-                "SKEW1": "implementation/"+rsu_type+"/impl/output/"+rsu_type+"_skew1.lib",
-                "SKEW2": "implementation/"+rsu_type+"/impl/output/"+rsu_type+"_skew2.lib",
+                "TYP":   "implementation/"+target_type+"/impl/output/"+target_type+"_typ.lib",
+                "MAX":   "implementation/"+target_type+"/impl/output/"+target_type+"_max.lib",
+                "MIN":   "implementation/"+target_type+"/impl/output/"+target_type+"_min.lib",
+                "SKEW1": "implementation/"+target_type+"/impl/output/"+target_type+"_skew1.lib",
+                "SKEW2": "implementation/"+target_type+"/impl/output/"+target_type+"_skew2.lib",
             },
-            layout_info="implementation/"+rsu_type+"/impl/output/oa/"+rsu_type
+            layout_info="implementation/"+target_type+"/impl/output/oa/"+target_type
         )
     except (
             exceptions.TmakeFileError,
             exceptions.TmakeManifestError,
             FileNotFoundError,
             ) as e_str:
-        logging.warning("Unable to create lib '%s' (%s)", rsu_type , str(e_str))
+        logging.warning("Unable to create lib '%s' (%s)", target_type , str(e_str))

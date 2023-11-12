@@ -1,7 +1,8 @@
 """
 Left endcap logic
 """
-from tmake import use, target, env, test, load
+import logging
+from tmake import use, target, env, test, load, lib, exceptions
 
 load("../tools/tmake_tpsco65isc_flowkit")   # load the flow external to tmake repo
 use("tpsco65isc_flowkit")                         # use the loaded flow
@@ -58,7 +59,6 @@ dagg_model_files = [
     "data_aggregator/rtl/delay_line.v",
 ]
 
-
 target(
     name="lec",
     top="lec",
@@ -78,20 +78,6 @@ target(
           ]
 )
 
-env(
-    name="lec_base_env",
-    target="lec",
-    vrf_files=[]
-)
-
-test(
-    name="compilation_test",
-    includes=["lec_base_env"],
-    vrf_files=["vrf/verilog/testbench.v"],
-    default_sim="xcelium"
-)
-
-
 target(
     name="lecfp",
     top="lecfp",
@@ -105,15 +91,42 @@ target(
           "STD_13T_DFM_1P2V_LVT",
           ]
 )
-env(
-    name="lecfp_base_env",
-    target="lecfp",
-    vrf_files=[]
-)
 
-test(
-    name="compilation_test",
-    includes=["lecfp_base_env"],
-    vrf_files=["vrf/verilog/compilation_test.v"],
-    default_sim="xcelium"
-)
+for target_type in ["lec", "lecfp"]:
+    env(
+        name=target_type+"_base_env",
+        target=target_type,
+        vrf_files=[]
+    )
+
+    test(
+        name="compilation_test",
+        includes=[target_type + "_base_env"],
+        vrf_files=["vrf/verilog/testbench.v"],
+        default_sim="xcelium"
+    )
+
+# lec libraries
+for target_type in ["lec", "lecfp"]:
+
+    try:
+        lib(
+            name= target_type,
+            v_files=[
+                "implementation/"+target_type+"/impl/output/"+target_type+".v",
+            ],
+            lib_files={
+                "TYP":   "implementation/"+target_type+"/impl/output/"+target_type+"_typ.lib",
+                "MAX":   "implementation/"+target_type+"/impl/output/"+target_type+"_max.lib",
+                "MIN":   "implementation/"+target_type+"/impl/output/"+target_type+"_min.lib",
+                "SKEW1": "implementation/"+target_type+"/impl/output/"+target_type+"_skew1.lib",
+                "SKEW2": "implementation/"+target_type+"/impl/output/"+target_type+"_skew2.lib",
+            },
+            layout_info="implementation/"+target_type+"/impl/output/oa/"+target_type
+        )
+    except (
+            exceptions.TmakeFileError,
+            exceptions.TmakeManifestError,
+            FileNotFoundError,
+            ) as e_str:
+        logging.warning("Unable to create lib '%s' (%s)", target_type , str(e_str))

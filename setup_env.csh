@@ -253,9 +253,26 @@ if ( $LOAD ) then
 endif
 
 if ( $CDSSYMLINK ) then
+  # pixel matrix
   mkdir -p $root_dir/cdslibs/pixel_matrix
   ln -sf $root_dir/../cdslibs/pixel_matrix/oa $root_dir/cdslibs/pixel_matrix/oa
+
+  # stitched backbone
   ln -sf $root_dir/../cdslibs/stitched_backbone/oa $root_dir/stitched_backbone/oa
+
+  # lec
+
+  # rsu
+
+  # rec
+
+  # smosaix
+
+  # mosaix
+
+  # peripheryTMR
+
+  # ...
 endif
 
 set UPDATE_TMRG=0
