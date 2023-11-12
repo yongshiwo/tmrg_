@@ -158,35 +158,37 @@ test(
 # single mosaix floorplan (partitions flow) -> smosaixfp
 # used to generate lec, rsu and rec partitions
 # defines the floorplan, timing budget, block pins, power planning and blockages
-target(
-    name="smosaixfp",
-    top="smosaixfp",
-    rtl_files=[
-        "rtl/defines/smosaixfp.defines.v",
-        "rtl/mosaix.v",
-    ],
-    includes=[
-    ],
-    libs=[
-        "STD_13T_DFM_1P2V_LVT",
-        "lecfp",
-        "rsufp",
-        "recfp",
-    ],
-)
+for target_type in ["smosaixfp", "mosaixfp"]:
+    target(
+        name=target_type,
+        top=target_type,
+        rtl_files=[
+            "rtl/defines/"+target_type+".defines.v",
+            "rtl/mosaix.v",
+        ],
+        includes=[
+        ],
+        libs=[
+            "STD_13T_DFM_1P2V_LVT",
+            "lecfp",
+            "rsufp",
+            "recfp",
+        ],
+    )
 
-env(
-    name="smosaixfp_base_env",
-    target="smosaixfp",
-    vrf_files=[
-    ],
-)
-test(
-    name="compilation_test",
-    includes=["smosaixfp_base_env"],
-    vrf_files=["vrf/verilog/compilation_test.v"],
-    default_sim="xcelium",
-)
+for target_type in ["smosaixfp", "mosaixfp"]:
+    env(
+        name=target_type+"_base_env",
+        target=target_type,
+        vrf_files=[
+        ],
+    )
+    test(
+        name="compilation_test",
+        includes=[target_type+"_base_env"],
+        vrf_files=["vrf/verilog/compilation_test.v"],
+        default_sim="xcelium",
+    )
 
 ## #####################################################################
 ## mosaix chip
