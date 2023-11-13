@@ -65,7 +65,7 @@ nav:
     - Unit Bias: specs/specs_unit_bias.md
     - On-chip communication: specs/specs_sbb.md
     - Slow Control: specs/specs_slow_control.md
-      - Core Interface:
+      - Core Slow Control Interface:
         - sc_phy: specs/specs_slow_control_sc_phy.md
         - sc_endpoint: specs/specs_slow_control_sc_endpoint.md
       - Power Management Interface:
