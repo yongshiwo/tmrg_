@@ -253,26 +253,66 @@ if ( $LOAD ) then
 endif
 
 if ( $CDSSYMLINK ) then
+
   # pixel matrix
-  mkdir -p $root_dir/cdslibs/pixel_matrix
-  ln -sf $root_dir/../cdslibs/pixel_matrix/oa $root_dir/cdslibs/pixel_matrix/oa
 
   # stitched backbone
-  ln -sf $root_dir/../cdslibs/stitched_backbone/oa $root_dir/stitched_backbone/oa
+  mkdir -p $root_dir/cdslibs/stitched_backbone
+  if ( -d $root_dir/cdslibs/stitched_backbone/oa ) then
+    echo "[ERROR] '$root_dir/cdslibs/stitched_backbone/oa' already exists."
+  else
+    ln -s $root_dir/../cdslibs/stitched_backbone/oa $root_dir/cdslibs/stitched_backbone/oa
+  endif
+
+  # lecfp
+  if ( -d $root_dir/cdslibs/lec/implementation/lecfp ) then
+    echo "[ERROR] '$root_dir/cdslibs/lec/implementation/lecfp' already exists."
+  else
+    ln -s $root_dir/../cdslibs/lecfp $root_dir/cdslibs/lec/implementation/lecfp
+  endif
 
   # lec
 
+  # rsufp
+  if ( -d $root_dir/cdslibs/rsu/implementation/rsufp ) then
+    echo "[ERROR] '$root_dir/cdslibs/rsu/implementation/rsufp' already exists."
+  else
+    ln -s $root_dir/../cdslibs/rsufp $root_dir/cdslibs/rsu/implementation/rsufp
+  endif
+
   # rsu
+
+  # recfp
+  if ( -d $root_dir/cdslibs/rec/implementation/recfp ) then
+    echo "[ERROR] '$root_dir/cdslibs/rec/implementation/recfp' already exists."
+  else
+    ln -s $root_dir/../cdslibs/recfp $root_dir/cdslibs/rec/implementation/recfp
+  endif
 
   # rec
 
+  # smosaixfp
+  if ( -d $root_dir/cdslibs/mosaix/implementation/smosaixfp ) then
+    echo "[ERROR] '$root_dir/cdslibs/mosaix/implementation/smosaixfp' already exists."
+  else
+    ln -s $root_dir/../cdslibs/smosaixfp $root_dir/cdslibs/mosaix/implementation/smosaixfp
+  endif
+
   # smosaix
+
+  # mosaixfp
+  if ( -d $root_dir/cdslibs/mosaix/implementation/mosaixfp ) then
+    echo "[ERROR] '$root_dir/cdslibs/mosaix/implementation/mosaixfp' already exists."
+  else
+    ln -s $root_dir/../cdslibs/mosaixfp $root_dir/cdslibs/mosaix/implementation/mosaixfp
+  endif
 
   # mosaix
 
   # peripheryTMR
 
   # ...
+
 endif
 
 set UPDATE_TMRG=0
