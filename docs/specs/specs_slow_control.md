@@ -1,5 +1,5 @@
 # Slow Control Specifications
-Mosaix's configuration and monitoring registers will be accesed through a two-wire (one input and one output), serial communication protocol, namely slow control.
+Mosaix's configuration and monitoring registers will be accessed through a two-wire (one input and one output), serial communication protocol, namely slow control.
 
 ```Requirement 1: Slow control should be a serial protocol running at a slow rate```
 
@@ -54,7 +54,7 @@ Table below shows example WRITE, READ and READ-response transactions:
 | ---------------- | ----------------- | -------- | ---- | ------------------------------------------------------------------- | ----------------------------- |
 | WRITE            | Input to the ASIC | 4'b1010  | 1'b0 | Any valid register address                                          | Data to write to the register |
 | READ             | Input to the ASIC | 4'b1010  | 1'b1 | Any valid register address                                          | 16'd0 (or 8'd0)               |
-| READ-response    | Ouput of the ASIC | 4'b10101 | 1'b1 | Register address as specified in the corresponding READ transaction | Value of the register                              |
+| READ-response    | Output of the ASIC | 4'b10101 | 1'b1 | Register address as specified in the corresponding READ transaction | Value of the register                              |
 
 
 ### Physical Layer
@@ -63,16 +63,16 @@ Transactions are always transmitted in MSB first order over the serial link. Bit
 
 ```Requirement 3: Slow control inputs (pm_wr_i, sc_wr_i) and outputs (pm_rd_o, sc_rd_o) should be manchester encoded to achieve DC balance```
 
-Manchester coding is utilized to communicate with the outter world. Therefore, the binary data received (i.e., wr_i) and sent (i.e., rd_o) off-chip are not transmitted as nrz, but they follow the manchester coding technique explained below:
+Manchester coding is utilized to communicate with the outer world. Therefore, the binary data received (i.e., wr_i) and sent (i.e., rd_o) off-chip are not transmitted as nrz, but they follow the manchester coding technique explained below:
 
-- Logical '0' is encoded as a fall tranzision (1 -> 0), i.e., from high to low ![](./figures/slow_control/manc_code_ft.png)
-- Logical '1' is encoded as a rise tranzision (0 -> 1), i.e., from low to high ![](./figures/slow_control/manc_code_rt.png)
+- Logical '0' is encoded as a fall transition (1 -> 0), i.e., from high to low ![](./figures/slow_control/manc_code_ft.png)
+- Logical '1' is encoded as a rise transition (0 -> 1), i.e., from low to high ![](./figures/slow_control/manc_code_rt.png)
 
 SC and PD IOs to the ASIC are CLPS (CERN Low Power Signalling) compliant.
 
 ## Address space
 
-Since PM and SC slow controls are independent, they present two independent address spaces to the user. Address space is word addressible. Word size for PM space is 1 byte and word size for SC space is 2 bytes. Tables below summarizes PM and SC address maps. Note that not all addresses within the address space are accessible.
+Since PM and SC slow controls are independent, they present two independent address spaces to the user. Address space is word addressable. Word size for PM space is 1 byte and word size for SC space is 2 bytes. Tables below summarizes PM and SC address maps. Note that not all addresses within the address space are accessible.
 
 PM address space (word size = 1 byte):
 | Address range   | Entity                    |
@@ -105,7 +105,7 @@ After aligning the write input data with the slow clock, the next step is to tra
 
 Moreover, the sc_phy receives the reply from the endpoints and sends the corresponding data to the user off-chip.
 
-```Open question 4: What will be the mechanism within the sc_phy to receive the read data form the enpoints? ```
+```Open question 4: What will be the mechanism within the sc_phy to receive the read data form the endpoints? ```
 
 ## Potential answers to the the open questions
 - ```Open question 1: Should slow control support dynamic changes of the slow write input data rate or assume a fixed data transmission rate? ```
@@ -113,7 +113,7 @@ Moreover, the sc_phy receives the reply from the endpoints and sends the corresp
 | Answer  | Dynamic data transmission rate  | Fixed data transmission rate  |
 | ------- | ------------------------------ | ---------------------------- |
 | Pros    | Flexible scheme, user can adjust the transmission rate   | easier architecture, no need of sending the slow clock to the endpoints   |
-| Cons_   | Complicated architecture, need of sending the slow clock from sc_phy to sc_enpoints | user should always send data at the same rate
+| Cons_   | Complicated architecture, need of sending the slow clock from sc_phy to sc_endpoints | user should always send data at the same rate
 
 - ```Open question 2: What would be the clock frequency of the fast clock used in sc_phy? At the moment, fast clock runs at 160MHz ```
 
@@ -123,8 +123,8 @@ Answer: The global input clock runs at 320MHz. The fast clock used in sc_phy in 
 
 | Answer  | Yes  | No  |
 | ------- | ------------------------------ | ---------------------------- |
-| Pros    | Easier implementation of sc_endpoints (no need of data recovery scheme), Support of dynamic changes in data transmission rates (offchip)  | Timing closure can be easier met, Power savings by reducing the amount of data transmitted through SBB, No need of reset sync within sc_endpoint   |
-| Cons_   | Long timing arcs between LEC and tiles, Power overheads by sending slow clock through SBB | Each sc_enpoint needs a data recovery scheme, Hard to support dynamic changes of data transmission rate (offchip)
+| Pros    | Easier implementation of sc_endpoints (no need of data recovery scheme), Support of dynamic changes in data transmission rates (off-chip)  | Timing closure can be easier met, Power savings by reducing the amount of data transmitted through SBB, No need of reset sync within sc_endpoint   |
+| Cons_   | Long timing arcs between LEC and tiles, Power overheads by sending slow clock through SBB | Each sc_endpoint needs a data recovery scheme, Hard to support dynamic changes of data transmission rate (off-chip)
 
 -- Answer 1: Yes. If so, the architecture will be the one shown in the block diagram in the beginning of this document.
 
@@ -134,18 +134,18 @@ Answer: The global input clock runs at 320MHz. The fast clock used in sc_phy in 
 
 ![](./figures/slow_control/sc_endpoint_bd.png)
 
-- ```Open question 4: What will be the mechanism within the sc_phy to receive the read data form the enpoints? ```
+- ```Open question 4: What will be the mechanism within the sc_phy to receive the read data form the endpoints? ```
 
--- Answer: At the moment, a 2 FF-synchronizer is used, but this needs to be carefully reconsidered. We might use a similar data recovery mechanism that will be used in the sc_enpoints in the case where the slow clock is not transmitted by the sc_phy.
+-- Answer: At the moment, a 2 FF-synchronizer is used, but this needs to be carefully reconsidered. We might use a similar data recovery mechanism that will be used in the sc_endpoints in the case where the slow clock is not transmitted by the sc_phy.
 
 # Slow control power management interface (slow_control_pm)
 The power management slow control interface follows a different approach the slow_control_sc. In particular, there are 2 power management main controllers (PM_MC), placed in the LEC, which propagate the data to the power management secondary controllers (PM_SC) in the tiles. This is achieved through a daisy chaining method where PM_MCs are connected in series. This is illustrated in the following block diagram.
 
 ![](./figures/slow_control/slow_control_pm_bd.png)
 
-***pm_phy:*** block's architecture in the write-related part (receiving data offchip) is similar to what explained above for the sc_phy. The first goal of this block is to recover clock and data from the manchester encoded data received by the user offchip. Then, pm_phy configures some special registers at LEC through the pm_enpoints.
+***pm_phy:*** block's architecture in the write-related part (receiving data off-chip) is similar to what explained above for the sc_phy. The first goal of this block is to recover clock and data from the manchester encoded data received by the user off-chip. Then, pm_phy configures some special registers at LEC through the pm_endpoints.
 
-***pm_enpoint:***
+***pm_endpoint:***
 
 ***pm_mngt:*** block's architecture is similar to sc_mngt.
 
