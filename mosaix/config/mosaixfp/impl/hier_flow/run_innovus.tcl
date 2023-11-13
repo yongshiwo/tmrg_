@@ -55,16 +55,39 @@ create_floorplan -core_margins_by die -site $floorplan_site -die_size \
     $smosaixfp_w \
     $smosaixfp_h \
     $die_to_core $die_to_core $die_to_core $die_to_core
-return
+
 read_power_intent -cpf ../hier_flow/power.cpf
 commit_power_intent
 
 # place objects
 set_db inst:${design_name}/lec_inst   .location "0 0"
+connect_global_net GDVDD -type pgpin -pin GDVDD -hinst lec_inst -override
+connect_global_net GDVSS -type pgpin -pin GDVSS -hinst lec_inst -override
+connect_global_net GAVDD -type pgpin -pin GAVDD -hinst lec_inst -override
+connect_global_net GAVSS -type pgpin -pin GAVSS -hinst lec_inst -override
+connect_global_net SVDD  -type pgpin -pin SVDD  -hinst lec_inst -override
+connect_global_net SVSS  -type pgpin -pin SVSS  -hinst lec_inst -override
+connect_global_net PSUB  -type pgpin -pin PSUB  -hinst lec_inst -override
+
 for {set i 0} {$i < ${nr_rsu}} {incr i} {
-   set_db inst:${design_name}/rsu_inst_${i} .location "[expr $lec_w + $i*$rsu_w] 0"
+    set_db inst:${design_name}/rsu_inst_${i} .location "[expr $lec_w + $i*$rsu_w] 0"
+    connect_global_net GDVDD -type pgpin -pin GDVDD -hinst rsu_inst_${i} -override
+    connect_global_net GDVSS -type pgpin -pin GDVSS -hinst rsu_inst_${i} -override
+    connect_global_net GAVDD -type pgpin -pin GAVDD -hinst rsu_inst_${i} -override
+    connect_global_net GAVSS -type pgpin -pin GAVSS -hinst rsu_inst_${i} -override
+    connect_global_net SVDD  -type pgpin -pin SVDD  -hinst rsu_inst_${i} -override
+    connect_global_net SVSS  -type pgpin -pin SVSS  -hinst rsu_inst_${i} -override
+    connect_global_net PSUB  -type pgpin -pin PSUB  -hinst rsu_inst_${i} -override
 }
+
 set_db inst:${design_name}/rec_inst   .location "[expr $lec_w + $nr_rsu*$rsu_w] 0"
+connect_global_net GDVDD -type pgpin -pin GDVDD -hinst rec_inst -override
+connect_global_net GDVSS -type pgpin -pin GDVSS -hinst rec_inst -override
+connect_global_net GAVDD -type pgpin -pin GAVDD -hinst rec_inst -override
+connect_global_net GAVSS -type pgpin -pin GAVSS -hinst rec_inst -override
+connect_global_net SVDD  -type pgpin -pin SVDD  -hinst rec_inst -override
+connect_global_net SVSS  -type pgpin -pin SVSS  -hinst rec_inst -override
+connect_global_net PSUB  -type pgpin -pin PSUB  -hinst rec_inst -override
 
 # place pins
 #(missing)
@@ -84,7 +107,8 @@ write_sdf  \
     -typical_view  AV_TYP_hold    \
     ../output/${design_name}.sdf
 
-write_db -oa_lib_cell_view "$design_name $design_name layout"
+write_db -oa_lib_cell_view "$design_name $design_name innovus"
+write_oa $design_name $design_name layout -auto_remaster -oa_leaf_views {layout abstract}
 
 write_netlist ../output/lvs.v -exclude_leaf_cells -include_pg_ports
 catch {exec env CDS_AUTO_CKIN=none ihdl +DUMB_SCH -PARAM ../hier_flow/ihdlParamFile ../output/lvs.v > verilog_in.rpt}

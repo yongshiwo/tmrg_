@@ -114,7 +114,8 @@ write_sdf  \
     -typical_view  AV_TYP_hold    \
     ../output/${design_name}.sdf
 
-write_db -oa_lib_cell_view "$design_name $design_name layout"
+write_db -oa_lib_cell_view "$design_name $design_name innovus"
+write_oa $design_name $design_name layout -auto_remaster -oa_leaf_views {layout abstract}
 write_oa_abstract -oa_lib $design_name -oa_view abstract -stripe_pin all -top_layer ZA -cut_obs
 
 write_netlist ../output/lvs.v -exclude_leaf_cells -include_pg_ports
