@@ -47,7 +47,7 @@ module rru_sm #(
     output wire [NumberOfDoubleCols-1:0] perip_frame_o,  // gated frame pulse to the PE
     output wire [NumberOfDoubleCols-1:0] perip_pix_rst_o,  // gated pixel_reset pulse to PE
     output wire [NumberOfDoubleCols-1:0] perip_clr_int_o,  // gated general intg clear
-    output wire [NumberOfDoubleCols-1:0] perip_clr_ro_o  // gted generat ro clear
+    output wire [NumberOfDoubleCols-1:0] perip_clr_ro_o  // gated general ro clear
 
 
 );
@@ -109,20 +109,20 @@ module rru_sm #(
 
     case (sm_state)
       Idle: begin
-        //In case there was a strobe skiped, the state machine will store in the frame 11 in the MSB and a 1 in the LSB.
+        //In case there was a strobe skipped, the state machine will store in the frame 11 in the MSB and a 1 in the LSB.
         if ((fifo_almost_full == 1'b0) && ((written_frame_counter < frame_counter_i) || (written_frame_counter_overflow != frame_counter_overflow_i))) begin
           written_frame_counter_current = (written_frame_counter + 1);
 
           //If there is a new frame not skipped, read it
           if ((( written_frame_counter_current[3:0] == frame_counter_i) && !cfg_rru_mode_i) || ((written_frame_counter_current[3:0] == commited_frame_i) && cfg_rru_mode_i)) begin
 
-            //region empty, write 11 in the MSB and 0 in the LSB to differenciate a skipped frame from an empty one
+            //region empty, write 11 in the MSB and 0 in the LSB to differentiate a skipped frame from an empty one
             if (any_valid_hit_region_i == 1'b0) begin
               sm_state_next = Idle;
               fifo_data_in_next = {2'b11, 15'b000000000000000};
             end
 
-        //The frame is the correct and a 10 is written in the MSB together with a hit adress
+        //The frame is the correct and a 10 is written in the MSB together with a hit address
             else begin
               sm_state_next = WriteData;
               fifo_data_in_next = {2'b10, pixel_addr_16b_i[14:0]};

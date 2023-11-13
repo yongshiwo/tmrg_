@@ -38,3 +38,31 @@
       assign Y = A;
       // tmrg translate on
     endmodule
+    module DFMDFFRHQD4(CK, D, RN, Q);
+      input CK, D, RN;
+      output Q;
+      // tmrg translate off
+      reg D_LATCH;
+      always @(posedge CK or negedge RN) begin
+        if(!RN)
+          D_LATCH <= 0;
+        else
+          D_LATCH <= D;
+      end
+        assign Q = D_LATCH;
+      // tmrg translate on
+    endmodule
+    module DFMDL01D1(A, Y);
+      input A;
+      output Y;
+      // tmrg translate off
+      assign Y = A;
+      // tmrg translate on
+    endmodule
+    module DFMDL02D1(A, Y);
+      input A;
+      output Y;
+      // tmrg translate off
+      assign Y = A;
+      // tmrg translate on
+    endmodule

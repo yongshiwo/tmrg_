@@ -43,8 +43,8 @@
   <tr><td rowspan="1">lock_24_17_status_status</td><td rowspan="1">r</td><td rowspan="1">0x14</td><td>lock</td><td>[7:0]</td><td></td><td>Lock status of channels 24-17 in data aggregator: {ch24, ..., ch17}</td></tr>
   <tr><td rowspan="1">prbs_error_4_1_status</td><td rowspan="1">r</td><td rowspan="1">0x15</td><td>lr_4_1</td><td>[15:0]</td><td></td><td>PRBS checker error status in 4 line receivers. Each bit corresponds to a single channel in line receiver: {ch4, ch3, ch2, ch1}</td></tr>
   <tr><td rowspan="1">prbs_error_6_5_status</td><td rowspan="1">r</td><td rowspan="1">0x16</td><td>lr_6_5</td><td>[7:0]</td><td></td><td>PRBS checker error status in 2 line receivers. Each bit corresponds to a single channel in line receiver: {ch4, ch3, ch2, ch1}</td></tr>
-  <tr><td rowspan="1">prbs_valid_24_17_status</td><td rowspan="1">r</td><td rowspan="1">0x17</td><td>ch_24_17</td><td>[7:0]</td><td></td><td>PRBS checker valid signal stating that the test was succesful: {ch24, ..., ch17}</td></tr>
-  <tr><td rowspan="1">prbs_valid_16_1_status</td><td rowspan="1">r</td><td rowspan="1">0x18</td><td>ch_16_1</td><td>[15:0]</td><td></td><td>PRBS checker valid signal stating that the test was succesful: {ch16, ..., ch1}</td></tr>
+  <tr><td rowspan="1">prbs_valid_24_17_status</td><td rowspan="1">r</td><td rowspan="1">0x17</td><td>ch_24_17</td><td>[7:0]</td><td></td><td>PRBS checker valid signal stating that the test was successful: {ch24, ..., ch17}</td></tr>
+  <tr><td rowspan="1">prbs_valid_16_1_status</td><td rowspan="1">r</td><td rowspan="1">0x18</td><td>ch_16_1</td><td>[15:0]</td><td></td><td>PRBS checker valid signal stating that the test was successful: {ch16, ..., ch1}</td></tr>
 
 </tbody>
 </table>

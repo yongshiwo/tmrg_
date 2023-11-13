@@ -121,7 +121,7 @@ module tru_sm #(
 
           if (!(rru_tx_data_valid_i == 0)) begin
             frame_counter_read_next = frame_counter_read + 1;
-            //analize which regions are empty to skip them
+            //analyze which regions are empty to skip them
             for (int i = 0; i < NrOfRrus; i++) begin
               if (rru_tx_data_17b_i[16+i*17-:2] == 2'b11) begin
                 region_complete_next[i] = 3'd1;

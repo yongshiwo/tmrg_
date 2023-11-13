@@ -38,7 +38,7 @@ MATRIX_W = MATRIX_SENSITIVE_W + 2 * (
 PERIPHERY_W = MATRIX_W
 SPACE_FOR_ISOLATIONS_W = (
     TILE_W - PERIPHERY_W - POWER_STRIPE_W
-)  # not exacly sure where these isolations will be, but this is its space
+)  # not exactly sure where these isolations will be, but this is its space
 
 # Height
 TILE_H_PERIPHERALS = BIASING_H + PERIPHERY_H + PADS_H
@@ -48,7 +48,7 @@ NR_OF_ROWS_DEC = (
 NR_OF_ROWS_INT = math.floor(NR_OF_ROWS_DEC)
 SPACE_FOR_ISOLATIONS_H = (
     NR_OF_ROWS_DEC - NR_OF_ROWS_INT
-) * PIXEL_H  # not exacly sure where these isolations will be, but this is its space
+) * PIXEL_H  # not exactly sure where these isolations will be, but this is its space
 MATRIX_SENSITIVE_H = NR_OF_ROWS_INT * PIXEL_H
 MATRIX_H = NR_OF_ROWS_INT * PIXEL_H  # + ISOLATION?
 

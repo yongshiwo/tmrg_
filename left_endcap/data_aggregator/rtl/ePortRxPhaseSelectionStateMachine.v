@@ -5,7 +5,7 @@
  * Three possible modes of operation are foreseen for the phase selection logic:
  * 1) fixed tap, given by configuration
  * 2) automatic lock at startup
- * 3) continous lock tracking
+ * 3) continuous lock tracking
  *
  * The algorithm finds the first transition in the taps, starting from the
  * lower one. If no transition is found in the period cycle, this is counted as a
@@ -76,7 +76,7 @@ module ePortRxPhaseSelectionStateMachine (
   localparam ChFilterWidth = 3;
   localparam ChTotalWidth = 7;  // ChFilterWidth + 4;
   localparam TrCountWidth = 6;  // ChFilterWidth + 3
-  localparam ChTargetEdgeDistance = 4;  // because of -1 in frist transition
+  localparam ChTargetEdgeDistance = 4;  // because of -1 in first transition
   //localparam COUNTERFULL = {(TrCountWidth) {1'b1}};
   localparam COUNTERFULL = 6'b111101;
 
@@ -172,7 +172,7 @@ module ePortRxPhaseSelectionStateMachine (
   always @* begin
     phase_select_filter_regs_load = 4'b0;
 
-    // in continous mode we update the phase all the time if the channel is enabled
+    // in continuous mode we update the phase all the time if the channel is enabled
     if (enable_channel_i [channel] && (track_mode_i==EportRxTrackingModeContinous || track_mode_i==EportRxTrackingModeContinousInitialPhase ))
       phase_select_filter_regs_load[channel] = 1'b1;
 
@@ -230,7 +230,7 @@ module ePortRxPhaseSelectionStateMachine (
   // - transition_count register - - - - - - - - - - - - - - - - - - - - - -
   // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-  // this register is used only in continous tracking mode
+  // this register is used only in continuous tracking mode
   reg [3:0] transition_count_regs_load;
   always @* begin
     transition_count_regs_load = 4'b0;
@@ -335,7 +335,7 @@ module ePortRxPhaseSelectionStateMachine (
 
       // after reset phase_select_filter_chn is 0
       if ((phase_select_chn == 4'hF) || train_chn) begin
-        // store only edges on the begining of the delay line
+        // store only edges on the beginning of the delay line
         phase_select_filter_next = {target, 1'b0, {(ChFilterWidth - 1) {1'b1}}};
         transition_count_next = 0;
       end else begin
@@ -345,7 +345,7 @@ module ePortRxPhaseSelectionStateMachine (
           else
             transition_count_next = 0; // if we have good transition when locked, we reset bad transition counter
         end else if (target[2:0] == phase_select_chn_plus1 || target[2:0] == phase_select_chn_plus2) begin
-          // if we are in the locking phase, we dont allow phase to be larger than 11
+          // if we are in the locking phase, we don't allow phase to be larger than 11
           if (!locked_chn && phase_select_filter_chn == 7'b1011111)  // phaseSelect == 11.7
             phase_select_filter_next = 7'b0100000;  // jump to 4.0
           else if (phase_select_filter_chn < 7'b1110111)
@@ -353,7 +353,7 @@ module ePortRxPhaseSelectionStateMachine (
         end
           else if (target[2:0]==phase_select_chn_minus1 || target[2:0]==phase_select_chn_minus2)
             begin
-          // if we are in the locking phase, we dont allow phase to be lower than 4
+          // if we are in the locking phase, we don't allow phase to be lower than 4
           if (!locked_chn && phase_select_filter_chn == 7'b0100000)  // phaseSelect == 4.0
             phase_select_filter_next = 7'b1011111;  // jump to 11.7
           else if (phase_select_filter_chn > 7'b0000001)
