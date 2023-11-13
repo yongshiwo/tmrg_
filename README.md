@@ -185,36 +185,39 @@ This section is still draft.
 
 The CERN digital flow uses tmake. In order to speed up implementation, it is advised to work on the `/scratch` folder, as unlike the user's workarea, there is no versioning of this volume.
 
-A script, `create_implementation_folder`, creates the `implementation` folder in scratch volume and generates a symbolic link. Example:
+A script, `create_implementation_folder`, creates the `implementation` folder in scratch volume and generates a symbolic link. In order to cope with *multiple* targets inside each *implementation* folder, the correct syntax is as follow:
+```
+create_implementation_folder <target>
+```
+Example below:
+
+```bash
+pevicent@lxmicp021 /projects/TOWER65/devel65/V1.0Tests/workAreas/pevicent/MOSAIX/mosaix_rtl/right_endcap > ls -l
+total 6
+drwxr-x---. 4 pevicent mic-tower65    4 Nov 10 10:42 config/
+-rw-r--r--. 1 pevicent mic-users   2192 Nov 12 09:37 manifest
+drwxr-xr-x. 3 pevicent mic-users      5 Nov 12 10:19 rtl/
+drwxr-x---. 4 pevicent mic-tower65    4 Nov 10 10:42 verification/
+drwxr-x---. 3 pevicent mic-tower65    3 Nov  9 16:02 vrf/
+```
 
 ```
-[venv] pevicent@lxmicp020 /projects/TOWER65/devel65/V1.0Tests/workAreas/pevicent/MOSAIX/mosaix_rtl/mosaix (61-second-iteration-on-periphery-implementation) > ls -ltr
-total 45
-drwxr-x---. 5 pevicent mic-tower65    5 Sep 20 09:17 config/
--rwxr-x---. 1 pevicent mic-tower65 4058 Sep 29 16:47 run_power_analysis.csh*
-drwxr-xr-x. 2 pevicent mic-users      9 Oct  9 09:37 scripts/
-drwxr-x---. 3 pevicent mic-users      3 Oct 10 20:12 verification/
-drwxr-x---. 4 pevicent mic-tower65    4 Oct 25 13:43 vrf/
-drwxr-x---. 2 pevicent mic-tower65   36 Oct 25 13:43 rtl/
--rw-r-----. 1 pevicent mic-tower65 4864 Oct 26 12:55 manifest
+pevicent@lxmicp021 /projects/TOWER65/devel65/V1.0Tests/workAreas/pevicent/MOSAIX/mosaix_rtl/right_endcap > create_implementation folder recfp
+pevicent@lxmicp021 /projects/TOWER65/devel65/V1.0Tests/workAreas/pevicent/MOSAIX/mosaix_rtl/right_endcap > ls -l
+total 7
+drwxr-x---. 4 pevicent mic-tower65    4 Nov 10 10:42 config/
+drwxr-xr-x. 2 pevicent mic-tower65    3 Nov 12 09:39 implementation/
+-rw-r--r--. 1 pevicent mic-users   2192 Nov 12 09:37 manifest
+drwxr-xr-x. 3 pevicent mic-users      5 Nov 12 10:19 rtl/
+drwxr-x---. 4 pevicent mic-tower65    4 Nov 10 10:42 verification/
+drwxr-x---. 3 pevicent mic-tower65    3 Nov  9 16:02 vrf/
+pevicent@lxmicp021 /projects/TOWER65/devel65/V1.0Tests/workAreas/pevicent/MOSAIX/mosaix_rtl/right_endcap > ls -l implementation/
+total 9
+lrwxrwxrwx. 1 pevicent mic-tower65 120 Nov 12 09:39 recfp -> /cephfs/micscr02/scratch/pevicent/MOSAIX/right_endcap/implementation/recfp/20231112_093943-93-missing-single-mosaix-flow/
 ```
 
-```
-[venv] pevicent@lxmicp020 /projects/TOWER65/devel65/V1.0Tests/workAreas/pevicent/MOSAIX/mosaix_rtl/mosaix (61-second-iteration-on-periphery-implementation) > create_implementation_folder
-[venv] pevicent@lxmicp020 /projects/TOWER65/devel65/V1.0Tests/workAreas/pevicent/MOSAIX/mosaix_rtl/mosaix (61-second-iteration-on-periphery-implementation) > ls -ltr
-total 53
-drwxr-x---. 5 pevicent mic-tower65    5 Sep 20 09:17 config/
--rwxr-x---. 1 pevicent mic-tower65 4058 Sep 29 16:47 run_power_analysis.csh*
-drwxr-xr-x. 2 pevicent mic-users      9 Oct  9 09:37 scripts/
-drwxr-x---. 3 pevicent mic-users      3 Oct 10 20:12 verification/
-drwxr-x---. 4 pevicent mic-tower65    4 Oct 25 13:43 vrf/
-drwxr-x---. 2 pevicent mic-tower65   36 Oct 25 13:43 rtl/
--rw-r-----. 1 pevicent mic-tower65 4864 Oct 26 12:55 manifest
-lrwxrwxrwx. 1 pevicent mic-tower65  126 Oct 26 13:08 implementation -> /cephfs/micscr02/scratch/pevicent/MOSAIX/20231026_130810-61-second-iteration-on-periphery-implementation/mosaix/implementation/
-```
-
-The `implementation` folder used by tmake now resides in the scratch volume, yielding a faster implementation runtime.
-To keep separation of multiple implementation folders, the `date_hour` and `gitbranch` are added in the implementation path at `create_implementation_folder` runtime.
+The `implementation/<target>` folder used by tmake now resides in the scratch volume, yielding a faster implementation runtime.
+To keep track and segmentation of multiple implementation runs, the `date_hour` and `gitbranch` are added to the path at `create_implementation_folder` runtime.
 
 ## Verification guidelines
 
