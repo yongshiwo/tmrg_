@@ -34,7 +34,7 @@ module pixel_matrix_wrapper #(
     input wire [NumberOfDoubleCols-1:0] perip_frame_i,  // frame pulse
     input wire [NumberOfDoubleCols-1:0] perip_pix_rst_i,  // clear pixel after readout
     input  wire [NumberOfDoubleCols-1:0]                    perip_clr_int_i,        // global integration FF clear, level sensitive
-    input  wire [NumberOfDoubleCols-1:0]                    perip_clr_ro_i,         // global readout FF clear, level sensitive
+    input wire [NumberOfDoubleCols-1:0] perip_clr_ro_i,  // global readout FF clear, level sensitive
     output wire [NumberOfDoubleCols*DColRowAddrBitW-1:0]    perip_hit_row_addr_o,   // row addr of pixel with a hti (1 per double col)
     output wire [NumberOfDoubleCols-1:0] perip_hit_valid_o,  // high if there is data
     // ---------- Matrix pulsing ----------
