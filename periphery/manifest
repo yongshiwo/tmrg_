@@ -74,7 +74,7 @@ for rate_ in [".low" , ".medium", ".high"]:
 
 try:
     lib(
-        name="peripheryTMR_impl",
+        name="peripheryTMR",
         v_files=[
             "implementation/periphery/tmr-impl/output/peripheryTMR.v",
         ],

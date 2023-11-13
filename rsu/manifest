@@ -10,6 +10,60 @@ use("tpsco65isc_flowkit")                         # use the loaded flow
 use("tmrg")
 use("sim")
 
+
+# ####################################################################################
+# RTL definitions for simulation and implementation
+
+sensor_tile_rtl_files = [
+    "rtl/sensor_tile.v",
+    "rtl/sensor_tile_aux_pads.v",
+    "rtl/pm_unit.v",
+    "rtl/sbb_pm_interfaces_wrapper.v",
+    "rtl/sensor_tile_addr_decoder.v",
+    "rtl/pm_power_switches_wrapper.v",
+    "rtl/unit_bias.v",
+    "rtl/unit_bias_analog_wrapper.v",
+    "rtl/pixel_matrix_wrapper.v",
+]
+
+# #####################################################################
+# Sensor unit
+target(
+    name="sensor_tile",
+    top="sensor_tile",
+    rtl_files=sensor_tile_rtl_files,
+    includes=[
+        "periphery", # will eventually moved to `libs` once macrocell is defined
+        "pm_tile_endpoint",
+        "sc_tile_bias_endpoint",
+    ],
+    libs=[
+        "STD_13T_DFM_1P2V_LVT",
+        "pixel_matrix_hl_model",
+    ]
+)
+env(
+    name="sensor_tile_base_env",
+    target="sensor_tile",
+    vrf_files=[],
+)
+test(
+    name="compilation_test",
+    includes=["sensor_tile_base_env"],
+    vrf_files=["vrf/verilog/compilation_test.v"],
+    default_sim="xcelium"
+)
+test(
+    name="sanity_test",
+    includes=["sensor_tile_base_env"],
+    vrf_files=["vrf/verilog/sensor_tile_sanity_test.v"],
+    default_sim="xcelium"
+)
+
+
+# #####################################################################
+# RSU
+
 target(
     name="rsu",
     top="rsu",
