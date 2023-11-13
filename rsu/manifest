@@ -10,28 +10,24 @@ use("tpsco65isc_flowkit")                         # use the loaded flow
 use("tmrg")
 use("sim")
 
-
-# ####################################################################################
-# RTL definitions for simulation and implementation
-
-sensor_tile_rtl_files = [
-    "rtl/sensor_tile.v",
-    "rtl/sensor_tile_aux_pads.v",
-    "rtl/pm_unit.v",
-    "rtl/sbb_pm_interfaces_wrapper.v",
-    "rtl/sensor_tile_addr_decoder.v",
-    "rtl/pm_power_switches_wrapper.v",
-    "rtl/unit_bias.v",
-    "rtl/unit_bias_analog_wrapper.v",
-    "rtl/pixel_matrix_wrapper.v",
-]
+load("../periphery")
+load("../pixel_matrix")
 
 # #####################################################################
-# Sensor unit
+# Tile
 target(
     name="sensor_tile",
     top="sensor_tile",
-    rtl_files=sensor_tile_rtl_files,
+    rtl_files=[
+        "rtl/sensor_tile.v",
+        "rtl/sensor_tile_aux_pads.v",
+        "rtl/pm_unit.v",
+        "rtl/sensor_tile_addr_decoder.v",
+        "rtl/pm_power_switches_wrapper.v",
+        "rtl/unit_bias.v",
+        "rtl/unit_bias_analog_wrapper.v",
+        "rtl/pixel_matrix_wrapper.v",
+    ],
     includes=[
         "periphery", # will eventually moved to `libs` once macrocell is defined
         "pm_tile_endpoint",
@@ -73,6 +69,7 @@ target(
         # ....
     ],
     includes=[
+        "sensor_tile",
     ],
     libs=[
         "STD_13T_DFM_1P2V_LVT",

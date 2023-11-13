@@ -25,12 +25,12 @@
 module sbb_buffer_wrapper #(
     parameter Top1Bottom0 = 1
 ) (
-    input wire [4:0] sbb_addr_p_i,  // static addr,     from the sbb on the left
-    input wire [4:0] sbb_addr_n_i,  // static addr,     from the sbb on the left
-    output wire [4:0] sbb_addr_p_o,  // static addr + 1, to the sbb on the right
-    output wire [4:0] sbb_addr_n_o,  // static addr + 1, to the sbb on the right
-    output wire [3*5-1:0] sbb_addr_local_p_o,  // static addr + 1, to each tile; [:5] -> tile1, [4:0] -> tile0
-    output wire [3*5-1:0] sbb_addr_local_n_o,  // static addr + 1, to each tile; [:5] -> tile1, [4:0] -> tile0
+    input wire [3:0] sbb_addr_p_i,  // static addr,     from the sbb on the left
+    input wire [3:0] sbb_addr_n_i,  // static addr,     from the sbb on the left
+    output wire [3:0] sbb_addr_p_o,  // static addr + 1, to the sbb on the right
+    output wire [3:0] sbb_addr_n_o,  // static addr + 1, to the sbb on the right
+    output wire [3*3:0] sbb_addr_local_p_o,  // static addr + 1, to each tile; [:5] -> tile1, [4:0] -> tile0
+    output wire [3*3:0] sbb_addr_local_n_o,  // static addr + 1, to each tile; [:5] -> tile1, [4:0] -> tile0
 
     input  wire         sbb_clk_p_i,        // 160 MHz clock, from the sbb on the left
     input  wire         sbb_clk_n_i,        // 160 MHz clock, from the sbb on the left

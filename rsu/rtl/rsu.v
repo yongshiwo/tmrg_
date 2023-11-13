@@ -65,22 +65,18 @@ module `RSU_MOD_NAME
     output wire [72-1:0] t_sbb_tx_data_n_o,  // 72x 160Mbps link, to the sbb on the left
     input wire [72-1:0] t_sbb_tx_data_p_i,  // 72x -3 160Mbps link, from the sbb on the right
     input wire [72-1:0] t_sbb_tx_data_n_i,  // 72x -3 160Mbps link, from the sbb on the right
-    input wire t_sbb_pmclk_p_i,  // 2.5 MHz power mngt clk, from the sbb on the left
-    input wire t_sbb_pmclk_n_i,  // 2.5 MHz power mngt clk, from the sbb on the left
-    output wire t_sbb_pmclk_p_o,  // 2.5 MHz power mngt clk, to the sbb on the right
-    output wire t_sbb_pmclk_n_o,  // 2.5 MHz power mngt clk, to the sbb on the right
-    input wire t_sbb_pmrstb_p_i,  // power mngt, quasi-static, reset bar, from the sbb on the left
-    input wire t_sbb_pmrstb_n_i,  // power mngt, quasi-static, reset bar, from the sbb on the left
-    output wire t_sbb_pmrstb_p_o,  // power mngt, quasi-static, reset bar, to the sbb on the right
-    output wire t_sbb_pmrstb_n_o,  // power mngt, quasi-static, reset bar, to the sbb on the right
-    input wire t_sbb_pmwr_p_i,  // 2.5 Mbps power mngt write data, from the sbb on the left
-    input wire t_sbb_pmwr_n_i,  // 2.5 Mbps power mngt write data, from the sbb on the left
-    output wire t_sbb_pmwr_p_o,  // 2.5 Mbps power mngt write data, to the sbb on the right
-    output wire t_sbb_pmwr_n_o,  // 2.5 Mbps power mngt write data, to the sbb on the right
-    output wire t_sbb_pmrd_p_o,  // 2.5 Mbps power mngt read data, to the sbb on the left
-    output wire t_sbb_pmrd_n_o,  // 2.5 Mbps power mngt read data, to the sbb on the left
-    input wire t_sbb_pmrd_p_i,  // 2.5 Mbps power mngt read data, from the sbb on the right
-    input wire t_sbb_pmrd_n_i,  // 2.5 Mbps power mngt read data, from the sbb on the right
+    input wire t_sbb_pm_sc_rst_i,  // power management slow control
+    output wire t_sbb_pm_sc_rst_o,  // power management slow control
+    input wire t_sbb_pm_sc_clk_i,  // power management slow control
+    output wire t_sbb_pm_sc_clk_o,  // power management slow control
+    input wire t_sbb_pm_sc_wdata_i,  // power management slow control
+    output wire t_sbb_pm_sc_wdata_o,  // power management slow control
+    input wire t_sbb_pm_sc_shift_i,  // power management slow control
+    output wire t_sbb_pm_sc_shift_o,  // power management slow control
+    input wire t_sbb_pm_sc_load_i, // power management slow control
+    output wire t_sbb_pm_sc_load_o, // power management slow control
+    input wire t_sbb_pm_sc_rdata_o,  // power management slow control
+    output wire t_sbb_pm_sc_rdata_i,  // power management slow control
 
     input wire [3:0] b_sbb_addr_p_i,  // static addr,     from the sbb on the left
     input wire [3:0] b_sbb_addr_n_i,  // static addr,     from the sbb on the left
@@ -114,208 +110,163 @@ module `RSU_MOD_NAME
     output wire [72-1:0] b_sbb_tx_data_n_o,  // 72x 160Mbps link, to the sbb on the left
     input wire [72-1:0] b_sbb_tx_data_p_i,  // 72x -3 160Mbps link, from the sbb on the right
     input wire [72-1:0] b_sbb_tx_data_n_i,  // 72x -3 160Mbps link, from the sbb on the right
-    input wire b_sbb_pmclk_p_i,  // 2.5 MHz power mngt clk, from the sbb on the left
-    input wire b_sbb_pmclk_n_i,  // 2.5 MHz power mngt clk, from the sbb on the left
-    output wire b_sbb_pmclk_p_o,  // 2.5 MHz power mngt clk, to the sbb on the right
-    output wire b_sbb_pmclk_n_o,  // 2.5 MHz power mngt clk, to the sbb on the right
-    input wire b_sbb_pmrstb_p_i,  // power mngt, quasi-static, reset bar, from the sbb on the left
-    input wire b_sbb_pmrstb_n_i,  // power mngt, quasi-static, reset bar, from the sbb on the left
-    output wire b_sbb_pmrstb_p_o,  // power mngt, quasi-static, reset bar, to the sbb on the right
-    output wire b_sbb_pmrstb_n_o,  // power mngt, quasi-static, reset bar, to the sbb on the right
-    input wire b_sbb_pmwr_p_i,  // 2.5 Mbps power mngt write data, from the sbb on the left
-    input wire b_sbb_pmwr_n_i,  // 2.5 Mbps power mngt write data, from the sbb on the left
-    output wire b_sbb_pmwr_p_o,  // 2.5 Mbps power mngt write data, to the sbb on the right
-    output wire b_sbb_pmwr_n_o,  // 2.5 Mbps power mngt write data, to the sbb on the right
-    output wire b_sbb_pmrd_p_o,  // 2.5 Mbps power mngt read data, to the sbb on the left
-    output wire b_sbb_pmrd_n_o,  // 2.5 Mbps power mngt read data, to the sbb on the left
-    input wire b_sbb_pmrd_p_i,  // 2.5 Mbps power mngt read data, from the sbb on the right
-    input wire b_sbb_pmrd_n_i  // 2.5 Mbps power mngt read data, from the sbb on the right
+    input wire b_sbb_pm_sc_rst_i,  // power management slow control
+    output wire b_sbb_pm_sc_rst_o,  // power management slow control
+    input wire b_sbb_pm_sc_clk_i,  // power management slow control
+    output wire b_sbb_pm_sc_clk_o,  // power management slow control
+    input wire b_sbb_pm_sc_wdata_i,  // power management slow control
+    output wire b_sbb_pm_sc_wdata_o,  // power management slow control
+    input wire b_sbb_pm_sc_shift_i,  // power management slow control
+    output wire b_sbb_pm_sc_shift_o,  // power management slow control
+    input wire b_sbb_pm_sc_load_i, // power management slow control
+    output wire b_sbb_pm_sc_load_o, // power management slow control
+    input wire b_sbb_pm_sc_rdata_o,  // power management slow control
+    output wire b_sbb_pm_sc_rdata_i  // power management slow control
 );
 
 `ifndef RSU_CREATE_BLACKBOX
 
-  // stitched backbone wire definitions
-  wire [4*5-1:0] sbb_addr_i_p;
-  wire [4*5-1:0] sbb_addr_i_n;
-  wire [4*5-1:0] sbb_addr_o_p;
-  wire [4*5-1:0] sbb_addr_o_n;
-  wire [4*3*5-1:0] sbb_addr_local_p;
-  wire [4*3*5-1:0] sbb_addr_local_n;
-  wire [4-1:0] sbb_clk_i_p;
-  wire [4-1:0] sbb_clk_i_n;
-  wire [4-1:0] sbb_clk_o_p;
-  wire [4-1:0] sbb_clk_o_n;
-  wire [4*3-1:0] sbb_clk_local_p;
-  wire [4*3-1:0] sbb_clk_local_n;
-  wire [4-1:0] sbb_rst_bar_i_p;
-  wire [4-1:0] sbb_rst_bar_i_n;
-  wire [4-1:0] sbb_rst_bar_o_p;
-  wire [4-1:0] sbb_rst_bar_o_n;
-  wire [4*3-1:0] sbb_rst_bar_local_p;
-  wire [4*3-1:0] sbb_rst_bar_local_n;
-  wire [4-1:0] sbb_sync_i_p;
-  wire [4-1:0] sbb_sync_i_n;
-  wire [4-1:0] sbb_sync_o_p;
-  wire [4-1:0] sbb_sync_o_n;
-  wire [4*3-1:0] sbb_sync_local_p;
-  wire [4*3-1:0] sbb_sync_local_n;
+  // stitched backbone wiring
+  wire [3:0] sbb_addr_i_p[4];
+  wire [3:0] sbb_addr_i_n[4];
+  wire [3:0] sbb_addr_o_p[4];
+  wire [3:0] sbb_addr_o_n[4];
+  wire [3:0] sbb_addr_local_p[4];
+  wire [3:0] sbb_addr_local_n[4];
+  wire sbb_clk_i_p[4];
+  wire sbb_clk_i_n[4];
+  wire sbb_clk_o_p[4];
+  wire sbb_clk_o_n[4];
+  wire [2:0] sbb_clk_local_p[4];
+  wire [2:0] sbb_clk_local_n[4];
+  wire sbb_rst_bar_i_p[4];
+  wire sbb_rst_bar_i_n[4];
+  wire sbb_rst_bar_o_p[4];
+  wire sbb_rst_bar_o_n[4];
+  wire [2:0] sbb_rst_bar_local_p[4];
+  wire [2:0] sbb_rst_bar_local_n[4];
+  wire sbb_sync_i_p[4];
+  wire sbb_sync_i_n[4];
+  wire sbb_sync_o_p[4];
+  wire sbb_sync_o_n[4];
+  wire [2:0] sbb_sync_local_p[4];
+  wire [2:0] sbb_sync_local_n[4];
+  wire sbb_scclk_i_p[4];
+  wire sbb_scclk_i_n[4];
+  wire sbb_scclk_o_p[4];
+  wire sbb_scclk_o_n[4];
+  wire [2:0] sbb_scclk_local_p[4];
+  wire [2:0] sbb_scclk_local_n[4];
+  wire sbb_scwr_i_p[4];
+  wire sbb_scwr_i_n[4];
+  wire sbb_scwr_o_p[4];
+  wire sbb_scwr_o_n[4];
+  wire [2:0] sbb_scwr_local_p[4];
+  wire [2:0] sbb_scwr_local_n[4];
+  wire sbb_scrd_o_p[4];
+  wire sbb_scrd_o_n[4];
+  wire sbb_scrd_i_p[4];
+  wire sbb_scrd_i_n[4];
+  wire [2:0] sbb_scrd_local_p[4];
+  wire [2:0] sbb_scrd_local_n[4];
+  wire [71:0] sbb_tx_data_o_p[4];
+  wire [71:0] sbb_tx_data_o_n[4];
+  wire [71:0] sbb_tx_data_i_p[4];
+  wire [71:0] sbb_tx_data_i_n[4];
+  wire [2:0] sbb_tx_data_local_p[4];
+  wire [2:0] sbb_tx_data_local_n[4];
+  wire [7:0] sbb_cfg[4];
 
-  wire [4-1:0] sbb_scclk_i_p;
-  wire [4-1:0] sbb_scclk_i_n;
-  wire [4-1:0] sbb_scclk_o_p;
-  wire [4-1:0] sbb_scclk_o_n;
-  wire [4*3-1:0] sbb_scclk_local_p;
-  wire [4*3-1:0] sbb_scclk_local_n;
+  // power management wiring
+  wire pm_sc_rst_i[12];
+  wire pm_sc_rst_o[12];
+  wire pm_sc_clk_i[12];
+  wire pm_sc_clk_o[12];
+  wire pm_sc_wdata_i[12];
+  wire pm_sc_wdata_o[12];
+  wire pm_sc_shift_i[12];
+  wire pm_sc_shift_o[12];
+  wire pm_sc_load_i[12];
+  wire pm_sc_load_o[12];
+  wire pm_sc_rdata_o[12];
+  wire pm_sc_rdata_i[12];
+  wire [(3+8)-1:0] pm_sc_mem[12];
 
-  wire [4-1:0] sbb_scwr_i_p;
-  wire [4-1:0] sbb_scwr_i_n;
-  wire [4-1:0] sbb_scwr_o_p;
-  wire [4-1:0] sbb_scwr_o_n;
-  wire [4*3-1:0] sbb_scwr_local_p;
-  wire [4*3-1:0] sbb_scwr_local_n;
-  wire [4-1:0] sbb_scrd_o_p;
-  wire [4-1:0] sbb_scrd_o_n;
-  wire [4-1:0] sbb_scrd_i_p;
-  wire [4-1:0] sbb_scrd_i_n;
-  wire [4*3-1:0] sbb_scrd_local_p;
-  wire [4*3-1:0] sbb_scrd_local_n;
-  wire [4*72-1:0] sbb_tx_data_o_p;
-  wire [4*72-1:0] sbb_tx_data_o_n;
-  wire [4*72-1:0] sbb_tx_data_i_p;
-  wire [4*72-1:0] sbb_tx_data_i_n;
-  wire [12-1:0] sbb_tx_data_local_p;
-  wire [12-1:0] sbb_tx_data_local_n;
-  wire [4-1:0] sbb_pmclk_i_p;
-  wire [4-1:0] sbb_pmclk_i_n;
-  wire [4-1:0] sbb_pmclk_o_p;
-  wire [4-1:0] sbb_pmclk_o_n;
-  wire [4*3-1:0] sbb_pmclk_local_p;
-  wire [4*3-1:0] sbb_pmclk_local_n;
-  wire [4-1:0] sbb_pmrstb_i_p;
-  wire [4-1:0] sbb_pmrstb_i_n;
-  wire [4-1:0] sbb_pmrstb_o_p;
-  wire [4-1:0] sbb_pmrstb_o_n;
-  wire [4*3-1:0] sbb_pmrstb_local_p;
-  wire [4*3-1:0] sbb_pmrstb_local_n;
-  wire [4-1:0] sbb_pmwr_i_p;
-  wire [4-1:0] sbb_pmwr_i_n;
-  wire [4-1:0] sbb_pmwr_o_p;
-  wire [4-1:0] sbb_pmwr_o_n;
-  wire [4*3-1:0] sbb_pmwr_local_p;
-  wire [4*3-1:0] sbb_pmwr_local_n;
-  wire [4-1:0] sbb_pmrd_o_p;
-  wire [4-1:0] sbb_pmrd_o_n;
-  wire [4-1:0] sbb_pmrd_i_p;
-  wire [4-1:0] sbb_pmrd_i_n;
-  wire [4*3-1:0] sbb_pmrd_local_p;
-  wire [4*3-1:0] sbb_pmrd_local_n;
-
-  // sensor tile wire definitions
-  wire [4*3*5-1:0] addr_local_p;
-  wire [4*3*5-1:0] addr_local_n;
-  wire [4*3-1:0] clk_local_p;
-  wire [4*3-1:0] clk_local_n;
-  wire [4*3-1:0] rst_bar_local_p;
-  wire [4*3-1:0] rst_bar_local_n;
-  wire [4*3-1:0] sync_local_p;
-  wire [4*3-1:0] sync_local_n;
-  wire [4*3-1:0] scclk_local_p;
-  wire [4*3-1:0] scclk_local_n;
-  wire [4*3-1:0] scwr_local_p;
-  wire [4*3-1:0] scwr_local_n;
-  wire [4*3-1:0] scrd_local_p;
-  wire [4*3-1:0] scrd_local_n;
-  wire [4*3-1:0] tx_data_local_p;
-  wire [4*3-1:0] tx_data_local_n;
-  wire [4*3-1:0] pmclk_local_p;
-  wire [4*3-1:0] pmclk_local_n;
-  wire [4*3-1:0] pmrstb_local_p;
-  wire [4*3-1:0] pmrstb_local_n;
-  wire [4*3-1:0] pmwr_local_p;
-  wire [4*3-1:0] pmwr_local_n;
-  wire [4*3-1:0] pmrd_local_p;
-  wire [4*3-1:0] pmrd_local_n;
-  wire [4*3-1:0] imon_pad_io;
-  wire [4*3-1:0] vmon_pad_io;
-  wire [4*3-1:0] vref_pad_io;
+  // sensor tile wiring
+  wire [3:0] tile_addr_p[12];
+  wire [3:0] tile_addr_n[12];
+  wire tile_clk_p[12];
+  wire tile_clk_n[12];
+  wire tile_rst_bar_p[12];
+  wire tile_rst_bar_n[12];
+  wire tile_sync_p[12];
+  wire tile_sync_n[12];
+  wire tile_scclk_p[12];
+  wire tile_scclk_n[12];
+  wire tile_scwr_p[12];
+  wire tile_scwr_n[12];
+  wire tile_scrd_p[12];
+  wire tile_scrd_n[12];
+  wire tile_tx_data_p[12];
+  wire tile_tx_data_n[12];
+  wire tile_pm_en_psub[12];
+  wire tile_pm_en_avdd[12];
+  wire tile_pm_en_dvdd[12];
 
   // stitched backbone wrapper module definition
   `define SBB_BUFFER_WRAPPER(index) \
     sbb_buffer_wrapper #(\
         .Top1Bottom0(index == 0 | index == 1)\
     ) sbb_buffer_wrapper_inst_``index (\
-        .sbb_addr_p_i(sbb_addr_i_p[5*index+4:5*index]),\
-        .sbb_addr_n_i(sbb_addr_i_n[5*index+4:5*index]),\
-        .sbb_addr_p_o(sbb_addr_o_p[5*index+4:5*index]),\
-        .sbb_addr_n_o(sbb_addr_o_n[5*index+4:5*index]),\
-        .sbb_addr_local_p_o(sbb_addr_local_p[15*index+14:15*index]),\
-        .sbb_addr_local_n_o(sbb_addr_local_n[15*index+14:15*index]),\
+        .sbb_addr_p_i(sbb_addr_i_p[index]),\
+        .sbb_addr_n_i(sbb_addr_i_n[index]),\
+        .sbb_addr_p_o(sbb_addr_o_p[index]),\
+        .sbb_addr_n_o(sbb_addr_o_n[index]),\
+        .sbb_addr_local_p_o(sbb_addr_local_p[index]),\
+        .sbb_addr_local_n_o(sbb_addr_local_n[index]),\
         .sbb_clk_p_i(sbb_clk_i_p[index]),\
         .sbb_clk_n_i(sbb_clk_i_n[index]),\
         .sbb_clk_p_o(sbb_clk_o_p[index]),\
         .sbb_clk_n_o(sbb_clk_o_n[index]),\
-        .sbb_clk_local_p_o(sbb_clk_local_p[3*index+2:3*index]),\
-        .sbb_clk_local_n_o(sbb_clk_local_n[3*index+2:3*index]),\
+        .sbb_clk_local_p_o(sbb_clk_local_p[index]),\
+        .sbb_clk_local_n_o(sbb_clk_local_n[index]),\
         .sbb_rst_bar_p_i(sbb_rst_bar_i_p[index]),\
         .sbb_rst_bar_n_i(sbb_rst_bar_i_n[index]),\
         .sbb_rst_bar_p_o(sbb_rst_bar_o_p[index]),\
         .sbb_rst_bar_n_o(sbb_rst_bar_o_n[index]),\
-        .sbb_rst_bar_local_p_o(sbb_rst_bar_local_p[3*index+2:3*index]),\
-        .sbb_rst_bar_local_n_o(sbb_rst_bar_local_n[3*index+2:3*index]),\
+        .sbb_rst_bar_local_p_o(sbb_rst_bar_local_p[index]),\
+        .sbb_rst_bar_local_n_o(sbb_rst_bar_local_n[index]),\
         .sbb_sync_p_i(sbb_sync_i_p[index]),\
         .sbb_sync_n_i(sbb_sync_i_n[index]),\
         .sbb_sync_p_o(sbb_sync_o_p[index]),\
         .sbb_sync_n_o(sbb_sync_o_n[index]),\
-        .sbb_sync_local_p_o(sbb_sync_local_p[3*index+2:3*index]),\
-        .sbb_sync_local_n_o(sbb_sync_local_n[3*index+2:3*index]),\
+        .sbb_sync_local_p_o(sbb_sync_local_p[index]),\
+        .sbb_sync_local_n_o(sbb_sync_local_n[index]),\
         .sbb_scclk_p_i(sbb_scclk_i_p[index]),\
         .sbb_scclk_n_i(sbb_scclk_i_n[index]),\
         .sbb_scclk_p_o(sbb_scclk_o_p[index]),\
         .sbb_scclk_n_o(sbb_scclk_o_n[index]),\
-        .sbb_scclk_local_p_o(sbb_scclk_local_p[3*index+2:3*index]),\
-        .sbb_scclk_local_n_o(sbb_scclk_local_n[3*index+2:3*index]),\
+        .sbb_scclk_local_p_o(sbb_scclk_local_p[index]),\
+        .sbb_scclk_local_n_o(sbb_scclk_local_n[index]),\
         .sbb_scwr_p_i(sbb_scwr_i_p[index]),\
         .sbb_scwr_n_i(sbb_scwr_i_n[index]),\
         .sbb_scwr_p_o(sbb_scwr_o_p[index]),\
         .sbb_scwr_n_o(sbb_scwr_o_n[index]),\
-        .sbb_scwr_local_p_o(sbb_scwr_local_p[3*index+2:3*index]),\
-        .sbb_scwr_local_n_o(sbb_scwr_local_n[3*index+2:3*index]),\
+        .sbb_scwr_local_p_o(sbb_scwr_local_p[index]),\
+        .sbb_scwr_local_n_o(sbb_scwr_local_n[index]),\
         .sbb_scrd_p_o(sbb_scrd_o_p[index]),\
         .sbb_scrd_n_o(sbb_scrd_o_n[index]),\
         .sbb_scrd_p_i(sbb_scrd_i_p[index]),\
         .sbb_scrd_n_i(sbb_scrd_i_n[index]),\
-        .sbb_scrd_local_p_i(sbb_scrd_local_p[3*index+2:3*index]),\
-        .sbb_scrd_local_n_i(sbb_scrd_local_n[3*index+2:3*index]),\
-        .sbb_tx_data_p_o(sbb_tx_data_o_p[72*index+71:72*index]),\
-        .sbb_tx_data_n_o(sbb_tx_data_o_n[72*index+71:72*index]),\
-        .sbb_tx_data_p_i(sbb_tx_data_i_p[72*index+71:72*index]),\
-        .sbb_tx_data_n_i(sbb_tx_data_i_n[72*index+71:72*index]),\
-        .sbb_tx_data_local_p_i(sbb_tx_data_local_p[3*index+2:3*index]),\
-        .sbb_tx_data_local_n_i(sbb_tx_data_local_n[3*index+2:3*index]),\
-        .sbb_pmclk_p_i(sbb_pmclk_i_p[index]),\
-        .sbb_pmclk_n_i(sbb_pmclk_i_n[index]),\
-        .sbb_pmclk_p_o(sbb_pmclk_o_p[index]),\
-        .sbb_pmclk_n_o(sbb_pmclk_o_n[index]),\
-        .sbb_pmclk_local_p_o(sbb_pmclk_local_p[3*index+2:3*index]),\
-        .sbb_pmclk_local_n_o(sbb_pmclk_local_n[3*index+2:3*index]),\
-        .sbb_pmrstb_p_i(sbb_pmrstb_i_p[index]),\
-        .sbb_pmrstb_n_i(sbb_pmrstb_i_n[index]),\
-        .sbb_pmrstb_p_o(sbb_pmrstb_o_p[index]),\
-        .sbb_pmrstb_n_o(sbb_pmrstb_o_n[index]),\
-        .sbb_pmrstb_local_p_o(sbb_pmrstb_local_p[3*index+2:3*index]),\
-        .sbb_pmrstb_local_n_o(sbb_pmrstb_local_n[3*index+2:3*index]),\
-        .sbb_pmwr_p_i(sbb_pmwr_i_p[index]),\
-        .sbb_pmwr_n_i(sbb_pmwr_i_n[index]),\
-        .sbb_pmwr_p_o(sbb_pmwr_o_p[index]),\
-        .sbb_pmwr_n_o(sbb_pmwr_o_n[index]),\
-        .sbb_pmwr_local_p_o(sbb_pmwr_local_p[3*index+2:3*index]),\
-        .sbb_pmwr_local_n_o(sbb_pmwr_local_n[3*index+2:3*index]),\
-        .sbb_pmrd_p_o(sbb_pmrd_o_p[index]),\
-        .sbb_pmrd_n_o(sbb_pmrd_o_n[index]),\
-        .sbb_pmrd_p_i(sbb_pmrd_i_p[index]),\
-        .sbb_pmrd_n_i(sbb_pmrd_i_n[index]),\
-        .sbb_pmrd_local_p_i(sbb_pmrd_local_p[3*index+2:3*index]),\
-        .sbb_pmrd_local_n_i(sbb_pmrd_local_n[3*index+2:3*index])\
+        .sbb_scrd_local_p_i(sbb_scrd_local_p[index]),\
+        .sbb_scrd_local_n_i(sbb_scrd_local_n[index]),\
+        .sbb_tx_data_p_o(sbb_tx_data_o_p[index]),\
+        .sbb_tx_data_n_o(sbb_tx_data_o_n[index]),\
+        .sbb_tx_data_p_i(sbb_tx_data_i_p[index]),\
+        .sbb_tx_data_n_i(sbb_tx_data_i_n[index]),\
+        .sbb_tx_data_local_p_i(sbb_tx_data_local_p[index]),\
+        .sbb_tx_data_local_n_i(sbb_tx_data_local_n[index])\
+        .cfg_i(sbb_cfg[index])
     );
 
   // sensor tile module definition
@@ -327,33 +278,45 @@ module `RSU_MOD_NAME
       .NumberOfRows(nr_rows),\
       .FifoDepth(fifo_depth)\
     ) sensor_tile_inst_``index (\
-      .sbb_addr_p_i(addr_local_p[5*index+4:5*index]),\
-      .sbb_addr_n_i(addr_local_n[5*index+4:5*index]),\
-      .sbb_clk_p_i(clk_local_p[index]),\
-      .sbb_clk_n_i(clk_local_n[index]),\
-      .sbb_rst_bar_p_i(rst_bar_local_p[index]),\
-      .sbb_rst_bar_n_i(rst_bar_local_n[index]),\
-      .sbb_sync_p_i(sync_local_p[index]),\
-      .sbb_sync_n_i(sync_local_n[index]),\
-      .sbb_scclk_p_i(scclk_local_p[index]),\
-      .sbb_scclk_n_i(scclk_local_n[index]),\
-      .sbb_scwr_p_i(scwr_local_p[index]),\
-      .sbb_scwr_n_i(scwr_local_n[index]),\
-      .sbb_scrd_p_o(scrd_local_p[index]),\
-      .sbb_scrd_n_o(scrd_local_n[index]),\
-      .sbb_tx_data_p_o(tx_data_local_p[index]),\
-      .sbb_tx_data_n_o(tx_data_local_n[index]),\
-      .sbb_pmclk_p_i(pmclk_local_p[index]),\
-      .sbb_pmclk_n_i(pmclk_local_n[index]),\
-      .sbb_pmrstb_p_i(pmrstb_local_p[index]),\
-      .sbb_pmrstb_n_i(pmrstb_local_n[index]),\
-      .sbb_pmwr_p_i(pmwr_local_p[index]),\
-      .sbb_pmwr_n_i(pmwr_local_n[index]),\
-      .sbb_pmrd_p_o(pmrd_local_p[index]),\
-      .sbb_pmrd_n_o(pmrd_local_n[index]),\
-      .imon_pad_io(imon_pad_io[index]),\
-      .vmon_pad_io(vmon_pad_io[index]),\
-      .vref_pad_io(vref_pad_io[index])\
+      .sbb_addr_p_i(tile_addr_p[index]),\
+      .sbb_addr_n_i(tile_addr_n[index]),\
+      .sbb_clk_p_i(tile_clk_p[index]),\
+      .sbb_clk_n_i(tile_clk_n[index]),\
+      .sbb_rst_bar_p_i(tile_rst_bar_p[index]),\
+      .sbb_rst_bar_n_i(tile_rst_bar_n[index]),\
+      .sbb_sync_p_i(tile_sync_p[index]),\
+      .sbb_sync_n_i(tile_sync_n[index]),\
+      .sbb_scclk_p_i(tile_scclk_p[index]),\
+      .sbb_scclk_n_i(tile_scclk_n[index]),\
+      .sbb_scwr_p_i(tile_scwr_p[index]),\
+      .sbb_scwr_n_i(tile_scwr_n[index]),\
+      .sbb_scrd_p_o(tile_scrd_p[index]),\
+      .sbb_scrd_n_o(tile_scrd_n[index]),\
+      .sbb_tx_data_p_o(tile_tx_data_p[index]),\
+      .sbb_tx_data_n_o(tile_tx_data_n[index]),\
+      .pm_en_psub_i(tile_pm_en_psub[index]),\
+      .pm_en_avdd_i(tile_pm_en_avdd[index]),\
+      .pm_en_dvdd_i(tile_pm_en_dvdd[index])\
+    );
+
+  // power management secondary controller
+  `define PM_SC(index, mem_width) \
+    pm_sc #(\
+      .MemWidth(mem_width)\
+    ) pm_sc_inst_``index (\
+      .rst_i(pm_sc_rst_i[index]),\
+      .rst_o(pm_sc_rst_o[index]),\
+      .clk_i(pm_sc_clk_i[index]),\
+      .clk_o(pm_sc_clk_o[index]),\
+      .wdata_i(pm_sc_wdata_i[index]),\
+      .wdata_o(pm_sc_wdata_o[index]),\
+      .shift_i(pm_sc_shift_i[index]),\
+      .shift_o(pm_sc_shift_o[index]),\
+      .load_i(pm_sc_load_i[index]),\
+      .load_o(pm_sc_load_o[index]),\
+      .rdata_o(pm_sc_rdata_i[index]),\
+      .rdata_i(pm_sc_rdata_o[index]),\
+      .mem_o(pm_sc_mem[index])
     );
 
   `SENSOR_TILE(0, 64, 512, 100)
@@ -373,6 +336,20 @@ module `RSU_MOD_NAME
   `SBB_BUFFER_WRAPPER(1)
   `SBB_BUFFER_WRAPPER(2)
   `SBB_BUFFER_WRAPPER(3)
+
+  `PM_SC( 0, 3)
+  `PM_SC( 1, 3)
+  `PM_SC( 2, 3+8) // also drives sbb config
+  `PM_SC( 3, 3)
+  `PM_SC( 4, 3)
+  `PM_SC( 5, 3+8) // also drives sbb config
+
+  `PM_SC( 6, 3)
+  `PM_SC( 7, 3)
+  `PM_SC( 8, 3+8) // also drives sbb config
+  `PM_SC( 9, 3)
+  `PM_SC(10, 3)
+  `PM_SC(11, 3+8) // also drives sbb config
 
   // wire assignments - sbb 0, inputs
   assign sbb_addr_i_p[4:0] = t_sbb_addr_p_i;  // comes from block input
@@ -564,7 +541,7 @@ module `RSU_MOD_NAME
   assign b_sbb_pmwr_n_o = sbb_pmwr_o_n[3];  // from sbb 3
   assign b_sbb_pmrd_p_o = sbb_pmrd_o_p[2];  // from sbb 2
   assign b_sbb_pmrd_n_o = sbb_pmrd_o_n[2];  // from sbb 2
-
+*/
 `endif
 
 endmodule

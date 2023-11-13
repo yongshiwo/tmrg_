@@ -30,9 +30,11 @@ module periphery #(
     parameter DColRowAddrBitW    = $clog2(NumberOfRows) + 1,
     parameter SColRowAddrBitW    = $clog2(NumberOfRows)
 ) (
-    input wire [7:0] tile_addr_i,
 
     // interface with sbb is differential
+    input  wire [3:0] rsu_tile_addr_i,   // address within the rsu
+    input  wire [3:0] sbb_tile_addr_p_i, // address set by the sbb
+    input  wire [3:0] sbb_tile_addr_n_i, // address set by the sbb
     input  wire sbb_clk_p_i,     // 160 MHz clock, differential
     input  wire sbb_clk_n_i,     // 160 MHz clock, differential
     input  wire sbb_rst_bar_p_i, // quasi-static, reset bar
@@ -157,6 +159,8 @@ module periphery #(
       .sbb_tx_cal_i(sbb_tx_cal_i),
       .en_i(sbb_tx_en_i)
   );
+
+  //sensor_tile_addr_decoder sensor_tile_addr_decoder_inst ( .... )
 
   // ////////////////////////////////////////////////////////////////
   // sc_endpoint - carbon copy from mosaix_rtl/slow_control/rtl/gen/sc_tile_periphery_endpoint_inst.svh
