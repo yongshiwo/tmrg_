@@ -17,6 +17,7 @@ use("tmrg")
 use("sim")
 
 rtl_files = [
+    "rtl/lec.v",
     "rtl/lec_core.v",
     "rtl/lec_interfaces.v",
     "rtl/sbb_lec_interface_wrapper.v",
@@ -62,7 +63,7 @@ dagg_model_files = [
 target(
     name="lec",
     top="lec",
-    rtl_files=rtl_files+gwt_model_files+dagg_rtl_files,
+    rtl_files=["rtl/defines/lec.defines.v"] + rtl_files + gwt_model_files + dagg_rtl_files,
     includes=[
             "slow_control_phy",
             "sc_lec_endpoint",
@@ -96,6 +97,7 @@ for target_type in ["lec", "lecfp"]:
     env(
         name=target_type+"_base_env",
         target=target_type,
+        vrf_defines=[target_type.upper()],
         vrf_files=[]
     )
 

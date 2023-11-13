@@ -106,7 +106,7 @@ module `LEC_MOD_NAME
 );
 
 `ifndef LEC_CREATE_BLACKBOX
-  lec_core lec (
+  lec_core lec_core_inst (
       .HSDATATOP_p_o(HSDATATOP_p_o),
       .HSDATATOP_n_o(HSDATATOP_n_o),
       .PMWR_p_i(PMWR_p_i),

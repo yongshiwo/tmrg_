@@ -22,15 +22,15 @@ module testbench;
   assign rst_b_n = rst;
   wire [143:0] data_from_rsu, data_from_rsu_n;
   assign data_from_rsu_n = ~data_from_rsu;
-  wire [5:0] data_off_chip;
-  wire [5:0] data_off_chip_n;
+  wire [7:0] data_off_chip;
+  wire [7:0] data_off_chip_n;
 
   reg tb_PMWR_p, tb_PMWR_n;
   wire tb_PMRD_p, tb_PMRD_n;
   reg tb_SYNC_p, tb_SYNC_n;
   reg tb_SCWR_p, tb_SCWR_n;
   wire tb_SCRD_p, tb_SCRD_n;
-  wire [4:0] tb_t_sbb_addr_p, tb_t_sbb_addr_n;
+  wire [3:0] tb_t_sbb_addr_p, tb_t_sbb_addr_n;
   wire tb_t_sbb_clk_p, tb_t_sbb_clk_n;
   wire tb_t_sbb_rst_bar_p, tb_t_sbb_rst_bar_n;
   wire tb_t_sbb_sync_p, tb_t_sbb_sync_n;
@@ -41,7 +41,7 @@ module testbench;
   wire tb_t_sbb_pmrstb_p, tb_t_sbb_pmrstb_n;
   wire tb_t_sbb_pmwr_p, tb_t_sbb_pmwr_n;
   reg tb_t_sbb_pmrd_p, tb_t_sbb_pmrd_n;
-  wire [4:0] tb_b_sbb_addr_p, tb_b_sbb_addr_n;
+  wire [3:0] tb_b_sbb_addr_p, tb_b_sbb_addr_n;
   wire tb_b_sbb_clk_p, tb_b_sbb_clk_n;
   wire tb_b_sbb_rst_bar_p, tb_b_sbb_rst_bar_n;
   wire tb_b_sbb_sync_p, tb_b_sbb_sync_n;
@@ -75,12 +75,15 @@ module testbench;
     end
   end
 
-`ifdef TMR
-
+`ifdef LECFP
+  lecfp
+`elsif LEC
+  lec
 `else
-  lec_core dut (
-      .HSDATATOP_p_o(data_off_chip[5:3]),
-      .HSDATATOP_n_o(data_off_chip_n[5:3]),
+`endif
+  dut (
+      .HSDATATOP_p_o(data_off_chip[7:4]),
+      .HSDATATOP_n_o(data_off_chip_n[7:4]),
       .PMWR_p_i(tb_PMWR_p),
       .PMWR_n_i(tb_PMWR_n),
       .PMRD_p_o(tb_PMRD_p),
@@ -95,8 +98,8 @@ module testbench;
       .SCWR_n_i(tb_SCWR_n),
       .SCRD_p_o(tb_SCRD_p),
       .SCRD_n_o(tb_SCRD_n),
-      .HSDATABOT_p_o(data_off_chip[2:0]),
-      .HSDATABOT_n_o(data_off_chip_n[2:0]),
+      .HSDATABOT_p_o(data_off_chip[3:0]),
+      .HSDATABOT_n_o(data_off_chip_n[3:0]),
 
       // top mosaix connections
       .t_sbb_addr_p_o(tb_t_sbb_addr_p),
@@ -150,7 +153,6 @@ module testbench;
       .b_sbb_pmrd_p_i(tb_b_sbb_pmrd_p),
       .b_sbb_pmrd_n_i(tb_b_sbb_pmrd_n)
   );
-`endif
 
   always #(ClkPeriod40 / 2) clk40 = !clk40;
   always #(ClkPeriod40 / 16) clk320 = !clk320;
