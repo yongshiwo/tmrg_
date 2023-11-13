@@ -80,7 +80,7 @@ tests = {
     + slow_control_endpoints_compilation_tests,
     "periphery": [
         {
-            "dir": "mosaix",
+            "dir": "periphery",
             "cmd": "tmake periphery-vrf -t physics_data_test.medium",
             "simulator_options": {"icarus": "-g2012", "questa": "-mfcu"},
             "info": "physics test of periphery; medium hit rate",
