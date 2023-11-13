@@ -63,12 +63,12 @@ target(
             "sc_data_aggregator_endpoint",
             "sc_hsch_endpoint",
             "lpgbtlink_tx",
-            "gwt_psi"
             ],
     libs=[
           "STD_13T_DFM_1P2V_LVT",
           "phase_generator_macrocell",
           "stitched_backbone",
+          "gwt_psi"
           ]
 )
 
