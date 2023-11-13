@@ -2,7 +2,8 @@
 mosaix manifest
 """
 
-from tmake import use, target, env, test, load
+import logging
+from tmake import use, target, env, test, load, exceptions
 
 load("../tools/tmake_tpsco65isc_flowkit")         # load the flow external to tmake repo
 load("../tools/tpsco65isc_base/tmake_tpsco65isc") # load tpsco65isc library manifest
@@ -155,77 +156,101 @@ test(
     default_sim="xcelium"
 )
 # #####################################################################
-# single mosaix floorplan (partitions flow) -> smosaixfp
-# used to generate lec, rsu and rec partitions
-# defines the floorplan, timing budget, block pins, power planning and blockages
-for target_type in ["smosaixfp", "mosaixfp"]:
-    target(
-        name=target_type,
-        top=target_type,
-        rtl_files=[
-            "rtl/defines/"+target_type+".defines.v",
-            "rtl/mosaix.v",
-        ],
-        includes=[
-        ],
-        libs=[
-            "STD_13T_DFM_1P2V_LVT",
-            "lecfp",
-            "rsufp",
-            "recfp",
-        ],
-    )
+# mosaix target definitions
+#
+# single mosaix floorplan; uses 'lecfp', 'rsufp' and 'lecfp' as blackboxes -> smosaixfp
+# 12R mosaix floorplan; uses 'lecfp', 'rsufp' and 'lecfp' as blackboxes -> mosaixfp
+#
+# single mosaix impl; uses 'lec', 'rsu' and 'lep' implementations -> smosaix
+# 12R mosaix impl; uses 'lec', 'rsu' and 'lep' implementations -> mosaix
+#
+# The boundary/connectivity between all these blocks is set via 'pins'
+#   sourced during impl flows
 
-for target_type in ["smosaixfp", "mosaixfp"]:
-    env(
-        name=target_type+"_base_env",
-        target=target_type,
-        vrf_files=[
-        ],
-    )
-    test(
-        name="compilation_test",
-        includes=[target_type+"_base_env"],
-        vrf_files=["vrf/verilog/compilation_test.v"],
-        default_sim="xcelium",
-    )
+for target_type in  [
+        "smosaixfp", "mosaixfp",
+        "smosaix_rtl", "mosaix_rtl",
+        "smosaix_impl", "mosaix_impl"
+    ]:
+    try:
+        # ############################################################
+        if target_type.endswith("fp"):
+            target(
+                name=target_type,
+                top=target_type,
+                rtl_files=[
+                    "rtl/defines/"+target_type+".defines.v",
+                    "rtl/mosaix.v",
+                ],
+                includes=[
+                ],
+                libs=[
+                    "STD_13T_DFM_1P2V_LVT",
+                    "lecfp",
+                    "rsufp",
+                    "recfp",
+                ],
+            )
+        # ############################################################
+        if target_type.endswith("_rtl"):
+            target(
+                name=target_type,
+                top=target_type[:-4],
+                rtl_files=[
+                    "rtl/defines/"+target_type[:-4]+".defines.v",
+                    "rtl/mosaix.v",
+                ],
+                includes=[
+                    "lec",
+                    "rsu",
+                    "rec",
+                ],
+                libs=[
+                    "STD_13T_DFM_1P2V_LVT",
+                ],
+            )
+        # ############################################################
+        if target_type.endswith("_impl"):
+            target(
+                name=target_type,
+                top=target_type[:-5],
+                rtl_files=[
+                    "rtl/defines/"+target_type[:-5]+".defines.v",
+                    "rtl/mosaix.v",
+                ],
+                includes=[
+                ],
+                libs=[
+                    "STD_13T_DFM_1P2V_LVT",
+                    "lec",
+                    "rsu",
+                    "rec",
+                ],
+            )
+        # ############################################################
+        env(
+            name=target_type+"_base_env",
+            target=target_type,
+            vrf_files=[
+            ],
+        )
+        # ############################################################
+        test(
+            name="compilation_test",
+            includes=[target_type+"_base_env"],
+            vrf_defines=[target_type.upper()],
+            vrf_files=["vrf/verilog/compilation_test.v"],
+            default_sim="xcelium",
+        )
+        test(
+            name="sanity_test",
+            includes=[target_type+"_base_env"],
+            vrf_defines=[target_type.upper()],
+            vrf_files=["vrf/verilog/mosaix_sanity_test.v"],
+            default_sim="xcelium",
+        )
+        # ############################################################
+    except (exceptions.TmakeManifestError,) as e_str:
+        logging.warning("Unable to create target '%s' (%s)", target_type , str(e_str))
 
-## #####################################################################
-## mosaix chip
-#target(
-#    name="mosaix",
-#    top="mosaix",
-#    rtl_files=mosaix_rtl_files,
-#    includes=[
-#        "sensor_tile",
-#        "lec",
-#        "pm_sbb_endpoint",
-#    ],
-#    libs=[
-#        "STD_13T_DFM_1P2V_LVT",
-#    ],
-#)
-#
-#env(
-#    name="mosaix_base_env",
-#    target="mosaix",
-#    vrf_files=[
-#    ],
-#)
-#
-## Tests
-#test(
-#    name="compilation_test",
-#    includes=["mosaix_base_env"],
-#    vrf_files=["vrf/verilog/compilation_test.v"],
-#    default_sim="xcelium",
-#)
-#test(
-#    name="sanity_test",
-#    includes=["mosaix_base_env"],
-#    vrf_files=["vrf/verilog/mosaix_sanity_test.v"],
-#    default_sim="xcelium",
-#)
-#
-#load("vrf/uvm")
-#
+load("vrf/uvm")

@@ -70,18 +70,21 @@ module mosaix_sanity_test;
 
   wire SCRD_p_o;
   wire SCRD_n_o;
-  wire [2:0] HSDATABOT_p_o;
-  wire [2:0] HSDATABOT_n_o;
+  wire [3:0] HSDATABOT_p_o;
+  wire [3:0] HSDATABOT_n_o;
 
-
-  wire [12*6-1:0] TOP_AUXPAD_IMON_io;
-  wire [12*6-1:0] TOP_AUXPAD_VMON_io;
-  wire [12*6-1:0] TOP_AUXPAD_VREF_io;
-  wire [12*6-1:0] BOT_AUXPAD_IMON_io;
-  wire [12*6-1:0] BOT_AUXPAD_VMON_io;
-  wire [12*6-1:0] BOT_AUXPAD_VREF_io;
   // sensor unit instantiation
-  mosaix dut (
+  `ifdef SMOSAIXFP
+    smosaixfp
+  `elsif MOSAIXFP
+    mosaixfp
+  `elsif SMOSAIX
+    smosaix
+  `elsif MOSAIX
+    mosaix
+  `else
+  `endif
+  dut (
       .HSDATATOP_p_o(HSDATATOP_p_o),
       .HSDATATOP_n_o(HSDATATOP_n_o),
       .PMWR_p_i(PMWR_p_i),
@@ -99,13 +102,7 @@ module mosaix_sanity_test;
       .SCRD_p_o(SCRD_p_o),
       .SCRD_n_o(SCRD_n_o),
       .HSDATABOT_p_o(HSDATABOT_p_o),
-      .HSDATABOT_n_o(HSDATABOT_n_o),
-      .TOP_AUXPAD_IMON_io(TOP_AUXPAD_IMON_io),
-      .TOP_AUXPAD_VMON_io(TOP_AUXPAD_VMON_io),
-      .TOP_AUXPAD_VREF_io(TOP_AUXPAD_VREF_io),
-      .BOT_AUXPAD_IMON_io(BOT_AUXPAD_IMON_io),
-      .BOT_AUXPAD_VMON_io(BOT_AUXPAD_VMON_io),
-      .BOT_AUXPAD_VREF_io(BOT_AUXPAD_VREF_io)
+      .HSDATABOT_n_o(HSDATABOT_n_o)
   );
 
   assign GCLK = clk320M;
