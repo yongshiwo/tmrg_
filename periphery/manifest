@@ -11,7 +11,6 @@ load("../pixel_matrices/pixel_matrix_hl_model")   # Pixel matrix high level mode
 load("../fifos_collection/scfifo_ff")             # flip-flop based fifo
 load("../fifos_collection/scfifo_lat")            # latched based fifo
 load("../slow_control")
-load("../stitched_backbone")
 use("tpsco65isc_flowkit")                         # use the loaded flow
 use("tmrg")
 use("sim")
@@ -43,11 +42,10 @@ target(
     includes=[
         "scfifo_ff",
         "sc_tile_periphery_endpoint",
-        "sbb_periphery_interface",
     ],
     libs=[
         "STD_13T_DFM_1P2V_LVT", #"TPS65ISC_STD_12T_1P2V_LVT",
-        #"stitched_backbone",   # to be enabled by removing "sbb_periphery_interface"
+        #"stitched_backbone",   # to be enabled when sbb modules are ready
     ]
 )
 env(

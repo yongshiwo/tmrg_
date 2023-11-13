@@ -52,31 +52,17 @@ module sbb_periphery_interfaces_wrapper (
 
   // tmrg default do_not_triplicate
 
-  sbb_periphery_interface sbb_periphery_interface (
-      .sbb_clk_p_i(sbb_clk_p_i),
-      .sbb_clk_n_i(sbb_clk_n_i),
-      .sbb_rst_bar_p_i(sbb_rst_bar_p_i),
-      .sbb_rst_bar_n_i(sbb_rst_bar_n_i),
-      .sbb_sync_p_i(sbb_sync_p_i),
-      .sbb_sync_n_i(sbb_sync_n_i),
-      .sbb_scclk_p_i(sbb_scclk_p_i),
-      .sbb_scclk_n_i(sbb_scclk_n_i),
-      .sbb_scwr_p_i(sbb_scwr_p_i),
-      .sbb_scwr_n_i(sbb_scwr_n_i),
-      .sbb_scrd_p_o(sbb_scrd_p_o),
-      .sbb_scrd_n_o(sbb_scrd_n_o),
-      .sbb_tx_data_p_o(sbb_tx_data_p_o),
-      .sbb_tx_data_n_o(sbb_tx_data_n_o),
-      .sbb_clk_o(sbb_clk_o),
-      .sbb_rst_bar_o(sbb_rst_bar_o),
-      .sbb_sync_o(sbb_sync_o),
-      .sbb_scclk_o(sbb_scclk_o),
-      .sbb_scwr_o(sbb_scwr_o),
-      .sbb_scrd_i(sbb_scrd_i),
-      .sbb_tx_data_i(sbb_tx_data_i),
-      .bias_io(bias_io),
-      .sbb_tx_cal_i(sbb_tx_cal_i),
-      .en_i(en_i)
-  );
+  // RX
+  assign #(1: 2: 3) sbb_clk_o       = sbb_clk_p_i == ~sbb_clk_n_i ? sbb_clk_p_i : 1'bx;
+  assign #(1: 2: 3) sbb_rst_bar_o   = sbb_rst_bar_p_i == ~sbb_rst_bar_n_i ? sbb_rst_bar_p_i : 1'bx;
+  assign #(1: 2: 3) sbb_sync_o      = sbb_sync_p_i == ~sbb_sync_n_i ? sbb_sync_p_i : 1'bx;
+  assign #(1: 2: 3) sbb_scclk_o     = sbb_scclk_p_i == ~sbb_scclk_n_i ? sbb_scclk_p_i : 1'bx;
+  assign #(1: 2: 3) sbb_scwr_o      = sbb_scwr_p_i == ~sbb_scwr_n_i ? sbb_scwr_p_i : 1'bx;
+
+  // TX
+  assign #(1: 2: 3) sbb_scrd_p_o    = sbb_scrd_i;
+  assign #(1: 2: 3) sbb_scrd_n_o    = ~sbb_scrd_i;
+  assign #(1: 2: 3) sbb_tx_data_p_o = sbb_tx_data_i;
+  assign #(1: 2: 3) sbb_tx_data_n_o = ~sbb_tx_data_i;
 
 endmodule
