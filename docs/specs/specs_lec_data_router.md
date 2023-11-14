@@ -10,7 +10,7 @@
     - We assume that the entire VTRX+ can be damaged (4 uplinks) and cannot be replaced
   - The maximum possible bandwidth in the LEC should be ensured (160 Mb/s x 144 + encoding). This means a possibility to cope with ”black events” (triggering all pixels in the chip):
     - 100% of black event readout before any uplink goes down
-    - 20% of black event readout after 1 or more uplinks goes down
+    - In the eventuality of losing links, and the LEC output data bandwidth being less than the input data bandwidth, the entire tile can still be read by decreasing the tile's readout speed
   - Testing mode available:
     - Reading very slowly all tiles through one uplink
     - This requires that data pushing can be paused on a tile level
