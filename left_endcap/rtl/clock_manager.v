@@ -1,4 +1,3 @@
-
 module clock_manager (
     input wire clk_i,  // 320 MHz
     output wire clk20timeout_o,

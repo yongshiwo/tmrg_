@@ -275,14 +275,14 @@ module sanity_test;
 
   // checking if all enabled channels send data
   property data_avail_prop(clk_i, signal_o);
-    @(posedge clk_i) (##[1:1200] signal_o);
+    @(posedge clk_i) (##[120000:130000] signal_o);
   endproperty
 
 
   generate
     for (genvar i = 0; i < 6; i++) begin : g_data_avail
       initial begin
-        assert property (data_avail_prop(clk40, data_off_chip[i]))
+        assert property (data_avail_prop(clk5G12, data_off_chip[i]))
         else $error("No data CH%d", i);
       end
     end
@@ -291,7 +291,7 @@ module sanity_test;
   generate
     for (genvar i = 0; i < 6; i++) begin : g_n_data_avail
       initial begin
-        assert property (data_avail_prop(clk40, !data_off_chip_n[i]))
+        assert property (data_avail_prop(clk5G12, !data_off_chip_n[i]))
         else $error("No n_data CH%d", i);
       end
     end

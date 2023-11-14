@@ -27,8 +27,8 @@
 // STATUS      :                           (Development/Verified/Silicon proven)
 // ================================================================== Header end
 
-`ifndef NI_STREAM_AFIFO
-`define NI_STREAM_AFIFO
+//`ifndef NI_STREAM_AFIFO
+//`define NI_STREAM_AFIFO
 
 module ni_stream_afifo_m #(
   parameter WDATA_WIDTH_P = 32,                                                  // Write data width
@@ -167,7 +167,7 @@ module ni_stream_afifo_m #(
 
 endmodule
 
-`endif // NI_STREAM_AFIFO
+//`endif // NI_STREAM_AFIFO
 
 // ================================================================ Footer begin
 // END OF FILE

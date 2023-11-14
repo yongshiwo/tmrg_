@@ -20,6 +20,19 @@ model_files = [
     "model/PLL_PSI_2_VG.sv",
 ]
 
+rtl_files = [
+    "inc/ni_generic_defines.vh",
+    "rtl/ni_dff_cell_wrp_m.v",
+    "rtl/ni_dly_cell_wrp_m.v",
+    "rtl/ni_lock_det_m.v",
+    "rtl/ni_stream_afifo_m.v",
+    "rtl/ni_su_dll_m.v",
+    "rtl/ni_sync_l2l_m.v",
+    "rtl/ni_sync_rst_m.v",
+    "rtl/ni_digital_if_m.v",
+    "rtl/ni_gwt_psi_m.v",
+]
+
 l_files = {
     "TYP":   "liberty/gwt_psi_typ.lib",
     "MAX":   "liberty/gwt_psi_max.lib",
@@ -35,27 +48,14 @@ lib(
     layout_info="oa/gwt_psi_analog"
 )
 
-rtl_files = [
-    "inc/ni_generic_defines.vh",
-    "rtl/ni_dff_cell_wrp_m.v",
-    "rtl/ni_digital_if_m.v",
-    "rtl/ni_dly_cell_wrp_m.v",
-    "rtl/ni_gwt_psi_m.v",
-    "rtl/ni_lock_det_m.v",
-    "rtl/ni_stream_afifo_m.v",
-    "rtl/ni_su_dll_m.v",
-    "rtl/ni_sync_l2l_m.v",
-    "rtl/ni_sync_rst_m.v",
-]
-
 target(
     name="gwt_psi",
     top="gwt_psi",
     rtl_files=rtl_files,
     libs=[
         "STD_13T_DFM_1P2V_LVT",
-        "gwt_psi_analog"
-        ]
+        "gwt_psi_analog",
+        ],
 )
 
 env(
@@ -68,7 +68,7 @@ test(
     name="sanity_test",
     includes=["gwt_psi_base_env"],
     vrf_files=["vrf/verilog/ni_gwt_psi_tb.sv"],
-    vrf_defines=["FUNCTIONAL",],
+    vrf_defines=["FUNCTIONAL"],
     default_sim="xcelium"
 )
 
