@@ -161,7 +161,34 @@ for filename, cellname_prefix in [
       assign Y = A;
       // tmrg translate on
     endmodule
-    """
+    module ${cellname_prefix}DFFRHQD4(CK, D, RN, Q);
+      input CK, D, RN;
+      output Q;
+      // tmrg translate off
+      reg D_LATCH;
+      always @(posedge CK or negedge RN) begin
+        if(!RN)
+          D_LATCH <= 0;
+        else
+          D_LATCH <= D;
+      end
+        assign Q = D_LATCH;
+      // tmrg translate on
+    endmodule
+    module ${cellname_prefix}DL01D1(A, Y);
+      input A;
+      output Y;
+      // tmrg translate off
+      assign Y = A;
+      // tmrg translate on
+    endmodule
+    module ${cellname_prefix}DL02D1(A, Y);
+      input A;
+      output Y;
+      // tmrg translate off
+      assign Y = A;
+      // tmrg translate on
+    endmodule"""
             ).substitute({"cellname_prefix": cellname_prefix}),
         }
     )
@@ -202,8 +229,7 @@ for filename in [
     inout PAD_AIO;
     inout AIO;
     assign AIO = PAD_AIO;
-    endmodule
-    """,
+    endmodule""",
         }
     )
 

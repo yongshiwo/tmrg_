@@ -93,18 +93,33 @@ module hi_speed_channel (
   );
 
   gwt_psi_wrapper gwt_psi_wrapper (
-      .clk_gwt_psi_ref_40M_i(clk_40_i),  // 40M reference for GWT serializer
-      .clk_fifo_wr_320M_i(clk_320_i),  // fifo write clk at 320M
+      .clk_i          (clk_320_i),
+      .rst_i          (),                            // to be added
+      .en_i           (cfg_rw_gwt_psi_cfg__enable),  // to be added
       .data_32b_320M_i(data_fec_320),
-      .reset_digital_i(rst_gwt_digital_i),
-      .reset_fifo_i(rst_gwt_fifo_i),
-      .reset_analog_core_i(rst_gwt_analog_i),
-      .gwt_psi_enable(cfg_rw_gwt_psi_cfg__enable),
-      .dll_lock_threshold_i(cfg_rw_gwt_psi_cfg__dll_lock_threshold),
-      .dll_confirm_count_select_i(cfg_rw_gwt_psi_cfg__dll_confirm_count_select),
-      .dll_lock_o(cfg_ro_gwt_psi_status__lock),
-      .startup_enable_i(cfg_rw_gwt_psi_cfg__startup_enable),
-      .data_out_o(data_o),
-      .data_out_bar_o(data_bar_o)
+      .cfg_su_dll_i   (),                            // to be added
+      .en_su_dll_i    (),                            // to be added
+      .clk_ref_i      (clk_40_i),
+      .rst_ref_i      (),                            // to be added
+      .cfg_pll_i      (),                            // to be added
+      .rst_dll_i      (),                            // to be added
+      .cfg_dll_i      (),                            // to be added
+      .sdata_o        (data_o),
+      .sdata_n_o      (data_bar_o),
+      .lock_pll_o     (),                            // to be added
+      .lock_dll_o     (),                            // to be added
+      .monitor_o      (),                            // to be added
+      .rst_bgr_i      (),                            // to be added
+      .cfg_ldo_i      (),                            // to be added
+      .cfg_bgr_i      ()                             // to be added
   );
+  // signal and registers to be modified in the integration process of gwt_psi_wrapper to lec:
+  // rst_gwt_digital_i
+  // rst_gwt_fifo_i
+  // rst_gwt_analog_i
+  // cfg_rw_gwt_psi_cfg__dll_lock_threshold
+  // cfg_rw_gwt_psi_cfg__dll_confirm_count_select
+  // cfg_ro_gwt_psi_status__lock
+  // cfg_rw_gwt_psi_cfg__startup_enable
+
 endmodule
