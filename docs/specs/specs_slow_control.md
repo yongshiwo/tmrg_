@@ -45,7 +45,7 @@ A slow control transaction consists of the following fields:
 
 Slow control initiator (a controller in DAQ or test system) may initiate a WRITE or a READ transaction over the slow control input port of the ASIC. While WRITE transactions are always posted, ASIC sends a READ response transaction on the slow control output port when it receives and decodes a valid READ transaction.
 
-```Open question: Are WRITE  transactions are always posted (i.e. ASIC doesn't send any response for a write transaction)? ```
+```Open question: Are WRITE  transactions always posted (i.e., ASIC doesn't send any response for a write transaction)? ```
 
 READ transactions from the initiator must not be pipelined. In other words, the initiator must wait for a response to READ transaction before initiating another READ/WRITE transaction. READ response transaction has the same format as READ transaction.
 
@@ -70,11 +70,11 @@ Manchester coding is utilized to communicate with the outer world. Therefore, th
 - Logical '0' is encoded as a fall transition (1 -> 0), i.e., from high to low ![](./figures/slow_control/manc_code_ft.png)
 - Logical '1' is encoded as a rise transition (0 -> 1), i.e., from low to high ![](./figures/slow_control/manc_code_rt.png)
 
-SC and PD IOs to the ASIC are CLPS (CERN Low Power Signalling) compliant.
+Slow_control_sc and slow_control_pm IOs to the ASIC are CLPS (CERN Low Power Signalling) compliant.
 
 ## Address space
 
-Since PM and SC slow controls are independent, they present two independent address spaces to the user. Address space is word addressable. Word size for PM space is 1 byte and word size for SC space is 2 bytes. https://mosaixdoc.docs.cern.ch/master/gen/sc_lec_regs/ summarizes slow_control_pm and slow_control_sc address maps. Note that not all addresses within the address space are accessible.
+Since power management and core slow controls are independent, they present two independent address spaces to the user. Address space is word addressable. Word size for PM space is 1 byte and word size for SC space is 2 bytes. https://mosaixdoc.docs.cern.ch/master/gen/sc_lec_regs/ summarizes slow_control_pm and slow_control_sc address maps. Note that not all addresses within the address space are accessible.
 
 
 ```Open question: Do the power management registers in the tile have address space (I would assume no due to the serial type daisy-chain arrangement of those)? ```
@@ -82,7 +82,7 @@ Since PM and SC slow controls are independent, they present two independent addr
 In what follows, the architecture of the slow_control_pm and slow_control_sc interfaces are described in a more detailed way.
 
 # Slow control core interface (slow_control_sc)
-As shown in the slow control block diagram, the user sends data to a block at physical layer (i.e., sc_phy) which is placed at left end cap. Then, the sc_phy block transmits the received data/command to the proper endpoint (sc_endpoint) and receives back the response from the endpoints. Please refer to "sc_phy.md" for implementation details of the sc_phy block.
+As shown in the slow control block diagram, the user sends data to a block at physical layer (i.e., sc_phy) which is placed at left end cap. Then, the sc_phy block transmits the received data/command to the proper endpoint (sc_endpoint) and receives back the response from the endpoints. Please refer to "specs_slow_control_phy.md" for implementation details of the sc_phy block.
 
 ***sc_phy:*** block receives write input data from the outer world with a slow rate (e.g., 2.5MHz).
 
@@ -167,3 +167,5 @@ slow_control_pm architecture follows some consecutive steps, which are described
 As shown, this is a bidirectional shift register which shifts data right side (write transaction) or left side (read transaction) based on the value of the "read" signal. If the read is high, then the data will be moved to the right side; and if the read is low, then data will be moved to the left side.
 
 - ```Open question 1: Do we really need the latch in the PM_SC? A single FF may suffice.```
+
+- ```Open question 2: Implementation of slow_control_pm using the available high voltage library?```

@@ -67,7 +67,7 @@ nav:
     - Slow Control:
       - Design Specifications: specs/specs_slow_control.md
       - Core Slow Control Interface:
-        - sc_phy: specs/specs_slow_control_sc_phy.md
+        - sc_phy: specs/specs_slow_control_phy.md
         - sc_endpoint: specs/specs_slow_control_sc_endpoint.md
       - Power Management Interface:
         - pm_phy: specs/specs_slow_control_pm_phy.md
