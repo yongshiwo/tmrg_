@@ -12,7 +12,7 @@
     - 100% of black event readout before any uplink goes down
     - In the eventuality of losing links, and the LEC output data bandwidth being less than the input data bandwidth, the entire tile can still be read by decreasing the tile's readout speed
   - Testing mode available:
-    - Reading very slowly all tiles through one uplink
+    - Reading using only one uplink
     - This requires that data pushing can be paused on a tile level
     - Data flow is managed by slow control
 
