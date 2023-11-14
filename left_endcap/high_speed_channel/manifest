@@ -1,0 +1,78 @@
+"""
+High speed channel logic
+"""
+import logging
+from tmake import use, target, env, test, load, lib, exceptions
+
+load("../../tools/tmake_tpsco65isc_flowkit")   # load the flow external to tmake repo
+use("tpsco65isc_flowkit")                         # use the loaded flow
+load("../../tools/tpsco65isc_base/tmake_tpsco65isc") # load tpsco65isc library manifest
+load("../../slow_control")
+load("../lpgbtlink")
+load("../gwt_psi")
+
+use("tmrg")
+use("sim")
+
+target(
+    name="high_speed_channel",
+    top="high_speed_channel",
+    rtl_files=[
+             "rtl/gwt_psi_wrapper.v",
+             "rtl/hi_speed_channel.v",
+              ],
+    includes=[
+            "sc_hsch_endpoint",
+            "lpgbtlink_tx",
+            ],
+    libs=[
+          "STD_13T_DFM_1P2V_LVT",
+          "gwt_psi"
+          ]
+)
+
+env(
+    name="high_speed_channel_env",
+    target="high_speed_channel",
+    vrf_files=[]
+)
+
+test(
+    name="compilation_test",
+    includes=["high_speed_channel_env"],
+    vrf_files=["vrf/verilog/testbench.v"],
+    default_sim="xcelium"
+)
+
+# library creation for top integration
+try:
+    inc_modules = [
+            "../lpgbtlink",
+            "../gwt_psi",
+            "../../slow_control",
+            ]
+    rtl_files = [
+                "rtl/hi_speed_channel.v",
+                "rtl/gwt_psi_wrapper.v",
+                ]
+
+    l_files = {
+        "TYP":   "implementation/hsch/impl/output/hsch_tc_typ.lib",
+        "MAX":   "implementation/hsch/impl/output/hsch_tc_max.lib",
+        "MIN":   "implementation/hsch/impl/output/hsch_tc_min.lib",
+        "SKEW1": "implementation/hsch/impl/output/hsch_tc_skew1.lib",
+        "SKEW2": "implementation/hsch/impl/output/hsch_tc_skew2.lib",
+    }
+    lib(
+        name= "hsch",
+        v_files=rtl_files,
+        v_incdirs=inc_modules,
+        lib_files=l_files,
+        layout_info="implementation/hsch/impl/output/hsch/hsch"
+    )
+except (
+        exceptions.TmakeFileError,
+        exceptions.TmakeManifestError,
+        FileNotFoundError,
+        ) as e_str:
+    logging.warning("Unable to create lib '%s' (%s)", "high_speed_channel" , str(e_str))

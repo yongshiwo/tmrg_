@@ -10,7 +10,7 @@ load("../slow_control")
 load("../stitched_backbone")
 load("data_aggregator")
 load("lpgbtlink")
-load("gwt_psi")
+load("high_speed_channel")
 
 use("tmrg")
 use("sim")
@@ -22,8 +22,6 @@ rtl_files = [
     "../mosaix/rtl/reset_sync.v",
     "../mosaix/rtl/sbb_tx_wrapper.v",
     "../mosaix/rtl/sbb_rx_wrapper.v",
-    "rtl/gwt_psi_wrapper.v",
-    "rtl/hi_speed_channel.v",
     "rtl/data_router.v",
     "rtl/powerup_manager.v",
     "rtl/timeout_manager.v",
@@ -39,15 +37,13 @@ target(
             "slow_control_phy",
             "sc_lec_endpoint",
             "sc_data_aggregator_endpoint",
-            "sc_hsch_endpoint",
-            "lpgbtlink_tx",
             "data_aggregator",
+            "high_speed_channel"
             ],
     libs=[
           "STD_13T_DFM_1P2V_LVT",
           "phase_generator_macrocell",
           "stitched_backbone",
-          "gwt_psi"
           ]
 )
 
