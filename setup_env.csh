@@ -257,59 +257,67 @@ if ( $CDSSYMLINK ) then
   # pixel matrix
 
   # stitched backbone
-  mkdir -p $root_dir/cdslibs/stitched_backbone
-  if ( -d $root_dir/cdslibs/stitched_backbone/oa ) then
-    echo "[ERROR] '$root_dir/cdslibs/stitched_backbone/oa' already exists."
+  mkdir -p $root_dir/stitched_backbone
+  if ( -d $root_dir/stitched_backbone/oa ) then
+    echo "[ERROR] '$root_dir/stitched_backbone/oa' already exists."
   else
-    ln -s $root_dir/../cdslibs/stitched_backbone/oa $root_dir/cdslibs/stitched_backbone/oa
+    ln -s $root_dir/../cdslibs/stitched_backbone/oa $root_dir/stitched_backbone/oa
   endif
 
   # lecfp
-  if ( -d $root_dir/cdslibs/lec/implementation/lecfp ) then
-    echo "[ERROR] '$root_dir/cdslibs/lec/implementation/lecfp' already exists."
+  if ( -d $root_dir/lec/implementation/lecfp ) then
+    echo "[ERROR] '$root_dir/lec/implementation/lecfp' already exists."
   else
-    ln -s $root_dir/../cdslibs/lecfp $root_dir/cdslibs/lec/implementation/lecfp
+    ln -s $root_dir/../cdslibs/lecfp $root_dir/lec/implementation/lecfp
   endif
 
   # lec
 
   # rsufp
-  if ( -d $root_dir/cdslibs/rsu/implementation/rsufp ) then
-    echo "[ERROR] '$root_dir/cdslibs/rsu/implementation/rsufp' already exists."
+  if ( -d $root_dir/rsu/implementation/rsufp ) then
+    echo "[ERROR] '$root_dir/rsu/implementation/rsufp' already exists."
   else
-    ln -s $root_dir/../cdslibs/rsufp $root_dir/cdslibs/rsu/implementation/rsufp
+    ln -s $root_dir/../cdslibs/rsufp $root_dir/rsu/implementation/rsufp
   endif
 
   # rsu
 
   # recfp
-  if ( -d $root_dir/cdslibs/rec/implementation/recfp ) then
-    echo "[ERROR] '$root_dir/cdslibs/rec/implementation/recfp' already exists."
+  if ( -d $root_dir/rec/implementation/recfp ) then
+    echo "[ERROR] '$root_dir/rec/implementation/recfp' already exists."
   else
-    ln -s $root_dir/../cdslibs/recfp $root_dir/cdslibs/rec/implementation/recfp
+    ln -s $root_dir/../cdslibs/recfp $root_dir/rec/implementation/recfp
   endif
 
   # rec
 
   # smosaixfp
-  if ( -d $root_dir/cdslibs/mosaix/implementation/smosaixfp ) then
-    echo "[ERROR] '$root_dir/cdslibs/mosaix/implementation/smosaixfp' already exists."
+  if ( -d $root_dir/mosaix/implementation/smosaixfp ) then
+    echo "[ERROR] '$root_dir/mosaix/implementation/smosaixfp' already exists."
   else
-    ln -s $root_dir/../cdslibs/smosaixfp $root_dir/cdslibs/mosaix/implementation/smosaixfp
+    ln -s $root_dir/../cdslibs/smosaixfp $root_dir/mosaix/implementation/smosaixfp
   endif
 
   # smosaix
 
   # mosaixfp
-  if ( -d $root_dir/cdslibs/mosaix/implementation/mosaixfp ) then
-    echo "[ERROR] '$root_dir/cdslibs/mosaix/implementation/mosaixfp' already exists."
+  if ( -d $root_dir/mosaix/implementation/mosaixfp ) then
+    echo "[ERROR] '$root_dir/mosaix/implementation/mosaixfp' already exists."
   else
-    ln -s $root_dir/../cdslibs/mosaixfp $root_dir/cdslibs/mosaix/implementation/mosaixfp
+    ln -s $root_dir/../cdslibs/mosaixfp $root_dir/mosaix/implementation/mosaixfp
   endif
 
   # mosaix
 
   # peripheryTMR
+
+  # unit_bias
+  mkdir -p $root_dir/unit_bias
+  if ( -d $root_dir/unit_bias/oa ) then
+    echo "[ERROR] '$root_dir/unit_bias/oa' already exists."
+  else
+    ln -s $root_dir/../cdslibs/MOSAIX_biasing/oa $root_dir/unit_bias/oa
+  endif
 
   # ...
 
