@@ -21,27 +21,14 @@
 ********************************************************************************/
 
 
-module sensor_tile_addr_decoder #(
-    parameter Top1Bottom0     = 1,
-    parameter SensorTileIndex = 0   // 0'd - 11'd (4 bits)
-) (
-    input  wire [4:0] qrsu_addr_i,  // 0'd - 23'd
-    output wire [7:0] tile_addr_o   // {rsu(5b), top_bottom(1b), tile(2b)}
+module sensor_tile_addr_decoder (
+    input  wire       top1_bottom0_i,   // 0 -> bottom; 1 -> top
+    input  wire [1:0] rsu_tile_addr_i,  // [1,3]'d : geographical address of tile per sbb
+    input  wire [4:0] sbb_addr_i,       // [1,24]'d : address of sbb
+    output wire [7:0] tile_addr_o       // {top_bottom(1b), rsu(5b), tile(2b)}
 );
   // tmrg default triplicate
 
-  // top-bottom logic
-  wire top_bottom;
-  assign top_bottom = Top1Bottom0;
-
-  // tile addr
-  reg [1:0] tile_addr;
-  assign tile_addr =
-                      (SensorTileIndex == 0 | SensorTileIndex == 3 | SensorTileIndex == 6 | SensorTileIndex == 9) ? 2'd0 :
-                      (SensorTileIndex == 1 | SensorTileIndex == 4 | SensorTileIndex == 7 | SensorTileIndex == 10) ? 2'd1 :
-                      (SensorTileIndex == 2 | SensorTileIndex == 5 | SensorTileIndex == 8 | SensorTileIndex == 11) ? 2'd2 :
-                      2'd3;
-
-  assign tile_addr_o = {qrsu_addr_i, top_bottom, tile_addr};
+  assign tile_addr_o = {top1_bottom0_i, sbb_addr_i, rsu_tile_addr_i};
 
 endmodule

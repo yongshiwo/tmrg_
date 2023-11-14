@@ -22,28 +22,31 @@
 
 `timescale 1ps / 1ps
 module sbb_periphery_interfaces_wrapper (
-    input  wire sbb_clk_p_i,
-    input  wire sbb_clk_n_i,
-    input  wire sbb_rst_bar_p_i,
-    input  wire sbb_rst_bar_n_i,
-    input  wire sbb_sync_p_i,
-    input  wire sbb_sync_n_i,
-    input  wire sbb_scclk_p_i,    // 2.5 MHz slow control clock
-    input  wire sbb_scclk_n_i,    // 2.5 MHz slow control clock
-    input  wire sbb_scwr_p_i,
-    input  wire sbb_scwr_n_i,
+    input wire [4:0] sbb_tile_addr_p_i,
+    input wire [4:0] sbb_tile_addr_n_i,
+    input wire sbb_clk_p_i,
+    input wire sbb_clk_n_i,
+    input wire sbb_rst_bar_p_i,
+    input wire sbb_rst_bar_n_i,
+    input wire sbb_sync_p_i,
+    input wire sbb_sync_n_i,
+    input wire sbb_scclk_p_i,  // 2.5 MHz slow control clock
+    input wire sbb_scclk_n_i,  // 2.5 MHz slow control clock
+    input wire sbb_scwr_p_i,
+    input wire sbb_scwr_n_i,
     output wire sbb_scrd_p_o,
     output wire sbb_scrd_n_o,
     output wire sbb_tx_data_p_o,
     output wire sbb_tx_data_n_o,
 
+    output wire [4:0] sbb_tile_addr_o,
     output wire sbb_clk_o,
     output wire sbb_rst_bar_o,
     output wire sbb_sync_o,
     output wire sbb_scclk_o,
     output wire sbb_scwr_o,
-    input  wire sbb_scrd_i,
-    input  wire sbb_tx_data_i,
+    input wire sbb_scrd_i,
+    input wire sbb_tx_data_i,
 
     inout wire bias_io,
     input wire [4:0] sbb_tx_cal_i,
@@ -53,15 +56,16 @@ module sbb_periphery_interfaces_wrapper (
   // tmrg default do_not_triplicate
 
   // RX
-  assign #(1: 2: 3) sbb_clk_o       = sbb_clk_p_i == ~sbb_clk_n_i ? sbb_clk_p_i : 1'bx;
-  assign #(1: 2: 3) sbb_rst_bar_o   = sbb_rst_bar_p_i == ~sbb_rst_bar_n_i ? sbb_rst_bar_p_i : 1'bx;
-  assign #(1: 2: 3) sbb_sync_o      = sbb_sync_p_i == ~sbb_sync_n_i ? sbb_sync_p_i : 1'bx;
-  assign #(1: 2: 3) sbb_scclk_o     = sbb_scclk_p_i == ~sbb_scclk_n_i ? sbb_scclk_p_i : 1'bx;
-  assign #(1: 2: 3) sbb_scwr_o      = sbb_scwr_p_i == ~sbb_scwr_n_i ? sbb_scwr_p_i : 1'bx;
+  assign #(1: 2: 3) sbb_tile_addr_o = sbb_tile_addr_p_i == ~sbb_tile_addr_n_i ? sbb_tile_addr_p_i : 5'bx_xxxx;
+  assign #(1: 2: 3) sbb_clk_o = sbb_clk_p_i == ~sbb_clk_n_i ? sbb_clk_p_i : 1'bx;
+  assign #(1: 2: 3) sbb_rst_bar_o = sbb_rst_bar_p_i == ~sbb_rst_bar_n_i ? sbb_rst_bar_p_i : 1'bx;
+  assign #(1: 2: 3) sbb_sync_o = sbb_sync_p_i == ~sbb_sync_n_i ? sbb_sync_p_i : 1'bx;
+  assign #(1: 2: 3) sbb_scclk_o = sbb_scclk_p_i == ~sbb_scclk_n_i ? sbb_scclk_p_i : 1'bx;
+  assign #(1: 2: 3) sbb_scwr_o = sbb_scwr_p_i == ~sbb_scwr_n_i ? sbb_scwr_p_i : 1'bx;
 
   // TX
-  assign #(1: 2: 3) sbb_scrd_p_o    = sbb_scrd_i;
-  assign #(1: 2: 3) sbb_scrd_n_o    = ~sbb_scrd_i;
+  assign #(1: 2: 3) sbb_scrd_p_o = sbb_scrd_i;
+  assign #(1: 2: 3) sbb_scrd_n_o = ~sbb_scrd_i;
   assign #(1: 2: 3) sbb_tx_data_p_o = sbb_tx_data_i;
   assign #(1: 2: 3) sbb_tx_data_n_o = ~sbb_tx_data_i;
 

@@ -30,10 +30,7 @@ module periphery_physics_data_test;
     localparam MSBTileTrailer = 3'b111;
     localparam MSBRegionHeader = 3'b100;
 
-    reg [7:0] tile_addr; // set by cell abutment at the tile level ({top_bottom(0-1), tile_addr(1-6)})
-
     // interface with sbb is differential
-    reg [3:0] sbb_addr;  // static addr
     reg sbb_clk;     // 160 MHz clock, differential
     reg sbb_rst_bar; // quasi-static; reset bar
     reg sbb_sync;    // very slow clock (>1us); async
@@ -41,6 +38,11 @@ module periphery_physics_data_test;
     reg sbb_scwr;    //
     wire sbb_scrd;    //
     wire sbb_tx_data; //
+
+    reg top1_bottom0;
+    reg [1:0] rsu_tile_addr;
+    reg [4:0] sbb_tile_addr_p;
+    reg [4:0] sbb_tile_addr_n;
 
     reg ubias_scrd;     // these interface the unit bias
     wire ubias_scrst;
@@ -68,7 +70,10 @@ module periphery_physics_data_test;
     )
     `endif
     dut (
-        .tile_addr_i(tile_addr),
+        .top1_bottom0_i(top1_bottom0),
+        .rsu_tile_addr_i(rsu_tile_addr),
+        .sbb_tile_addr_p_i(sbb_tile_addr_p),
+        .sbb_tile_addr_n_i(sbb_tile_addr_n),
         .sbb_clk_p_i(sbb_clk),
         .sbb_clk_n_i(~sbb_clk),
         .sbb_rst_bar_p_i(sbb_rst_bar),
@@ -182,8 +187,11 @@ module periphery_physics_data_test;
 
   reg tb_tile_rx_rst;
   initial begin
-    tile_addr = 3;
-    sbb_addr = 4;
+    top1_bottom0    = 1'b0;
+    rsu_tile_addr   = 1'b1;
+    sbb_tile_addr_p = 5'b00100;
+    sbb_tile_addr_n = ~(5'b00100);
+
     sbb_rst_bar = 0;
     sbb_scwr = 0;
     ubias_scrd = 0;

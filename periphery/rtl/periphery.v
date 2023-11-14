@@ -32,23 +32,24 @@ module periphery #(
 ) (
 
     // interface with sbb is differential
-    input  wire [3:0] rsu_tile_addr_i,   // address within the rsu
-    input  wire [3:0] sbb_tile_addr_p_i, // address set by the sbb
-    input  wire [3:0] sbb_tile_addr_n_i, // address set by the sbb
-    input  wire sbb_clk_p_i,     // 160 MHz clock, differential
-    input  wire sbb_clk_n_i,     // 160 MHz clock, differential
-    input  wire sbb_rst_bar_p_i, // quasi-static, reset bar
-    input  wire sbb_rst_bar_n_i, // quasi-static, reset bar
-    input  wire sbb_sync_p_i,    // very slow clock (>1us), async
-    input  wire sbb_sync_n_i,    // very slow clock (>1us), async
-    input  wire sbb_scclk_p_i,   // 2.5 MHz slow control clock
-    input  wire sbb_scclk_n_i,   // 2.5 MHz slow control clock
-    input  wire sbb_scwr_p_i,    //
-    input  wire sbb_scwr_n_i,    //
-    output wire sbb_scrd_p_o,    //
-    output wire sbb_scrd_n_o,    //
-    output wire sbb_tx_data_p_o, //
-    output wire sbb_tx_data_n_o, //
+    input wire top1_bottom0_i,  // top=1,bottom=0
+    input  wire [1:0] rsu_tile_addr_i,   // address within the rsu; 1->6 : bottom ; 7 - 12 : top ; 0:invalid; 13-15:invalid
+    input wire [4:0] sbb_tile_addr_p_i,  // address set by the sbb
+    input wire [4:0] sbb_tile_addr_n_i,  // address set by the sbb
+    input wire sbb_clk_p_i,  // 160 MHz clock, differential
+    input wire sbb_clk_n_i,  // 160 MHz clock, differential
+    input wire sbb_rst_bar_p_i,  // quasi-static, reset bar
+    input wire sbb_rst_bar_n_i,  // quasi-static, reset bar
+    input wire sbb_sync_p_i,  // very slow clock (>1us), async
+    input wire sbb_sync_n_i,  // very slow clock (>1us), async
+    input wire sbb_scclk_p_i,  // 2.5 MHz slow control clock
+    input wire sbb_scclk_n_i,  // 2.5 MHz slow control clock
+    input wire sbb_scwr_p_i,  //
+    input wire sbb_scwr_n_i,  //
+    output wire sbb_scrd_p_o,  //
+    output wire sbb_scrd_n_o,  //
+    output wire sbb_tx_data_p_o,  //
+    output wire sbb_tx_data_n_o,  //
 
     output wire ubias_scclk_o,  // these interface the unit bias
     output wire ubias_scrst_o,  // these interface the unit bias
@@ -132,8 +133,11 @@ module periphery #(
   wire sbb_tx_bias_io;
   wire [4:0] sbb_tx_cal_i;
   wire sbb_tx_en_i;
+  wire [4:0] sbb_tile_addr;
 
   sbb_periphery_interfaces_wrapper sbb_periphery_interfaces_wrapper_inst (
+      .sbb_tile_addr_p_i(sbb_tile_addr_p_i),
+      .sbb_tile_addr_n_i(sbb_tile_addr_n_i),
       .sbb_clk_p_i(sbb_clk_p_i),
       .sbb_clk_n_i(sbb_clk_n_i),
       .sbb_rst_bar_p_i(sbb_rst_bar_p_i),
@@ -148,6 +152,7 @@ module periphery #(
       .sbb_scrd_n_o(sbb_scrd_n_o),
       .sbb_tx_data_p_o(sbb_tx_data_p_o),
       .sbb_tx_data_n_o(sbb_tx_data_n_o),
+      .sbb_tile_addr_o(sbb_tile_addr),
       .sbb_clk_o(sbb_clk),
       .sbb_rst_bar_o(sbb_rst_bar),
       .sbb_sync_o(sbb_sync),
@@ -160,14 +165,20 @@ module periphery #(
       .en_i(sbb_tx_en_i)
   );
 
-  //sensor_tile_addr_decoder sensor_tile_addr_decoder_inst ( .... )
+  wire [7:0] tile_addr;
+  sensor_tile_addr_decoder sensor_tile_addr_decoder_inst (
+      .top1_bottom0_i(top1_bottom0_i),
+      .rsu_tile_addr_i(rsu_tile_addr_i),
+      .sbb_addr_i(sbb_tile_addr),
+      .tile_addr_o(tile_addr)
+  );
 
   // ////////////////////////////////////////////////////////////////
   // sc_endpoint - carbon copy from mosaix_rtl/slow_control/rtl/gen/sc_tile_periphery_endpoint_inst.svh
   `include "sc_tile_periphery_endpoint_inst.svh"
 
-  assign sc_tile_periphery_address = {tile_addr_i, 1'b1};
-  assign sc_tile_periphery_bcast_address = {tile_addr_i, 1'b1};
+  assign sc_tile_periphery_address = tile_addr;
+  assign sc_tile_periphery_bcast_address = tile_addr;
   assign sc_tile_periphery_bcast_enable = 1'b1;
   assign sc_tile_periphery_clk = sbb_scclk;
   assign sc_tile_periphery_rst = rst_sc;
