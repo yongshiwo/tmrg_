@@ -1,7 +1,7 @@
 """
 Left endcap logic
 """
-from tmake import use, target, env, test, load
+from tmake import use, target, env, test, load, lib
 
 load("../tools/tmake_tpsco65isc_flowkit")   # load the flow external to tmake repo
 use("tpsco65isc_flowkit")                         # use the loaded flow
@@ -17,9 +17,7 @@ use("sim")
 rtl_files = [
     "rtl/lec_core.v",
     "rtl/lec_sbb_interfaces_wrapper.v",
-    "rtl/lec_sbb_interfaces.v",
     "rtl/lec_pads_interfaces_wrapper.v",
-    "rtl/lec_pads_interfaces.v",
     "../mosaix/rtl/reset_sync.v",
     "../mosaix/rtl/sbb_tx_wrapper.v",
     "../mosaix/rtl/sbb_rx_wrapper.v",
@@ -29,6 +27,36 @@ rtl_files = [
     "rtl/watchdog.v",
     "rtl/clock_manager.v",
 ]
+
+l_files = {
+    "TYP":   "liberty/lec_sbb_interfaces_typ.lib",
+    "MAX":   "liberty/lec_sbb_interfaces_max.lib",
+    "MIN":   "liberty/lec_sbb_interfaces_min.lib",
+    "SKEW1": "liberty/lec_sbb_interfaces_skew1.lib",
+    "SKEW2": "liberty/lec_sbb_interfaces_skew2.lib",
+}
+
+lib(
+    name= "lec_sbb_interfaces",
+    v_files=["rtl/lec_sbb_interfaces.v"],
+    lib_files=l_files,
+    layout_info="oa/lec_sbb_interfaces"
+)
+
+l_files = {
+    "TYP":   "liberty/lec_pads_interfaces_typ.lib",
+    "MAX":   "liberty/lec_pads_interfaces_max.lib",
+    "MIN":   "liberty/lec_pads_interfaces_min.lib",
+    "SKEW1": "liberty/lec_pads_interfaces_skew1.lib",
+    "SKEW2": "liberty/lec_pads_interfaces_skew2.lib",
+}
+
+lib(
+    name= "lec_pads_interfaces",
+    v_files=["rtl/lec_pads_interfaces.v"],
+    lib_files=l_files,
+    layout_info="oa/lec_pads_interfaces"
+)
 
 target(
     name="lec",
@@ -44,6 +72,8 @@ target(
     libs=[
           "STD_13T_DFM_1P2V_LVT",
           "phase_generator_macrocell",
+          "lec_sbb_interfaces",
+          "lec_pads_interfaces",
           ]
 )
 
