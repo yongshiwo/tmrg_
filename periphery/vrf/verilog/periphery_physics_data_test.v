@@ -44,17 +44,27 @@ module periphery_physics_data_test;
     reg [4:0] sbb_tile_addr_p;
     reg [4:0] sbb_tile_addr_n;
 
-    reg ubias_scrd;     // these interface the unit bias
-    wire ubias_scrst;
-    wire ubias_scwr;     // these interface the unit bias
-    wire ubias_scclk;    // these interface the unit bias
-
     wire [NumberOfDoubleCols-1:0]               perip_frame;     // frame pulse
     wire [NumberOfDoubleCols-1:0]               perip_pix_rst; // clear pixel per submatrix
     wire [NumberOfDoubleCols-1:0]               perip_clr_int;      // global integration FF clear; level sensitive
     wire [NumberOfDoubleCols-1:0]               perip_clr_ro;        // global readout FF clear; level sensitive
     wire [NumberOfDoubleCols*AddrBitWidth-1:0]  perip_hit_row_addr;      // pixel addr per PE. `AddrBitWidth` addr with depth of 3*NumbersOfPePerPixelMatrix`
     wire [NumberOfDoubleCols-1:0]               perip_hit_valid;        // high if there is data
+
+  wire [9:0] ubias_bgr_set;
+  wire [3:0] ubias_tune_curr;
+  wire [3:0] ubias_tune_volt;
+  wire [6:0] ubias_ndac_ibias;
+  wire [6:0] ubias_ndac_ireset;
+  wire  ubias_en_hr_ireset;
+  wire [6:0] ubias_ndac_idb;
+  wire [6:0] ubias_ndac_vs;
+  wire [8:0] ubias_ndac_vcasb;
+  wire [8:0] ubias_ndac_vpulseh;
+  wire  ubias_en_amp_pwr_boost;
+  wire  ubias_mon_tile_sel;
+  wire [4:0] ubias_mon_curr_sel;
+  wire [8:0] ubias_mon_volt_sel;
 
 
     `ifdef TMR
@@ -88,17 +98,26 @@ module periphery_physics_data_test;
         .sbb_scrd_n_o(),
         .sbb_tx_data_p_o(sbb_tx_data),
         .sbb_tx_data_n_o(),
-        .ubias_scrd_i(ubias_scrd),
-        .ubias_scrst_o(ubias_scrst),
-        .ubias_scwr_o(ubias_scwr),
-        .ubias_scclk_o(ubias_scclk),
         .perip_frame_o(perip_frame),
         .perip_pix_rst_o(perip_pix_rst),
         .perip_clr_int_o(perip_clr_int),
         .perip_clr_ro_o(perip_clr_ro),
         .perip_hit_row_addr_i(perip_hit_row_addr),
-        .perip_hit_valid_i(perip_hit_valid)
-
+        .perip_hit_valid_i(perip_hit_valid),
+        .bgr_set_o(ubias_bgr_set),
+        .tune_curr_o(ubias_tune_curr),
+        .tune_volt_o(ubias_tune_volt),
+        .ndac_ibias_o(ubias_ndac_ibias),
+        .ndac_ireset_o(ubias_ndac_ireset),
+        .en_hr_ireset_o(ubias_en_hr_ireset),
+        .ndac_idb_o(ubias_ndac_idb),
+        .ndac_vs_o(ubias_ndac_vs),
+        .ndac_vcasb_o(ubias_ndac_vcasb),
+        .ndac_vpulseh_o(ubias_ndac_vpulseh),
+        .en_amp_pwr_boost_o(ubias_en_amp_pwr_boost),
+        .mon_tile_sel_o(ubias_mon_tile_sel),
+        .mon_curr_sel_o(ubias_mon_curr_sel),
+        .mon_volt_sel_o(ubias_mon_volt_sel)
     );
 
   // pixel matrix model
@@ -134,7 +153,6 @@ module periphery_physics_data_test;
        .ubias_vcasn_i(),
        .ubias_vpulseh_i(),
        .ubias_vpulsel_i()
-
 
   );
 
@@ -194,7 +212,6 @@ module periphery_physics_data_test;
 
     sbb_rst_bar = 0;
     sbb_scwr = 0;
-    ubias_scrd = 0;
     re_align = 0;
     tb_tile_rx_rst = 1;
 

@@ -63,7 +63,7 @@ package sc_tile_periphery_regs_pkg;
 
         virtual function void build();
             this.bgr_set = uvm_reg_field::type_id::create("bgr_set");
-            this.bgr_set.configure(this, 10, 0, "RO", 1, 'h0, 0, 1, 0);
+            this.bgr_set.configure(this, 10, 0, "RW", 0, 'h0, 1, 1, 0);
         endfunction : build
     endclass : sc_tile_periphery__bgr_set
 
@@ -79,9 +79,9 @@ package sc_tile_periphery_regs_pkg;
 
         virtual function void build();
             this.tune_curr = uvm_reg_field::type_id::create("tune_curr");
-            this.tune_curr.configure(this, 4, 0, "RO", 1, 'h0, 0, 1, 0);
+            this.tune_curr.configure(this, 4, 0, "RW", 0, 'h0, 1, 1, 0);
             this.tune_volt = uvm_reg_field::type_id::create("tune_volt");
-            this.tune_volt.configure(this, 4, 4, "RO", 1, 'h0, 0, 1, 0);
+            this.tune_volt.configure(this, 4, 4, "RW", 0, 'h0, 1, 1, 0);
         endfunction : build
     endclass : sc_tile_periphery__bgr_dac
 
@@ -96,7 +96,7 @@ package sc_tile_periphery_regs_pkg;
 
         virtual function void build();
             this.ndac_ibias = uvm_reg_field::type_id::create("ndac_ibias");
-            this.ndac_ibias.configure(this, 7, 0, "RO", 1, 'h0, 0, 1, 0);
+            this.ndac_ibias.configure(this, 7, 0, "RW", 0, 'h0, 1, 1, 0);
         endfunction : build
     endclass : sc_tile_periphery__ndac_ibias
 
@@ -111,7 +111,7 @@ package sc_tile_periphery_regs_pkg;
 
         virtual function void build();
             this.ndac_ireset = uvm_reg_field::type_id::create("ndac_ireset");
-            this.ndac_ireset.configure(this, 7, 0, "RO", 1, 'h0, 0, 1, 0);
+            this.ndac_ireset.configure(this, 7, 0, "RW", 0, 'h0, 1, 1, 0);
         endfunction : build
     endclass : sc_tile_periphery__ndac_ireset
 
@@ -126,7 +126,7 @@ package sc_tile_periphery_regs_pkg;
 
         virtual function void build();
             this.en_hr_ireset = uvm_reg_field::type_id::create("en_hr_ireset");
-            this.en_hr_ireset.configure(this, 1, 0, "RO", 1, 'h0, 0, 1, 0);
+            this.en_hr_ireset.configure(this, 1, 0, "RW", 0, 'h0, 1, 1, 0);
         endfunction : build
     endclass : sc_tile_periphery__en_hr_ireset
 
@@ -141,7 +141,7 @@ package sc_tile_periphery_regs_pkg;
 
         virtual function void build();
             this.ndac_idb = uvm_reg_field::type_id::create("ndac_idb");
-            this.ndac_idb.configure(this, 7, 0, "RO", 1, 'h0, 0, 1, 0);
+            this.ndac_idb.configure(this, 7, 0, "RW", 0, 'h0, 1, 1, 0);
         endfunction : build
     endclass : sc_tile_periphery__ndac_idb
 
@@ -156,7 +156,7 @@ package sc_tile_periphery_regs_pkg;
 
         virtual function void build();
             this.ndac_vs = uvm_reg_field::type_id::create("ndac_vs");
-            this.ndac_vs.configure(this, 7, 0, "RO", 1, 'h0, 0, 1, 0);
+            this.ndac_vs.configure(this, 7, 0, "RW", 0, 'h0, 1, 1, 0);
         endfunction : build
     endclass : sc_tile_periphery__ndac_vs
 
@@ -171,7 +171,7 @@ package sc_tile_periphery_regs_pkg;
 
         virtual function void build();
             this.ndac_vcasb = uvm_reg_field::type_id::create("ndac_vcasb");
-            this.ndac_vcasb.configure(this, 9, 0, "RO", 1, 'h0, 0, 1, 0);
+            this.ndac_vcasb.configure(this, 9, 0, "RW", 0, 'h0, 1, 1, 0);
         endfunction : build
     endclass : sc_tile_periphery__ndac_vcasb
 
@@ -186,7 +186,7 @@ package sc_tile_periphery_regs_pkg;
 
         virtual function void build();
             this.ndac_vpulseh = uvm_reg_field::type_id::create("ndac_vpulseh");
-            this.ndac_vpulseh.configure(this, 9, 0, "RO", 1, 'h0, 0, 1, 0);
+            this.ndac_vpulseh.configure(this, 9, 0, "RW", 0, 'h0, 1, 1, 0);
         endfunction : build
     endclass : sc_tile_periphery__ndac_vpulseh
 
@@ -201,7 +201,7 @@ package sc_tile_periphery_regs_pkg;
 
         virtual function void build();
             this.en_amp_pwr_boost = uvm_reg_field::type_id::create("en_amp_pwr_boost");
-            this.en_amp_pwr_boost.configure(this, 1, 0, "RO", 1, 'h0, 0, 1, 0);
+            this.en_amp_pwr_boost.configure(this, 1, 0, "RW", 0, 'h0, 1, 1, 0);
         endfunction : build
     endclass : sc_tile_periphery__en_amp_pwr_boost
 
@@ -216,7 +216,7 @@ package sc_tile_periphery_regs_pkg;
 
         virtual function void build();
             this.mon_tile_sel = uvm_reg_field::type_id::create("mon_tile_sel");
-            this.mon_tile_sel.configure(this, 1, 0, "RO", 1, 'h0, 0, 1, 0);
+            this.mon_tile_sel.configure(this, 1, 0, "RW", 0, 'h0, 1, 1, 0);
         endfunction : build
     endclass : sc_tile_periphery__mon_tile_sel
 
@@ -231,7 +231,7 @@ package sc_tile_periphery_regs_pkg;
 
         virtual function void build();
             this.mon_curr_sel = uvm_reg_field::type_id::create("mon_curr_sel");
-            this.mon_curr_sel.configure(this, 5, 0, "RO", 1, 'h0, 0, 1, 0);
+            this.mon_curr_sel.configure(this, 5, 0, "RW", 0, 'h0, 1, 1, 0);
         endfunction : build
     endclass : sc_tile_periphery__mon_curr_sel
 
@@ -246,7 +246,7 @@ package sc_tile_periphery_regs_pkg;
 
         virtual function void build();
             this.mon_volt_sel = uvm_reg_field::type_id::create("mon_volt_sel");
-            this.mon_volt_sel.configure(this, 9, 0, "RO", 1, 'h0, 0, 1, 0);
+            this.mon_volt_sel.configure(this, 9, 0, "RW", 0, 'h0, 1, 1, 0);
         endfunction : build
     endclass : sc_tile_periphery__mon_volt_sel
 
