@@ -12,7 +12,7 @@
     - 100% of black event readout before any uplink goes down
     - 20% of black event readout after 1 or more uplinks goes down
   - Testing mode available:
-    - Reading very slowly all tiles through one uplink
+    - Reading using only one uplink
     - This requires that data pushing can be paused on a tile level
     - Data flow is managed by slow control
 
