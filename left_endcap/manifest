@@ -29,11 +29,11 @@ rtl_files = [
 ]
 
 l_files = {
-    "TYP":   "liberty/lec_sbb_interfaces_typ.lib",
-    "MAX":   "liberty/lec_sbb_interfaces_max.lib",
-    "MIN":   "liberty/lec_sbb_interfaces_min.lib",
-    "SKEW1": "liberty/lec_sbb_interfaces_skew1.lib",
-    "SKEW2": "liberty/lec_sbb_interfaces_skew2.lib",
+    "TYP":   "liberty/lec_interfaces_typ.lib",
+    "MAX":   "liberty/lec_interfaces_max.lib",
+    "MIN":   "liberty/lec_interfaces_min.lib",
+    "SKEW1": "liberty/lec_interfaces_skew1.lib",
+    "SKEW2": "liberty/lec_interfaces_skew2.lib",
 }
 
 lib(
@@ -42,14 +42,6 @@ lib(
     lib_files=l_files,
     layout_info="oa/lec_sbb_interfaces"
 )
-
-l_files = {
-    "TYP":   "liberty/lec_pads_interfaces_typ.lib",
-    "MAX":   "liberty/lec_pads_interfaces_max.lib",
-    "MIN":   "liberty/lec_pads_interfaces_min.lib",
-    "SKEW1": "liberty/lec_pads_interfaces_skew1.lib",
-    "SKEW2": "liberty/lec_pads_interfaces_skew2.lib",
-}
 
 lib(
     name= "lec_pads_interfaces",

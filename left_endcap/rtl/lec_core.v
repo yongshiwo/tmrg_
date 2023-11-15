@@ -152,7 +152,7 @@ module lec_core (
   wire [71:0] t_sbb_tx_data;
   wire [71:0] b_sbb_tx_data;
 
-  lec_pads_interfaces lec_pads_interfaces (
+  lec_pads_interfaces_wrapper lec_pads_interfaces_wrapper (
       //DIFF global pins
       .PMWR_p_i (PMWR_p_i),
       .PMWR_n_i (PMWR_n_i),
@@ -176,7 +176,7 @@ module lec_core (
       .SCRD_i (SCRD)
   );
 
-  lec_sbb_interfaces lec_sbb_interfaces (
+  lec_sbb_interfaces_wrapper lec_sbb_interfaces_wrapper (
       //DIFF top
       .t_sbb_clk_p_o(t_sbb_clk_p_o),
       .t_sbb_clk_n_o(t_sbb_clk_n_o),
