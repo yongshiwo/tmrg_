@@ -227,7 +227,6 @@ PINS_INPUT_BUS = {
             "GND": "DVSS",
         },
     },
-    "lec_pads_interfaces": {},
 }
 
 # structure: cell_name { "outpin" : "related_pin" }
@@ -290,7 +289,6 @@ PINS_OUTPUT_BUS = {
             "related_pin": "b_sbb_tx_data_p_i",
         },
     },
-    "lec_pads_interfaces": {},
 }
 
 PINS_IO = {
