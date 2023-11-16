@@ -15,15 +15,14 @@
  *                                                                             *
  *******************************************************************************
  *
- *  file: upLinkPatternGenerator.v
+ *  file: downLinkDeinterleaver.v
  *
- *  upLinkPatternGenerator
+ *  downLinkDeinterleaver
  *
  *  History:
  *  2017/05/22 Szymon Kulis    : Created
  *  2023/04/27 Pedro Leitao    : Modified for ER2 stitched chip
  *  2023/04/28 Pedro Leitao    : Simplified pattern_gen to reduce area. Added verible waivers
- *  2023/05/26 Pedro Leitao    : Removed tx_data_rate, forced to 5GFEC12
  *
  **/
 
@@ -34,14 +33,15 @@ module upLinkPatternGenerator (
     input clk40M,
 
     // input data:
-    input [127:0] inputDataFrame,
+    input [255:0] inputDataFrame,
 
     input [31:0] constantPattern,
     // output data:
-    output reg [127:0] outputDataFrame,
+    output reg [255:0] outputDataFrame,
 
     // control signals
-    input [3:0] pattern
+    input [3:0] pattern,
+    input       txDataRate
 );
 
   // -------------------------------------------------------------------------- //
@@ -51,6 +51,9 @@ module upLinkPatternGenerator (
   // -------------------------------------------------------------------------- //
 
   //`include "upLinkPatternGeneratorDefines.v"
+  localparam TXDATARATE_5G = 1'b0;
+  localparam TXDATARATE_10G = 1'b1;
+
   localparam [3:0] PATTERN_DATA = 0;
   localparam [3:0] PATTERN_PRBS7 = 1;
   localparam [3:0] PATTERN_PRBS15 = 2;
@@ -65,29 +68,50 @@ module upLinkPatternGenerator (
   localparam [3:0] PATTERN_DLFRAME_2G56 = 11;
   localparam [3:0] PATTERN_CONST_PATTERN = 12;
 
-  wire [127:0] prbsData;
+  wire [255:0] prbsData;
 
   upLinkPrbsGenerator PRBSGEN (
-      .clk40M  (clk40M),
-      .pattern (pattern),
-      .prbsData(prbsData)
+      .clk40M(clk40M),
+      .pattern(pattern),
+      .prbsData(prbsData),
+      .txDataRate(txDataRate)
   );
 
   always @* begin
     case ({
-      pattern
+      txDataRate, pattern
     })
       // no pattern, paste input data
-      {PATTERN_DATA} : outputDataFrame = inputDataFrame;
+      {
+        TXDATARATE_5G, PATTERN_DATA
+      }, {
+        TXDATARATE_10G, PATTERN_DATA
+      } :
+      outputDataFrame = inputDataFrame;
 
-      {PATTERN_CONST_PATTERN} : outputDataFrame = {8{constantPattern}};
+      {
+        TXDATARATE_5G, PATTERN_CONST_PATTERN
+      }, {
+        TXDATARATE_10G, PATTERN_CONST_PATTERN
+      } :
+      outputDataFrame = {8{constantPattern}};
 
       // clock pattern @ 40 MHz
-      {PATTERN_CLK40M} : outputDataFrame = {{64{1'b0}}, {64{1'b1}}};
+      {TXDATARATE_5G, PATTERN_CLK40M} :  outputDataFrame = {{128{1'b0}}, {64{1'b0}}, {64{1'b1}}};
+      {TXDATARATE_10G, PATTERN_CLK40M} : outputDataFrame = {{128{1'b0}}, {128{1'b1}}};
 
-      {PATTERN_PRBS7}, {PATTERN_PRBS31} : outputDataFrame = prbsData;
+      {
+        TXDATARATE_5G, PATTERN_PRBS7
+      }, {
+        TXDATARATE_5G, PATTERN_PRBS31
+      }, {
+        TXDATARATE_10G, PATTERN_PRBS7
+      }, {
+        TXDATARATE_10G, PATTERN_PRBS31
+      } :
+      outputDataFrame = prbsData;
 
-      default: outputDataFrame = {128{1'b0}};
+      default: outputDataFrame = {256{1'b0}};
     endcase
   end
 
