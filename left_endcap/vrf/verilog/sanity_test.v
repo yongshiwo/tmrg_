@@ -258,24 +258,32 @@ module sanity_test;
     tb_t_sbb_scrd_p = 0;
     tb_b_sbb_scrd_p = 0;
 
-    #3000ns;
+    // reducing simulation time by getting an instant pll lock
+    force dut.gen_hsch[0].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.gen_hsch[0].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
+    force dut.gen_hsch[1].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.gen_hsch[1].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
+    force dut.gen_hsch[2].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.gen_hsch[2].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
+    force dut.gen_hsch[3].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.gen_hsch[3].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
+    force dut.gen_hsch[4].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.gen_hsch[4].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
+    force dut.gen_hsch[5].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.gen_hsch[5].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
+
+    #100ns;
     rst = 0;
 
-    #30us;
+    #5us;
 
     $display("Test PASSED");
     $finish;
   end
 
   initial begin
-    #100us;
+    #10us;
     $error("Timeout");
     $finish;
   end
 
   // checking if all enabled channels send data
   property data_avail_prop(clk_i, signal_o);
-    @(posedge clk_i) (##[120000:130000] signal_o);
+    @(posedge clk_i) (##[10000:15000] signal_o);
   endproperty
 
 
