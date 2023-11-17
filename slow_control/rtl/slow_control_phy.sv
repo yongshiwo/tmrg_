@@ -152,8 +152,8 @@ end
         end
       end
 
-      FSM_INIT_00: begin                                                                       // state to detect a fixed number of consecutive 0s
-        if (pattern_counter < (((IDLE_SIZE - 1'b1) << 1) - 2)) begin                           // pattern counter counts the input data transitions. For "IDLE_SIZE" consequtive 0s: pattent_counter == ((2 x (IDLE_SIZE -1)) - 2)
+      FSM_INIT_00: begin                                                                      // state to detect a fixed number of consecutive nrz 0s
+        if (pattern_counter < (((IDLE_SIZE - 1'b1) << 1) - 2)) begin                          // pattern counter counts the input data transitions. For "IDLE_SIZE" consecutive 0s: pattent_counter == ((2 x (IDLE_SIZE -1)) - 2)
          if (data_trans) begin
            if (clk_counter_prev_next == clk_counter) begin                                     // tranzitions across consecutive manchester encoded 0s have the same length (fast clock cycles)
              clk_div_next             = ~clk_div;
@@ -168,7 +168,7 @@ end
                clk_counter_next       = 8'b0;
              end
            end
-           else begin                                                                          // detection of a nrz 0 -> 1 transision
+           else begin                                                                          // detection of a nrz 0 -> 1 transition
              state_next               = FSM_INIT_0;
              clk_div_next             = 1'b0;
              clk_counter_next         = 8'b0;

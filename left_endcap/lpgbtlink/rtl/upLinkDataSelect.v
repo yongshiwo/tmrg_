@@ -19,7 +19,7 @@
  *
  *  upLinkDataSelect
  *
- *  Controll signals :
+ *  control signals :
 
  *  fecMode:
  *    0 - FEC 5
@@ -55,7 +55,7 @@ module upLinkDataSelect (
 
   localparam txIC = 2'b11;  // idle state in the protocol
   localparam txEC = 2'b11;  // idle state in the protocol
-  localparam txDummyFec12 = 10'b0;  // unsued
+  localparam txDummyFec12 = 10'b0;  // unused
 
   always @* begin
     dataFec12 = {

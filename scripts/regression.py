@@ -60,8 +60,20 @@ tests = {
         {
             "dir": "left_endcap",
             "cmd": "tmake -t compilation_test lec-vrf",
-            "simulator_options": {"icarus": "-g2012", "questa": "-mfcu"},
+            "simulator_options": {
+                "icarus": "-g2012",
+                "questa": "-mfcu",
+            },
             "info": "LEC compilation test",
+        },
+        {
+            "dir": "left_endcap/gwt_psi",
+            "cmd": "tmake -t sanity_test gwt_psi-vrf",
+            "simulator_options": {
+                "icarus": "-g2012",
+                "questa": "-mfcu",
+            },
+            "info": "GWT-PSI sanity test test",
         },
         # missing tmr test
     ],
@@ -491,17 +503,17 @@ def main():
 
     epilog += """\nExamples:
 
-  regresion.py -c 4
+  regression.py -c 4
     | Run basic (sanity) tests on local machine.
     | Limit execution to 4 cores
 
-  regresion.py -a -b
+  regression.py -a -b
     | Run all test in batch mode.
 
-  regresion.py -r ePortRxMixedMode -r ePortRx -b
+  regression.py -r ePortRxMixedMode -r ePortRx -b
     | Run all test related to ePortRx in batch mode.
 
-  regresion.py -r dataPath
+  regression.py -r dataPath
     | Run all tests related to the dataPath on local machine .
     | Limit execution to 8 cores.
 
