@@ -16,24 +16,11 @@
 **                                                                             *
 **                                                                             *
 **  History:                                                                   *
-**  2023/08/11 Piotr Dorosz    : Created                                       *
+**  2023/11/14 Piotr Dorosz    : Created                                       *
 **                                                                             *
 ********************************************************************************/
 `timescale 1ps / 1ps
-module lec_interfaces (
-    input  wire PMWR_p_i,
-    input  wire PMWR_n_i,
-    output wire PMRD_p_o,
-    output wire PMRD_n_o,
-    input  wire GCLK_p_i,
-    input  wire GCLK_n_i,
-    input  wire GRSTB_p_i,
-    input  wire GRSTB_n_i,
-    input  wire SCWR_p_i,
-    input  wire SCWR_n_i,
-    output wire SCRD_p_o,
-    output wire SCRD_n_o,
-
+module lec_sbb_interfaces (
     output wire        t_sbb_clk_p_o,      // 160 MHz clock, differential
     output wire        t_sbb_clk_n_o,      // 160 MHz clock, differential
     output wire        t_sbb_scclk_p_o,    // slow control clock, 2.5 MHz
@@ -68,13 +55,6 @@ module lec_interfaces (
     input  wire        b_sbb_pmrd_p_i,     // slow control read, 2.5 Mbps
     input  wire        b_sbb_pmrd_n_i,     // slow control read, 2.5 Mbps
 
-    output wire PMWR_o,
-    input  wire PMRD_i,
-    output wire GCLK_o,
-    output wire GRSTB_o,
-    output wire SCWR_o,
-    input  wire SCRD_i,
-
     input wire sbb_clk_i,
     output wire [71:0] t_sbb_tx_data_o,
     output wire [71:0] b_sbb_tx_data_o,
@@ -87,37 +67,6 @@ module lec_interfaces (
     output wire t_sbb_pmrd_o,
     output wire b_sbb_pmrd_o
 );
-
-  sbb_rx_wrapper PMWR_rx (
-      .diff_p_i(PMWR_p_i),
-      .diff_n_i(PMWR_n_i),
-      .se_o(PMWR_o)
-  );
-  sbb_tx_wrapper PMRD_tx (
-      .se_i(PMRD_i),
-      .diff_p_o(PMRD_p_o),
-      .diff_n_o(PMRD_n_o)
-  );
-  sbb_rx_wrapper GCLK_rx (
-      .diff_p_i(GCLK_p_i),
-      .diff_n_i(GCLK_n_i),
-      .se_o(GCLK_o)
-  );
-  sbb_rx_wrapper GRSTB_rx (
-      .diff_p_i(GRSTB_p_i),
-      .diff_n_i(GRSTB_n_i),
-      .se_o(GRSTB_o)
-  );
-  sbb_rx_wrapper SCWR_rx (
-      .diff_p_i(SCWR_p_i),
-      .diff_n_i(SCWR_n_i),
-      .se_o(SCWR_o)
-  );
-  sbb_tx_wrapper SCRD_tx (
-      .se_i(SCRD_i),
-      .diff_p_o(SCRD_p_o),
-      .diff_n_o(SCRD_n_o)
-  );
 
   wire sbb_clk_p, sbb_clk_n;
   assign t_sbb_clk_p_o = sbb_clk_p;

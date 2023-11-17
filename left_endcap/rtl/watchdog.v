@@ -28,7 +28,7 @@ module watchdog (
     input clk_i,
     input rst_i,
     input enable_i,
-    input [5:0] lock_gwt_psi_i,
+    input [5:0] gwt_psi_ready_i,
     input [5:0] enable_gwt_psi_i,
     input [143:0] lock_dagg_i,
     input [143:0] enable_channel_dagg_i,
@@ -51,7 +51,7 @@ module watchdog (
         if (!enable_i || rst_i) begin
           rst_gwt_psi[i] <= #1 0;
           cnt_gwt[i] <= #1 0;
-        end else if ((lock_gwt_psi_i[i] != 1) && enable_gwt_psi_i[i]) begin
+        end else if ((gwt_psi_ready_i[i] != 1) && enable_gwt_psi_i[i]) begin
           if (cnt_gwt[i]) begin
             rst_gwt_psi[i] <= #1 1;
             cnt_gwt[i] <= #1 0;

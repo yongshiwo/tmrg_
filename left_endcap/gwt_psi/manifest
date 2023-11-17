@@ -13,33 +13,49 @@ load("../../tools/tpsco65isc_base/tmake_tpsco65isc") # load tpsco65isc library m
 use("tmrg")
 use("sim")
 
+model_files = [
+    "model/Analog_unit_PSI_1_VG.sv",
+    "model/BGR_LDO_1_VG.sv",
+    "model/GWT_PSI_5_VG.sv",
+    "model/PLL_PSI_2_VG.sv",
+]
+
 rtl_files = [
     "inc/ni_generic_defines.vh",
     "rtl/ni_dff_cell_wrp_m.v",
-    "rtl/ni_digital_if_m.v",
     "rtl/ni_dly_cell_wrp_m.v",
-    "rtl/ni_gwt_psi_m.v",
     "rtl/ni_lock_det_m.v",
     "rtl/ni_stream_afifo_m.v",
     "rtl/ni_su_dll_m.v",
     "rtl/ni_sync_l2l_m.v",
     "rtl/ni_sync_rst_m.v",
+    "rtl/ni_digital_if_m.v",
+    "rtl/ni_gwt_psi_m.v",
 ]
 
-model_files = [
-    "model/Analog_unit_PSI_1_VG.sv",
-    "model/BGR_LDO_1_VG.sv",
-    "model/GWT_PSI_5_VG.sv",
-    "model/GWTFifo.sv",
-    "model/GWTSerializer.sv",
-    "model/PLL_PSI_2_VG.sv",
-]
+l_files = {
+    "TYP":   "liberty/gwt_psi_typ.lib",
+    "MAX":   "liberty/gwt_psi_max.lib",
+    "MIN":   "liberty/gwt_psi_min.lib",
+    "SKEW1": "liberty/gwt_psi_skew1.lib",
+    "SKEW2": "liberty/gwt_psi_skew2.lib",
+}
+
+lib(
+    name= "gwt_psi_analog",
+    v_files=model_files,
+    lib_files=l_files,
+    layout_info="oa/gwt_psi_analog"
+)
 
 target(
     name="gwt_psi",
     top="gwt_psi",
-    rtl_files=rtl_files + model_files,
-    libs=["STD_13T_DFM_1P2V_LVT"]
+    rtl_files=rtl_files,
+    libs=[
+        "STD_13T_DFM_1P2V_LVT",
+        "gwt_psi_analog",
+        ],
 )
 
 env(
@@ -52,25 +68,19 @@ test(
     name="sanity_test",
     includes=["gwt_psi_base_env"],
     vrf_files=["vrf/verilog/ni_gwt_psi_tb.sv"],
-    vrf_defines=["FUNCTIONAL",],
+    vrf_defines=["FUNCTIONAL"],
     default_sim="xcelium"
 )
 
 # library creation for top integration
 try:
-    v_files = model_files
-    l_files = {
-        "TYP":   "liberty/gwt_psi_typ.lib",
-        "MAX":   "liberty/gwt_psi_max.lib",
-        "MIN":   "liberty/gwt_psi_min.lib",
-        "SKEW1": "liberty/gwt_psi_skew1.lib",
-        "SKEW2": "liberty/gwt_psi_skew2.lib",
-    }
+    v_files = model_files+rtl_files
+    
     lib(
-        name= "gwt_psi_blackbox",
+        name= "gwt_psi",
         v_files=v_files,
         lib_files=l_files,
-        layout_info="oa/gwt_psi_blackbox"
+        layout_info="oa/gwt_psi"
     )
 except (
         exceptions.TmakeFileError,
