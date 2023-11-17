@@ -1,7 +1,7 @@
 
 /* *****************************************************************************
- *  ER2SC                                                                      *
- *  Copyright (C) 2023 ER2SC design team, CERN                                 *
+ *  MOSAIX                                                                     *
+ *  Copyright (C) 2023 MOSAIX design team, CERN                                *
  *                                                                             *
  *  This IP block is free for HEP experiments and other scientific research    *
  *  purposes. Commercial exploitation of a chip containing the IP is not       *
