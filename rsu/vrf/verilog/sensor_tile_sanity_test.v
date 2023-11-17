@@ -3,7 +3,6 @@
 
 module sensor_tile_sanity_test;
 
-
   localparam NumberOfDoubleCols = 18;
   localparam NumberOfRows = 478;
   localparam FifoDepth = 160;
@@ -89,14 +88,17 @@ module sensor_tile_sanity_test;
       .ubias_mon_curr_mon_io(ubias_mon_curr_mon_io)
   );
 
+  reg tb_tile_rx_rst;
   initial begin
     sbb_addr = 3;
     sbb_rst_bar = 0;
     sbb_scwr = 0;
     tile_pm_en_switch = 3'b111;
+    tb_tile_rx_rst = 1;
 
     repeat (10) @(posedge clk2M5);
     sbb_rst_bar = 1;
+    tb_tile_rx_rst = 0;
 
     repeat (10) @(posedge clk2M5);
     sbb_rst_bar = 1;
@@ -105,6 +107,16 @@ module sensor_tile_sanity_test;
     $finish();
 
   end
+
+  // receiver
+  wire tb_tile_rx_lock;
+  tb_tile_rx tb_tile_rx_inst (
+      .clk160M(clk160M),
+      .rst_i  (tb_tile_rx_rst),
+      .data_i (sbb_tx_data_p),
+      .lock_o (tb_tile_rx_lock)
+  );
+  final assert (tb_tile_rx_lock);  // only checks that at the end of time simulation it is '1'
 
 
 endmodule

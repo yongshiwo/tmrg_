@@ -24,12 +24,19 @@
 ********************************************************************************/
 
 
-module tb_tile_rx (
+module tb_tile_rx #(
+    parameter Filename = "tb_tile_rx.txt"
+) (
     input  wire clk160M,
     input  wire data_i,
     input  wire rst_i,
     output wire lock_o
 );
+
+  string filename_ = $sformatf("%s", Filename);
+
+  wire   data_i_;
+  assign data_i_ = data_i === 1'bx ? $urandom() : data_i;
 
   // frame alignment management
   reg  skip_cycle = 0;
@@ -55,7 +62,7 @@ module tb_tile_rx (
   reg load_16b = 0;
   always @(posedge clk160M)
     if (rst_i) rec_data <= 0;
-    else rec_data <= {rec_data, data_i};
+    else rec_data <= {rec_data, data_i_};
   always @(posedge clk40M) begin
     rs_data  <= rec_data;
     load_16b <= 1;
@@ -105,11 +112,13 @@ module tb_tile_rx (
 
   // store non-idles from tile into rx_msg
   mailbox rx_msg_mbx = new();
+  integer rx_msg_mbx_size;
   initial begin
     forever begin
       @(negedge load_16b);
       if (lock) begin
         if (rs_idle == 0) rx_msg_mbx.put(rs_data);
+        rx_msg_mbx_size = rx_msg_mbx.num();
       end
     end
   end
@@ -118,23 +127,23 @@ module tb_tile_rx (
   reg [15:0] rx_msg;
   integer rx_msg_fwrite;
   initial begin
-    rx_msg_fwrite = $fopen("tile_rx_msgs.txt", "w");
+    rx_msg_fwrite = $fopen(filename_, "w");
     forever begin
       rx_msg_mbx.get(rx_msg);  //blocking
       $fwrite(rx_msg_fwrite, "%h\n", rx_msg);  // save to file for post processing?
 
       if (rx_msg[15:13] == MSBTileHeader) begin
-        $write("MSBTileHeader  : %16b", rx_msg);
+        $write("[%s] MSBTileHeader  : %16b", filename_, rx_msg);
         $write(" : IntgCounter : %3d", rx_msg[12:5]);
         $write(" : Empty : %4b", rx_msg[4:1]);
         $write(" : DataLost : %1b", rx_msg[0]);
         $write("\n");
 
-        if (rx_msg[0]) $warning("*E* Data lost");
+        if (rx_msg[0]) $warning("[%s] : *E* Data lost", filename_);
       end
 
       if (rx_msg[15:13] == MSBTileTrailer) begin
-        $write("MSBTileTrailer : %16b", rx_msg);
+        $write("[%s] MSBTileTrailer : %16b", filename_, rx_msg);
         $write(" : Checksum : %8b", rx_msg[12:5]);
         $write(" : Reserved : %3b", rx_msg[4:2]);
         $write(" : Reserved : %2b", rx_msg[1:0]);
@@ -148,14 +157,14 @@ module tb_tile_rx (
       end
 
       if (rx_msg[15:13] == MSBRegionHeader) begin
-        $write("MSBRegionHeader: %16b", rx_msg);
+        $write("[%s] MSBRegionHeader: %16b", filename_, rx_msg);
         $write(" : Region : %1d", rx_msg[12:11]);
         $write(" : Reserved : %d", rx_msg[10:0]);
         $write("\n");
       end
 
       if (rx_msg[15] == MSBData) begin
-        $write("MSBData        : %b", rx_msg);
+        $write("[%s] MSBData        : %b", filename_, rx_msg);
         $write(" : Row : %3d", rx_msg[14:6]);
         $write(" : Column : %3d", rx_msg[5:0]);
         $write("\n");

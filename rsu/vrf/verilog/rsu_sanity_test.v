@@ -211,13 +211,17 @@ module rsu_sanity_test;
   );
 
   assign t_sbb_clk_i = clk160M;
-  assign b_sbb_clk_i = clk160M;
+  assign b_sbb_clk_i = ~clk160M;
+  reg tb_tile_rx_rst;
+
+  assign t_sbb_sync_i = clk_2u_clk;
+  assign b_sbb_sync_i = ~clk_2u_clk;
 
 
   initial begin
+    tb_tile_rx_rst = 1;
     t_sbb_addr_i = 4'd7;
     t_sbb_rst_bar_i = 0;
-    t_sbb_sync_i = 0;
     t_sbb_scwr_i = 0;
     t_sbb_scrd_i = 0;
     t_sbb_tx_data_i = 72'd0;
@@ -229,7 +233,6 @@ module rsu_sanity_test;
 
     b_sbb_addr_i = 4'd7;
     b_sbb_rst_bar_i = 0;
-    b_sbb_sync_i = 0;
     b_sbb_scwr_i = 0;
     b_sbb_scrd_i = 0;
     b_sbb_tx_data_i = 72'd0;
@@ -240,6 +243,7 @@ module rsu_sanity_test;
     b_pm_sc_data_from_rec_side_i = 0;
 
     repeat (10) @(posedge clk2M5);
+    tb_tile_rx_rst  = 0;
     t_sbb_rst_bar_i = 1;
     b_sbb_rst_bar_i = 1;
     t_pm_sc_rst_i   = 0;
@@ -249,6 +253,35 @@ module rsu_sanity_test;
     $finish();
 
   end
+
+  // tile receivers
+  wire [5:0] tb_t_tile_rx_lock, tb_b_tile_rx_lock;
+  generate
+    for (genvar i = 0; i < 6; i = i + 1) begin : gen_tb_tile_rx
+      tb_tile_rx #(
+          .Filename($sformatf("t_tb_tile_rx_%0d.txt", i))
+      ) t_tb_tile_rx_inst (
+          .clk160M(clk160M),
+          .rst_i  (tb_tile_rx_rst),
+          .data_i (t_sbb_tx_data_p_o[i]),
+          .lock_o (tb_t_tile_rx_lock[i])
+      );
+
+      tb_tile_rx #(
+          .Filename($sformatf("b_tb_tile_rx_%0d.txt", i))
+      ) b_tb_tile_rx_inst (
+          .clk160M(clk160M),
+          .rst_i  (tb_tile_rx_rst),
+          .data_i (b_sbb_tx_data_p_o[i]),
+          .lock_o (tb_b_tile_rx_lock[i])
+      );
+      final
+        assert (tb_t_tile_rx_lock[i]);  // only checks that at the end of time simulation it is '1'
+      final
+        assert (tb_b_tile_rx_lock[i]);  // only checks that at the end of time simulation it is '1'
+
+    end
+  endgenerate
 
 
 endmodule

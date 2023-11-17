@@ -56,7 +56,10 @@ test(
 test(
     name="sanity_test",
     includes=["sensor_tile_base_env"],
-    vrf_files=["vrf/verilog/sensor_tile_sanity_test.v"],
+    vrf_files=[
+        "vrf/verilog/sensor_tile_sanity_test.v",
+        "../periphery/vrf/verilog/tb_tile_rx.v",
+        ],
     default_sim="xcelium"
 )
 ## #####################################################################
@@ -117,7 +120,10 @@ for target_type in ["rsu", "rsufp"]:
     test(
         name="sanity_test",
         includes=[target_type + "_base_env"],
-        vrf_files=["vrf/verilog/rsu_sanity_test.v"],
+        vrf_files=[
+            "vrf/verilog/rsu_sanity_test.v",
+            "../periphery/vrf/verilog/tb_tile_rx.v",
+            ],
         default_sim="xcelium"
     )
 
