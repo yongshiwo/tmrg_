@@ -111,7 +111,10 @@ for target_type in  [
             name="sanity_test",
             includes=[target_type+"_base_env"],
             vrf_defines=[target_type.upper()],
-            vrf_files=["vrf/verilog/mosaix_sanity_test.v"],
+            vrf_files=[
+                "vrf/verilog/mosaix_sanity_test.v",
+                "../periphery/vrf/verilog/tb_tile_rx.v"
+                ],
             default_sim="xcelium",
         )
         # ############################################################

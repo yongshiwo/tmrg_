@@ -1,6 +1,6 @@
 module compilation_test;
   initial begin
-    #10us;
+    #1us;
     $finish();
   end
 endmodule

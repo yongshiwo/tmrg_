@@ -53,62 +53,62 @@ module `LEC_MOD_NAME
     output wire SCRD_n_o,
 
     // top mosaix connections
-    output wire [ 3:0] t_sbb_addr_p_o,     // static address, all tie-lows
-    output wire [ 3:0] t_sbb_addr_n_o,     // static address, all tie-lows
+    output wire [ 4:0] t_sbb_addr_p_o,     // static address, all tie-lows
+    output wire [ 4:0] t_sbb_addr_n_o,     // static address, all tie-lows
     output wire        t_sbb_clk_p_o,      // 160 MHz clock, differential
     output wire        t_sbb_clk_n_o,      // 160 MHz clock, differential
     output wire        t_sbb_rst_bar_p_o,  // quasi-static, reset bar
     output wire        t_sbb_rst_bar_n_o,  // quasi-static, reset bar
     output wire        t_sbb_sync_p_o,     // very slow clock (>1us), async
     output wire        t_sbb_sync_n_o,     // very slow clock (>1us), async
-    output wire        t_sbb_scclk_p_o,    // slow control clock, 2.5 MHz
-    output wire        t_sbb_scclk_n_o,    // slow control clock, 2.5 MHz
     output wire        t_sbb_scwr_p_o,     // slow control write, 2.5 Mbps
     output wire        t_sbb_scwr_n_o,     // slow control write, 2.5 Mbps
     input  wire        t_sbb_scrd_p_i,     // slow control write
     input  wire        t_sbb_scrd_n_i,     // slow control write
     input  wire [71:0] t_sbb_tx_data_p_i,  // 2x72 160Mbps link
     input  wire [71:0] t_sbb_tx_data_n_i,  // 2x72 160Mbps link
-    output wire        t_sbb_pmclk_p_o,    // 2.5 MHz clock
-    output wire        t_sbb_pmclk_n_o,    // 2.5 MHz clock
-    output wire        t_sbb_pmrstb_p_o,   // quasi-static, reset bar
-    output wire        t_sbb_pmrstb_n_o,   // quasi-static, reset bar
-    output wire        t_sbb_pmwr_p_o,     // slow control write, 2.5 Mbps
-    output wire        t_sbb_pmwr_n_o,     // slow control write, 2.5 Mbps
-    input  wire        t_sbb_pmrd_p_i,     // slow control read, 2.5 Mbps
-    input  wire        t_sbb_pmrd_n_i,     // slow control read, 2.5 Mbps
+    output wire t_pm_sc_rst_o,                 // power management slow control
+    output wire t_pm_sc_clk_o,                 // power management slow control
+    output wire [1:0] t_pm_sc_ctr_o,           // power management slow control
+    output wire t_pm_sc_data_from_lec_side_o,  // power management slow control
+    input wire  t_pm_sc_data_from_rec_side_i,  // power management slow control
+    inout wire t_ubias_mon_volt_mon_io, // global monitoring for ubias
+    inout wire t_ubias_mon_curr_mon_io, // global monitoring for ubias
 
     // bottom mosaix connections
-    output wire [   3:0] b_sbb_addr_p_o,     // static address, all tie-lows
-    output wire [   3:0] b_sbb_addr_n_o,     // static address, all tie-lows
+    output wire [   4:0] b_sbb_addr_p_o,     // static address, all tie-lows
+    output wire [   4:0] b_sbb_addr_n_o,     // static address, all tie-lows
     output wire          b_sbb_clk_p_o,      // 160 MHz clock, differential
     output wire          b_sbb_clk_n_o,      // 160 MHz clock, differential
     output wire          b_sbb_rst_bar_p_o,  // quasi-static, reset bar
     output wire          b_sbb_rst_bar_n_o,  // quasi-static, reset bar
     output wire          b_sbb_sync_p_o,     // very slow clock (>1us), async
     output wire          b_sbb_sync_n_o,     // very slow clock (>1us), async
-    output wire          b_sbb_scclk_p_o,    // slow control clock, 2.5 MHz
-    output wire          b_sbb_scclk_n_o,    // slow control clock, 2.5 MHz
     output wire          b_sbb_scwr_p_o,     // slow control write, 2.5 Mbps
     output wire          b_sbb_scwr_n_o,     // slow control write, 2.5 Mbps
     input  wire          b_sbb_scrd_p_i,     // slow control write
     input  wire          b_sbb_scrd_n_i,     // slow control write
     input  wire [72-1:0] b_sbb_tx_data_p_i,  // 2x72 160Mbps link
     input  wire [72-1:0] b_sbb_tx_data_n_i,  // 2x72 160Mbps link
-    output wire          b_sbb_pmclk_p_o,    // 2.5 MHz clock
-    output wire          b_sbb_pmclk_n_o,    // 2.5 MHz clock
-    output wire          b_sbb_pmrstb_p_o,   // quasi-static, reset bar
-    output wire          b_sbb_pmrstb_n_o,   // quasi-static, reset bar
-    output wire          b_sbb_pmwr_p_o,     // slow control write, 2.5 Mbps
-    output wire          b_sbb_pmwr_n_o,     // slow control write, 2.5 Mbps
-    input  wire          b_sbb_pmrd_p_i,     // slow control read, 2.5 Mbps
-    input  wire          b_sbb_pmrd_n_i      // slow control read, 2.5 Mbps
+    output wire b_pm_sc_rst_o,                 // power management slow control
+    output wire b_pm_sc_clk_o,                 // power management slow control
+    output wire [1:0] b_pm_sc_ctr_o,           // power management slow control
+    output wire b_pm_sc_data_from_lec_side_o,  // power management slow control
+    input wire  b_pm_sc_data_from_rec_side_i,  // power management slow control
+    inout wire b_ubias_mon_volt_mon_io, // global monitoring for ubias
+    inout wire b_ubias_mon_curr_mon_io // global monitoring for ubias
 );
 
 `ifndef LEC_CREATE_BLACKBOX
+  // *TODO* remove when lec_core is updated
+  assign HSDATATOP_p_o[3] = 1'b0;
+  assign HSDATATOP_n_o[3] = 1'b1;
+  assign HSDATABOT_p_o[3] = 1'b0;
+  assign HSDATABOT_n_o[3] = 1'b1;
+
   lec_core lec_core_inst (
-      .HSDATATOP_p_o(HSDATATOP_p_o),
-      .HSDATATOP_n_o(HSDATATOP_n_o),
+      .HSDATATOP_p_o(HSDATATOP_p_o[2:0]),
+      .HSDATATOP_n_o(HSDATATOP_n_o[2:0]),
       .PMWR_p_i(PMWR_p_i),
       .PMWR_n_i(PMWR_n_i),
       .PMRD_p_o(PMRD_p_o),
@@ -123,8 +123,8 @@ module `LEC_MOD_NAME
       .SCWR_n_i(SCWR_n_i),
       .SCRD_p_o(SCRD_p_o),
       .SCRD_n_o(SCRD_n_o),
-      .HSDATABOT_p_o(HSDATABOT_p_o),
-      .HSDATABOT_n_o(HSDATABOT_n_o),
+      .HSDATABOT_p_o(HSDATABOT_p_o[2:0]),
+      .HSDATABOT_n_o(HSDATABOT_n_o[2:0]),
 
       // top mosaix connections
       .t_sbb_addr_p_o(t_sbb_addr_p_o),
@@ -135,8 +135,8 @@ module `LEC_MOD_NAME
       .t_sbb_rst_bar_n_o(t_sbb_rst_bar_n_o),
       .t_sbb_sync_p_o(t_sbb_sync_p_o),
       .t_sbb_sync_n_o(t_sbb_sync_n_o),
-      .t_sbb_scclk_p_o(t_sbb_scclk_p_o),
-      .t_sbb_scclk_n_o(t_sbb_scclk_n_o),
+      .t_sbb_scclk_p_o(),
+      .t_sbb_scclk_n_o(),
       .t_sbb_scwr_p_o(t_sbb_scwr_p_o),
       .t_sbb_scwr_n_o(t_sbb_scwr_n_o),
       .t_sbb_scrd_p_i(t_sbb_scrd_p_i),
@@ -149,8 +149,8 @@ module `LEC_MOD_NAME
       .t_sbb_pmrstb_n_o(t_sbb_pmrstb_n_o),
       .t_sbb_pmwr_p_o(t_sbb_pmwr_p_o),
       .t_sbb_pmwr_n_o(t_sbb_pmwr_n_o),
-      .t_sbb_pmrd_p_i(t_sbb_pmrd_p_i),
-      .t_sbb_pmrd_n_i(t_sbb_pmrd_n_i),
+      .t_sbb_pmrd_p_i(1'b0),
+      .t_sbb_pmrd_n_i(1'b1),
 
       // bottom mosaix connections
       .b_sbb_addr_p_o(b_sbb_addr_p_o),
@@ -161,8 +161,8 @@ module `LEC_MOD_NAME
       .b_sbb_rst_bar_n_o(b_sbb_rst_bar_n_o),
       .b_sbb_sync_p_o(b_sbb_sync_p_o),
       .b_sbb_sync_n_o(b_sbb_sync_n_o),
-      .b_sbb_scclk_p_o(b_sbb_scclk_p_o),
-      .b_sbb_scclk_n_o(b_sbb_scclk_n_o),
+      .b_sbb_scclk_p_o(),
+      .b_sbb_scclk_n_o(),
       .b_sbb_scwr_p_o(b_sbb_scwr_p_o),
       .b_sbb_scwr_n_o(b_sbb_scwr_n_o),
       .b_sbb_scrd_p_i(b_sbb_scrd_p_i),
@@ -175,8 +175,8 @@ module `LEC_MOD_NAME
       .b_sbb_pmrstb_n_o(b_sbb_pmrstb_n_o),
       .b_sbb_pmwr_p_o(b_sbb_pmwr_p_o),
       .b_sbb_pmwr_n_o(b_sbb_pmwr_n_o),
-      .b_sbb_pmrd_p_i(b_sbb_pmrd_p_i),
-      .b_sbb_pmrd_n_i(b_sbb_pmrd_n_i)
+      .b_sbb_pmrd_p_i(1'b0),
+      .b_sbb_pmrd_n_i(1'b1)
   );
 `endif
 

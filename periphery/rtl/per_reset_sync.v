@@ -22,7 +22,7 @@
 
 
 
-module reset_sync (  //async reset sync release
+module per_reset_sync (  //async reset sync release
     input  wire clk_i,
     input  wire async_reset_b_i,
     output wire sync_reset_o

@@ -204,7 +204,7 @@ module periphery #(
   // ////////////////////////////////////////////////////////////////
   // reset synchronizer
   // accepts async reset-low, generates sync-release reset high
-  reset_sync reset_sync_clk (
+  per_reset_sync reset_sync_clk (
       .clk_i(clk_40Mbase),
       .async_reset_b_i(rst_bar),
       .sync_reset_o(rst)

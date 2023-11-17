@@ -103,18 +103,16 @@ tests = {
     "mosaix": [
         {
             "dir": "mosaix",
-            "cmd": "tmake -t sanity_test sensor_tile-vrf",
+            "cmd": "tmake -t sanity_test smosaix_rtl-vrf",
             "simulator_options": {"icarus": "-g2012", "questa": "-mfcu"},
-            "info": "sensor_tile sanity_test",
+            "info": "smosaix_rtl (1x RSU) sanity_test",
         },
-        # waiting for LEC @Piotr
-        # {
-        #    "dir": "mosaix",
-        #    "cmd": "tmake -t sanity_test mosaix-vrf",
-        #    "simulator_options": {"icarus": "-g2012", "questa": "-mfcu"},
-        #    "info": "mosaix sanity_test",
-        # },
-        # missing tmr test
+        {
+            "dir": "mosaix",
+            "cmd": "tmake -t sanity_test mosaix_rtl-vrf",
+            "simulator_options": {"icarus": "-g2012", "questa": "-mfcu"},
+            "info": "mosaix_rtl (12x RSU) sanity_test",
+        },
     ],
     "uvm": [
         # {

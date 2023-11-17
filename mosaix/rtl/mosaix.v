@@ -99,55 +99,49 @@ module `MOSAIX_MOD_NAME
 );
 
   // wire definition
-  wire [3:0] t_sbb_addr_p[`NR_RSU+1];
-  wire [3:0] t_sbb_addr_n[`NR_RSU+1];
+  wire [`NR_RSU:0][4:0] t_sbb_addr_p;
+  wire [`NR_RSU:0][4:0] t_sbb_addr_n;
   wire [`NR_RSU:0] t_sbb_clk_p;
   wire [`NR_RSU:0] t_sbb_clk_n;
   wire [`NR_RSU:0] t_sbb_rst_bar_p;
   wire [`NR_RSU:0] t_sbb_rst_bar_n;
   wire [`NR_RSU:0] t_sbb_sync_p;
   wire [`NR_RSU:0] t_sbb_sync_n;
-  wire [`NR_RSU:0] t_sbb_scclk_p;
-  wire [`NR_RSU:0] t_sbb_scclk_n;
   wire [`NR_RSU:0] t_sbb_scwr_p;
   wire [`NR_RSU:0] t_sbb_scwr_n;
   wire [`NR_RSU:0] t_sbb_scrd_p;
   wire [`NR_RSU:0] t_sbb_scrd_n;
-  wire [71:0] t_sbb_tx_data_p[`NR_RSU+1];
-  wire [71:0] t_sbb_tx_data_n[`NR_RSU+1];
-  wire [`NR_RSU:0] t_sbb_pmclk_p;
-  wire [`NR_RSU:0] t_sbb_pmclk_n;
-  wire [`NR_RSU:0] t_sbb_pmrstb_p;
-  wire [`NR_RSU:0] t_sbb_pmrstb_n;
-  wire [`NR_RSU:0] t_sbb_pmwr_p;
-  wire [`NR_RSU:0] t_sbb_pmwr_n;
-  wire [`NR_RSU:0] t_sbb_pmrd_p;
-  wire [`NR_RSU:0] t_sbb_pmrd_n;
+  wire [`NR_RSU:0][71:0] t_sbb_tx_data_p;
+  wire [`NR_RSU:0][71:0] t_sbb_tx_data_n;
+  wire [`NR_RSU:0] t_pm_sc_rst;
+  wire [`NR_RSU:0] t_pm_sc_clk;
+  wire [`NR_RSU:0][1:0] t_pm_sc_ctr;
+  wire [`NR_RSU:0] t_pm_sc_data_from_lec_side;
+  wire [`NR_RSU:0] t_pm_sc_data_from_rec_side;
+  wire t_ubias_mon_volt_mon;
+  wire t_ubias_mon_curr_mon;
 
-  wire [3:0] b_sbb_addr_p[`NR_RSU+1];
-  wire [3:0] b_sbb_addr_n[`NR_RSU+1];
+  wire [`NR_RSU:0][4:0] b_sbb_addr_p;
+  wire [`NR_RSU:0][4:0] b_sbb_addr_n;
   wire [`NR_RSU:0] b_sbb_clk_p;
   wire [`NR_RSU:0] b_sbb_clk_n;
   wire [`NR_RSU:0] b_sbb_rst_bar_p;
   wire [`NR_RSU:0] b_sbb_rst_bar_n;
   wire [`NR_RSU:0] b_sbb_sync_p;
   wire [`NR_RSU:0] b_sbb_sync_n;
-  wire [`NR_RSU:0] b_sbb_scclk_p;
-  wire [`NR_RSU:0] b_sbb_scclk_n;
   wire [`NR_RSU:0] b_sbb_scwr_p;
   wire [`NR_RSU:0] b_sbb_scwr_n;
   wire [`NR_RSU:0] b_sbb_scrd_p;
   wire [`NR_RSU:0] b_sbb_scrd_n;
-  wire [71:0] b_sbb_tx_data_p[`NR_RSU+1];
-  wire [71:0] b_sbb_tx_data_n[`NR_RSU+1];
-  wire [`NR_RSU:0] b_sbb_pmclk_p;
-  wire [`NR_RSU:0] b_sbb_pmclk_n;
-  wire [`NR_RSU:0] b_sbb_pmrstb_p;
-  wire [`NR_RSU:0] b_sbb_pmrstb_n;
-  wire [`NR_RSU:0] b_sbb_pmwr_p;
-  wire [`NR_RSU:0] b_sbb_pmwr_n;
-  wire [`NR_RSU:0] b_sbb_pmrd_p;
-  wire [`NR_RSU:0] b_sbb_pmrd_n;
+  wire [`NR_RSU:0][71:0] b_sbb_tx_data_p;
+  wire [`NR_RSU:0][71:0] b_sbb_tx_data_n;
+  wire [`NR_RSU:0] b_pm_sc_rst;
+  wire [`NR_RSU:0] b_pm_sc_clk;
+  wire [`NR_RSU:0][1:0] b_pm_sc_ctr;
+  wire [`NR_RSU:0] b_pm_sc_data_from_lec_side;
+  wire [`NR_RSU:0] b_pm_sc_data_from_rec_side;
+  wire b_ubias_mon_volt_mon;
+  wire b_ubias_mon_curr_mon;
 
 
   `LEC_MOD_NAME lec_inst (
@@ -180,22 +174,19 @@ module `MOSAIX_MOD_NAME
       .t_sbb_rst_bar_n_o(t_sbb_rst_bar_n[0]),
       .t_sbb_sync_p_o(t_sbb_sync_p[0]),
       .t_sbb_sync_n_o(t_sbb_sync_n[0]),
-      .t_sbb_scclk_p_o(t_sbb_scclk_p[0]),
-      .t_sbb_scclk_n_o(t_sbb_scclk_n[0]),
       .t_sbb_scwr_p_o(t_sbb_scwr_p[0]),
       .t_sbb_scwr_n_o(t_sbb_scwr_n[0]),
       .t_sbb_scrd_p_i(t_sbb_scrd_p[0]),
       .t_sbb_scrd_n_i(t_sbb_scrd_n[0]),
       .t_sbb_tx_data_p_i(t_sbb_tx_data_p[0]),
       .t_sbb_tx_data_n_i(t_sbb_tx_data_n[0]),
-      .t_sbb_pmclk_p_o(t_sbb_pmclk_p[0]),
-      .t_sbb_pmclk_n_o(t_sbb_pmclk_n[0]),
-      .t_sbb_pmrstb_p_o(t_sbb_pmrstb_p[0]),
-      .t_sbb_pmrstb_n_o(t_sbb_pmrstb_n[0]),
-      .t_sbb_pmwr_p_o(t_sbb_pmwr_p[0]),
-      .t_sbb_pmwr_n_o(t_sbb_pmwr_n[0]),
-      .t_sbb_pmrd_p_i(t_sbb_pmrd_p[0]),
-      .t_sbb_pmrd_n_i(t_sbb_pmrd_n[0]),
+      .t_pm_sc_rst_o(t_pm_sc_rst[0]),
+      .t_pm_sc_clk_o(t_pm_sc_clk[0]),
+      .t_pm_sc_ctr_o(t_pm_sc_ctr[0]),
+      .t_pm_sc_data_from_lec_side_o(t_pm_sc_data_from_lec_side[0]),
+      .t_pm_sc_data_from_rec_side_i(t_pm_sc_data_from_rec_side[0]),
+      .t_ubias_mon_volt_mon_io(t_ubias_mon_volt_mon),
+      .t_ubias_mon_curr_mon_io(t_ubias_mon_curr_mon),
 
       // bottom mosaix
       .b_sbb_addr_p_o(b_sbb_addr_p[0]),
@@ -206,25 +197,22 @@ module `MOSAIX_MOD_NAME
       .b_sbb_rst_bar_n_o(b_sbb_rst_bar_n[0]),
       .b_sbb_sync_p_o(b_sbb_sync_p[0]),
       .b_sbb_sync_n_o(b_sbb_sync_n[0]),
-      .b_sbb_scclk_p_o(b_sbb_scclk_p[0]),
-      .b_sbb_scclk_n_o(b_sbb_scclk_n[0]),
       .b_sbb_scwr_p_o(b_sbb_scwr_p[0]),
       .b_sbb_scwr_n_o(b_sbb_scwr_n[0]),
       .b_sbb_scrd_p_i(b_sbb_scrd_p[0]),
       .b_sbb_scrd_n_i(b_sbb_scrd_n[0]),
       .b_sbb_tx_data_p_i(b_sbb_tx_data_p[0]),
       .b_sbb_tx_data_n_i(b_sbb_tx_data_n[0]),
-      .b_sbb_pmclk_p_o(b_sbb_pmclk_p[0]),
-      .b_sbb_pmclk_n_o(b_sbb_pmclk_n[0]),
-      .b_sbb_pmrstb_p_o(b_sbb_pmrstb_p[0]),
-      .b_sbb_pmrstb_n_o(b_sbb_pmrstb_n[0]),
-      .b_sbb_pmwr_p_o(b_sbb_pmwr_p[0]),
-      .b_sbb_pmwr_n_o(b_sbb_pmwr_n[0]),
-      .b_sbb_pmrd_p_i(b_sbb_pmrd_p[0]),
-      .b_sbb_pmrd_n_i(b_sbb_pmrd_n[0])
+      .b_pm_sc_rst_o(b_pm_sc_rst[0]),
+      .b_pm_sc_clk_o(b_pm_sc_clk[0]),
+      .b_pm_sc_ctr_o(b_pm_sc_ctr[0]),
+      .b_pm_sc_data_from_lec_side_o(b_pm_sc_data_from_lec_side[0]),
+      .b_pm_sc_data_from_rec_side_i(b_pm_sc_data_from_rec_side[0]),
+      .b_ubias_mon_volt_mon_io(b_ubias_mon_volt_mon),
+      .b_ubias_mon_curr_mon_io(b_ubias_mon_curr_mon)
   );
 
-  `define RSU(mod_name, index) \
+  `define RSU_MOD(mod_name, index) \
       mod_name rsu_inst_``index (\
       .t_sbb_addr_p_i(t_sbb_addr_p[index]),\
       .t_sbb_addr_n_i(t_sbb_addr_n[index]),\
@@ -242,10 +230,6 @@ module `MOSAIX_MOD_NAME
       .t_sbb_sync_n_i(t_sbb_sync_n[index]),\
       .t_sbb_sync_p_o(t_sbb_sync_p[index+1]),\
       .t_sbb_sync_n_o(t_sbb_sync_n[index+1]),\
-      .t_sbb_scclk_p_i(t_sbb_scclk_p[index]),\
-      .t_sbb_scclk_n_i(t_sbb_scclk_n[index]),\
-      .t_sbb_scclk_p_o(t_sbb_scclk_p[index+1]),\
-      .t_sbb_scclk_n_o(t_sbb_scclk_n[index+1]),\
       .t_sbb_scwr_p_i(t_sbb_scwr_p[index]),\
       .t_sbb_scwr_n_i(t_sbb_scwr_n[index]),\
       .t_sbb_scwr_p_o(t_sbb_scwr_p[index+1]),\
@@ -258,26 +242,22 @@ module `MOSAIX_MOD_NAME
       .t_sbb_tx_data_n_o(t_sbb_tx_data_n[index]),\
       .t_sbb_tx_data_p_i(t_sbb_tx_data_p[index+1]),\
       .t_sbb_tx_data_n_i(t_sbb_tx_data_n[index+1]),\
-      .t_sbb_pmclk_p_i(t_sbb_pmclk_p[index]),\
-      .t_sbb_pmclk_n_i(t_sbb_pmclk_n[index]),\
-      .t_sbb_pmclk_p_o(t_sbb_pmclk_p[index+1]),\
-      .t_sbb_pmclk_n_o(t_sbb_pmclk_n[index+1]),\
-      .t_sbb_pmrstb_p_i(t_sbb_pmrstb_p[index]),\
-      .t_sbb_pmrstb_n_i(t_sbb_pmrstb_n[index]),\
-      .t_sbb_pmrstb_p_o(t_sbb_pmrstb_p[index+1]),\
-      .t_sbb_pmrstb_n_o(t_sbb_pmrstb_n[index+1]),\
-      .t_sbb_pmwr_p_i(t_sbb_pmwr_p[index]),\
-      .t_sbb_pmwr_n_i(t_sbb_pmwr_n[index]),\
-      .t_sbb_pmwr_p_o(t_sbb_pmwr_p[index+1]),\
-      .t_sbb_pmwr_n_o(t_sbb_pmwr_n[index+1]),\
-      .t_sbb_pmrd_p_o(t_sbb_pmrd_p[index]),\
-      .t_sbb_pmrd_n_o(t_sbb_pmrd_n[index]),\
-      .t_sbb_pmrd_p_i(t_sbb_pmrd_p[index+1]),\
-      .t_sbb_pmrd_n_i(t_sbb_pmrd_n[index+1]),\
-      .b_sbb_addr_p_i(b_sbb_addr_p[0]),\
-      .b_sbb_addr_n_i(b_sbb_addr_n[0]),\
-      .b_sbb_addr_p_o(b_sbb_addr_p[0+1]),\
-      .b_sbb_addr_n_o(b_sbb_addr_n[0+1]),\
+      .t_pm_sc_rst_i(t_pm_sc_rst[index]),\
+      .t_pm_sc_rst_o(t_pm_sc_rst[index+1]),\
+      .t_pm_sc_clk_i(t_pm_sc_clk[index]),\
+      .t_pm_sc_clk_o(t_pm_sc_clk[index+1]),\
+      .t_pm_sc_ctr_i(t_pm_sc_ctr[index]),\
+      .t_pm_sc_ctr_o(t_pm_sc_ctr[index+1]),\
+      .t_pm_sc_data_from_lec_side_i(t_pm_sc_data_from_lec_side[index+1]),\
+      .t_pm_sc_data_from_lec_side_o(t_pm_sc_data_from_lec_side[index]),\
+      .t_pm_sc_data_from_rec_side_i(t_pm_sc_data_from_rec_side[index]),\
+      .t_pm_sc_data_from_rec_side_o(t_pm_sc_data_from_rec_side[index+1]),\
+      .t_ubias_mon_volt_mon_io(t_ubias_mon_volt_mon),\
+      .t_ubias_mon_curr_mon_io(t_ubias_mon_curr_mon),\
+      .b_sbb_addr_p_i(b_sbb_addr_p[index]),\
+      .b_sbb_addr_n_i(b_sbb_addr_n[index]),\
+      .b_sbb_addr_p_o(b_sbb_addr_p[index+1]),\
+      .b_sbb_addr_n_o(b_sbb_addr_n[index+1]),\
       .b_sbb_clk_p_i(b_sbb_clk_p[index]),\
       .b_sbb_clk_n_i(b_sbb_clk_n[index]),\
       .b_sbb_clk_p_o(b_sbb_clk_p[index+1]),\
@@ -290,10 +270,6 @@ module `MOSAIX_MOD_NAME
       .b_sbb_sync_n_i(b_sbb_sync_n[index]),\
       .b_sbb_sync_p_o(b_sbb_sync_p[index+1]),\
       .b_sbb_sync_n_o(b_sbb_sync_n[index+1]),\
-      .b_sbb_scclk_p_i(b_sbb_scclk_p[index]),\
-      .b_sbb_scclk_n_i(b_sbb_scclk_n[index]),\
-      .b_sbb_scclk_p_o(b_sbb_scclk_p[index+1]),\
-      .b_sbb_scclk_n_o(b_sbb_scclk_n[index+1]),\
       .b_sbb_scwr_p_i(b_sbb_scwr_p[index]),\
       .b_sbb_scwr_n_i(b_sbb_scwr_n[index]),\
       .b_sbb_scwr_p_o(b_sbb_scwr_p[index+1]),\
@@ -306,37 +282,33 @@ module `MOSAIX_MOD_NAME
       .b_sbb_tx_data_n_o(b_sbb_tx_data_n[index]),\
       .b_sbb_tx_data_p_i(b_sbb_tx_data_p[index+1]),\
       .b_sbb_tx_data_n_i(b_sbb_tx_data_n[index+1]),\
-      .b_sbb_pmclk_p_i(b_sbb_pmclk_p[index]),\
-      .b_sbb_pmclk_n_i(b_sbb_pmclk_n[index]),\
-      .b_sbb_pmclk_p_o(b_sbb_pmclk_p[index+1]),\
-      .b_sbb_pmclk_n_o(b_sbb_pmclk_n[index+1]),\
-      .b_sbb_pmrstb_p_i(b_sbb_pmrstb_p[index]),\
-      .b_sbb_pmrstb_n_i(b_sbb_pmrstb_n[index]),\
-      .b_sbb_pmrstb_p_o(b_sbb_pmrstb_p[index+1]),\
-      .b_sbb_pmrstb_n_o(b_sbb_pmrstb_n[index+1]),\
-      .b_sbb_pmwr_p_i(b_sbb_pmwr_p[index]),\
-      .b_sbb_pmwr_n_i(b_sbb_pmwr_n[index]),\
-      .b_sbb_pmwr_p_o(b_sbb_pmwr_p[index+1]),\
-      .b_sbb_pmwr_n_o(b_sbb_pmwr_n[index+1]),\
-      .b_sbb_pmrd_p_o(b_sbb_pmrd_p[index]),\
-      .b_sbb_pmrd_n_o(b_sbb_pmrd_n[index]),\
-      .b_sbb_pmrd_p_i(b_sbb_pmrd_p[index+1]),\
-      .b_sbb_pmrd_n_i(b_sbb_pmrd_n[index+1])\
+      .b_pm_sc_rst_i(b_pm_sc_rst[index]),\
+      .b_pm_sc_rst_o(b_pm_sc_rst[index+1]),\
+      .b_pm_sc_clk_i(b_pm_sc_clk[index]),\
+      .b_pm_sc_clk_o(b_pm_sc_clk[index+1]),\
+      .b_pm_sc_ctr_i(b_pm_sc_ctr[index]),\
+      .b_pm_sc_ctr_o(b_pm_sc_ctr[index+1]),\
+      .b_pm_sc_data_from_lec_side_i(b_pm_sc_data_from_lec_side[index+1]),\
+      .b_pm_sc_data_from_lec_side_o(b_pm_sc_data_from_lec_side[index]),\
+      .b_pm_sc_data_from_rec_side_i(b_pm_sc_data_from_rec_side[index]),\
+      .b_pm_sc_data_from_rec_side_o(b_pm_sc_data_from_rec_side[index+1]),\
+      .b_ubias_mon_volt_mon_io(b_ubias_mon_volt_mon),\
+      .b_ubias_mon_curr_mon_io(b_ubias_mon_curr_mon)\
     );
 
-  `RSU(`RSU_MOD_NAME,0)
+  `RSU_MOD(`RSU_MOD_NAME,0)
   `ifdef RSU12
-    `RSU(`RSU_MOD_NAME,1)
-    `RSU(`RSU_MOD_NAME,2)
-    `RSU(`RSU_MOD_NAME,3)
-    `RSU(`RSU_MOD_NAME,4)
-    `RSU(`RSU_MOD_NAME,5)
-    `RSU(`RSU_MOD_NAME,6)
-    `RSU(`RSU_MOD_NAME,7)
-    `RSU(`RSU_MOD_NAME,8)
-    `RSU(`RSU_MOD_NAME,9)
-    `RSU(`RSU_MOD_NAME,10)
-    `RSU(`RSU_MOD_NAME,11)
+    `RSU_MOD(`RSU_MOD_NAME,1)
+    `RSU_MOD(`RSU_MOD_NAME,2)
+    `RSU_MOD(`RSU_MOD_NAME,3)
+    `RSU_MOD(`RSU_MOD_NAME,4)
+    `RSU_MOD(`RSU_MOD_NAME,5)
+    `RSU_MOD(`RSU_MOD_NAME,6)
+    `RSU_MOD(`RSU_MOD_NAME,7)
+    `RSU_MOD(`RSU_MOD_NAME,8)
+    `RSU_MOD(`RSU_MOD_NAME,9)
+    `RSU_MOD(`RSU_MOD_NAME,10)
+    `RSU_MOD(`RSU_MOD_NAME,11)
   `endif
 
   `REC_MOD_NAME rec_inst (
@@ -349,24 +321,20 @@ module `MOSAIX_MOD_NAME
       .t_sbb_rst_bar_n_i(t_sbb_rst_bar_n[`NR_RSU]),
       .t_sbb_sync_p_i(t_sbb_sync_p[`NR_RSU]),
       .t_sbb_sync_n_i(t_sbb_sync_n[`NR_RSU]),
-      .t_sbb_scclk_p_i(t_sbb_scclk_p[`NR_RSU]),
-      .t_sbb_scclk_n_i(t_sbb_scclk_n[`NR_RSU]),
       .t_sbb_scwr_p_i(t_sbb_scwr_p[`NR_RSU]),
       .t_sbb_scwr_n_i(t_sbb_scwr_n[`NR_RSU]),
       .t_sbb_scrd_p_o(t_sbb_scrd_p[`NR_RSU]),
       .t_sbb_scrd_n_o(t_sbb_scrd_n[`NR_RSU]),
       .t_sbb_tx_data_p_o(t_sbb_tx_data_p[`NR_RSU]),
       .t_sbb_tx_data_n_o(t_sbb_tx_data_n[`NR_RSU]),
-      .t_sbb_pmclk_p_i(t_sbb_pmclk_p[`NR_RSU]),
-      .t_sbb_pmclk_n_i(t_sbb_pmclk_n[`NR_RSU]),
-      .t_sbb_pmrstb_p_i(t_sbb_pmrstb_p[`NR_RSU]),
-      .t_sbb_pmrstb_n_i(t_sbb_pmrstb_n[`NR_RSU]),
-      .t_sbb_pmwr_p_i(t_sbb_pmwr_p[`NR_RSU]),
-      .t_sbb_pmwr_n_i(t_sbb_pmwr_n[`NR_RSU]),
-      .t_sbb_pmrd_p_o(t_sbb_pmrd_p[`NR_RSU]),
-      .t_sbb_pmrd_n_o(t_sbb_pmrd_n[`NR_RSU]),
+      .t_pm_sc_rst_i(t_pm_sc_rst[`NR_RSU]),
+      .t_pm_sc_clk_i(t_pm_sc_clk[`NR_RSU]),
+      .t_pm_sc_ctr_i(t_pm_sc_ctr[`NR_RSU]),
+      .t_pm_sc_data_from_lec_side_i(t_pm_sc_data_from_lec_side[`NR_RSU]),
+      .t_pm_sc_data_from_rec_side_o(t_pm_sc_data_from_rec_side[`NR_RSU]),
+      .t_ubias_mon_volt_mon_io(t_ubias_mon_volt_mon),
+      .t_ubias_mon_curr_mon_io(t_ubias_mon_curr_mon),
 
-      // bottom mosaix
       .b_sbb_addr_p_i(b_sbb_addr_p[`NR_RSU]),
       .b_sbb_addr_n_i(b_sbb_addr_n[`NR_RSU]),
       .b_sbb_clk_p_i(b_sbb_clk_p[`NR_RSU]),
@@ -375,22 +343,19 @@ module `MOSAIX_MOD_NAME
       .b_sbb_rst_bar_n_i(b_sbb_rst_bar_n[`NR_RSU]),
       .b_sbb_sync_p_i(b_sbb_sync_p[`NR_RSU]),
       .b_sbb_sync_n_i(b_sbb_sync_n[`NR_RSU]),
-      .b_sbb_scclk_p_i(b_sbb_scclk_p[`NR_RSU]),
-      .b_sbb_scclk_n_i(b_sbb_scclk_n[`NR_RSU]),
       .b_sbb_scwr_p_i(b_sbb_scwr_p[`NR_RSU]),
       .b_sbb_scwr_n_i(b_sbb_scwr_n[`NR_RSU]),
       .b_sbb_scrd_p_o(b_sbb_scrd_p[`NR_RSU]),
       .b_sbb_scrd_n_o(b_sbb_scrd_n[`NR_RSU]),
       .b_sbb_tx_data_p_o(b_sbb_tx_data_p[`NR_RSU]),
       .b_sbb_tx_data_n_o(b_sbb_tx_data_n[`NR_RSU]),
-      .b_sbb_pmclk_p_i(b_sbb_pmclk_p[`NR_RSU]),
-      .b_sbb_pmclk_n_i(b_sbb_pmclk_n[`NR_RSU]),
-      .b_sbb_pmrstb_p_i(b_sbb_pmrstb_p[`NR_RSU]),
-      .b_sbb_pmrstb_n_i(b_sbb_pmrstb_n[`NR_RSU]),
-      .b_sbb_pmwr_p_i(b_sbb_pmwr_p[`NR_RSU]),
-      .b_sbb_pmwr_n_i(b_sbb_pmwr_n[`NR_RSU]),
-      .b_sbb_pmrd_p_o(b_sbb_pmrd_p[`NR_RSU]),
-      .b_sbb_pmrd_n_o(b_sbb_pmrd_n[`NR_RSU])
+      .b_pm_sc_rst_i(b_pm_sc_rst[`NR_RSU]),
+      .b_pm_sc_clk_i(b_pm_sc_clk[`NR_RSU]),
+      .b_pm_sc_ctr_i(b_pm_sc_ctr[`NR_RSU]),
+      .b_pm_sc_data_from_lec_side_i(b_pm_sc_data_from_lec_side[`NR_RSU]),
+      .b_pm_sc_data_from_rec_side_o(b_pm_sc_data_from_rec_side[`NR_RSU]),
+      .b_ubias_mon_volt_mon_io(b_ubias_mon_volt_mon),
+      .b_ubias_mon_curr_mon_io(b_ubias_mon_curr_mon)
   );
 
 endmodule

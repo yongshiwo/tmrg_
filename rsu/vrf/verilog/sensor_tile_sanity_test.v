@@ -103,7 +103,7 @@ module sensor_tile_sanity_test;
     repeat (10) @(posedge clk2M5);
     sbb_rst_bar = 1;
 
-    repeat (100) @(posedge clk2M5);
+    repeat (500) @(posedge clk2M5);
     $finish();
 
   end

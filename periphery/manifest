@@ -24,7 +24,7 @@ target(
         "rtl/periphery.v",
         "rtl/sbb_periphery_interfaces_wrapper.v",
         "rtl/clk_div.v",
-        "rtl/reset_sync.v",
+        "rtl/per_reset_sync.v",
         "rtl/async_sync.v",
         "rtl/async_counter.v",
         "rtl/frame_pulse_generator.v",

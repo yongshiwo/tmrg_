@@ -33,6 +33,7 @@ module tb_tile_rx #(
     output wire lock_o
 );
 
+  localparam LockConfidenceThres = 7;
   string filename_ = $sformatf("%s", Filename);
 
   wire   data_i_;
@@ -57,12 +58,15 @@ module tb_tile_rx #(
   localparam MSBRegionHeader = 3'b100;
   localparam IdleWord = 16'hBEEF;
 
+  reg data_i_2;
+  always @(negedge clk160M) data_i_2 <= data_i_;
+
   reg [15:0] rec_data;
   reg [15:0] rs_data;
   reg load_16b = 0;
   always @(posedge clk160M)
     if (rst_i) rec_data <= 0;
-    else rec_data <= {rec_data, data_i_};
+    else rec_data <= {rec_data, data_i_2};
   always @(posedge clk40M) begin
     rs_data  <= rec_data;
     load_16b <= 1;
@@ -90,7 +94,7 @@ module tb_tile_rx #(
       @(posedge load_16b);
       @(posedge load_16b);
       if (rst_i) lock_confidence = 0;
-      if (lock_confidence > 5) begin
+      if (lock_confidence > LockConfidenceThres) begin
         lock = 1;
       end else begin
         lock = 0;
