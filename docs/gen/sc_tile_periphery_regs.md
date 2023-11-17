@@ -28,9 +28,9 @@
   <tr><td rowspan="1">ndac_vcasb</td><td rowspan="1">rw</td><td rowspan="1">0xa</td><td>ndac_vcasb</td><td>[8:0]</td><td>0x0</td><td>ndac_vcasb. *TODO* to explain.</td></tr>
   <tr><td rowspan="1">ndac_vpulseh</td><td rowspan="1">rw</td><td rowspan="1">0xb</td><td>ndac_vpulseh</td><td>[8:0]</td><td>0x0</td><td>ndac_vpulseh. *TODO* to explain.</td></tr>
   <tr><td rowspan="1">en_amp_pwr_boost</td><td rowspan="1">rw</td><td rowspan="1">0xc</td><td>en_amp_pwr_boost</td><td>0</td><td>0x0</td><td>en_amp_pwr_boost. *TODO* to explain.</td></tr>
-  <tr><td rowspan="1">mon_tile_sel</td><td rowspan="1">rw</td><td rowspan="1">0xd</td><td>mon_tile_sel</td><td>0</td><td>0x0</td><td>mon_tile_sel. *TODO* to explain.</td></tr>
-  <tr><td rowspan="1">mon_curr_sel</td><td rowspan="1">rw</td><td rowspan="1">0xe</td><td>mon_curr_sel</td><td>[4:0]</td><td>0x0</td><td>mon_curr_sel. *TODO* to explain.</td></tr>
-  <tr><td rowspan="1">mon_volt_sel</td><td rowspan="1">rw</td><td rowspan="1">0xf</td><td>mon_volt_sel</td><td>[8:0]</td><td>0x0</td><td>mon_volt_sel. *TODO* to explain.</td></tr>
+  <tr><td rowspan="1">mon_tile_sel</td><td rowspan="1">rw</td><td rowspan="1">0xd</td><td>mon_tile_sel</td><td>0</td><td>0x0</td><td>mon_tile_sel. *TODO* to explain. Move to PM_SC.</td></tr>
+  <tr><td rowspan="1">mon_curr_sel</td><td rowspan="1">rw</td><td rowspan="1">0xe</td><td>mon_curr_sel</td><td>[4:0]</td><td>0x0</td><td>mon_curr_sel. *TODO* to explain. Move to PM_SC.</td></tr>
+  <tr><td rowspan="1">mon_volt_sel</td><td rowspan="1">rw</td><td rowspan="1">0xf</td><td>mon_volt_sel</td><td>[8:0]</td><td>0x0</td><td>mon_volt_sel. *TODO* to explain. Move to PM_SC.</td></tr>
 
 </tbody>
 </table>

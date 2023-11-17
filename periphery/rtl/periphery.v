@@ -42,8 +42,6 @@ module periphery #(
     input wire sbb_rst_bar_n_i,  // quasi-static, reset bar
     input wire sbb_sync_p_i,  // very slow clock (>1us), async
     input wire sbb_sync_n_i,  // very slow clock (>1us), async
-    input wire sbb_scclk_p_i,  // 2.5 MHz slow control clock
-    input wire sbb_scclk_n_i,  // 2.5 MHz slow control clock
     input wire sbb_scwr_p_i,  //
     input wire sbb_scwr_n_i,  //
     output wire sbb_scrd_p_o,  //
@@ -74,11 +72,7 @@ module periphery #(
     output wire [6:0] ndac_vs_o,
     output wire [8:0] ndac_vcasb_o,
     output wire [8:0] ndac_vpulseh_o,
-    output wire en_amp_pwr_boost_o,
-    output wire mon_tile_sel_o,
-    output wire [4:0] mon_curr_sel_o,
-    output wire [8:0] mon_volt_sel_o
-
+    output wire en_amp_pwr_boost_o
 );
 
   // ///////////////////////////////////////////////////////////////////////////////////////////////
@@ -95,8 +89,6 @@ module periphery #(
   // tmrg do_not_triplicate sbb_rst_bar_n_i
   // tmrg do_not_triplicate sbb_sync_p_i
   // tmrg do_not_triplicate sbb_sync_n_i
-  // tmrg do_not_triplicate sbb_scclk_p_i
-  // tmrg do_not_triplicate sbb_scclk_n_i
   // tmrg do_not_triplicate sbb_scwr_p_i
   // tmrg do_not_triplicate sbb_scwr_n_i
   // tmrg do_not_triplicate sbb_scrd_p_o
@@ -140,14 +132,12 @@ module periphery #(
 
   // wire definitions
   wire rst;
-  wire rst_sc;
 
   // ////////////////////////////////////////////////////////////////
   // sbb interfaces
   wire sbb_clk;
   wire sbb_rst_bar;
   wire sbb_sync;
-  wire sbb_scclk;
   wire sbb_scwr;
   wire sbb_scrd;
   wire sbb_tx_data;
@@ -165,8 +155,6 @@ module periphery #(
       .sbb_rst_bar_n_i(sbb_rst_bar_n_i),
       .sbb_sync_p_i(sbb_sync_p_i),
       .sbb_sync_n_i(sbb_sync_n_i),
-      .sbb_scclk_p_i(sbb_scclk_p_i),
-      .sbb_scclk_n_i(sbb_scclk_n_i),
       .sbb_scwr_p_i(sbb_scwr_p_i),
       .sbb_scwr_n_i(sbb_scwr_n_i),
       .sbb_scrd_p_o(sbb_scrd_p_o),
@@ -177,7 +165,6 @@ module periphery #(
       .sbb_clk_o(sbb_clk),
       .sbb_rst_bar_o(sbb_rst_bar),
       .sbb_sync_o(sbb_sync),
-      .sbb_scclk_o(sbb_scclk),
       .sbb_scwr_o(sbb_scwr),
       .sbb_scrd_i(sbb_scrd),
       .sbb_tx_data_i(sbb_tx_data),
@@ -196,28 +183,10 @@ module periphery #(
   );
 
   // ////////////////////////////////////////////////////////////////
-  // sc_endpoint
-  `include "sc_tile_periphery_endpoint_inst.svh"
-  assign sc_tile_periphery_address = tile_addr;
-  assign sc_tile_periphery_bcast_address = tile_addr;
-  assign sc_tile_periphery_bcast_enable = 1'b1;
-  assign sc_tile_periphery_clk = sbb_scclk;
-  assign sc_tile_periphery_rst = rst_sc;
-  assign sc_tile_periphery_wr = sbb_scwr;
-  assign sbb_scrd = sc_tile_periphery_rd;
-
-  // ////////////////////////////////////////////////////////////////
-  wire rst_bar;
-  assign rst_bar = sbb_rst_bar;
-  wire sync;
-  assign sync = sbb_sync;
-
-  // ////////////////////////////////////////////////////////////////
   // clk'ing
   wire clk_160Mser;
   wire clk_40Mbase;  // base clk, 40 MHz clk
   wire clk_40Mbase_fifo;  // same as base clk, 40 MHz but targeted to the untriplicated part of the FIFOs
-  wire scclk;
 
   clk_div clk_div_inst (
       .clk_i(sbb_clk),
@@ -225,6 +194,12 @@ module periphery #(
       .clk_40Mbase_o(clk_40Mbase),
       .clk_40Mbase_fifo_o(clk_40Mbase_fifo)
   );
+
+  // ////////////////////////////////////////////////////////////////
+  wire rst_bar;
+  assign rst_bar = sbb_rst_bar;
+  wire sync;
+  assign sync = sbb_sync;
 
   // ////////////////////////////////////////////////////////////////
   // reset synchronizer
@@ -235,11 +210,18 @@ module periphery #(
       .sync_reset_o(rst)
   );
 
-  reset_sync reset_sc_sync_clk (
-      .clk_i(sbb_scclk),
-      .async_reset_b_i(rst_bar),
-      .sync_reset_o(rst_sc)
-  );
+
+  // ////////////////////////////////////////////////////////////////
+  // sc_endpoint
+  `include "sc_tile_periphery_endpoint_inst.svh"
+  assign sc_tile_periphery_address = tile_addr;
+  assign sc_tile_periphery_bcast_address = tile_addr;
+  assign sc_tile_periphery_bcast_enable = 1'b1;
+  assign sc_tile_periphery_clk = clk_40Mbase;
+  assign sc_tile_periphery_rst = rst;
+  assign sc_tile_periphery_wr = sbb_scwr;
+  assign sbb_scrd = sc_tile_periphery_rd;
+
 
   // ////////////////////////////////////////////////////////////////
   // sync synchronizer

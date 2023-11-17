@@ -20,7 +20,13 @@
  *                                                                             *
  ******************************************************************************/
 
-// either shifts left or shifts right
+// rst - async reset, high
+// clk - drives clock pin of ffs
+
+// {ctr1, ctr0} = 2'b00 -> load mem into shadow
+// {ctr1, ctr0} = 2'b01 -> load shadow into mem
+// {ctr1, ctr0} = 2'b10 -> shifts shadow towards right-endcap; mem is the same
+// {ctr1, ctr0} = 2'b11 -> shifts shadow towards left-endcap; mem is the same
 
 module pm_sc #(
     parameter MemWidth = 8
@@ -29,40 +35,50 @@ module pm_sc #(
     output wire rst_o,
     input wire clk_i,
     output wire clk_o,
-    input wire data_right_i,
-    output wire data_right_o,
-    input wire shift_right_i,
-    output wire shift_right_o,
-    input wire data_left_i,
-    output wire data_left_o,
-    input wire load_i,
-    output wire load_o,
+    input wire [1:0] ctr_i,
+    output wire [1:0] ctr_o,
+    input wire data_from_lec_side_i,
+    output wire data_from_lec_side_o,
+    input wire data_from_rec_side_i,
+    output wire data_from_rec_side_o,
     output wire [MemWidth-1:0] mem_o
 );
 
+  // tmrg default triplicate
+
   // buffering
-  assign rst_o = rst_i;
-  assign clk_o = clk_i;
-  assign shift_right_o = shift_right_i;
-  assign load_o = load_i;
+  assign rst_o = rst_i;  // enforce buffer with "_preserve" pragma;
+  assign clk_o = clk_i;  // enforce buffer with "_preserve" pragma;
+  assign ctr_o = ctr_i;  // enforce buffer with "_preserve" pragma;
 
   // shifting mechanism
-  reg [MemWidth-1:0] shadow_mem;
-  always @(posedge clk_i) begin
-    shadow_mem <= load_i ? shadow_mem : shift_right_i ? {shadow_mem[MemWidth-2:0], data_right_i} : {data_left_i, shadow_mem[MemWidth-1:1]};
+
+  reg [MemWidth-1:0] shadow_mem, next_shadow_mem;
+  wire [MemWidth-1:0] next_shadow_memVoted = next_shadow_mem;
+  reg [MemWidth-1:0] mem, next_mem;
+  wire [MemWidth-1:0] next_memVoted = next_mem;
+
+  always @* begin
+    next_shadow_mem = ctr_i == 2'b00 ? mem :
+                      ctr_i == 2'b01 ? shadow_mem:
+                      ctr_i == 2'b10 ? {shadow_mem[MemWidth-2:0], data_from_lec_side_i} :
+                      ctr_i == 2'b11 ? {data_from_rec_side_i, shadow_mem[MemWidth-1:1]} :
+                      shadow_mem;
+    next_mem = ctr_i == 2'b01 ? shadow_mem : mem;
   end
 
-  reg [MemWidth-1:0] mem;
   always @(posedge clk_i or posedge rst_i) begin
     if (rst_i) begin
-      mem <= 0;
+      shadow_mem <= {MemWidth{1'b0}};
+      mem <= {MemWidth{1'b0}};
     end else begin
-      mem <= load_i ? shadow_mem : mem;
+      shadow_mem <= next_shadow_memVoted;
+      mem <= next_memVoted;
     end
   end
 
   assign mem_o = mem;
-  assign data_right_o = shadow_mem[MemWidth-1];
-  assign data_left_o = shadow_mem[0];
+  assign data_from_lec_side_o = shadow_mem[MemWidth-1];
+  assign data_from_rec_side_o = shadow_mem[0];
 
 endmodule

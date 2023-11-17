@@ -20,19 +20,7 @@
 **                                                                             *
 ********************************************************************************/
 
+// blank module on purpose
 
-module sensor_tile_aux_pads (
-    inout wire imon_io,
-    inout wire vmon_io,
-    inout wire vref_io,
-    inout wire imon_pad_io,
-    inout wire vmon_pad_io,
-    inout wire vref_pad_io
-);
-
-  // pads not instantiated.
-  assign imon_pad_io = imon_io;
-  assign vmon_pad_io = vmon_io;
-  assign vref_pad_io = vref_io;
-
+module sensor_tile_aux_pads ();
 endmodule

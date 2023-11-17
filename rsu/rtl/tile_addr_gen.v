@@ -16,38 +16,23 @@
 **                                                                             *
 **                                                                             *
 **  History:                                                                   *
-**  2023/08/03 Pedro Leitao    : Created                                       *
+**  2023/11/14 Pedro Leitao    : Created                                       *
 **                                                                             *
 ********************************************************************************/
 
-
-module unit_bias (
-    input wire [7:0] tile_addr_i,
-    input wire scclk_i,
-    input wire scrst_i,
-    input wire scwr_i,
-    output wire scrd_o,
-    inout wire imon_io,
-    inout wire vmon_io,
-    inout wire vref_io
+module tile_addr_gen #(
+    parameter Top1Bottom0     = 1,
+    parameter SensorTileIndex = 0
+) (
+    output wire top1_bottom0_o,
+    output wire [1:0] rsu_tile_addr_o
 );
 
-  // slow control, carbon copy from mosaix_rtl/slow_control/rtl/gen/sc_tile_bias_endpoint_inst.svh
-  `include "sc_tile_bias_endpoint_inst.svh"
+  assign top1_bottom0_o = Top1Bottom0;
 
-  assign sc_tile_bias_address       = {tile_addr_i, 1'b0};
-  assign sc_tile_bias_bcast_address = {tile_addr_i, 1'b0};
-  assign sc_tile_bias_bcast_enable  = 1'b1;
-  assign sc_tile_bias_clk           = scclk_i;
-  assign sc_tile_bias_rst           = scrst_i;
-  assign sc_tile_bias_wr            = scwr_i;
-  assign scrd_o                     = sc_tile_bias_rd;
-
-  // unit bias macrocell
-  unit_bias_analog_wrapper unit_bias_analog_wrapper_inst (
-      .imon_io(imon_io),
-      .vmon_io(vmon_io),
-      .vref_io(vref_io)
-  );
-
+  assign rsu_tile_addr_o =
+                      (SensorTileIndex == 0 | SensorTileIndex == 3 | SensorTileIndex == 6 | SensorTileIndex == 9) ? 2'd0 :
+                      (SensorTileIndex == 1 | SensorTileIndex == 4 | SensorTileIndex == 7 | SensorTileIndex == 10) ? 2'd1 :
+                      (SensorTileIndex == 2 | SensorTileIndex == 5 | SensorTileIndex == 8 | SensorTileIndex == 11) ? 2'd2 :
+                      2'd3;
 endmodule

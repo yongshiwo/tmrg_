@@ -87,17 +87,17 @@ addrmap sc_tile_periphery {
     } en_amp_pwr_boost;
     reg {
         field {
-            desc = "mon_tile_sel. *TODO* to explain.";
+            desc = "mon_tile_sel. *TODO* to explain. Move to PM_SC.";
         } mon_tile_sel[1] = 1'b0;
     } mon_tile_sel;
     reg {
         field {
-            desc = "mon_curr_sel. *TODO* to explain.";
+            desc = "mon_curr_sel. *TODO* to explain. Move to PM_SC.";
         } mon_curr_sel[5] = 5'h00;
     } mon_curr_sel;
     reg {
         field {
-            desc = "mon_volt_sel. *TODO* to explain.";
+            desc = "mon_volt_sel. *TODO* to explain. Move to PM_SC.";
         } mon_volt_sel[9] = 9'h000;
     } mon_volt_sel;
 };

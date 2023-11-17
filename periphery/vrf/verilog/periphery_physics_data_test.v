@@ -34,7 +34,6 @@ module periphery_physics_data_test;
     reg sbb_clk;     // 160 MHz clock, differential
     reg sbb_rst_bar; // quasi-static; reset bar
     reg sbb_sync;    // very slow clock (>1us); async
-    reg sbb_scclk;
     reg sbb_scwr;    //
     wire sbb_scrd;    //
     wire sbb_tx_data; //
@@ -90,8 +89,6 @@ module periphery_physics_data_test;
         .sbb_rst_bar_n_i(~sbb_rst_bar),
         .sbb_sync_p_i(sbb_sync),
         .sbb_sync_n_i(~sbb_sync),
-        .sbb_scclk_p_i(sbb_scclk),
-        .sbb_scclk_n_i(~sbb_scclk),
         .sbb_scwr_p_i(sbb_scwr),
         .sbb_scwr_n_i(~sbb_scwr),
         .sbb_scrd_p_o(sbb_scrd),
@@ -171,7 +168,6 @@ module periphery_physics_data_test;
 
   assign sbb_clk = clk160;
   assign sbb_sync = clk_2u_clk;
-  assign sbb_scclk = clk2M5;
 
   reg [15:0] sc_to_send;
 

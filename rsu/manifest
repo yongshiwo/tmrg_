@@ -11,7 +11,11 @@ use("tmrg")
 use("sim")
 
 load("../periphery")
-load("../pixel_matrix")
+load("../pixel_matrices/pixel_matrix_hl_model")
+load("../unit_bias")
+load("../tile_power_switches")
+load("../sensor_tile_aux_pads")
+load("../stitched_backbone")
 
 # #####################################################################
 # Tile
@@ -21,21 +25,20 @@ target(
     rtl_files=[
         "rtl/sensor_tile.v",
         "rtl/sensor_tile_aux_pads.v",
-        "rtl/pm_unit.v",
-        "rtl/sensor_tile_addr_decoder.v",
-        "rtl/pm_power_switches_wrapper.v",
-        "rtl/unit_bias.v",
-        "rtl/unit_bias_analog_wrapper.v",
+        "rtl/unit_bias_wrapper.v",
+        "rtl/power_switches_wrapper.v",
         "rtl/pixel_matrix_wrapper.v",
+        "rtl/tile_addr_gen.v",
     ],
     includes=[
-        "periphery", # will eventually moved to `libs` once macrocell is defined
-        "pm_tile_endpoint",
-        "sc_tile_bias_endpoint",
+        "periphery", # move to "libs" when macrocell is defined
     ],
     libs=[
         "STD_13T_DFM_1P2V_LVT",
+        #"unit_bias",  # not here yet
         "pixel_matrix_hl_model",
+        #"tile_power_switches",  # not here yet
+        #"sensor_tile_aux_pads", # not here yet
     ]
 )
 env(
@@ -49,15 +52,14 @@ test(
     vrf_files=["vrf/verilog/compilation_test.v"],
     default_sim="xcelium"
 )
+
 test(
     name="sanity_test",
     includes=["sensor_tile_base_env"],
     vrf_files=["vrf/verilog/sensor_tile_sanity_test.v"],
     default_sim="xcelium"
 )
-
-
-# #####################################################################
+## #####################################################################
 # RSU
 
 target(
@@ -66,13 +68,15 @@ target(
     rtl_files=[
         "rtl/defines/rsu.defines.v",
         "rtl/rsu.v",
-        # ....
+        "rtl/pm_sc.v",
+        "rtl/sbb_buffer_wrapper.v",
     ],
     includes=[
         "sensor_tile",
     ],
     libs=[
         "STD_13T_DFM_1P2V_LVT",
+        "stitched_backbone",
     ]
 )
 
@@ -104,6 +108,18 @@ for target_type in ["rsu", "rsufp"]:
         default_sim="xcelium"
     )
 
+    test(
+        name="compilation_test",
+        includes=[target_type + "_base_env"],
+        vrf_files=["vrf/verilog/compilation_test.v"],
+        default_sim="xcelium"
+    )
+    test(
+        name="sanity_test",
+        includes=[target_type + "_base_env"],
+        vrf_files=["vrf/verilog/rsu_sanity_test.v"],
+        default_sim="xcelium"
+    )
 
 # rsu libraries
 for target_type in ["rsu", "rsufp"]:

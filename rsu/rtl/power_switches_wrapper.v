@@ -21,16 +21,12 @@
 ********************************************************************************/
 
 
-module unit_bias_analog_wrapper (
-    inout wire imon_io,
-    inout wire vmon_io,
-    inout wire vref_io
+module power_switches_wrapper (
+    input wire pm_en_psub_i,
+    input wire pm_en_avdd_i,
+    input wire pm_en_dvdd_i
 );
 
-  // unit bias macrocell
-  // unit_bias_analog_wrapper unit_bias_analog_wrapper.v
-  pulldown (imon_io);
-  pulldown (vmon_io);
-  pulldown (vref_io);
+  // missing analog macro
 
 endmodule
