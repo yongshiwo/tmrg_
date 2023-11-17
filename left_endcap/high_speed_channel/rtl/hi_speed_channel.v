@@ -174,11 +174,13 @@ module hi_speed_channel (
       .uplink_scrambler_reset_i(cfg_rw_uplink_cfg__scrambler_rst),
       .uplink_fec_bypass_i(cfg_rw_uplink_cfg__fec_bypass),
       .uplink_interleaver_bypass_i(cfg_rw_uplink_cfg__interleaver_bypass),
+      .uplink_tx_data_rate_i(cfg_rw_uplink_cfg__data_rate),
       .uplink_test_pattern_i(cfg_rw_uplink_cfg__test_pattern),
       .uplink_constant_test_pattern_i({
         cfg_rw_uplink_ctp_high_cfg__constant_test_pattern,
         cfg_rw_uplink_ctp_low_cfg__constant_test_pattern
       }),
+      .uplink_enable_i(cfg_rw_uplink_cfg__enable),
       .uplink_tx_data_32b320M_o(data_fec_320)
   );
 
