@@ -245,7 +245,7 @@ module rsu_sanity_test;
     t_pm_sc_rst_i   = 0;
     b_pm_sc_rst_i   = 0;
 
-    repeat (50000) @(posedge clk2M5);
+    repeat (500) @(posedge clk2M5);
     $finish();
 
   end

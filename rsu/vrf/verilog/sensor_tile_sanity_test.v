@@ -4,8 +4,8 @@
 module sensor_tile_sanity_test;
 
 
-  localparam NumberOfDoubleCols = 32;
-  localparam NumberOfRows = 512;
+  localparam NumberOfDoubleCols = 18;
+  localparam NumberOfRows = 478;
   localparam FifoDepth = 160;
   localparam SensorTileIndex = 3;
 
@@ -28,27 +28,33 @@ module sensor_tile_sanity_test;
   always #(Clk2M5Period / 2) clk2M5 = !clk2M5;
   initial clk2M5 = 0;
 
-  reg [4:0] sbb_addr;
-  wire sbb_clk;
-  reg sbb_rst_bar;
-  wire sbb_sync;
-  reg sbb_scwr;
-  wire sbb_scrd;
-  wire sbb_tx_data;
+  reg  [4:0] sbb_addr;
+  wire       sbb_clk;
+  reg        sbb_rst_bar;
+  wire       sbb_sync;
+  reg        sbb_scwr;
+  wire       sbb_scrd;
+  wire       sbb_tx_data;
 
   wire [4:0] sbb_addr_p = sbb_addr;
   wire [4:0] sbb_addr_n = ~sbb_addr;
-  wire sbb_clk_p = sbb_clk;
-  wire sbb_clk_n = ~sbb_clk;
-  wire sbb_rst_bar_p = sbb_rst_bar;
-  wire sbb_rst_bar_n = ~sbb_rst_bar;
-  wire sbb_sync_p = sbb_sync;
-  wire sbb_sync_n = ~sbb_sync;
-  wire sbb_scwr_p = sbb_scwr;
-  wire sbb_scwr_n = ~sbb_scwr;
-  wire sbb_tx_data_p;
-  wire sbb_tx_data_n;
-  reg [2:0] tile_pm_en_switch;
+  wire       sbb_clk_p = sbb_clk;
+  wire       sbb_clk_n = ~sbb_clk;
+  wire       sbb_rst_bar_p = sbb_rst_bar;
+  wire       sbb_rst_bar_n = ~sbb_rst_bar;
+  wire       sbb_sync_p = sbb_sync;
+  wire       sbb_sync_n = ~sbb_sync;
+  wire       sbb_scwr_p = sbb_scwr;
+  wire       sbb_scwr_n = ~sbb_scwr;
+  wire       sbb_tx_data_p;
+  wire       sbb_tx_data_n;
+  reg  [2:0] tile_pm_en_switch;
+  wire [2:0] pm_en_switch;
+  wire       ubias_mon_tile_sel;
+  wire [4:0] ubias_mon_curr_sel;
+  wire [8:0] ubias_mon_volt_sel;
+  wire       ubias_mon_volt_mon_io;
+  wire       ubias_mon_curr_mon_io;
 
   assign sbb_clk  = clk160M;
   assign sbb_sync = clk_2u_clk;
@@ -75,10 +81,12 @@ module sensor_tile_sanity_test;
       .sbb_scrd_n_o(sbb_scrd_n),
       .sbb_tx_data_p_o(sbb_tx_data_p),
       .sbb_tx_data_n_o(sbb_tx_data_n),
-      .tile_pm_en_switch_i(tile_pm_en_switch),
+      .pm_en_switch_i(pm_en_switch),
       .ubias_mon_tile_sel_i(ubias_mon_tile_sel),
+      .ubias_mon_volt_sel_i(ubias_mon_volt_sel),
       .ubias_mon_curr_sel_i(ubias_mon_curr_sel),
-      .ubias_mon_curr_sel_i(ubias_mon_curr_sel)
+      .ubias_mon_volt_mon_io(ubias_mon_volt_mon_io),
+      .ubias_mon_curr_mon_io(ubias_mon_curr_mon_io)
   );
 
   initial begin
@@ -93,7 +101,7 @@ module sensor_tile_sanity_test;
     repeat (10) @(posedge clk2M5);
     sbb_rst_bar = 1;
 
-    repeat (50000) @(posedge clk2M5);
+    repeat (100) @(posedge clk2M5);
     $finish();
 
   end

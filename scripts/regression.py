@@ -81,17 +81,23 @@ tests = {
     "periphery": [
         {
             "dir": "periphery",
-            "cmd": "tmake periphery-vrf -t physics_data_test.medium",
+            "cmd": "tmake periphery-tmr-vrf -t physics_data_test.medium",
             "simulator_options": {"icarus": "-g2012", "questa": "-mfcu"},
-            "info": "physics test of periphery; medium hit rate",
+            "info": "physics test of periphery; medium hit rate; triplicated",
         },
     ],
-    "sensor_tile": [
+    "rsu": [
         {
-            "dir": "mosaix",
+            "dir": "rsu",
             "cmd": "tmake sensor_tile-vrf -t sanity_test",
             "simulator_options": {"icarus": "-g2012", "questa": "-mfcu"},
             "info": "sensor tile sanity test",
+        },
+        {
+            "dir": "rsu",
+            "cmd": "tmake rsu-vrf -t sanity_test",
+            "simulator_options": {"icarus": "-g2012", "questa": "-mfcu"},
+            "info": "rsu sanity test",
         },
     ],
     "mosaix": [

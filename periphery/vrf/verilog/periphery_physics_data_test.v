@@ -61,9 +61,6 @@ module periphery_physics_data_test;
   wire [8:0] ubias_ndac_vcasb;
   wire [8:0] ubias_ndac_vpulseh;
   wire  ubias_en_amp_pwr_boost;
-  wire  ubias_mon_tile_sel;
-  wire [4:0] ubias_mon_curr_sel;
-  wire [8:0] ubias_mon_volt_sel;
 
 
     `ifdef TMR
@@ -111,10 +108,7 @@ module periphery_physics_data_test;
         .ndac_vs_o(ubias_ndac_vs),
         .ndac_vcasb_o(ubias_ndac_vcasb),
         .ndac_vpulseh_o(ubias_ndac_vpulseh),
-        .en_amp_pwr_boost_o(ubias_en_amp_pwr_boost),
-        .mon_tile_sel_o(ubias_mon_tile_sel),
-        .mon_curr_sel_o(ubias_mon_curr_sel),
-        .mon_volt_sel_o(ubias_mon_volt_sel)
+        .en_amp_pwr_boost_o(ubias_en_amp_pwr_boost)
     );
 
   // pixel matrix model
