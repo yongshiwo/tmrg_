@@ -82,6 +82,8 @@ module `REC_MOD_NAME
 
 `ifndef REC_CREATE_BLACKBOX
 
+  rec_pads_wrapper rec_pads_wrapper_inst();
+
   rec_core rec_inst (
       // top mosaix
       .t_sbb_addr_p_i(t_sbb_addr_p_i),

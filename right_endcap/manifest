@@ -16,6 +16,7 @@ target(
     rtl_files=[
         "rtl/defines/rec.defines.v",
         "rtl/rec.v",
+        "rtl/rec_pads_wrapper.v",
         "rtl/rec_core.v",
     ],
     includes=[
