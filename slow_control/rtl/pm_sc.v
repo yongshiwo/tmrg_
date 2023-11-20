@@ -23,10 +23,10 @@
 // rst - async reset, high
 // clk - drives clock pin of ffs
 
-// {ctr1, ctr0} = 2'b00 -> load mem into shadow
+// {ctr1, ctr0} = 2'b00 -> shifts shadow towards right-endcap; mem is the same
 // {ctr1, ctr0} = 2'b01 -> load shadow into mem
-// {ctr1, ctr0} = 2'b10 -> shifts shadow towards right-endcap; mem is the same
-// {ctr1, ctr0} = 2'b11 -> shifts shadow towards left-endcap; mem is the same
+// {ctr1, ctr0} = 2'b10 -> load mem into shadow
+// {ctr1, ctr0} = 2'b11 -> shifts shadow towards right-endcap; mem is the same
 
 module pm_sc #(
     parameter MemWidth = 8
@@ -50,6 +50,7 @@ module pm_sc #(
   assign rst_o = rst_i;  // enforce buffer with "_preserve" pragma;
   assign clk_o = clk_i;  // enforce buffer with "_preserve" pragma;
   assign ctr_o = ctr_i;  // enforce buffer with "_preserve" pragma;
+  assign data_from_rec_side_o = data_from_rec_side_i;  // enforce buffer with "_preserve" pragma;
 
   // shifting mechanism
 
@@ -59,10 +60,10 @@ module pm_sc #(
   wire [MemWidth-1:0] next_memVoted = next_mem;
 
   always @* begin
-    next_shadow_mem = ctr_i == 2'b00 ? mem :
+    next_shadow_mem = ctr_i == 2'b00 ? {shadow_mem[MemWidth-2:0], data_from_lec_side_i} :
                       ctr_i == 2'b01 ? shadow_mem:
-                      ctr_i == 2'b10 ? {shadow_mem[MemWidth-2:0], data_from_lec_side_i} :
-                      ctr_i == 2'b11 ? {data_from_rec_side_i, shadow_mem[MemWidth-1:1]} :
+                      ctr_i == 2'b10 ? mem :
+                      ctr_i == 2'b11 ? {shadow_mem[MemWidth-2:0], data_from_lec_side_i} :
                       shadow_mem;
     next_mem = ctr_i == 2'b01 ? shadow_mem : mem;
   end
@@ -79,6 +80,5 @@ module pm_sc #(
 
   assign mem_o = mem;
   assign data_from_lec_side_o = shadow_mem[MemWidth-1];
-  assign data_from_rec_side_o = shadow_mem[0];
 
 endmodule
