@@ -219,6 +219,15 @@ lrwxrwxrwx. 1 pevicent mic-tower65 120 Nov 12 09:39 recfp -> /cephfs/micscr02/sc
 The `implementation/<target>` folder used by tmake now resides in the scratch volume, yielding a faster implementation runtime.
 To keep track and segmentation of multiple implementation runs, the `date_hour` and `gitbranch` are added to the path at `create_implementation_folder` runtime.
 
+### pack implementation folder for SOS
+
+A script, `create_pack <folder_name>`, creates the a pack of data that can be committed onto SOS.
+This allows the blob of data to be versioned without the need to version file-by-file. See image below:
+
+![Alt text](docs/readme/images/sos-pack.png)
+
+Run this from within the `MOSAIX/cdslibs` folder and create/commit after pack creation.
+
 ## Verification guidelines
 
 This section is still a draft.
