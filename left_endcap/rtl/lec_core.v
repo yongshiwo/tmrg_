@@ -17,7 +17,6 @@
 **                                                                             *
 **  History:                                                                   *
 **  2023/08/07 Piotr Dorosz    : Created                                       *
-**  2023/08/07 Piotr Dorosz    : Created a module from half_lec                *
 **                                                                             *
 ********************************************************************************/
 
@@ -318,7 +317,7 @@ module lec_core (
   assign data_from_tiles[5] = t_sbb_tx_data[71:48];
 
   wire [95:0] data_group[6];
-  wire [95:0] data_group_routed[6];
+  wire [191:0] data_group_routed[8];
 
   // ////////////////////////////////////////////////////////////////
   // lock signal definitions
@@ -401,12 +400,50 @@ module lec_core (
       .data_group5_o(data_group_routed[5])
   );
 
+  data_router data_router (
+      .mux_80Mbs_2bit_i(cfg_rw_data_router_cfg__mux_80Mbs_2bit),
+      .mux_40Mbs_1bit_i(cfg_rw_data_router_cfg__mux_40Mbs_1bit),
+      .onchip_speed_mode_i(cfg_rw_data_router_cfg__onchip_speed),
+      .uplink_mode_10G_i(cfg_rw_data_router_cfg__uplink_mode_10G),
+      .mux_10G_uplink0_i(cfg_rw_data_router_10G_mode_mux_cfg__uplink0),
+      .mux_10G_uplink1_i(cfg_rw_data_router_10G_mode_mux_cfg__uplink1),
+      .mux_10G_uplink2_i(cfg_rw_data_router_10G_mode_mux_cfg__uplink2),
+      .mux_10G_uplink3_i(cfg_rw_data_router_10G_mode_mux_cfg__uplink3),
+      .mux_10G_uplink4_i(cfg_rw_data_router_10G_mode_mux_cfg__uplink4),
+      .mux_10G_uplink5_i(cfg_rw_data_router_10G_mode_mux_cfg__uplink5),
+      .mux_10G_uplink6_i(cfg_rw_data_router_10G_mode_mux_cfg__uplink6),
+      .mux_10G_uplink7_i(cfg_rw_data_router_10G_mode_mux_cfg__uplink7),
+      .mux_5G_uplink0_i(cfg_rw_data_router_5G_mode_mux_4_0_cfg__uplink0),
+      .mux_5G_uplink1_i(cfg_rw_data_router_5G_mode_mux_4_0_cfg__uplink1),
+      .mux_5G_uplink2_i(cfg_rw_data_router_5G_mode_mux_4_0_cfg__uplink2),
+      .mux_5G_uplink3_i(cfg_rw_data_router_5G_mode_mux_4_0_cfg__uplink3),
+      .mux_5G_uplink4_i(cfg_rw_data_router_5G_mode_mux_4_0_cfg__uplink4),
+      .mux_5G_uplink5_i(cfg_rw_data_router_5G_mode_mux_7_5_cfg__uplink5),
+      .mux_5G_uplink6_i(cfg_rw_data_router_5G_mode_mux_7_5_cfg__uplink6),
+      .mux_5G_uplink7_i(cfg_rw_data_router_5G_mode_mux_7_5_cfg__uplink7),
+
+      .data_raw0_i(data_group[0]),
+      .data_raw1_i(data_group[1]),
+      .data_raw2_i(data_group[2]),
+      .data_raw3_i(data_group[3]),
+      .data_raw4_i(data_group[4]),
+      .data_raw5_i(data_group[5]),
+
+      .data_uplink0_o(data_group_routed[0]),
+      .data_uplink1_o(data_group_routed[1]),
+      .data_uplink2_o(data_group_routed[2]),
+      .data_uplink3_o(data_group_routed[3]),
+      .data_uplink4_o(data_group_routed[4]),
+      .data_uplink5_o(data_group_routed[5]),
+      .data_uplink6_o(data_group_routed[6]),  // need to assign two redundant data groups
+      .data_uplink7_o(data_group_routed[7])   // need to assign two redundant data groups
+  );
+
   wire [5:0] clk40_array = {6{clk40}};
   wire [5:0] clk40fsm_array = {6{clk40fsm}};
   wire [5:0] clk80_array = {6{clk80}};
   wire [5:0] clk160_array = {6{clk160}};
   wire [5:0] clk320_array = {6{clk320}};
-
 
   genvar i;
   generate

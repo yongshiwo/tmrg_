@@ -22,6 +22,8 @@ rtl_files = [
     "../mosaix/rtl/sbb_tx_wrapper.v",
     "../mosaix/rtl/sbb_rx_wrapper.v",
     "rtl/data_router.v",
+    "rtl/offchip_mode_select.v",
+    "rtl/onchip_bit_select.v",
     "rtl/powerup_manager.v",
     "rtl/timeout_manager.v",
     "rtl/watchdog.v",
