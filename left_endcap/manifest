@@ -104,6 +104,12 @@ for target_type in ["lec", "lecfp"]:
     test(
         name="compilation_test",
         includes=[target_type + "_base_env"],
+        vrf_files=["vrf/verilog/compilation_test.v"],
+        default_sim="xcelium"
+    )
+    test(
+        name="sanity_test",
+        includes=[target_type + "_base_env"],
         vrf_files=["vrf/verilog/testbench.v"],
         default_sim="xcelium"
     )

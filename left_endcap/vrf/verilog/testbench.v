@@ -30,28 +30,34 @@ module testbench;
   reg tb_SYNC_p, tb_SYNC_n;
   reg tb_SCWR_p, tb_SCWR_n;
   wire tb_SCRD_p, tb_SCRD_n;
-  wire [3:0] tb_t_sbb_addr_p, tb_t_sbb_addr_n;
+  wire [4:0] tb_t_sbb_addr_p, tb_t_sbb_addr_n;
   wire tb_t_sbb_clk_p, tb_t_sbb_clk_n;
   wire tb_t_sbb_rst_bar_p, tb_t_sbb_rst_bar_n;
   wire tb_t_sbb_sync_p, tb_t_sbb_sync_n;
-  wire tb_t_sbb_scclk_p, tb_t_sbb_scclk_n;
   wire tb_t_sbb_scwr_p, tb_t_sbb_scwr_n;
   reg tb_t_sbb_scrd_p, tb_t_sbb_scrd_n;
-  wire tb_t_sbb_pmclk_p, tb_t_sbb_pmclk_n;
-  wire tb_t_sbb_pmrstb_p, tb_t_sbb_pmrstb_n;
-  wire tb_t_sbb_pmwr_p, tb_t_sbb_pmwr_n;
-  reg tb_t_sbb_pmrd_p, tb_t_sbb_pmrd_n;
-  wire [3:0] tb_b_sbb_addr_p, tb_b_sbb_addr_n;
+  wire [4:0] tb_b_sbb_addr_p, tb_b_sbb_addr_n;
   wire tb_b_sbb_clk_p, tb_b_sbb_clk_n;
   wire tb_b_sbb_rst_bar_p, tb_b_sbb_rst_bar_n;
   wire tb_b_sbb_sync_p, tb_b_sbb_sync_n;
-  wire tb_b_sbb_scclk_p, tb_b_sbb_scclk_n;
   wire tb_b_sbb_scwr_p, tb_b_sbb_scwr_n;
   reg tb_b_sbb_scrd_p, tb_b_sbb_scrd_n;
-  wire tb_b_sbb_pmclk_p, tb_b_sbb_pmclk_n;
-  wire tb_b_sbb_pmrstb_p, tb_b_sbb_pmrstb_n;
-  wire tb_b_sbb_pmwr_p, tb_b_sbb_pmwr_n;
-  reg tb_b_sbb_pmrd_p, tb_b_sbb_pmrd_n;
+
+  wire t_pm_sc_rst;
+  wire t_pm_sc_clk;
+  wire [1:0] t_pm_sc_ctr;
+  wire t_pm_sc_data_from_lec_side;
+  wire t_pm_sc_data_from_rec_side;
+  wire t_ubias_mon_volt_mon;
+  wire t_ubias_mon_curr_mon;
+
+  wire b_pm_sc_rst;
+  wire b_pm_sc_clk;
+  wire [1:0] b_pm_sc_ctr;
+  wire b_pm_sc_data_from_lec_side;
+  wire b_pm_sc_data_from_rec_side;
+  wire b_ubias_mon_volt_mon;
+  wire b_ubias_mon_curr_mon;
 
   reg data_for_man_enc;
   always @(*) begin
@@ -59,9 +65,7 @@ module testbench;
     tb_SCWR_n <= ~tb_SCWR_p;
     tb_SYNC_n <= ~tb_SYNC_p;
     tb_t_sbb_scrd_n <= ~tb_t_sbb_scrd_p;
-    tb_t_sbb_pmrd_n <= ~tb_t_sbb_pmrd_p;
     tb_b_sbb_scrd_n <= ~tb_b_sbb_scrd_p;
-    tb_b_sbb_pmrd_n <= ~tb_b_sbb_pmrd_p;
 
     tb_SCWR_p <= #data_for_man_enc ^clk40;
     tb_PMWR_p <= #data_for_man_enc ^clk40;
@@ -110,22 +114,19 @@ module testbench;
       .t_sbb_rst_bar_n_o(tb_t_sbb_rst_bar_n),
       .t_sbb_sync_p_o(tb_t_sbb_sync_p),
       .t_sbb_sync_n_o(tb_t_sbb_sync_n),
-      .t_sbb_scclk_p_o(tb_t_sbb_scclk_p),
-      .t_sbb_scclk_n_o(tb_t_sbb_scclk_n),
       .t_sbb_scwr_p_o(tb_t_sbb_scwr_p),
       .t_sbb_scwr_n_o(tb_t_sbb_scwr_n),
       .t_sbb_scrd_p_i(tb_t_sbb_scrd_p),
       .t_sbb_scrd_n_i(tb_t_sbb_scrd_n),
       .t_sbb_tx_data_p_i(data_from_rsu[143:72]),
       .t_sbb_tx_data_n_i(data_from_rsu_n[143:72]),
-      .t_sbb_pmclk_p_o(tb_t_sbb_pmclk_p),
-      .t_sbb_pmclk_n_o(tb_t_sbb_pmclk_n),
-      .t_sbb_pmrstb_p_o(tb_t_sbb_pmrstb_p),
-      .t_sbb_pmrstb_n_o(tb_t_sbb_pmrstb_n),
-      .t_sbb_pmwr_p_o(tb_t_sbb_pmwr_p),
-      .t_sbb_pmwr_n_o(tb_t_sbb_pmwr_n),
-      .t_sbb_pmrd_p_i(tb_t_sbb_pmrd_p),
-      .t_sbb_pmrd_n_i(tb_t_sbb_pmrd_n),
+      .t_pm_sc_rst_o(t_pm_sc_rst),
+      .t_pm_sc_clk_o(t_pm_sc_clk),
+      .t_pm_sc_ctr_o(t_pm_sc_ctr),
+      .t_pm_sc_data_from_lec_side_o(t_pm_sc_data_from_lec_side),
+      .t_pm_sc_data_from_rec_side_i(t_pm_sc_data_from_rec_side),
+      .t_ubias_mon_volt_mon_io(t_ubias_mon_volt_mon),
+      .t_ubias_mon_curr_mon_io(t_ubias_mon_curr_mon),
 
       // bottom mosaix connections
       .b_sbb_addr_p_o(tb_b_sbb_addr_p),
@@ -136,22 +137,19 @@ module testbench;
       .b_sbb_rst_bar_n_o(tb_b_sbb_rst_bar_n),
       .b_sbb_sync_p_o(tb_b_sbb_sync_p),
       .b_sbb_sync_n_o(tb_b_sbb_sync_n),
-      .b_sbb_scclk_p_o(tb_b_sbb_scclk_p),
-      .b_sbb_scclk_n_o(tb_b_sbb_scclk_n),
       .b_sbb_scwr_p_o(tb_b_sbb_scwr_p),
       .b_sbb_scwr_n_o(tb_b_sbb_scwr_n),
       .b_sbb_scrd_p_i(tb_b_sbb_scrd_p),
       .b_sbb_scrd_n_i(tb_b_sbb_scrd_n),
       .b_sbb_tx_data_p_i(data_from_rsu[71:0]),
       .b_sbb_tx_data_n_i(data_from_rsu_n[71:0]),
-      .b_sbb_pmclk_p_o(tb_b_sbb_pmclk_p),
-      .b_sbb_pmclk_n_o(tb_b_sbb_pmclk_n),
-      .b_sbb_pmrstb_p_o(tb_b_sbb_pmrstb_p),
-      .b_sbb_pmrstb_n_o(tb_b_sbb_pmrstb_n),
-      .b_sbb_pmwr_p_o(tb_b_sbb_pmwr_p),
-      .b_sbb_pmwr_n_o(tb_b_sbb_pmwr_n),
-      .b_sbb_pmrd_p_i(tb_b_sbb_pmrd_p),
-      .b_sbb_pmrd_n_i(tb_b_sbb_pmrd_n)
+      .b_pm_sc_rst_o(b_pm_sc_rst),
+      .b_pm_sc_clk_o(b_pm_sc_clk),
+      .b_pm_sc_ctr_o(b_pm_sc_ctr),
+      .b_pm_sc_data_from_lec_side_o(b_pm_sc_data_from_lec_side),
+      .b_pm_sc_data_from_rec_side_i(b_pm_sc_data_from_rec_side),
+      .b_ubias_mon_volt_mon_io(b_ubias_mon_volt_mon),
+      .b_ubias_mon_curr_mon_io(b_ubias_mon_curr_mon)
   );
 
   always #(ClkPeriod40 / 2) clk40 = !clk40;
@@ -161,9 +159,7 @@ module testbench;
 
     tb_SYNC_p = 1;
     tb_t_sbb_scrd_p = 1;
-    tb_t_sbb_pmrd_p = 1;
     tb_b_sbb_scrd_p = 1;
-    tb_b_sbb_pmrd_p = 1;
 
     // data
     clk40 = 0;  // when starts from "1", pll in gwt-psi does not start (to be investigated)
