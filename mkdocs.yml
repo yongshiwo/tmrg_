@@ -42,6 +42,7 @@ nav:
 
   - Requirements:
     - Introduction: req/req_intro.md
+    - Slow Control: req/req_slow_control.md
 
   - Design specifications:
     - Introduction: specs/specs_intro.md
