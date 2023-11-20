@@ -81,27 +81,27 @@ module offchip_mode_select (
 
   assign data_5G_mode_group0 =
 onchip_speed_mode_i == 3 ? 96'd0 :
-onchip_speed_mode_i == 2 ? data_raw0_i : data_grouped_lower_onchip_speed_part1;
+onchip_speed_mode_i == 2 ? data_raw0_i : data_grouped_part1_i;
 
   assign data_5G_mode_group1 =
 onchip_speed_mode_i == 3 ? 96'd0 :
-onchip_speed_mode_i == 2 ? data_raw1_i : data_grouped_lower_onchip_speed_part1;
+onchip_speed_mode_i == 2 ? data_raw1_i : data_grouped_part1_i;
 
   assign data_5G_mode_group2 =
 onchip_speed_mode_i == 3 ? 96'd0 :
-onchip_speed_mode_i == 2 ? data_raw2_i : data_grouped_lower_onchip_speed_part2;
+onchip_speed_mode_i == 2 ? data_raw2_i : data_grouped_part2_i;
 
   assign data_5G_mode_group3 =
 onchip_speed_mode_i == 3 ? 96'd0 :
-onchip_speed_mode_i == 2 ? data_raw3_i : data_grouped_lower_onchip_speed_part2;
+onchip_speed_mode_i == 2 ? data_raw3_i : data_grouped_part2_i;
 
   assign data_5G_mode_group4 =
 onchip_speed_mode_i == 3 ? 96'd0 :
-onchip_speed_mode_i == 2 ? data_raw4_i : data_grouped_lower_onchip_speed_part3;
+onchip_speed_mode_i == 2 ? data_raw4_i : data_grouped_part3_i;
 
   assign data_5G_mode_group5 =
 onchip_speed_mode_i == 3 ? 96'd0 :
-onchip_speed_mode_i == 2 ? data_raw5_i : data_grouped_lower_onchip_speed_part3;
+onchip_speed_mode_i == 2 ? data_raw5_i : data_grouped_part3_i;
 
   /* Routing data into one of the eight output uplinks 10 Gb/s mode */
   assign data_10G_mode_uplink0_o =

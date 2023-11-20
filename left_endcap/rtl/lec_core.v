@@ -380,27 +380,6 @@ module lec_core (
   assign hsch_addr[0] = {4'd13, 1'b1, 3'b001, 1'b0};
 
   data_router data_router (
-      .group0_mux_i (cfg_rw_data_router_4_0_cfg__mux0),
-      .group1_mux_i (cfg_rw_data_router_4_0_cfg__mux1),
-      .group2_mux_i (cfg_rw_data_router_4_0_cfg__mux2),
-      .group3_mux_i (cfg_rw_data_router_4_0_cfg__mux3),
-      .group4_mux_i (cfg_rw_data_router_4_0_cfg__mux4),
-      .group5_mux_i (cfg_rw_data_router_5_cfg__mux5),
-      .data_group0_i(data_group[0]),
-      .data_group1_i(data_group[1]),
-      .data_group2_i(data_group[2]),
-      .data_group3_i(data_group[3]),
-      .data_group4_i(data_group[4]),
-      .data_group5_i(data_group[5]),
-      .data_group0_o(data_group_routed[0]),
-      .data_group1_o(data_group_routed[1]),
-      .data_group2_o(data_group_routed[2]),
-      .data_group3_o(data_group_routed[3]),
-      .data_group4_o(data_group_routed[4]),
-      .data_group5_o(data_group_routed[5])
-  );
-
-  data_router data_router (
       .mux_80Mbs_2bit_i(cfg_rw_data_router_cfg__mux_80Mbs_2bit),
       .mux_40Mbs_1bit_i(cfg_rw_data_router_cfg__mux_40Mbs_1bit),
       .onchip_speed_mode_i(cfg_rw_data_router_cfg__onchip_speed),
