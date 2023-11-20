@@ -106,6 +106,8 @@ module `LEC_MOD_NAME
   assign HSDATABOT_p_o[3] = 1'b0;
   assign HSDATABOT_n_o[3] = 1'b1;
 
+  lec_pads_wrapper lec_pads_wrapper_inst () ;
+
   lec_core lec_core_inst (
       .HSDATATOP_p_o(HSDATATOP_p_o[2:0]),
       .HSDATATOP_n_o(HSDATATOP_n_o[2:0]),
