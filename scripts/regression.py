@@ -60,8 +60,20 @@ tests = {
         {
             "dir": "left_endcap",
             "cmd": "tmake -t compilation_test lec-vrf",
-            "simulator_options": {"icarus": "-g2012", "questa": "-mfcu"},
+            "simulator_options": {
+                "icarus": "-g2012",
+                "questa": "-mfcu",
+            },
             "info": "LEC compilation test",
+        },
+        {
+            "dir": "left_endcap/gwt_psi",
+            "cmd": "tmake -t sanity_test gwt_psi-vrf",
+            "simulator_options": {
+                "icarus": "-g2012",
+                "questa": "-mfcu",
+            },
+            "info": "GWT-PSI sanity test test",
         },
         # missing tmr test
     ],
