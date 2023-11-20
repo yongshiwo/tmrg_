@@ -10,6 +10,7 @@ use("tpsco65isc_flowkit")                         # use the loaded flow
 use("tmrg")
 use("sim")
 
+load("../slow_control")
 load("../periphery")
 load("../pixel_matrices/pixel_matrix_hl_model")
 load("../unit_bias")
@@ -71,11 +72,11 @@ target(
     rtl_files=[
         "rtl/defines/rsu.defines.v",
         "rtl/rsu.v",
-        "rtl/pm_sc.v",
         "rtl/sbb_buffer_wrapper.v",
     ],
     includes=[
         "sensor_tile",
+        "pm_sc",
     ],
     libs=[
         "STD_13T_DFM_1P2V_LVT",
