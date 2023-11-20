@@ -16,6 +16,7 @@ before_script:
   - ls -ltr
   - cat /etc/os-release
   - env
+  - du -sh *
 
 # CI stages
 stages:
