@@ -1,6 +1,3 @@
 module compilation_test;
-  initial begin
-    #1us;
-    $finish();
-  end
+  initial $finish();
 endmodule
