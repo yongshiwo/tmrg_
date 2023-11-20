@@ -107,10 +107,11 @@ write_sdf  \
     -typical_view  AV_TYP_hold    \
     ../output/${design_name}.sdf
 
-write_db -oa_lib_cell_view "$design_name $design_name layout"
+write_db -oa_lib_cell_view "$design_name $design_name innovus"
+write_oa $design_name $design_name layout -auto_remaster -oa_leaf_views {layout abstract}
 
 write_netlist ../output/lvs.v -exclude_leaf_cells -include_pg_ports
-catch {exec env CDS_AUTO_CKIN=none ihdl +DUMB_SCH -PARAM ../hier_flow/ihdlParamFile ../output/lvs.v > verilog_in.rpt}
+catch {exec env CDS_AUTO_CKIN=none ihdl +DUMB_SCH -PARAM ../hier_flow/ihdlParamFile ../output/lvs.v}
 
 # ################################################################################################################
 # and now assembled

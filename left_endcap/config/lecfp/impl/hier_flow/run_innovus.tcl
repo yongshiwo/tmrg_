@@ -80,7 +80,7 @@ if {1} {
     set_db add_stripes_allow_jog { padcore_ring  block_ring }
     set_db add_stripes_skip_via_on_pin {  standardcell }
     set_db add_stripes_skip_via_on_wire_shape {  noshape   }
-    add_stripes -nets {GAVDD GAVSS GDVDD GDVSS SVDD SVSS TXVDD TXVSS} -layer M7 -direction horizontal -width 10 -spacing 2.5 -set_to_set_distance 100 -extend_to design_boundary -create_pins 1 -start_from bottom -switch_layer_over_obs false -max_same_layer_jog_length 2 -pad_core_ring_top_layer_limit ZA -pad_core_ring_bottom_layer_limit M1 -block_ring_top_layer_limit ZA -block_ring_bottom_layer_limit M1 -use_wire_group 0 -snap_wire_center_to_grid none
+    add_stripes -nets {GAVDD GAVSS GDVDD GDVSS SVDD SVSS TXVDD TXVSS PSUB} -layer M7 -direction horizontal -width 10 -spacing 2.5 -set_to_set_distance 100 -extend_to design_boundary -create_pins 1 -start_from bottom -switch_layer_over_obs false -max_same_layer_jog_length 2 -pad_core_ring_top_layer_limit ZA -pad_core_ring_bottom_layer_limit M1 -block_ring_top_layer_limit ZA -block_ring_bottom_layer_limit M1 -use_wire_group 0 -snap_wire_center_to_grid none
 }
 
 # Export all necessary views
@@ -119,4 +119,4 @@ write_oa $design_name $design_name layout -auto_remaster -oa_leaf_views {layout 
 write_oa_abstract -oa_lib $design_name -oa_view abstract -stripe_pin all -top_layer ZA -cut_obs
 
 write_netlist ../output/lvs.v -exclude_leaf_cells -include_pg_ports
-exec env CDS_AUTO_CKIN=none ihdl +DUMB_SCH -PARAM ../hier_flow/ihdlParamFile ../output/lvs.v > verilog_in.rpt
+catch {exec env CDS_AUTO_CKIN=none ihdl +DUMB_SCH -PARAM ../hier_flow/ihdlParamFile ../output/lvs.v}
