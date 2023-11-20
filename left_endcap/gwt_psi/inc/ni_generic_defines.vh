@@ -39,7 +39,7 @@
 //   end
 
 // Debug messages enable
-`define GD_DEBUG_MSG_ON_C
+//`define GD_DEBUG_MSG_ON_C
 
 `endif  // NI_GENERIC_DEFINES__
 
