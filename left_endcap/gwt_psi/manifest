@@ -30,8 +30,6 @@ model_files = [
     "model/Analog_unit_PSI_1_VG.sv",
     "model/BGR_LDO_1_VG.sv",
     "model/GWT_PSI_5_VG.sv",
-    "model/GWTFifo.sv",
-    "model/GWTSerializer.sv",
     "model/PLL_PSI_2_VG.sv",
 ]
 

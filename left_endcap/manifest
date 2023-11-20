@@ -21,7 +21,6 @@ rtl_files = [
     "rtl/lec_core.v",
     "rtl/lec_pads_wrapper.v",
     "rtl/lec_interfaces.v",
-    "rtl/sbb_lec_interface_wrapper.v",
     "rtl/reset_sync.v",
     "rtl/sbb_tx_wrapper.v",
     "rtl/sbb_rx_wrapper.v",

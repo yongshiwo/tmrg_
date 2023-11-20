@@ -58,7 +58,6 @@ regression-xcelium:
   tags:
     - edavmgar02
   script:
-    - du -sh /mnt/*
     - mkdir -p logs
     - /bin/tcsh setup_env.csh --nogui --install_venv
     - source venv/bin/activate
