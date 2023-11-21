@@ -43,10 +43,10 @@ class lec_alive_test_seq extends lec_base_test_seq;
         uvm_status_e status;
         uvm_reg_data_t w_data, r_data;
         w_data = $urandom();
-        p_sequencer.lec_top_regs.hsch1_en_16_1.write(status, w_data);
-        `uvm_info("ALIVE_TEST_SEQ", $psprintf("Writing using uvm_regs to lec_top_regs.hsch1_en_16_1 value = 'h%4x status = %s", w_data, status.name()), UVM_LOW)
-        p_sequencer.lec_top_regs.hsch1_en_16_1.read(status, r_data);
-        `uvm_info("ALIVE_TEST_SEQ", $psprintf("Reading using uvm_regs from lec_top_regs.hsch1_en_16_1 value = 'h%4x status = %s", r_data, status.name()), UVM_LOW)
+        p_sequencer.lec_top_regs.timeout_wdg_cfg.write(status, w_data);
+        `uvm_info("ALIVE_TEST_SEQ", $psprintf("Writing using uvm_regs to lec_top_regs.timeout_wdg_cfg value = 'h%4x status = %s", w_data, status.name()), UVM_LOW)
+        p_sequencer.lec_top_regs.timeout_wdg_cfg.read(status, r_data);
+        `uvm_info("ALIVE_TEST_SEQ", $psprintf("Reading using uvm_regs from lec_top_regs.timeout_wdg_cfg value = 'h%4x status = %s", r_data, status.name()), UVM_LOW)
     endtask
 
     task body();
