@@ -189,14 +189,6 @@ end
 
       FSM_TRANS: begin                                                                         // transmission phase (atm FSM stays there until reset)
        state_next                     = FSM_TRANS;
-       if (clk_counter < 2) begin                                                              // this should be removed. It verifies that the output read data can be read 2 cycles after entering FSM_TRANS state
-        read_ready = 0;
-        clk_counter_next = clk_counter + 1'b1;
-       end
-       else begin
-        clk_counter_next = 2;
-        read_ready = 1;
-       end
       end
 
 
@@ -268,8 +260,7 @@ end
 
 //////////////////////////////////////////////////
 // Manchester encoder
-logic rd_o_test;
-assign rd_o_test = rd_sync_2 ^ clk_o;
+//assign rd_o_test = rd_sync_2 ^ clk_o;
 //////////////////////////////////////////////////
 
 
@@ -280,16 +271,16 @@ always @(posedge clk_i) begin
         rd_en            <= 0;
     end
     else begin
-     if (state == FSM_TRANS && read_ready) begin                                // generate read output data only when FSM is in the transmission phase
-      if (rd_clk_o_counter < (clk_counter_idle) ) begin
+     if (state == FSM_TRANS) begin                                // generate read output data only when FSM is in the transmission phase
+      if (rd_clk_o_counter < (clk_counter_idle + 1'b1) ) begin
         rd_clk_o_counter <= rd_clk_o_counter + 1'b1;
         rd_o <= rd_sync_2 ^ !rd_en;
       end
       else begin
           rd_en   <= ~rd_en;
-          rd_clk_o_counter <= 8'b0;
+          rd_clk_o_counter <= 8'd1;
       end
-    end
+     end
      else begin
       rd_clk_o_counter <= 8'b0;
       rd_en <= 0;

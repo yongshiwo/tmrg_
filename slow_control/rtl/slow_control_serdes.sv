@@ -23,7 +23,7 @@ module slow_control_serdes #(
 
     //Slow control interface
     input  logic clk, // slow clock from slow_control_phy
-    input  logic rst, // syncronous de-assertion from RST_SYNC
+    input  logic rst, // synchronous de-assertion from RST_SYNC
     input  logic wr,
     output logic rd,
 
@@ -100,7 +100,7 @@ module slow_control_serdes #(
 
   //Combinatorial logic
   always_comb begin
-      if(is_valid_write) begin
+    if(is_valid_write) begin
       rx_next_hdr      = {TXN_WIDTH_FIELD_HDR{1'b0}};
       rx_next_rw       = 1'b0;
       rx_next_dev_addr = {TXN_WIDTH_FIELD_DEV_ADDR{1'b0}};
