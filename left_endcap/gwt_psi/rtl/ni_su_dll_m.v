@@ -20,7 +20,7 @@
 // STATUS      : (Development/Verified/Silicon proven)
 // ================================================================== Header end
 
-//`ifndef NI_SU_DLL
+`ifndef NI_SU_DLL
 `define NI_SU_DLL
 
 module ni_su_dll_m #(
@@ -147,7 +147,7 @@ module ni_su_dll_m #(
 
 endmodule
 
-//`endif // NI_SU_DLL
+`endif // NI_SU_DLL
 
 // ================================================================ Footer begin
 // END OF FILE

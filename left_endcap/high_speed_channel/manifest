@@ -16,7 +16,7 @@ use("sim")
 
 target(
     name="high_speed_channel",
-    top="high_speed_channel",
+    top="high_speed_channel", #missing: add two targets: 'impl' and 'rtl'
     rtl_files=[
              "rtl/gwt_psi_wrapper.v",
              "rtl/hi_speed_channel.v",
@@ -24,10 +24,10 @@ target(
     includes=[
             "sc_hsch_endpoint",
             "lpgbtlink_tx",
+            "gwt_psi",
             ],
     libs=[
           "STD_13T_DFM_1P2V_LVT",
-          "gwt_psi"
           ]
 )
 

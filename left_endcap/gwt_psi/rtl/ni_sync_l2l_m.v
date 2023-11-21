@@ -24,8 +24,8 @@
 // STATUS      : Tested
 // ================================================================== Header end
 
-//`ifndef NI_SYNC_L2L
-//`define NI_SYNC_L2L
+`ifndef NI_SYNC_L2L
+`define NI_SYNC_L2L
 
 module ni_sync_l2l_m #(
   parameter TECH_LIB_VEND_P = "BEHAVIORAL",                                      // Technology library vendor: BEHAVIORAL
@@ -86,7 +86,7 @@ module ni_sync_l2l_m #(
 
 endmodule
 
-//`endif
+`endif
 
 // ================================================================ Footer begin
 // END OF FILE
