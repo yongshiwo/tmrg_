@@ -1,5 +1,5 @@
 interface slow_control_driver_bfm(
-    output logic clk_wr,
+    input  logic clk_wr,
     output logic wr,
     input  logic clk_rd,
     input  logic rd
@@ -7,50 +7,6 @@ interface slow_control_driver_bfm(
 
     import slow_control_pkg::*;
     import uvm_pkg::*;
-
-    /////////////////////////////////////////////////////////////////////
-    // Clock generator
-    bit clk_enabled;
-
-    int clk_jitter_ps;
-    int clk_period_ps;
-
-    function automatic void configure_clk(real freq_mhz, int jitter_ps);
-        clk_period_ps = int'(1000000/freq_mhz);
-        clk_jitter_ps = jitter_ps;
-    endfunction
-
-    function automatic void start_clk();
-        clk_enabled = 1;
-    endfunction
-
-    bit clk_ideal; //Only used for debug
-
-    int jl, jh; //jitter
-
-    initial begin : clock_toggle_thread
-        clk_wr = 1'b0;
-        clk_ideal = 1'b0;
-        forever begin
-            jl = 0;
-            jh = 0;
-            wait(clk_enabled === 1'b1);
-            #($urandom_range(0, clk_period_ps-1)*1ps);
-            fork
-                while(clk_enabled === 1'b1) begin
-                    #((clk_period_ps/2)*1ps) clk_ideal = ~clk_ideal;
-                    #((clk_period_ps/2)*1ps) clk_ideal = ~clk_ideal;
-                end
-                while(clk_enabled === 1'b1) begin
-                    assert(std::randomize(jl) with {jl inside {[-clk_jitter_ps:clk_jitter_ps]};});
-                    #(((clk_period_ps/2) + jl - jh)*1ps) clk_wr = ~clk_wr;
-                    assert(std::randomize(jh) with {jh inside {[-clk_jitter_ps:clk_jitter_ps]};});
-                    #(((clk_period_ps/2) - jl + jh)*1ps) clk_wr = ~clk_wr;
-                end
-            join
-        end
-    end
-    ////////////////////////////////////////////////////////////////////
 
     int reg_addr_width;
     int reg_data_width;
