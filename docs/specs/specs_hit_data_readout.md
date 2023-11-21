@@ -5,13 +5,15 @@ This chapter is dedicated to the hit information on chip readout. In other words
 
 ## 1) Requirements from system level
 
--  1 link between tile and left endcap of up-to 160 Mbit/s.
+-  1 link between tile and left endcap of up-to 160 Mbit/s or 80 Mbit/s.
 -  The solution must be frame-based, in which the hits detected during an integration time are transferred together.
 - Information from every integration window must be sent (Except for error messages)
 - This information must be continuous in time (intg_win0, intg_win1, intg_wind2 ... and NOT intg_win0, intg_win2, intg_wind1)
 - The protocol assumes 16-bit words with IDLE. This allows to have word delimitation, facilitating the receiver and decoder in the FPGAs
 - In case of overflow or loss of coordination, the tile readout must recovers itself. This means that without any external reset, it has to recover the time coordination among all components.
 - Operation mode, full frame readout [name proposal: frame drop]. The readout should be able to ship out 1 full frame regardless of the number of hits.
+- Operation mode, full frame readout [name proposal: frame drop]. The readout should be able to ship out 1 full frame regardless of the number of hits.
+- Serializer
 
 ## 2) Readout protocol
 Important specification questions:
@@ -143,7 +145,7 @@ Protocol case scenarios and words sent:
 
 ### 2.5) Protocol comparison and discussion:
 
-The next table compares the different protocols proposed in terms of the percentage of occupancy of the 160 Mbit/s link with the left endcap for the worst-case tile in z=0.
+The next table compares the different protocols proposed in terms of the percentage of occupancy of the 160 Mbit/s and 80 Mbit/s link with the left endcap for the worst-case tile in z=0.
 
 ![](./figures/readout_periphery/Protocol_comparison.png)
 
@@ -182,7 +184,7 @@ After analysing them, the **protocol 1** seems the best possible option.
 
 ### 3.1) Readout periphery clock frequencies:
 -  Option 1: The clock frequency of the readout perifphery logic is fixed at 4 times less than the link with the left endcap (maximum 40 MHz).
--  Option 2: As a matter of security, a clock divider can be allocated in the chip allowing to work at 40 MHz and 20 MHz while keeping in both cases the link between tile and left endcap at 160 MHz.
+-  Option 2: As a matter of security, a clock divider can be allocated in the chip allowing to work at 40 MHz and 20 MHz while keeping in both cases the link between tile and left endcap at 160 MHz or 80 MHz.
 
 Comparison:
 
@@ -192,8 +194,10 @@ Comparison:
     - Extra logic in RTL, more power and area.
     - If readout logic works at 20 MHz, integration periods of 2 us cannot cope with 100kHz Pb-Pb interaction rate. Integration periods of 5 us and 10 us will be the only ones possible.
 
+### 3.2) Serializer clock frequencies:
+The serializer must work with frequencies 160 Mbit/s or 80 Mbit/s.
 
-### 3.2) Mode of operation, drop integration registers or block connection between pixel front-end and integration registers?:
+### 3.3) Mode of operation, drop integration registers or block connection between pixel front-end and integration registers?:
 
 - **Idea: read two full blackout events, back to back** The idea of the frame drop mode of operation is to ensure that frames with interesting events that cause a high amount of pixel hits are read completely. However, due to timewalk, some pixel hits of these interesting events can fall in the next frame. To ensure both frames are read successfully, the integration registers from the next frame are frozen and kept until the read registers are read. To do so, the connection between the pixel front-end and integration register must be blocked while the readout registers are not read.
 
@@ -224,7 +228,7 @@ Comparison:
         - Front-end of option 1 is already done.
         - Option 2 needs 1 more gate in each pixel.
 
-### 3.3) Data written in FIFO, FIFO width:
+### 3.4) Data written in FIFO, FIFO width:
 
 What to write in the FIFO? We propose 2 options:
 
@@ -247,7 +251,7 @@ In the case of option 2, we can store frame start and end together with data. Ho
 
 The **option 2 with adding a checksum in the FIFO** with the frame end marker is considered the best option in terms of robustness and resource usage.
 
-### 3.4) FIFO depth and number of regions (Supposing protocols 3 or 9):
+### 3.5) FIFO depth and number of regions (Supposing protocols 3 or 9):
 
 In the following plot, we show the performance of the readout in terms of fraction with collision information dropped over memory depth for 3 and 4 regions at 1 segment for an integration period of 2 us. The area and power numbers are extracted from draft implementations without clock gating:
 
@@ -263,13 +267,13 @@ It is considered that with 11% more area and 6% more power consumption still pos
 
 
 
-### 3.5) Coordination among FIFOs:
+### 3.6) Coordination among FIFOs:
 
 - The duration of a frame readout can be multiple time windows. As we need to send a packet for all time windows (system level requirement 3), it is mandatory to keep track of the number of time windows dropped during the readout of a frame. This is done by having a frame dropped counter at tile level.
 
 - The option of keeping a special part of the FIFO only for frame start/end and avoiding the frame-dropped counter was studied. However, as the FIFO will be busy waiting for more hits from the selected frame, an unknown number of dropped frames can occur. Those frames dropped cannot be added to the FIFO while it is committed to the current frame, making these solution unfeasible.
 
-### 3.6) Ordering of the regions:
+### 3.7) Ordering of the regions:
 
 - In previous meetings, when the "crop" mode of operation was used, the order in which the regions were read was important. This was because the last region to be read tended to accumulate more "cropped" hits than the other ones.
 
@@ -287,7 +291,7 @@ FOR 2 us INTEGRATION PERIOD, I AM NOT SURE YET IF THE FOLLOWING TEXT IS CORRECT 
 As seen, the FIFO in the last region got higher average occupancy, which leads to higher chances of being blocked, causing more frames dropped. Extending the FIFO in the last region and decreasing the first one read is a solution which
 --->
 
-### 3.7) Definition of readout performance indicator:
+### 3.8) Definition of readout performance indicator:
 
 - The current performance indicator used is the **fraction of collisions with some hits lost**. The selection of this performance indicator comes from the "crop" mode of operation. On it, the frames with no hits at all were always correctly read, while the frames with a high pile-up of collisions were not, causing the number of frames with losses and the number of collisions with losses to be different.
 
