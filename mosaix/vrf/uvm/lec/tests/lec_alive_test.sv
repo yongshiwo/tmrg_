@@ -17,7 +17,7 @@ class lec_alive_test_seq extends lec_base_test_seq;
 
         if(!seq.randomize() with {
             rw == SLOW_CONTROL_WR;
-            dev_addr == {4'd13, 1'b0, 3'b000, 1'b1};
+            dev_addr == {4'd13, 1'b1, 3'b000, 1'b1};
             reg_addr == 2;
         }) `uvm_fatal("RAND_ERR", "Randomization of slow control sequence failed!")
         seq.start(p_sequencer.sc_sqr);
@@ -28,7 +28,7 @@ class lec_alive_test_seq extends lec_base_test_seq;
 
         if(!seq.randomize() with {
             rw == SLOW_CONTROL_RD;
-            dev_addr == {4'd13, 1'b0, 3'b000, 1'b1};
+            dev_addr == {4'd13, 1'b1, 3'b000, 1'b1};
             reg_addr == 2;
         }) `uvm_fatal("RAND_ERR", "Randomization of slow control sequence failed!")
         seq.start(p_sequencer.sc_sqr);
@@ -54,6 +54,7 @@ class lec_alive_test_seq extends lec_base_test_seq;
         boot();
         slow_control_alive();
         uvm_regs_alive();
+        #10us;
     endtask
 
 endclass

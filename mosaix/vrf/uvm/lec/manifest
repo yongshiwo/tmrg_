@@ -58,7 +58,9 @@ env(
     },
     vrf_defines     = [
         "NTC",
-        "RECREM"
+        "RECREM",
+        "UVM_REG_DATA_WIDTH=16",
+        "UVM_REG_ADDR_WIDTH=16"
     ],
 )
 
