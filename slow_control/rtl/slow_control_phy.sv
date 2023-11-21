@@ -7,7 +7,7 @@
 // File          : slow_control_phy.sv
 // Author        : Ioannis Tsiokanos
 // Created       :
-// Last modified : 26.10.2023
+// Last modified : 21.11.2023
 // ============================================================================
 // Comments      : sc_phy based on oversampling. The very first bit needs to be
 //                 a manchester encoded 0. The circuit detects a parametrizable
@@ -58,6 +58,7 @@ localparam [2:0]
   FSM_INIT_00 = 3'b010,
   FSM_TRANS = 3'b110;
 
+// FSM states
 logic   [2:0] state;
 logic   [2:0] state_next;
 
@@ -100,7 +101,7 @@ end
         clk_div_next         = 1'b0;
         pattern_counter_next = 8'b0;
         clk_counter_next     = 8'b0;
-        if (data_trans && !(wr_sample_man^clk_div)) begin
+        if (data_trans && !(wr_sample_man^clk_div)) begin // first data transition. It should be manchester encoded
           state_next            = FSM_IDLE_1;
         end
         else begin
@@ -222,8 +223,8 @@ end
 assign data_trans = wr_sample_man ^ wr_sync_2;                  // indicates input data transition
 
 //write output assignemt. Manchester decoder
-//temporal write decoded data (wr_o_temp) = wr_sync_2 ^ clk_o only if at data transition time clk_o_counter = 0. Otherwise wr_o_temp = wr_sample_man ^ clk_o
-assign wr_o_temp = (state == FSM_TRANS)? (data_trans && !clk_o_counter)? (wr_sync_2 ^ clk_o): (wr_sample_man ^ clk_o): 1'b0;
+//temporal write decoded data (wr_o_temp)
+assign wr_o_temp = (state == FSM_TRANS)?wr_sample_man^clk_o:1'b0;
 
 //negedge FF to avoid glitches
 always @(negedge clk_i) begin
@@ -237,26 +238,14 @@ always @(posedge clk_i) begin
         clk_o <= 1'b0;
     end
     else begin
-        if ((state != FSM_IDLE) && (state !=FSM_IDLE_1)) begin              // output slow clock will be generated only when the FSM is not in the 2 idle states
-          if (data_trans && (clk_o_counter > clk_counter_idle_next)) begin  // clk_counter_idle_next denotes the the number of fast CCs in a half period of clk_o (forever #clk_counter_idle/2 clk_0 = !clk_o)
-            clk_o_counter <= clk_o_counter;
-          end
-          else if (data_trans && ((clk_o_counter == 1) || !clk_o_counter)) begin
-            clk_o_counter <= clk_o_counter;
-          end
-          else if (data_trans && (clk_o_counter == (clk_counter_idle_next -1'b1))) begin
-            clk_o <= ~clk_o;
-            clk_o_counter <= 8'b0;
-          end
-          else begin
-            if (clk_o_counter < clk_counter_idle_next) begin
+       if ((state != FSM_IDLE) && (state !=FSM_IDLE_1)) begin   // output slow clock will be generated only when the FSM is not in the 2 idle states
+             if (clk_o_counter < clk_counter_idle_next ) begin   // clk_counter_idle_next denotes the the number of fast CCs in a half period of clk_o (forever #clk_counter_idle/2 clk_0 = !clk_o)
               clk_o_counter <= clk_o_counter + 1'b1;
             end
             else begin
-               clk_o <= ~clk_o;
-               clk_o_counter <= 8'b0;
+                clk_o <= ~clk_o;
+                clk_o_counter <= 8'b0;
             end
-          end
         end
         else begin
             clk_o <= clk_o;
