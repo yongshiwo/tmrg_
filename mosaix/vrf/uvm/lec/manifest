@@ -69,3 +69,9 @@ test(
     includes            = ["lec_uvm_top"],
     vrf_framework_top   = "lec_alive_test",
 )
+
+test(
+    name                = "SlowControlAliveTest",
+    includes            = ["lec_uvm_top"],
+    vrf_framework_top   = "lec_slow_control_alive_test",
+)
