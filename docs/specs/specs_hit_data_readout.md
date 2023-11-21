@@ -12,7 +12,7 @@ This chapter is dedicated to the hit information on chip readout. In other words
 - The protocol assumes 16-bit words with IDLE. This allows to have word delimitation, facilitating the receiver and decoder in the FPGAs
 - In case of overflow or loss of coordination, the tile readout must recovers itself. This means that without any external reset, it has to recover the time coordination among all components.
 - Operation mode, full frame readout [name proposal: frame drop]. The readout should be able to ship out 1 full frame regardless of the number of hits.
-- Operation mode, full frame readout [name proposal: frame drop]. The readout should be able to ship out 1 full frame regardless of the number of hits.
+
 
 ## 2) Readout protocol
 Important specification questions:
