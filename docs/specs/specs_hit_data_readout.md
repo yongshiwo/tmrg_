@@ -5,7 +5,6 @@ This chapter is dedicated to the hit information on chip readout. In other words
 
 ## 1) Requirements from system level
 
--  1 link between tile and left endcap of up-to 160 Mbit/s or 80 Mbit/s.
 -  The solution must be frame-based, in which the hits detected during an integration time are transferred together.
 - Information from every integration window must be sent (Except for error messages)
 - This information must be continuous in time (intg_win0, intg_win1, intg_wind2 ... and NOT intg_win0, intg_win2, intg_wind1)
@@ -61,7 +60,7 @@ Protocol case scenarios and words sent:
 
 - In the eventuality of an error, an error message composed of 2 words and a "frame_drop" will be shipped. This allows to send the full frame counter: |FrameDrop|ERROR_MSG_1|ERROR_MSG_2|IDLE|
 
-- If we want to send the full frame counter periodically or under demand through slow control, we can use a special ERROR message for doing this: |TileAdress|TileAdress|IDLE|
+- If we want to send the full frame counter periodically or under demand through slow control, we can use a special ERROR message for doing this: |FrameCounter1|FrameCounter2|IDLE|
 
 
 
