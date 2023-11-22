@@ -1,7 +1,8 @@
 """
-Simple example for running simulations/implementation in TPSCO65ISC technology
-Demonstrates the use of environments for reuse of verification components
-As well as the use of different verification frameworks
+gwt-psi manifest
+this library comes from Nikhef and two versions are foreseen:
+gwt_psi_rtl  : used for simulations where RTL version of the digital core is used
+gwt_psi_impl : used for simulations where P&R version of the digital core is used
 """
 import logging
 from tmake import use, target, env, test, load, lib, exceptions
@@ -13,15 +14,19 @@ load("../../tools/tpsco65isc_base/tmake_tpsco65isc") # load tpsco65isc library m
 use("tmrg")
 use("sim")
 
-model_files = [
+# source files
+analog_core_files = [
     "model/Analog_unit_PSI_1_VG.sv",
     "model/BGR_LDO_1_VG.sv",
     "model/GWT_PSI_5_VG.sv",
     "model/PLL_PSI_2_VG.sv",
 ]
 
-rtl_files = [
+digital_core_files = {
+    "_rtl": [
     "inc/ni_generic_defines.vh",
+    "rtl/ni_digital_if_m.v",
+    "rtl/ni_gwt_psi_m.v",
     "rtl/ni_dff_cell_wrp_m.v",
     "rtl/ni_dly_cell_wrp_m.v",
     "rtl/ni_lock_det_m.v",
@@ -29,11 +34,12 @@ rtl_files = [
     "rtl/ni_su_dll_m.v",
     "rtl/ni_sync_l2l_m.v",
     "rtl/ni_sync_rst_m.v",
-    "rtl/ni_digital_if_m.v",
-    "rtl/ni_gwt_psi_m.v",
-]
+],
+"_impl" : [ ],
+}
 
-l_files = {
+
+liberty_files = {
     "TYP":   "liberty/gwt_psi_typ.lib",
     "MAX":   "liberty/gwt_psi_max.lib",
     "MIN":   "liberty/gwt_psi_min.lib",
@@ -41,50 +47,44 @@ l_files = {
     "SKEW2": "liberty/gwt_psi_skew2.lib",
 }
 
-lib(
-    name= "gwt_psi_analog",
-    v_files=model_files,
-    lib_files=l_files,
-    layout_info="oa/gwt_psi_analog"
-)
-
-target(
-    name="gwt_psi",
-    top="gwt_psi",
-    rtl_files=rtl_files,
-    libs=[
-        "STD_13T_DFM_1P2V_LVT",
-        "gwt_psi_analog",
-        ],
-)
-
-env(
-    name="gwt_psi_base_env",
-    target="gwt_psi",
-    vrf_files=[]
-)
-
-test(
-    name="sanity_test",
-    includes=["gwt_psi_base_env"],
-    vrf_files=["vrf/verilog/ni_gwt_psi_tb.sv"],
-    vrf_defines=["FUNCTIONAL"],
-    default_sim="xcelium"
-)
-
 # library creation for top integration
-try:
-    v_files = rtl_files+model_files
+for target_ in ["_rtl", "_impl"]:
+    try:
+        lib(
+            name= "gwt_psi" + target_,
+            v_files=digital_core_files[target_]+analog_core_files,
+            lib_files=liberty_files,
+            layout_info="oa/gwt_psi"
+        )
 
-    lib(
-        name= "gwt_psi",
-        v_files=v_files,
-        lib_files=l_files,
-        layout_info="oa/gwt_psi"
-    )
-except (
-        exceptions.TmakeFileError,
-        exceptions.TmakeManifestError,
-        FileNotFoundError,
-        ) as e_str:
-    logging.warning("Unable to create lib '%s' (%s)", "gwt_psi" , str(e_str))
+        target(
+            name="gwt_psi" + target_,
+            top="ni_gwt_psi_m",
+            rtl_files=["vrf/verilog/empty.v"],
+            libs=[
+                "STD_13T_DFM_1P2V_LVT",
+                "gwt_psi" + target_,
+                ],
+        )
+
+        env(
+            name="gwt_psi"+target_+"_base_env",
+            target="gwt_psi" + target_,
+            vrf_files=[]
+        )
+
+        test(
+            name="sanity_test",
+            includes=["gwt_psi"+target_+"_base_env"],
+            vrf_files=["vrf/verilog/ni_gwt_psi_tb.sv"],
+            vrf_defines=["FUNCTIONAL"],
+            default_sim="xcelium"
+        )
+
+
+    except (
+            exceptions.TmakeFileError,
+            exceptions.TmakeManifestError,
+            FileNotFoundError,
+            ) as e_str:
+        logging.warning("Unable to create lib/target/test '%s' (%s)", "gwt_psi" + target_ , str(e_str))

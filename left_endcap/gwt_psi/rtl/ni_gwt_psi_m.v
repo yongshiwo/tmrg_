@@ -20,8 +20,8 @@
 // STATUS      : (Development/Verified/Silicon proven)
 // ================================================================== Header end
 
-`ifndef NI_GWT_PSI
-`define NI_GWT_PSI
+//`ifndef NI_GWT_PSI
+//`define NI_GWT_PSI
 
 module ni_gwt_psi_m (
   // Digital data IF
@@ -121,7 +121,7 @@ module ni_gwt_psi_m (
 
 endmodule
 
-`endif // NI_GWT_PSI
+//`endif // NI_GWT_PSI
 
 // ================================================================ Footer begin
 // END OF FILE

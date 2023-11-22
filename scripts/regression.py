@@ -77,7 +77,7 @@ tests = {
         },
         {
             "dir": "left_endcap/gwt_psi",
-            "cmd": "tmake -t sanity_test gwt_psi-vrf",
+            "cmd": "tmake -t sanity_test gwt_psi_rtl-vrf",
             "simulator_options": {
                 "icarus": "-g2012",
                 "questa": "-mfcu",
