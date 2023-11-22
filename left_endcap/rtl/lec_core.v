@@ -128,22 +128,9 @@ module lec_core (
   wire SCWR;
   wire SCRD;
 
-  assign t_pm_sc_rst_o = GRSTB;  // to be verified
-  assign b_pm_sc_rst_o = GRSTB;  // to be verified
-
-  wire clk160;
-  wire lec_scclk;
+  wire sbb_clk;
   wire lec_scwr;
   wire t_sbb_scrd, b_sbb_scrd;
-  wire t_scrd, b_scrd, lec_scrd;
-
-  wire lec_pmclk;
-  assign t_pm_sc_clk_o = lec_pmclk;
-  assign b_pm_sc_clk_o = lec_pmclk;
-  wire lec_pmwr;
-  wire t_sbb_pmrd, b_sbb_pmrd;
-  wire lec_pmrd;
-  assign lec_pmrd = t_sbb_pmrd || b_sbb_pmrd;
   wire [71:0] t_sbb_tx_data;
   wire [71:0] b_sbb_tx_data;
 
@@ -193,7 +180,7 @@ module lec_core (
       .b_sbb_scrd_n_i(b_sbb_scrd_n_i),
 
       //SE control signals
-      .sbb_clk_i(clk160),
+      .sbb_clk_i(sbb_clk),
 
       // SE data
       .t_sbb_tx_data_o(t_sbb_tx_data),
@@ -205,10 +192,24 @@ module lec_core (
       .b_sbb_scrd_o(b_sbb_scrd)
   );
 
-  // ////////////////////////////////////////////////////////////////
-  // clock divider and reset synchronizer
+  //////////////////////////////////////////////////////////////////
+  // clock divider
+  wire clk20, clk40fsm, clk40, clk80, clk160, clk320;
+  assign sbb_clk = clk160;
+
+  clock_manager clock_manager (
+      .clk_i(GCLK),
+      .clk20timeout_o(clk20),
+      .clk40fsm_o(clk40fsm),
+      .clk40_o(clk40),
+      .clk80_o(clk80),
+      .clk160_o(clk160),
+      .clk320_o(clk320)
+  );
+
+  //////////////////////////////////////////////////////////////////
+  // reset control
   wire rst;
-  wire clk20, clk40fsm, clk40, clk80, clk320;
 
   reset_sync reset_sync (  //async reset sync release
       .clk_i(GCLK),
@@ -226,16 +227,8 @@ module lec_core (
     end
   end
 
-  clock_manager clock_manager (
-      .clk_i(GCLK),
-      .clk20timeout_o(clk20),
-      .clk40fsm_o(clk40fsm),
-      .clk40_o(clk40),
-      .clk80_o(clk80),
-      .clk160_o(clk160),
-      .clk320_o(clk320)
-  );
-
+  //////////////////////////////////////////////////////////////////
+  // power management control
   slow_control_phy #(
       .IDLE_SIZE(8)
   ) pm_phy (
@@ -243,10 +236,21 @@ module lec_core (
       .clk_i(clk160),
       .wr_i(PMWR),  // manchester encoded input to the ASIC
       .rd_o(PMRD),  // manchester encoded output of the ASIC
-      .clk_o(lec_pmclk),  // clock recovered from manchester input data
-      .wr_o(lec_pmwr),  // recovered NRZ data
-      .rd_i(lec_pmrd)  // NRZ response data from endpoint. this must be manchester encoded
+      .clk_o(),  // clock recovered from manchester input data
+      .wr_o(),  // recovered NRZ data
+      .rd_i()  // NRZ response data from endpoint. this must be manchester encoded
   );
+
+  //////////////////////////////////////////////////////////////////
+  // slow control
+  wire lec_scclk;
+  wire lec_scrd;
+  wire [5:0] dagg_scrd;
+  wire [7:0] hsch_scrd;
+  wire or_of_dagg_scrd, or_of_hsch_scrd;
+  assign or_of_dagg_scrd = |dagg_scrd;
+  assign or_of_hsch_scrd = |hsch_scrd;
+  assign lec_scrd = t_sbb_scrd || b_sbb_scrd || or_of_dagg_scrd || or_of_hsch_scrd;
 
   slow_control_phy #(
       .IDLE_SIZE(8)
@@ -271,17 +275,14 @@ module lec_core (
   assign sc_lec_rst = rst_d[0];
   assign sc_lec_wr = lec_scwr;
 
-  wire [5:0] dagg_scrd, hsch_scrd;
-  assign lec_scrd = t_sbb_scrd || b_sbb_scrd || dagg_scrd || hsch_scrd;
-
   // ////////////////////////////////////////////////////////////////
   // data signal definitions
-  wire [5:0] hi_speed_data_p;
-  wire [5:0] hi_speed_data_n;
-  assign HSDATATOP_p_o = hi_speed_data_p[5:3];
-  assign HSDATATOP_n_o = hi_speed_data_n[5:3];
-  assign HSDATABOT_p_o = hi_speed_data_p[2:0];
-  assign HSDATABOT_n_o = hi_speed_data_n[2:0];
+  wire [7:0] hi_speed_data_p;
+  wire [7:0] hi_speed_data_n;
+  assign HSDATATOP_p_o = hi_speed_data_p[7:4];
+  assign HSDATATOP_n_o = hi_speed_data_n[7:4];
+  assign HSDATABOT_p_o = hi_speed_data_p[3:0];
+  assign HSDATABOT_n_o = hi_speed_data_n[3:0];
 
   wire [23:0] data_from_tiles[6];
   assign data_from_tiles[0] = b_sbb_tx_data[23:0];
@@ -292,11 +293,11 @@ module lec_core (
   assign data_from_tiles[5] = t_sbb_tx_data[71:48];
 
   wire [95:0] data_group[6];
-  wire [95:0] data_group_routed[6];
+  wire [95:0] data_group_routed[8];
 
   // ////////////////////////////////////////////////////////////////
   // lock signal definitions
-  wire [5:0] gwt_psi_ready;
+  wire [7:0] gwt_psi_ready;
   wire [23:0] dagg_channel_locked[6];
   wire [143:0] dagg_lock;
   assign dagg_lock[23:0] = dagg_channel_locked[0];
@@ -308,11 +309,11 @@ module lec_core (
 
   // ////////////////////////////////////////////////////////////////
   // reset signal definitions
-  wire [5:0] rst_gwt_psi_from_timeout;
-  wire [5:0] rst_gwt_psi_from_watchdog;
+  wire [7:0] rst_gwt_psi_from_timeout;
+  wire [7:0] rst_gwt_psi_from_watchdog;
   wire [35:0] rst_dagg_from_timeout;
   wire [35:0] rst_dagg_from_watchdog;
-  wire [5:0] n_rst_gwt_psi;
+  wire [7:0] n_rst_gwt_psi;
   wire [35:0] rst_dagg_4channels;
 
   // ////////////////////////////////////////////////////////////////
@@ -322,7 +323,6 @@ module lec_core (
   assign enable_watchdog = enable_watchdog_from_powerup && cfg_rw_timeout_wdg_cfg__watchdog_en;
 
   wire [23:0] enable_ch_dagg[6];
-
   wire [143:0] enable_ch_dagg_flat;
   assign enable_ch_dagg_flat[143:120] = enable_ch_dagg[5];
   assign enable_ch_dagg_flat[119:96] = enable_ch_dagg[4];
@@ -331,56 +331,37 @@ module lec_core (
   assign enable_ch_dagg_flat[47:24] = enable_ch_dagg[1];
   assign enable_ch_dagg_flat[23:0] = enable_ch_dagg[0];
 
-  wire [5:0] enable_gwt_psi;
+  wire [7:0] enable_gwt_psi;
   wire [23:0] dagg_prbs_valid[6];
 
   // ////////////////////////////////////////////////////////////////
   // data aggregator sc_endpoint address
   wire [8:0] dagg_addr[6];
-  assign dagg_addr[5] = {4'd13, 1'b1, 3'b110, 1'b1};
-  assign dagg_addr[4] = {4'd13, 1'b1, 3'b101, 1'b1};
-  assign dagg_addr[3] = {4'd13, 1'b1, 3'b100, 1'b1};
-  assign dagg_addr[2] = {4'd13, 1'b1, 3'b011, 1'b1};
-  assign dagg_addr[1] = {4'd13, 1'b1, 3'b010, 1'b1};
-  assign dagg_addr[0] = {4'd13, 1'b1, 3'b001, 1'b1};
+  assign dagg_addr[5] = {4'd13, 1'b1, 4'b0110};
+  assign dagg_addr[4] = {4'd13, 1'b1, 4'b0101};
+  assign dagg_addr[3] = {4'd13, 1'b1, 4'b0100};
+  assign dagg_addr[2] = {4'd13, 1'b1, 4'b0011};
+  assign dagg_addr[1] = {4'd13, 1'b1, 4'b0010};
+  assign dagg_addr[0] = {4'd13, 1'b1, 4'b0001};
 
   // ////////////////////////////////////////////////////////////////
   // high speed channel sc_endpoint address
-  wire [8:0] hsch_addr[6];
-  assign hsch_addr[5] = {4'd13, 1'b1, 3'b110, 1'b0};
-  assign hsch_addr[4] = {4'd13, 1'b1, 3'b101, 1'b0};
-  assign hsch_addr[3] = {4'd13, 1'b1, 3'b100, 1'b0};
-  assign hsch_addr[2] = {4'd13, 1'b1, 3'b011, 1'b0};
-  assign hsch_addr[1] = {4'd13, 1'b1, 3'b010, 1'b0};
-  assign hsch_addr[0] = {4'd13, 1'b1, 3'b001, 1'b0};
+  wire [8:0] hsch_addr[8];
+  assign hsch_addr[5] = {4'd13, 1'b1, 4'b1000};
+  assign hsch_addr[5] = {4'd13, 1'b1, 4'b0111};
+  assign hsch_addr[5] = {4'd13, 1'b1, 4'b0110};
+  assign hsch_addr[4] = {4'd13, 1'b1, 4'b0101};
+  assign hsch_addr[3] = {4'd13, 1'b1, 4'b0100};
+  assign hsch_addr[2] = {4'd13, 1'b1, 4'b0011};
+  assign hsch_addr[1] = {4'd13, 1'b1, 4'b0010};
+  assign hsch_addr[0] = {4'd13, 1'b1, 4'b0001};
 
-  data_router data_router (
-      .group0_mux_i (cfg_rw_data_router_4_0_cfg__mux0),
-      .group1_mux_i (cfg_rw_data_router_4_0_cfg__mux1),
-      .group2_mux_i (cfg_rw_data_router_4_0_cfg__mux2),
-      .group3_mux_i (cfg_rw_data_router_4_0_cfg__mux3),
-      .group4_mux_i (cfg_rw_data_router_4_0_cfg__mux4),
-      .group5_mux_i (cfg_rw_data_router_5_cfg__mux5),
-      .data_group0_i(data_group[0]),
-      .data_group1_i(data_group[1]),
-      .data_group2_i(data_group[2]),
-      .data_group3_i(data_group[3]),
-      .data_group4_i(data_group[4]),
-      .data_group5_i(data_group[5]),
-      .data_group0_o(data_group_routed[0]),
-      .data_group1_o(data_group_routed[1]),
-      .data_group2_o(data_group_routed[2]),
-      .data_group3_o(data_group_routed[3]),
-      .data_group4_o(data_group_routed[4]),
-      .data_group5_o(data_group_routed[5])
-  );
-
-  wire [5:0] clk40_array = {6{clk40}};
-  wire [5:0] clk40fsm_array = {6{clk40fsm}};
-  wire [5:0] clk80_array = {6{clk80}};
-  wire [5:0] clk160_array = {6{clk160}};
-  wire [5:0] clk320_array = {6{clk320}};
-
+  //////////////////////////////////////////////////////////////////
+  wire [7:0] clk40_array = {8{clk40}};
+  wire [7:0] clk40fsm_array = {8{clk40fsm}};
+  wire [7:0] clk80_array = {8{clk80}};
+  wire [7:0] clk160_array = {8{clk160}};
+  wire [7:0] clk320_array = {8{clk320}};
 
   genvar i;
   generate
@@ -405,8 +386,29 @@ module lec_core (
     end
   endgenerate
 
+  data_router data_router (
+      .group0_mux_i (cfg_rw_data_router_4_0_cfg__mux0),
+      .group1_mux_i (cfg_rw_data_router_4_0_cfg__mux1),
+      .group2_mux_i (cfg_rw_data_router_4_0_cfg__mux2),
+      .group3_mux_i (cfg_rw_data_router_4_0_cfg__mux3),
+      .group4_mux_i (cfg_rw_data_router_4_0_cfg__mux4),
+      .group5_mux_i (cfg_rw_data_router_5_cfg__mux5),
+      .data_group0_i(data_group[0]),
+      .data_group1_i(data_group[1]),
+      .data_group2_i(data_group[2]),
+      .data_group3_i(data_group[3]),
+      .data_group4_i(data_group[4]),
+      .data_group5_i(data_group[5]),
+      .data_group0_o(data_group_routed[0]),
+      .data_group1_o(data_group_routed[1]),
+      .data_group2_o(data_group_routed[2]),
+      .data_group3_o(data_group_routed[3]),
+      .data_group4_o(data_group_routed[4]),
+      .data_group5_o(data_group_routed[5])
+  );
+
   generate
-    for (i = 0; i < 6; i = i + 1) begin : gen_hsch
+    for (i = 0; i < 8; i = i + 1) begin : gen_hsch
       high_speed_channel hsch (
           .clk_40fsm_i(clk40fsm_array[i]),
           .clk_40_i(clk40_array[i]),
