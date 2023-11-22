@@ -57,7 +57,7 @@ target(
         ],
 )
 
-# Create target for P&R simulations
+# Create lib for P&R simulations
 try:
     lib(
         name= "gwt_psi_impl",
@@ -73,7 +73,6 @@ except (
         ) as e_str:
     logging.warning("Unable to create lib/target/test '%s' (%s)", "gwt_psi_impl" , str(e_str))
 
-# library creation for top integration
 for target_ in ["rtl", "impl"]:
     try:
 
@@ -84,6 +83,7 @@ for target_ in ["rtl", "impl"]:
                 rtl_files=["vrf/verilog/empty.v"],
                 libs=[
                     "STD_13T_DFM_1P2V_LVT",
+                    "gwt_psi_impl",
                     ],
             )
 

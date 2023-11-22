@@ -31,22 +31,6 @@ rtl_files = [
 ]
 
 target(
-    name="lec",
-    top="lec",
-    rtl_files=["rtl/defines/lec.defines.v"] + rtl_files,
-    includes=[
-            "slow_control_phy",
-            "sc_lec_endpoint",
-            "sc_data_aggregator_endpoint",
-            "data_aggregator",
-            "hsch"
-            ],
-    libs=[
-        "STD_13T_DFM_1P2V_LVT",
-        ]
-)
-
-target(
     name="lecfp",
     top="lecfp",
     rtl_files=[
@@ -58,6 +42,22 @@ target(
     libs=[
           "STD_13T_DFM_1P2V_LVT",
           ]
+)
+
+target(
+    name="lec_rtl",
+    top="lec",
+    rtl_files=["rtl/defines/lec.defines.v"] + rtl_files,
+    includes=[
+            "slow_control_phy",
+            "sc_lec_endpoint",
+            "sc_data_aggregator_endpoint",
+            "hsch_rtl",
+            "data_aggregator",
+            ],
+    libs=[
+        "STD_13T_DFM_1P2V_LVT",
+        ]
 )
 
 try:
@@ -72,8 +72,8 @@ try:
                 ],
         libs=[
             "STD_13T_DFM_1P2V_LVT",
-                "data_aggregator",
-                "hsch",
+            "data_aggregator",
+            "hsch_impl",
             ]
     )
 except (
@@ -83,27 +83,34 @@ except (
         ) as e_str:
     logging.warning("Unable to create lib '%s' (%s)", "lec_impl" , str(e_str))
 
-for target_type in ["lec", "lecfp"]:
-    env(
-        name=target_type+"_base_env",
-        target=target_type,
-        vrf_defines=[target_type.upper()],
-    )
-    test(
-        name="compilation_test",
-        includes=[target_type + "_base_env"],
-        vrf_files=["vrf/verilog/compilation_test.v"],
-        default_sim="xcelium",
-    )
-    test(
-        name="sanity_test",
-        includes=[target_type + "_base_env"],
-        vrf_files=["vrf/verilog/sanity_test.v"],
-        default_sim="xcelium"
-    )
 
-# lec libraries
-for target_type in ["lec", "lecfp", "lec_impl"]:
+for target_type in ["lecfp", "lec_rtl", "lec_impl"]:
+    try:
+        env(
+            name=target_type+"_base_env",
+            target=target_type,
+            vrf_defines=[target_type.upper()],
+        )
+        test(
+            name="compilation_test",
+            includes=[target_type + "_base_env"],
+            vrf_files=["vrf/verilog/compilation_test.v"],
+            vrf_defines=["FUNCTIONAL"], # due to gwt-psi
+            default_sim="xcelium",
+        )
+        test(
+            name="sanity_test",
+            includes=[target_type + "_base_env"],
+            vrf_files=["vrf/verilog/sanity_test.v"],
+            vrf_defines=["FUNCTIONAL"], # due to gwt-psi
+            default_sim="xcelium"
+        )
+    except (
+            exceptions.TmakeFileError,
+            exceptions.TmakeManifestError,
+            FileNotFoundError,
+            ) as e_str:
+        logging.warning("Unable to create env/test '%s' (%s)", target_type , str(e_str))
 
     try:
         lib(

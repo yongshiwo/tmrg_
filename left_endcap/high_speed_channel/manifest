@@ -59,6 +59,7 @@ for target_type in ["hsch_rtl", "hsch_impl"]:
         name="compilation_test",
         includes=[target_type + "_base_env"],
         vrf_files=["vrf/verilog/compilation_test.v"],
+        vrf_defines=["FUNCTIONAL"], # due to gwt-psi
         default_sim="xcelium"
     )
 

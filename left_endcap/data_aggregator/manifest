@@ -12,10 +12,62 @@ load("../../slow_control")
 use("tmrg")
 use("sim")
 
-model_files = ["rtl/phase_generator.v",
-               "rtl/delay_line.v"]
+# ######################################################################################
+# Phase generator (aligner), this is an analog macrocell
+phase_generator_model_files = [
+    "rtl/phase_generator.v",
+    "rtl/delay_line.v",
+]
 
-rtl_files=[
+# Creates lib for simulation & implementation
+try:
+    v_files = phase_generator_model_files
+    l_files = {
+        "TYP":   "liberty/phase_generator_typ.lib",
+        "MAX":   "liberty/phase_generator_max.lib",
+        "MIN":   "liberty/phase_generator_min.lib",
+        "SKEW1": "liberty/phase_generator_skew1.lib",
+        "SKEW2": "liberty/phase_generator_skew2.lib",
+    }
+    lib(
+        name= "phase_generator",
+        v_files=v_files,
+        lib_files=l_files,
+        layout_info="oa/phase_generator"
+    )
+
+    target( # fake target to allow for simulation
+        name="phase_generator",
+        top="phase_generator",
+        rtl_files=["vrf/verilog/empty.v"],
+        libs=[
+            "STD_13T_DFM_1P2V_LVT",
+            "phase_generator",
+            ],
+    )
+
+    env(
+        name="phase_generator_base_env",
+        target="phase_generator",
+        vrf_files=[]
+    )
+
+    test(
+        name="sanity_test",
+        includes=["phase_generator_base_env"],
+        vrf_files=["vrf/verilog/phase_generator_sanity_test.v"],
+        default_sim="xcelium"
+    )
+except (
+        exceptions.TmakeFileError,
+        exceptions.TmakeManifestError,
+        FileNotFoundError,
+        ) as e_str:
+    logging.warning("Unable to create lib '%s' (%s)", "phase_generator" , str(e_str))
+
+# ######################################################################################
+# Data aggregator
+data_aggregator_rtl_files=[
         "rtl/data_aggregator.v",
         "rtl/ePortRxClockSelectionLogic.v",
         "rtl/ePortRxDelayCellEnableLogic.v",
@@ -36,9 +88,14 @@ rtl_files=[
 target(
     name="data_aggregator",
     top="data_aggregator",
-    rtl_files= rtl_files + model_files,
-    includes= ["sc_data_aggregator_endpoint"],
-    libs=["STD_13T_DFM_1P2V_LVT"]
+    rtl_files= data_aggregator_rtl_files,
+    includes= [
+        "sc_data_aggregator_endpoint",
+        ],
+    libs=[
+        "STD_13T_DFM_1P2V_LVT",
+        "phase_generator",
+        ]
 )
 
 env(
@@ -49,30 +106,30 @@ env(
 
 test(
     name="readout_test",
-    includes=["data_aggregator_base_env"],
+    includes=["data_aggregator_base_env",],
     vrf_files=["vrf/verilog/testbench.v"],
     default_sim="xcelium"
 )
 
 # library creation for top integration
 try:
-    v_files = model_files
-    l_files = {
-        "TYP":   "liberty/phase_generator_typ.lib",
-        "MAX":   "liberty/phase_generator_max.lib",
-        "MIN":   "liberty/phase_generator_min.lib",
-        "SKEW1": "liberty/phase_generator_skew1.lib",
-        "SKEW2": "liberty/phase_generator_skew2.lib",
-    }
     lib(
-        name= "phase_generator_macrocell",
-        v_files=v_files,
-        lib_files=l_files,
-        layout_info="oa/phase_generator"
+        name= "data_aggregator",
+        v_files= [
+            "implementation/data_aggregator/impl/output/data_aggregator.v",
+            ],
+        lib_files={
+            "TYP":   "implementation/data_aggregator/impl/output/data_aggregator_tc_typ.lib",
+            "MAX":   "implementation/data_aggregator/impl/output/data_aggregator_tc_max.lib",
+            "MIN":   "implementation/data_aggregator/impl/output/data_aggregator_tc_min.lib",
+            "SKEW1": "implementation/data_aggregator/impl/output/data_aggregator_tc_skew1.lib",
+            "SKEW2": "implementation/data_aggregator/impl/output/data_aggregator_tc_skew2.lib",
+            },
+        layout_info="implementation/data_aggregator/impl/output/oa/data_aggregator"
     )
 except (
         exceptions.TmakeFileError,
         exceptions.TmakeManifestError,
         FileNotFoundError,
         ) as e_str:
-    logging.warning("Unable to create lib '%s' (%s)", "phase_generator" , str(e_str))
+    logging.warning("Unable to create lib '%s' (%s)", "data_aggregator" , str(e_str))
