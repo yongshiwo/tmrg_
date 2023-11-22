@@ -3,7 +3,7 @@
 module lec_tb_hdl(
     lec_tb_if tb_if
 );
-    lec dut (
+    lec_core dut (
         .HSDATATOP_p_o      (tb_if.HSDATATOP_p      ),
         .HSDATATOP_n_o      (tb_if.HSDATATOP_n      ),
         .PMWR_p_i           (tb_if.PMWR_p           ),

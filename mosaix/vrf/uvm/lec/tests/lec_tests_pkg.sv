@@ -7,5 +7,6 @@ package lec_tests_pkg;
 
     `include "lec_base_test.sv"
     `include "lec_alive_test.sv"
+    `include "lec_slow_control_alive_test.sv"
 
 endpackage

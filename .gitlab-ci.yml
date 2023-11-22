@@ -70,7 +70,6 @@ regression-xcelium:
 # verilog regression using xcelium-uvm
 regression-uvm:
   stage: test
-  when: manual
   tags:
     - edavmgar02
   script:
