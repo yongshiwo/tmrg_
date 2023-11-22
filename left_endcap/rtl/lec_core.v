@@ -202,7 +202,7 @@ module lec_core (
       //SE slow control
       .sbb_scwr_i  (lec_scwr),
       .t_sbb_scrd_o(t_sbb_scrd),
-      .b_sbb_scrd_o(b_sbb_scrd),
+      .b_sbb_scrd_o(b_sbb_scrd)
   );
 
   // ////////////////////////////////////////////////////////////////

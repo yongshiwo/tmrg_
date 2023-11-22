@@ -35,12 +35,9 @@ module sanity_test;
   wire tb_t_sbb_clk_p, tb_t_sbb_clk_n;
   wire tb_t_sbb_rst_bar_p, tb_t_sbb_rst_bar_n;
   wire tb_t_sbb_sync_p, tb_t_sbb_sync_n;
-  wire tb_t_sbb_scclk_p, tb_t_sbb_scclk_n;
   wire tb_t_sbb_scwr_p, tb_t_sbb_scwr_n;
   reg tb_t_sbb_scrd_p, tb_t_sbb_scrd_n;
-  wire tb_t_sbb_pmclk_p, tb_t_sbb_pmclk_n;
-  wire tb_t_sbb_pmrstb_p, tb_t_sbb_pmrstb_n;
-  wire tb_t_sbb_pmwr_p, tb_t_sbb_pmwr_n;
+
   reg tb_t_sbb_pmrd_p, tb_t_sbb_pmrd_n;
   wire [4:0] tb_b_sbb_addr_p, tb_b_sbb_addr_n;
   wire tb_b_sbb_clk_p, tb_b_sbb_clk_n;
@@ -157,22 +154,12 @@ module sanity_test;
       .t_sbb_rst_bar_n_o(tb_t_sbb_rst_bar_n),
       .t_sbb_sync_p_o(tb_t_sbb_sync_p),
       .t_sbb_sync_n_o(tb_t_sbb_sync_n),
-      .t_sbb_scclk_p_o(tb_t_sbb_scclk_p),
-      .t_sbb_scclk_n_o(tb_t_sbb_scclk_n),
       .t_sbb_scwr_p_o(tb_t_sbb_scwr_p),
       .t_sbb_scwr_n_o(tb_t_sbb_scwr_n),
       .t_sbb_scrd_p_i(tb_t_sbb_scrd_p),
       .t_sbb_scrd_n_i(tb_t_sbb_scrd_n),
       .t_sbb_tx_data_p_i(data_from_rsu[143:72]),
       .t_sbb_tx_data_n_i(data_from_rsu_n[143:72]),
-      .t_sbb_pmclk_p_o(tb_t_sbb_pmclk_p),
-      .t_sbb_pmclk_n_o(tb_t_sbb_pmclk_n),
-      .t_sbb_pmrstb_p_o(tb_t_sbb_pmrstb_p),
-      .t_sbb_pmrstb_n_o(tb_t_sbb_pmrstb_n),
-      .t_sbb_pmwr_p_o(tb_t_sbb_pmwr_p),
-      .t_sbb_pmwr_n_o(tb_t_sbb_pmwr_n),
-      .t_sbb_pmrd_p_i(tb_t_sbb_pmrd_p),
-      .t_sbb_pmrd_n_i(tb_t_sbb_pmrd_n),
 
       // bottom mosaix connections
       .b_sbb_addr_p_o(tb_b_sbb_addr_p),
@@ -183,22 +170,12 @@ module sanity_test;
       .b_sbb_rst_bar_n_o(tb_b_sbb_rst_bar_n),
       .b_sbb_sync_p_o(tb_b_sbb_sync_p),
       .b_sbb_sync_n_o(tb_b_sbb_sync_n),
-      .b_sbb_scclk_p_o(tb_b_sbb_scclk_p),
-      .b_sbb_scclk_n_o(tb_b_sbb_scclk_n),
       .b_sbb_scwr_p_o(tb_b_sbb_scwr_p),
       .b_sbb_scwr_n_o(tb_b_sbb_scwr_n),
       .b_sbb_scrd_p_i(tb_b_sbb_scrd_p),
       .b_sbb_scrd_n_i(tb_b_sbb_scrd_n),
       .b_sbb_tx_data_p_i(data_from_rsu[71:0]),
-      .b_sbb_tx_data_n_i(data_from_rsu_n[71:0]),
-      .b_sbb_pmclk_p_o(tb_b_sbb_pmclk_p),
-      .b_sbb_pmclk_n_o(tb_b_sbb_pmclk_n),
-      .b_sbb_pmrstb_p_o(tb_b_sbb_pmrstb_p),
-      .b_sbb_pmrstb_n_o(tb_b_sbb_pmrstb_n),
-      .b_sbb_pmwr_p_o(tb_b_sbb_pmwr_p),
-      .b_sbb_pmwr_n_o(tb_b_sbb_pmwr_n),
-      .b_sbb_pmrd_p_i(tb_b_sbb_pmrd_p),
-      .b_sbb_pmrd_n_i(tb_b_sbb_pmrd_n)
+      .b_sbb_tx_data_n_i(data_from_rsu_n[71:0])
   );
 `endif
 

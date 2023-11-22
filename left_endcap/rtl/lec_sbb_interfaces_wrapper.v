@@ -50,21 +50,14 @@ module lec_sbb_interfaces_wrapper (
   // TOP
   assign #(1: 2: 3) t_sbb_clk_p_o = sbb_clk_i;
   assign #(1: 2: 3) t_sbb_clk_n_o = ~sbb_clk_i;
-  assign #(1: 2: 3) t_sbb_scclk_p_o = sbb_scclk_i;
-  assign #(1: 2: 3) t_sbb_scclk_n_o = ~sbb_scclk_i;
   assign #(1: 2: 3) t_sbb_scwr_p_o = sbb_scwr_i;
   assign #(1: 2: 3) t_sbb_scwr_n_o = ~sbb_scwr_i;
 
   // BOTTOM
   assign #(1: 2: 3) b_sbb_clk_p_o = sbb_clk_i;
   assign #(1: 2: 3) b_sbb_clk_n_o = ~sbb_clk_i;
-  assign #(1: 2: 3) b_sbb_scclk_p_o = sbb_scclk_i;
-  assign #(1: 2: 3) b_sbb_scclk_n_o = ~sbb_scclk_i;
   assign #(1: 2: 3) b_sbb_scwr_p_o = sbb_scwr_i;
   assign #(1: 2: 3) b_sbb_scwr_n_o = ~sbb_scwr_i;
-  assign #(1: 2: 3) b_sbb_pmclk_p_o = sbb_pmclk_i;
-  assign #(1: 2: 3) b_sbb_pmclk_n_o = ~sbb_pmclk_i;
-
 
   //*** RX ***//
   // TOP
