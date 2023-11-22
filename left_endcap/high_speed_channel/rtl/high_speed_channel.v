@@ -22,7 +22,7 @@ ors. The use of the IP should be acknowledged in publications,  *
 ********************************************************************************/
 `timescale 1ps / 1ps
 
-module hi_speed_channel (
+module high_speed_channel (
     // control signals
     input clk_40fsm_i,
     input clk_40_i,

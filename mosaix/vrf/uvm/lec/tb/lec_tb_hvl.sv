@@ -18,6 +18,7 @@ module lec_tb_hvl #(
     assign tb_if.GRSTB_n = ~tb_if.GRSTB_p;
 
     //slow_control SC-bus
+    clk_gen_uvc_interface sc_clk_if();
     slow_control_if sc_if();
     slow_control_ti #(
         .PATH({ENV_PATH,".sc_agent"}),
@@ -27,8 +28,11 @@ module lec_tb_hvl #(
     ) sc_ti (sc_if);
     assign tb_if.SCWR_p = sc_if.wr;
     assign sc_if.rd = tb_if.SCRD_p;
+    assign sc_if.clk = sc_clk_if.clk;
+    initial uvm_config_db#(virtual clk_gen_uvc_interface)::set(null, $psprintf("%s.clk_env.agents[1]", ENV_PATH), "vif", sc_clk_if);
 
     //slow_control PM-bus
+    clk_gen_uvc_interface pm_clk_if();
     slow_control_if pm_if();
     slow_control_ti #(
         .PATH({ENV_PATH,".pm_agent"}),
@@ -38,11 +42,13 @@ module lec_tb_hvl #(
     ) pm_ti (pm_if);
     assign tb_if.PMWR_p = pm_if.wr;
     assign pm_if.rd = tb_if.PMRD_p;
+    assign pm_if.clk = pm_clk_if.clk;
+    initial uvm_config_db#(virtual clk_gen_uvc_interface)::set(null, $psprintf("%s.clk_env.agents[2]", ENV_PATH), "vif", pm_clk_if);
 
     //Clock generator
-    clk_gen_uvc_interface clk_if();
-    assign tb_if.GCLK_p = clk_if.clk;
-    initial uvm_config_db#(virtual clk_gen_uvc_interface)::set(null, $psprintf("%s.clk_env.agents[0]", ENV_PATH), "vif", clk_if);
+    clk_gen_uvc_interface gclk_if();
+    assign tb_if.GCLK_p = gclk_if.clk;
+    initial uvm_config_db#(virtual clk_gen_uvc_interface)::set(null, $psprintf("%s.clk_env.agents[0]", ENV_PATH), "vif", gclk_if);
 
     //Reset and sync
     lec_gpio_if gpio_if();

@@ -15,11 +15,28 @@ use("tmrg")
 use("sim")
 
 target(
-    name="high_speed_channel",
-    top="high_speed_channel",
+    name="hsch",
+    top="hsch",
     rtl_files=[
              "rtl/gwt_psi_wrapper.v",
-             "rtl/hi_speed_channel.v",
+             "rtl/high_speed_channel.v",
+              ],
+    includes=[
+            "sc_hsch_endpoint",
+            "lpgbtlink_tx",
+            "gwt_psi",
+            ],
+    libs=[
+          "STD_13T_DFM_1P2V_LVT",
+          ]
+)
+
+target(
+    name="hsch_impl",
+    top="hsch_impl",
+    rtl_files=[
+             "rtl/gwt_psi_wrapper.v",
+             "rtl/high_speed_channel.v",
               ],
     includes=[
             "sc_hsch_endpoint",
@@ -27,52 +44,43 @@ target(
             ],
     libs=[
           "STD_13T_DFM_1P2V_LVT",
-          "gwt_psi"
+          "gwt_psi",
           ]
 )
 
-env(
-    name="high_speed_channel_env",
-    target="high_speed_channel",
-    vrf_files=[]
-)
+for target_type in ["hsch", "hsch_impl"]:
+    env(
+        name= target_type + "_base_env",
+        target=target_type,
+        vrf_files=[]
+    )
 
-test(
-    name="compilation_test",
-    includes=["high_speed_channel_env"],
-    vrf_files=["vrf/verilog/testbench.v"],
-    default_sim="xcelium"
-)
+    test(
+        name="compilation_test",
+        includes=[target_type + "_base_env"],
+        vrf_files=["vrf/verilog/compilation_test.v"],
+        default_sim="xcelium"
+    )
 
 # library creation for top integration
 try:
-    inc_modules = [
-            "../lpgbtlink",
-            "../gwt_psi",
-            "../../slow_control",
-            ]
-    rtl_files = [
-                "rtl/hi_speed_channel.v",
-                "rtl/gwt_psi_wrapper.v",
-                ]
-
-    l_files = {
-        "TYP":   "implementation/hsch/impl/output/hsch_tc_typ.lib",
-        "MAX":   "implementation/hsch/impl/output/hsch_tc_max.lib",
-        "MIN":   "implementation/hsch/impl/output/hsch_tc_min.lib",
-        "SKEW1": "implementation/hsch/impl/output/hsch_tc_skew1.lib",
-        "SKEW2": "implementation/hsch/impl/output/hsch_tc_skew2.lib",
-    }
     lib(
-        name= "hsch",
-        v_files=rtl_files,
-        v_incdirs=inc_modules,
-        lib_files=l_files,
-        layout_info="implementation/hsch/impl/output/hsch/hsch"
+        name= "hsch_impl",
+        v_files= [
+            "implementation/hsch_impl/impl/output/hsch_impl.v",
+            ],
+        lib_files={
+            "TYP":   "implementation/hsch_impl/impl/output/hsch_impl_tc_typ.lib",
+            "MAX":   "implementation/hsch_impl/impl/output/hsch_impl_tc_max.lib",
+            "MIN":   "implementation/hsch_impl/impl/output/hsch_impl_tc_min.lib",
+            "SKEW1": "implementation/hsch_impl/impl/output/hsch_impl_tc_skew1.lib",
+            "SKEW2": "implementation/hsch_impl/impl/output/hsch_impl_tc_skew2.lib",
+            },
+        layout_info="implementation/hsch_impl/impl/output/oa/hsch_impl"
     )
 except (
         exceptions.TmakeFileError,
         exceptions.TmakeManifestError,
         FileNotFoundError,
         ) as e_str:
-    logging.warning("Unable to create lib '%s' (%s)", "high_speed_channel" , str(e_str))
+    logging.warning("Unable to create lib '%s' (%s)", "hsch_impl" , str(e_str))
