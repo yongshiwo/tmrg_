@@ -22,8 +22,7 @@ analog_core_files = [
     "model/PLL_PSI_2_VG.sv",
 ]
 
-digital_core_files = {
-    "_rtl": [
+digital_core_files_rtl = [
     "inc/ni_generic_defines.vh",
     "rtl/ni_digital_if_m.v",
     "rtl/ni_gwt_psi_m.v",
@@ -34,10 +33,11 @@ digital_core_files = {
     "rtl/ni_su_dll_m.v",
     "rtl/ni_sync_l2l_m.v",
     "rtl/ni_sync_rst_m.v",
-],
-"_impl" : [ ],
-}
+]
 
+digital_core_files_impl = [
+
+]
 
 liberty_files = {
     "TYP":   "liberty/gwt_psi_typ.lib",
@@ -47,35 +47,55 @@ liberty_files = {
     "SKEW2": "liberty/gwt_psi_skew2.lib",
 }
 
-# library creation for top integration
-for target_ in ["_rtl", "_impl"]:
-    try:
-        lib(
-            name= "gwt_psi" + target_,
-            v_files=digital_core_files[target_]+analog_core_files,
-            lib_files=liberty_files,
-            layout_info="oa/gwt_psi"
-        )
+# Create target for RTL simulations
+target(
+    name="gwt_psi_rtl",
+    top="ni_gwt_psi_m",
+    rtl_files=digital_core_files_rtl+analog_core_files,
+    libs=[
+        "STD_13T_DFM_1P2V_LVT",
+        ],
+)
 
-        target(
-            name="gwt_psi" + target_,
-            top="ni_gwt_psi_m",
-            rtl_files=["vrf/verilog/empty.v"],
-            libs=[
-                "STD_13T_DFM_1P2V_LVT",
-                "gwt_psi" + target_,
-                ],
-        )
+# Create target for P&R simulations
+try:
+    lib(
+        name= "gwt_psi_impl",
+        v_files=digital_core_files_impl+analog_core_files,
+        lib_files=liberty_files,
+        layout_info="oa/gwt_psi"
+    )
+
+except (
+        exceptions.TmakeFileError,
+        exceptions.TmakeManifestError,
+        FileNotFoundError,
+        ) as e_str:
+    logging.warning("Unable to create lib/target/test '%s' (%s)", "gwt_psi_impl" , str(e_str))
+
+# library creation for top integration
+for target_ in ["rtl", "impl"]:
+    try:
+
+        if target_ == "impl":
+            target(
+                name="gwt_psi_impl",
+                top="ni_gwt_psi_m",
+                rtl_files=["vrf/verilog/empty.v"],
+                libs=[
+                    "STD_13T_DFM_1P2V_LVT",
+                    ],
+            )
 
         env(
-            name="gwt_psi"+target_+"_base_env",
-            target="gwt_psi" + target_,
+            name="gwt_psi_"+target_+"_base_env",
+            target="gwt_psi_" + target_,
             vrf_files=[]
         )
 
         test(
             name="sanity_test",
-            includes=["gwt_psi"+target_+"_base_env"],
+            includes=["gwt_psi_"+target_+"_base_env"],
             vrf_files=["vrf/verilog/ni_gwt_psi_tb.sv"],
             vrf_defines=["FUNCTIONAL"],
             default_sim="xcelium"

@@ -23,8 +23,8 @@
 // STATUS      :                           (Development/Verified/Silicon proven)
 // ================================================================== Header end
 
-//`ifndef NI_DIGITAL_IF
-//`define NI_DIGITAL_IF
+`ifndef NI_DIGITAL_IF
+`define NI_DIGITAL_IF
 
 module ni_digital_if_m #(
   parameter WDATA_WIDTH_P       = 32,                                            // Write data width
@@ -181,7 +181,7 @@ module ni_digital_if_m #(
 
 endmodule
 
-//`endif // NI_DIGITAL_IF
+`endif // NI_DIGITAL_IF
 
 // ================================================================ Footer begin
 // END OF FILE
