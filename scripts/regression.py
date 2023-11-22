@@ -136,13 +136,13 @@ tests = {
         },
     ],
     "uvm": [
-        # {
-        #    "dir": "mosaix",
-        #    "cmd": "tmake -t AliveTest mosaixRtl-vrf",
-        #    "supported_simulators": ["xcelium"],
-        #    "simulator_options": {},
-        #    "info": "MOSAIX AliveTest (UVM)",
-        # },
+        {
+            "dir": "mosaix",
+            "cmd": "tmake -t AliveTest lec-vrf",
+            "supported_simulators": ["xcelium"],
+            "simulator_options": {},
+            "info": "LEC AliveTest (UVM) - only checks elaboration of UVM content",
+        },
         # {
         #    "dir": "mosaix",
         #    "cmd": "tmake -t RandRegTest mosaixRtl-vrf",

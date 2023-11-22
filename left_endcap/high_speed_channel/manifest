@@ -1,0 +1,86 @@
+"""
+High speed channel logic
+"""
+import logging
+from tmake import use, target, env, test, load, lib, exceptions
+
+load("../../tools/tmake_tpsco65isc_flowkit")   # load the flow external to tmake repo
+use("tpsco65isc_flowkit")                         # use the loaded flow
+load("../../tools/tpsco65isc_base/tmake_tpsco65isc") # load tpsco65isc library manifest
+load("../../slow_control")
+load("../lpgbtlink")
+load("../gwt_psi")
+
+use("tmrg")
+use("sim")
+
+target(
+    name="hsch",
+    top="hsch",
+    rtl_files=[
+             "rtl/gwt_psi_wrapper.v",
+             "rtl/high_speed_channel.v",
+              ],
+    includes=[
+            "sc_hsch_endpoint",
+            "lpgbtlink_tx",
+            "gwt_psi",
+            ],
+    libs=[
+          "STD_13T_DFM_1P2V_LVT",
+          ]
+)
+
+target(
+    name="hsch_impl",
+    top="hsch_impl",
+    rtl_files=[
+             "rtl/gwt_psi_wrapper.v",
+             "rtl/high_speed_channel.v",
+              ],
+    includes=[
+            "sc_hsch_endpoint",
+            "lpgbtlink_tx",
+            ],
+    libs=[
+          "STD_13T_DFM_1P2V_LVT",
+          "gwt_psi",
+          ]
+)
+
+for target_type in ["hsch", "hsch_impl"]:
+    env(
+        name= target_type + "_base_env",
+        target=target_type,
+        vrf_files=[]
+    )
+
+    test(
+        name="compilation_test",
+        includes=[target_type + "_base_env"],
+        vrf_files=["vrf/verilog/compilation_test.v"],
+        default_sim="xcelium"
+    )
+
+# library creation for top integration
+try:
+    lib(
+        name= "hsch_impl",
+        v_files= [
+            "implementation/hsch_impl/impl/output/hsch_impl.v",
+            ],
+        lib_files={
+            "TYP":   "implementation/hsch_impl/impl/output/hsch_impl_tc_typ.lib",
+            "MAX":   "implementation/hsch_impl/impl/output/hsch_impl_tc_max.lib",
+            "MIN":   "implementation/hsch_impl/impl/output/hsch_impl_tc_min.lib",
+            "SKEW1": "implementation/hsch_impl/impl/output/hsch_impl_tc_skew1.lib",
+            "SKEW2": "implementation/hsch_impl/impl/output/hsch_impl_tc_skew2.lib",
+            },
+        layout_info="implementation/hsch_impl/impl/output/oa/hsch_impl"
+    )
+except (
+        exceptions.TmakeFileError,
+        exceptions.TmakeManifestError,
+        FileNotFoundError,
+        ) as e_str:
+    logging.warning("Unable to create lib '%s' (%s)", "hsch_impl" , str(e_str))

@@ -40,25 +40,67 @@ addrmap sc_hsch {
     reg {
         field {
             desc = "Enables the GWT-PSI serializer";
-        } enable[1] = 1'b1;
+        } en[1] = 1'b1;
         field {
-            desc = "Threshold for the DLL lock";
-        } dll_lock_threshold[6] = 6'b00_1010;
+            desc = "Resets digital logic of GWT-PSI";
+        } rst[1] = 1'b1;
         field {
-            desc = "Sets the count value for startup procedure";
-        } dll_confirm_count_select[2] = 2'b01;
+            desc = "Configuration of start-up of the DLL in GWT-PSI";
+        } cfg_dll_su[2] = 2'b00;
         field {
-            desc = "Enables the startup procedure";
-        } startup_enable[1] = 1'b1;
+            desc = "Enables start-up of DLL";
+        } en_dll_su[1] = 1'b0;
+        field {
+            desc = "Resets reference for PLL in GWT-PSI";
+        } rst_pll_ref[1] = 1'b1;
+        field {
+            desc = "Resets DLL in GWT-PSI";
+        } rst_dll[1] = 1'b1;
+        field {
+            desc = "Configuration of DLL in GWT-PSI";
+        } cfg_dll[3] = 3'b000;
+        field {
+            desc = "Resets bandgap in GWT-PSI";
+        } rst_bgr[1] = 1'b1;
+        field {
+            desc = "Resets bandgap in GWT-PSI";
+        } cfg_ldo[2] = 2'b00;
+        field {
+            desc = "Configuration of PLL in GWT-PSI (3 MSBs)";
+        } cfg_pll_hi[3] = 3'b000;
 
-    } gwt_psi_cfg;
+    } gwt_psi_cfg_part1;
+
+    reg {
+        field {
+            desc = "Configuration of PLL in GWT-PSI (16 LSBs)";
+        } cfg_pll_lo[16] = 16'd0;
+
+    } gwt_psi_cfg_part2;
+
+    reg {
+        field {
+            desc = "Configuration of bandgap in GWT-PSI";
+        } cfg_bgr[8] = 8'd0;
+
+    } gwt_psi_cfg_part3;
 
     reg {
         field {
             sw = r;
             hw = rw;
-            desc = "Lock status of GWT-PSI serializer";
-        } lock[1];
+            desc = "PLL Lock status of GWT-PSI serializer";
+        } lock_pll[1];
+        field {
+            sw = r;
+            hw = rw;
+            desc = "DLL Lock status of GWT-PSI serializer";
+        } lock_dll[1];
+        field {
+            sw = r;
+            hw = rw;
+            desc = "DLL Lock status of GWT-PSI serializer";
+        } monitor[6];
     } gwt_psi_status;
 
 };

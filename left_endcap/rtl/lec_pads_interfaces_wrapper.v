@@ -16,18 +16,41 @@
 **                                                                             *
 **                                                                             *
 **  History:                                                                   *
-**  2023/06/21 Pedro Leitao    : Created                                       *
+**  2023/11/14 Piotr Dorosz    : Created                                       *
 **                                                                             *
 ********************************************************************************/
+module lec_pads_interfaces_wrapper (
+    input  wire PMWR_p_i,
+    input  wire PMWR_n_i,
+    output wire PMRD_p_o,
+    output wire PMRD_n_o,
+    input  wire GCLK_p_i,
+    input  wire GCLK_n_i,
+    input  wire GRSTB_p_i,
+    input  wire GRSTB_n_i,
+    input  wire SCWR_p_i,
+    input  wire SCWR_n_i,
+    output wire SCRD_p_o,
+    output wire SCRD_n_o,
 
-
-
-module sbb_rx_wrapper (
-    input  wire diff_p_i,
-    input  wire diff_n_i,
-    output wire se_o
+    output wire PMWR_o,
+    input  wire PMRD_i,
+    output wire GCLK_o,
+    output wire GRSTB_o,
+    output wire SCWR_o,
+    input  wire SCRD_i
 );
 
-  assign #(1: 2: 3) se_o = diff_p_i == ~diff_n_i ? diff_p_i : 1'bx;
+  // TX
+  assign #(1: 2: 3) PMRD_p_o = PMRD_i;
+  assign #(1: 2: 3) PMRD_n_o = ~PMRD_i;
+
+  // RX
+  assign #(1: 2: 3) PMWR_o   = PMWR_p_i == ~PMWR_n_i ? PMWR_p_i : 1'bx;
+  assign #(1: 2: 3) GCLK_o   = GCLK_p_i == ~GCLK_n_i ? GCLK_p_i : 1'bx;
+  assign #(1: 2: 3) GRSTB_o  = GRSTB_p_i == ~GRSTB_n_i ? GRSTB_p_i : 1'bx;
+  assign #(1: 2: 3) SCWR_o   = SCWR_p_i == ~SCWR_n_i ? SCWR_p_i : 1'bx;
+  assign #(1: 2: 3) SCRD_p_o = SCRD_i;
+  assign #(1: 2: 3) SCRD_n_o = ~SCRD_i;
 
 endmodule
