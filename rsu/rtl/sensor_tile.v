@@ -199,11 +199,9 @@ module sensor_tile #(
 
   // ////////////////////////////////////////////////////////////////
   // Periphery
-  periphery #(
-      .NumberOfCols(NumberOfCols),
-      .NumberOfRows(NumberOfRows),
-      .FifoDepth(FifoDepth)
-  ) periphery_inst (
+
+  // check 'rsu/rtl/defines' for defines
+  `PERIPHERY_MOD_NAME periphery_inst (
       .top1_bottom0_i      (top1_bottom0),
       .rsu_tile_addr_i     (rsu_tile_addr),
       .sbb_tile_addr_p_i   (sbb_addr_p_i),

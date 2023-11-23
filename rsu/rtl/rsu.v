@@ -20,13 +20,7 @@
  *                                                                             *
  ******************************************************************************/
 
-`ifdef RSUFP
-  `define RSU_MOD_NAME rsufp
-  `define RSU_CREATE_BLACKBOX
-`elsif RSU
-  `define RSU_MOD_NAME rsu
-`else
-`endif
+// check 'rsu/rtl/defines' for defines
 
 // verilog_lint: waive-start module-filename
 

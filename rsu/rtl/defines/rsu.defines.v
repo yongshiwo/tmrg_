@@ -1,1 +1,1 @@
-`define RSU
+`define RSU_MOD_NAME rsu

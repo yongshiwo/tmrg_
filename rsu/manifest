@@ -21,9 +21,10 @@ load("../stitched_backbone")
 # #####################################################################
 # Tile
 target(
-    name="sensor_tile",
+    name="sensor_tile_rtl",
     top="sensor_tile",
     rtl_files=[
+        "rtl/defines/periphery.defines.v",
         "rtl/sensor_tile.v",
         "rtl/sensor_tile_aux_pads.v",
         "rtl/unit_bias_wrapper.v",
@@ -32,7 +33,7 @@ target(
         "rtl/tile_addr_gen.v",
     ],
     includes=[
-        "periphery", # move to "libs" when macrocell is defined
+        "periphery",
     ],
     libs=[
         "STD_13T_DFM_1P2V_LVT",
@@ -42,32 +43,73 @@ target(
         #"sensor_tile_aux_pads", # not here yet
     ]
 )
-env(
-    name="sensor_tile_base_env",
-    target="sensor_tile",
-    vrf_files=[],
-)
-test(
-    name="compilation_test",
-    includes=["sensor_tile_base_env"],
-    vrf_files=["vrf/verilog/compilation_test.v"],
-    default_sim="xcelium"
-)
 
-test(
-    name="sanity_test",
-    includes=["sensor_tile_base_env"],
-    vrf_files=[
-        "vrf/verilog/sensor_tile_sanity_test.v",
-        "../periphery/vrf/verilog/tb_tile_rx.v",
+try:
+    target(
+        name="sensor_tile_impl",
+        top="sensor_tile",
+        rtl_files=[
+            "rtl/defines/peripheryTMR.defines.v",
+            "rtl/sensor_tile.v",
+            "rtl/sensor_tile_aux_pads.v",
+            "rtl/unit_bias_wrapper.v",
+            "rtl/power_switches_wrapper.v",
+            "rtl/pixel_matrix_wrapper.v",
+            "rtl/tile_addr_gen.v",
         ],
-    default_sim="xcelium"
-)
+        includes=[
+        ],
+        libs=[
+            "STD_13T_DFM_1P2V_LVT",
+            "peripheryTMR",
+            #"unit_bias",  # not here yet
+            "pixel_matrix_hl_model",
+            #"tile_power_switches",  # not here yet
+            #"sensor_tile_aux_pads", # not here yet
+        ]
+    )
+except (
+        exceptions.TmakeFileError,
+        exceptions.TmakeManifestError,
+        FileNotFoundError,
+        ) as e_str:
+    logging.warning("Unable to create target '%s' (%s)", "sensor_tile_impl" , str(e_str))
+
+for target_ in ["sensor_tile_rtl", "sensor_tile_impl"]:
+    try:
+
+        env(
+            name=target_+"_base_env",
+            target=target_,
+            vrf_files=[],
+        )
+        test(
+            name="compilation_test",
+            includes=[target_+"_base_env"],
+            vrf_files=["vrf/verilog/compilation_test.v"],
+            default_sim="xcelium"
+        )
+
+        test(
+            name="sanity_test",
+            includes=[target_+"_base_env"],
+            vrf_files=[
+                "vrf/verilog/sensor_tile_sanity_test.v",
+                "../periphery/vrf/verilog/tb_tile_rx.v",
+                ],
+            default_sim="xcelium"
+        )
+    except (
+            exceptions.TmakeFileError,
+            exceptions.TmakeManifestError,
+            FileNotFoundError,
+            ) as e_str:
+        logging.warning("Unable to create env/test '%s' (%s)", target_, str(e_str))
 ## #####################################################################
 # RSU
 
 target(
-    name="rsu",
+    name="rsu_rtl",
     top="rsu",
     rtl_files=[
         "rtl/defines/rsu.defines.v",
@@ -75,7 +117,7 @@ target(
         "rtl/sbb_buffer_wrapper.v",
     ],
     includes=[
-        "sensor_tile",
+        "sensor_tile_rtl",
         "pm_sc",
     ],
     libs=[
@@ -83,6 +125,32 @@ target(
         "stitched_backbone",
     ]
 )
+
+try:
+    target(
+        name="rsu_impl",
+        top="rsu",
+        rtl_files=[
+            "rtl/defines/rsu.defines.v",
+            "rtl/rsu.v",
+            "rtl/sbb_buffer_wrapper.v",
+        ],
+        includes=[
+            "pm_sc",
+        ],
+        libs=[
+            "STD_13T_DFM_1P2V_LVT",
+            "sensor_tile_impl",
+            "stitched_backbone",
+        ]
+    )
+
+except (
+        exceptions.TmakeFileError,
+        exceptions.TmakeManifestError,
+        FileNotFoundError,
+        ) as e_str:
+    logging.warning("Unable to create target '%s' (%s)", "rsu_impl" , str(e_str))
 
 target(
     name="rsufp",
@@ -98,38 +166,45 @@ target(
     ]
 )
 
-for target_type in ["rsu", "rsufp"]:
-    env(
-        name=target_type+"_base_env",
-        target=target_type,
-        vrf_files=[]
-    )
+for target_type in ["rsu_rtl", "rsu_impl", "rsufp"]:
+    try:
+        env(
+            name=target_type+"_base_env",
+            target=target_type,
+            vrf_files=[]
+        )
 
-    test(
-        name="compilation_test",
-        includes=[target_type + "_base_env"],
-        vrf_files=["vrf/verilog/compilation_test.v"],
-        default_sim="xcelium"
-    )
+        test(
+            name="compilation_test",
+            includes=[target_type + "_base_env"],
+            vrf_files=["vrf/verilog/compilation_test.v"],
+            default_sim="xcelium"
+        )
 
-    test(
-        name="compilation_test",
-        includes=[target_type + "_base_env"],
-        vrf_files=["vrf/verilog/compilation_test.v"],
-        default_sim="xcelium"
-    )
-    test(
-        name="sanity_test",
-        includes=[target_type + "_base_env"],
-        vrf_files=[
-            "vrf/verilog/rsu_sanity_test.v",
-            "../periphery/vrf/verilog/tb_tile_rx.v",
-            ],
-        default_sim="xcelium"
-    )
+        test(
+            name="compilation_test",
+            includes=[target_type + "_base_env"],
+            vrf_files=["vrf/verilog/compilation_test.v"],
+            default_sim="xcelium"
+        )
+        test(
+            name="sanity_test",
+            includes=[target_type + "_base_env"],
+            vrf_files=[
+                "vrf/verilog/rsu_sanity_test.v",
+                "../periphery/vrf/verilog/tb_tile_rx.v",
+                ],
+            default_sim="xcelium"
+        )
 
+    except (
+            exceptions.TmakeFileError,
+            exceptions.TmakeManifestError,
+            FileNotFoundError,
+            ) as e_str:
+        logging.warning("Unable to create env/test '%s' (%s)", target_type , str(e_str))
 # rsu libraries
-for target_type in ["rsu", "rsufp"]:
+for target_type in ["rsu_impl", "rsufp"]:
 
     try:
         lib(
