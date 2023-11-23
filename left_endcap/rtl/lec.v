@@ -94,17 +94,12 @@ module `LEC_MOD_NAME
 );
 
 `ifndef LEC_CREATE_BLACKBOX
-  // *TODO* remove when lec_core is updated
-  assign HSDATATOP_p_o[3] = 1'b0;
-  assign HSDATATOP_n_o[3] = 1'b1;
-  assign HSDATABOT_p_o[3] = 1'b0;
-  assign HSDATABOT_n_o[3] = 1'b1;
 
   lec_pads_wrapper lec_pads_wrapper_inst () ;
 
   lec_core lec_core_inst (
-      .HSDATATOP_p_o(HSDATATOP_p_o[2:0]),
-      .HSDATATOP_n_o(HSDATATOP_n_o[2:0]),
+      .HSDATATOP_p_o(HSDATATOP_p_o),
+      .HSDATATOP_n_o(HSDATATOP_n_o),
       .PMWR_p_i(PMWR_p_i),
       .PMWR_n_i(PMWR_n_i),
       .PMRD_p_o(PMRD_p_o),
@@ -119,8 +114,8 @@ module `LEC_MOD_NAME
       .SCWR_n_i(SCWR_n_i),
       .SCRD_p_o(SCRD_p_o),
       .SCRD_n_o(SCRD_n_o),
-      .HSDATABOT_p_o(HSDATABOT_p_o[2:0]),
-      .HSDATABOT_n_o(HSDATABOT_n_o[2:0]),
+      .HSDATABOT_p_o(HSDATABOT_p_o),
+      .HSDATABOT_n_o(HSDATABOT_n_o),
 
       // top mosaix connections
       .t_sbb_addr_p_o(t_sbb_addr_p_o),

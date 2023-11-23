@@ -59,15 +59,6 @@ tests = {
     "lec": [
         {
             "dir": "left_endcap",
-            "cmd": "tmake -t compilation_test lec_rtl-vrf",
-            "simulator_options": {
-                "icarus": "-g2012",
-                "questa": "-mfcu",
-            },
-            "info": "LEC compilation test",
-        },
-        {
-            "dir": "left_endcap",
             "cmd": "tmake -t sanity_test lec_rtl-vrf",
             "simulator_options": {
                 "icarus": "-g2012",
@@ -77,7 +68,7 @@ tests = {
         },
         {
             "dir": "left_endcap/gwt_psi",
-            "cmd": "tmake -t sanity_test gwt_psi_rtl-vrf",
+            "cmd": "tmake -t sanity_test gwt_psi-vrf",
             "simulator_options": {
                 "icarus": "-g2012",
                 "questa": "-mfcu",
@@ -85,7 +76,7 @@ tests = {
             "info": "GWT-PSI sanity test test",
         },
         {
-            "dir": "left_endcap/hsch_rtl",
+            "dir": "left_endcap/high_speed_channel",
             "cmd": "tmake -t compilation_test hsch_rtl-vrf",
             "simulator_options": {
                 "icarus": "-g2012",
@@ -94,7 +85,7 @@ tests = {
             "info": "High-speed-channel compilation test",
         },
         {
-            "dir": "left_endcap/lpgbtlink_tx",
+            "dir": "left_endcap/lpgbtlink",
             "cmd": "tmake -t compilation_test lpgbtlink_tx-vrf",
             "simulator_options": {
                 "icarus": "-g2012",
