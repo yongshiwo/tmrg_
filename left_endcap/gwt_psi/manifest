@@ -39,30 +39,43 @@ digital_core_files_impl = [
 
 ]
 
-liberty_files = {
-    "TYP":   "liberty/gwt_psi_typ.lib",
-    "MAX":   "liberty/gwt_psi_max.lib",
-    "MIN":   "liberty/gwt_psi_min.lib",
-    "SKEW1": "liberty/gwt_psi_skew1.lib",
-    "SKEW2": "liberty/gwt_psi_skew2.lib",
-}
+# Create lib for the analog core of the GWT-PSI
+lib(
+    name= "gwt_psi_analog",
+    v_files=analog_core_files,
+    lib_files={
+        "TYP":   "liberty/gwt_psi_analog_typ.lib",
+        "MAX":   "liberty/gwt_psi_analog_max.lib",
+        "MIN":   "liberty/gwt_psi_analog_min.lib",
+        "SKEW1": "liberty/gwt_psi_analog_skew1.lib",
+        "SKEW2": "liberty/gwt_psi_analog_skew2.lib",
+    },
+    layout_info="oa/gwt_psi"
+)
 
-# Create target for RTL simulations
+# Create target; this can be used for impl or for RTL simulations
 target(
-    name="gwt_psi_rtl",
+    name="gwt_psi",
     top="ni_gwt_psi_m",
-    rtl_files=digital_core_files_rtl+analog_core_files,
+    rtl_files=digital_core_files_rtl,
     libs=[
         "STD_13T_DFM_1P2V_LVT",
+        "gwt_psi_analog"
         ],
 )
 
 # Create lib for P&R simulations
 try:
     lib(
-        name= "gwt_psi_impl",
+        name= "gwt_psi",
         v_files=digital_core_files_impl+analog_core_files,
-        lib_files=liberty_files,
+        lib_files={
+        "TYP":   "liberty/gwt_psi_typ.lib",
+        "MAX":   "liberty/gwt_psi_max.lib",
+        "MIN":   "liberty/gwt_psi_min.lib",
+        "SKEW1": "liberty/gwt_psi_skew1.lib",
+        "SKEW2": "liberty/gwt_psi_skew2.lib",
+    },
         layout_info="oa/gwt_psi"
     )
 
@@ -71,36 +84,35 @@ except (
         exceptions.TmakeManifestError,
         FileNotFoundError,
         ) as e_str:
-    logging.warning("Unable to create lib/target/test '%s' (%s)", "gwt_psi_impl" , str(e_str))
+    logging.warning("Unable to create lib '%s' (%s)", "gwt_psi" , str(e_str))
 
-for target_ in ["rtl", "impl"]:
+# Tests to verify the GWT-PSI macrocell
+for target_ in ["", "_impl"]:
     try:
 
-        if target_ == "impl":
+        if target_ == "_impl":
+            # dummy target, so the test can be executed
             target(
                 name="gwt_psi_impl",
                 top="ni_gwt_psi_m",
-                rtl_files=["vrf/verilog/empty.v"],
+                rtl_files=["vrf/verilog/ni_gwt_psi_tb.sv"],
                 libs=[
                     "STD_13T_DFM_1P2V_LVT",
-                    "gwt_psi_impl",
+                    "gwt_psi",
                     ],
             )
-
         env(
-            name="gwt_psi_"+target_+"_base_env",
-            target="gwt_psi_" + target_,
+            name="gwt_psi"+target_+"_base_env",
+            target="gwt_psi" + target_,
             vrf_files=[]
         )
-
         test(
             name="sanity_test",
-            includes=["gwt_psi_"+target_+"_base_env"],
+            includes=["gwt_psi"+target_+"_base_env"],
             vrf_files=["vrf/verilog/ni_gwt_psi_tb.sv"],
             vrf_defines=["FUNCTIONAL"],
             default_sim="xcelium"
         )
-
 
     except (
             exceptions.TmakeFileError,
