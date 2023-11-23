@@ -1,1 +1,1 @@
-`define LEC
+`define LEC_MOD_NAME lec

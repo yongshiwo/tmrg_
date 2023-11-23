@@ -81,8 +81,30 @@ except (
         exceptions.TmakeManifestError,
         FileNotFoundError,
         ) as e_str:
-    logging.warning("Unable to create lib '%s' (%s)", "lec_impl" , str(e_str))
+    logging.warning("Unable to create target '%s' (%s)", "lec_impl" , str(e_str))
 
+for target_type in ["lecfp", "lec_impl"]:
+    try:
+        lib(
+            name= target_type,
+            v_files=[
+                "implementation/"+target_type+"/impl/output/"+target_type+".v",
+            ],
+            lib_files={
+                "TYP":   "implementation/"+target_type+"/impl/output/"+target_type+"_typ.lib",
+                "MAX":   "implementation/"+target_type+"/impl/output/"+target_type+"_max.lib",
+                "MIN":   "implementation/"+target_type+"/impl/output/"+target_type+"_min.lib",
+                "SKEW1": "implementation/"+target_type+"/impl/output/"+target_type+"_skew1.lib",
+                "SKEW2": "implementation/"+target_type+"/impl/output/"+target_type+"_skew2.lib",
+            },
+            layout_info="implementation/"+target_type+"/impl/output/oa/"+target_type
+        )
+    except (
+            exceptions.TmakeFileError,
+            exceptions.TmakeManifestError,
+            FileNotFoundError,
+            ) as e_str:
+        logging.warning("Unable to create lib '%s' (%s)", target_type , str(e_str))
 
 for target_type in ["lecfp", "lec_rtl", "lec_impl"]:
     try:
@@ -111,25 +133,3 @@ for target_type in ["lecfp", "lec_rtl", "lec_impl"]:
             FileNotFoundError,
             ) as e_str:
         logging.warning("Unable to create env/test '%s' (%s)", target_type , str(e_str))
-
-    try:
-        lib(
-            name= target_type,
-            v_files=[
-                "implementation/"+target_type+"/impl/output/"+target_type+".v",
-            ],
-            lib_files={
-                "TYP":   "implementation/"+target_type+"/impl/output/"+target_type+"_typ.lib",
-                "MAX":   "implementation/"+target_type+"/impl/output/"+target_type+"_max.lib",
-                "MIN":   "implementation/"+target_type+"/impl/output/"+target_type+"_min.lib",
-                "SKEW1": "implementation/"+target_type+"/impl/output/"+target_type+"_skew1.lib",
-                "SKEW2": "implementation/"+target_type+"/impl/output/"+target_type+"_skew2.lib",
-            },
-            layout_info="implementation/"+target_type+"/impl/output/oa/"+target_type
-        )
-    except (
-            exceptions.TmakeFileError,
-            exceptions.TmakeManifestError,
-            FileNotFoundError,
-            ) as e_str:
-        logging.warning("Unable to create lib '%s' (%s)", target_type , str(e_str))
