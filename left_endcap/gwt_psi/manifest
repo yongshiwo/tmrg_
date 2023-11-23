@@ -1,9 +1,15 @@
 """
 gwt-psi manifest
-this library comes from Nikhef and two versions are foreseen:
-gwt_psi_rtl  : used for simulations where RTL version of the digital core is used
-gwt_psi_impl : used for simulations where P&R version of the digital core is used
+this library comes from Nikhef
+
+tmake -t <test> gwt_psi-vrf      : runs test with RTL
+tmake -t <test> gwt_psi-impl-vrf : runs test with P&R netlist
+
+this foresees, without changing run.py.tpl, that the output sources must be located in:
+    - implementation/gwt_psi/impl/output/ni_gwt_psi_m.v
+    - implementation/gwt_psi/impl/output/ni_gwt_psi_m.sdf
 """
+
 import logging
 from tmake import use, target, env, test, load, lib, exceptions
 
@@ -36,7 +42,7 @@ digital_core_files_rtl = [
 ]
 
 digital_core_files_impl = [
-
+    "implementation/gwt_psi/impl/output/ni_gwt_psi_m.v",
 ]
 
 # Create lib for the analog core of the GWT-PSI
@@ -86,37 +92,16 @@ except (
         ) as e_str:
     logging.warning("Unable to create lib '%s' (%s)", "gwt_psi" , str(e_str))
 
-# Tests to verify the GWT-PSI macrocell
-for target_ in ["", "_impl"]:
-    try:
-
-        if target_ == "_impl":
-            # dummy target, so the test can be executed
-            target(
-                name="gwt_psi_impl",
-                top="ni_gwt_psi_m",
-                rtl_files=["vrf/verilog/ni_gwt_psi_tb.sv"],
-                libs=[
-                    "STD_13T_DFM_1P2V_LVT",
-                    "gwt_psi",
-                    ],
-            )
-        env(
-            name="gwt_psi"+target_+"_base_env",
-            target="gwt_psi" + target_,
-            vrf_files=[]
-        )
-        test(
-            name="sanity_test",
-            includes=["gwt_psi"+target_+"_base_env"],
-            vrf_files=["vrf/verilog/ni_gwt_psi_tb.sv"],
-            vrf_defines=["FUNCTIONAL"],
-            default_sim="xcelium"
-        )
-
-    except (
-            exceptions.TmakeFileError,
-            exceptions.TmakeManifestError,
-            FileNotFoundError,
-            ) as e_str:
-        logging.warning("Unable to create lib/target/test '%s' (%s)", "gwt_psi" + target_ , str(e_str))
+target_ = ""
+env(
+    name="gwt_psi_base_env",
+    target="gwt_psi",
+    vrf_files=[]
+)
+test(
+    name="sanity_test",
+    includes=["gwt_psi_base_env"],
+    vrf_files=["vrf/verilog/ni_gwt_psi_tb.sv"],
+    vrf_defines=["FUNCTIONAL"],
+    default_sim="xcelium"
+)
