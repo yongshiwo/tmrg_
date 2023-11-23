@@ -19,14 +19,7 @@
  *  2023/08/03 Pedro Leitao    : Created                                       *
  *                                                                             *
  ******************************************************************************/
-
-`ifdef RECFP
-  `define REC_MOD_NAME recfp
-  `define REC_CREATE_BLACKBOX
-`elsif REC
-  `define REC_MOD_NAME rec
-`else
-`endif
+// check 'right_endcap/rtl/defines' for defines
 
 // verilog_lint: waive-start module-filename
 

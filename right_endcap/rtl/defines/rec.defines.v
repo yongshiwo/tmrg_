@@ -1,1 +1,1 @@
-`define REC
+`define REC_MOD_NAME rec
