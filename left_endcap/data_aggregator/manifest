@@ -116,11 +116,11 @@ try:
             "implementation/data_aggregator/impl/output/data_aggregator.v",
             ],
         lib_files={
-            "TYP":   "implementation/data_aggregator/impl/output/data_aggregator_tc_typ.lib",
-            "MAX":   "implementation/data_aggregator/impl/output/data_aggregator_tc_max.lib",
-            "MIN":   "implementation/data_aggregator/impl/output/data_aggregator_tc_min.lib",
-            "SKEW1": "implementation/data_aggregator/impl/output/data_aggregator_tc_skew1.lib",
-            "SKEW2": "implementation/data_aggregator/impl/output/data_aggregator_tc_skew2.lib",
+            "TYP":   "implementation/data_aggregator/impl/output/data_aggregator_typ.lib",
+            "MAX":   "implementation/data_aggregator/impl/output/data_aggregator_max.lib",
+            "MIN":   "implementation/data_aggregator/impl/output/data_aggregator_min.lib",
+            "SKEW1": "implementation/data_aggregator/impl/output/data_aggregator_skew1.lib",
+            "SKEW2": "implementation/data_aggregator/impl/output/data_aggregator_skew2.lib",
             },
         layout_info="implementation/data_aggregator/impl/output/oa/data_aggregator"
     )

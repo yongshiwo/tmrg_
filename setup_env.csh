@@ -254,15 +254,18 @@ endif
 
 if ( $CDSSYMLINK ) then
 
+  # NOTE:
+  # Uncomment as the OA views become available and useful!
+
   # pixel matrix
 
-  # stitched backbone
-  mkdir -p $root_dir/stitched_backbone
-  if ( -d $root_dir/stitched_backbone/oa ) then
-    echo "[ERROR] '$root_dir/stitched_backbone/oa' already exists."
-  else
-    ln -s $root_dir/../cdslibs/stitched_backbone/oa $root_dir/stitched_backbone/oa
-  endif
+  ## stitched backbone
+  #mkdir -p $root_dir/stitched_backbone
+  #if ( -d $root_dir/stitched_backbone/oa ) then
+  #  echo "[ERROR] '$root_dir/stitched_backbone/oa' already exists."
+  #else
+  #  ln -s $root_dir/../cdslibs/stitched_backbone/oa $root_dir/stitched_backbone/oa
+  #endif
 
   # lecfp
   if ( -d $root_dir/lec/implementation/lecfp ) then
@@ -312,12 +315,12 @@ if ( $CDSSYMLINK ) then
   # peripheryTMR
 
   # unit_bias
-  mkdir -p $root_dir/unit_bias
-  if ( -d $root_dir/unit_bias/oa ) then
-    echo "[ERROR] '$root_dir/unit_bias/oa' already exists."
-  else
-    ln -s $root_dir/../cdslibs/MOSAIX_biasing/oa $root_dir/unit_bias/oa
-  endif
+  #mkdir -p $root_dir/unit_bias
+  #if ( -d $root_dir/unit_bias/oa ) then
+  #  echo "[ERROR] '$root_dir/unit_bias/oa' already exists."
+  #else
+  #  ln -s $root_dir/../cdslibs/MOSAIX_biasing/oa $root_dir/unit_bias/oa
+  #endif
 
   # ...
 
