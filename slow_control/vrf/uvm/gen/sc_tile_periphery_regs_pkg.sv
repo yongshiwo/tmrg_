@@ -69,17 +69,17 @@ package sc_tile_periphery_regs_pkg;
             this.readout_config.configure(this);
 
             this.readout_config.build();
-            this.default_map.add_reg(this.readout_config, 'h0);
+            this.default_map.add_reg(this.readout_config, ('h0>>1));
             this.integration_window_config = sc_tile_periphery__integration_window_config::type_id::create("integration_window_config");
             this.integration_window_config.configure(this);
 
             this.integration_window_config.build();
-            this.default_map.add_reg(this.integration_window_config, 'h2);
+            this.default_map.add_reg(this.integration_window_config, ('h2>>1));
             this.integration_window_readout = sc_tile_periphery__integration_window_readout::type_id::create("integration_window_readout");
             this.integration_window_readout.configure(this);
 
             this.integration_window_readout.build();
-            this.default_map.add_reg(this.integration_window_readout, 'h4);
+            this.default_map.add_reg(this.integration_window_readout, ('h4>>1));
         endfunction : build
     endclass : sc_tile_periphery
 

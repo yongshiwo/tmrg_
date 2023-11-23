@@ -119,27 +119,27 @@ package sc_hsch_regs_pkg;
             this.uplink_cfg.configure(this);
 
             this.uplink_cfg.build();
-            this.default_map.add_reg(this.uplink_cfg, 'h0);
+            this.default_map.add_reg(this.uplink_cfg, ('h0>>1));
             this.uplink_ctp_high_cfg = sc_hsch__uplink_ctp_high_cfg::type_id::create("uplink_ctp_high_cfg");
             this.uplink_ctp_high_cfg.configure(this);
 
             this.uplink_ctp_high_cfg.build();
-            this.default_map.add_reg(this.uplink_ctp_high_cfg, 'h2);
+            this.default_map.add_reg(this.uplink_ctp_high_cfg, ('h2>>1));
             this.uplink_ctp_low_cfg = sc_hsch__uplink_ctp_low_cfg::type_id::create("uplink_ctp_low_cfg");
             this.uplink_ctp_low_cfg.configure(this);
 
             this.uplink_ctp_low_cfg.build();
-            this.default_map.add_reg(this.uplink_ctp_low_cfg, 'h4);
+            this.default_map.add_reg(this.uplink_ctp_low_cfg, ('h4>>1));
             this.gwt_psi_cfg = sc_hsch__gwt_psi_cfg::type_id::create("gwt_psi_cfg");
             this.gwt_psi_cfg.configure(this);
 
             this.gwt_psi_cfg.build();
-            this.default_map.add_reg(this.gwt_psi_cfg, 'h6);
+            this.default_map.add_reg(this.gwt_psi_cfg, ('h6>>1));
             this.gwt_psi_status = sc_hsch__gwt_psi_status::type_id::create("gwt_psi_status");
             this.gwt_psi_status.configure(this);
 
             this.gwt_psi_status.build();
-            this.default_map.add_reg(this.gwt_psi_status, 'h8);
+            this.default_map.add_reg(this.gwt_psi_status, ('h8>>1));
         endfunction : build
     endclass : sc_hsch
 
