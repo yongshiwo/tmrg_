@@ -30,7 +30,7 @@ use("sim")
 # 12R mosaix impl; uses 'lec', 'rsu' and 'lep' implementations -> mosaix
 #
 # The boundary/connectivity between all these blocks is set via 'pins'
-#   sourced during impl flows
+# which are sourced during impl flows
 
 for target_type in  [
         "smosaixfp", "mosaixfp",
@@ -66,8 +66,8 @@ for target_type in  [
                     "rtl/mosaix.v",
                 ],
                 includes=[
-                    "lec",
-                    "rsu",
+                    "lec_rtl",
+                    "rsu_rtl",
                     "rec",
                 ],
                 libs=[
@@ -87,8 +87,8 @@ for target_type in  [
                 ],
                 libs=[
                     "STD_13T_DFM_1P2V_LVT",
-                    "lec",
-                    "rsu",
+                    "lec_impl",
+                    "rsu_impl",
                     "rec",
                 ],
             )
@@ -100,18 +100,27 @@ for target_type in  [
             ],
         )
         # ############################################################
+        TARGET_TYPE_PREFIX=target_type
+        if target_type.endswith("_impl"):
+            TARGET_TYPE_PREFIX=target_type[:-5]
+        if target_type.endswith("_rtl"):
+            TARGET_TYPE_PREFIX=target_type[:-4]
+
         test(
             name="compilation_test",
             includes=[target_type+"_base_env"],
-            vrf_defines=[target_type.upper()],
-            vrf_files=["vrf/verilog/compilation_test.v"],
+            vrf_files=[
+                "rtl/defines/"+TARGET_TYPE_PREFIX+".defines.v",
+                "vrf/verilog/compilation_test.v",
+                ],
             default_sim="xcelium",
         )
         test(
             name="sanity_test",
             includes=[target_type+"_base_env"],
-            vrf_defines=[target_type.upper()],
+            vrf_defines=["FUNCTIONAL"], # due to gwt-psi
             vrf_files=[
+                "rtl/defines/"+TARGET_TYPE_PREFIX+".defines.v",
                 "vrf/verilog/mosaix_sanity_test.v",
                 "../periphery/vrf/verilog/tb_tile_rx.v"
                 ],

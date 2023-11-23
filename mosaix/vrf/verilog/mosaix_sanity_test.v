@@ -73,17 +73,7 @@ module mosaix_sanity_test;
   wire [3:0] HSDATABOT_n_o;
 
   // sensor unit instantiation
-  `ifdef SMOSAIXFP
-    smosaixfp
-  `elsif MOSAIXFP
-    mosaixfp
-  `elsif SMOSAIX
-    smosaix
-  `elsif MOSAIX
-    mosaix
-  `else
-  `endif
-  dut (
+  `MOSAIX_MOD_NAME dut (
       .HSDATATOP_p_o(HSDATATOP_p_o),
       .HSDATATOP_n_o(HSDATATOP_n_o),
       .PMWR_p_i(PMWR_p_i),
@@ -134,7 +124,7 @@ module mosaix_sanity_test;
   wire [71:0] tb_t_tile_rx_lock, tb_b_tile_rx_lock;
   wire [71:0] tb_t_tile_data, tb_b_tile_data;
   generate
-    for (genvar i = 0; i < `NR_RSU*6; i = i + 1) begin : gen_tb_tile_rx
+    for (genvar i = 0; i < `NR_RSU * 6; i = i + 1) begin : gen_tb_tile_rx
       assign tb_t_tile_data[i] = dut.lec_inst.t_sbb_tx_data_p_i[i];
       assign tb_b_tile_data[i] = dut.lec_inst.b_sbb_tx_data_p_i[i];
 

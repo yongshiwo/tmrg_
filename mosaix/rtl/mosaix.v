@@ -45,34 +45,7 @@
 
 // verilog_lint: waive-start module-filename
 
-`ifdef SMOSAIXFP
-  `define MOSAIX_MOD_NAME smosaixfp
-  `define LEC_MOD_NAME lecfp
-  `define RSU_MOD_NAME rsufp
-  `define REC_MOD_NAME recfp
-  `define NR_RSU 1
-`elsif MOSAIXFP
-  `define MOSAIX_MOD_NAME mosaixfp
-  `define LEC_MOD_NAME lecfp
-  `define RSU_MOD_NAME rsufp
-  `define REC_MOD_NAME recfp
-  `define NR_RSU 12
-  `define RSU12
-`elsif SMOSAIX
-  `define MOSAIX_MOD_NAME smosaix
-  `define LEC_MOD_NAME lec
-  `define RSU_MOD_NAME rsu
-  `define REC_MOD_NAME rec
-  `define NR_RSU 1
-`elsif MOSAIX
-  `define MOSAIX_MOD_NAME mosaix
-  `define LEC_MOD_NAME lec
-  `define RSU_MOD_NAME rsu
-  `define REC_MOD_NAME rec
-  `define NR_RSU 12
-  `define RSU12
-`else
-`endif
+// check 'mosaix/rtl/defines' for defines
 
 module `MOSAIX_MOD_NAME
 (

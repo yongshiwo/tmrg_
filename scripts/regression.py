@@ -59,7 +59,7 @@ tests = {
     "lec": [
         {
             "dir": "left_endcap",
-            "cmd": "tmake -t compilation_test lec-vrf",
+            "cmd": "tmake -t compilation_test lec_rtl-vrf",
             "simulator_options": {
                 "icarus": "-g2012",
                 "questa": "-mfcu",
@@ -68,7 +68,7 @@ tests = {
         },
         {
             "dir": "left_endcap",
-            "cmd": "tmake -t sanity_test lec-vrf",
+            "cmd": "tmake -t sanity_test lec_rtl-vrf",
             "simulator_options": {
                 "icarus": "-g2012",
                 "questa": "-mfcu",
@@ -83,6 +83,24 @@ tests = {
                 "questa": "-mfcu",
             },
             "info": "GWT-PSI sanity test test",
+        },
+        {
+            "dir": "left_endcap/hsch_rtl",
+            "cmd": "tmake -t compilation_test hsch_rtl-vrf",
+            "simulator_options": {
+                "icarus": "-g2012",
+                "questa": "-mfcu",
+            },
+            "info": "High-speed-channel compilation test",
+        },
+        {
+            "dir": "left_endcap/lpgbtlink_tx",
+            "cmd": "tmake -t compilation_test lpgbtlink_tx-vrf",
+            "simulator_options": {
+                "icarus": "-g2012",
+                "questa": "-mfcu",
+            },
+            "info": "lpgbtlink-tx compilation test",
         },
         # missing tmr test
     ],
@@ -110,13 +128,13 @@ tests = {
     "rsu": [
         {
             "dir": "rsu",
-            "cmd": "tmake sensor_tile-vrf -t sanity_test",
+            "cmd": "tmake sensor_tile_rtl-vrf -t sanity_test",
             "simulator_options": {"icarus": "-g2012", "questa": "-mfcu"},
             "info": "sensor tile sanity test",
         },
         {
             "dir": "rsu",
-            "cmd": "tmake rsu-vrf -t sanity_test",
+            "cmd": "tmake rsu_rtl-vrf -t sanity_test",
             "simulator_options": {"icarus": "-g2012", "questa": "-mfcu"},
             "info": "rsu sanity test",
         },
@@ -138,7 +156,7 @@ tests = {
     "uvm": [
         {
             "dir": "mosaix",
-            "cmd": "tmake -t AliveTest lec-vrf",
+            "cmd": "tmake -t AliveTest lec_rtl-vrf",
             "supported_simulators": ["xcelium"],
             "simulator_options": {},
             "info": "LEC AliveTest (UVM) - only checks elaboration of UVM content",
