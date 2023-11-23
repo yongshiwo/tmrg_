@@ -249,38 +249,67 @@ module sanity_test;
     tb_t_sbb_scrd_p = 0;
     tb_b_sbb_scrd_p = 0;
 
-    // reducing simulation time by getting an instant pll lock
-    force dut.lec_core_inst.gen_hsch[0].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_core_inst.gen_hsch[0].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
-    force dut.lec_core_inst.gen_hsch[1].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_core_inst.gen_hsch[1].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
-    force dut.lec_core_inst.gen_hsch[2].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_core_inst.gen_hsch[2].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
-    force dut.lec_core_inst.gen_hsch[3].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_core_inst.gen_hsch[3].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
-    force dut.lec_core_inst.gen_hsch[4].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_core_inst.gen_hsch[4].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
-    force dut.lec_core_inst.gen_hsch[5].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_core_inst.gen_hsch[5].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
-
     #100ns;
     rst = 0;
 
-    #5us;
+`ifndef COMPLETE_SIM
+    fork
+      @(posedge dut.lec_core_inst.gen_hsch[0].hsch.gwt_psi_wrapper.gwt_psi.rst_ref_i) begin
+        #100ns;
+        // reducing simulation time by getting an instant pll lock
+        force dut.lec_core_inst.gen_hsch[0].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_core_inst.gen_hsch[0].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
+        force dut.lec_core_inst.gen_hsch[1].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_core_inst.gen_hsch[1].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
+        force dut.lec_core_inst.gen_hsch[2].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_core_inst.gen_hsch[2].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
+        force dut.lec_core_inst.gen_hsch[3].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_core_inst.gen_hsch[3].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
+        force dut.lec_core_inst.gen_hsch[4].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_core_inst.gen_hsch[4].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
+        force dut.lec_core_inst.gen_hsch[5].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_core_inst.gen_hsch[5].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
+      end
+    join
+    fork
+      @(posedge dut.lec_core_inst.gen_hsch[0].hsch.gwt_psi_wrapper.gwt_psi.rst_dll_i) begin
+        #100ns;
+        // reducing simulation time by getting an instant dll lock
+        force dut.lec_core_inst.gen_hsch[0].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_dll_w = dut.lec_core_inst.gen_hsch[0].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_dll_w;
+        force dut.lec_core_inst.gen_hsch[1].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_dll_w = dut.lec_core_inst.gen_hsch[1].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_dll_w;
+        force dut.lec_core_inst.gen_hsch[2].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_dll_w = dut.lec_core_inst.gen_hsch[2].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_dll_w;
+        force dut.lec_core_inst.gen_hsch[3].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_dll_w = dut.lec_core_inst.gen_hsch[3].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_dll_w;
+        force dut.lec_core_inst.gen_hsch[4].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_dll_w = dut.lec_core_inst.gen_hsch[4].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_dll_w;
+        force dut.lec_core_inst.gen_hsch[5].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_dll_w = dut.lec_core_inst.gen_hsch[5].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_dll_w;
+      end
+    join
+    #3us;
+`else
+    #25us;
+`endif
 
     $display("Test PASSED");
     $finish;
   end
 
   initial begin
-    #10us;
+`ifndef COMPLETE_SIM
+    #5us;
+`else
+    #30us;
+`endif
     $error("Timeout");
     $finish;
   end
 
   // checking if all enabled channels send data
   property data_avail_prop(clk_i, signal_o);
-    @(posedge clk_i) (##[10000:15000] signal_o);
+    @(posedge clk_i) (##[1:5_000] signal_o);
   endproperty
 
 
   generate
     for (genvar i = 0; i < 6; i++) begin : g_data_avail
       initial begin
+`ifndef COMPLETE_SIM
+        #2us;
+`else
+        #20us;
+`endif
         assert property (data_avail_prop(clk5G12, data_off_chip[i]))
         else $error("No data CH%d", i);
       end
@@ -290,6 +319,11 @@ module sanity_test;
   generate
     for (genvar i = 0; i < 6; i++) begin : g_n_data_avail
       initial begin
+`ifndef COMPLETE_SIM
+        #2us;
+`else
+        #20us;
+`endif
         assert property (data_avail_prop(clk5G12, !data_off_chip_n[i]))
         else $error("No n_data CH%d", i);
       end

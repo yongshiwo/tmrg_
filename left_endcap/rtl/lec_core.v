@@ -293,7 +293,7 @@ module lec_core (
   assign data_from_tiles[5] = t_sbb_tx_data[71:48];
 
   wire [95:0] data_group[6];
-  wire [95:0] data_group_routed[8];
+  wire [191:0] data_group_routed[8];
 
   // ////////////////////////////////////////////////////////////////
   // lock signal definitions
@@ -399,12 +399,12 @@ module lec_core (
       .data_group3_i(data_group[3]),
       .data_group4_i(data_group[4]),
       .data_group5_i(data_group[5]),
-      .data_group0_o(data_group_routed[0]),
-      .data_group1_o(data_group_routed[1]),
-      .data_group2_o(data_group_routed[2]),
-      .data_group3_o(data_group_routed[3]),
-      .data_group4_o(data_group_routed[4]),
-      .data_group5_o(data_group_routed[5])
+      .data_group0_o(data_group_routed[0][95:0]),
+      .data_group1_o(data_group_routed[1][95:0]),
+      .data_group2_o(data_group_routed[2][95:0]),
+      .data_group3_o(data_group_routed[3][95:0]),
+      .data_group4_o(data_group_routed[4][95:0]),
+      .data_group5_o(data_group_routed[5][95:0])
   );
 
   generate

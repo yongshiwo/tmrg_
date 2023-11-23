@@ -22,9 +22,7 @@ rtl_files = [
     "rtl/lec_pads_wrapper.v",
     "rtl/lec_sbb_interfaces_wrapper.v",
     "rtl/lec_pads_interfaces_wrapper.v",
-    "../mosaix/rtl/reset_sync.v",
-    "../mosaix/rtl/sbb_tx_wrapper.v",
-    "../mosaix/rtl/sbb_rx_wrapper.v",
+    "rtl/reset_sync.v",
     "rtl/data_router.v",
     "rtl/powerup_manager.v",
     "rtl/timeout_manager.v",
@@ -65,6 +63,7 @@ test(
     name="sanity_test",
     includes=["lec_base_env"],
     vrf_files=["vrf/verilog/sanity_test.v"],
+    vrf_defines=["FUNCTIONAL"],
     default_sim="xcelium"
 )
 

@@ -38,7 +38,7 @@ module timeout_manager (
     output [35:0] rst_dagg_4channels_o
 );
 
-  reg [4:0] counter_gwt_psi[6];
+  reg [4:0] counter_gwt_psi[8];
   reg [8:0] counter_dagg_4channels[36];
   reg [7:0] rst_gwt_psi;
   reg [35:0] rst_dagg_4channels;
