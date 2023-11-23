@@ -17,12 +17,12 @@ use("tmrg")
 use("sim")
 
 rtl_files = [
+    "rtl/lec.v",
     "rtl/lec_core.v",
+    "rtl/lec_pads_wrapper.v",
     "rtl/lec_sbb_interfaces_wrapper.v",
     "rtl/lec_pads_interfaces_wrapper.v",
-    "../mosaix/rtl/reset_sync.v",
-    "../mosaix/rtl/sbb_tx_wrapper.v",
-    "../mosaix/rtl/sbb_rx_wrapper.v",
+    "rtl/reset_sync.v",
     "rtl/data_router.v",
     "rtl/offchip_mode_select.v",
     "rtl/onchip_bit_select.v",
@@ -35,7 +35,7 @@ rtl_files = [
 target(
     name="lec",
     top="lec",
-    rtl_files=rtl_files,
+    rtl_files=["rtl/defines/lec_defines.v"]+rtl_files,
     includes=[
             "slow_control_phy",
             "sc_lec_endpoint",
@@ -65,6 +65,7 @@ test(
     name="sanity_test",
     includes=["lec_base_env"],
     vrf_files=["vrf/verilog/sanity_test.v"],
+    vrf_defines=["FUNCTIONAL"],
     default_sim="xcelium"
 )
 
