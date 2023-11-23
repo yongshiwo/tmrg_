@@ -1,7 +1,5 @@
 """
-Simple example for running simulations/implementation in TPSCO65ISC technology
-Demonstrates the use of environments for reuse of verification components
-As well as the use of different verification frameworks
+lpgbt-tx manifest
 """
 from tmake import use, target, env, test, load
 
