@@ -130,10 +130,6 @@ library ($LIBRARY) {
 }
 LIBNAME = {
     "gwt_psi": {"cells": {"gwt_psi", "gwt_psi_analog"}, "path": "../gwt_psi/liberty/"},
-    "lec_interfaces": {
-        "cells": {"lec_sbb_interfaces", "lec_pads_interfaces"},
-        "path": "../liberty/",
-    },
 }
 CORNERS = {
     "typ": {
@@ -188,33 +184,6 @@ PINS_INPUT = {
         "rst_ref_i": {"VDD": "DVDD", "GND": "DVSS"},
         "rst_dll_i": {"VDD": "DVDD", "GND": "DVSS"},
         "rst_bgr_i": {"VDD": "DVDD", "GND": "DVSS"},
-    },
-    "lec_sbb_interfaces": {
-        "sbb_clk_i": {"VDD": "DVDD", "GND": "DVSS"},
-        "sbb_scclk_i": {"VDD": "DVDD", "GND": "DVSS"},
-        "sbb_scwr_i": {"VDD": "DVDD", "GND": "DVSS"},
-        "sbb_pmclk_i": {"VDD": "DVDD", "GND": "DVSS"},
-        "sbb_pmwr_i": {"VDD": "DVDD", "GND": "DVSS"},
-        "t_sbb_scrd_p_i": {"VDD": "DVDD", "GND": "DVSS"},
-        "t_sbb_scrd_n_i": {"VDD": "DVDD", "GND": "DVSS"},
-        "t_sbb_pmrd_p_i": {"VDD": "DVDD", "GND": "DVSS"},
-        "t_sbb_pmrd_n_i": {"VDD": "DVDD", "GND": "DVSS"},
-        "b_sbb_scrd_p_i": {"VDD": "DVDD", "GND": "DVSS"},
-        "b_sbb_scrd_n_i": {"VDD": "DVDD", "GND": "DVSS"},
-        "b_sbb_pmrd_p_i": {"VDD": "DVDD", "GND": "DVSS"},
-        "b_sbb_pmrd_n_i": {"VDD": "DVDD", "GND": "DVSS"},
-    },
-    "lec_pads_interfaces": {
-        "PMWR_p_i": {"VDD": "DVDD", "GND": "DVSS"},
-        "PMWR_n_i": {"VDD": "DVDD", "GND": "DVSS"},
-        "PMRD_i": {"VDD": "DVDD", "GND": "DVSS"},
-        "SCRD_i": {"VDD": "DVDD", "GND": "DVSS"},
-        "GCLK_p_i": {"VDD": "DVDD", "GND": "DVSS"},
-        "GCLK_n_i": {"VDD": "DVDD", "GND": "DVSS"},
-        "GRSTB_p_i": {"VDD": "DVDD", "GND": "DVSS"},
-        "GRSTB_n_i": {"VDD": "DVDD", "GND": "DVSS"},
-        "SCWR_p_i": {"VDD": "DVDD", "GND": "DVSS"},
-        "SCWR_n_i": {"VDD": "DVDD", "GND": "DVSS"},
     },
 }
 
@@ -307,37 +276,6 @@ PINS_INPUT_BUS = {
             "GND": "DVSS",
         },
     },
-    "lec_sbb_interfaces": {
-        "t_sbb_tx_data_p_i": {
-            "bit_width": "72",
-            "bit_from": "71",
-            "bit_to": "0",
-            "VDD": "DVDD",
-            "GND": "DVSS",
-        },
-        "t_sbb_tx_data_n_i": {
-            "bit_width": "72",
-            "bit_from": "71",
-            "bit_to": "0",
-            "VDD": "DVDD",
-            "GND": "DVSS",
-        },
-        "b_sbb_tx_data_p_i": {
-            "bit_width": "72",
-            "bit_from": "71",
-            "bit_to": "0",
-            "VDD": "DVDD",
-            "GND": "DVSS",
-        },
-        "b_sbb_tx_data_n_i": {
-            "bit_width": "72",
-            "bit_from": "71",
-            "bit_to": "0",
-            "VDD": "DVDD",
-            "GND": "DVSS",
-        },
-    },
-    "lec_pads_interfaces": {},
 }
 
 # structure: cell_name { "outpin" : "related_pin" }
@@ -381,42 +319,6 @@ PINS_OUTPUT = {
             "related_pin": "en_i",
         },
     },
-    "lec_sbb_interfaces": {
-        "t_sbb_clk_p_o": {"VDD": "DVDD", "GND": "DVSS", "related_pin": "sbb_clk_i"},
-        "t_sbb_clk_n_o": {"VDD": "DVDD", "GND": "DVSS", "related_pin": "sbb_clk_i"},
-        "t_sbb_scclk_p_o": {"VDD": "DVDD", "GND": "DVSS", "related_pin": "sbb_scclk_i"},
-        "t_sbb_scclk_n_o": {"VDD": "DVDD", "GND": "DVSS", "related_pin": "sbb_scclk_i"},
-        "t_sbb_scwr_p_o": {"VDD": "DVDD", "GND": "DVSS", "related_pin": "sbb_scwr_i"},
-        "t_sbb_scwr_n_o": {"VDD": "DVDD", "GND": "DVSS", "related_pin": "sbb_scwr_i"},
-        "t_sbb_pmclk_p_o": {"VDD": "DVDD", "GND": "DVSS", "related_pin": "sbb_pmclk_i"},
-        "t_sbb_pmclk_n_o": {"VDD": "DVDD", "GND": "DVSS", "related_pin": "sbb_pmclk_i"},
-        "t_sbb_pmwr_p_o": {"VDD": "DVDD", "GND": "DVSS", "related_pin": "sbb_pmwr_i"},
-        "t_sbb_pmwr_n_o": {"VDD": "DVDD", "GND": "DVSS", "related_pin": "sbb_pmwr_i"},
-        "t_sbb_scrd_o": {"VDD": "DVDD", "GND": "DVSS", "related_pin": "t_sbb_scrd_p_i"},
-        "t_sbb_pmrd_o": {"VDD": "DVDD", "GND": "DVSS", "related_pin": "t_sbb_pmrd_p_i"},
-        "b_sbb_clk_p_o": {"VDD": "DVDD", "GND": "DVSS", "related_pin": "sbb_clk_i"},
-        "b_sbb_clk_n_o": {"VDD": "DVDD", "GND": "DVSS", "related_pin": "sbb_clk_i"},
-        "b_sbb_scclk_p_o": {"VDD": "DVDD", "GND": "DVSS", "related_pin": "sbb_scclk_i"},
-        "b_sbb_scclk_n_o": {"VDD": "DVDD", "GND": "DVSS", "related_pin": "sbb_scclk_i"},
-        "b_sbb_scwr_p_o": {"VDD": "DVDD", "GND": "DVSS", "related_pin": "sbb_scwr_i"},
-        "b_sbb_scwr_n_o": {"VDD": "DVDD", "GND": "DVSS", "related_pin": "sbb_scwr_i"},
-        "b_sbb_pmclk_p_o": {"VDD": "DVDD", "GND": "DVSS", "related_pin": "sbb_pmclk_i"},
-        "b_sbb_pmclk_n_o": {"VDD": "DVDD", "GND": "DVSS", "related_pin": "sbb_pmclk_i"},
-        "b_sbb_pmwr_p_o": {"VDD": "DVDD", "GND": "DVSS", "related_pin": "sbb_pmwr_i"},
-        "b_sbb_pmwr_n_o": {"VDD": "DVDD", "GND": "DVSS", "related_pin": "sbb_pmwr_i"},
-        "b_sbb_scrd_o": {"VDD": "DVDD", "GND": "DVSS", "related_pin": "b_sbb_scrd_p_i"},
-        "b_sbb_pmrd_o": {"VDD": "DVDD", "GND": "DVSS", "related_pin": "b_sbb_pmrd_p_i"},
-    },
-    "lec_pads_interfaces": {
-        "PMRD_p_o": {"VDD": "DVDD", "GND": "DVSS", "related_pin": "PMRD_i"},
-        "PMRD_n_o": {"VDD": "DVDD", "GND": "DVSS", "related_pin": "PMRD_i"},
-        "SCRD_p_o": {"VDD": "DVDD", "GND": "DVSS", "related_pin": "SCRD_i"},
-        "SCRD_n_o": {"VDD": "DVDD", "GND": "DVSS", "related_pin": "SCRD_i"},
-        "PMWR_o": {"VDD": "DVDD", "GND": "DVSS", "related_pin": "PMWR_p_i"},
-        "GCLK_o": {"VDD": "DVDD", "GND": "DVSS", "related_pin": "GCLK_p_i"},
-        "GRSTB_o": {"VDD": "DVDD", "GND": "DVSS", "related_pin": "GRSTB_p_i"},
-        "SCWR_o": {"VDD": "DVDD", "GND": "DVSS", "related_pin": "SCWR_p_i"},
-    },
 }
 
 # structure: cell_name { "outpin" : "related_pin" }
@@ -441,44 +343,19 @@ PINS_OUTPUT_BUS = {
             "related_pin": "en_i",
         },
     },
-    "lec_sbb_interfaces": {
-        "t_sbb_tx_data_o": {
-            "bit_width": "72",
-            "bit_from": "71",
-            "bit_to": "0",
-            "VDD": "DVDD",
-            "GND": "DVSS",
-            "related_pin": "t_sbb_tx_data_p_i",
-        },
-        "b_sbb_tx_data_o": {
-            "bit_width": "72",
-            "bit_from": "71",
-            "bit_to": "0",
-            "VDD": "DVDD",
-            "GND": "DVSS",
-            "related_pin": "b_sbb_tx_data_p_i",
-        },
-    },
-    "lec_pads_interfaces": {},
 }
 
 PINS_IO = {
     "gwt_psi_analog": [],
     "gwt_psi": [],
-    "lec_sbb_interfaces": {},
-    "lec_pads_interfaces": {},
 }
 PINS_POWER = {
     "gwt_psi_analog": ["VDD", "DVDD"],
     "gwt_psi": ["VDD", "DVDD"],
-    "lec_sbb_interfaces": ["VDD", "DVDD"],
-    "lec_pads_interfaces": ["VDD", "DVDD"],
 }
 PINS_GROUND = {
     "gwt_psi_analog": ["VSS", "DVSS"],
     "gwt_psi": ["VSS", "DVSS"],
-    "lec_sbb_interfaces": ["VSS", "DVSS"],
-    "lec_pads_interfaces": ["VSS", "DVSS"],
 }
 PINS_IS_CLOCK = {
     "gwt_psi_analog": [
@@ -492,24 +369,6 @@ PINS_IS_CLOCK = {
     "gwt_psi": [
         "clk_dp_i",
         "clk_ref_i",
-    ],
-    "lec_sbb_interfaces": [
-        "sbb_clk_i",
-        "sbb_scclk_i",
-        "sbb_pmclk_i",
-        "t_sbb_clk_p_o",
-        "t_sbb_clk_n_o",
-        "t_sbb_scclk_p_o",
-        "t_sbb_scclk_n_o",
-        "t_sbb_scwr_p_o",
-        "t_sbb_scwr_n_o",
-        "t_sbb_pmclk_p_o",
-        "t_sbb_pmclk_n_o",
-    ],
-    "lec_pads_interfaces": [
-        "GCLK_p_i",
-        "GCLK_n_i",
-        "GCLK_o",
     ],
 }
 

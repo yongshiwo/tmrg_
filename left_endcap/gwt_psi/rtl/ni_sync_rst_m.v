@@ -21,8 +21,8 @@
 // STATUS      :
 // ================================================================== Header end
 
-//`ifndef NI_SYNC_RST
-//`define NI_SYNC_RST
+`ifndef NI_SYNC_RST
+`define NI_SYNC_RST
 
 module ni_sync_rst_m #(
   parameter TECH_LIB_VEND_P  = "BEHAVIORAL",                                     // Technology library vendor: BEHAVIORAL
@@ -87,7 +87,7 @@ endcase endgenerate
 
 endmodule
 
-//`endif // NI_SYNC_RST
+`endif // NI_SYNC_RST
 
 // ================================================================ Footer begin
 // END OF FILE

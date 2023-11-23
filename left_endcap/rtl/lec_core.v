@@ -449,7 +449,7 @@ module lec_core (
 
   generate
     for (i = 0; i < 6; i = i + 1) begin : gen_hsch
-      hi_speed_channel hsch (
+      high_speed_channel hsch (
           .clk_40fsm_i(clk40fsm_array[i]),
           .clk_40_i(clk40_array[i]),
           .clk_80_i(clk80_array[i]),

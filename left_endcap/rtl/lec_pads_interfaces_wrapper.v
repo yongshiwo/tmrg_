@@ -41,28 +41,16 @@ module lec_pads_interfaces_wrapper (
     input  wire SCRD_i
 );
 
-  lec_pads_interfaces lec_pads_interfaces (
-      //DIFF global pins
-      .PMWR_p_i (PMWR_p_i),
-      .PMWR_n_i (PMWR_n_i),
-      .PMRD_p_o (PMRD_p_o),
-      .PMRD_n_o (PMRD_n_o),
-      .GCLK_p_i (GCLK_p_i),
-      .GCLK_n_i (GCLK_n_i),
-      .GRSTB_p_i(GRSTB_p_i),
-      .GRSTB_n_i(GRSTB_n_i),
-      .SCWR_p_i (SCWR_p_i),
-      .SCWR_n_i (SCWR_n_i),
-      .SCRD_p_o (SCRD_p_o),
-      .SCRD_n_o (SCRD_n_o),
+  // TX
+  assign #(1: 2: 3) PMRD_p_o = PMRD_i;
+  assign #(1: 2: 3) PMRD_n_o = ~PMRD_i;
 
-      //SE global pins
-      .PMWR_o (PMWR_o),
-      .PMRD_i (PMRD_i),
-      .GCLK_o (GCLK_o),
-      .GRSTB_o(GRSTB_o),
-      .SCWR_o (SCWR_o),
-      .SCRD_i (SCRD_i)
-  );
+  // RX
+  assign #(1: 2: 3) PMWR_o   = PMWR_p_i == ~PMWR_n_i ? PMWR_p_i : 1'bx;
+  assign #(1: 2: 3) GCLK_o   = GCLK_p_i == ~GCLK_n_i ? GCLK_p_i : 1'bx;
+  assign #(1: 2: 3) GRSTB_o  = GRSTB_p_i == ~GRSTB_n_i ? GRSTB_p_i : 1'bx;
+  assign #(1: 2: 3) SCWR_o   = SCWR_p_i == ~SCWR_n_i ? SCWR_p_i : 1'bx;
+  assign #(1: 2: 3) SCRD_p_o = SCRD_i;
+  assign #(1: 2: 3) SCRD_n_o = ~SCRD_i;
 
 endmodule

@@ -67,57 +67,42 @@ module lec_sbb_interfaces_wrapper (
     output wire b_sbb_pmrd_o
 );
 
-  lec_sbb_interfaces lec_sbb_interfaces (
-      //DIFF top
-      .t_sbb_clk_p_o(t_sbb_clk_p_o),
-      .t_sbb_clk_n_o(t_sbb_clk_n_o),
-      .t_sbb_tx_data_p_i(t_sbb_tx_data_p_i),
-      .t_sbb_tx_data_n_i(t_sbb_tx_data_n_i),
-      .t_sbb_scclk_p_o(t_sbb_scclk_p_o),
-      .t_sbb_scclk_n_o(t_sbb_scclk_n_o),
-      .t_sbb_scwr_p_o(t_sbb_scwr_p_o),
-      .t_sbb_scwr_n_o(t_sbb_scwr_n_o),
-      .t_sbb_scrd_p_i(t_sbb_scrd_p_i),
-      .t_sbb_scrd_n_i(t_sbb_scrd_n_i),
-      .t_sbb_pmclk_p_o(t_sbb_pmclk_p_o),
-      .t_sbb_pmclk_n_o(t_sbb_pmclk_n_o),
-      .t_sbb_pmwr_p_o(t_sbb_pmwr_p_o),
-      .t_sbb_pmwr_n_o(t_sbb_pmwr_n_o),
-      .t_sbb_pmrd_p_i(t_sbb_pmrd_p_i),
-      .t_sbb_pmrd_n_i(t_sbb_pmrd_n_i),
+  //*** TX ***//
+  // TOP
+  assign #(1: 2: 3) t_sbb_clk_p_o = sbb_clk_i;
+  assign #(1: 2: 3) t_sbb_clk_n_o = ~sbb_clk_i;
+  assign #(1: 2: 3) t_sbb_scclk_p_o = sbb_scclk_i;
+  assign #(1: 2: 3) t_sbb_scclk_n_o = ~sbb_scclk_i;
+  assign #(1: 2: 3) t_sbb_scwr_p_o = sbb_scwr_i;
+  assign #(1: 2: 3) t_sbb_scwr_n_o = ~sbb_scwr_i;
+  assign #(1: 2: 3) t_sbb_pmclk_p_o = sbb_pmclk_i;
+  assign #(1: 2: 3) t_sbb_pmclk_n_o = ~sbb_pmclk_i;
+  assign #(1: 2: 3) t_sbb_pmwr_p_o = sbb_pmwr_i;
+  assign #(1: 2: 3) t_sbb_pmwr_n_o = ~sbb_pmwr_i;
+  assign #(1: 2: 3) t_sbb_pmwr_p_o = sbb_pmwr_i;
+  assign #(1: 2: 3) t_sbb_pmwr_n_o = ~sbb_pmwr_i;
+  // BOTTOM
+  assign #(1: 2: 3) b_sbb_clk_p_o = sbb_clk_i;
+  assign #(1: 2: 3) b_sbb_clk_n_o = ~sbb_clk_i;
+  assign #(1: 2: 3) b_sbb_scclk_p_o = sbb_scclk_i;
+  assign #(1: 2: 3) b_sbb_scclk_n_o = ~sbb_scclk_i;
+  assign #(1: 2: 3) b_sbb_scwr_p_o = sbb_scwr_i;
+  assign #(1: 2: 3) b_sbb_scwr_n_o = ~sbb_scwr_i;
+  assign #(1: 2: 3) b_sbb_pmclk_p_o = sbb_pmclk_i;
+  assign #(1: 2: 3) b_sbb_pmclk_n_o = ~sbb_pmclk_i;
+  assign #(1: 2: 3) b_sbb_pmwr_p_o = sbb_pmwr_i;
+  assign #(1: 2: 3) b_sbb_pmwr_n_o = ~sbb_pmwr_i;
 
-      //DIFF bottom
-      .b_sbb_clk_p_o(b_sbb_clk_p_o),
-      .b_sbb_clk_n_o(b_sbb_clk_n_o),
-      .b_sbb_tx_data_p_i(b_sbb_tx_data_p_i),
-      .b_sbb_tx_data_n_i(b_sbb_tx_data_n_i),
-      .b_sbb_scclk_p_o(b_sbb_scclk_p_o),
-      .b_sbb_scclk_n_o(b_sbb_scclk_n_o),
-      .b_sbb_scwr_p_o(b_sbb_scwr_p_o),
-      .b_sbb_scwr_n_o(b_sbb_scwr_n_o),
-      .b_sbb_scrd_p_i(b_sbb_scrd_p_i),
-      .b_sbb_scrd_n_i(b_sbb_scrd_n_i),
-      .b_sbb_pmclk_p_o(b_sbb_pmclk_p_o),
-      .b_sbb_pmclk_n_o(b_sbb_pmclk_n_o),
-      .b_sbb_pmwr_p_o(b_sbb_pmwr_p_o),
-      .b_sbb_pmwr_n_o(b_sbb_pmwr_n_o),
-      .b_sbb_pmrd_p_i(b_sbb_pmrd_p_i),
-      .b_sbb_pmrd_n_i(b_sbb_pmrd_n_i),
 
-      //SE control signals
-      .sbb_clk_i(sbb_clk_i),
-      // SE data
-      .t_sbb_tx_data_o(t_sbb_tx_data_o),
-      .b_sbb_tx_data_o(b_sbb_tx_data_o),
-      //SE slow control
-      .sbb_scclk_i(sbb_scclk_i),
-      .sbb_scwr_i(sbb_scwr_i),
-      .t_sbb_scrd_o(t_sbb_scrd_o),
-      .b_sbb_scrd_o(b_sbb_scrd_o),
-      .sbb_pmclk_i(sbb_pmclk_i),
-      .sbb_pmwr_i(sbb_pmwr_i),
-      .t_sbb_pmrd_o(t_sbb_pmrd_o),
-      .b_sbb_pmrd_o(b_sbb_pmrd_o)
-  );
+  //*** RX ***//
+  // TOP
+  assign #(1: 2: 3) t_sbb_scrd_o = t_sbb_scrd_p_i == ~t_sbb_scrd_n_i ? t_sbb_scrd_p_i : 1'bx;
+  assign #(1: 2: 3) t_sbb_pmrd_o = t_sbb_pmrd_p_i == ~t_sbb_pmrd_n_i ? t_sbb_pmrd_p_i : 1'bx;
+  assign #(1: 2: 3) t_sbb_tx_data_o = t_sbb_tx_data_p_i == ~t_sbb_tx_data_n_i ? t_sbb_tx_data_p_i : 72'hxx_xxxx_xxxx_xxxx_xxxx;
+  // BOTTOM
+  assign #(1: 2: 3) b_sbb_scrd_o = b_sbb_scrd_p_i == ~b_sbb_scrd_n_i ? b_sbb_scrd_p_i : 1'bx;
+  assign #(1: 2: 3) b_sbb_pmrd_o = b_sbb_pmrd_p_i == ~b_sbb_pmrd_n_i ? b_sbb_pmrd_p_i : 1'bx;
+  assign #(1: 2: 3) b_sbb_tx_data_o = b_sbb_tx_data_p_i == ~b_sbb_tx_data_n_i ? b_sbb_tx_data_p_i : 72'hxx_xxxx_xxxx_xxxx_xxxx;
+
 
 endmodule

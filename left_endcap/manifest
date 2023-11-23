@@ -1,7 +1,9 @@
 """
 Left endcap logic
 """
-from tmake import use, target, env, test, load, lib
+
+import logging
+from tmake import use, target, env, test, load, exceptions
 
 load("../tools/tmake_tpsco65isc_flowkit")   # load the flow external to tmake repo
 use("tpsco65isc_flowkit")                         # use the loaded flow
@@ -30,28 +32,6 @@ rtl_files = [
     "rtl/clock_manager.v",
 ]
 
-l_files = {
-    "TYP":   "liberty/lec_interfaces_typ.lib",
-    "MAX":   "liberty/lec_interfaces_max.lib",
-    "MIN":   "liberty/lec_interfaces_min.lib",
-    "SKEW1": "liberty/lec_interfaces_skew1.lib",
-    "SKEW2": "liberty/lec_interfaces_skew2.lib",
-}
-
-lib(
-    name= "lec_sbb_interfaces",
-    v_files=["rtl/lec_sbb_interfaces.v"],
-    lib_files=l_files,
-    layout_info="oa/lec_sbb_interfaces"
-)
-
-lib(
-    name= "lec_pads_interfaces",
-    v_files=["rtl/lec_pads_interfaces.v"],
-    lib_files=l_files,
-    layout_info="oa/lec_pads_interfaces"
-)
-
 target(
     name="lec",
     top="lec",
@@ -61,18 +41,16 @@ target(
             "sc_lec_endpoint",
             "sc_data_aggregator_endpoint",
             "data_aggregator",
-            "high_speed_channel"
+            "hsch"
             ],
     libs=[
-          "STD_13T_DFM_1P2V_LVT",
-          "phase_generator_macrocell",
-          "lec_sbb_interfaces",
-          "lec_pads_interfaces",
-          ]
+        "STD_13T_DFM_1P2V_LVT",
+        "phase_generator_macrocell",
+        ]
 )
 
 env(
-    name="lec_base_env",
+    name= "lec_base_env",
     target="lec",
     vrf_files=[]
 )
@@ -80,25 +58,56 @@ env(
 test(
     name="compilation_test",
     includes=["lec_base_env"],
-    vrf_files=["vrf/verilog/testbench.v"],
-    vrf_defines=["FUNCTIONAL"],
-    vrf_options = {
-                    "xcelium":[
-                        "+access+r",
-                    ],
-    },
+    vrf_files=["vrf/verilog/compilation_test.v"],
     default_sim="xcelium"
 )
-
 test(
     name="sanity_test",
     includes=["lec_base_env"],
     vrf_files=["vrf/verilog/sanity_test.v"],
-    vrf_defines=["FUNCTIONAL"],
-    vrf_options = {
-                    "xcelium":[
-                        "+access+r",
-                    ],
-    },
     default_sim="xcelium"
 )
+
+try:
+    target(
+        name="lec_impl",
+        top="lec_impl",
+        rtl_files=rtl_files,
+        includes=[
+                "slow_control_phy",
+                "sc_lec_endpoint",
+                "sc_data_aggregator_endpoint",
+                "data_aggregator",
+                ],
+        libs=[
+            "STD_13T_DFM_1P2V_LVT",
+            "phase_generator_macrocell",
+            "hsch_impl"
+            ]
+    )
+
+    env(
+        name= "lec_impl_base_env",
+        target="lec_impl",
+        vrf_files=[]
+    )
+
+    test(
+        name="compilation_test",
+        includes=["lec_impl_base_env"],
+        vrf_files=["vrf/verilog/compilation_test.v"],
+        default_sim="xcelium"
+    )
+
+    test(
+        name="sanity_test",
+        includes=["lec_impl_base_env"],
+        vrf_files=["vrf/verilog/sanity_test.v"],
+        default_sim="xcelium"
+    )
+except (
+        exceptions.TmakeFileError,
+        exceptions.TmakeManifestError,
+        FileNotFoundError,
+        ) as e_str:
+    logging.warning("Unable to create target '%s' (%s)", "lec_impl" , str(e_str))

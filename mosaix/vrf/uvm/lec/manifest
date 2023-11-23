@@ -58,7 +58,9 @@ env(
     },
     vrf_defines     = [
         "NTC",
-        "RECREM"
+        "RECREM",
+        "UVM_REG_DATA_WIDTH=16",
+        "UVM_REG_ADDR_WIDTH=16"
     ],
 )
 
@@ -66,4 +68,10 @@ test(
     name                = "AliveTest",
     includes            = ["lec_uvm_top"],
     vrf_framework_top   = "lec_alive_test",
+)
+
+test(
+    name                = "SlowControlAliveTest",
+    includes            = ["lec_uvm_top"],
+    vrf_framework_top   = "lec_slow_control_alive_test",
 )
