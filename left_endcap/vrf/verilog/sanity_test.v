@@ -137,16 +137,13 @@ module sanity_test;
       );
     end
   endgenerate
-  /*
+
 `ifdef LECFP
   lecfp
-`elsif LEC_RTL
-  lec
-`elsif LEC_IMPL
+`else
   lec
 `endif
-*/
-  lec dut (
+ dut (
       .HSDATATOP_p_o(data_off_chip[7:4]),
       .HSDATATOP_n_o(data_off_chip_n[7:4]),
       .PMWR_p_i(tb_PMWR_p),
