@@ -32,7 +32,7 @@
   <tr><td rowspan="4">data_router_cfg</td><td rowspan="4">rw</td><td rowspan="4">0x3</td><td>mux_80Mbs_2bit</td><td>0</td><td>0x0</td><td>When data arrives at the rate of 80Mb/s it selects 2 bits from the nibble that is produced by the data aggregator @ 40MHz: 0 - 2 LSBs; 1 - MSBs</td></tr>
   <tr><td>mux_40Mbs_1bit</td><td>[2:1]</td><td>0x0</td><td>When data arrives at the rate of 40Mb/s it selects 1 bit from the nibble that is produced by the data aggregator @ 40MHz: 0 - LSB; 1-2 - middle bits; 3 - MSB</td></tr>
   <tr><td>onchip_speed</td><td>[4:3]</td><td>0x2</td><td>Adapts the data router to a predefined data rate of on-chip links: 0 - 40Mb/s; 1 - 80 Mb/s; 2 - 160Mb/s; 3 - no data</td></tr>
-  <tr><td>uplink_mode_10G</td><td>[13:5]</td><td>0x1fe</td><td>Adapts the data router to a predefined data rate of GWT-PSI serailizer: 0 - 5.12 Gb/s mode; 1 - 10.24 Gb/s mode</td></tr>
+  <tr><td>uplink_mode_10G</td><td>5</td><td>0x0</td><td>Adapts the data router to a predefined data rate of GWT-PSI serailizer: 0 - 5.12 Gb/s mode; 1 - 10.24 Gb/s mode</td></tr>
   <tr><td rowspan="4">timeout_wdg_cfg</td><td rowspan="4">rw</td><td rowspan="4">0x4</td><td>watchdog_en</td><td>0</td><td>0x1</td><td>Enables watchdog in left endcap</td></tr>
   <tr><td>timeout_en</td><td>1</td><td>0x1</td><td>Enables timeout in left endcap</td></tr>
   <tr><td>timeout_cnt_lock_gwt</td><td>[6:2]</td><td>0x1e</td><td>Sets timeout counter value used while waiting for GWT-PSI lock</td></tr>

@@ -21,7 +21,7 @@ module sc_lec_endpoint (
   output logic cfg_rw_data_router_cfg__mux_80Mbs_2bit,
   output logic [1:0] cfg_rw_data_router_cfg__mux_40Mbs_1bit,
   output logic [1:0] cfg_rw_data_router_cfg__onchip_speed,
-  output logic [8:0] cfg_rw_data_router_cfg__uplink_mode_10G,
+  output logic cfg_rw_data_router_cfg__uplink_mode_10G,
   output logic cfg_rw_timeout_wdg_cfg__watchdog_en,
   output logic cfg_rw_timeout_wdg_cfg__timeout_en,
   output logic [4:0] cfg_rw_timeout_wdg_cfg__timeout_cnt_lock_gwt,

@@ -242,7 +242,7 @@ module lec_core (
   );
 
   //////////////////////////////////////////////////////////////////
-  // slow control
+  // slow control definitions
   wire lec_scclk;
   wire lec_scrd;
   wire [5:0] dagg_scrd;
@@ -250,7 +250,18 @@ module lec_core (
   wire or_of_dagg_scrd, or_of_hsch_scrd;
   assign or_of_dagg_scrd = |dagg_scrd;
   assign or_of_hsch_scrd = |hsch_scrd;
-  assign lec_scrd = t_sbb_scrd || b_sbb_scrd || or_of_dagg_scrd || or_of_hsch_scrd;
+
+
+  // ////////////////////////////////////////////////////////////////
+  // sc_endpoint - carbon copy from mosaix_rtl/slow_control/rtl/gen/sc_lec_endpoint_inst.svh
+  `include "sc_lec_endpoint_inst.svh"
+
+  assign sc_lec_address = {4'd13, 1'b1, 3'b000, 1'b1};
+  assign sc_lec_bcast_address = {4'd13, 1'b0, 3'b000, 1'b1};
+  assign sc_lec_bcast_enable = 1'b0;
+  assign sc_lec_clk = lec_scclk;
+  assign sc_lec_rst = rst_d[0];
+  assign sc_lec_wr = lec_scwr;
 
   slow_control_phy #(
       .IDLE_SIZE(8)
@@ -264,16 +275,7 @@ module lec_core (
       .rd_i(lec_scrd)  // NRZ response data from endpoint. this must be manchester encoded
   );
 
-  // ////////////////////////////////////////////////////////////////
-  // sc_endpoint - carbon copy from mosaix_rtl/slow_control/rtl/gen/sc_lec_endpoint_inst.svh
-  `include "sc_lec_endpoint_inst.svh"
-
-  assign sc_lec_address = {4'd13, 1'b1, 3'b000, 1'b1};
-  assign sc_lec_bcast_address = {4'd13, 1'b0, 3'b000, 1'b1};
-  assign sc_lec_bcast_enable = 1'b0;
-  assign sc_lec_clk = lec_scclk;
-  assign sc_lec_rst = rst_d[0];
-  assign sc_lec_wr = lec_scwr;
+  assign lec_scrd = t_sbb_scrd || b_sbb_scrd || or_of_dagg_scrd || or_of_hsch_scrd || sc_lec_rd;
 
   // ////////////////////////////////////////////////////////////////
   // data signal definitions
@@ -421,8 +423,8 @@ module lec_core (
       .data_uplink3_o(data_group_routed[3]),
       .data_uplink4_o(data_group_routed[4]),
       .data_uplink5_o(data_group_routed[5]),
-      .data_uplink6_o(data_group_routed[6]),  // need to assign two redundant data groups
-      .data_uplink7_o(data_group_routed[7])   // need to assign two redundant data groups
+      .data_uplink6_o(data_group_routed[6]),
+      .data_uplink7_o(data_group_routed[7])
   );
 
   generate

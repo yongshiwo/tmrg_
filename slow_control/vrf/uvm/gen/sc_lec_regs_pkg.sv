@@ -108,7 +108,7 @@ package sc_lec_regs_pkg;
             this.onchip_speed = uvm_reg_field::type_id::create("onchip_speed");
             this.onchip_speed.configure(this, 2, 3, "RW", 0, 'h2, 1, 1, 0);
             this.uplink_mode_10G = uvm_reg_field::type_id::create("uplink_mode_10G");
-            this.uplink_mode_10G.configure(this, 9, 5, "RW", 0, 'h1fe, 1, 1, 0);
+            this.uplink_mode_10G.configure(this, 1, 5, "RW", 0, 'h0, 1, 1, 0);
         endfunction : build
     endclass : sc_lec__data_router_cfg
 

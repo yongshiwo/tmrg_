@@ -21,7 +21,7 @@ module sc_lec_regs (
   output logic cfg_rw_data_router_cfg__mux_80Mbs_2bit,
   output logic [1:0] cfg_rw_data_router_cfg__mux_40Mbs_1bit,
   output logic [1:0] cfg_rw_data_router_cfg__onchip_speed,
-  output logic [8:0] cfg_rw_data_router_cfg__uplink_mode_10G,
+  output logic cfg_rw_data_router_cfg__uplink_mode_10G,
   output logic cfg_rw_timeout_wdg_cfg__watchdog_en,
   output logic cfg_rw_timeout_wdg_cfg__timeout_en,
   output logic [4:0] cfg_rw_timeout_wdg_cfg__timeout_cnt_lock_gwt,
@@ -127,26 +127,26 @@ module sc_lec_regs (
   ////////////////////////////////////////////////////////////////////////////
   // Register: data_router_cfg address:7'h3
   logic reg_data_router_cfg_wen;
-  logic [13:0] reg_data_router_cfg_q;
-  logic [13:0] reg_data_router_cfg_rst;
+  logic [5:0] reg_data_router_cfg_q;
+  logic [5:0] reg_data_router_cfg_rst;
 
   assign reg_data_router_cfg_wen = wen_i & (adr_i == 7'h3);
 
   assign reg_data_router_cfg_rst[0:0] = 1'h0;
   assign reg_data_router_cfg_rst[2:1] = 2'h0;
   assign reg_data_router_cfg_rst[4:3] = 2'h2;
-  assign reg_data_router_cfg_rst[13:5] = 9'h1fe;
+  assign reg_data_router_cfg_rst[5:5] = 1'h0;
 
   assign cfg_rw_data_router_cfg__mux_80Mbs_2bit = reg_data_router_cfg_q[0:0];
   assign cfg_rw_data_router_cfg__mux_40Mbs_1bit = reg_data_router_cfg_q[2:1];
   assign cfg_rw_data_router_cfg__onchip_speed = reg_data_router_cfg_q[4:3];
-  assign cfg_rw_data_router_cfg__uplink_mode_10G = reg_data_router_cfg_q[13:5];
+  assign cfg_rw_data_router_cfg__uplink_mode_10G = reg_data_router_cfg_q[5:5];
 
   always @(posedge clk or posedge rst) begin
     if (rst) begin
       reg_data_router_cfg_q <= reg_data_router_cfg_rst;
     end else begin
-      reg_data_router_cfg_q <= reg_data_router_cfg_wen ? dat_i[13:0] : reg_data_router_cfg_q;
+      reg_data_router_cfg_q <= reg_data_router_cfg_wen ? dat_i[5:0] : reg_data_router_cfg_q;
     end
   end
   ////////////////////////////////////////////////////////////////////////////
@@ -187,7 +187,7 @@ module sc_lec_regs (
       7'h0: data_read_mux = reg_data_router_10G_mode_mux_cfg_q;
       7'h1: data_read_mux = {1'h0, reg_data_router_5G_mode_mux_4_0_cfg_q};
       7'h2: data_read_mux = {7'h0, reg_data_router_5G_mode_mux_7_5_cfg_q};
-      7'h3: data_read_mux = {2'h0, reg_data_router_cfg_q};
+      7'h3: data_read_mux = {10'h0, reg_data_router_cfg_q};
       7'h4: data_read_mux = reg_timeout_wdg_cfg_q;
       default: data_read_mux = 16'hDEAD;
     endcase

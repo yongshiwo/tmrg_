@@ -73,7 +73,7 @@ addrmap sc_lec {
         } onchip_speed[2] = 2'b10;
         field {
             desc = "Adapts the data router to a predefined data rate of GWT-PSI serailizer: 0 - 5.12 Gb/s mode; 1 - 10.24 Gb/s mode";
-        } uplink_mode_10G[9] = 9'b11111_1110;
+        } uplink_mode_10G[1] = 1'b0;
     } data_router_cfg;
 
     reg {
