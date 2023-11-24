@@ -270,7 +270,12 @@ As seen, the FIFO in the last region got higher average occupancy, which leads t
 ## 4) Clock and throughtput specifications
 
 ### 4.1) Serializer clock frequencies:
-The serializer must work with frequencies 160 Mbit/s or 80 Mbit/s.
+The serializer must work with frequencies 160 Mbit/s or 80 Mbit/s. Its consequences are:
+
+-   System not capable to cope with base cluster size and interaction rate (2.1 cluster and 100 kHz interaction rate).
+-   If interaction rate is reduced to 50 kHz, the system will be able to work.
+-   The system can cope with 75 kHz interaction rate only if cluster also reduces to 1.6 in z=0 and for integration periods 5 us and 10 us.
+
 
 ### 4.2) Readout periphery clock frequencies:
 -  Option 1: The clock frequency of the readout periphery logic is fixed at 4 times less than the link with the left endcap (maximum 40 MHz).
@@ -283,6 +288,8 @@ Comparison:
 - Disadvantages option 2:
     - Extra logic in RTL, more power and area.
     - If readout logic works at 20 MHz, integration periods of 2 us cannot cope with 100kHz Pb-Pb interaction rate. Integration periods of 5 us and 10 us will be the only ones possible.
+    - Reduction of cluster size or interaction rate will also help the system to cope with 2 us integration period (not tested)
+
 
 
 ## 5) FIFO specifications
