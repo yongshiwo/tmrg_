@@ -52,12 +52,223 @@ package sc_tile_periphery_regs_pkg;
         endfunction : build
     endclass : sc_tile_periphery__integration_window_readout
 
+    // Reg - sc_tile_periphery::bgr_set
+    class sc_tile_periphery__bgr_set extends uvm_reg;
+        `uvm_object_utils(sc_tile_periphery__bgr_set)
+        rand uvm_reg_field bgr_set;
+
+        function new(string name = "sc_tile_periphery__bgr_set");
+            super.new(name, 16, UVM_NO_COVERAGE);
+        endfunction : new
+
+        virtual function void build();
+            this.bgr_set = uvm_reg_field::type_id::create("bgr_set");
+            this.bgr_set.configure(this, 10, 0, "RW", 0, 'h0, 1, 1, 0);
+        endfunction : build
+    endclass : sc_tile_periphery__bgr_set
+
+    // Reg - sc_tile_periphery::bgr_dac
+    class sc_tile_periphery__bgr_dac extends uvm_reg;
+        `uvm_object_utils(sc_tile_periphery__bgr_dac)
+        rand uvm_reg_field tune_curr;
+        rand uvm_reg_field tune_volt;
+
+        function new(string name = "sc_tile_periphery__bgr_dac");
+            super.new(name, 16, UVM_NO_COVERAGE);
+        endfunction : new
+
+        virtual function void build();
+            this.tune_curr = uvm_reg_field::type_id::create("tune_curr");
+            this.tune_curr.configure(this, 4, 0, "RW", 0, 'h0, 1, 1, 0);
+            this.tune_volt = uvm_reg_field::type_id::create("tune_volt");
+            this.tune_volt.configure(this, 4, 4, "RW", 0, 'h0, 1, 1, 0);
+        endfunction : build
+    endclass : sc_tile_periphery__bgr_dac
+
+    // Reg - sc_tile_periphery::ndac_ibias
+    class sc_tile_periphery__ndac_ibias extends uvm_reg;
+        `uvm_object_utils(sc_tile_periphery__ndac_ibias)
+        rand uvm_reg_field ndac_ibias;
+
+        function new(string name = "sc_tile_periphery__ndac_ibias");
+            super.new(name, 16, UVM_NO_COVERAGE);
+        endfunction : new
+
+        virtual function void build();
+            this.ndac_ibias = uvm_reg_field::type_id::create("ndac_ibias");
+            this.ndac_ibias.configure(this, 7, 0, "RW", 0, 'h0, 1, 1, 0);
+        endfunction : build
+    endclass : sc_tile_periphery__ndac_ibias
+
+    // Reg - sc_tile_periphery::ndac_ireset
+    class sc_tile_periphery__ndac_ireset extends uvm_reg;
+        `uvm_object_utils(sc_tile_periphery__ndac_ireset)
+        rand uvm_reg_field ndac_ireset;
+
+        function new(string name = "sc_tile_periphery__ndac_ireset");
+            super.new(name, 16, UVM_NO_COVERAGE);
+        endfunction : new
+
+        virtual function void build();
+            this.ndac_ireset = uvm_reg_field::type_id::create("ndac_ireset");
+            this.ndac_ireset.configure(this, 7, 0, "RW", 0, 'h0, 1, 1, 0);
+        endfunction : build
+    endclass : sc_tile_periphery__ndac_ireset
+
+    // Reg - sc_tile_periphery::en_hr_ireset
+    class sc_tile_periphery__en_hr_ireset extends uvm_reg;
+        `uvm_object_utils(sc_tile_periphery__en_hr_ireset)
+        rand uvm_reg_field en_hr_ireset;
+
+        function new(string name = "sc_tile_periphery__en_hr_ireset");
+            super.new(name, 16, UVM_NO_COVERAGE);
+        endfunction : new
+
+        virtual function void build();
+            this.en_hr_ireset = uvm_reg_field::type_id::create("en_hr_ireset");
+            this.en_hr_ireset.configure(this, 1, 0, "RW", 0, 'h0, 1, 1, 0);
+        endfunction : build
+    endclass : sc_tile_periphery__en_hr_ireset
+
+    // Reg - sc_tile_periphery::ndac_idb
+    class sc_tile_periphery__ndac_idb extends uvm_reg;
+        `uvm_object_utils(sc_tile_periphery__ndac_idb)
+        rand uvm_reg_field ndac_idb;
+
+        function new(string name = "sc_tile_periphery__ndac_idb");
+            super.new(name, 16, UVM_NO_COVERAGE);
+        endfunction : new
+
+        virtual function void build();
+            this.ndac_idb = uvm_reg_field::type_id::create("ndac_idb");
+            this.ndac_idb.configure(this, 7, 0, "RW", 0, 'h0, 1, 1, 0);
+        endfunction : build
+    endclass : sc_tile_periphery__ndac_idb
+
+    // Reg - sc_tile_periphery::ndac_vs
+    class sc_tile_periphery__ndac_vs extends uvm_reg;
+        `uvm_object_utils(sc_tile_periphery__ndac_vs)
+        rand uvm_reg_field ndac_vs;
+
+        function new(string name = "sc_tile_periphery__ndac_vs");
+            super.new(name, 16, UVM_NO_COVERAGE);
+        endfunction : new
+
+        virtual function void build();
+            this.ndac_vs = uvm_reg_field::type_id::create("ndac_vs");
+            this.ndac_vs.configure(this, 7, 0, "RW", 0, 'h0, 1, 1, 0);
+        endfunction : build
+    endclass : sc_tile_periphery__ndac_vs
+
+    // Reg - sc_tile_periphery::ndac_vcasb
+    class sc_tile_periphery__ndac_vcasb extends uvm_reg;
+        `uvm_object_utils(sc_tile_periphery__ndac_vcasb)
+        rand uvm_reg_field ndac_vcasb;
+
+        function new(string name = "sc_tile_periphery__ndac_vcasb");
+            super.new(name, 16, UVM_NO_COVERAGE);
+        endfunction : new
+
+        virtual function void build();
+            this.ndac_vcasb = uvm_reg_field::type_id::create("ndac_vcasb");
+            this.ndac_vcasb.configure(this, 9, 0, "RW", 0, 'h0, 1, 1, 0);
+        endfunction : build
+    endclass : sc_tile_periphery__ndac_vcasb
+
+    // Reg - sc_tile_periphery::ndac_vpulseh
+    class sc_tile_periphery__ndac_vpulseh extends uvm_reg;
+        `uvm_object_utils(sc_tile_periphery__ndac_vpulseh)
+        rand uvm_reg_field ndac_vpulseh;
+
+        function new(string name = "sc_tile_periphery__ndac_vpulseh");
+            super.new(name, 16, UVM_NO_COVERAGE);
+        endfunction : new
+
+        virtual function void build();
+            this.ndac_vpulseh = uvm_reg_field::type_id::create("ndac_vpulseh");
+            this.ndac_vpulseh.configure(this, 9, 0, "RW", 0, 'h0, 1, 1, 0);
+        endfunction : build
+    endclass : sc_tile_periphery__ndac_vpulseh
+
+    // Reg - sc_tile_periphery::en_amp_pwr_boost
+    class sc_tile_periphery__en_amp_pwr_boost extends uvm_reg;
+        `uvm_object_utils(sc_tile_periphery__en_amp_pwr_boost)
+        rand uvm_reg_field en_amp_pwr_boost;
+
+        function new(string name = "sc_tile_periphery__en_amp_pwr_boost");
+            super.new(name, 16, UVM_NO_COVERAGE);
+        endfunction : new
+
+        virtual function void build();
+            this.en_amp_pwr_boost = uvm_reg_field::type_id::create("en_amp_pwr_boost");
+            this.en_amp_pwr_boost.configure(this, 1, 0, "RW", 0, 'h0, 1, 1, 0);
+        endfunction : build
+    endclass : sc_tile_periphery__en_amp_pwr_boost
+
+    // Reg - sc_tile_periphery::mon_tile_sel
+    class sc_tile_periphery__mon_tile_sel extends uvm_reg;
+        `uvm_object_utils(sc_tile_periphery__mon_tile_sel)
+        rand uvm_reg_field mon_tile_sel;
+
+        function new(string name = "sc_tile_periphery__mon_tile_sel");
+            super.new(name, 16, UVM_NO_COVERAGE);
+        endfunction : new
+
+        virtual function void build();
+            this.mon_tile_sel = uvm_reg_field::type_id::create("mon_tile_sel");
+            this.mon_tile_sel.configure(this, 1, 0, "RW", 0, 'h0, 1, 1, 0);
+        endfunction : build
+    endclass : sc_tile_periphery__mon_tile_sel
+
+    // Reg - sc_tile_periphery::mon_curr_sel
+    class sc_tile_periphery__mon_curr_sel extends uvm_reg;
+        `uvm_object_utils(sc_tile_periphery__mon_curr_sel)
+        rand uvm_reg_field mon_curr_sel;
+
+        function new(string name = "sc_tile_periphery__mon_curr_sel");
+            super.new(name, 16, UVM_NO_COVERAGE);
+        endfunction : new
+
+        virtual function void build();
+            this.mon_curr_sel = uvm_reg_field::type_id::create("mon_curr_sel");
+            this.mon_curr_sel.configure(this, 5, 0, "RW", 0, 'h0, 1, 1, 0);
+        endfunction : build
+    endclass : sc_tile_periphery__mon_curr_sel
+
+    // Reg - sc_tile_periphery::mon_volt_sel
+    class sc_tile_periphery__mon_volt_sel extends uvm_reg;
+        `uvm_object_utils(sc_tile_periphery__mon_volt_sel)
+        rand uvm_reg_field mon_volt_sel;
+
+        function new(string name = "sc_tile_periphery__mon_volt_sel");
+            super.new(name, 16, UVM_NO_COVERAGE);
+        endfunction : new
+
+        virtual function void build();
+            this.mon_volt_sel = uvm_reg_field::type_id::create("mon_volt_sel");
+            this.mon_volt_sel.configure(this, 9, 0, "RW", 0, 'h0, 1, 1, 0);
+        endfunction : build
+    endclass : sc_tile_periphery__mon_volt_sel
+
     // Addrmap - sc_tile_periphery
     class sc_tile_periphery extends uvm_reg_block;
         `uvm_object_utils(sc_tile_periphery)
         rand sc_tile_periphery__readout_config readout_config;
         rand sc_tile_periphery__integration_window_config integration_window_config;
         rand sc_tile_periphery__integration_window_readout integration_window_readout;
+        rand sc_tile_periphery__bgr_set bgr_set;
+        rand sc_tile_periphery__bgr_dac bgr_dac;
+        rand sc_tile_periphery__ndac_ibias ndac_ibias;
+        rand sc_tile_periphery__ndac_ireset ndac_ireset;
+        rand sc_tile_periphery__en_hr_ireset en_hr_ireset;
+        rand sc_tile_periphery__ndac_idb ndac_idb;
+        rand sc_tile_periphery__ndac_vs ndac_vs;
+        rand sc_tile_periphery__ndac_vcasb ndac_vcasb;
+        rand sc_tile_periphery__ndac_vpulseh ndac_vpulseh;
+        rand sc_tile_periphery__en_amp_pwr_boost en_amp_pwr_boost;
+        rand sc_tile_periphery__mon_tile_sel mon_tile_sel;
+        rand sc_tile_periphery__mon_curr_sel mon_curr_sel;
+        rand sc_tile_periphery__mon_volt_sel mon_volt_sel;
 
         function new(string name = "sc_tile_periphery");
             super.new(name);
@@ -79,7 +290,72 @@ package sc_tile_periphery_regs_pkg;
             this.integration_window_readout.configure(this);
 
             this.integration_window_readout.build();
-            this.default_map.add_reg(this.integration_window_readout, ('h4>>1));
+            this.default_map.add_reg(this.integration_window_readout, 'h4);
+            this.bgr_set = sc_tile_periphery__bgr_set::type_id::create("bgr_set");
+            this.bgr_set.configure(this);
+
+            this.bgr_set.build();
+            this.default_map.add_reg(this.bgr_set, 'h6);
+            this.bgr_dac = sc_tile_periphery__bgr_dac::type_id::create("bgr_dac");
+            this.bgr_dac.configure(this);
+
+            this.bgr_dac.build();
+            this.default_map.add_reg(this.bgr_dac, 'h8);
+            this.ndac_ibias = sc_tile_periphery__ndac_ibias::type_id::create("ndac_ibias");
+            this.ndac_ibias.configure(this);
+
+            this.ndac_ibias.build();
+            this.default_map.add_reg(this.ndac_ibias, 'ha);
+            this.ndac_ireset = sc_tile_periphery__ndac_ireset::type_id::create("ndac_ireset");
+            this.ndac_ireset.configure(this);
+
+            this.ndac_ireset.build();
+            this.default_map.add_reg(this.ndac_ireset, 'hc);
+            this.en_hr_ireset = sc_tile_periphery__en_hr_ireset::type_id::create("en_hr_ireset");
+            this.en_hr_ireset.configure(this);
+
+            this.en_hr_ireset.build();
+            this.default_map.add_reg(this.en_hr_ireset, 'he);
+            this.ndac_idb = sc_tile_periphery__ndac_idb::type_id::create("ndac_idb");
+            this.ndac_idb.configure(this);
+
+            this.ndac_idb.build();
+            this.default_map.add_reg(this.ndac_idb, 'h10);
+            this.ndac_vs = sc_tile_periphery__ndac_vs::type_id::create("ndac_vs");
+            this.ndac_vs.configure(this);
+
+            this.ndac_vs.build();
+            this.default_map.add_reg(this.ndac_vs, 'h12);
+            this.ndac_vcasb = sc_tile_periphery__ndac_vcasb::type_id::create("ndac_vcasb");
+            this.ndac_vcasb.configure(this);
+
+            this.ndac_vcasb.build();
+            this.default_map.add_reg(this.ndac_vcasb, 'h14);
+            this.ndac_vpulseh = sc_tile_periphery__ndac_vpulseh::type_id::create("ndac_vpulseh");
+            this.ndac_vpulseh.configure(this);
+
+            this.ndac_vpulseh.build();
+            this.default_map.add_reg(this.ndac_vpulseh, 'h16);
+            this.en_amp_pwr_boost = sc_tile_periphery__en_amp_pwr_boost::type_id::create("en_amp_pwr_boost");
+            this.en_amp_pwr_boost.configure(this);
+
+            this.en_amp_pwr_boost.build();
+            this.default_map.add_reg(this.en_amp_pwr_boost, 'h18);
+            this.mon_tile_sel = sc_tile_periphery__mon_tile_sel::type_id::create("mon_tile_sel");
+            this.mon_tile_sel.configure(this);
+
+            this.mon_tile_sel.build();
+            this.default_map.add_reg(this.mon_tile_sel, 'h1a);
+            this.mon_curr_sel = sc_tile_periphery__mon_curr_sel::type_id::create("mon_curr_sel");
+            this.mon_curr_sel.configure(this);
+
+            this.mon_curr_sel.build();
+            this.default_map.add_reg(this.mon_curr_sel, 'h1c);
+            this.mon_volt_sel = sc_tile_periphery__mon_volt_sel::type_id::create("mon_volt_sel");
+            this.mon_volt_sel.configure(this);
+
+            this.mon_volt_sel.build();
+            this.default_map.add_reg(this.mon_volt_sel, 'h1e);
         endfunction : build
     endclass : sc_tile_periphery
 
