@@ -5,10 +5,10 @@ This chapter is dedicated to the hit information on chip readout. In other words
 
 ## 1) Requirements from system level
 
--  The solution must be frame-based, in which the hits detected during an integration time are transferred together.
+-  The solution must be frame-based. The hits detected during an integration period are transferred together.
 - Information from every integration window must be sent (Except for error messages)
 - This information must be continuous in time (intg_win0, intg_win1, intg_wind2 ... and NOT intg_win0, intg_win2, intg_wind1)
-- The protocol assumes 16-bit words. This allows to have word delimitation, facilitating the receiver and decoder in the FPGAs
+- The readout protocol assumes 16-bit words. This allows to have word delimitation, facilitating the receiver and decoder in the FPGAs
 - In case of overflow or loss of coordination, the tile readout must recovers itself. This means that without any external reset, it must recover the time coordination among all components.
 - Operation mode, full frame readout [name proposal: frame drop]. The readout should be able to ship out full frames regardless of the number of hits.
 
@@ -37,7 +37,7 @@ Drop integration registers or block connection between pixel front-end and integ
 
 
 - Comparison among approaches:
-    - Pros of option 2 (supposing 3 regions):
+    - Pros of option 2:
         - In case of a central collision or any other interesting event, we ensure that no pixel hits will be lost due to timewalk.
         - Same number of wires from the periphery to pixel matrix are required (assuming that we can merge the reset of readout and integration registers).
 
@@ -210,7 +210,7 @@ The 3 FSMs proposed are shown in section 3.3.
 
 The duration of a frame readout can be multiple time windows. As we need to send a packet for all time windows (system level requirement), it is mandatory to keep track of the number of time windows dropped during the readout of a frame. This can be done by having a frame dropped counter.
 
-The option of keeping a special part of the FIFO only for frame start/end and avoiding the frame-dropped counter was studied. However, as the FIFO will be busy waiting for more hits from the selected frame, an unknown number of dropped frames can occur. Those frames dropped cannot be added to the FIFO while it is committed to the current frame, making these solution unfeasible.
+The option of keeping a special part of the FIFO only for frame start/end and avoiding the frame-dropped counter was studied. However, as the FIFO will be busy waiting for more hits from the selected frame, an unknown number of dropped frames can occur. Those frames dropped cannot be added to the FIFO while it is committed to the current frame, making this solution unfeasible.
 
 As a result, there are 3 options on how to do this coordination:
 
@@ -220,14 +220,14 @@ As a result, there are 3 options on how to do this coordination:
     This option is easy to implement, robust and best in terms of resources.
 
 - **Option 2**:
-    Coordinated the regions with a frame counter in each rru_sm and distribute a global frame counter to all rrus as reference. In this option, as many drop markers as dropped frames need to be added to the FIFO.
+    Coordinated the regions with a frame counter in each rru_sm and distributed a global frame counter to all rru as reference. In this option, as many drop markers as dropped frames need to be added to the FIFO.
 
     This option requires more resources and bigger counters.
 
 - **Option 3**:
-    Add at tru_sm level a frame dropped counter and a local FIFO of dropped memorues. No markers written at region FIFOs level.
+    Add at tru_sm level a frame dropped counter and a local FIFO of dropped memories. No markers were written at region FIFO level.
 
-    This option allows best FIFO usage and less repeated resources in rru_sm. However, it is the hardest to implement as it will require a FIFO of dropped frames at tru level.
+    This option allows the best FIFO usage and fewer repeated resources in rru_sm. However, it is the hardest to implement as it will require a FIFO of dropped frames at tru level.
 
 ### 3.2) Ordering of the regions:
 
@@ -267,7 +267,7 @@ As seen, the FIFO in the last region got higher average occupancy, which leads t
 
 
 
-## 4) clock and throughtput specifications
+## 4) Clock and throughtput specifications
 
 ### 4.1) Serializer clock frequencies:
 The serializer must work with frequencies 160 Mbit/s or 80 Mbit/s.
