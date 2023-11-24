@@ -20,15 +20,9 @@
  *                                                                             *
  ******************************************************************************/
 
-`ifdef LECFP
-  `define LEC_MOD_NAME lecfp
-  `define LEC_CREATE_BLACKBOX
-`elsif LEC
-  `define LEC_MOD_NAME lec
-`else
-`endif
-
 // verilog_lint: waive-start module-filename
+
+// check 'left_endcap/rtl/defines' for defines
 
 module `LEC_MOD_NAME
  (

@@ -1,0 +1,49 @@
+*lvsRulesFile: $TPS_PDK_CALIBRE_LVS_RULE_FILE
+*lvsRunDir: "."
+*lvsLayoutPaths: _{LAYOUTPATH}
+*lvsLayoutPrimary: _{cellName}
+*lvsLayoutLibrary: _{libName}
+*lvsLayoutView: _{layoutView}
+*lvsLayoutGetFromViewer: 0
+*lvsSourcePath: _{CDLPATH}
+*lvsExtraSourcePaths: $CERN_MIC_TJ65_COMMON/cdslibs/tps65isc_std_13t_lvt/gds_spice/sc_LVT.spi
+*lvsSourcePrimary: _{cellName}
+*lvsSourceLibrary: _{libName}
+*lvsSourceView: _{schematicView}
+*lvsSourceGetFromViewer: 0
+*lvsSpiceFile: layout.net
+*lvsPowerNames: _{powerNets}
+*lvsGroundNames: _{groundNets}
+*lvsERCDatabase: _{libName}.erc.results
+*lvsERCSummaryFile: _{libName}.erc.summary
+*lvsSVRFCmds: {} {} {} {} {} {}
+*lvsTemplate_SP: "%l.cdl"
+*lvsTemplate_IS: 1
+*lvsReportFile: _{libName}.lvs.report
+*lvsViewExtractionReport: 1
+*lvsViewLVSSummaryFile: 1
+*lvsMaskDBFile: test.maskdb
+*lvsReportOptions: A B C D FX G S V
+*lvsAbortOnSupplyError: 0
+*lvsReportMaximumAll: 1
+*cmnVConnectReport: 1
+*cmnPromptSaveRunset: 0
+*cmnShowOptions: 1
+*cmnSaveRunsetChanges: 0
+*cmnRunHostType: remoteuniva
+*cmnNumTurbo: 16
+*cmnRunMT: 1
+*cmnRunHyper: 1
+*cmnRunHyperCompare: 1
+*cmnRunHyperPathChk: 1
+*cmnTemplate_LP: "%l.gds"
+*cmnCustomFileOverrideValues: {DEFINE LVS name CUSTOM_NOT_USE_PIXEL_SKELETON 1 {}}
+*cmnRemoteLICENSEFILEName: MGLS_LICENSE_FILE
+*cmnSlaveHosts: {use {}} {hostName {}} {cpuCount {}} {a32a64 {}} {rsh {}} {maxMem {}} {workingDir {}} {layerDir {}} {mgcLibPath {}} {launchName {}}
+*cmnLSFSlaveTbl: {use 1} {totalCpus 1} {minCpus 1} {architecture {{}}} {minMemory {{}}} {resourceOptions {{}}} {submitOptions {{}}}
+*cmnGridMtTbl: {minCpus 16} {architecture lx-amd64} {minMemory {{}}} {resourceOptions h_vmem=4G} {submitOptions {{-pe smp %b -V -R y -N "lvs.h._{cellName}"}}}
+*cmnGridSlaveTbl: {use 1} {totalCpus 1} {minCpus 1} {architecture {{}}} {minMemory {{}}} {resourceOptions {{}}} {submitOptions {{}}}
+*cmnGridInteractiveSub: 0
+*cmnFDILayoutLibrary: _{libName}
+*cmnFDILayoutView: _{layoutView}
+*cmnFDIDEFLayoutPath: _{libName}.def

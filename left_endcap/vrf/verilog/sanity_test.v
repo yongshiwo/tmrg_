@@ -9,6 +9,8 @@
 
 `timescale 1 fs / 1 fs
 
+// verilog_lint: waive-start module-filename
+
 module sanity_test;
 
   parameter ClkPeriod40 = 25_000_000;
@@ -43,13 +45,27 @@ module sanity_test;
   wire tb_b_sbb_clk_p, tb_b_sbb_clk_n;
   wire tb_b_sbb_rst_bar_p, tb_b_sbb_rst_bar_n;
   wire tb_b_sbb_sync_p, tb_b_sbb_sync_n;
-  wire tb_b_sbb_scclk_p, tb_b_sbb_scclk_n;
   wire tb_b_sbb_scwr_p, tb_b_sbb_scwr_n;
   reg tb_b_sbb_scrd_p, tb_b_sbb_scrd_n;
   wire tb_b_sbb_pmclk_p, tb_b_sbb_pmclk_n;
   wire tb_b_sbb_pmrstb_p, tb_b_sbb_pmrstb_n;
   wire tb_b_sbb_pmwr_p, tb_b_sbb_pmwr_n;
   reg tb_b_sbb_pmrd_p, tb_b_sbb_pmrd_n;
+
+  wire t_pm_sc_rst_o;
+  wire t_pm_sc_clk_o;
+  wire [1:0] t_pm_sc_ctr_o;
+  wire t_pm_sc_data_from_lec_side_o;
+  wire t_pm_sc_data_from_rec_side_i;
+  wire t_ubias_mon_volt_mon_io;
+  wire t_ubias_mon_curr_mon_io;
+  wire b_pm_sc_rst_o;
+  wire b_pm_sc_clk_o;
+  wire [1:0] b_pm_sc_ctr_o;
+  wire b_pm_sc_data_from_lec_side_o;
+  wire b_pm_sc_data_from_rec_side_i;
+  wire b_ubias_mon_volt_mon_io;
+  wire b_ubias_mon_curr_mon_io;
 
   reg data_for_man_enc;
   always @(*) begin
@@ -77,13 +93,13 @@ module sanity_test;
   parameter IdleWord = 8'hA5;
   parameter WordWidth = 8;
   reg [3:0] ser_data_in[144];
-  wire [95:0] ser_data_grouped[6];
-  wire [95:0] data_grouped[6];
+  wire [95:0] ser_data_grouped[8];
+  wire [95:0] data_grouped[8];
   wire [5:0] cnt_sr[144];
 
   // deserializer
   parameter FEC12WIDTH = 128;
-  wire [5:0] data_avail;
+  wire [7:0] data_avail;
 
   // prbs
   reg [143:0] prbs_on_sr;
@@ -121,10 +137,15 @@ module sanity_test;
       );
     end
   endgenerate
-
-`ifdef TMR
-
-`else
+  /*
+`ifdef LECFP
+  lecfp
+`elsif LEC_RTL
+  lec
+`elsif LEC_IMPL
+  lec
+`endif
+*/
   lec dut (
       .HSDATATOP_p_o(data_off_chip[7:4]),
       .HSDATATOP_n_o(data_off_chip_n[7:4]),
@@ -190,11 +211,11 @@ module sanity_test;
       .b_pm_sc_data_from_rec_side_i(),
       .b_ubias_mon_volt_mon_io(),
       .b_ubias_mon_curr_mon_io()
+
   );
-`endif
 
   generate
-    for (i = 0; i < 6; i = i + 1) begin : g_dsr
+    for (i = 0; i < 8; i = i + 1) begin : g_dsr
       tb_lec_deserializer #(
           .WordWidth(FEC12WIDTH)
       ) dsr (
@@ -303,7 +324,7 @@ module sanity_test;
 
 
   generate
-    for (genvar i = 0; i < 6; i++) begin : g_data_avail
+    for (genvar i = 0; i < 8; i++) begin : g_data_avail
       initial begin
 `ifndef COMPLETE_SIM
         #2us;
@@ -317,7 +338,7 @@ module sanity_test;
   endgenerate
 
   generate
-    for (genvar i = 0; i < 6; i++) begin : g_n_data_avail
+    for (genvar i = 0; i < 8; i++) begin : g_n_data_avail
       initial begin
 `ifndef COMPLETE_SIM
         #2us;
