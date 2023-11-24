@@ -1,7 +1,2 @@
-<IfVersion >= 2.3>
-# This section contains the Apache configuration directives used in the new webeos
-# infrastructure running Apache 2.4 on CC7
-
 AuthType openid-connect
 Require claim cern_roles:viewer-mosaix-doc-users
-</IfVersion>
