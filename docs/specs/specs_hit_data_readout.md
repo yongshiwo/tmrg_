@@ -11,20 +11,25 @@ Depending if the tile address is required or not, the protocol can have the foll
 ![](./figures/readout_periphery/Protocol_proposed.png)
 
 Protocol case scenarios and words sent:
-- Hits on all 4 regions: |IDLE|RegionHeader|Data|RegionHeader|Data|RegionHeader|Data|RegionHeader|Data|TileTrailer|IDLE|
+- Hits on all 4 regions: |IDLE|Tile_Header|Region_Header|Data|Region_Header|Data|Region_Header|Data|Region_Header|Data|Tile_Trailer|IDLE|
 
-- Hits on 1 region: |IDLE|Region_header|Data|TileTrailer|IDLE|
+- Hits on 1 region: Tile_Header|Region_Header|Data|Tile_Trailer|IDLE|
 
-- No hits: |IDLE|EmptyFrame|IDLE|
+- No hits: |IDLE|Empty_Frame|IDLE|
 
-- The full frame counter will be send periodically: |FrameCounterHeader(Periodical)|FrameCounter_1|FrameCounter_2|IDLE|.
+- The full frame counter will be send periodically: |READOUT_STATUS_1|READOUT_STATUS_2|READOUT_STATUS_3|IDLE|.
 
-- In the eventuality of an error (Frames dropped, overflow in frame FIFO...), a FULL_FRAME_COUNTER will be send: |FrameCounterHeader(ErrorCode)|FrameCounter_1|FrameCounter_2|IDLE|.
+- In the eventuality of an error (Frames dropped, overflow in frame FIFO...), a READOUT_STATUS will be send immediately after the Tile_Trailer: |Tile_Trailer(ErrorCode)|READOUT_STATUS_1|READOUT_STATUS_2|READOUT_STATUS_3|IDLE|.
 
 ### Open question 1: ErrorFlags definition
 
 All the possible error flags to be defined. By now, the table of error flags looks like:
     ![](./figures/readout_periphery/Protocol_error_flags.png)
+
+### Open question 1: StatusFlags definition
+
+All the possible status flags to be defined. By now, the table of status flags looks like:
+    ![](./figures/readout_periphery/Protocol_status_flags.png)
 
 ### Open question 2: DataExtension
 
@@ -57,13 +62,11 @@ In this diagram, 3 FSM types can be seen. These FSM are:
 
 ### Coordination among FIFOs
 
-The duration of a frame readout can be multiple time windows. As we need to acknowledge all time windows (system level requirement), it is mandatory to keep track of the number of time windows dropped during the readout of a frame.
-
-For doing this, a frame FIFO was added at top level. This option allows the best FIFO usage and fewer repeated resources in rru_sm.
+The duration of a frame readout can be multiple time windows. As we need to acknowledge all time windows (system level requirement), it is mandatory to keep track of the number of time windows dropped during the readout of a frame. For doing this, a trigger FIFO was added at top level.
 
 ### Ordering of the regions readout:
 
-- The pixel hit date for the different regionsa re send in order |1-2-3-4|1-2-3-4|1-2-3-4|...
+- The region information is sent in order |1-2-3-4|1-2-3-4|1-2-3-4|...
 
 <!---
 FOR 2 us INTEGRATION PERIOD, I AM NOT SURE YET IF THE FOLLOWING TEXT IS CORRECT FOR THE READOUT PERFORMANCE. FOR BIGGER INTEGRATION PERIODS, IT IS RELEVANT.
