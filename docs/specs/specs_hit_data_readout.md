@@ -11,7 +11,7 @@ Depending if the tile address is required or not, the protocol can have the foll
 ![](./figures/readout_periphery/Protocol_proposed.png)
 
 Protocol case scenarios and words sent:
-- Hits on all 3 regions: |IDLE|RegionHeader|Data|RegionHeader|Data|RegionHeader|Data|TileTrailer|IDLE|
+- Hits on all 4 regions: |IDLE|RegionHeader|Data|RegionHeader|Data|RegionHeader|Data|RegionHeader|Data|TileTrailer|IDLE|
 
 - Hits on 1 region: |IDLE|Region_header|Data|TileTrailer|IDLE|
 
@@ -71,8 +71,6 @@ FOR 2 us INTEGRATION PERIOD, I AM NOT SURE YET IF THE FOLLOWING TEXT IS CORRECT 
 - Following this new paradigma, it can be interesting to explore the usage of different FIFO depths for the regions in a tile. Similarly to the case of the regions accumulating more hits, with the frame drop it usually happens that the dropped frames are caused by **the FIFO of the last region getting full**.
 
 - The following image shows the readout periphery simplified for 4 regions with the occupancies of the links in yellow, the average usage of the links and the FIFOs in blue and the maximum capacities in red:
-
-![](./figures/readout_periphery/1linkpertile_12stitch_6p3r.png)
 
 As seen, the FIFO in the last region got higher average occupancy, which leads to higher chances of being blocked, causing more frames dropped. Extending the FIFO in the last region and decreasing the first one read is a solution which
 --->

@@ -23,11 +23,18 @@ Work in progress.
 # Hit data readout
 
 -  Frame-based solution. The hits detected during an integration period are transferred together in a packet.
-- This information must be transmitted in order (intg_win0, intg_win1, intg_wind2 ... and NOT intg_win0, intg_win2, intg_wind1)
+- This information must be transmitted in order (intg_win0, intg_win1, intg_wind2 ... and NOT intg_win0, intg_win2, intg_wind1).
 - Every integration window (sync pulses) must be acknowledged.
-- In case of overflow, an error message must be sent.
+- Corner case: integration window must be acknowledged even if there are no more subsequent sync pulses.
+- Frame counter must be sent periodically.
+- In case of frame FIFO overflow, an error message must be sent.
 - The readout protocol assumes 16-bit words.
 - Operation mode, the readout should be able to ship out full frames regardless of the number of hits.
+- The frame counter must not be interrupted for the entirety of the run, ~12 hours, although overflow is ok.
+- Reset of readout must not touch frame counter.
+- Frame counter must be reset with a separate command.
+- There must be functionality to quickly pause/unpause the readout (including strobing of pixels) - to keep a tile stable(?) while recovering/resetting it. The frame counter must keep counting to ensure synchronization. This should ideally be done by simple commands.
+- The above will facilitate the possibility for granular recovery (Recovering a tile while other tiles are running without interruption).
 
 ### Readout Mode of operation proposals
 
@@ -40,16 +47,16 @@ Drop integration registers or block connection between pixel front-end and integ
 
     ![](./../specs/figures/readout_periphery/Frontend_drop_int_reg.png)
 
-    - Waveform in readout periphery option 1:
+    - Waveform (supposing 3 regions) in readout periphery option 1:
 
     ![](./../specs/figures/readout_periphery/Waveform_drop_int_reg.png)
 
-- **Option 2** (supposing 3 regions):
+- **Option 2**:
 
     -  If hits remain in the read pixels once the integration period is over, the pixel front-end will be disconnected from the integration registers, keeping the last integrated frame until the readout is complete.
     -  Front-end of the pixel (block_pixel_frontend signal sent for dropping frame):
     ![](./../specs/figures/readout_periphery/Frontend_block_int_reg.png)
-    - Waveform in readout periphery option 2:
+    - Waveform (supposing 3 regions) in readout periphery option 2:
     ![](./../specs/figures/readout_periphery/Waveform_block_int_reg.png)
 
 
