@@ -1,6 +1,5 @@
 `timescale 1ps / 1ps
 
-
 module mosaix_sanity_test;
 
   localparam NumberOfDoubleCols = 32;
@@ -19,7 +18,7 @@ module mosaix_sanity_test;
   initial clk320M = 0;
 
   reg clk160M;
-  always #(Clk160MPeriod / 2) clk160M = !clk160M;
+  always @(posedge clk320M) clk160M = !clk160M;
   initial clk160M = 0;
 
   // strobe sync
@@ -32,8 +31,8 @@ module mosaix_sanity_test;
   always #(Clk2M5Period / 2) clk2M5 = !clk2M5;
   initial clk2M5 = 0;
 
-  wire [2:0] HSDATATOP_p_o;
-  wire [2:0] HSDATATOP_n_o;
+  wire [3:0] HSDATATOP_p_o;
+  wire [3:0] HSDATATOP_n_o;
 
   reg PMWR;
   wire PMWR_p_i;
@@ -70,18 +69,11 @@ module mosaix_sanity_test;
 
   wire SCRD_p_o;
   wire SCRD_n_o;
-  wire [2:0] HSDATABOT_p_o;
-  wire [2:0] HSDATABOT_n_o;
+  wire [3:0] HSDATABOT_p_o;
+  wire [3:0] HSDATABOT_n_o;
 
-
-  wire [12*6-1:0] TOP_AUXPAD_IMON_io;
-  wire [12*6-1:0] TOP_AUXPAD_VMON_io;
-  wire [12*6-1:0] TOP_AUXPAD_VREF_io;
-  wire [12*6-1:0] BOT_AUXPAD_IMON_io;
-  wire [12*6-1:0] BOT_AUXPAD_VMON_io;
-  wire [12*6-1:0] BOT_AUXPAD_VREF_io;
   // sensor unit instantiation
-  mosaix dut (
+  `MOSAIX_MOD_NAME dut (
       .HSDATATOP_p_o(HSDATATOP_p_o),
       .HSDATATOP_n_o(HSDATATOP_n_o),
       .PMWR_p_i(PMWR_p_i),
@@ -99,13 +91,7 @@ module mosaix_sanity_test;
       .SCRD_p_o(SCRD_p_o),
       .SCRD_n_o(SCRD_n_o),
       .HSDATABOT_p_o(HSDATABOT_p_o),
-      .HSDATABOT_n_o(HSDATABOT_n_o),
-      .TOP_AUXPAD_IMON_io(TOP_AUXPAD_IMON_io),
-      .TOP_AUXPAD_VMON_io(TOP_AUXPAD_VMON_io),
-      .TOP_AUXPAD_VREF_io(TOP_AUXPAD_VREF_io),
-      .BOT_AUXPAD_IMON_io(BOT_AUXPAD_IMON_io),
-      .BOT_AUXPAD_VMON_io(BOT_AUXPAD_VMON_io),
-      .BOT_AUXPAD_VREF_io(BOT_AUXPAD_VREF_io)
+      .HSDATABOT_n_o(HSDATABOT_n_o)
   );
 
   assign GCLK = clk320M;
@@ -117,14 +103,54 @@ module mosaix_sanity_test;
     SCWR  = 1'b0;
 
     repeat (10) @(posedge clk2M5);
-    GRSTB = 1;
+    GRSTB = 1'b1;
 
     // missing stimuli
 
-    repeat (5000) @(posedge clk2M5);
+    repeat (250) @(posedge clk2M5);
     $finish();
 
   end
 
+
+  // spy the tile's output
+  // tile receivers
+  reg tb_tile_rx_rst;
+  initial begin
+    tb_tile_rx_rst = 1;
+    repeat (100) @(posedge clk2M5);
+    tb_tile_rx_rst = 1'b0;
+  end
+  wire [71:0] tb_t_tile_rx_lock, tb_b_tile_rx_lock;
+  wire [71:0] tb_t_tile_data, tb_b_tile_data;
+  generate
+    for (genvar i = 0; i < `NR_RSU * 6; i = i + 1) begin : gen_tb_tile_rx
+      assign tb_t_tile_data[i] = dut.lec_inst.t_sbb_tx_data_p_i[i];
+      assign tb_b_tile_data[i] = dut.lec_inst.b_sbb_tx_data_p_i[i];
+
+      tb_tile_rx #(
+          .Filename($sformatf("t_tb_tile_rx_%02d.txt", i))
+      ) t_tb_tile_rx_inst (
+          .clk160M(clk160M),
+          .rst_i  (tb_tile_rx_rst),
+          .data_i (tb_t_tile_data[i]),
+          .lock_o (tb_t_tile_rx_lock[i])
+      );
+
+      tb_tile_rx #(
+          .Filename($sformatf("b_tb_tile_rx_%02d.txt", i))
+      ) b_tb_tile_rx_inst (
+          .clk160M(clk160M),
+          .rst_i  (tb_tile_rx_rst),
+          .data_i (tb_b_tile_data[i]),
+          .lock_o (tb_b_tile_rx_lock[i])
+      );
+      final
+        assert (tb_t_tile_rx_lock[i]);  // only checks that at the end of time simulation it is '1'
+      final
+        assert (tb_b_tile_rx_lock[i]);  // only checks that at the end of time simulation it is '1'
+
+    end
+  endgenerate
 
 endmodule

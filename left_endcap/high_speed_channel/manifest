@@ -4,8 +4,8 @@ High speed channel logic
 import logging
 from tmake import use, target, env, test, load, lib, exceptions
 
-load("../../tools/tmake_tpsco65isc_flowkit")   # load the flow external to tmake repo
-use("tpsco65isc_flowkit")                         # use the loaded flow
+load("../../tools/tmake_tpsco65isc_flowkit")         # load the flow external to tmake repo
+use("tpsco65isc_flowkit")                            # use the loaded flow
 load("../../tools/tpsco65isc_base/tmake_tpsco65isc") # load tpsco65isc library manifest
 load("../../slow_control")
 load("../lpgbtlink")
@@ -15,7 +15,7 @@ use("tmrg")
 use("sim")
 
 target(
-    name="hsch",
+    name="hsch_rtl",
     top="hsch",
     rtl_files=[
              "rtl/gwt_psi_wrapper.v",
@@ -30,37 +30,50 @@ target(
           "STD_13T_DFM_1P2V_LVT",
           ]
 )
-
-target(
-    name="hsch_impl",
-    top="hsch_impl",
-    rtl_files=[
-             "rtl/gwt_psi_wrapper.v",
-             "rtl/high_speed_channel.v",
-              ],
-    includes=[
-            "sc_hsch_endpoint",
-            "lpgbtlink_tx",
-            ],
-    libs=[
-          "STD_13T_DFM_1P2V_LVT",
-          "gwt_psi",
-          ]
-)
-
-for target_type in ["hsch", "hsch_impl"]:
-    env(
-        name= target_type + "_base_env",
-        target=target_type,
-        vrf_files=[]
+try:
+    target(
+        name="hsch_impl",
+        top="hsch",
+        rtl_files=[
+                "rtl/gwt_psi_wrapper.v",
+                "rtl/high_speed_channel.v",
+                ],
+        includes=[
+                "sc_hsch_endpoint",
+                "lpgbtlink_tx",
+                ],
+        libs=[
+            "STD_13T_DFM_1P2V_LVT",
+            "gwt_psi",
+            ]
     )
+except (
+        exceptions.TmakeFileError,
+        exceptions.TmakeManifestError,
+        FileNotFoundError,
+        ) as e_str:
+    logging.warning("Unable to create target '%s' (%s)", "hsch_impl" , str(e_str))
 
-    test(
-        name="compilation_test",
-        includes=[target_type + "_base_env"],
-        vrf_files=["vrf/verilog/compilation_test.v"],
-        default_sim="xcelium"
-    )
+for target_type in ["hsch_rtl", "hsch_impl"]:
+    try:
+        env(
+            name= target_type + "_base_env",
+            target=target_type,
+            vrf_files=[]
+        )
+        test(
+            name="compilation_test",
+            includes=[target_type + "_base_env"],
+            vrf_files=["vrf/verilog/compilation_test.v"],
+            vrf_defines=["FUNCTIONAL"], # due to gwt-psi
+            default_sim="xcelium"
+        )
+    except (
+        exceptions.TmakeFileError,
+        exceptions.TmakeManifestError,
+        FileNotFoundError,
+        ) as e_str:
+        logging.warning("Unable to create env/test '%s' (%s)", target_type , str(e_str))
 
 # library creation for top integration
 try:

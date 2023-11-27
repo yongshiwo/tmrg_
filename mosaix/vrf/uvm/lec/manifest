@@ -29,7 +29,7 @@ env(
     desc            = "Tmake Env for LEC uvm tests",
     default_sim     = "xcelium",
     vrf_framework   = "uvm",
-    target          = "lec",
+    target          = "lec_rtl",
     includes        = [
         "lec_uvm_env",
         "slow_control_uvc",

@@ -2,7 +2,8 @@
 mosaix manifest
 """
 
-from tmake import use, target, env, test, load
+import logging
+from tmake import use, target, env, test, load, exceptions
 
 load("../tools/tmake_tpsco65isc_flowkit")         # load the flow external to tmake repo
 load("../tools/tpsco65isc_base/tmake_tpsco65isc") # load tpsco65isc library manifest
@@ -11,183 +12,122 @@ load("../fifos_collection/scfifo_ff")             # flip-flop based fifo
 load("../fifos_collection/scfifo_lat")            # latched based fifo
 load("../slow_control")
 load("../left_endcap")
+load("../rsu")
+load("../right_endcap")
 load("../stitched_backbone")
 
 use("tpsco65isc_flowkit")                         # use the loaded flow
 use("tmrg")
 use("sim")
 
-# ####################################################################################
-# RTL definitions for simulation and implementation
-
-periphery_rtl_files = [
-    "rtl/periphery.v",
-    "rtl/sbb_periphery_interfaces_wrapper.v",
-    "rtl/clk_div.v",
-    "rtl/reset_sync.v",
-    "rtl/async_sync.v",
-    "rtl/async_counter.v",
-    "rtl/frame_pulse_generator.v",
-    "rtl/tru.v",
-    "rtl/rru.v",
-    "rtl/rru_sm.v",
-    "rtl/checksum_gen.v",
-    "rtl/frame_sm.v",
-    "rtl/tru_sm.v",
-    "rtl/rru_pixel_addr_encoding.v",
-    "rtl/fifo_wrapper.v",
-    "rtl/serializer.v",
-    "rtl/matrix_controller.v",
-]
-
-sensor_tile_rtl_files = [
-    "rtl/sensor_tile.v",
-    "rtl/sensor_tile_aux_pads.v",
-    "rtl/pm_unit.v",
-    "rtl/sbb_pm_interfaces_wrapper.v",
-    "rtl/sensor_tile_addr_decoder.v",
-    "rtl/pm_power_switches_wrapper.v",
-    "rtl/unit_bias.v",
-    "rtl/unit_bias_analog_wrapper.v",
-    "rtl/pixel_matrix_wrapper.v",
-]
-
-mosaix_rtl_files = [
-    "rtl/mosaix.v",
-    "rtl/lec_wrapper.v",
-    "rtl/rec_wrapper.v",
-    "rtl/rsu.v",
-    "rtl/sbb_buffer_wrapper.v",
-]
-
 # #####################################################################
-# Async counter studies
-target(
-    name="async_counter",
-    top="async_counter",
-    rtl_files=["rtl/async_counter.v"],
-    libs=[
-        "TPS65ISC_STD_12T_1P2V_LVT",
-    ]
-)
-env(
-    name="async_counter_base_env",
-    target="async_counter",
-    vrf_files=[],
-)
-test(
-    name="compilation_test",
-    includes=["async_counter_base_env"],
-    vrf_files=["vrf/verilog/compilation_test.v"],
-    default_sim="xcelium"
-)
+# mosaix target definitions
+#
+# single mosaix floorplan; uses 'lecfp', 'rsufp' and 'lecfp' as blackboxes -> smosaixfp
+# 12R mosaix floorplan; uses 'lecfp', 'rsufp' and 'lecfp' as blackboxes -> mosaixfp
+#
+# single mosaix impl; uses 'lec', 'rsu' and 'lep' implementations -> smosaix
+# 12R mosaix impl; uses 'lec', 'rsu' and 'lep' implementations -> mosaix
+#
+# The boundary/connectivity between all these blocks is set via 'pins'
+# which are sourced during impl flows
 
-# ####################################################################################
-# Periphery
-target(
-    name="periphery",
-    top="periphery",
-    rtl_files=periphery_rtl_files,
-    includes=[
-        "scfifo_ff",
-        "sc_tile_periphery_endpoint",
-        "sbb_periphery_interface",
-    ],
-    libs=[
-        "STD_13T_DFM_1P2V_LVT", #"TPS65ISC_STD_12T_1P2V_LVT",
-        #"stitched_backbone",        # to be enabled by removing "sbb_periphery_interface"
-    ]
-)
-env(
-    name="periphery_base_env",
-    target="periphery",
-    vrf_files=[],
-    vrf_incdirs=["vrf/verilog"],
-)
-test(
-    name="compilation_test",
-    includes=["periphery_base_env"],
-    vrf_files=["vrf/verilog/compilation_test.v"],
-    default_sim="xcelium"
-)
-for rate_ in [".low" , ".medium", ".high"]:
-    test(
-        name="physics_data_test"+rate_,
-        includes=["periphery_base_env"],
-        vrf_files=["vrf/verilog/periphery_physics_data_test.v", "vrf/verilog/tb_tile_rx.v"],
-        vrf_libs=["pixel_matrix_hl_model"],
-        vrf_defines=["PHYSICS_DATA_FILENAME=physics_data_test"+rate_+".stimuli",],
-        default_sim="xcelium"
-    )
-# #####################################################################
-# Sensor unit
-target(
-    name="sensor_tile",
-    top="sensor_tile",
-    rtl_files=sensor_tile_rtl_files,
-    includes=[
-        "periphery", # will eventually moved to `libs` once macrocell is defined
-        "pm_tile_endpoint",
-        "sc_tile_bias_endpoint",
-    ],
-    libs=[
-        "TPS65ISC_STD_12T_1P2V_LVT",
-        "pixel_matrix_hl_model",
-    ]
-)
-env(
-    name="sensor_tile_base_env",
-    target="sensor_tile",
-    vrf_files=[],
-)
-test(
-    name="compilation_test",
-    includes=["sensor_tile_base_env"],
-    vrf_files=["vrf/verilog/compilation_test.v"],
-    default_sim="xcelium"
-)
-test(
-    name="sanity_test",
-    includes=["sensor_tile_base_env"],
-    vrf_files=["vrf/verilog/sensor_tile_sanity_test.v"],
-    default_sim="xcelium"
-)
+for target_type in  [
+        "smosaixfp", "mosaixfp",
+        "smosaix_rtl", "mosaix_rtl",
+        "smosaix_impl", "mosaix_impl"
+    ]:
+    try:
+        # ############################################################
+        if target_type.endswith("fp"):
+            target(
+                name=target_type,
+                top=target_type,
+                rtl_files=[
+                    "rtl/defines/"+target_type+".defines.v",
+                    "rtl/mosaix.v",
+                ],
+                includes=[
+                ],
+                libs=[
+                    "STD_13T_DFM_1P2V_LVT",
+                    "lecfp",
+                    "rsufp",
+                    "recfp",
+                ],
+            )
+        # ############################################################
+        if target_type.endswith("_rtl"):
+            target(
+                name=target_type,
+                top=target_type[:-4],
+                rtl_files=[
+                    "rtl/defines/"+target_type[:-4]+".defines.v",
+                    "rtl/mosaix.v",
+                ],
+                includes=[
+                    "lec_rtl",
+                    "rsu_rtl",
+                    "rec",
+                ],
+                libs=[
+                    "STD_13T_DFM_1P2V_LVT",
+                ],
+            )
+        # ############################################################
+        if target_type.endswith("_impl"):
+            target(
+                name=target_type,
+                top=target_type[:-5],
+                rtl_files=[
+                    "rtl/defines/"+target_type[:-5]+".defines.v",
+                    "rtl/mosaix.v",
+                ],
+                includes=[
+                ],
+                libs=[
+                    "STD_13T_DFM_1P2V_LVT",
+                    "lec_impl",
+                    "rsu_impl",
+                    "rec",
+                ],
+            )
+        # ############################################################
+        env(
+            name=target_type+"_base_env",
+            target=target_type,
+            vrf_files=[
+            ],
+        )
+        # ############################################################
+        TARGET_TYPE_PREFIX=target_type
+        if target_type.endswith("_impl"):
+            TARGET_TYPE_PREFIX=target_type[:-5]
+        if target_type.endswith("_rtl"):
+            TARGET_TYPE_PREFIX=target_type[:-4]
 
-# #####################################################################
-# mosaix chip
-target(
-    name="mosaix",
-    top="mosaix",
-    rtl_files=mosaix_rtl_files,
-    includes=[
-        "sensor_tile",
-        "lec",
-        "pm_sbb_endpoint",
-    ],
-    libs=[
-        "TPS65ISC_STD_12T_1P2V_LVT",
-    ],
-)
-
-env(
-    name="mosaix_base_env",
-    target="mosaix",
-    vrf_files=[
-    ],
-)
-
-# Tests
-test(
-    name="compilation_test",
-    includes=["mosaix_base_env"],
-    vrf_files=["vrf/verilog/compilation_test.v"],
-    default_sim="xcelium",
-)
-test(
-    name="sanity_test",
-    includes=["mosaix_base_env"],
-    vrf_files=["vrf/verilog/mosaix_sanity_test.v"],
-    default_sim="xcelium",
-)
+        test(
+            name="compilation_test",
+            includes=[target_type+"_base_env"],
+            vrf_files=[
+                "rtl/defines/"+TARGET_TYPE_PREFIX+".defines.v",
+                "vrf/verilog/compilation_test.v",
+                ],
+            default_sim="xcelium",
+        )
+        test(
+            name="sanity_test",
+            includes=[target_type+"_base_env"],
+            vrf_defines=["FUNCTIONAL"], # due to gwt-psi
+            vrf_files=[
+                "rtl/defines/"+TARGET_TYPE_PREFIX+".defines.v",
+                "vrf/verilog/mosaix_sanity_test.v",
+                "../periphery/vrf/verilog/tb_tile_rx.v"
+                ],
+            default_sim="xcelium",
+        )
+        # ############################################################
+    except (exceptions.TmakeManifestError,) as e_str:
+        logging.warning("Unable to create target '%s' (%s)", target_type , str(e_str))
 
 load("vrf/uvm")
