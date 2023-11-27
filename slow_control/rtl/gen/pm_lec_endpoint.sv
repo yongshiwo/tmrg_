@@ -19,13 +19,13 @@ module pm_lec_endpoint (
   input  logic [15:0] cfg_ro_ro_7__f,
   input  logic [15:0] cfg_ro_ro_8__f,
 
-  input  logic [8:0] slow_control_address, //{rsu(4b), top_bottom(1b), tile(3b), endpoint_id(1b)}
-  input  logic [8:0] slow_control_bcast_address,
-  input  logic slow_control_bcast_enable,  //If 0 then endpoint doesn't participate in broadcast
-  input  logic slow_control_clk,
-  input  logic slow_control_rst,
-  input  logic slow_control_wr,
-  output logic slow_control_rd
+  input  logic [8:0] slow_control_address_i, //{rsu(4b), top_bottom(1b), tile(3b), endpoint_id(1b)}
+  input  logic [8:0] slow_control_bcast_address_i,
+  input  logic slow_control_bcast_enable_i,  //If 0 then endpoint doesn't participate in broadcast
+  input  logic slow_control_clk_i,
+  input  logic slow_control_rst_i,
+  input  logic slow_control_wr_i,
+  output logic slow_control_rd_o
 );
 
 
@@ -40,13 +40,13 @@ module pm_lec_endpoint (
     .ADDR_W (7),
     .DATA_W (16)
   ) serdes (
-    .clk_i            (slow_control_clk),
-    .rst_i            (slow_control_rst),
-    .address_i        (slow_control_address),
-    .bcast_address_i  (slow_control_bcast_address),
-    .bcast_enable_i   (slow_control_bcast_enable),
-    .wr_i             (slow_control_wr),
-    .rd_o             (slow_control_rd),
+    .clk_i            (slow_control_clk_i),
+    .rst_i            (slow_control_rst_i),
+    .address_i        (slow_control_address_i),
+    .bcast_address_i  (slow_control_bcast_address_i),
+    .bcast_enable_i   (slow_control_bcast_enable_i),
+    .wr_i             (slow_control_wr_i),
+    .rd_o             (slow_control_rd_o),
     .rf_wen_o         (rf_wen_i),
     .rf_addr_o        (rf_adr_i),
     .rf_wdata_o       (rf_dat_i),
@@ -72,8 +72,8 @@ module pm_lec_endpoint (
     .cfg_ro_ro_6__f (cfg_ro_ro_6__f),
     .cfg_ro_ro_7__f (cfg_ro_ro_7__f),
     .cfg_ro_ro_8__f (cfg_ro_ro_8__f),
-    .clk    (slow_control_clk),
-    .rst    (slow_control_rst),
+    .clk_i    (slow_control_clk_i),
+    .rst_i    (slow_control_rst_i),
     .wen_i  (rf_wen_i),
     .adr_i  (rf_adr_i),
     .dat_i  (rf_dat_i),

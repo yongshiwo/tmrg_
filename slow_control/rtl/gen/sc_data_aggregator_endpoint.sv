@@ -35,13 +35,13 @@ module sc_data_aggregator_endpoint (
   input  logic [7:0] cfg_ro_prbs_valid_24_17_status__ch_24_17,
   input  logic [15:0] cfg_ro_prbs_valid_16_1_status__ch_16_1,
 
-  input  logic [8:0] slow_control_address, //{rsu(4b), top_bottom(1b), tile(3b), endpoint_id(1b)}
-  input  logic [8:0] slow_control_bcast_address,
-  input  logic slow_control_bcast_enable,  //If 0 then endpoint doesn't participate in broadcast
-  input  logic slow_control_clk,
-  input  logic slow_control_rst,
-  input  logic slow_control_wr,
-  output logic slow_control_rd
+  input  logic [8:0] slow_control_address_i, //{rsu(4b), top_bottom(1b), tile(3b), endpoint_id(1b)}
+  input  logic [8:0] slow_control_bcast_address_i,
+  input  logic slow_control_bcast_enable_i,  //If 0 then endpoint doesn't participate in broadcast
+  input  logic slow_control_clk_i,
+  input  logic slow_control_rst_i,
+  input  logic slow_control_wr_i,
+  output logic slow_control_rd_o
 );
 
 
@@ -56,13 +56,13 @@ module sc_data_aggregator_endpoint (
     .ADDR_W (7),
     .DATA_W (16)
   ) serdes (
-    .clk_i            (slow_control_clk),
-    .rst_i            (slow_control_rst),
-    .address_i        (slow_control_address),
-    .bcast_address_i  (slow_control_bcast_address),
-    .bcast_enable_i   (slow_control_bcast_enable),
-    .wr_i             (slow_control_wr),
-    .rd_o             (slow_control_rd),
+    .clk_i            (slow_control_clk_i),
+    .rst_i            (slow_control_rst_i),
+    .address_i        (slow_control_address_i),
+    .bcast_address_i  (slow_control_bcast_address_i),
+    .bcast_enable_i   (slow_control_bcast_enable_i),
+    .wr_i             (slow_control_wr_i),
+    .rd_o             (slow_control_rd_o),
     .rf_wen_o         (rf_wen_i),
     .rf_addr_o        (rf_adr_i),
     .rf_wdata_o       (rf_dat_i),
@@ -104,8 +104,8 @@ module sc_data_aggregator_endpoint (
     .cfg_ro_prbs_error_6_5_status__lr_6_5 (cfg_ro_prbs_error_6_5_status__lr_6_5),
     .cfg_ro_prbs_valid_24_17_status__ch_24_17 (cfg_ro_prbs_valid_24_17_status__ch_24_17),
     .cfg_ro_prbs_valid_16_1_status__ch_16_1 (cfg_ro_prbs_valid_16_1_status__ch_16_1),
-    .clk    (slow_control_clk),
-    .rst    (slow_control_rst),
+    .clk_i    (slow_control_clk_i),
+    .rst_i    (slow_control_rst_i),
     .wen_i  (rf_wen_i),
     .adr_i  (rf_adr_i),
     .dat_i  (rf_dat_i),

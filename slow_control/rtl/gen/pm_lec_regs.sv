@@ -19,8 +19,8 @@ module pm_lec_regs (
   input  logic [15:0] cfg_ro_ro_7__f,
   input  logic [15:0] cfg_ro_ro_8__f,
 
-  input  logic clk,
-  input  logic rst,
+  input  logic clk_i,
+  input  logic rst_i,
   input  logic wen_i,
   input  logic [6:0] adr_i,
   input  logic [15:0] dat_i,
@@ -39,8 +39,8 @@ module pm_lec_regs (
 
   assign cfg_rw_dummy_rw_1__f = reg_dummy_rw_1_q[0:0];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_dummy_rw_1_q <= reg_dummy_rw_1_rst;
     end else begin
       reg_dummy_rw_1_q <= reg_dummy_rw_1_wen ? dat_i[0:0] : reg_dummy_rw_1_q;
@@ -60,8 +60,8 @@ module pm_lec_regs (
 
   assign cfg_rw_dummy_rw_2__f = reg_dummy_rw_2_q[0:0];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_dummy_rw_2_q <= reg_dummy_rw_2_rst;
     end else begin
       reg_dummy_rw_2_q <= reg_dummy_rw_2_wen ? dat_i[0:0] : reg_dummy_rw_2_q;
@@ -81,8 +81,8 @@ module pm_lec_regs (
 
   assign cfg_rw_dummy_rw_3__f = reg_dummy_rw_3_q[0:0];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_dummy_rw_3_q <= reg_dummy_rw_3_rst;
     end else begin
       reg_dummy_rw_3_q <= reg_dummy_rw_3_wen ? dat_i[0:0] : reg_dummy_rw_3_q;
@@ -102,8 +102,8 @@ module pm_lec_regs (
 
   assign cfg_rw_dummy_rw_4__f = reg_dummy_rw_4_q[0:0];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_dummy_rw_4_q <= reg_dummy_rw_4_rst;
     end else begin
       reg_dummy_rw_4_q <= reg_dummy_rw_4_wen ? dat_i[0:0] : reg_dummy_rw_4_q;
@@ -123,8 +123,8 @@ module pm_lec_regs (
 
   assign cfg_rw_dummy_rw_5__f = reg_dummy_rw_5_q[0:0];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_dummy_rw_5_q <= reg_dummy_rw_5_rst;
     end else begin
       reg_dummy_rw_5_q <= reg_dummy_rw_5_wen ? dat_i[0:0] : reg_dummy_rw_5_q;
@@ -144,8 +144,8 @@ module pm_lec_regs (
 
   assign cfg_rw_dummy_rw_6__f = reg_dummy_rw_6_q[0:0];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_dummy_rw_6_q <= reg_dummy_rw_6_rst;
     end else begin
       reg_dummy_rw_6_q <= reg_dummy_rw_6_wen ? dat_i[0:0] : reg_dummy_rw_6_q;
@@ -165,8 +165,8 @@ module pm_lec_regs (
 
   assign cfg_rw_dummy_rw_7__f = reg_dummy_rw_7_q[0:0];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_dummy_rw_7_q <= reg_dummy_rw_7_rst;
     end else begin
       reg_dummy_rw_7_q <= reg_dummy_rw_7_wen ? dat_i[0:0] : reg_dummy_rw_7_q;
@@ -186,8 +186,8 @@ module pm_lec_regs (
 
   assign cfg_rw_dummy_rw_8__f = reg_dummy_rw_8_q[0:0];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_dummy_rw_8_q <= reg_dummy_rw_8_rst;
     end else begin
       reg_dummy_rw_8_q <= reg_dummy_rw_8_wen ? dat_i[0:0] : reg_dummy_rw_8_q;

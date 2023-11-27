@@ -42,11 +42,11 @@
     .cfg_ro_ro_6__f (cfg_ro_ro_6__f),
     .cfg_ro_ro_7__f (cfg_ro_ro_7__f),
     .cfg_ro_ro_8__f (cfg_ro_ro_8__f),
-    .slow_control_address       (pm_sbb_address),
-    .slow_control_bcast_address (pm_sbb_bcast_address),
-    .slow_control_bcast_enable  (pm_sbb_bcast_enable),
-    .slow_control_clk           (pm_sbb_clk),
-    .slow_control_rst           (pm_sbb_rst),
-    .slow_control_wr            (pm_sbb_wr),
-    .slow_control_rd            (pm_sbb_rd)
+    .slow_control_address_i       (pm_sbb_address),
+    .slow_control_bcast_address_i (pm_sbb_bcast_address),
+    .slow_control_bcast_enable_i  (pm_sbb_bcast_enable),
+    .slow_control_clk_i           (pm_sbb_clk),
+    .slow_control_rst_i           (pm_sbb_rst),
+    .slow_control_wr_i            (pm_sbb_wr),
+    .slow_control_rd_o            (pm_sbb_rd)
   );

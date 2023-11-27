@@ -21,8 +21,8 @@ module sc_tile_periphery_regs (
   output logic [4:0] cfg_rw_mon_curr_sel__mon_curr_sel,
   output logic [8:0] cfg_rw_mon_volt_sel__mon_volt_sel,
 
-  input  logic clk,
-  input  logic rst,
+  input  logic clk_i,
+  input  logic rst_i,
   input  logic wen_i,
   input  logic [6:0] adr_i,
   input  logic [15:0] dat_i,
@@ -41,8 +41,8 @@ module sc_tile_periphery_regs (
 
   assign cfg_rw_readout_config__rru_mode = reg_readout_config_q[0:0];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_readout_config_q <= reg_readout_config_rst;
     end else begin
       reg_readout_config_q <= reg_readout_config_wen ? dat_i[0:0] : reg_readout_config_q;
@@ -64,8 +64,8 @@ module sc_tile_periphery_regs (
   assign cfg_rw_integration_window_config__intg_window_mode = reg_integration_window_config_q[0:0];
   assign cfg_rw_integration_window_config__intg_window_gen_counter_threshold = reg_integration_window_config_q[15:1];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_integration_window_config_q <= reg_integration_window_config_rst;
     end else begin
       reg_integration_window_config_q <= reg_integration_window_config_wen ? dat_i[15:0] : reg_integration_window_config_q;
@@ -85,8 +85,8 @@ module sc_tile_periphery_regs (
 
   assign cfg_rw_bgr_set__bgr_set = reg_bgr_set_q[9:0];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_bgr_set_q <= reg_bgr_set_rst;
     end else begin
       reg_bgr_set_q <= reg_bgr_set_wen ? dat_i[9:0] : reg_bgr_set_q;
@@ -108,8 +108,8 @@ module sc_tile_periphery_regs (
   assign cfg_rw_bgr_dac__tune_curr = reg_bgr_dac_q[3:0];
   assign cfg_rw_bgr_dac__tune_volt = reg_bgr_dac_q[7:4];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_bgr_dac_q <= reg_bgr_dac_rst;
     end else begin
       reg_bgr_dac_q <= reg_bgr_dac_wen ? dat_i[7:0] : reg_bgr_dac_q;
@@ -129,8 +129,8 @@ module sc_tile_periphery_regs (
 
   assign cfg_rw_ndac_ibias__ndac_ibias = reg_ndac_ibias_q[6:0];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_ndac_ibias_q <= reg_ndac_ibias_rst;
     end else begin
       reg_ndac_ibias_q <= reg_ndac_ibias_wen ? dat_i[6:0] : reg_ndac_ibias_q;
@@ -150,8 +150,8 @@ module sc_tile_periphery_regs (
 
   assign cfg_rw_ndac_ireset__ndac_ireset = reg_ndac_ireset_q[6:0];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_ndac_ireset_q <= reg_ndac_ireset_rst;
     end else begin
       reg_ndac_ireset_q <= reg_ndac_ireset_wen ? dat_i[6:0] : reg_ndac_ireset_q;
@@ -171,8 +171,8 @@ module sc_tile_periphery_regs (
 
   assign cfg_rw_en_hr_ireset__en_hr_ireset = reg_en_hr_ireset_q[0:0];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_en_hr_ireset_q <= reg_en_hr_ireset_rst;
     end else begin
       reg_en_hr_ireset_q <= reg_en_hr_ireset_wen ? dat_i[0:0] : reg_en_hr_ireset_q;
@@ -192,8 +192,8 @@ module sc_tile_periphery_regs (
 
   assign cfg_rw_ndac_idb__ndac_idb = reg_ndac_idb_q[6:0];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_ndac_idb_q <= reg_ndac_idb_rst;
     end else begin
       reg_ndac_idb_q <= reg_ndac_idb_wen ? dat_i[6:0] : reg_ndac_idb_q;
@@ -213,8 +213,8 @@ module sc_tile_periphery_regs (
 
   assign cfg_rw_ndac_vs__ndac_vs = reg_ndac_vs_q[6:0];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_ndac_vs_q <= reg_ndac_vs_rst;
     end else begin
       reg_ndac_vs_q <= reg_ndac_vs_wen ? dat_i[6:0] : reg_ndac_vs_q;
@@ -234,8 +234,8 @@ module sc_tile_periphery_regs (
 
   assign cfg_rw_ndac_vcasb__ndac_vcasb = reg_ndac_vcasb_q[8:0];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_ndac_vcasb_q <= reg_ndac_vcasb_rst;
     end else begin
       reg_ndac_vcasb_q <= reg_ndac_vcasb_wen ? dat_i[8:0] : reg_ndac_vcasb_q;
@@ -255,8 +255,8 @@ module sc_tile_periphery_regs (
 
   assign cfg_rw_ndac_vpulseh__ndac_vpulseh = reg_ndac_vpulseh_q[8:0];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_ndac_vpulseh_q <= reg_ndac_vpulseh_rst;
     end else begin
       reg_ndac_vpulseh_q <= reg_ndac_vpulseh_wen ? dat_i[8:0] : reg_ndac_vpulseh_q;
@@ -276,8 +276,8 @@ module sc_tile_periphery_regs (
 
   assign cfg_rw_en_amp_pwr_boost__en_amp_pwr_boost = reg_en_amp_pwr_boost_q[0:0];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_en_amp_pwr_boost_q <= reg_en_amp_pwr_boost_rst;
     end else begin
       reg_en_amp_pwr_boost_q <= reg_en_amp_pwr_boost_wen ? dat_i[0:0] : reg_en_amp_pwr_boost_q;
@@ -297,8 +297,8 @@ module sc_tile_periphery_regs (
 
   assign cfg_rw_mon_tile_sel__mon_tile_sel = reg_mon_tile_sel_q[0:0];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_mon_tile_sel_q <= reg_mon_tile_sel_rst;
     end else begin
       reg_mon_tile_sel_q <= reg_mon_tile_sel_wen ? dat_i[0:0] : reg_mon_tile_sel_q;
@@ -318,8 +318,8 @@ module sc_tile_periphery_regs (
 
   assign cfg_rw_mon_curr_sel__mon_curr_sel = reg_mon_curr_sel_q[4:0];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_mon_curr_sel_q <= reg_mon_curr_sel_rst;
     end else begin
       reg_mon_curr_sel_q <= reg_mon_curr_sel_wen ? dat_i[4:0] : reg_mon_curr_sel_q;
@@ -339,8 +339,8 @@ module sc_tile_periphery_regs (
 
   assign cfg_rw_mon_volt_sel__mon_volt_sel = reg_mon_volt_sel_q[8:0];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_mon_volt_sel_q <= reg_mon_volt_sel_rst;
     end else begin
       reg_mon_volt_sel_q <= reg_mon_volt_sel_wen ? dat_i[8:0] : reg_mon_volt_sel_q;
