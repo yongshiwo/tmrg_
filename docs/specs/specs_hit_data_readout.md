@@ -3,7 +3,7 @@
 
 This chapter is dedicated to the hit data readout block, located in the periphery of the tiles. In other words, how the pixel hit addresses for the different time windows are sent from the pixel matrix to the left endcap.
 
-## 1) Readout protocol
+## Readout protocol
 
 This is the current baseline, as it can provide a good balance between checksum, integration counter and occupancy of the link with the left endcap.
 Depending if the tile address is required or not, the protocol can have the following words:
@@ -21,26 +21,26 @@ Protocol case scenarios and words sent:
 
 - In the eventuality of an error (Frames dropped, overflow in frame FIFO...), a FULL_FRAME_COUNTER will be send: |FrameCounterHeader(ErrorCode)|FrameCounter_1|FrameCounter_2|IDLE|.
 
-### 1.1) Open question 1: ErrorFlags definition
+### Open question 1: ErrorFlags definition
 
-- All the possible error flags to be defined. By now, the table of error flags looks like:
+All the possible error flags to be defined. By now, the table of error flags looks like:
     ![](./figures/readout_periphery/Protocol_error_flags.png)
 
-### 1.2) Open question 2: DataExtension
+### Open question 2: DataExtension
 
-- Data extension word allocated in protocol to extend a Data word for consecutive hits in the priority encoder. When and how to send it to be defined.
+Data extension word allocated in protocol to extend a Data word for consecutive hits in the priority encoder. When and how to send it to be defined.
 
-### 1.3) Open question 3: Periodicity of full frame counter send
+### Open question 3: Periodicity of full frame counter send
 
-- To be defined under which conditions (internal counterm, when FIFOs are empty...) the full frame counter must be sent.
+To be defined under which conditions (internal counterm, when FIFOs are empty...) the full frame counter must be sent.
 
-### 1.4) Open question 4: IDLE word to be defined
+### Open question 4: IDLE word to be defined
 
-- IDLE word still need to be defined to have the required transitions for the left endcap and reduce the power consumption as much as possible.
+IDLE word still need to be defined to have the required transitions for the left endcap and reduce the power consumption as much as possible.
 
-## 2) TRU top module (inputs/outputs)
+## TRU top module (inputs/outputs)
 
-## 3) FSM specifications
+## FSM specifications
 
 The diagram of the readout process can be seen in:
     ![](./figures/readout_periphery/Readout_FSM_block_diagram.png)
@@ -55,13 +55,13 @@ In this diagram, 3 FSM types can be seen. These FSM are:
 
 (note that these diagrams are not clock accurate, further implementations to be done in RTL)
 
-### 3.1) Coordination among FIFOs
+### Coordination among FIFOs
 
 The duration of a frame readout can be multiple time windows. As we need to acknowledge all time windows (system level requirement), it is mandatory to keep track of the number of time windows dropped during the readout of a frame.
 
 For doing this, a frame FIFO was added at top level. This option allows the best FIFO usage and fewer repeated resources in rru_sm.
 
-### 3.2) Ordering of the regions:
+### Ordering of the regions readout:
 
 - The pixel hit date for the different regionsa re send in order |1-2-3-4|1-2-3-4|1-2-3-4|...
 
@@ -77,22 +77,22 @@ FOR 2 us INTEGRATION PERIOD, I AM NOT SURE YET IF THE FOLLOWING TEXT IS CORRECT 
 As seen, the FIFO in the last region got higher average occupancy, which leads to higher chances of being blocked, causing more frames dropped. Extending the FIFO in the last region and decreasing the first one read is a solution which
 --->
 
-## 4) Clock and throughtput specifications
+## Clock and throughtput specifications
 
-### 4.1) Serializer clock frequencies:
+### Serializer clock frequencies:
 The serializer must work with frequencies 160 Mbit/s or 80 Mbit/s. Its consequences are:
 
 -   System not capable to cope with base cluster size and interaction rate (2.1 cluster and 100 kHz interaction rate).
 -   If interaction rate is reduced to 50 kHz, the system will be able to work.
 -   The system can cope with 75 kHz interaction rate only if cluster also reduces to 1.6 in z=0 and for integration periods 5 us and 10 us.
 
-### 4.2) Readout periphery clock frequencies:
+### Readout periphery clock frequencies:
 
 The matrix can be read at frequencies 40 MHz or 20 MHz. The same frequency selected for reading the matrix will be used for the different FSMs on the readout periphery.
 
-## 5) FIFO specifications
+## FIFO specifications
 
-### 5.1) Data written in FIFO, FIFO width:
+### Data written in FIFO, FIFO width:
 
 - FIFO width is 17 bits: [frame_start][frame_end][15 bit address]
 - Triplication only needed for [frame_start] and [frame_end] bits
@@ -103,7 +103,7 @@ To fix this problem, a pipeline state between matrix and FIFO will be added, all
 
 ![](./figures/readout_periphery/Pixel_matrix_pipeline.png)
 
-### 5.2) FIFO depth and number of regions (Open question):
+### FIFO depth and number of regions (Open question):
 
 In the following plot, we show the performance of the readout in terms of fraction with collision information dropped over memory depth for 3 and 4 regions at 1 segment for an integration period of 2 us. The area and power numbers are extracted from draft implementations without clock gating:
 
@@ -117,12 +117,12 @@ Note that option 3 achieves the best performance in the case of cluster size 2.6
 
 It is considered that with 11% more area and 6% more power consumption still possible to fit everything under the specified reticle. For this reason, the **FIFO depth 160 with 4 regions** seems the best option possible.
 
-## 6)Others
+## Others
 
-### 6.1) Definition of readout performance indicator:
+### Definition of readout performance indicator:
 
-- The current performance indicator used is the **fraction of collisions with some hits lost**. The selection of this performance indicator comes from the "crop" mode of operation. On it, the frames with no hits at all were always correctly read, while the frames with a high pile-up of collisions were not, causing the number of frames with losses and the number of collisions with losses to be different.
+The current performance indicator used is the **fraction of collisions with some hits lost**. The selection of this performance indicator comes from the "crop" mode of operation. On it, the frames with no hits at all were always correctly read, while the frames with a high pile-up of collisions were not, causing the number of frames with losses and the number of collisions with losses to be different.
 
-- However, in the drop operation mode this is no longer the case. Regardless of the number of hits in a frame, it will always be read fully. The next frame will be the one dropped. Following this, the **fraction of collisions with hits lost and the fraction of frames with hits lost is the same**. The frames drop are not the ones with a big number of hits, but the ones AFTER a frame with a big amount of hits. This frame dropped is then random in terms of the number of collisions it contains.
+However, in the drop operation mode this is no longer the case. Regardless of the number of hits in a frame, it will always be read fully. The next frame will be the one dropped. Following this, the **fraction of collisions with hits lost and the fraction of frames with hits lost is the same**. The frames drop are not the ones with a big number of hits, but the ones AFTER a frame with a big amount of hits. This frame dropped is then random in terms of the number of collisions it contains.
 
-- For simplicity, it is recommended to talk in terms of **frames with hits lost is the same** instead of collisions with frames lost as a readout performance indicator.
+For simplicity, it is recommended to talk in terms of **frames with hits lost is the same** instead of collisions with frames lost as a readout performance indicator.
