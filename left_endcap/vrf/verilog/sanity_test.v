@@ -325,7 +325,7 @@ module sanity_test;
 
 
   generate
-    for (genvar i = 0; i < 8; i++) begin : g_data_avail
+    for (genvar i = 0; i < 6; i++) begin : g_data_avail
       initial begin
 `ifndef COMPLETE_SIM
         #2us;
@@ -339,7 +339,7 @@ module sanity_test;
   endgenerate
 
   generate
-    for (genvar i = 0; i < 8; i++) begin : g_n_data_avail
+    for (genvar i = 0; i < 6; i++) begin : g_n_data_avail
       initial begin
 `ifndef COMPLETE_SIM
         #2us;
