@@ -56,17 +56,17 @@ module sc_data_aggregator_endpoint (
     .ADDR_W (7),
     .DATA_W (16)
   ) serdes (
-    .clk            (slow_control_clk),
-    .rst            (slow_control_rst),
-    .address        (slow_control_address),
-    .bcast_address  (slow_control_bcast_address),
-    .bcast_enable   (slow_control_bcast_enable),
-    .wr             (slow_control_wr),
-    .rd             (slow_control_rd),
-    .rf_wen         (rf_wen_i),
-    .rf_addr        (rf_adr_i),
-    .rf_wdata       (rf_dat_i),
-    .rf_rdata       (rf_dat_o)
+    .clk_i            (slow_control_clk),
+    .rst_i            (slow_control_rst),
+    .address_i        (slow_control_address),
+    .bcast_address_i  (slow_control_bcast_address),
+    .bcast_enable_i   (slow_control_bcast_enable),
+    .wr_i             (slow_control_wr),
+    .rd_o             (slow_control_rd),
+    .rf_wen_o         (rf_wen_i),
+    .rf_addr_o        (rf_adr_i),
+    .rf_wdata_o       (rf_dat_i),
+    .rf_rdata_i       (rf_dat_o)
   );
 
   ////////////////////////////////////////////////////////////////////////////

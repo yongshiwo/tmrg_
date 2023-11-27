@@ -19,21 +19,21 @@ module slow_control_serdes #(
 ) (
 
     // Control signals that determine endpoint behaviour. These inputs are usually connected to TIE cells
-    input  logic [8:0]  address, //{rsu(4b), top_bottom(1b), tile(3b), endpoint_id(1b)}
-    input  logic [8:0]  bcast_address,
-    input  logic        bcast_enable,
+    input  logic [8:0]  address_i, //{rsu(4b), top_bottom(1b), tile(3b), endpoint_id(1b)}
+    input  logic [8:0]  bcast_address_i,
+    input  logic        bcast_enable_i,
 
     // Slow control interface
-    input  logic clk, // slow clock from slow_control_phy
-    input  logic rst, // synchronous de-assertion from RST_SYNC
-    input  logic wr,  // serial, input write data from phy
-    output logic rd,  // serial, output read data to phy
+    input  logic clk_i, // slow clock from slow_control_phy
+    input  logic rst_i, // synchronous de-assertion from RST_SYNC
+    input  logic wr_i,  // serial, input write data from phy
+    output logic rd_o,  // serial, output read data to phy
 
     // Register map interface
-    output logic              rf_wen,   // register file write enable
-    output logic [DATA_W-1:0] rf_wdata, // register file write data
-    output logic [ADDR_W-1:0] rf_addr,  // register file address
-    input  logic [DATA_W-1:0] rf_rdata  // register file read data
+    output logic              rf_wen_o,   // register file write enable
+    output logic [DATA_W-1:0] rf_wdata_o, // register file write data
+    output logic [ADDR_W-1:0] rf_addr_o,  // register file address
+    input  logic [DATA_W-1:0] rf_rdata_i  // register file read data
 );
 
 // Triplication
@@ -63,8 +63,8 @@ module slow_control_serdes #(
   logic is_broadcast, is_valid_write, is_valid_read, is_valid_txn, is_valid_hdr;
 
   always_comb begin
-      if(bcast_enable) begin
-        is_broadcast = (rx_dev_addr == bcast_address);
+      if(bcast_enable_i) begin
+        is_broadcast = (rx_dev_addr == bcast_address_i);
       end
       else begin
         is_broadcast = 1'b0;
@@ -76,8 +76,8 @@ module slow_control_serdes #(
   assign is_valid_hdr = rx_hdr == HDR_PATTERN ? 1'b1: 1'b0;
 
   // Sequential logic
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       rx_hdr      <= {TXN_WIDTH_FIELD_HDR{1'b0}};
       rx_rw       <= 1'b0;
       rx_dev_addr <= {TXN_WIDTH_FIELD_DEV_ADDR{1'b0}};
@@ -100,17 +100,17 @@ module slow_control_serdes #(
   // Combinatorial logic
   always_comb begin
     if(is_valid_hdr && (!tx_en)) begin
-      if((rx_rw == WR) && ((rx_dev_addr == address) || is_broadcast)) begin  // WRITE transaction
+      if((rx_rw == WR) && ((rx_dev_addr == address_i) || is_broadcast)) begin  // WRITE transaction
         is_valid_write   = 1'b1;
         is_valid_read    = 1'b0;
         rx_next_hdr      = {TXN_WIDTH_FIELD_HDR{1'b0}};
         rx_next_rw       = 1'b0;
         rx_next_dev_addr = {TXN_WIDTH_FIELD_DEV_ADDR{1'b0}};
         rx_next_reg_addr = {TXN_WIDTH_FIELD_REG_ADDR{1'b0}};
-        rx_next_data     = {{TXN_WIDTH_FIELD_DATA-1{1'b0}},wr};
+        rx_next_data     = {{TXN_WIDTH_FIELD_DATA-1{1'b0}},wr_i};
         tx_en_next       = 1'b0;
       end
-      else if ((rx_rw == RD) && (rx_dev_addr == address)) begin // READ transaction
+      else if ((rx_rw == RD) && (rx_dev_addr == address_i)) begin // READ transaction
         is_valid_write  = 1'b0;
         is_valid_read   = 1'b1;
         if (!tx_en) begin
@@ -118,7 +118,7 @@ module slow_control_serdes #(
           rx_next_rw       = rx_rw;
           rx_next_dev_addr = rx_dev_addr;
           rx_next_reg_addr = rx_reg_addr;
-          rx_next_data  = rf_rdata;
+          rx_next_data  = rf_rdata_i;
           tx_en_next    = 1'b1;
         end
         else begin
@@ -126,7 +126,7 @@ module slow_control_serdes #(
           rx_next_rw       = rx[TXN_WIDTH-2-TXN_WIDTH_FIELD_HDR];
           rx_next_dev_addr = rx[(TXN_WIDTH-3-TXN_WIDTH_FIELD_HDR):(TXN_WIDTH-2-TXN_WIDTH_FIELD_HDR-TXN_WIDTH_FIELD_DEV_ADDR)];
           rx_next_reg_addr = rx[(TXN_WIDTH-3-TXN_WIDTH_FIELD_HDR-TXN_WIDTH_FIELD_DEV_ADDR):(TXN_WIDTH-2-TXN_WIDTH_FIELD_HDR-TXN_WIDTH_FIELD_DEV_ADDR-TXN_WIDTH_FIELD_REG_ADDR)];
-          rx_next_data     = {rx[(TXN_WIDTH-3-TXN_WIDTH_FIELD_HDR-TXN_WIDTH_FIELD_DEV_ADDR-TXN_WIDTH_FIELD_REG_ADDR):0],wr};
+          rx_next_data     = {rx[(TXN_WIDTH-3-TXN_WIDTH_FIELD_HDR-TXN_WIDTH_FIELD_DEV_ADDR-TXN_WIDTH_FIELD_REG_ADDR):0],wr_i};
           tx_en_next       = tx_en ? (|rx) : 1'b0;
         end
       end
@@ -137,7 +137,7 @@ module slow_control_serdes #(
         rx_next_rw       = 1'b0;
         rx_next_dev_addr = {TXN_WIDTH_FIELD_DEV_ADDR{1'b0}};
         rx_next_reg_addr = {TXN_WIDTH_FIELD_REG_ADDR{1'b0}};
-        rx_next_data     = {{TXN_WIDTH_FIELD_DATA-1{1'b0}},wr};
+        rx_next_data     = {{TXN_WIDTH_FIELD_DATA-1{1'b0}},wr_i};
         tx_en_next       = 1'b0;
       end
     end
@@ -148,18 +148,18 @@ module slow_control_serdes #(
       rx_next_rw       = rx[TXN_WIDTH-2-TXN_WIDTH_FIELD_HDR];
       rx_next_dev_addr = rx[(TXN_WIDTH-3-TXN_WIDTH_FIELD_HDR):(TXN_WIDTH-2-TXN_WIDTH_FIELD_HDR-TXN_WIDTH_FIELD_DEV_ADDR)];
       rx_next_reg_addr = rx[(TXN_WIDTH-3-TXN_WIDTH_FIELD_HDR-TXN_WIDTH_FIELD_DEV_ADDR):(TXN_WIDTH-2-TXN_WIDTH_FIELD_HDR-TXN_WIDTH_FIELD_DEV_ADDR-TXN_WIDTH_FIELD_REG_ADDR)];
-      rx_next_data     = {rx[(TXN_WIDTH-3-TXN_WIDTH_FIELD_HDR-TXN_WIDTH_FIELD_DEV_ADDR-TXN_WIDTH_FIELD_REG_ADDR):0],wr};
+      rx_next_data     = {rx[(TXN_WIDTH-3-TXN_WIDTH_FIELD_HDR-TXN_WIDTH_FIELD_DEV_ADDR-TXN_WIDTH_FIELD_REG_ADDR):0],wr_i};
       tx_en_next       = tx_en ? (|rx) : 1'b0;
     end
   end
 
   // Output assignment
   always_comb begin
-    rd       = tx_en ? rx[TXN_WIDTH-1] : 1'b0;
-    rf_wen   = is_valid_write;
-    rf_wdata = is_valid_write ? rx_data     : {DATA_W{1'b0}};;
-    rf_addr  =   is_valid_txn ? rx_reg_addr :
-                 tx_en        ? rf_addr     : {ADDR_W{1'b0}};
+    rd_o       = tx_en          ? rx[TXN_WIDTH-1]    : 1'b0;
+    rf_wen_o   = is_valid_write;
+    rf_wdata_o = is_valid_write ? rx_data            : {DATA_W{1'b0}};
+    rf_addr_o  = is_valid_txn   ? rx_reg_addr        :
+                 tx_en          ? rf_addr_o          : {ADDR_W{1'b0}};
   end
 
 endmodule
