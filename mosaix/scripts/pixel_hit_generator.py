@@ -23,7 +23,7 @@ STROBE_RATE = {
 }
 
 STROBE_LENGTH = 1.0 / STROBE_RATE[STROBE_RATE_LEVEL]  # in s
-NSTROBES = 1e3
+NSTROBES = 1e2
 
 #### Parameters of LHC:
 

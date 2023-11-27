@@ -11,3 +11,5 @@ pixel_matrices/pixel_matrix_hl_model/config
 stitched_backbone/oa
 build_doc
 jgproject
+logs
+regression

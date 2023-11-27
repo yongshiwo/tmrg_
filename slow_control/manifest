@@ -16,6 +16,25 @@ target(
     ],
     libs=["STD_13T_DFM_1P2V_LVT"]
 )
+test(                                  #This is a test for the pm_sbb_enpoint
+    name="slow_control_phy_test",
+    target="slow_control_phy",
+    default_sim="xcelium",
+    vrf_files=[
+       "vrf/verilog/tb_slow_control_phy.sv",
+       "vrf/verilog/clk_gen.sv",
+    ],
+)
+
+
+target(
+    name="pm_sc",               # power management secondary controller
+    top="pm_sc",
+    rtl_files=["./rtl/pm_sc.v",
+    ],
+    libs=["STD_13T_DFM_1P2V_LVT"]
+)
+
 
 endpoints = [f.split('.')[0] for f in os.listdir('rdl')]
 

@@ -1,25 +1,15 @@
 """
-Stitched backbone library manifest -- only the analog part
+Stitched backbone library manifest
 """
 
 import logging
-from tmake import use, load, lib, exceptions, target
+from tmake import use, load, lib, exceptions
 
 load("../tools/tmake_tpsco65isc_flowkit")         # load the flow external to tmake repo
 use("tpsco65isc_flowkit")                         # use the loaded flow
 load("../tools/tpsco65isc_base/tmake_tpsco65isc") # load tpsco65isc library manifest
 use("tmrg")
 use("sim")
-
-# target for floorplanning trials
-target(
-  name="sbb_periphery_interface",
-  top="sbb_periphery_interface",
-  rtl_files=["liberty/stitched_backbone.v"],
-  libs=[
-    "STD_13T_DFM_1P2V_LVT",
-  ]
-)
 
 # library creation for top integration
 try:
@@ -39,4 +29,4 @@ try:
         layout_info="oa/stitched_backbone"
     )
 except (exceptions.TmakeFileError, exceptions.TmakeManifestError, FileNotFoundError) as e_str:
-    logging.warning("Unable to create lib '%s' (%s)", "pixel_matrix_skeleton" , str(e_str))
+    logging.warning("Unable to create lib '%s' (%s)", "stitched_backbone" , str(e_str))
