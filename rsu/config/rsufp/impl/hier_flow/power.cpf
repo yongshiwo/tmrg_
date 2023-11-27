@@ -1,0 +1,93 @@
+set_cpf_version 1.1
+
+source ../scripts/tmake_config.tcl
+
+# source technology part of CPF
+## empty
+
+set_hierarchy_separator "/"
+
+set_design [get_db current_design .name]
+
+# Create library sets
+define_library_set -name lib_1v08_max -libraries $lib_max
+define_library_set -name lib_1v20_typ -libraries $lib_typ
+define_library_set -name lib_1v32_min -libraries $lib_min
+define_library_set -name lib_1v32_skew1 -libraries $lib_skew1
+define_library_set -name lib_1v08_skew2 -libraries $lib_skew2
+
+#define_always_on_cell -cells { PINVX1 } -power ExtVDD -power_switchable VDD -ground VSS
+#define_isolation_cell -cells { ISONLX1_ON } -power VDD -ground VSS -enable ISOn -valid_location on
+#define_level_shifter_cell -cells { LSLH_ISONL_X1_FROM_OFF } -input_voltage_range 0.800:1.400 -output_voltage_range 0.800:1.400 -direction up -input_power_pin VDD -output_power_pin ExtVDD -ground VSS -enable ISOn -valid_location from
+
+# Create conditions
+create_nominal_condition -name cond_1v08_max   -voltage { 1.08 } -ground_voltage { 0 }
+create_nominal_condition -name cond_1v2_typ    -voltage { 1.2  } -ground_voltage { 0 }
+create_nominal_condition -name cond_1v32_min   -voltage { 1.32 } -ground_voltage { 0 }
+create_nominal_condition -name cond_1v32_skew1 -voltage { 1.32 } -ground_voltage { 0 }
+create_nominal_condition -name cond_1v08_skew2 -voltage { 1.08 } -ground_voltage { 0 }
+
+update_nominal_condition -name cond_1v08_max   -library_set lib_1v08_max
+update_nominal_condition -name cond_1v2_typ    -library_set lib_1v20_typ
+update_nominal_condition -name cond_1v32_min   -library_set lib_1v32_min
+update_nominal_condition -name cond_1v32_skew1 -library_set lib_1v32_skew1
+update_nominal_condition -name cond_1v08_skew2 -library_set lib_1v08_skew2
+
+create_power_nets  -nets { VDDvirtual } -voltage 1.08:1.32
+create_power_nets  -nets { GAVDD } -voltage 1.08:1.32
+create_power_nets  -nets { GDVDD } -voltage 1.08:1.32
+create_power_nets  -nets { TXVDD } -voltage 1.08:1.32
+create_power_nets  -nets { SVDD } -voltage 1.08:1.32
+
+create_ground_nets -nets { VSSvirtual }
+create_ground_nets -nets { GAVSS }
+create_ground_nets -nets { GDVSS }
+create_ground_nets -nets { TXVSS }
+create_ground_nets -nets { SVSS }
+create_ground_nets -nets { PSUB }
+
+# Create power domains
+create_power_domain -name pd_default -default
+update_power_domain -name pd_default -primary_power_net VDDvirtual -primary_ground_net VSSvirtual
+create_power_domain -name pd_gana -base_domains { pd_default }
+update_power_domain -name pd_gana -primary_power_net GAVDD -primary_ground_net GAVSS
+
+create_power_domain -name pd_gdig  -base_domains { pd_default }
+update_power_domain -name pd_gdig -primary_power_net GDVDD -primary_ground_net GDVSS
+
+create_power_domain -name pd_srv  -base_domains { pd_default }
+update_power_domain -name pd_srv -primary_power_net SVDD -primary_ground_net SVSS
+
+create_power_domain -name pd_hstx  -base_domains { pd_default }
+update_power_domain -name pd_hstx -primary_power_net TXVDD -primary_ground_net TXVSS
+
+# Create power modes
+create_power_mode -name pm_1v2_typ    -domain_conditions {pd_gana@cond_1v2_typ    pd_gdig@cond_1v2_typ    pd_srv@cond_1v2_typ    pd_hstx@cond_1v2_typ} -default
+create_power_mode -name pm_1v08_max   -domain_conditions {pd_gana@cond_1v08_max   pd_gdig@cond_1v08_max   pd_srv@cond_1v08_max   pd_hstx@cond_1v08_max}
+create_power_mode -name pm_1v32_min   -domain_conditions {pd_gana@cond_1v32_min   pd_gdig@cond_1v32_min   pd_srv@cond_1v32_min   pd_hstx@cond_1v32_min}
+create_power_mode -name pm_1v32_skew1 -domain_conditions {pd_gana@cond_1v32_skew1 pd_gdig@cond_1v32_skew1 pd_srv@cond_1v32_skew1 pd_hstx@cond_1v32_skew1}
+create_power_mode -name pm_1v08_skew2 -domain_conditions {pd_gana@cond_1v08_skew2 pd_gdig@cond_1v08_skew2 pd_srv@cond_1v08_skew2 pd_hstx@cond_1v08_skew2}
+
+update_power_mode -name pm_1v2_typ     -sdc_files ../hier_flow/constraints.sdc
+update_power_mode -name pm_1v08_max    -sdc_files ../hier_flow/constraints.sdc
+update_power_mode -name pm_1v32_min    -sdc_files ../hier_flow/constraints.sdc
+update_power_mode -name pm_1v32_skew1  -sdc_files ../hier_flow/constraints.sdc
+update_power_mode -name pm_1v08_skew2  -sdc_files ../hier_flow/constraints.sdc
+
+## Create global connection
+# empty, created in a separate file
+
+# create operating corners and analysis view
+create_operating_corner -name oc_1v08_max   -voltage 1.08 -library_set lib_1v08_max   -temperature 125 -process 1
+create_operating_corner -name oc_1v2_typ    -voltage 1.20 -library_set lib_1v20_typ   -temperature 27  -process 1
+create_operating_corner -name oc_1v32_min   -voltage 1.32 -library_set lib_1v32_min   -temperature -40 -process 1
+create_operating_corner -name oc_1v32_skew1 -voltage 1.32 -library_set lib_1v32_skew1 -temperature 125 -process 1
+create_operating_corner -name oc_1v08_skew2 -voltage 1.08 -library_set lib_1v08_skew2 -temperature -40 -process 1
+
+create_analysis_view -name av_1v08_max   -mode pm_1v08_max   -domain_corners {pd_gana@oc_1v08_max   pd_gdig@oc_1v08_max   pd_srv@oc_1v08_max pd_hstx@oc_1v08_max}
+create_analysis_view -name av_1v2_typ    -mode pm_1v2_typ    -domain_corners {pd_gana@oc_1v2_typ    pd_gdig@oc_1v2_typ    pd_srv@oc_1v2_typ pd_hstx@oc_1v2_typ}
+create_analysis_view -name av_1v32_min   -mode pm_1v32_min   -domain_corners {pd_gana@oc_1v32_min   pd_gdig@oc_1v32_min   pd_srv@oc_1v32_min pd_hstx@oc_1v32_min}
+create_analysis_view -name av_1v32_skew1 -mode pm_1v32_skew1 -domain_corners {pd_gana@oc_1v32_skew1 pd_gdig@oc_1v32_skew1 pd_srv@oc_1v32_skew1 pd_hstx@oc_1v32_skew1}
+create_analysis_view -name av_1v08_skew2 -mode pm_1v08_skew2 -domain_corners {pd_gana@oc_1v08_skew2 pd_gdig@oc_1v08_skew2 pd_srv@oc_1v08_skew2 pd_hstx@oc_1v08_skew2}
+
+end_design

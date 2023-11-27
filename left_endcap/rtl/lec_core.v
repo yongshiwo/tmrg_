@@ -24,8 +24,8 @@
 `timescale 1ps / 1ps
 
 module lec_core (
-    output wire [2:0] HSDATATOP_p_o,
-    output wire [2:0] HSDATATOP_n_o,
+    output wire [3:0] HSDATATOP_p_o,
+    output wire [3:0] HSDATATOP_n_o,
     input wire PMWR_p_i,
     input wire PMWR_n_i,
     output wire PMRD_p_o,
@@ -40,8 +40,8 @@ module lec_core (
     input wire SCWR_n_i,
     output wire SCRD_p_o,
     output wire SCRD_n_o,
-    output wire [2:0] HSDATABOT_p_o,
-    output wire [2:0] HSDATABOT_n_o,
+    output wire [3:0] HSDATABOT_p_o,
+    output wire [3:0] HSDATABOT_n_o,
 
     // top mosaix connections
     output wire [ 4:0] t_sbb_addr_p_o,     // static address, all tie-lows
@@ -302,12 +302,14 @@ module lec_core (
 
   // ////////////////////////////////////////////////////////////////
   // data signal definitions
-  wire [5:0] hi_speed_data_p;
-  wire [5:0] hi_speed_data_n;
-  assign HSDATATOP_p_o = hi_speed_data_p[5:3];
-  assign HSDATATOP_n_o = hi_speed_data_n[5:3];
-  assign HSDATABOT_p_o = hi_speed_data_p[2:0];
-  assign HSDATABOT_n_o = hi_speed_data_n[2:0];
+  wire [7:0] hi_speed_data_p;
+  wire [7:0] hi_speed_data_n;
+
+  // FIXME : need to correct
+  assign HSDATATOP_p_o = {hi_speed_data_p[5], hi_speed_data_p[5:3]};
+  assign HSDATATOP_n_o = {hi_speed_data_n[5], hi_speed_data_n[5:3]};
+  assign HSDATABOT_p_o = {hi_speed_data_p[2], hi_speed_data_p[2:0]};
+  assign HSDATABOT_n_o = {hi_speed_data_n[2], hi_speed_data_n[2:0]};
 
   wire [23:0] data_from_tiles[6];
   assign data_from_tiles[0] = b_sbb_tx_data[23:0];

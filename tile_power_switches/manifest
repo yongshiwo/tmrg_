@@ -1,0 +1,32 @@
+"""
+tile power switches manifest -- only the analog part
+"""
+
+import logging
+from tmake import use, load, lib, exceptions
+
+load("../tools/tmake_tpsco65isc_flowkit")         # load the flow external to tmake repo
+use("tpsco65isc_flowkit")                         # use the loaded flow
+load("../tools/tpsco65isc_base/tmake_tpsco65isc") # load tpsco65isc library manifest
+use("tmrg")
+use("sim")
+
+# library creation for top integration
+try:
+    v_files = ["model/tile_power_switches.v"]
+    l_files = {
+        "MAX":   "liberty/tile_power_switches_max.lib",
+        "MIN":   "liberty/tile_power_switches_min.lib",
+        "TYP":   "liberty/tile_power_switches_typ.lib",
+        "SKEW1": "liberty/tile_power_switches_skew1.lib",
+        "SKEW2": "liberty/tile_power_switches_skew2.lib",
+    }
+
+    lib(
+        name= "tile_power_switches",
+        v_files=v_files,
+        lib_files=l_files,
+        layout_info="oa/tile_power_switches"
+    )
+except (exceptions.TmakeFileError, exceptions.TmakeManifestError, FileNotFoundError) as e_str:
+    logging.warning("Unable to create lib '%s' (%s)", "tile_power_switches" , str(e_str))

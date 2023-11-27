@@ -27,6 +27,15 @@ test(                                  #This is a test for the pm_sbb_enpoint
 )
 
 
+target(
+    name="pm_sc",               # power management secondary controller
+    top="pm_sc",
+    rtl_files=["./rtl/pm_sc.v",
+    ],
+    libs=["STD_13T_DFM_1P2V_LVT"]
+)
+
+
 endpoints = [f.split('.')[0] for f in os.listdir('rdl')]
 
 for e in endpoints:

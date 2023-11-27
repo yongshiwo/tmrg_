@@ -15,6 +15,7 @@ before_script:
   - pwd
   - ls -ltr
   - cat /etc/os-release
+  - env
 
 # CI stages
 stages:
@@ -60,7 +61,8 @@ regression-xcelium:
     - mkdir -p logs
     - /bin/tcsh setup_env.csh --nogui --install_venv
     - source venv/bin/activate
-    - ./scripts/regression.py -c 2 -s xcelium --zero-warnings -r lec -r periphery -r sensor_tile -r mosaix -r generic -r fifo_collection -r slow_control
+    - if [ -z "$LD_LIBRARY_PATH" ]; then export LD_LIBRARY_PATH=""; fi
+    - ./scripts/regression.py -c 2 -s xcelium --zero-warnings -r lec -r rec -r periphery -r rsu -r mosaix -r fifo_collection -r slow_control
   artifacts:
     expire_in: 1 week
     when: always
