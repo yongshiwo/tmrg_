@@ -290,72 +290,72 @@ package sc_tile_periphery_regs_pkg;
             this.integration_window_readout.configure(this);
 
             this.integration_window_readout.build();
-            this.default_map.add_reg(this.integration_window_readout, 'h4);
+            this.default_map.add_reg(this.integration_window_readout, ('h4>>1));
             this.bgr_set = sc_tile_periphery__bgr_set::type_id::create("bgr_set");
             this.bgr_set.configure(this);
 
             this.bgr_set.build();
-            this.default_map.add_reg(this.bgr_set, 'h6);
+            this.default_map.add_reg(this.bgr_set, ('h6>>1));
             this.bgr_dac = sc_tile_periphery__bgr_dac::type_id::create("bgr_dac");
             this.bgr_dac.configure(this);
 
             this.bgr_dac.build();
-            this.default_map.add_reg(this.bgr_dac, 'h8);
+            this.default_map.add_reg(this.bgr_dac, ('h8>>1));
             this.ndac_ibias = sc_tile_periphery__ndac_ibias::type_id::create("ndac_ibias");
             this.ndac_ibias.configure(this);
 
             this.ndac_ibias.build();
-            this.default_map.add_reg(this.ndac_ibias, 'ha);
+            this.default_map.add_reg(this.ndac_ibias, ('ha>>1));
             this.ndac_ireset = sc_tile_periphery__ndac_ireset::type_id::create("ndac_ireset");
             this.ndac_ireset.configure(this);
 
             this.ndac_ireset.build();
-            this.default_map.add_reg(this.ndac_ireset, 'hc);
+            this.default_map.add_reg(this.ndac_ireset, ('hc>>1));
             this.en_hr_ireset = sc_tile_periphery__en_hr_ireset::type_id::create("en_hr_ireset");
             this.en_hr_ireset.configure(this);
 
             this.en_hr_ireset.build();
-            this.default_map.add_reg(this.en_hr_ireset, 'he);
+            this.default_map.add_reg(this.en_hr_ireset, ('he>>1));
             this.ndac_idb = sc_tile_periphery__ndac_idb::type_id::create("ndac_idb");
             this.ndac_idb.configure(this);
 
             this.ndac_idb.build();
-            this.default_map.add_reg(this.ndac_idb, 'h10);
+            this.default_map.add_reg(this.ndac_idb, ('h10>>1));
             this.ndac_vs = sc_tile_periphery__ndac_vs::type_id::create("ndac_vs");
             this.ndac_vs.configure(this);
 
             this.ndac_vs.build();
-            this.default_map.add_reg(this.ndac_vs, 'h12);
+            this.default_map.add_reg(this.ndac_vs, ('h12>>1));
             this.ndac_vcasb = sc_tile_periphery__ndac_vcasb::type_id::create("ndac_vcasb");
             this.ndac_vcasb.configure(this);
 
             this.ndac_vcasb.build();
-            this.default_map.add_reg(this.ndac_vcasb, 'h14);
+            this.default_map.add_reg(this.ndac_vcasb, ('h14>>1));
             this.ndac_vpulseh = sc_tile_periphery__ndac_vpulseh::type_id::create("ndac_vpulseh");
             this.ndac_vpulseh.configure(this);
 
             this.ndac_vpulseh.build();
-            this.default_map.add_reg(this.ndac_vpulseh, 'h16);
+            this.default_map.add_reg(this.ndac_vpulseh, ('h16>>1));
             this.en_amp_pwr_boost = sc_tile_periphery__en_amp_pwr_boost::type_id::create("en_amp_pwr_boost");
             this.en_amp_pwr_boost.configure(this);
 
             this.en_amp_pwr_boost.build();
-            this.default_map.add_reg(this.en_amp_pwr_boost, 'h18);
+            this.default_map.add_reg(this.en_amp_pwr_boost, ('h18>>1));
             this.mon_tile_sel = sc_tile_periphery__mon_tile_sel::type_id::create("mon_tile_sel");
             this.mon_tile_sel.configure(this);
 
             this.mon_tile_sel.build();
-            this.default_map.add_reg(this.mon_tile_sel, 'h1a);
+            this.default_map.add_reg(this.mon_tile_sel, ('h1a>>1));
             this.mon_curr_sel = sc_tile_periphery__mon_curr_sel::type_id::create("mon_curr_sel");
             this.mon_curr_sel.configure(this);
 
             this.mon_curr_sel.build();
-            this.default_map.add_reg(this.mon_curr_sel, 'h1c);
+            this.default_map.add_reg(this.mon_curr_sel, ('h1c>>1));
             this.mon_volt_sel = sc_tile_periphery__mon_volt_sel::type_id::create("mon_volt_sel");
             this.mon_volt_sel.configure(this);
 
             this.mon_volt_sel.build();
-            this.default_map.add_reg(this.mon_volt_sel, 'h1e);
+            this.default_map.add_reg(this.mon_volt_sel, ('h1e>>1));
         endfunction : build
     endclass : sc_tile_periphery
 
