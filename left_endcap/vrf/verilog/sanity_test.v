@@ -40,17 +40,12 @@ module sanity_test;
   wire tb_t_sbb_scwr_p, tb_t_sbb_scwr_n;
   reg tb_t_sbb_scrd_p, tb_t_sbb_scrd_n;
 
-  reg tb_t_sbb_pmrd_p, tb_t_sbb_pmrd_n;
   wire [4:0] tb_b_sbb_addr_p, tb_b_sbb_addr_n;
   wire tb_b_sbb_clk_p, tb_b_sbb_clk_n;
   wire tb_b_sbb_rst_bar_p, tb_b_sbb_rst_bar_n;
   wire tb_b_sbb_sync_p, tb_b_sbb_sync_n;
   wire tb_b_sbb_scwr_p, tb_b_sbb_scwr_n;
   reg tb_b_sbb_scrd_p, tb_b_sbb_scrd_n;
-  wire tb_b_sbb_pmclk_p, tb_b_sbb_pmclk_n;
-  wire tb_b_sbb_pmrstb_p, tb_b_sbb_pmrstb_n;
-  wire tb_b_sbb_pmwr_p, tb_b_sbb_pmwr_n;
-  reg tb_b_sbb_pmrd_p, tb_b_sbb_pmrd_n;
 
   wire t_pm_sc_rst_o;
   wire t_pm_sc_clk_o;
@@ -73,9 +68,7 @@ module sanity_test;
     tb_SCWR_n <= ~tb_SCWR_p;
     tb_SYNC_n <= ~tb_SYNC_p;
     tb_t_sbb_scrd_n <= ~tb_t_sbb_scrd_p;
-    tb_t_sbb_pmrd_n <= ~tb_t_sbb_pmrd_p;
     tb_b_sbb_scrd_n <= ~tb_b_sbb_scrd_p;
-    tb_b_sbb_pmrd_n <= ~tb_b_sbb_pmrd_p;
 
     tb_SCWR_p <= #data_for_man_enc ^clk40;
     tb_PMWR_p <= #data_for_man_enc ^clk40;
@@ -138,12 +131,7 @@ module sanity_test;
     end
   endgenerate
 
-`ifdef LECFP
-  lecfp
-`else
-  lec
-`endif
- dut (
+  `LEC_MOD_NAME dut (
       .HSDATATOP_p_o(data_off_chip[7:4]),
       .HSDATATOP_n_o(data_off_chip_n[7:4]),
       .PMWR_p_i(tb_PMWR_p),
@@ -246,9 +234,7 @@ module sanity_test;
 
     tb_SYNC_p = 1;
     tb_t_sbb_scrd_p = 1;
-    tb_t_sbb_pmrd_p = 1;
     tb_b_sbb_scrd_p = 1;
-    tb_b_sbb_pmrd_p = 1;
 
     // data
     ser_data_in = {144{8'h44}};
@@ -281,6 +267,8 @@ module sanity_test;
         force dut.lec_core_inst.gen_hsch[3].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_core_inst.gen_hsch[3].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
         force dut.lec_core_inst.gen_hsch[4].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_core_inst.gen_hsch[4].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
         force dut.lec_core_inst.gen_hsch[5].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_core_inst.gen_hsch[5].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
+        force dut.lec_core_inst.gen_hsch[6].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_core_inst.gen_hsch[6].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
+        force dut.lec_core_inst.gen_hsch[7].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_core_inst.gen_hsch[7].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
       end
     join
     fork
@@ -293,6 +281,8 @@ module sanity_test;
         force dut.lec_core_inst.gen_hsch[3].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_dll_w = dut.lec_core_inst.gen_hsch[3].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_dll_w;
         force dut.lec_core_inst.gen_hsch[4].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_dll_w = dut.lec_core_inst.gen_hsch[4].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_dll_w;
         force dut.lec_core_inst.gen_hsch[5].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_dll_w = dut.lec_core_inst.gen_hsch[5].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_dll_w;
+        force dut.lec_core_inst.gen_hsch[6].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_dll_w = dut.lec_core_inst.gen_hsch[6].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_dll_w;
+        force dut.lec_core_inst.gen_hsch[7].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_dll_w = dut.lec_core_inst.gen_hsch[7].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_dll_w;
       end
     join
     #3us;
@@ -321,7 +311,7 @@ module sanity_test;
 
 
   generate
-    for (genvar i = 0; i < 8; i++) begin : g_data_avail
+    for (genvar i = 0; i < 6; i++) begin : g_data_avail
       initial begin
 `ifndef COMPLETE_SIM
         #2us;
@@ -335,7 +325,7 @@ module sanity_test;
   endgenerate
 
   generate
-    for (genvar i = 0; i < 8; i++) begin : g_n_data_avail
+    for (genvar i = 0; i < 6; i++) begin : g_n_data_avail
       initial begin
 `ifndef COMPLETE_SIM
         #2us;
