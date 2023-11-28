@@ -104,7 +104,8 @@ build_doc:
     - echo "${MOSAIX_SERVICE_ACCOUNT_PASSWORD}" | kinit -f mosaix@CERN.CH
     - klist
     # copy htaccess for access control
-    - cp docs/htaccess build_doc/${BRANCH_NAME}/.htaccess
+    - cp docs/htaccess.frontpage build_doc/${BRANCH_NAME}/.htaccess
+    - cp docs/htaccess.design_specs build_doc/${BRANCH_NAME}/specs/.htaccess
     # upload to eos
     - rsync -av -e "ssh -K ${SSH_OPTIONS}" build_doc/${BRANCH_NAME} mosaix@${LXPLUS_HOST}:${EOS_PATH}/.
   artifacts:
