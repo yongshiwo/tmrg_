@@ -37,11 +37,11 @@
 %for p in pin_names:
     .${p} (${p}),
 %endfor
-    .slow_control_address       (${name}_address),
-    .slow_control_bcast_address (${name}_bcast_address),
-    .slow_control_bcast_enable  (${name}_bcast_enable),
-    .slow_control_clk           (${name}_clk),
-    .slow_control_rst           (${name}_rst),
-    .slow_control_wr            (${name}_wr),
-    .slow_control_rd            (${name}_rd)
+    .slow_control_address_i       (${name}_address),
+    .slow_control_bcast_address_i (${name}_bcast_address),
+    .slow_control_bcast_enable_i  (${name}_bcast_enable),
+    .slow_control_clk_i           (${name}_clk),
+    .slow_control_rst_i           (${name}_rst),
+    .slow_control_wr_i            (${name}_wr),
+    .slow_control_rd_o            (${name}_rd)
   );

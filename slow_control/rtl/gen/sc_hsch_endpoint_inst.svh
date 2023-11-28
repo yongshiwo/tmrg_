@@ -58,11 +58,11 @@
     .cfg_ro_gwt_psi_status__lock_pll (cfg_ro_gwt_psi_status__lock_pll),
     .cfg_ro_gwt_psi_status__lock_dll (cfg_ro_gwt_psi_status__lock_dll),
     .cfg_ro_gwt_psi_status__monitor (cfg_ro_gwt_psi_status__monitor),
-    .slow_control_address       (sc_hsch_address),
-    .slow_control_bcast_address (sc_hsch_bcast_address),
-    .slow_control_bcast_enable  (sc_hsch_bcast_enable),
-    .slow_control_clk           (sc_hsch_clk),
-    .slow_control_rst           (sc_hsch_rst),
-    .slow_control_wr            (sc_hsch_wr),
-    .slow_control_rd            (sc_hsch_rd)
+    .slow_control_address_i       (sc_hsch_address),
+    .slow_control_bcast_address_i (sc_hsch_bcast_address),
+    .slow_control_bcast_enable_i  (sc_hsch_bcast_enable),
+    .slow_control_clk_i           (sc_hsch_clk),
+    .slow_control_rst_i           (sc_hsch_rst),
+    .slow_control_wr_i            (sc_hsch_wr),
+    .slow_control_rd_o            (sc_hsch_rd)
   );

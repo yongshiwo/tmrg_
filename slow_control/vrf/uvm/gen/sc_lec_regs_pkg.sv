@@ -87,17 +87,17 @@ package sc_lec_regs_pkg;
             this.data_router_4_0_cfg.configure(this);
 
             this.data_router_4_0_cfg.build();
-            this.default_map.add_reg(this.data_router_4_0_cfg, 'h0);
+            this.default_map.add_reg(this.data_router_4_0_cfg, ('h0>>1));
             this.data_router_5_cfg = sc_lec__data_router_5_cfg::type_id::create("data_router_5_cfg");
             this.data_router_5_cfg.configure(this);
 
             this.data_router_5_cfg.build();
-            this.default_map.add_reg(this.data_router_5_cfg, 'h2);
+            this.default_map.add_reg(this.data_router_5_cfg, ('h2>>1));
             this.timeout_wdg_cfg = sc_lec__timeout_wdg_cfg::type_id::create("timeout_wdg_cfg");
             this.timeout_wdg_cfg.configure(this);
 
             this.timeout_wdg_cfg.build();
-            this.default_map.add_reg(this.timeout_wdg_cfg, 'h4);
+            this.default_map.add_reg(this.timeout_wdg_cfg, ('h4>>1));
         endfunction : build
     endclass : sc_lec
 
