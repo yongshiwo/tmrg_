@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pin placement script for periphery trials"""
+"""RSU floorplanning"""
 
 import math
 
@@ -8,60 +8,71 @@ import math
 # General dimensions
 RSU_W = 21666.0
 RSU_H = 19564.0
-CHIPRINGEDGE_TO_CORE = 73
 DIODE_OPENING = 5
 PIXEL_W = 22.8  # 20231022 ; z-width is 22.8um
 PIXEL_H = 20.8  # 20231022 ; z-width is 22.8um
-SBB_W = 54  # includes 20 isolation each side
-TILE_W = (RSU_W - 2 * SBB_W) / 6  # tile_w does not include sbb
-TILE_H = RSU_H / 2
-POWER_STRIPE_W = 20  # 20231022 from Szymon
+POWER_SWITCHES_W = 20  # 20231022 from Szymon
+SBB_W = 60  # 20231127 ; from TDR
+BIASING_H = 60  # 20231127 ; from TDR
+PADS_H = 310  # 20231128 from MOSAIX_pads/aux_tile_pads_2pads ; includes isolations
+PADS_W = 364  # 20231128 from MOSAIX_pads/aux_tile_pads_2pads ; includes isolations; 2 landing pads
 BIAS_LINES_WIDTH = 6  # 20231022 from Simone; M4/0.3/0.3 bias lines. on each endcap we need BIAS_LINES_WIDTH/2
-BIASING_H = 50  # 20231002 ; latest number from Simone
-PERIPHERY_H = (
-    6 + 207 + 6 + 24 + 7
-)  # 20231009 ; from 07-MOSS2-DESIGN/PEDRO/MOSS2/hier/MOSAIX_lite.drawio
-PADS_H = 374  # 20231002 ; from Szymon: 374u, including isolation
-PADS_H = 210  # 20231012 ; optimized pads, incld. isolations
 
-# Widths
-DCOL_W = 2 * PIXEL_W
-ANALOGCOL_W = PIXEL_W / 2 + DIODE_OPENING / 2
-HALF_DIGGCOL_W = PIXEL_W - ANALOGCOL_W
-DDIGCOL_W = 2 * HALF_DIGGCOL_W
-NR_OF_DCOL_DEC = (TILE_W - POWER_STRIPE_W - 2 * (BIAS_LINES_WIDTH / 2)) / (DCOL_W)
+PERIPHERY_TOP_H = 100  # 20231127 attempting 100um T-shape periphery
+PERIPHERY_TOP_W = 0  # 20231127 attempting 100um T-shape periphery
+PERIPHERY_BOT_H = 310  # 20231127 attempting 100um T-shape periphery
+PERIPHERY_BOT_W = 0  # 20231127 attempting 100um T-shape periphery
+PERIPHERY_H = PERIPHERY_TOP_H + PERIPHERY_BOT_H
+
+TILE_W = (RSU_W - 2 * SBB_W) / 6  # tile does not include sbb
+TILE_H = RSU_H / 2
+
+# Biasing
+BIASING_W = TILE_W - POWER_SWITCHES_W
+
+# Pixel Matrix
+DCOL_W = 2 * PIXEL_W  # double column width
+ANALOGCOL_W = PIXEL_W / 2 + DIODE_OPENING / 2  # analog column width
+HALF_DIGGCOL_W = PIXEL_W - ANALOGCOL_W  # half digital column width
+DDIGCOL_W = 2 * HALF_DIGGCOL_W  # double digital column width
+PIXEL_MATRIX_BLOCK_W = (
+    TILE_W - POWER_SWITCHES_W
+)  # pixel matrix block width; must include isolations
+NR_OF_DCOL_DEC = (PIXEL_MATRIX_BLOCK_W - 2 * (BIAS_LINES_WIDTH / 2)) / (DCOL_W)
 NR_OF_DCOL_INT = math.floor(NR_OF_DCOL_DEC)
 MATRIX_SENSITIVE_W = NR_OF_DCOL_INT * DCOL_W
-MATRIX_W = MATRIX_SENSITIVE_W + 2 * (
-    BIAS_LINES_WIDTH / 2
-)  # bias lines are part of matrix
-PERIPHERY_W = MATRIX_W
-SPACE_FOR_ISOLATIONS_W = (
-    TILE_W - PERIPHERY_W - POWER_STRIPE_W
-)  # not exactly sure where these isolations will be, but this is its space
+MATRIX_SPACE_FOR_ISOLATIONS_W = PIXEL_MATRIX_BLOCK_W - MATRIX_SENSITIVE_W
 
-# Height
-TILE_H_PERIPHERALS = BIASING_H + PERIPHERY_H + PADS_H
-NR_OF_ROWS_DEC = (
-    TILE_H - TILE_H_PERIPHERALS - CHIPRINGEDGE_TO_CORE
-) / PIXEL_H  # only 1 CHIPRINGEDGE_TO_CORE as PADS already has the other
+PIXEL_MATRIX_BLOCK_H = TILE_H - (BIASING_H + PERIPHERY_H)
+NR_OF_ROWS_DEC = PIXEL_MATRIX_BLOCK_H / PIXEL_H
 NR_OF_ROWS_INT = math.floor(NR_OF_ROWS_DEC)
-SPACE_FOR_ISOLATIONS_H = (
-    NR_OF_ROWS_DEC - NR_OF_ROWS_INT
-) * PIXEL_H  # not exactly sure where these isolations will be, but this is its space
 MATRIX_SENSITIVE_H = NR_OF_ROWS_INT * PIXEL_H
-MATRIX_H = NR_OF_ROWS_INT * PIXEL_H  # + ISOLATION?
+MATRIX_SPACE_FOR_ISOLATIONS_H = PIXEL_MATRIX_BLOCK_H - MATRIX_SENSITIVE_H
 
 ROW_ADDR_BITWIDTH = 1 + 9  # 20231003; fixed to max 512 rows
 NR_OF_PINS_PER_DCOL = 16  # 20231003; fixed by architecture
 # NR_OF_PINS_PER_DCOL_CONFIG # 20231003; missing config pins over the digital double column + ubias !
 DCOL_PIN_SPACING = DDIGCOL_W / NR_OF_PINS_PER_DCOL
 
+# stitched bacbone
+SBB_H = TILE_H - PERIPHERY_H
+
+# stitched backbone
+POWER_SWITCHES_H = TILE_H - PERIPHERY_H
+
+# periphery
+PERIPHERY_TOP_W = PIXEL_MATRIX_BLOCK_W
+PERIPHERY_BOT_W = (
+    PIXEL_MATRIX_BLOCK_W - 2 * PADS_W
+)  # 20231127 attempting 100um T-shape periphery
+
 # Areas & sensitivity calculations
 AREA_RSU = RSU_W * RSU_H
 AREA_TILE = TILE_W * TILE_H
 AREA_SENSITIVE_MATRIX = (
-    MATRIX_SENSITIVE_W * MATRIX_SENSITIVE_H + MATRIX_SENSITIVE_H * POWER_STRIPE_W
+    MATRIX_SENSITIVE_W
+    * MATRIX_SENSITIVE_H
+    # + MATRIX_SENSITIVE_H * POWER_SWITCHES_W # the area underneath the matrix can be made sensitive
 )
 
 SENSITIVE_TILE_PERC = 100 * AREA_SENSITIVE_MATRIX / AREA_TILE
@@ -74,17 +85,27 @@ out_str = [
     f"\n# DIODE_OPENING                       : '{DIODE_OPENING}'",
     f"\n# PIXEL_H                             : '{PIXEL_H}'",
     f"\n# PIXEL_W                             : '{PIXEL_W}'",
+    f"\n# SBB_H                               : '{SBB_H}'",
     f"\n# SBB_W                               : '{SBB_W}'",
     f"\n# TILE_W                              : '{TILE_W}'",
     f"\n# TILE_H                              : '{TILE_H}'",
-    f"\n# MATRIX_W                            : '{MATRIX_W}'",
-    f"\n# MATRIX_H                            : '{MATRIX_H}'",
+    f"\n# PIXEL_MATRIX_BLOCK_W                : '{PIXEL_MATRIX_BLOCK_W}'",
+    f"\n# PIXEL_MATRIX_BLOCK_H                : '{PIXEL_MATRIX_BLOCK_H}'",
     f"\n# MATRIX_SENSITIVE_W                  : '{MATRIX_SENSITIVE_W}'",
-    f"\n# POWER_STRIPE_W                      : '{POWER_STRIPE_W}'",
+    f"\n# MATRIX_SENSITIVE_H                  : '{MATRIX_SENSITIVE_H}'",
+    f"\n# MATRIX_SPACE_FOR_ISOLATIONS_W       : '{MATRIX_SPACE_FOR_ISOLATIONS_W}'",
+    f"\n# MATRIX_SPACE_FOR_ISOLATIONS_H       : '{MATRIX_SPACE_FOR_ISOLATIONS_H}'",
+    f"\n# POWER_SWITCHES_W                    : '{POWER_SWITCHES_W}'",
+    f"\n# POWER_SWITCHES_H                    : '{POWER_SWITCHES_H}'",
     f"\n# BIAS_LINES_WIDTH                    : '{BIAS_LINES_WIDTH}'",
+    f"\n# BIASING_W                           : '{BIASING_W}'",
     f"\n# BIASING_H                           : '{BIASING_H}'",
+    f"\n# PADS_W                              : '{PADS_W}'",
     f"\n# PADS_H                              : '{PADS_H}'",
-    f"\n# PERIPHERY_W                         : '{PERIPHERY_W}'",
+    f"\n# PERIPHERY_TOP_H                     : '{PERIPHERY_TOP_H}'",
+    f"\n# PERIPHERY_TOP_W                     : '{PERIPHERY_TOP_W}'",
+    f"\n# PERIPHERY_BOT_H                     : '{PERIPHERY_BOT_H}'",
+    f"\n# PERIPHERY_BOT_W                     : '{PERIPHERY_BOT_W}'",
     f"\n# PERIPHERY_H                         : '{PERIPHERY_H}'",
     f"\n# DCOL_W                              : '{DCOL_W}'",
     f"\n# ANALOGCOL_W                         : '{ANALOGCOL_W}'",
@@ -94,8 +115,6 @@ out_str = [
     f"\n# NR_OF_ROWS_DEC                      : '{NR_OF_ROWS_DEC}'",
     f"\n# NR_OF_ROWS_INT                      : '{NR_OF_ROWS_INT}'",
     f"\n# DCOL_PIN_SPACING                    : '{DCOL_PIN_SPACING}'",
-    f"\n# SPACE_FOR_ISOLATIONS_W              : '{SPACE_FOR_ISOLATIONS_W}'",
-    f"\n# SPACE_FOR_ISOLATIONS_H              : '{SPACE_FOR_ISOLATIONS_H}'",
     f"\n# ROW_ADDR_BITWIDTH                   : '{ROW_ADDR_BITWIDTH}'",
     f"\n# AREA_TILE                           : '{AREA_TILE}'",
     f"\n# AREA_RSU                            : '{AREA_RSU}'",
