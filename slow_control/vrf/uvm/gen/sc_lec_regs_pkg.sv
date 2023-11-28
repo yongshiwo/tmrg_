@@ -151,48 +151,31 @@ package sc_lec_regs_pkg;
 
         virtual function void build();
             this.default_map = create_map("reg_map", 0, 2, UVM_NO_ENDIAN);
-<<<<<<< HEAD
-            this.data_router_4_0_cfg = sc_lec__data_router_4_0_cfg::type_id::create("data_router_4_0_cfg");
-            this.data_router_4_0_cfg.configure(this);
-
-            this.data_router_4_0_cfg.build();
-            this.default_map.add_reg(this.data_router_4_0_cfg, ('h0>>1));
-            this.data_router_5_cfg = sc_lec__data_router_5_cfg::type_id::create("data_router_5_cfg");
-            this.data_router_5_cfg.configure(this);
-
-            this.data_router_5_cfg.build();
-            this.default_map.add_reg(this.data_router_5_cfg, ('h2>>1));
-=======
             this.data_router_10G_mode_mux_cfg = sc_lec__data_router_10G_mode_mux_cfg::type_id::create("data_router_10G_mode_mux_cfg");
             this.data_router_10G_mode_mux_cfg.configure(this);
 
             this.data_router_10G_mode_mux_cfg.build();
-            this.default_map.add_reg(this.data_router_10G_mode_mux_cfg, 'h0);
+            this.default_map.add_reg(this.data_router_10G_mode_mux_cfg, ('h0>>1));
             this.data_router_5G_mode_mux_4_0_cfg = sc_lec__data_router_5G_mode_mux_4_0_cfg::type_id::create("data_router_5G_mode_mux_4_0_cfg");
             this.data_router_5G_mode_mux_4_0_cfg.configure(this);
 
             this.data_router_5G_mode_mux_4_0_cfg.build();
-            this.default_map.add_reg(this.data_router_5G_mode_mux_4_0_cfg, 'h2);
+            this.default_map.add_reg(this.data_router_5G_mode_mux_4_0_cfg, ('h2>>1));
             this.data_router_5G_mode_mux_7_5_cfg = sc_lec__data_router_5G_mode_mux_7_5_cfg::type_id::create("data_router_5G_mode_mux_7_5_cfg");
             this.data_router_5G_mode_mux_7_5_cfg.configure(this);
 
             this.data_router_5G_mode_mux_7_5_cfg.build();
-            this.default_map.add_reg(this.data_router_5G_mode_mux_7_5_cfg, 'h4);
+            this.default_map.add_reg(this.data_router_5G_mode_mux_7_5_cfg, ('h4>>1));
             this.data_router_cfg = sc_lec__data_router_cfg::type_id::create("data_router_cfg");
             this.data_router_cfg.configure(this);
 
             this.data_router_cfg.build();
-            this.default_map.add_reg(this.data_router_cfg, 'h6);
->>>>>>> 5031af4be4b0d3d77ce9b370a60ff76d0354ee20
+            this.default_map.add_reg(this.data_router_cfg, ('h6>>1));
             this.timeout_wdg_cfg = sc_lec__timeout_wdg_cfg::type_id::create("timeout_wdg_cfg");
             this.timeout_wdg_cfg.configure(this);
 
             this.timeout_wdg_cfg.build();
-<<<<<<< HEAD
-            this.default_map.add_reg(this.timeout_wdg_cfg, ('h4>>1));
-=======
-            this.default_map.add_reg(this.timeout_wdg_cfg, 'h8);
->>>>>>> 5031af4be4b0d3d77ce9b370a60ff76d0354ee20
+            this.default_map.add_reg(this.timeout_wdg_cfg, ('h8>>1));
         endfunction : build
     endclass : sc_lec
 
