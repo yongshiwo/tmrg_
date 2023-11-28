@@ -242,7 +242,7 @@ module lec_core (
   );
 
   //////////////////////////////////////////////////////////////////
-  // slow control
+  // slow control definitions
   wire lec_scclk;
   wire lec_scrd;
   wire [5:0] dagg_scrd;
@@ -250,7 +250,18 @@ module lec_core (
   wire or_of_dagg_scrd, or_of_hsch_scrd;
   assign or_of_dagg_scrd = |dagg_scrd;
   assign or_of_hsch_scrd = |hsch_scrd;
-  assign lec_scrd = t_sbb_scrd || b_sbb_scrd || or_of_dagg_scrd || or_of_hsch_scrd;
+
+
+  // ////////////////////////////////////////////////////////////////
+  // sc_endpoint - carbon copy from mosaix_rtl/slow_control/rtl/gen/sc_lec_endpoint_inst.svh
+  `include "sc_lec_endpoint_inst.svh"
+
+  assign sc_lec_address = {4'd13, 1'b1, 3'b000, 1'b1};
+  assign sc_lec_bcast_address = {4'd13, 1'b0, 3'b000, 1'b1};
+  assign sc_lec_bcast_enable = 1'b0;
+  assign sc_lec_clk = lec_scclk;
+  assign sc_lec_rst = rst_d[0];
+  assign sc_lec_wr = lec_scwr;
 
   slow_control_phy #(
       .IDLE_SIZE(8)
@@ -264,16 +275,7 @@ module lec_core (
       .rd_i(lec_scrd)  // NRZ response data from endpoint. this must be manchester encoded
   );
 
-  // ////////////////////////////////////////////////////////////////
-  // sc_endpoint - carbon copy from mosaix_rtl/slow_control/rtl/gen/sc_lec_endpoint_inst.svh
-  `include "sc_lec_endpoint_inst.svh"
-
-  assign sc_lec_address = {4'd13, 1'b1, 3'b000, 1'b1};
-  assign sc_lec_bcast_address = {4'd13, 1'b0, 3'b000, 1'b1};
-  assign sc_lec_bcast_enable = 1'b0;
-  assign sc_lec_clk = lec_scclk;
-  assign sc_lec_rst = rst_d[0];
-  assign sc_lec_wr = lec_scwr;
+  assign lec_scrd = t_sbb_scrd || b_sbb_scrd || or_of_dagg_scrd || or_of_hsch_scrd || sc_lec_rd;
 
   // ////////////////////////////////////////////////////////////////
   // data signal definitions
@@ -387,24 +389,42 @@ module lec_core (
   endgenerate
 
   data_router data_router (
-      .group0_mux_i (cfg_rw_data_router_4_0_cfg__mux0),
-      .group1_mux_i (cfg_rw_data_router_4_0_cfg__mux1),
-      .group2_mux_i (cfg_rw_data_router_4_0_cfg__mux2),
-      .group3_mux_i (cfg_rw_data_router_4_0_cfg__mux3),
-      .group4_mux_i (cfg_rw_data_router_4_0_cfg__mux4),
-      .group5_mux_i (cfg_rw_data_router_5_cfg__mux5),
-      .data_group0_i(data_group[0]),
-      .data_group1_i(data_group[1]),
-      .data_group2_i(data_group[2]),
-      .data_group3_i(data_group[3]),
-      .data_group4_i(data_group[4]),
-      .data_group5_i(data_group[5]),
-      .data_group0_o(data_group_routed[0][95:0]),
-      .data_group1_o(data_group_routed[1][95:0]),
-      .data_group2_o(data_group_routed[2][95:0]),
-      .data_group3_o(data_group_routed[3][95:0]),
-      .data_group4_o(data_group_routed[4][95:0]),
-      .data_group5_o(data_group_routed[5][95:0])
+      .mux_80Mbs_2bit_i(cfg_rw_data_router_cfg__mux_80Mbs_2bit),
+      .mux_40Mbs_1bit_i(cfg_rw_data_router_cfg__mux_40Mbs_1bit),
+      .onchip_speed_mode_i(cfg_rw_data_router_cfg__onchip_speed),
+      .uplink_mode_10G_i(cfg_rw_data_router_cfg__uplink_mode_10G),
+      .mux_10G_uplink0_i(cfg_rw_data_router_10G_mode_mux_cfg__uplink0),
+      .mux_10G_uplink1_i(cfg_rw_data_router_10G_mode_mux_cfg__uplink1),
+      .mux_10G_uplink2_i(cfg_rw_data_router_10G_mode_mux_cfg__uplink2),
+      .mux_10G_uplink3_i(cfg_rw_data_router_10G_mode_mux_cfg__uplink3),
+      .mux_10G_uplink4_i(cfg_rw_data_router_10G_mode_mux_cfg__uplink4),
+      .mux_10G_uplink5_i(cfg_rw_data_router_10G_mode_mux_cfg__uplink5),
+      .mux_10G_uplink6_i(cfg_rw_data_router_10G_mode_mux_cfg__uplink6),
+      .mux_10G_uplink7_i(cfg_rw_data_router_10G_mode_mux_cfg__uplink7),
+      .mux_5G_uplink0_i(cfg_rw_data_router_5G_mode_mux_4_0_cfg__uplink0),
+      .mux_5G_uplink1_i(cfg_rw_data_router_5G_mode_mux_4_0_cfg__uplink1),
+      .mux_5G_uplink2_i(cfg_rw_data_router_5G_mode_mux_4_0_cfg__uplink2),
+      .mux_5G_uplink3_i(cfg_rw_data_router_5G_mode_mux_4_0_cfg__uplink3),
+      .mux_5G_uplink4_i(cfg_rw_data_router_5G_mode_mux_4_0_cfg__uplink4),
+      .mux_5G_uplink5_i(cfg_rw_data_router_5G_mode_mux_7_5_cfg__uplink5),
+      .mux_5G_uplink6_i(cfg_rw_data_router_5G_mode_mux_7_5_cfg__uplink6),
+      .mux_5G_uplink7_i(cfg_rw_data_router_5G_mode_mux_7_5_cfg__uplink7),
+
+      .data_raw0_i(data_group[0]),
+      .data_raw1_i(data_group[1]),
+      .data_raw2_i(data_group[2]),
+      .data_raw3_i(data_group[3]),
+      .data_raw4_i(data_group[4]),
+      .data_raw5_i(data_group[5]),
+
+      .data_uplink0_o(data_group_routed[0]),
+      .data_uplink1_o(data_group_routed[1]),
+      .data_uplink2_o(data_group_routed[2]),
+      .data_uplink3_o(data_group_routed[3]),
+      .data_uplink4_o(data_group_routed[4]),
+      .data_uplink5_o(data_group_routed[5]),
+      .data_uplink6_o(data_group_routed[6]),
+      .data_uplink7_o(data_group_routed[7])
   );
 
   generate

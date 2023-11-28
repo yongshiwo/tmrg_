@@ -281,6 +281,8 @@ module sanity_test;
         force dut.lec_core_inst.gen_hsch[3].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_core_inst.gen_hsch[3].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
         force dut.lec_core_inst.gen_hsch[4].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_core_inst.gen_hsch[4].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
         force dut.lec_core_inst.gen_hsch[5].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_core_inst.gen_hsch[5].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
+        force dut.lec_core_inst.gen_hsch[6].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_core_inst.gen_hsch[6].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
+        force dut.lec_core_inst.gen_hsch[7].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_core_inst.gen_hsch[7].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
       end
     join
     fork
@@ -293,6 +295,8 @@ module sanity_test;
         force dut.lec_core_inst.gen_hsch[3].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_dll_w = dut.lec_core_inst.gen_hsch[3].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_dll_w;
         force dut.lec_core_inst.gen_hsch[4].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_dll_w = dut.lec_core_inst.gen_hsch[4].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_dll_w;
         force dut.lec_core_inst.gen_hsch[5].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_dll_w = dut.lec_core_inst.gen_hsch[5].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_dll_w;
+        force dut.lec_core_inst.gen_hsch[6].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_dll_w = dut.lec_core_inst.gen_hsch[6].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_dll_w;
+        force dut.lec_core_inst.gen_hsch[7].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_dll_w = dut.lec_core_inst.gen_hsch[7].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_dll_w;
       end
     join
     #3us;
@@ -321,7 +325,7 @@ module sanity_test;
 
 
   generate
-    for (genvar i = 0; i < 8; i++) begin : g_data_avail
+    for (genvar i = 0; i < 6; i++) begin : g_data_avail
       initial begin
 `ifndef COMPLETE_SIM
         #2us;
@@ -335,7 +339,7 @@ module sanity_test;
   endgenerate
 
   generate
-    for (genvar i = 0; i < 8; i++) begin : g_n_data_avail
+    for (genvar i = 0; i < 6; i++) begin : g_n_data_avail
       initial begin
 `ifndef COMPLETE_SIM
         #2us;

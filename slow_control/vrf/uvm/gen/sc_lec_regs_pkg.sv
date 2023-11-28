@@ -4,47 +4,113 @@ package sc_lec_regs_pkg;
     `include "uvm_macros.svh"
     import uvm_pkg::*;
     
-    // Reg - sc_lec::data_router_4_0_cfg
-    class sc_lec__data_router_4_0_cfg extends uvm_reg;
-        `uvm_object_utils(sc_lec__data_router_4_0_cfg)
-        rand uvm_reg_field mux0;
-        rand uvm_reg_field mux1;
-        rand uvm_reg_field mux2;
-        rand uvm_reg_field mux3;
-        rand uvm_reg_field mux4;
+    // Reg - sc_lec::data_router_10G_mode_mux_cfg
+    class sc_lec__data_router_10G_mode_mux_cfg extends uvm_reg;
+        `uvm_object_utils(sc_lec__data_router_10G_mode_mux_cfg)
+        rand uvm_reg_field uplink0;
+        rand uvm_reg_field uplink1;
+        rand uvm_reg_field uplink2;
+        rand uvm_reg_field uplink3;
+        rand uvm_reg_field uplink4;
+        rand uvm_reg_field uplink5;
+        rand uvm_reg_field uplink6;
+        rand uvm_reg_field uplink7;
 
-        function new(string name = "sc_lec__data_router_4_0_cfg");
+        function new(string name = "sc_lec__data_router_10G_mode_mux_cfg");
             super.new(name, 16, UVM_NO_COVERAGE);
         endfunction : new
 
         virtual function void build();
-            this.mux0 = uvm_reg_field::type_id::create("mux0");
-            this.mux0.configure(this, 3, 0, "RW", 0, 'h0, 1, 1, 0);
-            this.mux1 = uvm_reg_field::type_id::create("mux1");
-            this.mux1.configure(this, 3, 3, "RW", 0, 'h1, 1, 1, 0);
-            this.mux2 = uvm_reg_field::type_id::create("mux2");
-            this.mux2.configure(this, 3, 6, "RW", 0, 'h2, 1, 1, 0);
-            this.mux3 = uvm_reg_field::type_id::create("mux3");
-            this.mux3.configure(this, 3, 9, "RW", 0, 'h3, 1, 1, 0);
-            this.mux4 = uvm_reg_field::type_id::create("mux4");
-            this.mux4.configure(this, 3, 12, "RW", 0, 'h4, 1, 1, 0);
+            this.uplink0 = uvm_reg_field::type_id::create("uplink0");
+            this.uplink0.configure(this, 2, 0, "RW", 0, 'h0, 1, 1, 0);
+            this.uplink1 = uvm_reg_field::type_id::create("uplink1");
+            this.uplink1.configure(this, 2, 2, "RW", 0, 'h1, 1, 1, 0);
+            this.uplink2 = uvm_reg_field::type_id::create("uplink2");
+            this.uplink2.configure(this, 2, 4, "RW", 0, 'h2, 1, 1, 0);
+            this.uplink3 = uvm_reg_field::type_id::create("uplink3");
+            this.uplink3.configure(this, 2, 6, "RW", 0, 'h3, 1, 1, 0);
+            this.uplink4 = uvm_reg_field::type_id::create("uplink4");
+            this.uplink4.configure(this, 2, 8, "RW", 0, 'h0, 1, 1, 0);
+            this.uplink5 = uvm_reg_field::type_id::create("uplink5");
+            this.uplink5.configure(this, 2, 10, "RW", 0, 'h1, 1, 1, 0);
+            this.uplink6 = uvm_reg_field::type_id::create("uplink6");
+            this.uplink6.configure(this, 2, 12, "RW", 0, 'h2, 1, 1, 0);
+            this.uplink7 = uvm_reg_field::type_id::create("uplink7");
+            this.uplink7.configure(this, 2, 14, "RW", 0, 'h3, 1, 1, 0);
         endfunction : build
-    endclass : sc_lec__data_router_4_0_cfg
+    endclass : sc_lec__data_router_10G_mode_mux_cfg
 
-    // Reg - sc_lec::data_router_5_cfg
-    class sc_lec__data_router_5_cfg extends uvm_reg;
-        `uvm_object_utils(sc_lec__data_router_5_cfg)
-        rand uvm_reg_field mux5;
+    // Reg - sc_lec::data_router_5G_mode_mux_4_0_cfg
+    class sc_lec__data_router_5G_mode_mux_4_0_cfg extends uvm_reg;
+        `uvm_object_utils(sc_lec__data_router_5G_mode_mux_4_0_cfg)
+        rand uvm_reg_field uplink0;
+        rand uvm_reg_field uplink1;
+        rand uvm_reg_field uplink2;
+        rand uvm_reg_field uplink3;
+        rand uvm_reg_field uplink4;
 
-        function new(string name = "sc_lec__data_router_5_cfg");
+        function new(string name = "sc_lec__data_router_5G_mode_mux_4_0_cfg");
             super.new(name, 16, UVM_NO_COVERAGE);
         endfunction : new
 
         virtual function void build();
-            this.mux5 = uvm_reg_field::type_id::create("mux5");
-            this.mux5.configure(this, 3, 0, "RW", 0, 'h5, 1, 1, 0);
+            this.uplink0 = uvm_reg_field::type_id::create("uplink0");
+            this.uplink0.configure(this, 3, 0, "RW", 0, 'h0, 1, 1, 0);
+            this.uplink1 = uvm_reg_field::type_id::create("uplink1");
+            this.uplink1.configure(this, 3, 3, "RW", 0, 'h1, 1, 1, 0);
+            this.uplink2 = uvm_reg_field::type_id::create("uplink2");
+            this.uplink2.configure(this, 3, 6, "RW", 0, 'h2, 1, 1, 0);
+            this.uplink3 = uvm_reg_field::type_id::create("uplink3");
+            this.uplink3.configure(this, 3, 9, "RW", 0, 'h3, 1, 1, 0);
+            this.uplink4 = uvm_reg_field::type_id::create("uplink4");
+            this.uplink4.configure(this, 3, 12, "RW", 0, 'h4, 1, 1, 0);
         endfunction : build
-    endclass : sc_lec__data_router_5_cfg
+    endclass : sc_lec__data_router_5G_mode_mux_4_0_cfg
+
+    // Reg - sc_lec::data_router_5G_mode_mux_7_5_cfg
+    class sc_lec__data_router_5G_mode_mux_7_5_cfg extends uvm_reg;
+        `uvm_object_utils(sc_lec__data_router_5G_mode_mux_7_5_cfg)
+        rand uvm_reg_field uplink5;
+        rand uvm_reg_field uplink6;
+        rand uvm_reg_field uplink7;
+
+        function new(string name = "sc_lec__data_router_5G_mode_mux_7_5_cfg");
+            super.new(name, 16, UVM_NO_COVERAGE);
+        endfunction : new
+
+        virtual function void build();
+            this.uplink5 = uvm_reg_field::type_id::create("uplink5");
+            this.uplink5.configure(this, 3, 0, "RW", 0, 'h5, 1, 1, 0);
+            this.uplink6 = uvm_reg_field::type_id::create("uplink6");
+            this.uplink6.configure(this, 3, 3, "RW", 0, 'h7, 1, 1, 0);
+            this.uplink7 = uvm_reg_field::type_id::create("uplink7");
+            this.uplink7.configure(this, 3, 6, "RW", 0, 'h7, 1, 1, 0);
+        endfunction : build
+    endclass : sc_lec__data_router_5G_mode_mux_7_5_cfg
+
+    // Reg - sc_lec::data_router_cfg
+    class sc_lec__data_router_cfg extends uvm_reg;
+        `uvm_object_utils(sc_lec__data_router_cfg)
+        rand uvm_reg_field mux_80Mbs_2bit;
+        rand uvm_reg_field mux_40Mbs_1bit;
+        rand uvm_reg_field onchip_speed;
+        rand uvm_reg_field uplink_mode_10G;
+
+        function new(string name = "sc_lec__data_router_cfg");
+            super.new(name, 16, UVM_NO_COVERAGE);
+        endfunction : new
+
+        virtual function void build();
+            this.mux_80Mbs_2bit = uvm_reg_field::type_id::create("mux_80Mbs_2bit");
+            this.mux_80Mbs_2bit.configure(this, 1, 0, "RW", 0, 'h0, 1, 1, 0);
+            this.mux_40Mbs_1bit = uvm_reg_field::type_id::create("mux_40Mbs_1bit");
+            this.mux_40Mbs_1bit.configure(this, 2, 1, "RW", 0, 'h0, 1, 1, 0);
+            this.onchip_speed = uvm_reg_field::type_id::create("onchip_speed");
+            this.onchip_speed.configure(this, 2, 3, "RW", 0, 'h2, 1, 1, 0);
+            this.uplink_mode_10G = uvm_reg_field::type_id::create("uplink_mode_10G");
+            this.uplink_mode_10G.configure(this, 1, 5, "RW", 0, 'h0, 1, 1, 0);
+        endfunction : build
+    endclass : sc_lec__data_router_cfg
 
     // Reg - sc_lec::timeout_wdg_cfg
     class sc_lec__timeout_wdg_cfg extends uvm_reg;
@@ -73,8 +139,10 @@ package sc_lec_regs_pkg;
     // Addrmap - sc_lec
     class sc_lec extends uvm_reg_block;
         `uvm_object_utils(sc_lec)
-        rand sc_lec__data_router_4_0_cfg data_router_4_0_cfg;
-        rand sc_lec__data_router_5_cfg data_router_5_cfg;
+        rand sc_lec__data_router_10G_mode_mux_cfg data_router_10G_mode_mux_cfg;
+        rand sc_lec__data_router_5G_mode_mux_4_0_cfg data_router_5G_mode_mux_4_0_cfg;
+        rand sc_lec__data_router_5G_mode_mux_7_5_cfg data_router_5G_mode_mux_7_5_cfg;
+        rand sc_lec__data_router_cfg data_router_cfg;
         rand sc_lec__timeout_wdg_cfg timeout_wdg_cfg;
 
         function new(string name = "sc_lec");
@@ -83,21 +151,31 @@ package sc_lec_regs_pkg;
 
         virtual function void build();
             this.default_map = create_map("reg_map", 0, 2, UVM_NO_ENDIAN);
-            this.data_router_4_0_cfg = sc_lec__data_router_4_0_cfg::type_id::create("data_router_4_0_cfg");
-            this.data_router_4_0_cfg.configure(this);
+            this.data_router_10G_mode_mux_cfg = sc_lec__data_router_10G_mode_mux_cfg::type_id::create("data_router_10G_mode_mux_cfg");
+            this.data_router_10G_mode_mux_cfg.configure(this);
 
-            this.data_router_4_0_cfg.build();
-            this.default_map.add_reg(this.data_router_4_0_cfg, 'h0);
-            this.data_router_5_cfg = sc_lec__data_router_5_cfg::type_id::create("data_router_5_cfg");
-            this.data_router_5_cfg.configure(this);
+            this.data_router_10G_mode_mux_cfg.build();
+            this.default_map.add_reg(this.data_router_10G_mode_mux_cfg, 'h0);
+            this.data_router_5G_mode_mux_4_0_cfg = sc_lec__data_router_5G_mode_mux_4_0_cfg::type_id::create("data_router_5G_mode_mux_4_0_cfg");
+            this.data_router_5G_mode_mux_4_0_cfg.configure(this);
 
-            this.data_router_5_cfg.build();
-            this.default_map.add_reg(this.data_router_5_cfg, 'h2);
+            this.data_router_5G_mode_mux_4_0_cfg.build();
+            this.default_map.add_reg(this.data_router_5G_mode_mux_4_0_cfg, 'h2);
+            this.data_router_5G_mode_mux_7_5_cfg = sc_lec__data_router_5G_mode_mux_7_5_cfg::type_id::create("data_router_5G_mode_mux_7_5_cfg");
+            this.data_router_5G_mode_mux_7_5_cfg.configure(this);
+
+            this.data_router_5G_mode_mux_7_5_cfg.build();
+            this.default_map.add_reg(this.data_router_5G_mode_mux_7_5_cfg, 'h4);
+            this.data_router_cfg = sc_lec__data_router_cfg::type_id::create("data_router_cfg");
+            this.data_router_cfg.configure(this);
+
+            this.data_router_cfg.build();
+            this.default_map.add_reg(this.data_router_cfg, 'h6);
             this.timeout_wdg_cfg = sc_lec__timeout_wdg_cfg::type_id::create("timeout_wdg_cfg");
             this.timeout_wdg_cfg.configure(this);
 
             this.timeout_wdg_cfg.build();
-            this.default_map.add_reg(this.timeout_wdg_cfg, 'h4);
+            this.default_map.add_reg(this.timeout_wdg_cfg, 'h8);
         endfunction : build
     endclass : sc_lec
 

@@ -72,6 +72,9 @@ What can be configured by switches:
     - 10.24 Gb/s: two **24 x 4 bits @40MHz** data groups are combined into **48 x 4 bits @40MHz** data group
   - Assigning data groups to available Hi Speed channels
 
+### RTL description
+![](figures/lec_data_router_rtl_diagram.png)
+
 ## FEC5 vs FEC12
 
 ### Measurements
