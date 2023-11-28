@@ -19,7 +19,7 @@ Protocol case scenarios and words sent:
 
 - The full frame counter will be send periodically: |READOUT_STATUS_1|READOUT_STATUS_2|READOUT_STATUS_3|IDLE|.
 
-- In the eventuality of an error (Frames dropped, overflow in frame FIFO...), a READOUT_STATUS will be send immediately after the Tile_Trailer: |Tile_Trailer(ErrorCode)|READOUT_STATUS_1|READOUT_STATUS_2|READOUT_STATUS_3|IDLE|.
+- In the eventuality of an error (Frames dropped, overflow in frame FIFO...), a READOUT_STATUS will be send after the Tile_Trailer: |Tile_Trailer(ErrorCode)|READOUT_STATUS_1|READOUT_STATUS_2|READOUT_STATUS_3|IDLE|.
 
 ### Open question 1: ErrorFlags definition
 
@@ -44,6 +44,8 @@ To be defined under which conditions (internal counterm, when FIFOs are empty...
 IDLE word still need to be defined to have the required transitions for the left endcap and reduce the power consumption as much as possible.
 
 ## TRU top module (inputs/outputs)
+The Readout process has the following pin-out:
+    ![](./figures/readout_periphery/TRU_top.png)
 
 ## FSM specifications
 
