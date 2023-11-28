@@ -42,11 +42,11 @@
     .cfg_ro_ro_6__f (cfg_ro_ro_6__f),
     .cfg_ro_ro_7__f (cfg_ro_ro_7__f),
     .cfg_ro_ro_8__f (cfg_ro_ro_8__f),
-    .slow_control_address       (pm_tile_address),
-    .slow_control_bcast_address (pm_tile_bcast_address),
-    .slow_control_bcast_enable  (pm_tile_bcast_enable),
-    .slow_control_clk           (pm_tile_clk),
-    .slow_control_rst           (pm_tile_rst),
-    .slow_control_wr            (pm_tile_wr),
-    .slow_control_rd            (pm_tile_rd)
+    .slow_control_address_i       (pm_tile_address),
+    .slow_control_bcast_address_i (pm_tile_bcast_address),
+    .slow_control_bcast_enable_i  (pm_tile_bcast_enable),
+    .slow_control_clk_i           (pm_tile_clk),
+    .slow_control_rst_i           (pm_tile_rst),
+    .slow_control_wr_i            (pm_tile_wr),
+    .slow_control_rd_o            (pm_tile_rd)
   );

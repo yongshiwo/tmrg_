@@ -13,8 +13,8 @@ module sc_lec_regs (
   output logic [4:0] cfg_rw_timeout_wdg_cfg__timeout_cnt_lock_gwt,
   output logic [8:0] cfg_rw_timeout_wdg_cfg__timeout_cnt_lock_dagg,
 
-  input  logic clk,
-  input  logic rst,
+  input  logic clk_i,
+  input  logic rst_i,
   input  logic wen_i,
   input  logic [6:0] adr_i,
   input  logic [15:0] dat_i,
@@ -41,8 +41,8 @@ module sc_lec_regs (
   assign cfg_rw_data_router_4_0_cfg__mux3 = reg_data_router_4_0_cfg_q[11:9];
   assign cfg_rw_data_router_4_0_cfg__mux4 = reg_data_router_4_0_cfg_q[14:12];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_data_router_4_0_cfg_q <= reg_data_router_4_0_cfg_rst;
     end else begin
       reg_data_router_4_0_cfg_q <= reg_data_router_4_0_cfg_wen ? dat_i[14:0] : reg_data_router_4_0_cfg_q;
@@ -62,8 +62,8 @@ module sc_lec_regs (
 
   assign cfg_rw_data_router_5_cfg__mux5 = reg_data_router_5_cfg_q[2:0];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_data_router_5_cfg_q <= reg_data_router_5_cfg_rst;
     end else begin
       reg_data_router_5_cfg_q <= reg_data_router_5_cfg_wen ? dat_i[2:0] : reg_data_router_5_cfg_q;
@@ -89,8 +89,8 @@ module sc_lec_regs (
   assign cfg_rw_timeout_wdg_cfg__timeout_cnt_lock_gwt = reg_timeout_wdg_cfg_q[6:2];
   assign cfg_rw_timeout_wdg_cfg__timeout_cnt_lock_dagg = reg_timeout_wdg_cfg_q[15:7];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_timeout_wdg_cfg_q <= reg_timeout_wdg_cfg_rst;
     end else begin
       reg_timeout_wdg_cfg_q <= reg_timeout_wdg_cfg_wen ? dat_i[15:0] : reg_timeout_wdg_cfg_q;
