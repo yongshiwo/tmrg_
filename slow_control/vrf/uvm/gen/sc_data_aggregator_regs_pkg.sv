@@ -439,127 +439,127 @@ package sc_data_aggregator_regs_pkg;
             this.enable_channel_16_1_cfg.configure(this);
 
             this.enable_channel_16_1_cfg.build();
-            this.default_map.add_reg(this.enable_channel_16_1_cfg, 'h0);
+            this.default_map.add_reg(this.enable_channel_16_1_cfg, ('h0>>1));
             this.enable_channel_24_17_cfg = sc_data_aggregator__enable_channel_24_17_cfg::type_id::create("enable_channel_24_17_cfg");
             this.enable_channel_24_17_cfg.configure(this);
 
             this.enable_channel_24_17_cfg.build();
-            this.default_map.add_reg(this.enable_channel_24_17_cfg, 'h2);
+            this.default_map.add_reg(this.enable_channel_24_17_cfg, ('h2>>1));
             this.track_mode_cfg = sc_data_aggregator__track_mode_cfg::type_id::create("track_mode_cfg");
             this.track_mode_cfg.configure(this);
 
             this.track_mode_cfg.build();
-            this.default_map.add_reg(this.track_mode_cfg, 'h4);
+            this.default_map.add_reg(this.track_mode_cfg, ('h4>>1));
             this.train_channel_4_1_cfg = sc_data_aggregator__train_channel_4_1_cfg::type_id::create("train_channel_4_1_cfg");
             this.train_channel_4_1_cfg.configure(this);
 
             this.train_channel_4_1_cfg.build();
-            this.default_map.add_reg(this.train_channel_4_1_cfg, 'h6);
+            this.default_map.add_reg(this.train_channel_4_1_cfg, ('h6>>1));
             this.train_channel_6_5_cfg = sc_data_aggregator__train_channel_6_5_cfg::type_id::create("train_channel_6_5_cfg");
             this.train_channel_6_5_cfg.configure(this);
 
             this.train_channel_6_5_cfg.build();
-            this.default_map.add_reg(this.train_channel_6_5_cfg, 'h8);
+            this.default_map.add_reg(this.train_channel_6_5_cfg, ('h8>>1));
             this.phase_set_lr1_cfg = sc_data_aggregator__phase_set_lr1_cfg::type_id::create("phase_set_lr1_cfg");
             this.phase_set_lr1_cfg.configure(this);
 
             this.phase_set_lr1_cfg.build();
-            this.default_map.add_reg(this.phase_set_lr1_cfg, 'ha);
+            this.default_map.add_reg(this.phase_set_lr1_cfg, ('ha>>1));
             this.phase_set_lr2_cfg = sc_data_aggregator__phase_set_lr2_cfg::type_id::create("phase_set_lr2_cfg");
             this.phase_set_lr2_cfg.configure(this);
 
             this.phase_set_lr2_cfg.build();
-            this.default_map.add_reg(this.phase_set_lr2_cfg, 'hc);
+            this.default_map.add_reg(this.phase_set_lr2_cfg, ('hc>>1));
             this.phase_set_lr3_cfg = sc_data_aggregator__phase_set_lr3_cfg::type_id::create("phase_set_lr3_cfg");
             this.phase_set_lr3_cfg.configure(this);
 
             this.phase_set_lr3_cfg.build();
-            this.default_map.add_reg(this.phase_set_lr3_cfg, 'he);
+            this.default_map.add_reg(this.phase_set_lr3_cfg, ('he>>1));
             this.phase_set_lr4_cfg = sc_data_aggregator__phase_set_lr4_cfg::type_id::create("phase_set_lr4_cfg");
             this.phase_set_lr4_cfg.configure(this);
 
             this.phase_set_lr4_cfg.build();
-            this.default_map.add_reg(this.phase_set_lr4_cfg, 'h10);
+            this.default_map.add_reg(this.phase_set_lr4_cfg, ('h10>>1));
             this.phase_set_lr5_cfg = sc_data_aggregator__phase_set_lr5_cfg::type_id::create("phase_set_lr5_cfg");
             this.phase_set_lr5_cfg.configure(this);
 
             this.phase_set_lr5_cfg.build();
-            this.default_map.add_reg(this.phase_set_lr5_cfg, 'h12);
+            this.default_map.add_reg(this.phase_set_lr5_cfg, ('h12>>1));
             this.phase_set_lr6_cfg = sc_data_aggregator__phase_set_lr6_cfg::type_id::create("phase_set_lr6_cfg");
             this.phase_set_lr6_cfg.configure(this);
 
             this.phase_set_lr6_cfg.build();
-            this.default_map.add_reg(this.phase_set_lr6_cfg, 'h14);
+            this.default_map.add_reg(this.phase_set_lr6_cfg, ('h14>>1));
             this.control_cfg = sc_data_aggregator__control_cfg::type_id::create("control_cfg");
             this.control_cfg.configure(this);
 
             this.control_cfg.build();
-            this.default_map.add_reg(this.control_cfg, 'h16);
+            this.default_map.add_reg(this.control_cfg, ('h16>>1));
             this.prbs_cfg = sc_data_aggregator__prbs_cfg::type_id::create("prbs_cfg");
             this.prbs_cfg.configure(this);
 
             this.prbs_cfg.build();
-            this.default_map.add_reg(this.prbs_cfg, 'h18);
+            this.default_map.add_reg(this.prbs_cfg, ('h18>>1));
             this.phase_get_lr1_status = sc_data_aggregator__phase_get_lr1_status::type_id::create("phase_get_lr1_status");
             this.phase_get_lr1_status.configure(this);
 
             this.phase_get_lr1_status.build();
-            this.default_map.add_reg(this.phase_get_lr1_status, 'h1a);
+            this.default_map.add_reg(this.phase_get_lr1_status, ('h1a>>1));
             this.phase_get_lr2_status = sc_data_aggregator__phase_get_lr2_status::type_id::create("phase_get_lr2_status");
             this.phase_get_lr2_status.configure(this);
 
             this.phase_get_lr2_status.build();
-            this.default_map.add_reg(this.phase_get_lr2_status, 'h1c);
+            this.default_map.add_reg(this.phase_get_lr2_status, ('h1c>>1));
             this.phase_get_lr3_status = sc_data_aggregator__phase_get_lr3_status::type_id::create("phase_get_lr3_status");
             this.phase_get_lr3_status.configure(this);
 
             this.phase_get_lr3_status.build();
-            this.default_map.add_reg(this.phase_get_lr3_status, 'h1e);
+            this.default_map.add_reg(this.phase_get_lr3_status, ('h1e>>1));
             this.phase_get_lr4_status = sc_data_aggregator__phase_get_lr4_status::type_id::create("phase_get_lr4_status");
             this.phase_get_lr4_status.configure(this);
 
             this.phase_get_lr4_status.build();
-            this.default_map.add_reg(this.phase_get_lr4_status, 'h20);
+            this.default_map.add_reg(this.phase_get_lr4_status, ('h20>>1));
             this.phase_get_lr5_status = sc_data_aggregator__phase_get_lr5_status::type_id::create("phase_get_lr5_status");
             this.phase_get_lr5_status.configure(this);
 
             this.phase_get_lr5_status.build();
-            this.default_map.add_reg(this.phase_get_lr5_status, 'h22);
+            this.default_map.add_reg(this.phase_get_lr5_status, ('h22>>1));
             this.phase_get_lr6_status = sc_data_aggregator__phase_get_lr6_status::type_id::create("phase_get_lr6_status");
             this.phase_get_lr6_status.configure(this);
 
             this.phase_get_lr6_status.build();
-            this.default_map.add_reg(this.phase_get_lr6_status, 'h24);
+            this.default_map.add_reg(this.phase_get_lr6_status, ('h24>>1));
             this.lock_16_1_status = sc_data_aggregator__lock_16_1_status::type_id::create("lock_16_1_status");
             this.lock_16_1_status.configure(this);
 
             this.lock_16_1_status.build();
-            this.default_map.add_reg(this.lock_16_1_status, 'h26);
+            this.default_map.add_reg(this.lock_16_1_status, ('h26>>1));
             this.lock_24_17_status_status = sc_data_aggregator__lock_24_17_status_status::type_id::create("lock_24_17_status_status");
             this.lock_24_17_status_status.configure(this);
 
             this.lock_24_17_status_status.build();
-            this.default_map.add_reg(this.lock_24_17_status_status, 'h28);
+            this.default_map.add_reg(this.lock_24_17_status_status, ('h28>>1));
             this.prbs_error_4_1_status = sc_data_aggregator__prbs_error_4_1_status::type_id::create("prbs_error_4_1_status");
             this.prbs_error_4_1_status.configure(this);
 
             this.prbs_error_4_1_status.build();
-            this.default_map.add_reg(this.prbs_error_4_1_status, 'h2a);
+            this.default_map.add_reg(this.prbs_error_4_1_status, ('h2a>>1));
             this.prbs_error_6_5_status = sc_data_aggregator__prbs_error_6_5_status::type_id::create("prbs_error_6_5_status");
             this.prbs_error_6_5_status.configure(this);
 
             this.prbs_error_6_5_status.build();
-            this.default_map.add_reg(this.prbs_error_6_5_status, 'h2c);
+            this.default_map.add_reg(this.prbs_error_6_5_status, ('h2c>>1));
             this.prbs_valid_24_17_status = sc_data_aggregator__prbs_valid_24_17_status::type_id::create("prbs_valid_24_17_status");
             this.prbs_valid_24_17_status.configure(this);
 
             this.prbs_valid_24_17_status.build();
-            this.default_map.add_reg(this.prbs_valid_24_17_status, 'h2e);
+            this.default_map.add_reg(this.prbs_valid_24_17_status, ('h2e>>1));
             this.prbs_valid_16_1_status = sc_data_aggregator__prbs_valid_16_1_status::type_id::create("prbs_valid_16_1_status");
             this.prbs_valid_16_1_status.configure(this);
 
             this.prbs_valid_16_1_status.build();
-            this.default_map.add_reg(this.prbs_valid_16_1_status, 'h30);
+            this.default_map.add_reg(this.prbs_valid_16_1_status, ('h30>>1));
         endfunction : build
     endclass : sc_data_aggregator
 

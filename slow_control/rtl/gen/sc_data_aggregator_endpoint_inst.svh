@@ -74,11 +74,11 @@
     .cfg_ro_prbs_error_6_5_status__lr_6_5 (cfg_ro_prbs_error_6_5_status__lr_6_5),
     .cfg_ro_prbs_valid_24_17_status__ch_24_17 (cfg_ro_prbs_valid_24_17_status__ch_24_17),
     .cfg_ro_prbs_valid_16_1_status__ch_16_1 (cfg_ro_prbs_valid_16_1_status__ch_16_1),
-    .slow_control_address       (sc_data_aggregator_address),
-    .slow_control_bcast_address (sc_data_aggregator_bcast_address),
-    .slow_control_bcast_enable  (sc_data_aggregator_bcast_enable),
-    .slow_control_clk           (sc_data_aggregator_clk),
-    .slow_control_rst           (sc_data_aggregator_rst),
-    .slow_control_wr            (sc_data_aggregator_wr),
-    .slow_control_rd            (sc_data_aggregator_rd)
+    .slow_control_address_i       (sc_data_aggregator_address),
+    .slow_control_bcast_address_i (sc_data_aggregator_bcast_address),
+    .slow_control_bcast_enable_i  (sc_data_aggregator_bcast_enable),
+    .slow_control_clk_i           (sc_data_aggregator_clk),
+    .slow_control_rst_i           (sc_data_aggregator_rst),
+    .slow_control_wr_i            (sc_data_aggregator_wr),
+    .slow_control_rd_o            (sc_data_aggregator_rd)
   );
