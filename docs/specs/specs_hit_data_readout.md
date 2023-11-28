@@ -17,29 +17,35 @@ Protocol case scenarios and words sent:
 
 - No hits: |IDLE|Empty_Frame|IDLE|
 
-- The full frame counter will be send periodically: |READOUT_STATUS_1|READOUT_STATUS_2|READOUT_STATUS_3|IDLE|.
+- The full frame counter will be send periodically: |Readout_Status_1|Readout_Status_2|Readout_Status_3|IDLE|.
 
-- In the eventuality of an error (Frames dropped, overflow in frame FIFO...), a READOUT_STATUS will be send after the Tile_Trailer: |Tile_Trailer(ErrorCode)|READOUT_STATUS_1|READOUT_STATUS_2|READOUT_STATUS_3|IDLE|.
+- In the eventuality of an error (Frames dropped, overflow in frame FIFO...), a Readout_Status will be send after the Tile_Trailer: |Tile_Trailer(ErrorCode)|Readout_Status_1|Readout_Status_2|Readout_Status_3|IDLE|.
 
-### Open question 1: ErrorFlags definition
+### Open question 1: Comparison tile header
+
+Tile header was requested to allocate the tile address. The impact in performance robustness can be seen in the following table:
+    ![](./figures/readout_periphery/Protocol_comparison_tile_header.png)
+
+
+### Open question 2: ErrorFlags definition
 
 All the possible error flags to be defined. By now, the table of error flags looks like:
     ![](./figures/readout_periphery/Protocol_error_flags.png)
 
-### Open question 1: StatusFlags definition
+### Open question 3: StatusFlags definition
 
 All the possible status flags to be defined. By now, the table of status flags looks like:
     ![](./figures/readout_periphery/Protocol_status_flags.png)
 
-### Open question 2: DataExtension
+### Open question 4: DataExtension
 
 Data extension word allocated in protocol to extend a Data word for consecutive hits in the priority encoder. When and how to send it to be defined.
 
-### Open question 3: Periodicity of full frame counter send
+### Open question 5: Periodicity of full frame counter send
 
 To be defined under which conditions (internal counterm, when FIFOs are empty...) the full frame counter must be sent.
 
-### Open question 4: IDLE word to be defined
+### Open question 6: IDLE word to be defined
 
 IDLE word still need to be defined to have the required transitions for the left endcap and reduce the power consumption as much as possible.
 
