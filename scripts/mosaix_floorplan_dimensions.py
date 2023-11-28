@@ -14,13 +14,13 @@ PIXEL_H = 20.8  # 20231022 ; z-width is 22.8um
 POWER_SWITCHES_W = 20  # 20231022 from Szymon
 SBB_W = 60  # 20231127 ; from TDR
 BIASING_H = 60  # 20231127 ; from TDR
-PADS_H = 310  # 20231128 from MOSAIX_pads/aux_tile_pads_2pads ; includes isolations
-PADS_W = 364  # 20231128 from MOSAIX_pads/aux_tile_pads_2pads ; includes isolations; 2 landing pads
+PADS_H = 364  # 20231128 from MOSAIX_pads/aux_tile_pads_2pads ; includes isolations
+PADS_W = 310  # 20231128 from MOSAIX_pads/aux_tile_pads_2pads ; includes isolations; 2 landing pads
 BIAS_LINES_WIDTH = 6  # 20231022 from Simone; M4/0.3/0.3 bias lines. on each endcap we need BIAS_LINES_WIDTH/2
 
 PERIPHERY_TOP_H = 100  # 20231127 attempting 100um T-shape periphery
 PERIPHERY_TOP_W = 0  # 20231127 attempting 100um T-shape periphery
-PERIPHERY_BOT_H = 310  # 20231127 attempting 100um T-shape periphery
+PERIPHERY_BOT_H = PADS_H  # 20231127 attempting 100um T-shape periphery
 PERIPHERY_BOT_W = 0  # 20231127 attempting 100um T-shape periphery
 PERIPHERY_H = PERIPHERY_TOP_H + PERIPHERY_BOT_H
 
