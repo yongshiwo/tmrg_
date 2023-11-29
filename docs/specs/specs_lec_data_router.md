@@ -76,6 +76,7 @@ What can be configured by switches:
 
 ### Measurements
 ![](figures/lec_fec_compare.png)
+
   - Blue curve is a FEC counter (FEC/Bits)
   - Green curve is BER (Error/Bits)
   - The FEC coding gain is calculated by comparing the first occurrence of errors with FEC.
