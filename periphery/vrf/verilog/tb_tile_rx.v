@@ -39,10 +39,17 @@ module tb_tile_rx #(
   wire   data_i_;
   assign data_i_ = data_i === 1'bx ? $urandom() : data_i;
 
+  //Variables for reading input data
+  integer num_pixel_hits[4][$];
+  integer current_frame_pixel_hits[4];
+  reg [7:0] frame_counter;
+  reg [3:0] readed_regions;
+  reg [3:0] region;
+
   // frame alignment management
-  reg  skip_cycle = 0;
+  reg skip_cycle = 0;
   wire clk40M;
-  reg  lock;
+  reg lock;
 
   tb_clkdiv tb_clkdiv_inst (
       .clk160M_i(clk160M),
@@ -138,10 +145,23 @@ module tb_tile_rx #(
 
       if (rx_msg[15:13] == MSBTileHeader) begin
         $write("[%s] MSBTileHeader  : %16b", filename_, rx_msg);
+        frame_counter = rx_msg[12:5];
         $write(" : IntgCounter : %3d", rx_msg[12:5]);
         $write(" : Empty : %4b", rx_msg[4:1]);
         $write(" : DataLost : %1b", rx_msg[0]);
         $write("\n");
+
+        //Pop current frame pixel hits for each region
+        //current_frame_pixel_hits = num_pixel_hits.pop_front();
+
+        for (int i = 0; i < 4; i = i + 1) begin
+          current_frame_pixel_hits[i] = num_pixel_hits[i].pop_front();
+          //num_pixel_hits[i].pop_front();
+        end
+
+
+        readed_regions = {4{1'b1}};
+
 
         if (rx_msg[0]) $warning("[%s] : *E* Data lost", filename_);
       end
@@ -153,6 +173,20 @@ module tb_tile_rx #(
         $write(" : Reserved : %2b", rx_msg[1:0]);
         $write("\n");
 
+
+        //Check if all regions with data were correctly sent
+        for (int j = 0; j < 4; j++) begin
+          if ((readed_regions[j] == 1'b1) && (current_frame_pixel_hits[j] > 0))
+            $error(
+                " : *E* Region [%d] for integration counter [%d] has data which was not transferred",
+                j,
+                frame_counter
+            );
+        end
+
+
+
+
         // rx_msg[1] = 0 "Frame has hits recorded"
         // rx_msg[1] = 1 "Frame empty, see bit [0] for case of frame being empty"
         // rx_msg[0] = 0 "Frame has no hits in all the reginons so no hits are transmitted"
@@ -162,9 +196,20 @@ module tb_tile_rx #(
 
       if (rx_msg[15:13] == MSBRegionHeader) begin
         $write("[%s] MSBRegionHeader: %16b", filename_, rx_msg);
-        $write(" : Region : %1d", rx_msg[12:11]);
+        region = rx_msg[12:11];
+        $write(" : Region : %1d", region);
         $write(" : Reserved : %d", rx_msg[10:0]);
         $write("\n");
+
+        //Check if current region data was sent before or not
+        if (readed_regions[region]) readed_regions[region] = 1'b0;
+        else
+          $error(
+              " : *E* Region [%d] for integration counter [%d] was sent twice",
+              region,
+              frame_counter
+          );
+
       end
 
       if (rx_msg[15] == MSBData) begin
@@ -172,6 +217,17 @@ module tb_tile_rx #(
         $write(" : Row : %3d", rx_msg[14:6]);
         $write(" : Column : %3d", rx_msg[5:0]);
         $write("\n");
+
+        //Count the number of hits transmitted for the current region
+        if (current_frame_pixel_hits[region] > 0)
+          current_frame_pixel_hits[region] = current_frame_pixel_hits[region] - 1;
+        else
+          $error(
+              " : *E* Region [%d] for integration counter [%d] sent more pixel hits than it suppose to",
+              region,
+              frame_counter
+          );
+
       end
 
     end

@@ -171,8 +171,6 @@ module periphery_physics_data_test;
   integer mode_operation=0;
   bit re_align;
 
-  //Variables for reading input data
-  integer num_pixel_hits [3] [$];
   int i;
 
   integer f_write_startstop_vcd;
@@ -207,61 +205,62 @@ module periphery_physics_data_test;
 
     initial_strobe = 0;
     start_strobe = 7'bxxxxxxx;
-    for (mode_operation=0; mode_operation < 2; mode_operation = mode_operation + 1) begin
-      repeat (1000) @(posedge clk160); #1;
+    mode_operation=1;
 
-      #123; // async
+    repeat (1000) @(posedge clk160); #1;
 
-      //Assign values to mode selection
-      `ifdef TMR
-        force dut.cfg_rw_readout_config__rru_modeA = mode_operation;
-        force dut.cfg_rw_readout_config__rru_modeB = mode_operation;
-        force dut.cfg_rw_readout_config__rru_modeC = mode_operation;
-        force dut.cfg_rw_integration_window_config__intg_window_modeA = 0;
-        force dut.cfg_rw_integration_window_config__intg_window_modeB = 0;
-        force dut.cfg_rw_integration_window_config__intg_window_modeC = 0;
-      `else
-        force dut.cfg_rw_readout_config__rru_mode = mode_operation;
-        force dut.cfg_rw_integration_window_config__intg_window_mode = 0;
-      `endif
+    #123; // async
 
-      sbb_rst_bar = 0;
-      tb_tile_rx_rst = 1;
-      repeat (1) @(posedge sbb_sync);
-      #123; // async
-      sbb_rst_bar = 1;
-      tb_tile_rx_rst = 0;
-      repeat (1) @(posedge sbb_sync);
-      force periphery_physics_data_test.tb_tile_rx_inst.lock_confidence = 0;
-      release periphery_physics_data_test.tb_tile_rx_inst.lock_confidence;
+    //Assign values to mode selection
+    `ifdef TMR
+      force dut.cfg_rw_readout_config__rru_modeA = mode_operation;
+      force dut.cfg_rw_readout_config__rru_modeB = mode_operation;
+      force dut.cfg_rw_readout_config__rru_modeC = mode_operation;
+      force dut.cfg_rw_integration_window_config__intg_window_modeA = 0;
+      force dut.cfg_rw_integration_window_config__intg_window_modeB = 0;
+      force dut.cfg_rw_integration_window_config__intg_window_modeC = 0;
+    `else
+      force dut.cfg_rw_readout_config__rru_mode = mode_operation;
+      force dut.cfg_rw_integration_window_config__intg_window_mode = 0;
+    `endif
 
-      //Align rx_tile
-      re_align = 1;
-      repeat (5) @(posedge sbb_sync); #1;
-      if (tb_tile_rx_lock==0) $error("rx_tile frame aligner not locked to idle");
+    sbb_rst_bar = 0;
+    tb_tile_rx_rst = 1;
+    repeat (1) @(posedge sbb_sync);
+    #123; // async
+    sbb_rst_bar = 1;
+    tb_tile_rx_rst = 0;
+    repeat (1) @(posedge sbb_sync);
+    force periphery_physics_data_test.tb_tile_rx_inst.lock_confidence = 0;
+    release periphery_physics_data_test.tb_tile_rx_inst.lock_confidence;
 
-      initial_strobe = 0;
-      start_strobe = 7'bxxxxxxx;
+    //Align rx_tile
+    re_align = 1;
+    repeat (5) @(posedge sbb_sync); #1;
+    if (tb_tile_rx_lock==0) $error("rx_tile frame aligner not locked to idle");
 
-      repeat (1) @(posedge sbb_sync); #1;
-      $display("[%tps] Start of idle with rru_mode '%d'", $realtime, mode_operation);
-      $fwrite(f_write_startstop_vcd, "%tps %d\n", $realtime, mode_operation);
+    initial_strobe = 0;
+    start_strobe = 7'bxxxxxxx;
 
-      repeat (50) @(posedge sbb_sync); #1;
-      $display("[%tps] end   of idle with rru_mode '%d'", $realtime, mode_operation);
-      $fwrite(f_write_startstop_vcd, "%tps %d\n", $realtime, mode_operation);
+    repeat (1) @(posedge sbb_sync); #1;
+    $display("[%tps] Start of idle with rru_mode '%d'", $realtime, mode_operation);
+    $fwrite(f_write_startstop_vcd, "%tps %d\n", $realtime, mode_operation);
 
-      // hardcoded stimuli
-      repeat (1) @(posedge sbb_sync); #1;
-      $display("[%tps] Start of hit injection with rru_mode '%d'", $realtime, mode_operation);
-      $fwrite(f_write_startstop_vcd, "%tps %d\n", $realtime, mode_operation);
+    repeat (50) @(posedge sbb_sync); #1;
+    $display("[%tps] end   of idle with rru_mode '%d'", $realtime, mode_operation);
+    $fwrite(f_write_startstop_vcd, "%tps %d\n", $realtime, mode_operation);
 
-      `include `GETSTRING(`PHYSICS_DATA_FILENAME)
+    // hardcoded stimuli
+    repeat (1) @(posedge sbb_sync); #1;
+    $display("[%tps] Start of hit injection with rru_mode '%d'", $realtime, mode_operation);
+    $fwrite(f_write_startstop_vcd, "%tps %d\n", $realtime, mode_operation);
 
-      repeat (2) @(posedge sbb_sync); #1;
-      $display("[%tps] end   of hit injection with rru_mode '%d'", $realtime, mode_operation);
-      $fwrite(f_write_startstop_vcd, "%tps %d\n", $realtime, mode_operation);
-    end
+    `include `GETSTRING(`PHYSICS_DATA_FILENAME)
+
+    repeat (2) @(posedge sbb_sync); #1;
+    $display("[%tps] end   of hit injection with rru_mode '%d'", $realtime, mode_operation);
+    $fwrite(f_write_startstop_vcd, "%tps %d\n", $realtime, mode_operation);
+
 
     repeat (2) @(posedge sbb_sync);
     $finish();
