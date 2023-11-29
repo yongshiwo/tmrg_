@@ -59,16 +59,7 @@ tests = {
     "lec": [
         {
             "dir": "left_endcap",
-            "cmd": "tmake -t compilation_test lec-vrf",
-            "simulator_options": {
-                "icarus": "-g2012",
-                "questa": "-mfcu",
-            },
-            "info": "LEC compilation test",
-        },
-        {
-            "dir": "left_endcap",
-            "cmd": "tmake -t sanity_test lec-vrf",
+            "cmd": "tmake -t sanity_test lec_rtl-vrf",
             "simulator_options": {
                 "icarus": "-g2012",
                 "questa": "-mfcu",
@@ -84,6 +75,33 @@ tests = {
             },
             "info": "GWT-PSI sanity test test",
         },
+        {
+            "dir": "left_endcap/high_speed_channel",
+            "cmd": "tmake -t compilation_test hsch_rtl-vrf",
+            "simulator_options": {
+                "icarus": "-g2012",
+                "questa": "-mfcu",
+            },
+            "info": "High-speed-channel compilation test",
+        },
+        {
+            "dir": "left_endcap/lpgbtlink",
+            "cmd": "tmake -t compilation_test lpgbtlink_tx-vrf",
+            "simulator_options": {
+                "icarus": "-g2012",
+                "questa": "-mfcu",
+            },
+            "info": "lpgbtlink-tx compilation test",
+        },
+        # missing tmr test
+    ],
+    "rec": [
+        {
+            "dir": "right_endcap",
+            "cmd": "tmake -t compilation_test rec-vrf",
+            "simulator_options": {"icarus": "-g2012", "questa": "-mfcu"},
+            "info": "REC compilation test",
+        },
         # missing tmr test
     ],
     "slow_control": [
@@ -92,40 +110,44 @@ tests = {
     + slow_control_endpoints_compilation_tests,
     "periphery": [
         {
-            "dir": "mosaix",
-            "cmd": "tmake periphery-vrf -t physics_data_test.medium",
+            "dir": "periphery",
+            "cmd": "tmake periphery-tmr-vrf -t physics_data_test.medium",
             "simulator_options": {"icarus": "-g2012", "questa": "-mfcu"},
-            "info": "physics test of periphery; medium hit rate",
+            "info": "physics test of periphery; medium hit rate; triplicated",
         },
     ],
-    "sensor_tile": [
+    "rsu": [
         {
-            "dir": "mosaix",
-            "cmd": "tmake sensor_tile-vrf -t sanity_test",
+            "dir": "rsu",
+            "cmd": "tmake sensor_tile_rtl-vrf -t sanity_test",
             "simulator_options": {"icarus": "-g2012", "questa": "-mfcu"},
             "info": "sensor tile sanity test",
+        },
+        {
+            "dir": "rsu",
+            "cmd": "tmake rsu_rtl-vrf -t sanity_test",
+            "simulator_options": {"icarus": "-g2012", "questa": "-mfcu"},
+            "info": "rsu sanity test",
         },
     ],
     "mosaix": [
         {
             "dir": "mosaix",
-            "cmd": "tmake -t sanity_test sensor_tile-vrf",
+            "cmd": "tmake -t sanity_test smosaix_rtl-vrf",
             "simulator_options": {"icarus": "-g2012", "questa": "-mfcu"},
-            "info": "sensor_tile sanity_test",
+            "info": "smosaix_rtl (1x RSU) sanity_test",
         },
-        # waiting for LEC @Piotr
-        # {
-        #    "dir": "mosaix",
-        #    "cmd": "tmake -t sanity_test mosaix-vrf",
-        #    "simulator_options": {"icarus": "-g2012", "questa": "-mfcu"},
-        #    "info": "mosaix sanity_test",
-        # },
-        # missing tmr test
+        {
+            "dir": "mosaix",
+            "cmd": "tmake -t sanity_test mosaix_rtl-vrf",
+            "simulator_options": {"icarus": "-g2012", "questa": "-mfcu"},
+            "info": "mosaix_rtl (12x RSU) sanity_test",
+        },
     ],
     "uvm": [
         {
             "dir": "mosaix",
-            "cmd": "tmake -t AliveTest lec-vrf",
+            "cmd": "tmake -t AliveTest lec_rtl-vrf",
             "supported_simulators": ["xcelium"],
             "simulator_options": {},
             "info": "LEC AliveTest (UVM) - only checks elaboration of UVM content",

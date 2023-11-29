@@ -15,6 +15,7 @@ before_script:
   - pwd
   - ls -ltr
   - cat /etc/os-release
+  - env
 
 # CI stages
 stages:
@@ -60,7 +61,8 @@ regression-xcelium:
     - mkdir -p logs
     - /bin/tcsh setup_env.csh --nogui --install_venv
     - source venv/bin/activate
-    - ./scripts/regression.py -c 2 -s xcelium --zero-warnings -r lec -r periphery -r sensor_tile -r mosaix -r generic -r fifo_collection -r slow_control
+    - if [ -z "$LD_LIBRARY_PATH" ]; then export LD_LIBRARY_PATH=""; fi
+    - ./scripts/regression.py -c 2 -s xcelium --zero-warnings -r lec -r rec -r periphery -r rsu -r mosaix -r fifo_collection -r slow_control
   artifacts:
     expire_in: 1 week
     when: always
@@ -102,7 +104,8 @@ build_doc:
     - echo "${MOSAIX_SERVICE_ACCOUNT_PASSWORD}" | kinit -f mosaix@CERN.CH
     - klist
     # copy htaccess for access control
-    - cp docs/htaccess build_doc/${BRANCH_NAME}/.htaccess
+    - cp docs/htaccess.frontpage build_doc/${BRANCH_NAME}/.htaccess
+    - cp docs/htaccess.design_specs build_doc/${BRANCH_NAME}/specs/.htaccess
     # upload to eos
     - rsync -av -e "ssh -K ${SSH_OPTIONS}" build_doc/${BRANCH_NAME} mosaix@${LXPLUS_HOST}:${EOS_PATH}/.
   artifacts:
