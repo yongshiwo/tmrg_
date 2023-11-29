@@ -54,8 +54,8 @@ module tru_sm #(
   reg [1:0] region_beign_read_following, region_beign_read_following_next;
   wire [1:0] region_beign_read_following_nextVoted = region_beign_read_following_next;
 
-  reg [7:0] frame_counter_read, frame_counter_read_next;
-  wire [7:0] frame_counter_read_nextVoted = frame_counter_read_next;
+  reg [10:0] frame_counter_read, frame_counter_read_next;
+  wire [10:0] frame_counter_read_nextVoted = frame_counter_read_next;
 
   reg start_checksum_next;
   wire start_checksum_nextVoted = start_checksum_next;
@@ -84,10 +84,15 @@ module tru_sm #(
   //////////////////////////////
   //Communication link word parameters
   localparam bit MSBData = 1'b0;
-  localparam bit [2:0] MSBidle = 3'b101;
-  localparam bit [2:0] MSBTileHeader = 3'b110;
-  localparam bit [2:0] MSBTileTrailer = 3'b111;
+  //localparam MSBDataExtension = 5'b11001;
+  localparam bit [4:0] MSBTileHeader = 5'b10110;
   localparam bit [2:0] MSBRegionHeader = 3'b100;
+  localparam bit [4:0] MSBEmptyFrame = 5'b11000;
+  localparam bit [3:0] MSBTileTrailer = 4'b1010;
+  localparam bit [2:0] MSBReadoutStatus_1 = 3'b111;
+  localparam bit [3:0] MSBReadoutStatus_2_3 = 4'b1101;
+  //localparam bit [2:0] MSBidle = 3'b101;
+  localparam bit [15:0] IdleWord = 16'hBEEF;
 
   //////////////////////////////
   // States of sm statemachine for TRU
@@ -132,11 +137,11 @@ module tru_sm #(
             rru_tx_data_load_next = region_complete_next;
             if (&region_complete_next) begin
               sm_state_next = Idle;
-              tx_data_16b_next = {MSBTileHeader, frame_counter_read, 4'b0001, data_lost};
+              tx_data_16b_next = {MSBEmptyFrame, frame_counter_read};
             end else begin
               sm_state_next = RegionHeader;
               change_region_next = 1'b1;
-              tx_data_16b_next = {MSBTileHeader, frame_counter_read, 4'b0000, data_lost};
+              tx_data_16b_next = {MSBTileHeader, 3'b000, 8'b00000000};  //Tile address to be added
             end
           end else begin
             sm_state_next = Idle;
@@ -145,7 +150,7 @@ module tru_sm #(
         end
 
         RegionHeader: begin
-          tx_data_16b_next = {MSBRegionHeader, region_beign_read, 11'b00000000000};
+          tx_data_16b_next = {MSBRegionHeader, region_beign_read, frame_counter_read};
           sm_state_next = Data;
         end
 
@@ -154,17 +159,10 @@ module tru_sm #(
           if (control_bits == 2'b01) begin
             region_complete_next[region_beign_read] = 1'b1;
             if (&(region_complete | rru_tx_data_load_next)) begin
-              tx_data_16b_next = {
-                MSBTileTrailer, checksum_i, 4'b0000, rru_tx_data_17b_i[region_beign_read*17+:1]
-              };
+              tx_data_16b_next = {MSBTileTrailer, checksum_i, 4'b0000};
               sm_state_next = Idle;
             end else begin
-              tx_data_16b_next = {
-                MSBRegionHeader,
-                region_beign_read_following,
-                10'd0,
-                rru_tx_data_17b_i[region_beign_read*17+:1]
-              };
+              tx_data_16b_next = {MSBRegionHeader, region_beign_read_following, frame_counter_read};
               change_region_next = 1'b1;
               sm_state_next = Data;
             end
