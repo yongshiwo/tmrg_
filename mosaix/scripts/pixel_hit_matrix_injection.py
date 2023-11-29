@@ -16,13 +16,13 @@ else:
 MAKE_PLOTS = True
 
 NR_REGIONS = 4  # Number of regions
-NR_DOUBLE_COLUMNS = 26  # Number of columns per region
+NR_DOUBLE_COLUMNS = 19  # Number of columns per region
 INTEGRATION_PERIOD = 10  # Integration period in us
 NR_ROWS = 427
 ADDR_BIT_WIDTH = 10
 
 STIMULI_NUM_PIXEL_HIT = Template(
-    """num_pixel_hits[${region}].push_back(${hits});
+    """tb_tile_rx_inst.num_pixel_hits[${region}].push_back(${hits});
 """
 )
 
@@ -65,6 +65,17 @@ for idx, hits_raw in it_all_pixel_hits_raw:
 # Write stimuli to file
 with open(STIMULI_FILE, "w") as outfile_:
     outfile_.write("// Automatically generated. Edit at your own risk.\n")
+
+    # Write initial input all 0 to align with receiver
+    for region in range(NR_REGIONS):
+        outfile_.write(
+            STIMULI_NUM_PIXEL_HIT.substitute(
+                {
+                    "region": region,
+                    "hits": 0,
+                }
+            )
+        )
 
     for intg_counter, pixel_hit in enumerate(pixel_hits):
         hits = {}
