@@ -6,8 +6,8 @@
 `endif
 `define PIX_INJ_PATH_LEFT(r,dc)  pixel_matrix.i_hit[r][2*dc]
 `define PIX_INJ_PATH_RIGHT(r,dc) pixel_matrix.i_hit[r][2*dc+1]
-`define FRAME_PULSE_POSEDGE      @(posedge dut.perip_frame_o[0]);
-`define FRAME_PULSE_NEGEDGE      @(negedge dut.perip_frame_o[0]);
+`define FRAME_PULSE_POSEDGE      @(posedge (dut.perip_frame_o[0] || dut.perip_clr_int_o[0]));
+`define FRAME_PULSE_NEGEDGE      @(negedge (dut.perip_frame_o[0] || dut.perip_clr_int_o[0]));
 
 
 module periphery_physics_data_test;
