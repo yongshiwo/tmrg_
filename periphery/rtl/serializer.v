@@ -22,18 +22,17 @@
 **                                                                             *
 ********************************************************************************/
 
-
 module serializer (
     input  wire        rst_i,                // reset
-    input  wire        clk_40Mbase_i,        // loader clock input, 40 MHz or 20 MHz
-    input  wire        clk_160Mser_i,        // serialier clock input, 160 Mbps
+    input  wire        clk_base_i,           // loader clock input, 40 MHz or 20 MHz
+    input  wire        clk_ser_i,            // serialier clock input, 160 Mbps
     output wire        tx_data_load_word_o,  // requests next 16b word
     input  wire [15:0] tx_data_16b_i,        // word input, 16 bits
     output wire        tx_data_o             // output serialized data
 );
 
   // tmrg default triplicate
-  // tmrg do_not_triplicate clk_160Mser_i
+  // tmrg do_not_triplicate clk_ser_i
   // tmrg do_not_triplicate tx_data_160M tx_data_o
 
   // ////////////////////////////////
@@ -45,7 +44,7 @@ module serializer (
   always @* begin
     next_load_cv = {load_cv[2:0], load_cv[3]};
   end
-  always @(posedge clk_40Mbase_i or posedge rst_i) begin
+  always @(posedge clk_base_i or posedge rst_i) begin
     if (rst_i) load_cv <= 4'b0001;
     else load_cv <= next_load_cvVoted;
   end
@@ -58,7 +57,7 @@ module serializer (
   reg [15:0] tx_data_16b_40M, next_tx_data_16b_40M;
   wire [15:0] next_tx_data_16b_40MVoted = next_tx_data_16b_40M;
   always @* next_tx_data_16b_40M <= load_base ? tx_data_16b_i : tx_data_16b_40M << 4;
-  always @(posedge clk_40Mbase_i) begin
+  always @(posedge clk_base_i) begin
     tx_data_16b_40M <= next_tx_data_16b_40MVoted;
   end
 
@@ -66,7 +65,7 @@ module serializer (
   // serializer. not triplicated. can have nibble upset
   wire tx_data_160M;
   tru_4bser40Mto160M tru_4bser40Mto160M_inst (
-      .clk_160Mser_i(clk_160Mser_i),
+      .clk_ser_i(clk_ser_i),
       .rst_i(rst_i),
       .data_i(tx_data_16b_40M[15:12]),
       .data_o(tx_data_160M)
@@ -80,7 +79,7 @@ endmodule
 
 
 module tru_4bser40Mto160M (
-    input wire clk_160Mser_i,
+    input wire clk_ser_i,
     input wire rst_i,
     input wire [3:0] data_i,
     output wire data_o
@@ -90,7 +89,7 @@ module tru_4bser40Mto160M (
 
   // load 1x every 4 cycles
   reg [3:0] load_rs;
-  always @(posedge clk_160Mser_i or posedge rst_i)
+  always @(posedge clk_ser_i or posedge rst_i)
     if (rst_i) load_rs <= 4'b0001;
     else load_rs <= {load_rs[2:0], load_rs[3]};
   wire load_160M;
@@ -98,7 +97,7 @@ module tru_4bser40Mto160M (
 
   // 4-to-1 serializer
   reg [3:0] data_4b_160M;
-  always @(posedge clk_160Mser_i)
+  always @(posedge clk_ser_i)
     data_4b_160M <= load_160M ? {data_i[2:0], data_i[3]} : {data_4b_160M[2:0], data_4b_160M[3]};
   assign data_o = data_4b_160M[0];
 

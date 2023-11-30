@@ -143,8 +143,9 @@ module periphery #(
   wire sbb_tx_data;
   wire sbb_tx_bias_io;
   wire [4:0] sbb_tx_cal_i;
-  wire sbb_tx_en_i;
   wire [4:0] sbb_tile_addr;
+  wire sbb_tx_en_i;
+  wire [4:0] sbb_12aatile_addr;
 
   sbb_periphery_interfaces_wrapper sbb_periphery_interfaces_wrapper_inst (
       .sbb_tile_addr_p_i(sbb_tile_addr_p_i),
@@ -238,8 +239,8 @@ module periphery #(
   // 1 -> Generates self frame pulse, when `frame_pulse_threshold_i` is reached
   wire frame_pulse;
   wire cfg_wr_intg_window_mode;
-  wire [14:0] cfg_wr_intg_window_gen_counter_threshold;
-  wire [15:0] cfg_ro_intg_window_counter;
+  wire [30:0] cfg_wr_intg_window_gen_counter_threshold;
+  wire [31:0] cfg_ro_intg_window_counter;
   assign cfg_ro_integration_window_readout__intg_window_counter = cfg_ro_intg_window_counter;
   assign cfg_wr_intg_window_mode = cfg_rw_integration_window_config__intg_window_mode;
   assign cfg_wr_intg_window_gen_counter_threshold = cfg_rw_integration_window_config__intg_window_gen_counter_threshold;
@@ -255,29 +256,30 @@ module periphery #(
 
   // ////////////////////////////////////////////////////////////////
   // top readout unit (includes regional readout units)
-  wire cfg_wr_rru_mode;  // 0 -> frame crop, 1 -> frame drop
-  assign cfg_wr_rru_mode = cfg_rw_readout_config__rru_mode;
   tru #(
       .NrOfRrus(NrOfRrus),
       .NumberOfDoubleCols(NumberOfDoubleCols),
       .NumberOfRows(NumberOfRows),
       .FifoDepth(FifoDepth)
   ) tru (
-      .clk_40Mbase_i(clk_40Mbase),
-      .clk_40Mbase_fifo_i(clk_40Mbase_fifo),
-      .clk_160Mser_i(clk_160Mser),
+      .clk_base_i(clk_40Mbase),
+      .clk_base_fifo_i(clk_40Mbase_fifo),
+      .clk_ser_i(clk_160Mser),
       .rst_i(rst),
+      .cfg_clk_base_freq_i(2'b00),
+      .cfg_clk_ser_freq_i(1'b0),
+      .cfg_ro_intg_window_counter_i(cfg_ro_intg_window_counter),
+      .tile_addr_i(tile_addr),
       .frame_pulse_i(frame_pulse),
+      .perip_hit_row_addr_i(perip_hit_row_addr_i),
+      .perip_hit_valid_i(perip_hit_valid_i),
       .perip_frame_o(perip_frame_o),
       .perip_pix_rst_o(perip_pix_rst_o),
       .perip_clr_int_o(perip_clr_int_o),
       .perip_clr_ro_o(perip_clr_ro_o),
-      .perip_hit_row_addr_i(perip_hit_row_addr_i),
-      .perip_hit_valid_i(perip_hit_valid_i),
-      .tx_data_o(sbb_tx_data),
-      .cfg_ro_intg_window_counter_i(cfg_ro_intg_window_counter[7:0]),
-      .cfg_rru_mode_i(cfg_wr_rru_mode)
+      .tx_data_o(sbb_tx_data)
   );
+
 
   // ////////////////////////////////////////////////////////////////
   // matrix controller block

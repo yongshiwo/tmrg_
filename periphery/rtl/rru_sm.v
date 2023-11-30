@@ -31,7 +31,6 @@ module rru_sm #(
     input wire clk_i,
     input wire clk_base_fifo_i,
     input wire rst_i,
-    input wire cfg_rru_mode_i,  // 0 -> frame crop, 1 -> frame drop
     input wire [3:0] commited_frame_i,
     input wire pe_frame_pulse_global_i,
     input wire pe_clear_intg_global_i,
@@ -114,7 +113,7 @@ module rru_sm #(
           written_frame_counter_current = (written_frame_counter + 1);
 
           //If there is a new frame not skipped, read it
-          if ((( written_frame_counter_current[3:0] == frame_counter_i) && !cfg_rru_mode_i) || ((written_frame_counter_current[3:0] == commited_frame_i) && cfg_rru_mode_i)) begin
+          if (written_frame_counter_current[3:0] == commited_frame_i) begin
 
             //region empty, write 11 in the MSB and 0 in the LSB to differentiate a skipped frame from an empty one
             if (any_valid_hit_region_i == 1'b0) begin
@@ -152,13 +151,7 @@ module rru_sm #(
 
 
         //Frame cropped
-        if ((((written_frame_counter < frame_counter_i) || (written_frame_counter_overflow != frame_counter_overflow_i)))  && !cfg_rru_mode_i) begin
-          sm_state_next = Idle;
-          fifo_data_in_next = {2'b01, 15'b000000000000001};
-          fifo_push_next = 1'b1;
-
-          //Frame finished
-        end else if (any_valid_hit_region_i == 1'b0) begin
+        if (any_valid_hit_region_i == 1'b0) begin
           sm_state_next = Idle;
           fifo_data_in_next = {2'b01, 15'b000000000000000};
           fifo_push_next = 1'b1;
@@ -180,13 +173,7 @@ module rru_sm #(
       FIFOAlmostFull: begin
 
         //Frame cropped
-        if ((((written_frame_counter < frame_counter_i) || (written_frame_counter_overflow != frame_counter_overflow_i)))  && !cfg_rru_mode_i) begin
-          sm_state_next = Idle;
-          fifo_data_in_next = {2'b01, 15'b000000000000001};
-          fifo_push_next = 1'b1;
-
-          //Continue reading frame
-        end else if (fifo_almost_full == 1'b0) begin
+        if (fifo_almost_full == 1'b0) begin
           sm_state_next = WriteData;
           fifo_data_in_next = {2'b00, pixel_addr_16b_i[14:0]};
           pe_pixel_reset_next = pe_to_clear_i;

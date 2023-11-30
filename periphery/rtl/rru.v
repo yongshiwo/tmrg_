@@ -51,8 +51,6 @@ module rru #(
     input wire [NumberOfDoubleCols*AddrBitWidth-1:0] perip_hit_row_addr_i,
     input wire [NumberOfDoubleCols-1:0] perip_hit_valid_i,
 
-    input wire cfg_rru_mode_i,
-
     input wire tx_data_load_word_i,
     output wire tx_data_valid_o,
     output wire [16:0] tx_data_17b_o
@@ -90,8 +88,6 @@ module rru #(
       .pe_frame_pulse_global_i(pe_frame_pulse_global_i),
       .pe_clear_intg_global_i(pe_clear_intg_global_i),
       .pe_clear_ro_global_i(pe_clear_ro_global_i),
-
-      .cfg_rru_mode_i(cfg_rru_mode_i),
 
       .any_valid_hit_region_i(any_valid_hit_region_i),
       .pixel_addr_16b_i(pixel_addr_16b),

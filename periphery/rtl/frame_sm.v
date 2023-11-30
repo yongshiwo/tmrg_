@@ -29,7 +29,6 @@ module frame_sm (
     input wire rst_i,
     input wire frame_pulse_i,
     input wire [3:0] frame_counter_i,
-    input wire cfg_rru_mode_i,  // 0 -> frame crop, 1 -> frame drop
     input wire any_valid_hit_in_matrix_i,  // any valid hit in the matrix
     output wire [3:0] commited_frame_o,
     output wire pe_frame_pulse_global_o,  // gated frame pulse to the PE
@@ -79,15 +78,11 @@ module frame_sm (
     case (sm_frame_count_state)
       Idle: begin
         //If a pulse come while nothing is being done, no waiting is needed if the mode is frame drop.
-        if (frame_pulse_i && cfg_rru_mode_i) begin
+        if (frame_pulse_i) begin
           sm_frame_count_state_next = Reading;
           pe_frame_pulse_next = 1'b1;
 
           commited_frame_next = frame_counter_i + 1;
-        end
-        // If a pulse come while nothing is being done, two cycles need to be wait to keep coordination with the Register clear for READ registers.
-        else if (frame_pulse_i && !cfg_rru_mode_i) begin
-          sm_frame_count_state_next = Waiting;
         end else begin
           sm_frame_count_state_next = Idle;
         end
@@ -113,16 +108,10 @@ module frame_sm (
         pe_frame_pulse_next = 1'b0;
 
         //In case there was a strobe skipped, the state machine must write a Header and a Trailer in the FIFO to denote the missed strobe.
-        if (frame_pulse_i && cfg_rru_mode_i) begin
+        if (frame_pulse_i) begin
           sm_frame_count_state_next = ClearingIntgReg;
           pe_clear_intg_next = 1'b1;
-        end else if (frame_pulse_i && !cfg_rru_mode_i) begin
-          sm_frame_count_state_next = ClearingReadReg;
-          pe_clear_ro_next = 1'b1;
-
-        end else if ((any_valid_hit_global == 1'b0) && !cfg_rru_mode_i) begin
-          sm_frame_count_state_next = Idle;
-        end else if ((any_valid_hit_global == 1'b0) && cfg_rru_mode_i) begin
+        end else if (any_valid_hit_global == 1'b0) begin
           sm_frame_count_state_next = Idle;
         end else sm_frame_count_state_next = Reading;
 

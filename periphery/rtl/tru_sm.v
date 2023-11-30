@@ -34,6 +34,7 @@ module tru_sm #(
     input wire [NrOfRrus*17-1:0] rru_tx_data_17b_i,
     input wire tx_data_load_word_i,
     input wire [7:0] checksum_i,
+    input wire [7:0] tile_addr_i,  // tile address
 
     output wire start_checksum_o,
     output wire [NrOfRrus-1:0] rru_tx_data_load_o,
@@ -140,7 +141,7 @@ module tru_sm #(
             end else begin
               sm_state_next = RegionHeader;
               region_beign_read_next = region_beign_read_following;
-              tx_data_16b_next = {MSBTileHeader, 3'b000, 8'b00000000};  //Tile address to be added
+              tx_data_16b_next = {MSBTileHeader, 3'b000, tile_addr_i};  //Reserved bits to be added
             end
           end else begin
             sm_state_next = Idle;
