@@ -129,7 +129,8 @@ library ($LIBRARY) {
     ),
 }
 LIBNAME = {
-    "gwt_psi": {"cells": {"gwt_psi", "gwt_psi_analog"}, "path": "../gwt_psi/liberty/"},
+    "gwt_psi": {"cells": {"gwt_psi"}, "path": "../gwt_psi/liberty/"},
+    "gwt_psi_analog": {"cells": {"gwt_psi_analog"}, "path": "../gwt_psi/liberty/"},
 }
 CORNERS = {
     "typ": {

@@ -56,7 +56,7 @@ lib(
         "SKEW1": "liberty/gwt_psi_analog_skew1.lib",
         "SKEW2": "liberty/gwt_psi_analog_skew2.lib",
     },
-    layout_info="oa/gwt_psi"
+    layout_info="oa/gwt_psi_blackbox"
 )
 
 # Create target; this can be used for impl or for RTL simulations
