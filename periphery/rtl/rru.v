@@ -35,15 +35,11 @@ module rru #(
     input wire rst_i,
 
     input wire any_valid_hit_region_i,
-    input wire [3:0] commited_frame_i,
-    input wire [3:0] frame_counter_i,
-    input wire frame_counter_overflow_i,
-
     input wire pe_frame_pulse_global_i,
     input wire pe_clear_intg_global_i,
-    input wire pe_clear_ro_global_i,
 
 
+    output wire rru_available_o,
     output wire [NumberOfDoubleCols-1:0] perip_frame_o,
     output wire [NumberOfDoubleCols-1:0] perip_pix_rst_o,
     output wire [NumberOfDoubleCols-1:0] perip_clr_int_o,
@@ -81,18 +77,15 @@ module rru #(
       .clk_i(clk_i),
       .clk_base_fifo_i(clk_base_fifo_i),
       .rst_i(rst_i),
-      .commited_frame_i(commited_frame_i),
-      .frame_counter_i(frame_counter_i),
-      .frame_counter_overflow_i(frame_counter_overflow_i),
 
       .pe_frame_pulse_global_i(pe_frame_pulse_global_i),
-      .pe_clear_intg_global_i(pe_clear_intg_global_i),
-      .pe_clear_ro_global_i(pe_clear_ro_global_i),
+      .pe_clear_intg_global_i (pe_clear_intg_global_i),
 
       .any_valid_hit_region_i(any_valid_hit_region_i),
       .pixel_addr_16b_i(pixel_addr_16b),
       .pe_to_clear_i(pe_column_reset),
 
+      .rru_available_o(rru_available_o),
       .perip_frame_o  (perip_frame_o),
       .perip_pix_rst_o(perip_pix_rst_o),
       .perip_clr_int_o(perip_clr_int_o),

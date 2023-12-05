@@ -70,13 +70,10 @@ module tru #(
   wire [NrOfRrus-1:0] rru_tx_data_load;
   wire [NrOfRrus-1:0] rru_tx_data_valid;
   wire [NrOfRrus-1:0] any_valid_hit_region;
+  wire [NrOfRrus-1:0] rru_available;
   wire any_valid_hit_in_matrix;
 
-  wire [4:0] frame_counter;
-  wire frame_counter_overflow;
-
-  wire [3:0] commited_frame;
-  wire pe_frame_pulse_global, pe_clear_intg_global, pe_clear_ro_global;
+  wire pe_frame_pulse_global, pe_clear_intg_global;
 
   wire cfg_rru_mode_i = 1;
 
@@ -99,12 +96,9 @@ module tru #(
             .clk_base_fifo_i(clk_base_fifo_i),
             .rst_i(rst_i),
             .any_valid_hit_region_i(any_valid_hit_region[i]),
-            .commited_frame_i(commited_frame),
-            .frame_counter_i(frame_counter[3:0]),
-            .frame_counter_overflow_i(frame_counter_overflow),
             .pe_frame_pulse_global_i(pe_frame_pulse_global),
             .pe_clear_intg_global_i(pe_clear_intg_global),
-            .pe_clear_ro_global_i(pe_clear_ro_global),
+            .rru_available_o(rru_available[i]),
             .perip_frame_o(perip_frame_o[(i*(NumberOfDoubleColsPerRRU))+:(NumberOfDoubleColsPerRRU)]),
             .perip_pix_rst_o(perip_pix_rst_o[(i*(NumberOfDoubleColsPerRRU))+:(NumberOfDoubleColsPerRRU)]),
             .perip_clr_int_o(perip_clr_int_o[(i*(NumberOfDoubleColsPerRRU))+:(NumberOfDoubleColsPerRRU)]),
@@ -127,12 +121,9 @@ module tru #(
             .clk_base_fifo_i(clk_base_fifo_i),
             .rst_i(rst_i),
             .any_valid_hit_region_i(any_valid_hit_region[i]),
-            .commited_frame_i(commited_frame),
-            .frame_counter_i(frame_counter[3:0]),
-            .frame_counter_overflow_i(frame_counter_overflow),
             .pe_frame_pulse_global_i(pe_frame_pulse_global),
             .pe_clear_intg_global_i(pe_clear_intg_global),
-            .pe_clear_ro_global_i(pe_clear_ro_global),
+            .rru_available_o(rru_available[i]),
             .perip_frame_o(perip_frame_o[(i*(NumberOfDoubleColsPerRRU))+:(NumberOfDoubleColsInLastRRU)]),
             .perip_pix_rst_o(perip_pix_rst_o[(i*(NumberOfDoubleColsPerRRU))+:(NumberOfDoubleColsInLastRRU)]),
             .perip_clr_int_o(perip_clr_int_o[(i*(NumberOfDoubleColsPerRRU))+:(NumberOfDoubleColsInLastRRU)]),
@@ -146,6 +137,34 @@ module tru #(
       end
     end
   endgenerate
+
+
+  // ///////////////////////////////////////////////////////////////////////////////////////////////
+  // Trigger fifo wrapper
+  wire trigger_fifo_push_n;
+  wire trigger_fifo_pop_n;
+  wire trigger_fifo_empty;
+  wire [31:0] intg_window_read;
+
+  fifo_wrapper #(
+      .width(32),
+      .depth(160)
+  ) trigger_fifo (
+      .clk_t_i(clk_base_i),
+      .clk_b_i(clk_base_fifo_i),
+      .rst_i(rst_i),
+      .push_req_n(trigger_fifo_push_n),
+      .pop_req_n(trigger_fifo_pop_n),
+      .data_in(cfg_ro_intg_window_counter_i),
+      .empty(trigger_fifo_empty),
+      .almost_empty(),
+      .half_full(),
+      .almost_full(),
+      .full(),
+      .error(),
+      .data_out(intg_window_read)
+  );
+
 
   // ///////////////////////////////////////////////////////////////////////////////////////////////
   // Top readout FSM
@@ -163,7 +182,10 @@ module tru #(
       .tx_data_load_word_i(tx_data_load_word),
       .checksum_i(checksum),
       .tile_addr_i(tile_addr_i),
+      .trigger_fifo_empty_i(trigger_fifo_empty),
+      .intg_window_from_fifo_i(intg_window_read),
       .start_checksum_o(start_checksum),
+      .trigger_fifo_pop_n_o(trigger_fifo_pop_n),
       .rru_tx_data_load_o(rru_tx_data_load),
       .tx_data_16b_o(tx_data_16b)
   );
@@ -171,37 +193,19 @@ module tru #(
 
   // ///////////////////////////////////////////////////////////////////////////////////////////////
   // Frame FSM, control pixel matrix integration or read drop
-  assign any_valid_hit_in_matrix = |any_valid_hit_region;
+  assign rru_available_in_matrix = |rru_available;
   frame_sm frame_sm (
       .clk_i(clk_base_i),
       .rst_i(rst_i),
       .frame_pulse_i(frame_pulse_i),
 
-      .frame_counter_i(frame_counter[3:0]),
-      .any_valid_hit_in_matrix_i(any_valid_hit_in_matrix),  // any valid hit in the entire power unit
+      .rru_available_all_matrix_i(rru_available_in_matrix),  // any valid hit in the entire power unit
 
-      .commited_frame_o(commited_frame),
-
+      .trigger_fifo_push_n_o  (trigger_fifo_push_n),
       .pe_frame_pulse_global_o(pe_frame_pulse_global),  // gated frame pulse to the PE
-      .pe_clear_intg_global_o(pe_clear_intg_global),  // gated general intg clear
-      .pe_clear_ro_global_o(pe_clear_ro_global)  // gated general to clear
+      .pe_clear_intg_global_o (pe_clear_intg_global)    // gated general intg clear
 
   );
-
-
-  // ///////////////////////////////////////////////////////////////////////////////////////////////
-  // Frame counter
-  async_counter #(
-      .CounterBitWidth (5),
-      .CountRisingEdges(1)
-  ) frame_counter_gen (
-      .clock_i (clk_base_i),
-      .reset_i (rst_i),
-      .signal_i(frame_pulse_i),
-      .count_o (frame_counter)
-  );
-
-  assign frame_counter_overflow = frame_counter[4];
 
   wire load_xor = |rru_tx_data_load;
 

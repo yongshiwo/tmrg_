@@ -112,8 +112,8 @@ with open(STIMULI_FILE, "w") as outfile_:
         # Write stimuli
         # ###################################
 
-        # frame pulse edge
-        outfile_.write(STIMULI_FRAME_PULSE_POSEDGE)
+        # frame pulse neg edge
+        outfile_.write(STIMULI_FRAME_PULSE_NEGEDGE)
 
         # write data for checker
         for region, r_hits in enumerate(pixel_hit["r_hits"]):
@@ -141,8 +141,8 @@ with open(STIMULI_FILE, "w") as outfile_:
                         )
                     )
 
-        # frame pulse edge
-        outfile_.write(STIMULI_FRAME_PULSE_NEGEDGE)
+        # frame pulse pos edge
+        outfile_.write(STIMULI_FRAME_PULSE_POSEDGE)
 
         # release hits
         for dcol, row_lrb_lr in hits.items():

@@ -29,107 +29,64 @@ module frame_sm (
     input wire rst_i,
     input wire frame_pulse_i,
     input wire [3:0] frame_counter_i,
-    input wire any_valid_hit_in_matrix_i,  // any valid hit in the matrix
-    output wire [3:0] commited_frame_o,
+    input wire rru_available_all_matrix_i,  // any valid hit in the matrix
+    output wire trigger_fifo_push_n_o, // push the value of the integration counter in the trigger fifo
     output wire pe_frame_pulse_global_o,  // gated frame pulse to the PE
-    output wire pe_clear_intg_global_o,  // gated general intg clear
-    output wire pe_clear_ro_global_o  // gated general to clear
+    output wire pe_clear_intg_global_o  // gated general intg clear
 
 );
   // tmrg default triplicate
 
   // signals
-  wire any_valid_hit_global;
+  reg trigger_fifo_push, trigger_fifo_push_next;
+  wire trigger_fifo_push_nextVoted = trigger_fifo_push_next;
 
   reg pe_clear_intg, pe_clear_intg_next;
   wire pe_clear_intg_nextVoted = pe_clear_intg_next;
 
-  reg pe_clear_ro, pe_clear_ro_next;
-  wire pe_clear_ro_nextVoted = pe_clear_ro_next;
-
   reg pe_frame_pulse, pe_frame_pulse_next;
   wire pe_frame_pulse_nextVoted = pe_frame_pulse_next;
 
-  reg [2:0] sm_frame_count_state, sm_frame_count_state_next;
-  wire [2:0] sm_frame_count_state_nextVoted = sm_frame_count_state_next;
-
-  reg [3:0] commited_frame, commited_frame_next;
-  wire [15:0] commited_frame_nextVoted = commited_frame_next;
+  reg [1:0] sm_frame_count_state, sm_frame_count_state_next;
+  wire [1:0] sm_frame_count_state_nextVoted = sm_frame_count_state_next;
 
 
   // States of frame statemachine, for controlling current status of frame
-  localparam bit [2:0] Idle = 3'b000;
-  localparam bit [2:0] Waiting = 3'b001;
-  localparam bit [2:0] FramePulse = 3'b010;
-  localparam bit [2:0] Reading = 3'b011;
-  localparam bit [2:0] ClearingReadReg = 3'b100;
-  localparam bit [2:0] ClearingIntgReg = 3'b101;
+  localparam bit [1:0] Idle = 2'b00;
+  localparam bit [1:0] Reading = 2'b10;
+  localparam bit [1:0] ClearingIntgReg = 2'b11;
 
   /////////////////////////////////////////////
   //Management of frames. Keep account of how many frames were skipped when the RRU and control the pulses with the pixel matrix
   always @* begin
 
     pe_clear_intg_next = 1'b0;
-    pe_clear_ro_next = 1'b0;
     pe_frame_pulse_next = 1'b0;
 
-    commited_frame_next = commited_frame;
+    trigger_fifo_push_next = 1'b0;
 
     case (sm_frame_count_state)
       Idle: begin
         //If a pulse come while nothing is being done, no waiting is needed if the mode is frame drop.
         if (frame_pulse_i) begin
-          sm_frame_count_state_next = Reading;
-          pe_frame_pulse_next = 1'b1;
 
-          commited_frame_next = frame_counter_i + 1;
+          if (rru_available_all_matrix_i) begin
+            sm_frame_count_state_next = Idle;
+            pe_clear_intg_next = 1'b1;
+
+          end else begin
+            sm_frame_count_state_next = Idle;
+            pe_frame_pulse_next = 1'b1;
+            trigger_fifo_push_next = 1'b1;
+
+          end
         end else begin
           sm_frame_count_state_next = Idle;
         end
 
       end
-      Waiting: begin
-        // Skip 1 cycle.
-        sm_frame_count_state_next = FramePulse;
-
-
-      end
-
-      FramePulse: begin
-        //
-        sm_frame_count_state_next = Reading;
-        pe_frame_pulse_next = 1'b1;
-
-
-
-      end
-
-      Reading: begin
-        pe_frame_pulse_next = 1'b0;
-
-        //In case there was a strobe skipped, the state machine must write a Header and a Trailer in the FIFO to denote the missed strobe.
-        if (frame_pulse_i) begin
-          sm_frame_count_state_next = ClearingIntgReg;
-          pe_clear_intg_next = 1'b1;
-        end else if (any_valid_hit_global == 1'b0) begin
-          sm_frame_count_state_next = Idle;
-        end else sm_frame_count_state_next = Reading;
-
-      end
-      ClearingReadReg: begin
-        pe_clear_ro_next = 1'b0;
-        sm_frame_count_state_next = FramePulse;
-
-      end
-      ClearingIntgReg: begin
-        pe_clear_intg_next = 1'b0;
-        sm_frame_count_state_next = Reading;
-
-      end
       default: sm_frame_count_state_next = Idle;
     endcase
-
-
   end
 
 
@@ -138,10 +95,7 @@ module frame_sm (
 
       sm_frame_count_state <= Idle;
 
-      commited_frame <= 4'b0000;
-
       pe_clear_intg <= 1'b0;
-      pe_clear_ro <= 1'b0;
       pe_frame_pulse <= 1'b0;
 
 
@@ -149,9 +103,10 @@ module frame_sm (
     end else begin
 
       sm_frame_count_state <= sm_frame_count_state_nextVoted;
-      commited_frame <= commited_frame_nextVoted;
+
+      trigger_fifo_push <= trigger_fifo_push_nextVoted;
+
       pe_clear_intg <= pe_clear_intg_nextVoted;
-      pe_clear_ro <= pe_clear_ro_nextVoted;
       pe_frame_pulse <= pe_frame_pulse_nextVoted;
 
 
@@ -159,13 +114,11 @@ module frame_sm (
     end
   end
 
-  assign any_valid_hit_global = any_valid_hit_in_matrix_i;
-
-  assign commited_frame_o = commited_frame;
+  assign trigger_fifo_push_n_o = !trigger_fifo_push;
 
   assign pe_frame_pulse_global_o = pe_frame_pulse;
   assign pe_clear_intg_global_o = pe_clear_intg;
-  assign pe_clear_ro_global_o = pe_clear_ro;
+  assign pe_clear_ro_global_o = 1'b0;
 
 
 endmodule

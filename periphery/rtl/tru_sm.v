@@ -24,7 +24,6 @@
 ********************************************************************************/
 
 
-
 module tru_sm #(
     parameter NrOfRrus = 4
 ) (
@@ -35,7 +34,11 @@ module tru_sm #(
     input wire tx_data_load_word_i,
     input wire [7:0] checksum_i,
     input wire [7:0] tile_addr_i,  // tile address
+    input wire trigger_fifo_empty_i,
+    input wire [31:0] intg_window_from_fifo_i,
 
+
+    output wire trigger_fifo_pop_n_o,
     output wire start_checksum_o,
     output wire [NrOfRrus-1:0] rru_tx_data_load_o,
     output wire [15:0] tx_data_16b_o
@@ -58,8 +61,11 @@ module tru_sm #(
   reg [1:0] region_beign_read_following, region_beign_read_following_next;
   wire [1:0] region_beign_read_following_nextVoted = region_beign_read_following_next;
 
-  reg [10:0] frame_counter_read, frame_counter_read_next;
-  wire [10:0] frame_counter_read_nextVoted = frame_counter_read_next;
+  reg trigger_fifo_pop, trigger_fifo_pop_next;
+  wire trigger_fifo_pop_nextVoted = trigger_fifo_pop_next;
+
+  reg [31:0] sending_integration_window, sending_integration_window_next;
+  wire [31:0] sending_integration_window_nextVoted = sending_integration_window_next;
 
   reg start_checksum_next;
   wire start_checksum_nextVoted = start_checksum_next;
@@ -68,8 +74,8 @@ module tru_sm #(
   reg tx_data_load_word_delayed;
 
 
-  reg [1:0] sm_state, sm_state_next;
-  wire [1:0] sm_state_nextVoted = sm_state_next;
+  reg [2:0] sm_state, sm_state_next;
+  wire [2:0] sm_state_nextVoted = sm_state_next;
 
   reg [NrOfRrus-1:0] region_complete, region_complete_next;
   wire [NrOfRrus-1:0] region_complete_nextVoted = region_complete_next;
@@ -95,9 +101,12 @@ module tru_sm #(
 
   //////////////////////////////
   // States of sm statemachine for TRU
-  localparam bit [1:0] Idle = 2'b00;
-  localparam bit [1:0] RegionHeader = 2'b01;
-  localparam bit [1:0] Data = 2'b10;
+  localparam bit [2:0] Idle = 3'b000;
+  localparam bit [2:0] RegionHeader = 3'b001;
+  localparam bit [2:0] Data = 3'b010;
+
+  localparam bit [2:0] ReadoutStatus_1 = 3'b011;
+  localparam bit [2:0] ReadoutStatus_2 = 3'b100;
 
 
 
@@ -107,6 +116,8 @@ module tru_sm #(
   // Top TRU fsm
   always @* begin
 
+    trigger_fifo_pop_next = 1'b0;
+    sending_integration_window_next = sending_integration_window;
 
     if (tx_data_load_word_i) begin
 
@@ -114,9 +125,10 @@ module tru_sm #(
       rru_tx_data_load_next = {NrOfRrus{1'b0}};
       tx_data_16b_next = 16'hBEEF;
       region_complete_next = region_complete;
-      frame_counter_read_next = frame_counter_read;
       region_beign_read_next = region_beign_read;
+
       data_lost = 1'b0;
+
 
       case (sm_state)
         Idle: begin
@@ -125,24 +137,44 @@ module tru_sm #(
           first_region_next = 1'b1;
 
           if (!(rru_tx_data_valid_i == 0)) begin
-            frame_counter_read_next = frame_counter_read + 1;
-            //analyze which regions are empty to skip them
-            for (int i = 0; i < NrOfRrus; i++) begin
-              if (rru_tx_data_17b_i[16+i*17-:2] == 2'b11) begin
-                region_complete_next[i] = 3'd1;
-                if (rru_tx_data_17b_i[i*17+:1] == 1'b1) data_lost = 1'b1;
-              end
-            end
-            start_checksum_next   = 1'b0;
-            rru_tx_data_load_next = region_complete_next;
-            if (&region_complete_next) begin
-              sm_state_next = Idle;
-              tx_data_16b_next = {MSBEmptyFrame, frame_counter_read};
+
+            // If the integration counter is not same or 1 more than the committed frame, it means that a drop frame have occurred
+            if (!trigger_fifo_empty_i && !((intg_window_from_fifo_i == (sending_integration_window + 1)) || (intg_window_from_fifo_i == (sending_integration_window )))) begin
+              sm_state_next = ReadoutStatus_1;
+              sending_integration_window_next = intg_window_from_fifo_i - 1;
+              tx_data_16b_next = {
+                MSBReadoutStatus_1, 5'b00000, intg_window_from_fifo_i[31:24]
+              };  //Status bits to be added
+
             end else begin
-              sm_state_next = RegionHeader;
-              region_beign_read_next = region_beign_read_following;
-              tx_data_16b_next = {MSBTileHeader, 3'b000, tile_addr_i};  //Reserved bits to be added
+              //analyze which regions are empty to skip them
+              for (int i = 0; i < NrOfRrus; i++) begin
+                if (rru_tx_data_17b_i[16+i*17-:2] == 2'b11) begin
+                  region_complete_next[i] = 3'd1;
+                  if (rru_tx_data_17b_i[i*17+:1] == 1'b1) data_lost = 1'b1;
+                end
+              end
+              start_checksum_next   = 1'b0;
+              rru_tx_data_load_next = region_complete_next;
+
+              // If all regions are empty, the system will send a EmptyFrame word
+              if (&region_complete_next) begin
+                sm_state_next = Idle;
+                trigger_fifo_pop_next = 1'b1;
+                sending_integration_window_next = intg_window_from_fifo_i;
+                tx_data_16b_next = {MSBEmptyFrame, intg_window_from_fifo_i[10:0]};
+              end else begin
+                sm_state_next = RegionHeader;
+                region_beign_read_next = region_beign_read_following;
+                trigger_fifo_pop_next = 1'b1;
+                sending_integration_window_next = intg_window_from_fifo_i;
+                tx_data_16b_next = {
+                  MSBTileHeader, 3'b000, tile_addr_i
+                };  //Reserved bits to be added
+              end
+
             end
+
           end else begin
             sm_state_next = Idle;
             tx_data_16b_next = 16'hBEEF;
@@ -151,9 +183,12 @@ module tru_sm #(
 
         RegionHeader: begin
           first_region_next = 1'b0;
-          tx_data_16b_next = {MSBRegionHeader, region_beign_read_following, frame_counter_read};
+          tx_data_16b_next = {
+            MSBRegionHeader, region_beign_read_following, sending_integration_window[10:0]
+          };
           region_beign_read_next = region_beign_read_following;
           sm_state_next = Data;
+
         end
 
         Data: begin
@@ -166,7 +201,9 @@ module tru_sm #(
               tx_data_16b_next = {MSBTileTrailer, checksum_i, 4'b0000};
               sm_state_next = Idle;
             end else begin
-              tx_data_16b_next = {MSBRegionHeader, region_beign_read_following, frame_counter_read};
+              tx_data_16b_next = {
+                MSBRegionHeader, region_beign_read_following, sending_integration_window[10:0]
+              };
               region_beign_read_next = region_beign_read_following;
               sm_state_next = Data;
             end
@@ -174,7 +211,16 @@ module tru_sm #(
             tx_data_16b_next = {3'd0, rru_tx_data_17b_i[region_beign_read*17+:15]};
             sm_state_next = Data;
           end
+        end
 
+        ReadoutStatus_1: begin
+          tx_data_16b_next = {MSBReadoutStatus_2_3, intg_window_from_fifo_i[23:12]};
+          sm_state_next = ReadoutStatus_2;
+        end
+
+        ReadoutStatus_2: begin
+          tx_data_16b_next = {MSBReadoutStatus_2_3, intg_window_from_fifo_i[11:0]};
+          sm_state_next = Idle;
         end
 
 
@@ -189,7 +235,6 @@ module tru_sm #(
       tx_data_16b_next = tx_data_16b;
       region_complete_next = region_complete;
       region_beign_read_next = region_beign_read;
-      frame_counter_read_next = frame_counter_read;
       first_region_next = first_region;
       sm_state_next = sm_state;
 
@@ -240,7 +285,9 @@ module tru_sm #(
       region_beign_read <= 2'b10;
       region_beign_read_following <= 2'b10;
       start_checksum <= 1'b0;
-      frame_counter_read <= 8'd0;
+
+      trigger_fifo_pop <= 1'b0;
+      sending_integration_window <= {32{1'b0}};
 
       region_complete <= 3'd0;
       sm_state <= Idle;
@@ -257,9 +304,10 @@ module tru_sm #(
       tx_data_16b <= tx_data_16b_nextVoted;
       rru_tx_data_load <= rru_tx_data_load_nextVoted;
 
+      trigger_fifo_pop <= trigger_fifo_pop_nextVoted;
+      sending_integration_window <= sending_integration_window_nextVoted;
 
       start_checksum <= start_checksum_nextVoted;
-      frame_counter_read <= frame_counter_read_nextVoted;
       sm_state <= sm_state_nextVoted;
     end
   end
@@ -267,6 +315,8 @@ module tru_sm #(
   //Output controls
   assign start_checksum_o = start_checksum;
   assign tx_data_16b_o = tx_data_16b;
+
+  assign trigger_fifo_pop_n_o = !trigger_fifo_pop;
 
   assign rru_tx_data_load_o = rru_tx_data_load & {NrOfRrus{tx_data_load_word_delayed}};
 

@@ -141,6 +141,13 @@ module tb_tile_rx #(
   // consume the rx_msg_mbx mailbox
   reg [15:0] rx_msg;
   integer rx_msg_fwrite;
+
+
+  // Variables used for the status message reception
+  reg [3:0] status_message;
+  reg [31:0] full_frame_counter;
+  int skipped_frames;
+
   initial begin
     rx_msg_fwrite = $fopen(filename_, "w");
     forever begin
@@ -171,9 +178,15 @@ module tb_tile_rx #(
 
         //Pop current frame pixel hits for each region
         //current_frame_pixel_hits = num_pixel_hits.pop_front();
-        for (int i = 0; i < 4; i = i + 1) begin
-          current_frame_pixel_hits[i] = num_pixel_hits[i].pop_front();
-          //num_pixel_hits[i].pop_front();
+        if ($size(current_frame_pixel_hits[0]) > 0) begin
+          for (int i = 0; i < 4; i = i + 1) begin
+            current_frame_pixel_hits[i] = num_pixel_hits[i].pop_front();
+            if (current_frame_pixel_hits[i] > 0) begin
+              $error(
+                  " : *E* Region [%d] for integration counter [%d] sent empty but has %10d pixel hits",
+                  region, frame_counter, current_frame_pixel_hits[i]);
+            end
+          end
         end
 
       end
@@ -232,6 +245,56 @@ module tb_tile_rx #(
               region,
               frame_counter
           );
+
+      end
+
+      if (rx_msg[15:13] == MSBReadoutStatus_1) begin
+        $warning("[%s] MSBReadoutStatus_1: %16b", filename_, rx_msg);
+        $write(" : Status reserved bits : %1d", rx_msg[12:8]);
+        $write(" : 8 MSB bits of intgCounter : %4d", rx_msg[7:0]);
+        $write("\n");
+        status_message = 2;
+        full_frame_counter[31:24] = rx_msg[7:0];
+
+      end
+
+
+
+      if (rx_msg[15:12] == MSBReadoutStatus_2_3) begin
+        $warning("[%s] MSBReadoutStatus_2_3: %16b", filename_, rx_msg);
+        $write(" : 12 next bits of intgCounter : %4d", rx_msg[11:0]);
+        $write("\n");
+
+        status_message = status_message - 1;
+
+        if (status_message == 1) begin
+          full_frame_counter[23:12] = rx_msg[11:0];
+
+        end else if (status_message == 0) begin
+          full_frame_counter[11:0] = rx_msg[11:0];
+
+          if (frame_counter == (full_frame_counter[11:0] + 1))
+            $warning("Current full frame: %10d. No frames dropped", full_frame_counter);
+          else begin
+            if (full_frame_counter[11:0] > frame_counter)
+              skipped_frames = full_frame_counter[11:0] - frame_counter - 1;
+            else skipped_frames = frame_counter - full_frame_counter[11:0];
+            $warning("%4d frames dropped", skipped_frames);
+            $warning("Current full frame: %10d.", full_frame_counter);
+
+            for (int j = skipped_frames; j > 0; j = j - 1) begin
+              for (int i = 0; i < 4; i = i + 1) begin
+                num_pixel_hits[i].pop_front();
+              end
+            end
+            frame_counter = full_frame_counter[11:0];
+          end
+        end else begin
+          $error("Status message longer than 3 words");
+        end
+
+
+
 
       end
 

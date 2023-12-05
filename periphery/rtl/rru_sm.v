@@ -31,16 +31,13 @@ module rru_sm #(
     input wire clk_i,
     input wire clk_base_fifo_i,
     input wire rst_i,
-    input wire [3:0] commited_frame_i,
     input wire pe_frame_pulse_global_i,
     input wire pe_clear_intg_global_i,
-    input wire pe_clear_ro_global_i,
     input wire any_valid_hit_region_i,  // any valid hit inside the region
     input wire [15:0] pixel_addr_16b_i,  // resolved pixel hit addr
     input wire [NumberOfDoubleCols-1:0] pe_to_clear_i,  // which PE to clear
-    input wire [3:0] frame_counter_i,  //frame counter
-    input wire frame_counter_overflow_i,  //frame counter overflowing the counter size
     input wire tx_data_load_word_i,
+    output wire rru_available_o,
     output wire tx_data_valid_o,
     output wire [16:0] tx_data_17b_o,
     output wire [NumberOfDoubleCols-1:0] perip_frame_o,  // gated frame pulse to the PE
@@ -70,15 +67,6 @@ module rru_sm #(
   reg [NumberOfDoubleCols-1:0] pe_pixel_reset, pe_pixel_reset_next;
   wire [NumberOfDoubleCols-1:0] pe_pixel_resetVoted = pe_pixel_reset_next;
 
-  reg [3:0] written_frame_counter, written_frame_counter_next;
-  wire [3:0] written_frame_counter_nextVoted = written_frame_counter_next;
-
-  reg  [4:0] written_frame_counter_current;
-
-  reg written_frame_counter_overflow, written_frame_counter_overflow_next;
-  wire written_frame_counter_overflow_nextVoted = written_frame_counter_overflow_next;
-
-
   //fifo connections
   wire fifo_empty;
   wire fifo_almost_empty;
@@ -96,50 +84,45 @@ module rru_sm #(
   // States of sm statemachine for
   localparam bit [1:0] Idle = 2'b00;
   localparam bit [1:0] WriteData = 2'b01;
-  localparam bit [1:0] FIFOAlmostFull = 2'b10;
+  localparam bit [1:0] FIFOAlmostFull = 2'b11;
+
+
+
+  // Pipeline in frame input to ensure proper functionality
+  reg frame_pipe;
+  always @(posedge clk_i) begin
+    if (rst_i) begin
+      frame_pipe <= 1'b0;
+    end else begin
+      frame_pipe <= pe_frame_pulse_global_i;
+    end
+  end
+
+
+
+
 
   always @* begin
     fifo_push_next = 1'b0;
-    pe_pixel_reset_next = 1'b0;
+    pe_pixel_reset_next = {NumberOfDoubleCols{1'b0}};
     fifo_data_in_next = {17{1'b0}};
-
-    written_frame_counter_next = written_frame_counter;
-    written_frame_counter_overflow_next = written_frame_counter_overflow;
 
     case (sm_state)
       Idle: begin
         //In case there was a strobe skipped, the state machine will store in the frame 11 in the MSB and a 1 in the LSB.
-        if ((fifo_almost_full == 1'b0) && ((written_frame_counter < frame_counter_i) || (written_frame_counter_overflow != frame_counter_overflow_i))) begin
-          written_frame_counter_current = (written_frame_counter + 1);
-
-          //If there is a new frame not skipped, read it
-          if (written_frame_counter_current[3:0] == commited_frame_i) begin
-
-            //region empty, write 11 in the MSB and 0 in the LSB to differentiate a skipped frame from an empty one
-            if (any_valid_hit_region_i == 1'b0) begin
-              sm_state_next = Idle;
-              fifo_data_in_next = {2'b11, 15'b000000000000000};
-            end
-
-        //The frame is the correct and a 10 is written in the MSB together with a hit address
-            else begin
-              sm_state_next = WriteData;
-              fifo_data_in_next = {2'b10, pixel_addr_16b_i[14:0]};
-              pe_pixel_reset_next = pe_to_clear_i;
-            end
-
-
-            //The frame was skipped
-          end else begin
-            fifo_data_in_next = {2'b11, 15'b000000000000001};
+        if (frame_pipe) begin
+          //region empty, write 11 in the MSB and 0 in the LSB to differentiate a skipped frame from an empty one
+          if (any_valid_hit_region_i == 1'b0) begin
             sm_state_next = Idle;
+            fifo_data_in_next = {2'b11, 15'b000000000000000};
+          end  //The frame is the correct and a 10 is written in the MSB together with a hit address
+          else begin
+            sm_state_next = WriteData;
+            fifo_data_in_next = {2'b10, pixel_addr_16b_i[14:0]};
+            pe_pixel_reset_next = pe_to_clear_i;
           end
 
           fifo_push_next = 1'b1;
-
-          written_frame_counter_next = written_frame_counter + 1;
-          if (written_frame_counter_next == 4'b0000)
-            written_frame_counter_overflow_next = !written_frame_counter_overflow;
 
 
         end else sm_state_next = Idle;
@@ -198,17 +181,11 @@ module rru_sm #(
       fifo_push <= 1'b0;
       pe_pixel_reset <= {NumberOfDoubleCols{1'b0}};
 
-      written_frame_counter <= 4'b0000;
-      written_frame_counter_overflow <= 1'b0;
-
     end else begin
       sm_state <= sm_state_nextVoted;
       fifo_data_in <= fifo_data_in_nextVoted;
       fifo_push <= fifo_push_nextVoted;
       pe_pixel_reset <= pe_pixel_resetVoted;
-
-      written_frame_counter <= written_frame_counter_nextVoted;
-      written_frame_counter_overflow <= written_frame_counter_overflow_nextVoted;
 
     end
   end
@@ -243,13 +220,14 @@ module rru_sm #(
       .data_out(tx_data_17b_o)
   );
 
+  assign rru_available_o = sm_state[0];  // last bit indicate the state idle, availability of rru indicaqted by this bit
+
   assign tx_data_valid_o = ~fifo_empty;
 
-  //!fifo_almost_full was included to avoid 1 second glitchs due to the  delay of the signal pe_pixel_reset
-  assign perip_pix_rst_o = (clk_i && !fifo_almost_full) ? pe_pixel_reset : {NumberOfDoubleCols{1'b0}};
+  assign perip_pix_rst_o = clk_i ? pe_pixel_reset : {NumberOfDoubleCols{1'b0}};
 
   assign perip_clr_int_o = {NumberOfDoubleCols{pe_clear_intg_global_i}};
-  assign perip_clr_ro_o = {NumberOfDoubleCols{pe_clear_ro_global_i}};
+  assign perip_clr_ro_o = {NumberOfDoubleCols{1'b0}};
 
   assign perip_frame_o = {NumberOfDoubleCols{pe_frame_pulse_global_i}};
 
