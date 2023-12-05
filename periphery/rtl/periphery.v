@@ -266,8 +266,6 @@ module periphery #(
       .clk_base_fifo_i(clk_40Mbase_fifo),
       .clk_ser_i(clk_160Mser),
       .rst_i(rst),
-      .cfg_clk_base_freq_i(2'b00),
-      .cfg_clk_ser_freq_i(1'b0),
       .cfg_ro_intg_window_counter_i(cfg_ro_intg_window_counter),
       .tile_addr_i(tile_addr),
       .frame_pulse_i(frame_pulse),

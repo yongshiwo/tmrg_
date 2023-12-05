@@ -29,7 +29,7 @@ module tru_sm #(
 ) (
     input wire clk_i,
     input wire rst_i,
-    input wire [NrOfRrus-1:0] rru_tx_data_valid_i,
+    input wire [NrOfRrus-1:0] fifo_empty_i,
     input wire [NrOfRrus*17-1:0] rru_tx_data_17b_i,
     input wire tx_data_load_word_i,
     input wire [7:0] checksum_i,
@@ -40,7 +40,7 @@ module tru_sm #(
 
     output wire trigger_fifo_pop_n_o,
     output wire start_checksum_o,
-    output wire [NrOfRrus-1:0] rru_tx_data_load_o,
+    output wire [NrOfRrus-1:0] fifo_pop_o,
     output wire [15:0] tx_data_16b_o
 );
   // tmrg default triplicate
@@ -49,8 +49,8 @@ module tru_sm #(
   reg [15:0] tx_data_16b_next;
   wire [15:0] tx_data_16b_nextVoted = tx_data_16b_next;
 
-  reg [NrOfRrus-1:0] rru_tx_data_load_next;
-  wire [NrOfRrus-1:0] rru_tx_data_load_nextVoted = rru_tx_data_load_next;
+  reg [NrOfRrus-1:0] fifo_pop_next;
+  wire [NrOfRrus-1:0] fifo_pop_nextVoted = fifo_pop_next;
 
   reg first_region, first_region_next;
   wire first_region_nextVoted = first_region_next;
@@ -80,7 +80,7 @@ module tru_sm #(
   reg [NrOfRrus-1:0] region_complete, region_complete_next;
   wire [NrOfRrus-1:0] region_complete_nextVoted = region_complete_next;
 
-  reg [NrOfRrus-1:0] rru_tx_data_load;
+  reg [NrOfRrus-1:0] fifo_pop;
 
   reg [15:0] tx_data_16b;
   reg start_checksum;
@@ -112,6 +112,7 @@ module tru_sm #(
 
 
   wire [1:0] control_bits = rru_tx_data_17b_i[16+region_beign_read*17-:2];
+  assign any_fifo_empty = |fifo_empty_i;
 
   // Top TRU fsm
   always @* begin
@@ -122,7 +123,7 @@ module tru_sm #(
     if (tx_data_load_word_i) begin
 
       start_checksum_next = 1'b1;
-      rru_tx_data_load_next = {NrOfRrus{1'b0}};
+      fifo_pop_next = {NrOfRrus{1'b0}};
       tx_data_16b_next = 16'hBEEF;
       region_complete_next = region_complete;
       region_beign_read_next = region_beign_read;
@@ -136,7 +137,7 @@ module tru_sm #(
           region_complete_next = 3'd0;
           first_region_next = 1'b1;
 
-          if (!(rru_tx_data_valid_i == 0)) begin
+          if ((any_fifo_empty == 0)) begin
 
             // If the integration counter is not same or 1 more than the committed frame, it means that a drop frame have occurred
             if (!trigger_fifo_empty_i && !((intg_window_from_fifo_i == (sending_integration_window + 1)) || (intg_window_from_fifo_i == (sending_integration_window )))) begin
@@ -154,8 +155,8 @@ module tru_sm #(
                   if (rru_tx_data_17b_i[i*17+:1] == 1'b1) data_lost = 1'b1;
                 end
               end
-              start_checksum_next   = 1'b0;
-              rru_tx_data_load_next = region_complete_next;
+              start_checksum_next = 1'b0;
+              fifo_pop_next = region_complete_next;
 
               // If all regions are empty, the system will send a EmptyFrame word
               if (&region_complete_next) begin
@@ -193,10 +194,10 @@ module tru_sm #(
 
         Data: begin
           first_region_next = 1'b0;
-          rru_tx_data_load_next = {{(NrOfRrus - 1) {1'b0}}, 1'b1} << region_beign_read;
+          fifo_pop_next = {{(NrOfRrus - 1) {1'b0}}, 1'b1} << region_beign_read;
           if (control_bits == 2'b01) begin
             region_complete_next[region_beign_read] = 1'b1;
-            if (&(region_complete | rru_tx_data_load_next)) begin
+            if (&(region_complete | fifo_pop_next)) begin
               first_region_next = 1'b1;
               tx_data_16b_next = {MSBTileTrailer, checksum_i, 4'b0000};
               sm_state_next = Idle;
@@ -231,7 +232,7 @@ module tru_sm #(
     end else begin
 
       start_checksum_next = start_checksum;
-      rru_tx_data_load_next = rru_tx_data_load;
+      fifo_pop_next = fifo_pop;
       tx_data_16b_next = tx_data_16b;
       region_complete_next = region_complete;
       region_beign_read_next = region_beign_read;
@@ -279,7 +280,7 @@ module tru_sm #(
   always @(posedge clk_i) begin
     if (rst_i) begin
       tx_data_16b <= {16{1'b0}};
-      rru_tx_data_load <= {NrOfRrus{1'b0}};
+      fifo_pop <= {NrOfRrus{1'b0}};
 
       first_region <= 1'b1;
       region_beign_read <= 2'b10;
@@ -302,7 +303,7 @@ module tru_sm #(
 
 
       tx_data_16b <= tx_data_16b_nextVoted;
-      rru_tx_data_load <= rru_tx_data_load_nextVoted;
+      fifo_pop <= fifo_pop_nextVoted;
 
       trigger_fifo_pop <= trigger_fifo_pop_nextVoted;
       sending_integration_window <= sending_integration_window_nextVoted;
@@ -318,6 +319,6 @@ module tru_sm #(
 
   assign trigger_fifo_pop_n_o = !trigger_fifo_pop;
 
-  assign rru_tx_data_load_o = rru_tx_data_load & {NrOfRrus{tx_data_load_word_delayed}};
+  assign fifo_pop_o = fifo_pop & {NrOfRrus{tx_data_load_word_delayed}};
 
 endmodule
