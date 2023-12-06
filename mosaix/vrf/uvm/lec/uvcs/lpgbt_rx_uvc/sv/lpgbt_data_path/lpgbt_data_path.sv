@@ -3,7 +3,6 @@ module lpgbt_data_path (
     input  logic        dataIn,
     input  logic        enable,
     input  logic        dataRate, //1'b0: 5.12Gbps, 1'b1: 10.24Gbps
-    input  logic        fecMode,  //1'b0: FEC5, 1'b1: FEC12
     output logic        clkOut,
     output logic [31:0] G0,
     output logic [31:0] G1,
@@ -16,6 +15,7 @@ module lpgbt_data_path (
     output logic  [1:0] IC
 );
 
+    logic         fecMode;  //1'b0: FEC5, 1'b1: FEC12
     logic [233:0] dataFec5, dataFec5_dec;
     logic [205:0] dataFec12, dataFec12_dec;
     logic  [19:0] fec5;
@@ -24,6 +24,8 @@ module lpgbt_data_path (
     logic [205:0] dataFec12_descr;
     logic recovData, recovClk;
     logic [255:0] frame;
+
+    assign fecMode = 1'b1; //only FEC12 supported in MOSAIX
 
     lpgbt_rx_cdr CDR (
         .enable(enable),

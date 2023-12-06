@@ -13,3 +13,8 @@ build_doc
 jgproject
 logs
 regression
+
+# Verification run.py won't change ever - we think
+*/config/*/vrf/*/run.py.tpl
+*/config/*/tmr-vrf/*/run.py.tpl
+*/config/*/tmr-impl-vrf/*/run.py.tpl

@@ -3,6 +3,15 @@
 module lec_tb_hdl(
     lec_tb_if tb_if
 );
+    initial begin
+        force dut.gen_hsch[0].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.gen_hsch[0].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
+        force dut.gen_hsch[1].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.gen_hsch[1].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
+        force dut.gen_hsch[2].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.gen_hsch[2].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
+        force dut.gen_hsch[3].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.gen_hsch[3].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
+        force dut.gen_hsch[4].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.gen_hsch[4].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
+        force dut.gen_hsch[5].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.gen_hsch[5].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
+    end
+
     lec_core dut (
         .HSDATATOP_p_o      (tb_if.HSDATATOP_p      ),
         .HSDATATOP_n_o      (tb_if.HSDATATOP_n      ),

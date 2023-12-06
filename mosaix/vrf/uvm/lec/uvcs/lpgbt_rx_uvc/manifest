@@ -29,7 +29,6 @@ env (
         "sv/lpgbt_data_path/lpgbt_rx_cdr.sv",
         "sv/lpgbt_data_path/lpgbt_rx_frame_recovery.sv",
         "sv/lpgbt_data_path/lpgbt_data_path.sv",
-        "sv/lpgbt_rx_if.sv",
         "sv/lpgbt_rx_ti.sv",
     ],
     vrf_incdirs = [
