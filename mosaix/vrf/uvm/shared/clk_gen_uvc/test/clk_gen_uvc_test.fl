@@ -1,2 +1,0 @@
-+incdir+$CLK_UVC_DIR/test
-$CLK_UVC_DIR/test/clk_gen_uvc_test_pkg.sv
