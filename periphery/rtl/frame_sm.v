@@ -19,7 +19,7 @@
 **  2023/07/10 Manuel Viqueira Rodriguez    : Created                          *
 **  2023/07/27 Manuel Viqueira Rodriguez    : New protocol implemented         *
 **  2023/08/30 Manuel Viqueira Rodriguez    : TMRG implemented                 *
-**  2023/12/05 Manuel Viqueira Rodriguez    : Add trigger FIFO, remove "crop"  *
+**  2023/12/06 Manuel Viqueira Rodriguez    : Add trigger FIFO, remove "crop"  *
 **                               mode of operation and change functionality    *
 **                               according to readout topical 2023/11/24       *
 **                                                                             *
@@ -27,6 +27,7 @@
 
 
 module frame_sm (
+    // inouts
     input wire clk_i,  // clk base, 40, 20 MHz
     input wire rst_i,  // reset
     input wire frame_pulse_i,  // frame pulse

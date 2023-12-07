@@ -18,50 +18,47 @@
 **  History:                                                                   *
 **  2023/06/22 Manuel Viqueira Rodriguez    : Created                          *
 **  2023/07/20 Manuel Viqueira Rodriguez    : Code simplified                  *
+**  2023/12/06 Manuel Viqueira Rodriguez    : Add trigger FIFO, remove "crop"  *
+**                               mode of operation and change functionality    *
+**                               according to readout topical 2023/11/24       *
 **                                                                             *
 ********************************************************************************/
 
 
 
 module checksum_gen (
-    input wire clk_i,     // loader clock input, 40 MHz or 20 MHz
-    input wire rst_i,
-    input wire start_checksum_i,
-    input wire load_xor_i,
+    input wire clk_i,  // clk base, 40, 20 MHz
+    input wire rst_i,  // reset
+    input wire enable_checksum_i,  // enable the checksum flip-flops
+    input wire load_xor_i,  // load xor to checksum
     input wire [15:0] tx_data_16b_i,  // word input, 16 bits
-    output wire [7:0] checksum_o  // output serialized data
+    output wire [7:0] checksum_o  // 8 bits checksum to be send with tile trailer
 );
 
+  // ///////////////////////////////////////////////////////////////////////////////////////////////
   // tmrg default triplicate
 
+  // ///////////////////////////////////////////////////////////////////////////////////////////////
+  // signals
   reg  [7:0] checksum;
   reg  [7:0] checksum_next;
   wire [7:0] checksum_nextVoted = checksum_next;
-  wire [7:0] checksum_xor_new, checksum_xor;
-
+  wire [7:0] checksum_xor_new;
 
   // Generate parity bits in groups of 2 bits (bits 15 and 14 has parity 7...)
   // Note that checksum right counts all sended words except the region trailer
   generate
     for (genvar i = 0; i < 8; i = i + 1) begin : gen_clkg_frame_pulser
       assign checksum_xor_new[i] = tx_data_16b_i[(i*2)+1] ^ tx_data_16b_i[i*2];
-      assign checksum_xor[i] = checksum[i] ^ checksum_xor_new[i];
+      assign checksum_next[i] = checksum[i] ^ checksum_xor_new[i];
     end
   endgenerate
 
-
-  always @(*) begin
-    if (load_xor_i) begin
-      if (start_checksum_i) checksum_next = checksum_xor_new;
-      else checksum_next = checksum_xor;
-    end else checksum_next = checksum;
-  end
-
   always @(posedge clk_i) begin
     if (rst_i) checksum <= 8'b00000000;
-    else checksum <= checksum_nextVoted;
+    else if (enable_checksum_i && load_xor_i) checksum <= checksum_nextVoted;
+    else if (!enable_checksum_i) checksum <= 8'b00000000;
   end
-
 
   assign checksum_o = checksum;
 

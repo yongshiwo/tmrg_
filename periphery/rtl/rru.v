@@ -21,7 +21,7 @@
 **                               operation. Send always region header and      *
 **                               trailer.                                      *
 **  2023/07/27 Manuel Viqueira Rodriguez    : New protocol implemented.        *
-**  2023/12/05 Manuel Viqueira Rodriguez    : Add trigger FIFO, remove "crop"  *
+**  2023/12/06 Manuel Viqueira Rodriguez    : Add trigger FIFO, remove "crop"  *
 **                               mode of operation and change functionality    *
 **                               according to readout topical 2023/11/24       *
 **                                                                             *
@@ -45,7 +45,7 @@ module rru #(
     input wire drop_frame_pulse_i,  // drop frame pulse
     input wire fifo_pop_i,  // pop word from FIFO
     output wire rru_available_o,  // active high, Availability of rru (FIFO not full and rru_sm in IDLE state)
-    output wire fifo_empty_o,  // region FIFO empty.
+    output wire fifo_empty_o,  // regional FIFO empty
     output wire [16:0] fifo_data_17b_o,  // output data from FIFO to tru_sm
 
     // inouts with pixel matrix
@@ -129,10 +129,20 @@ module rru #(
   );
 
 
+  reg [NumberOfDoubleCols-1:0] pe_column_reset_pipeline;
+
+  always @(posedge clk_i) begin
+    if (rst_i) begin
+      pe_column_reset_pipeline <= 1'b0;
+    end else begin
+      pe_column_reset_pipeline <= pe_column_reset;
+    end
+  end
+
   // ///////////////////////////////////////////////////////////////////////////////////////////////
   // connections with pixel matrix
   assign perip_frame_o = {NumberOfDoubleCols{frame_pulse_i}};
-  assign perip_pix_rst_o = (clk_i && pe_pixel_reset) ? pe_column_reset : {NumberOfDoubleCols{1'b0}};
+  assign perip_pix_rst_o = (clk_i && pe_pixel_reset) ? pe_column_reset_pipeline : {NumberOfDoubleCols{1'b0}};
   assign perip_clr_int_o = {NumberOfDoubleCols{drop_frame_pulse_i}};
   assign perip_clr_ro_o = {NumberOfDoubleCols{1'b0}};  // clear registers not needed to clear anymore. (To be reviewed)
 

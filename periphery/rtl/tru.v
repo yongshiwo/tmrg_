@@ -27,7 +27,7 @@
 **  2023/08/24 Manuel Viqueira Rodriguez    : Replaced defines with generates  *
 **                               for tmr compatibility, substitute frame       *
 **                               counter with async_counter                    *
-**  2023/12/05 Manuel Viqueira Rodriguez    : Add trigger FIFO, remove "crop"  *
+**  2023/12/06 Manuel Viqueira Rodriguez    : Add trigger FIFO, remove "crop"  *
 **                               mode of operation and change functionality    *
 **                               according to readout topical 2023/11/24       *
 **                                                                             *
@@ -120,7 +120,7 @@ module tru #(
 
   // ///////////////////////////////////////////////////////////////////////////////////////////////
   // Regional Readout Unit
-  wire [NrOfRrus*17-1:0] rru_tx_data_17b;
+  wire [NrOfRrus*17-1:0] rru_fifo_data_17b;
   wire [NrOfRrus-1:0] fifo_pop;
   wire [NrOfRrus-1:0] fifo_empty;
   wire [NrOfRrus-1:0] any_valid_hit_region;
@@ -156,7 +156,7 @@ module tru #(
             .perip_hit_valid_i(perip_hit_valid_i[(i*(NumberOfDoubleColsPerRRU))+:(NumberOfDoubleColsPerRRU)]),
             .fifo_pop_i(fifo_pop[i]),
             .fifo_empty_o(fifo_empty[i]),
-            .fifo_data_17b_o(rru_tx_data_17b[i*17+:17])
+            .fifo_data_17b_o(rru_fifo_data_17b[i*17+:17])
         );
       end else begin : gen_rru
         assign any_valid_hit_region[i] = |perip_hit_valid_i[(i*NumberOfDoubleColsPerRRU)+:NumberOfDoubleColsInLastRRU];  // aka fast-or
@@ -181,7 +181,7 @@ module tru #(
             .perip_hit_valid_i(perip_hit_valid_i[(i*(NumberOfDoubleColsPerRRU))+:(NumberOfDoubleColsInLastRRU)]),
             .fifo_pop_i(fifo_pop[i]),
             .fifo_empty_o(fifo_empty[i]),
-            .fifo_data_17b_o(rru_tx_data_17b[i*17+:17])
+            .fifo_data_17b_o(rru_fifo_data_17b[i*17+:17])
         );
       end
     end
@@ -192,7 +192,7 @@ module tru #(
   // Top readout FSM
   wire tx_data_load_word;
   wire [15:0] tx_data_16b;
-  wire start_checksum;
+  wire enable_checksum;
   wire [7:0] checksum;
 
   tru_sm #(
@@ -201,13 +201,13 @@ module tru #(
       .clk_i(clk_base_i),
       .rst_i(rst_i),
       .fifo_empty_i(fifo_empty),
-      .rru_tx_data_17b_i(rru_tx_data_17b),
+      .rru_fifo_data_17b_i(rru_fifo_data_17b),
       .tx_data_load_word_i(tx_data_load_word),
       .checksum_i(checksum),
       .tile_addr_i(tile_addr_i),
       .trigger_fifo_empty_i(trigger_fifo_empty),
       .intg_window_from_fifo_i(intg_window_read),
-      .start_checksum_o(start_checksum),
+      .enable_checksum_o(enable_checksum),
       .trigger_fifo_pop_n_o(trigger_fifo_pop_n),
       .fifo_pop_o(fifo_pop),
       .tx_data_16b_o(tx_data_16b)
@@ -216,13 +216,11 @@ module tru #(
 
   // ///////////////////////////////////////////////////////////////////////////////////////////////
   // Checksum generator
-  wire load_xor = |fifo_pop;
-
   checksum_gen checksum_gen (
       .clk_i(clk_base_i),
       .rst_i(rst_i),
-      .start_checksum_i(start_checksum),
-      .load_xor_i(load_xor),
+      .enable_checksum_i(enable_checksum),
+      .load_xor_i(tx_data_load_word),
       .tx_data_16b_i(tx_data_16b),
       .checksum_o(checksum)
   );
