@@ -8,9 +8,16 @@ class lec_readout_alive_test_seq extends lec_base_test_seq;
         super.new(name);
     endfunction
 
+    task enable_rx();
+        p_sequencer.gpio_if.lpgbt_rx_en = 1'b0;
+        p_sequencer.gpio_if.lpgbt_rx_datarate = LPGBT_RX_DATARATE_5G;
+        p_sequencer.gpio_if.lpgbt_rx_en = 1'b1;
+    endtask
+
     task body();
         `uvm_info("ALIVE_TEST_SEQ", "Clean Elaboration", UVM_LOW)
         boot();
+        enable_rx();
         #10us;
     endtask
 

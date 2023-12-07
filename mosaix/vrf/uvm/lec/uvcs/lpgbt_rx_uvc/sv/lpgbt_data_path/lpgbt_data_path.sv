@@ -24,11 +24,13 @@ module lpgbt_data_path (
     logic [205:0] dataFec12_descr;
     logic recovData, recovClk;
     logic [255:0] frame;
+    logic enable_frame_recovery;
 
     assign fecMode = 1'b1; //only FEC12 supported in MOSAIX
 
     lpgbt_rx_cdr CDR (
         .enable(enable),
+        .ready(enable_frame_recovery),
         .clkIn(clkIn),
         .dataIn(dataIn),
         .dataOut(recovData),
@@ -38,7 +40,7 @@ module lpgbt_data_path (
     lpgbt_rx_frame_recovery FRAME_RECOV (
         .dataRate(dataRate),
         .clkHs(recovClk),
-        .enable(enable),
+        .enable(enable_frame_recovery),
         .dataIn(recovData),
         .clkOut(clkOut),
         .frame(frame)
