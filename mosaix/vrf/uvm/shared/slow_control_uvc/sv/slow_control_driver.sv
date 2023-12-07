@@ -20,9 +20,7 @@ class slow_control_driver extends uvm_driver#(slow_control_txn_item);
 
     virtual task run_phase(uvm_phase phase);
         slow_control_txn_item txn;
-        drv_bfm.configure_clk(cfg.clk_freq_mhz, cfg.clk_jitter_ps);
         drv_bfm.configure_widths(cfg.reg_data_width, cfg.reg_addr_width);
-        drv_bfm.start_clk();
         forever begin
             seq_item_port.get_next_item(txn);
             `uvm_info("SLOW_CONTROL_DRIVER", $psprintf("txn\n%s", txn.sprint()), UVM_HIGH)

@@ -1,6 +1,6 @@
 interface slow_control_if;
 
-    logic clk; //only used for tile slow control interface
+    logic clk; //Slow control clock must be provided by the instantiating module
     logic wr;
     logic rd;
 

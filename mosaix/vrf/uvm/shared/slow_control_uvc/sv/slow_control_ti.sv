@@ -23,6 +23,7 @@ module slow_control_ti #(
 
         assign sc_if.wr = drv_wr_man;
         assign drv_rd_man = sc_if.rd;
+        assign drv_clk_wr = sc_if.clk;
 
         slow_control_man_enc drv_wr_man_enc(
             .clk_i(drv_clk_wr),
@@ -112,8 +113,6 @@ module slow_control_ti #(
         cfg.has_scoreboard = HAS_SCOREBOARD;
         cfg.reg_addr_width = REG_ADDR_WIDTH;
         cfg.reg_data_width = REG_DATA_WIDTH;
-        cfg.clk_freq_mhz = 2.5;
-        cfg.clk_jitter_ps = 200;
         uvm_config_db #(slow_control_agent_cfg)::set(null, {PATH,"*"}, "cfg", cfg);
     end
 

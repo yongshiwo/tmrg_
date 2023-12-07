@@ -11,3 +11,6 @@ pixel_matrices/pixel_matrix_hl_model/config
 stitched_backbone/oa
 mosaix/config/sensor_tile/vrf/AliveTest/
 jgproject/
+build_doc
+logs
+regression
