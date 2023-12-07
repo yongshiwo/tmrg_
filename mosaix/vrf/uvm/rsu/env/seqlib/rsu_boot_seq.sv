@@ -1,14 +1,14 @@
-`ifndef _TILE_BOOT_SEQ__SV
-`define _TILE_BOOT_SEQ__SV
-class tile_boot_seq extends tile_base_seq;
+`ifndef _RSU_BOOT_SEQ__SV
+`define _RSU_BOOT_SEQ__SV
+class rsu_boot_seq extends rsu_base_seq;
 
     int clk_period_ps = 3124;
     int clk_jitter_ps = 50;
     int reset_propogation_time_ns = 1500;
 
-    `uvm_object_utils(tile_boot_seq)
+    `uvm_object_utils(rsu_boot_seq)
 
-    function new(string name = "tile_boot_seq");
+    function new(string name = "rsu_boot_seq");
         super.new(name);
     endfunction
 
@@ -41,7 +41,7 @@ class tile_boot_seq extends tile_base_seq;
             reset();
         join
         slow_control_init();
-        `uvm_info("TILE_BOOT_SEQ", "Tile boot-up complete", UVM_LOW)
+        `uvm_info("RSU_BOOT_SEQ", "RSU boot-up complete", UVM_LOW)
     endtask
 
 endclass

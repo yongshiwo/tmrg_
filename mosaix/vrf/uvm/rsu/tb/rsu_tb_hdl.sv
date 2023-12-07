@@ -1,6 +1,6 @@
-`ifndef _TILE_TB_HDL__SV
-`define _TILE_TB_HDL__SV
-module tile_tb_hdl #(
+`ifndef _RSU_TB_HDL__SV
+`define _RSU_TB_HDL__SV
+module rsu_tb_hdl #(
     parameter SensorTileIndex    = 0,
     parameter Top1Bottom0        = 1,
     parameter FifoDepth          = 128,
@@ -10,7 +10,7 @@ module tile_tb_hdl #(
     parameter DColRowAddrBitW    = $clog2(NumberOfRows) + 1,
     parameter SColRowAddrBitW    = $clog2(NumberOfRows)
 ) (
-    tile_tb_if tb_if
+    rsu_tb_if tb_if
 );
 sensor_tile #(
     .SensorTileIndex    (SensorTileIndex    ),

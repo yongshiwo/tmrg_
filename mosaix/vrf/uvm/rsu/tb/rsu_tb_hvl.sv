@@ -1,6 +1,6 @@
-`ifndef _TILE_TB_HVL__SV
-`define _TILE_TB_HVL__SV
-module tile_tb_hvl #(
+`ifndef _RSU_TB_HVL__SV
+`define _RSU_TB_HVL__SV
+module rsu_tb_hvl #(
     parameter string ENV_PATH        = "*",
     parameter bit IS_ACTIVE          = 1'b0,
     parameter int SensorTileIndex    = 0,
@@ -12,10 +12,10 @@ module tile_tb_hvl #(
     parameter int DColRowAddrBitW    = $clog2(NumberOfRows) + 1,
     parameter int SColRowAddrBitW    = $clog2(NumberOfRows)
 )(
-    tile_tb_if tb_if
+    rsu_tb_if tb_if
 );
     import uvm_pkg::*;
-    import tile_env_pkg::*;
+    import rsu_env_pkg::*;
     `include "uvm_macros.svh"
 
 
@@ -34,8 +34,8 @@ module tile_tb_hvl #(
     initial uvm_config_db#(virtual clk_gen_uvc_interface)::set(null, $psprintf("%s.clk_env.agents[0]", ENV_PATH), "vif", clk_if);
 
     //Reset and sync
-    tile_gpio_if gpio_if();
-    initial uvm_config_db#(virtual tile_gpio_if)::set(null, ENV_PATH, "gpio_if", gpio_if);
+    rsu_gpio_if gpio_if();
+    initial uvm_config_db#(virtual rsu_gpio_if)::set(null, ENV_PATH, "gpio_if", gpio_if);
 
     if(IS_ACTIVE) begin:CONNECTIONS_ACTIVE
         //Differential inputs assignments

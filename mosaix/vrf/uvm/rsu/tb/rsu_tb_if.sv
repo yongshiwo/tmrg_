@@ -1,6 +1,6 @@
-`ifndef _TILE_TBF__SV
-`define _TILE_TBF__SV
-interface tile_tb_if;
+`ifndef _RSU_TBF__SV
+`define _RSU_TBF__SV
+interface rsu_tb_if;
 
     // control
     logic [4:0] sbb_addr_p;     // static addr; this is quarter rsu address
