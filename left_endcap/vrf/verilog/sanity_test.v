@@ -144,6 +144,8 @@ module sanity_test;
   lec
 `elsif LEC_IMPL
   lec
+`else
+  lec
 `endif
     dut (
       .HSDATATOP_p_o(data_off_chip[7:4]),
