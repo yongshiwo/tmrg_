@@ -50,11 +50,11 @@ lib(
     name= "gwt_psi_analog",
     v_files=analog_core_files,
     lib_files={
-        "TYP":   "liberty/gwt_psi_analog_typ.lib",
-        "MAX":   "liberty/gwt_psi_analog_max.lib",
-        "MIN":   "liberty/gwt_psi_analog_min.lib",
-        "SKEW1": "liberty/gwt_psi_analog_skew1.lib",
-        "SKEW2": "liberty/gwt_psi_analog_skew2.lib",
+        "TYP":   "model/liberty/gwt_psi_analog_typ.lib",
+        "MAX":   "model/liberty/gwt_psi_analog_max.lib",
+        "MIN":   "model/liberty/gwt_psi_analog_min.lib",
+        "SKEW1": "model/liberty/gwt_psi_analog_skew1.lib",
+        "SKEW2": "model/liberty/gwt_psi_analog_skew2.lib",
     },
     layout_info="oa/gwt_psi_blackbox"
 )
@@ -76,11 +76,11 @@ try:
         name= "gwt_psi",
         v_files=digital_core_files_impl+analog_core_files,
         lib_files={
-        "TYP":   "liberty/gwt_psi_typ.lib",
-        "MAX":   "liberty/gwt_psi_max.lib",
-        "MIN":   "liberty/gwt_psi_min.lib",
-        "SKEW1": "liberty/gwt_psi_skew1.lib",
-        "SKEW2": "liberty/gwt_psi_skew2.lib",
+        "TYP":   "model/liberty/gwt_psi_typ.lib",
+        "MAX":   "model/liberty/gwt_psi_max.lib",
+        "MIN":   "model/liberty/gwt_psi_min.lib",
+        "SKEW1": "model/liberty/gwt_psi_skew1.lib",
+        "SKEW2": "model/liberty/gwt_psi_skew2.lib",
     },
         layout_info="oa/gwt_psi"
     )
