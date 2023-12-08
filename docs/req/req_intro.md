@@ -22,12 +22,12 @@ Work in progress.
 
 # Hit data readout
 
--  Frame-based solution. The hits detected during an integration period are transferred together in a packet.
+-  Frame-based solution. The hits detected during an integration window are transferred together in a packet.
 - This information must be transmitted in order (intg_win0, intg_win1, intg_wind2 ... and NOT intg_win0, intg_win2, intg_wind1).
 - Every integration window (sync pulses) must be acknowledged.
 - Corner case: integration window must be acknowledged even if there are no more subsequent sync pulses.
 - Frame counter must be sent periodically.
-- In case of frame FIFO overflow, an error message must be sent.
+- In case of trigger FIFO overflow, an error message must be sent.
 - The readout protocol assumes 16-bit words.
 - Operation mode, the readout should be able to ship out full frames regardless of the number of hits.
 - The frame counter must not be interrupted for the entirety of the run, ~12 hours, although overflow is ok.
