@@ -12,6 +12,7 @@ module sc_lec_regs (
   output logic cfg_rw_timeout_wdg_cfg__timeout_en,
   output logic [4:0] cfg_rw_timeout_wdg_cfg__timeout_cnt_lock_gwt,
   output logic [8:0] cfg_rw_timeout_wdg_cfg__timeout_cnt_lock_dagg,
+  output logic [7:0] cfg_rw_pum_cfg__cnt_rst_serializer_cfg,
 
   input  logic clk_i,
   input  logic rst_i,
@@ -98,6 +99,27 @@ module sc_lec_regs (
   end
   ////////////////////////////////////////////////////////////////////////////
 
+  ////////////////////////////////////////////////////////////////////////////
+  // Register: pum_cfg address:7'h3
+  logic reg_pum_cfg_wen;
+  logic [7:0] reg_pum_cfg_q;
+  logic [7:0] reg_pum_cfg_rst;
+
+  assign reg_pum_cfg_wen = wen_i & (adr_i == 7'h3);
+
+  assign reg_pum_cfg_rst[7:0] = 8'ha;
+
+  assign cfg_rw_pum_cfg__cnt_rst_serializer_cfg = reg_pum_cfg_q[7:0];
+
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
+      reg_pum_cfg_q <= reg_pum_cfg_rst;
+    end else begin
+      reg_pum_cfg_q <= reg_pum_cfg_wen ? dat_i[7:0] : reg_pum_cfg_q;
+    end
+  end
+  ////////////////////////////////////////////////////////////////////////////
+
 
 
   // Readout multiplexer
@@ -107,6 +129,7 @@ module sc_lec_regs (
       7'h0: data_read_mux = {1'h0, reg_data_router_4_0_cfg_q};
       7'h1: data_read_mux = {13'h0, reg_data_router_5_cfg_q};
       7'h2: data_read_mux = reg_timeout_wdg_cfg_q;
+      7'h3: data_read_mux = {8'h0, reg_pum_cfg_q};
       default: data_read_mux = 16'hDEAD;
     endcase
   assign dat_o = data_read_mux;

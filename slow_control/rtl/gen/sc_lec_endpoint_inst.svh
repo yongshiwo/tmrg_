@@ -18,6 +18,7 @@
   logic cfg_rw_timeout_wdg_cfg__timeout_en;
   logic [4:0] cfg_rw_timeout_wdg_cfg__timeout_cnt_lock_gwt;
   logic [8:0] cfg_rw_timeout_wdg_cfg__timeout_cnt_lock_dagg;
+  logic [7:0] cfg_rw_pum_cfg__cnt_rst_serializer_cfg;
 
   sc_lec_endpoint sc_lec_endpoint (
     .cfg_rw_data_router_4_0_cfg__mux0 (cfg_rw_data_router_4_0_cfg__mux0),
@@ -30,6 +31,7 @@
     .cfg_rw_timeout_wdg_cfg__timeout_en (cfg_rw_timeout_wdg_cfg__timeout_en),
     .cfg_rw_timeout_wdg_cfg__timeout_cnt_lock_gwt (cfg_rw_timeout_wdg_cfg__timeout_cnt_lock_gwt),
     .cfg_rw_timeout_wdg_cfg__timeout_cnt_lock_dagg (cfg_rw_timeout_wdg_cfg__timeout_cnt_lock_dagg),
+    .cfg_rw_pum_cfg__cnt_rst_serializer_cfg (cfg_rw_pum_cfg__cnt_rst_serializer_cfg),
     .slow_control_address_i       (sc_lec_address),
     .slow_control_bcast_address_i (sc_lec_bcast_address),
     .slow_control_bcast_enable_i  (sc_lec_bcast_enable),

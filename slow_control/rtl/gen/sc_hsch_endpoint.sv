@@ -24,6 +24,10 @@ module sc_hsch_endpoint (
   input  logic cfg_ro_gwt_psi_status__lock_pll,
   input  logic cfg_ro_gwt_psi_status__lock_dll,
   input  logic [5:0] cfg_ro_gwt_psi_status__monitor,
+  output logic [7:0] cfg_rw_gwt_psi_fsm_part1__cnt_rst_bgr_cfg,
+  output logic [7:0] cfg_rw_gwt_psi_fsm_part1__cnt_rst_start_pll_cfg,
+  output logic [7:0] cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_pll_cfg,
+  output logic [7:0] cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_dll_cfg,
 
   input  logic [8:0] slow_control_address_i, //{rsu(4b), top_bottom(1b), tile(3b), endpoint_id(1b)}
   input  logic [8:0] slow_control_bcast_address_i,
@@ -84,6 +88,10 @@ module sc_hsch_endpoint (
     .cfg_ro_gwt_psi_status__lock_pll (cfg_ro_gwt_psi_status__lock_pll),
     .cfg_ro_gwt_psi_status__lock_dll (cfg_ro_gwt_psi_status__lock_dll),
     .cfg_ro_gwt_psi_status__monitor (cfg_ro_gwt_psi_status__monitor),
+    .cfg_rw_gwt_psi_fsm_part1__cnt_rst_bgr_cfg (cfg_rw_gwt_psi_fsm_part1__cnt_rst_bgr_cfg),
+    .cfg_rw_gwt_psi_fsm_part1__cnt_rst_start_pll_cfg (cfg_rw_gwt_psi_fsm_part1__cnt_rst_start_pll_cfg),
+    .cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_pll_cfg (cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_pll_cfg),
+    .cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_dll_cfg (cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_dll_cfg),
     .clk_i    (slow_control_clk_i),
     .rst_i    (slow_control_rst_i),
     .wen_i  (rf_wen_i),
