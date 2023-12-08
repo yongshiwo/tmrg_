@@ -21,9 +21,7 @@
 ********************************************************************************/
 `timescale 1ps / 1ps
 
-module powerup_manager #(
-    parameter RESET_SERIALIZER_DURATION = 10
-) (
+module powerup_manager (
     input clk_i,
     input rst_i,
     input [5:0] gwt_psi_ready_i,
@@ -38,6 +36,7 @@ module powerup_manager #(
     input [ 5:0] tio_rst_gwt_psi_i,
     input [35:0] tio_rst_dagg_4channels_i,
 
+    input  [ 7:0] fsm_cnt_rst_serializer_cfg_i,
     output [ 5:0] n_rst_gwt_psi_o,
     output [35:0] rst_dagg_4channels_o
 );
@@ -101,7 +100,7 @@ module powerup_manager #(
       cnt_rst_serializer <= #1 0;
       case (state)
         FSM_RESET_SERIALIZER: begin
-          if (cnt_rst_serializer < RESET_SERIALIZER_DURATION) begin
+          if (cnt_rst_serializer < fsm_cnt_rst_serializer_cfg_i) begin
             state <= #1 FSM_RESET_SERIALIZER;
             cnt_rst_serializer <= #1 cnt_rst_serializer + 1'b1;
           end else state <= #1 FSM_WAIT_FOR_SERIALIZER;

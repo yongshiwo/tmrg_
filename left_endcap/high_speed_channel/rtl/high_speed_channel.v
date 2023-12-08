@@ -22,12 +22,7 @@ ors. The use of the IP should be acknowledged in publications,  *
 ********************************************************************************/
 `timescale 1ps / 1ps
 
-module high_speed_channel #(
-    parameter FSM_RST_BGR_DURATION = 10,
-    parameter FSM_RST_START_PLL_DURATION = 10,
-    parameter FSM_RST_WAIT_PLL_DURATION = 10,
-    parameter FSM_RST_WAIT_DLL_DURATION = 10
-) (
+module high_speed_channel (
     // control signals
     input clk_40fsm_i,
     input clk_40_i,
@@ -118,7 +113,7 @@ module high_speed_channel #(
           n_rst_gwt_psi_ref   <= #1 1'b0;
           n_rst_gwt_psi_dll   <= #1 1'b0;
           n_rst_gwt_psi_bgr   <= #1 1'b1;
-          if (fsm_cnt_rst_bgr < FSM_RST_BGR_DURATION) begin
+          if (fsm_cnt_rst_bgr < cfg_rw_gwt_psi_fsm_part1__cnt_rst_bgr_cfg) begin
             fsm_cnt_rst_bgr <= #1 fsm_cnt_rst_bgr + 1'b1;
             state <= #1 SEND_BGR_PULSE;
           end else state <= #1 START_PLL;
@@ -128,7 +123,7 @@ module high_speed_channel #(
           n_rst_gwt_psi_ref   <= #1 1'b0;
           n_rst_gwt_psi_dll   <= #1 1'b0;
           n_rst_gwt_psi_bgr   <= #1 1'b0;
-          if (fsm_cnt_rst_start_pll < FSM_RST_START_PLL_DURATION) begin
+          if (fsm_cnt_rst_start_pll < cfg_rw_gwt_psi_fsm_part1__cnt_rst_start_pll_cfg) begin
             fsm_cnt_rst_start_pll <= #1 fsm_cnt_rst_start_pll + 1'b1;
             state <= #1 START_PLL;
           end else state <= #1 WAIT_FOR_PLL;
@@ -138,7 +133,7 @@ module high_speed_channel #(
           n_rst_gwt_psi_ref   <= #1 1'b1;
           n_rst_gwt_psi_dll   <= #1 1'b0;
           n_rst_gwt_psi_bgr   <= #1 1'b0;
-          if (fsm_cnt_rst_wait_pll < FSM_RST_WAIT_PLL_DURATION) begin
+          if (fsm_cnt_rst_wait_pll < cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_pll_cfg) begin
             fsm_cnt_rst_wait_pll <= #1 fsm_cnt_rst_wait_pll + 1'b1;
             state <= #1 WAIT_FOR_PLL;
           end else if (cfg_ro_gwt_psi_status__lock_pll) begin
@@ -151,7 +146,7 @@ module high_speed_channel #(
           n_rst_gwt_psi_ref   <= #1 1'b1;
           n_rst_gwt_psi_dll   <= #1 1'b1;
           n_rst_gwt_psi_bgr   <= #1 1'b0;
-          if (fsm_cnt_rst_wait_dll < FSM_RST_WAIT_PLL_DURATION) begin
+          if (fsm_cnt_rst_wait_dll < cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_dll_cfg) begin
             fsm_cnt_rst_wait_dll <= #1 fsm_cnt_rst_wait_dll + 1'b1;
             state <= #1 WAIT_FOR_DLL;
           end else if (cfg_ro_gwt_psi_status__lock_dll) begin

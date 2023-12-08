@@ -43,4 +43,10 @@ addrmap sc_lec {
         } timeout_cnt_lock_dagg[9] = 9'b11111_1110;
     } timeout_wdg_cfg;
 
+    reg {
+        field {
+            desc = "Sets the duration of FSM_RESET_SERIALIZER state in power-up manager fsm";
+        } cnt_rst_serializer_cfg[8] = 8'b0000_1010;
+    } pum_cfg;
+
 };

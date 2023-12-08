@@ -96,13 +96,6 @@ module lec_core (
     input  wire        b_sbb_pmrd_n_i      // slow control read, 2.5 Mbps
 );
 
-  parameter PUM_RESET_SERIALIZER_DURATION = 10;
-
-  parameter HSCH_FSM_RST_BGR_DURATION = 4;
-  parameter HSCH_FSM_RST_START_PLL_DURATION = 4;
-  parameter HSCH_FSM_RST_WAIT_PLL_DURATION = 120;
-  parameter HSCH_FSM_RST_WAIT_DLL_DURATION = 120;
-
   // -------------------------------------------------------------------------- //
   // ------------- Triple Modular Redundancy Generator Directives ------------- //
   // -------------------------------------------------------------------------- //
@@ -442,12 +435,7 @@ module lec_core (
 
   generate
     for (i = 0; i < 6; i = i + 1) begin : gen_hsch
-      high_speed_channel #(
-          .FSM_RST_BGR_DURATION(HSCH_FSM_RST_BGR_DURATION),
-          .FSM_RST_START_PLL_DURATION(HSCH_FSM_RST_START_PLL_DURATION),
-          .FSM_RST_WAIT_PLL_DURATION(HSCH_FSM_RST_WAIT_PLL_DURATION),
-          .FSM_RST_WAIT_DLL_DURATION(HSCH_FSM_RST_WAIT_DLL_DURATION)
-      ) hsch (
+      high_speed_channel hsch (
           .clk_40fsm_i(clk40fsm_array[i]),
           .clk_40_i(clk40_array[i]),
           .clk_80_i(clk80_array[i]),
@@ -494,9 +482,7 @@ module lec_core (
       .rst_dagg_4channels_o(rst_dagg_from_watchdog)
   );
 
-  powerup_manager #(
-      .RESET_SERIALIZER_DURATION(PUM_RESET_SERIALIZER_DURATION)
-  ) powerup_manager (
+  powerup_manager powerup_manager (
       .clk_i(clk40fsm),
       .rst_i(rst),
       .gwt_psi_ready_i(gwt_psi_ready),
@@ -508,6 +494,7 @@ module lec_core (
       .wdg_rst_dagg_4channels_i(rst_dagg_from_watchdog),
       .tio_rst_gwt_psi_i(rst_gwt_psi_from_timeout),
       .tio_rst_dagg_4channels_i(rst_dagg_from_timeout),
+      .fsm_cnt_rst_serializer_cfg_i(cfg_rw_pum_cfg__cnt_rst_serializer_cfg),
       .n_rst_gwt_psi_o(n_rst_gwt_psi),
       .rst_dagg_4channels_o(rst_dagg_4channels)
   );
