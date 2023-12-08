@@ -1,39 +1,87 @@
-`ifndef _RSU_TBF__SV
-`define _RSU_TBF__SV
+`ifndef _RSU_TB_IF__SV
+`define _RSU_TB_IF__SV
 interface rsu_tb_if;
+    logic [4:0]     t_sbb_addr_p_i;                 // static addr;     from the sbb on the left
+    logic [4:0]     t_sbb_addr_n_i;                 // static addr;     from the sbb on the left
+    logic [4:0]     t_sbb_addr_p_o;                 // static addr + 1; to the sbb on the right
+    logic [4:0]     t_sbb_addr_n_o;                 // static addr + 1; to the sbb on the right
+    logic           t_sbb_clk_p_i;                  // 160 MHz clock; from the sbb on the left
+    logic           t_sbb_clk_n_i;                  // 160 MHz clock; from the sbb on the left
+    logic           t_sbb_clk_p_o;                  // 160 MHz clock; to the sbb on the right
+    logic           t_sbb_clk_n_o;                  // 160 MHz clock; to the sbb on the right
+    logic           t_sbb_rst_bar_p_i;              // quasi-static; reset bar; from the sbb on the left
+    logic           t_sbb_rst_bar_n_i;              // quasi-static; reset bar; from the sbb on the left
+    logic           t_sbb_rst_bar_p_o;              // quasi-static; reset bar; to the sbb on the right
+    logic           t_sbb_rst_bar_n_o;              // quasi-static; reset bar; to the sbb on the right
+    logic           t_sbb_sync_p_i;                 // very slow clock (>1us); async; from the sbb on the left
+    logic           t_sbb_sync_n_i;                 // very slow clock (>1us); async; from the sbb on the left
+    logic           t_sbb_sync_p_o;                 // very slow clock (>1us); async; to the sbb on the right
+    logic           t_sbb_sync_n_o;                 // very slow clock (>1us); async; to the sbb on the right
+    logic           t_sbb_scwr_p_i;                 // slow control write; 2.5 Mbps; from the sbb on the left
+    logic           t_sbb_scwr_n_i;                 // slow control write; 2.5 Mbps; from the sbb on the left
+    logic           t_sbb_scwr_p_o;                 // slow control write; 2.5 Mbps; to the sbb on the right
+    logic           t_sbb_scwr_n_o;                 // slow control write; 2.5 Mbps; to the sbb on the right
+    logic           t_sbb_scrd_p_o;                 // slow control write; to the sbb on the left
+    logic           t_sbb_scrd_n_o;                 // slow control write; to the sbb on the left
+    logic           t_sbb_scrd_p_i;                 // slow control write; from the sbb on the right
+    logic           t_sbb_scrd_n_i;                 // slow control write; from the sbb on the right
+    logic [72-1:0]  t_sbb_tx_data_p_o;              // 72x 160Mbps link; to the sbb on the left
+    logic [72-1:0]  t_sbb_tx_data_n_o;              // 72x 160Mbps link; to the sbb on the left
+    logic [72-1:0]  t_sbb_tx_data_p_i;              // 72x -3 160Mbps link; from the sbb on the right
+    logic [72-1:0]  t_sbb_tx_data_n_i;              // 72x -3 160Mbps link; from the sbb on the right
+    logic           t_pm_sc_rst_i;                  // power management slow control
+    logic           t_pm_sc_rst_o;                  // power management slow control
+    logic           t_pm_sc_clk_i;                  // power management slow control
+    logic           t_pm_sc_clk_o;                  // power management slow control
+    logic [1:0]     t_pm_sc_ctr_i;                  // power management slow control
+    logic [1:0]     t_pm_sc_ctr_o;                  // power management slow control
+    logic           t_pm_sc_data_from_lec_side_i;   // power management slow control
+    logic           t_pm_sc_data_from_lec_side_o;   // power management slow control
+    logic           t_pm_sc_data_from_rec_side_i;   // power management slow control
+    logic           t_pm_sc_data_from_rec_side_o;   // power management slow control
+    logic           t_ubias_mon_volt_mon_io;        // global monitoring for ubias
+    logic           t_ubias_mon_curr_mon_io;        // global monitoring for ubias
 
-    // control
-    logic [4:0] sbb_addr_p;     // static addr; this is quarter rsu address
-    logic [4:0] sbb_addr_n;     // static addr; this is quarter rsu address
-    logic       sbb_clk_p;      // 160 MHz clock
-    logic       sbb_clk_n;      // 160 MHz clock
-    logic       sbb_rst_bar_p;  // quasi-static, reset bar
-    logic       sbb_rst_bar_n;  // quasi-static, reset bar
-    logic       sbb_sync_p;     // very slow clock (>1us); async
-    logic       sbb_sync_n;     // very slow clock (>1us); async
-    logic       sbb_scclk_p;    // 2.5 MHz slow control clock
-    logic       sbb_scclk_n;    // 2.5 MHz slow control clock
-    logic       sbb_scwr_p;     // 2.5 Mbps slow control write line
-    logic       sbb_scwr_n;     // 2.5 Mbps slow control write line
-    logic       sbb_scrd_p;     // 2.5 Mbps slow control read line
-    logic       sbb_scrd_n;     // 2.5 Mbps slow control read line
-    logic       sbb_tx_data_p;  // 160 Mbps readout line
-    logic       sbb_tx_data_n;  // 160 Mbps readout line
-
-    // power management
-    logic sbb_pmclk_p;   // power mngt
-    logic sbb_pmclk_n;   // power mngt
-    logic sbb_pmrstb_p;  // power mngt
-    logic sbb_pmrstb_n;  // power mngt
-    logic sbb_pmwr_p;    // power mngt
-    logic sbb_pmwr_n;    // power mngt
-    logic sbb_pmrd_p;    // power mngt
-    logic sbb_pmrd_n;    // power mngt
-
-    // aux pads
-    wire imon_pad;  // pad opening pin
-    wire vmon_pad;  // pad opening pin
-    wire vref_pad;  // pad opening pin
+    logic [4:0]     b_sbb_addr_p_i;                 // static addr;     from the sbb on the left
+    logic [4:0]     b_sbb_addr_n_i;                 // static addr;     from the sbb on the left
+    logic [4:0]     b_sbb_addr_p_o;                 // static addr + 1; to the sbb on the right
+    logic [4:0]     b_sbb_addr_n_o;                 // static addr + 1; to the sbb on the right
+    logic           b_sbb_clk_p_i;                  // 160 MHz clock; from the sbb on the left
+    logic           b_sbb_clk_n_i;                  // 160 MHz clock; from the sbb on the left
+    logic           b_sbb_clk_p_o;                  // 160 MHz clock; to the sbb on the right
+    logic           b_sbb_clk_n_o;                  // 160 MHz clock; to the sbb on the right
+    logic           b_sbb_rst_bar_p_i;              // quasi-static; reset bar; from the sbb on the left
+    logic           b_sbb_rst_bar_n_i;              // quasi-static; reset bar; from the sbb on the left
+    logic           b_sbb_rst_bar_p_o;              // quasi-static; reset bar; to the sbb on the right
+    logic           b_sbb_rst_bar_n_o;              // quasi-static; reset bar; to the sbb on the right
+    logic           b_sbb_sync_p_i;                 // very slow clock (>1us); async; from the sbb on the left
+    logic           b_sbb_sync_n_i;                 // very slow clock (>1us); async; from the sbb on the left
+    logic           b_sbb_sync_p_o;                 // very slow clock (>1us); async; to the sbb on the right
+    logic           b_sbb_sync_n_o;                 // very slow clock (>1us); async; to the sbb on the right
+    logic           b_sbb_scwr_p_i;                 // slow control write; 2.5 Mbps; from the sbb on the left
+    logic           b_sbb_scwr_n_i;                 // slow control write; 2.5 Mbps; from the sbb on the left
+    logic           b_sbb_scwr_p_o;                 // slow control write; 2.5 Mbps; to the sbb on the right
+    logic           b_sbb_scwr_n_o;                 // slow control write; 2.5 Mbps; to the sbb on the right
+    logic           b_sbb_scrd_p_o;                 // slow control write; to the sbb on the left
+    logic           b_sbb_scrd_n_o;                 // slow control write; to the sbb on the left
+    logic           b_sbb_scrd_p_i;                 // slow control write; from the sbb on the right
+    logic           b_sbb_scrd_n_i;                 // slow control write; from the sbb on the right
+    logic [72-1:0]  b_sbb_tx_data_p_o;              // 72x 160Mbps link; to the sbb on the left
+    logic [72-1:0]  b_sbb_tx_data_n_o;              // 72x 160Mbps link; to the sbb on the left
+    logic [72-1:0]  b_sbb_tx_data_p_i;              // 72x -3 160Mbps link; from the sbb on the right
+    logic [72-1:0]  b_sbb_tx_data_n_i;              // 72x -3 160Mbps link; from the sbb on the right
+    logic           b_pm_sc_rst_i;                  // power management slow control
+    logic           b_pm_sc_rst_o;                  // power management slow control
+    logic           b_pm_sc_clk_i;                  // power management slow control
+    logic           b_pm_sc_clk_o;                  // power management slow control
+    logic [1:0]     b_pm_sc_ctr_i;                  // power management slow control
+    logic [1:0]     b_pm_sc_ctr_o;                  // power management slow control
+    logic           b_pm_sc_data_from_lec_side_i;   // power management slow control
+    logic           b_pm_sc_data_from_lec_side_o;   // power management slow control
+    logic           b_pm_sc_data_from_rec_side_i;   // power management slow control
+    logic           b_pm_sc_data_from_rec_side_o;   // power management slow control
+    logic           b_ubias_mon_volt_mon_io;        // global monitoring for ubias
+    logic           b_ubias_mon_curr_mon_io;        // global monitoring for ubias
 
 endinterface
 `endif

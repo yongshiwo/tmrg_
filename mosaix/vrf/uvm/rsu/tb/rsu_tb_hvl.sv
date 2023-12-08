@@ -1,17 +1,6 @@
 `ifndef _RSU_TB_HVL__SV
 `define _RSU_TB_HVL__SV
-module rsu_tb_hvl #(
-    parameter string ENV_PATH        = "*",
-    parameter bit IS_ACTIVE          = 1'b0,
-    parameter int SensorTileIndex    = 0,
-    parameter int Top1Bottom0        = 1,
-    parameter int FifoDepth          = 128,
-    parameter int NumberOfCols       = 156,
-    parameter int NumberOfRows       = 427,
-    parameter int NumberOfDoubleCols = NumberOfCols / 2,
-    parameter int DColRowAddrBitW    = $clog2(NumberOfRows) + 1,
-    parameter int SColRowAddrBitW    = $clog2(NumberOfRows)
-)(
+module rsu_tb_hvl (
     rsu_tb_if tb_if
 );
     import uvm_pkg::*;
@@ -29,28 +18,36 @@ module rsu_tb_hvl #(
         .IS_ACTIVE(IS_ACTIVE)
     ) sc_ti (sc_if);
 
-    //Clock generator
-    clk_gen_uvc_interface clk_if();
-    initial uvm_config_db#(virtual clk_gen_uvc_interface)::set(null, $psprintf("%s.clk_env.agents[0]", ENV_PATH), "vif", clk_if);
-
     //Reset and sync
     rsu_gpio_if gpio_if();
     initial uvm_config_db#(virtual rsu_gpio_if)::set(null, ENV_PATH, "gpio_if", gpio_if);
 
     if(IS_ACTIVE) begin:CONNECTIONS_ACTIVE
-        //Differential inputs assignments
-        assign tb_if.sbb_addr_n     = ~tb_if.sbb_addr_p;
-        assign tb_if.sbb_clk_n      = ~tb_if.sbb_clk_p;
-        assign tb_if.sbb_rst_bar_n  = ~tb_if.sbb_rst_bar_p;
-        assign tb_if.sbb_sync_n     = ~tb_if.sbb_sync_p;
-        assign tb_if.sbb_scclk_n    = ~tb_if.sbb_scclk_p;
-        assign tb_if.sbb_scwr_n     = ~tb_if.sbb_scwr_p;
-        //TODO: Add pm control
+        assign tb_if.t_sbb_addr_n_i       = ~tb_if.t_sbb_addr_p_i;
+        assign tb_if.t_sbb_clk_n_i        = ~tb_if.t_sbb_clk_p_i;
+        assign tb_if.t_sbb_rst_bar_n_i    = ~tb_if.t_sbb_rst_bar_p_i;
+        assign tb_if.t_sbb_sync_n_i       = ~tb_if.t_sbb_sync_p_i;
+        assign tb_if.t_sbb_scwr_n_i       = ~tb_if.t_sbb_scwr_p_i;
+        assign tb_if.t_sbb_scrd_n_i       = ~tb_if.t_sbb_scrd_p_i;
+        assign tb_if.t_sbb_tx_data_n_i    = ~tb_if.t_sbb_tx_data_p_i;
 
-        //Slow control connections
-        assign tb_if.sbb_scclk_p    = sc_if.clk;
-        assign tb_if.sbb_scwr_p     = sc_if.wr;
-        assign sc_if.rd             = tb_if.sbb_scrd_p;
+        assign tb_if.b_sbb_addr_n_i       = ~tb_if.b_sbb_addr_p_i;
+        assign tb_if.b_sbb_clk_n_i        = ~tb_if.b_sbb_clk_p_i;
+        assign tb_if.b_sbb_rst_bar_n_i    = ~tb_if.b_sbb_rst_bar_p_i;
+        assign tb_if.b_sbb_sync_n_i       = ~tb_if.b_sbb_sync_p_i;
+        assign tb_if.b_sbb_scwr_n_i       = ~tb_if.b_sbb_scwr_p_i;
+        assign tb_if.b_sbb_scrd_n_i       = ~tb_if.b_sbb_scrd_p_i;
+        assign tb_if.b_sbb_tx_data_n_i    = ~tb_if.b_sbb_tx_data_p_i;
+
+        //Slow control SC connections
+        assign tb_if.t_sbb_scwr_p_i = sc_if.wr;
+        assign sc_if.rd = tb_if.t_sbb_scrd_p_o;
+        assign sc_if.clk = clk_sc_top;
+
+        assign tb_if.b_sbb_scwr_p_i = sc_if.wr;
+        assign sc_if.rd = tb_if.b_sbb_scrd_p_o;
+        assign sc_if.clk = clk_sc_bot;
+
 
         //Clock and reset connections
         assign tb_if.sbb_clk_p      = clk_if.clk;
