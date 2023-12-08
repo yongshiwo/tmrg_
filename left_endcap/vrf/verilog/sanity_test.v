@@ -256,57 +256,21 @@ module sanity_test;
     #100ns;
     rst = 0;
 
-`ifndef COMPLETE_SIM
-    fork
-      @(posedge dut.lec_core_inst.gen_hsch[0].hsch.gwt_psi_wrapper.gwt_psi.rst_ref_i) begin
-        #100ns;
-        // reducing simulation time by getting an instant pll lock
-        force dut.lec_core_inst.gen_hsch[0].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_core_inst.gen_hsch[0].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
-        force dut.lec_core_inst.gen_hsch[1].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_core_inst.gen_hsch[1].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
-        force dut.lec_core_inst.gen_hsch[2].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_core_inst.gen_hsch[2].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
-        force dut.lec_core_inst.gen_hsch[3].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_core_inst.gen_hsch[3].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
-        force dut.lec_core_inst.gen_hsch[4].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_core_inst.gen_hsch[4].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
-        force dut.lec_core_inst.gen_hsch[5].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_core_inst.gen_hsch[5].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
-        force dut.lec_core_inst.gen_hsch[6].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_core_inst.gen_hsch[6].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
-        force dut.lec_core_inst.gen_hsch[7].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_core_inst.gen_hsch[7].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
-      end
-    join
-    fork
-      @(posedge dut.lec_core_inst.gen_hsch[0].hsch.gwt_psi_wrapper.gwt_psi.rst_dll_i) begin
-        #100ns;
-        // reducing simulation time by getting an instant dll lock
-        force dut.lec_core_inst.gen_hsch[0].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_dll_w = dut.lec_core_inst.gen_hsch[0].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_dll_w;
-        force dut.lec_core_inst.gen_hsch[1].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_dll_w = dut.lec_core_inst.gen_hsch[1].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_dll_w;
-        force dut.lec_core_inst.gen_hsch[2].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_dll_w = dut.lec_core_inst.gen_hsch[2].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_dll_w;
-        force dut.lec_core_inst.gen_hsch[3].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_dll_w = dut.lec_core_inst.gen_hsch[3].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_dll_w;
-        force dut.lec_core_inst.gen_hsch[4].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_dll_w = dut.lec_core_inst.gen_hsch[4].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_dll_w;
-        force dut.lec_core_inst.gen_hsch[5].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_dll_w = dut.lec_core_inst.gen_hsch[5].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_dll_w;
-        force dut.lec_core_inst.gen_hsch[6].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_dll_w = dut.lec_core_inst.gen_hsch[6].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_dll_w;
-        force dut.lec_core_inst.gen_hsch[7].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_dll_w = dut.lec_core_inst.gen_hsch[7].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_dll_w;
-      end
-    join
-    #3us;
-`else
     #25us;
-`endif
 
     $display("Test PASSED");
     $finish;
   end
 
   initial begin
-`ifndef COMPLETE_SIM
-    #5us;
-`else
     #30us;
-`endif
     $error("Timeout");
     $finish;
   end
 
   // checking if all enabled channels send data
   property data_avail_prop(clk_i, signal_o);
-    @(posedge clk_i) (##[1:5_000] signal_o);
+    @(posedge clk_i) (##[110_000:115_000] signal_o);
   endproperty
 
 

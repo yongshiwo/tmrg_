@@ -488,6 +488,7 @@ module lec_core (
       .wdg_rst_dagg_4channels_i(rst_dagg_from_watchdog),
       .tio_rst_gwt_psi_i(rst_gwt_psi_from_timeout),
       .tio_rst_dagg_4channels_i(rst_dagg_from_timeout),
+      .fsm_cnt_rst_serializer_cfg_i(cfg_rw_pum_cfg__cnt_rst_serializer_cfg),
       .n_rst_gwt_psi_o(n_rst_gwt_psi),
       .rst_dagg_4channels_o(rst_dagg_4channels)
   );

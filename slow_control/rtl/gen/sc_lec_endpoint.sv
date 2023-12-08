@@ -26,6 +26,7 @@ module sc_lec_endpoint (
   output logic cfg_rw_timeout_wdg_cfg__timeout_en,
   output logic [4:0] cfg_rw_timeout_wdg_cfg__timeout_cnt_lock_gwt,
   output logic [8:0] cfg_rw_timeout_wdg_cfg__timeout_cnt_lock_dagg,
+  output logic [7:0] cfg_rw_pum_cfg__cnt_rst_serializer_cfg,
 
   input  logic [8:0] slow_control_address_i, //{rsu(4b), top_bottom(1b), tile(3b), endpoint_id(1b)}
   input  logic [8:0] slow_control_bcast_address_i,
@@ -88,6 +89,7 @@ module sc_lec_endpoint (
     .cfg_rw_timeout_wdg_cfg__timeout_en (cfg_rw_timeout_wdg_cfg__timeout_en),
     .cfg_rw_timeout_wdg_cfg__timeout_cnt_lock_gwt (cfg_rw_timeout_wdg_cfg__timeout_cnt_lock_gwt),
     .cfg_rw_timeout_wdg_cfg__timeout_cnt_lock_dagg (cfg_rw_timeout_wdg_cfg__timeout_cnt_lock_dagg),
+    .cfg_rw_pum_cfg__cnt_rst_serializer_cfg (cfg_rw_pum_cfg__cnt_rst_serializer_cfg),
     .clk_i    (slow_control_clk_i),
     .rst_i    (slow_control_rst_i),
     .wen_i  (rf_wen_i),
