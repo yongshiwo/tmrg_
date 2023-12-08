@@ -71,6 +71,9 @@ create_floorplan -core_margins_by die -site $floorplan_site -die_size \
     $mosaix_h \
     $die_to_core $die_to_core $die_to_core $die_to_core
 
+# Delete all rows
+split_row -area "0 0 $rsu_w $mosaix_h"
+
 # Create black boxes
 create_blackbox -cell sbb_buf_wrapper                 -size $sbb_wrapper_w    $sbb_wrapper_h    -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 }
 create_blackbox -cell unit_bias_wrapper               -size $unit_bias_w      $unit_bias_h      -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 }
@@ -183,6 +186,11 @@ for {set i 3} {$i<6} {incr i} {
 }
 
 # Create partitions
+# tile 6 is just an example, for now
+set tile_id 6
+create_boundary_constraint -type fence -hinst pm_sc_${tile_id} -rects "0 0 [expr $sbb_wrapper_w + $power_switches_w] [expr $periphery_h + $pads_h]"
+create_row -site $floorplan_site -rects "0 0 [expr $sbb_wrapper_w + $power_switches_w] [expr $periphery_h + $pads_h]"
+create_partition -hinst pm_sc_6 -core_spacing 0.0 0.0 0.0 0.0 -rail_width 0.0 -min_pitch_left 2 -min_pitch_right 2 -min_pitch_top 2 -min_pitch_bottom 2 -reserved_layer { 1 2 3 4 5 6 7} -pin_layer_top { 2 4 6} -pin_layer_left { 3 5 7} -pin_layer_bottom { 2 4 6} -pin_layer_right { 3 5 7} -place_halo 0.0 0.0 0.0 0.0 -route_halo 0.0 -route_halo_top_layer 4 -route_halo_bottom_layer 1
 
 if {0} {
     # power stripe for testing; add here what needs to be added
@@ -243,6 +251,7 @@ write_sdf  \
 
 # create OA lib
 rm -rf ../output/oa/$design_name
+catch {exec sed -i "/DEFINE rsufp/d" cds.lib}
 set_db oa_new_lib_compress_level 0
 create_oa_lib $design_name -out_dir ../output/oa/$design_name -oa_reference_tech_libs $oa_reftech_lib
 
