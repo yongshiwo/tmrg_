@@ -21,7 +21,9 @@
 ********************************************************************************/
 `timescale 1ps / 1ps
 
-module powerup_manager (
+module powerup_manager #(
+    parameter RESET_SERIALIZER_DURATION = 10
+) (
     input clk_i,
     input rst_i,
     input [5:0] gwt_psi_ready_i,
@@ -46,6 +48,8 @@ module powerup_manager (
   parameter FSM_WAIT_FOR_DATA_AGGR = 3'b011;
   parameter FSM_READY = 3'b100;
   reg [2:0] state;
+
+  reg [7:0] cnt_rst_serializer;
 
   reg [5:0] n_rst_gwt_psi;
   reg [35:0] rst_dagg_4channels;
@@ -89,13 +93,19 @@ module powerup_manager (
       state <= #1 FSM_RESET_SERIALIZER;
       n_rst_gwt_psi <= #1 6'd0;
       rst_dagg_4channels <= #1 36'hFFFF_FFFF_F;
+      cnt_rst_serializer <= #1 0;
     end else begin
       n_rst_gwt_psi <= #1 6'h3F;
       rst_dagg_4channels <= #1 36'd0;
       enable_watchdog <= #1 0;
+      cnt_rst_serializer <= #1 0;
       case (state)
         FSM_RESET_SERIALIZER: begin
-          state <= #1 FSM_WAIT_FOR_SERIALIZER;
+          if (cnt_rst_serializer < RESET_SERIALIZER_DURATION) begin
+            state <= #1 FSM_RESET_SERIALIZER;
+            cnt_rst_serializer <= #1 cnt_rst_serializer + 1'b1;
+          end else state <= #1 FSM_WAIT_FOR_SERIALIZER;
+
           for (i = 0; i < 6; i = i + 1) begin
             if (!lock_enabled_ch_gwt_psi[i]) begin
               n_rst_gwt_psi[i] <= #1 0;
