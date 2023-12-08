@@ -140,10 +140,6 @@ module sanity_test;
 
 `ifdef LECFP
   lecfp
-`elsif LEC_RTL
-  lec
-`elsif LEC_IMPL
-  lec
 `else
   lec
 `endif
