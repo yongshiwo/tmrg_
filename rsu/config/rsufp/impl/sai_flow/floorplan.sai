@@ -1,0 +1,22 @@
+set_sai_version 1.0
+
+for {set i 0} {$i<4} {incr i} {
+    create_module sbb_buf_wrapper_${i} -cell sbb_buf_wrapper
+}
+
+for {set i 0} {$i<12} {incr i} {
+    create_module tile_${i}
+    create_module tile_${i}/unit_bias_wrapper_inst      -cell unit_bias_wrapper
+    create_module tile_${i}/pixel_matrix_wrapper_inst   -cell pixel_matrix_wrapper
+    create_module tile_${i}/power_switches_wrapper_inst -cell power_switches_wrapper
+    create_module tile_${i}/tile_addr_gen_inst
+    create_module tile_${i}/periphery_inst              -cell peripheryTMR
+    create_module pm_sc_${i}
+}
+
+for {set i 0} {$i<6} {incr i} {
+    create_module sensor_tile_aux_pads_psubdomain_inst_${i} -cell sensor_tile_aux_pads_psubdomain
+    create_module sensor_tile_aux_pads_gsrvdomain_inst_${i} -cell sensor_tile_aux_pads_gsrvdomain
+    create_module sensor_tile_aux_pads_ganadomain_inst_${i} -cell sensor_tile_aux_pads_ganadomain
+    create_module sensor_tile_aux_pads_gdigdomain_inst_${i} -cell sensor_tile_aux_pads_gdigdomain
+}

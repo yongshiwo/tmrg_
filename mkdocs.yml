@@ -31,6 +31,12 @@ markdown_extensions:
 
 plugins:
   - search
+  - kroki:
+      FencePrefix: ""
+      FileTypes:
+        - png
+        - svg
+  - glightbox
 
 nav:
 
@@ -39,6 +45,7 @@ nav:
     - Contributors: misc/contributors.md
     - List of publications: misc/list_of_publications.md
     - Nomenclature: misc/nomenclature.md
+    - Examples: misc/examples.md
 
   - Requirements:
     - Introduction: req/req_intro.md

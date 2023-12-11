@@ -244,10 +244,4 @@ module sensor_tile #(
       .en_amp_pwr_boost_o  (ubias_en_amp_pwr_boost)
   );
 
-  // ////////////////////////////////////////////////////////////////
-  // aux pads ; only power pads
-  sensor_tile_aux_pads sensor_tile_aux_pads_inst (
-  // empty on purpose
-  );
-
 endmodule
