@@ -35,10 +35,10 @@ module lpgbt_rx_frame_recovery (
             foreach(hdr_confidence[i]) begin
                 $display("%4d : %2d", i, hdr_confidence[i]);
             end
-            `uvm_fatal("LPGBT_RX_FRAME_RECOVERY", $psprintf("Something badly wrong. Headers found at locations %p", idx))
+            `uvm_fatal($sformatf("%m"), $psprintf("Something badly wrong. Headers found at locations %p", idx))
         end
         clkEn = 1'b1;
-        cntrPh = idx[0];
+        cntrPh = idx[0] - 1;
     end
 
     bit [8:0] cntr, cntrNext;
@@ -87,11 +87,13 @@ module lpgbt_rx_frame_recovery (
         end
     end
 
-    always @(posedge clk) begin : HDR_CHECK
+    always @(negedge clk) begin : HDR_CHECK
         bit [1:0] hdr;
         hdr = (frameSz == 128) ? frame[127:126] : frame[255:254];
         if(hdr != 2'b10) begin
-            `uvm_fatal("LPGBT_RX_FRAME_RECOVERY", $psprintf("Illegal header 2'b%2b", hdr))
+            `uvm_info($sformatf("%m"), $psprintf("Illegal header 2'b%2b", hdr), UVM_MEDIUM)
+            #10ns;
+            `uvm_fatal($sformatf("%m"), $psprintf("Illegal header 2'b%2b", hdr))
         end
     end
 endmodule

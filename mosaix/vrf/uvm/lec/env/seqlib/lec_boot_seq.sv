@@ -45,7 +45,7 @@ class lec_boot_seq extends lec_base_seq;
         slow_control_init();
         //TODO: wait pll to lock
         //TODO: wait for phase detectors to lock
-        #1us;
+        #20us;
     endtask
 
     task body();
