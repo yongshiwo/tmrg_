@@ -19,3 +19,14 @@ Work in progress.
   - The LEC must be able to transfer data from all tiles on a single high-speed link:
     - Token scheme managed by slow control where tiles' data pushing can be paused
     - Testing purpose only
+
+# Scans
+
+## DAC scan
+
+- The run time of a full segment DAC scan must be possible in less than 10 minutes.
+
+# DAC/ADC
+
+- The DAC voltage settling time must be shorter than 100 us.
+- Setting the DAC and reading back the resulting value through the ADC must be possible within 200 us (including slow control transaction times).
