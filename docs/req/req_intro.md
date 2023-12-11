@@ -24,6 +24,18 @@ Work in progress.
 
 ## DAC scan
 
+A DAC scan is a procedure where every DAC configuration is set and the corresponding analog result is measured with an ADC. The steps are as follows:
+
+1. Select tile
+2. Select current/voltage
+3. Set DAC value
+4. Wait for voltage settling
+5. Wait for ADC to sample value
+6. Read ADC value
+7. Repeat 3-6 for each DAC configuration
+
+### Requirements
+
 - The run time of a full segment DAC scan must be possible in less than 10 minutes.
 
 # DAC/ADC
