@@ -77,8 +77,8 @@ module lec_core (
     output wire        b_sbb_sync_n_o,                // very slow clock (>1us), async
     output wire        b_sbb_scwr_p_o,                // slow control write, 2.5 Mbps
     output wire        b_sbb_scwr_n_o,                // slow control write, 2.5 Mbps
-    input  wire        b_sbb_scrd_p_i,                // slow control write
-    input  wire        b_sbb_scrd_n_i,                // slow control write
+    input  wire        b_sbb_scrd_p_i,                // slow control read
+    input  wire        b_sbb_scrd_n_i,                // slow control read
     input  wire [71:0] b_sbb_tx_data_p_i,             // 72 160Mbps link
     input  wire [71:0] b_sbb_tx_data_n_i,             // 72 160Mbps link
     output wire        b_pm_sc_rst_o,                 // power management slow control
