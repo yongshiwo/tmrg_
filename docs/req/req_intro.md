@@ -35,6 +35,9 @@ Work in progress.
 - Integration window counter must be resettable by unique command, i.e. the command resets the integration window counter and nothing else.
 - There must be functionality to quickly pause/unpause the readout (including strobing of pixels) - to keep a tile stable(?) while recovering/resetting it. The frame counter must keep counting to ensure synchronization. This should ideally be done by simple commands.
 - The above will facilitate the possibility for granular recovery (Recovering a tile while other tiles are running without interruption).
+- Every pixel hit must be associated with a single clearly defined integration window. This also means that the first packet cannot contain stray pixel hits from the period before the first sync pulse.
+- It must be possible to read out complete events, even if it takes longer to read them out than the integration window period.
+- Dropping complete packets is okay if the readout is busy with the previous integration window packet. However, the information that an integration window was dropped must be acknowledged.
 
 ### How to deal with timewalk for large events
 
