@@ -3,6 +3,9 @@ module lpgbt_data_path (
     input  logic        dataIn,
     input  logic        enable,
     input  logic        dataRate, //1'b0: 5.12Gbps, 1'b1: 10.24Gbps
+    input  logic        bypass_scrambler,
+    input  logic        bypass_fec,
+    input  logic        bypass_interleaver,
     output logic        clkOut,
     output logic [31:0] G0,
     output logic [31:0] G1,
@@ -12,7 +15,8 @@ module lpgbt_data_path (
     output logic [31:0] G5,
     output logic [31:0] G6,
     output logic  [1:0] EC,
-    output logic  [1:0] IC
+    output logic  [1:0] IC,
+    output logic        ready
 );
 
     logic         fecMode;  //1'b0: FEC5, 1'b1: FEC12
@@ -43,7 +47,8 @@ module lpgbt_data_path (
         .enable(enable_frame_recovery),
         .dataIn(recovData),
         .clkOut(clkOut),
-        .frame(frame)
+        .frame(frame),
+        .locked(ready)
     );
 
     upLinkDeinterleaver_mockup UL_DEINT (
@@ -73,7 +78,7 @@ module lpgbt_data_path (
         .scrambledDataFec12(dataFec12_dec),
         .fecMode(fecMode),
         .txDataRate(dataRate),
-        .bypass(1'b0),
+        .bypass(bypass_scrambler),
         .descrambledDataFec5(dataFec5_descr),
         .descrambledDataFec12(dataFec12_descr)
     );

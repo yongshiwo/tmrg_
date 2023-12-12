@@ -4,7 +4,8 @@ module lpgbt_rx_frame_recovery (
     input  logic        enable,
     input  logic        dataIn,
     output logic[255:0] frame,
-    output logic        clkOut
+    output logic        clkOut,
+    output logic        locked
 );
 
     `include "uvm_macros.svh"
@@ -21,6 +22,7 @@ module lpgbt_rx_frame_recovery (
         bit [1:0] h;
         int hdr_confidence[256];
         int idx[$];
+        locked = 1'b0;
         wait (enable == 1'b1); //wait for data to be stable
         frameSz = dataRate ? 256 : 128;
         cntrEn = 1'b1;
@@ -39,6 +41,8 @@ module lpgbt_rx_frame_recovery (
         end
         clkEn = 1'b1;
         cntrPh = idx[0] - 1;
+        repeat(4) @(posedge clkOut);
+        locked = 1'b1;
     end
 
     bit [8:0] cntr, cntrNext;

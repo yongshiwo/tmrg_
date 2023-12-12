@@ -3,13 +3,13 @@ Left endcap UVM env
 """
 from tmake import env, test, load
 
-load("uvcs/lpgbt_rx_uvc")
+load("tb/lec_uplink_bfm")
 
 env(
     name        = "lec_uvm_env",
     desc        = "LEC UVM Env that is reusable in MOSAIX",
     includes    = [
-        "lpgbt_rx_uvc",
+        "lec_uplink_bfm",
     ],
     vrf_files   = [
         "../../../../slow_control/vrf/uvm/gen/sc_lec_regs_pkg.sv",

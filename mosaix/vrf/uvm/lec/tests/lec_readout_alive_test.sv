@@ -9,9 +9,9 @@ class lec_readout_alive_test_seq extends lec_base_test_seq;
     endfunction
 
     task enable_rx();
-        p_sequencer.gpio_if.lpgbt_rx_en = 1'b0;
-        p_sequencer.gpio_if.lpgbt_rx_datarate = LPGBT_RX_DATARATE_5G;
-        p_sequencer.gpio_if.lpgbt_rx_en = 1'b1;
+        p_sequencer.gpio_if.uplink_rx_en = 1'b0;
+        p_sequencer.gpio_if.uplink_datarate = LEC_UPLINK_DATARATE_5G;
+        p_sequencer.gpio_if.uplink_rx_en = 1'b1;
     endtask
 
     task body();

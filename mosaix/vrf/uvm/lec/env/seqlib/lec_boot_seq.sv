@@ -3,11 +3,6 @@
 class lec_boot_seq extends lec_base_seq;
 
     int reset_propogation_time_ns = 1500;
-    rand lpgbt_rx_datarate_e datarate;
-
-    constraint freq_c {
-        datarate == LPGBT_RX_DATARATE_5G;
-    }
 
     `uvm_object_utils(lec_boot_seq)
 
@@ -15,11 +10,11 @@ class lec_boot_seq extends lec_base_seq;
         super.new(name);
     endfunction
 
-    task start_clk(string name, int freq_mhz, int jitter, int phase);
+    task start_clk(lec_clk_idx_e clk, int freq_mhz, int jitter, int phase);
         clk_gen_sequence_start seq;
 
         seq = clk_gen_sequence_start::type_id::create("seq");
-        seq.clk_name    = name;
+        seq.clk_name    = clk.name();
         seq.clk_ratio   = 10240/freq_mhz;
         seq.clk_jitter  = jitter;
         seq.clk_phase   = phase;
@@ -38,7 +33,7 @@ class lec_boot_seq extends lec_base_seq;
     endtask
 
     task lpgbt_rx_init();
-        p_sequencer.gpio_if.lpgbt_rx_en = 1'b0;
+        p_sequencer.gpio_if.uplink_rx_en = 1'b0;
     endtask
 
     task lec_init();
@@ -49,14 +44,12 @@ class lec_boot_seq extends lec_base_seq;
     endtask
 
     task body();
-        int hs_clk_freq;
-        hs_clk_freq = datarate == LPGBT_RX_DATARATE_10G ? 10240 : 5120;
         fork
-            start_clk(.name("clk_gclk"), .freq_mhz(        320), .jitter( 5), .phase(  0));
-            start_clk(.name("clk_dser"), .freq_mhz(hs_clk_freq), .jitter( 0), .phase(  0));
-            start_clk(.name("clk_scsc"), .freq_mhz(         10), .jitter(50), .phase(  0));
-            start_clk(.name("clk_scpm"), .freq_mhz(         10), .jitter(50), .phase(  0));
-            start_clk(.name(  "clk_bx"), .freq_mhz(         40), .jitter( 0), .phase(  0));
+            start_clk(.clk(LEC_CLK_GCLK), .freq_mhz(  320), .jitter( 5), .phase(  0));
+            start_clk(.clk(  LEC_CLK_SC), .freq_mhz(   10), .jitter( 0), .phase(  0));
+            start_clk(.clk(  LEC_CLK_PM), .freq_mhz(   10), .jitter( 0), .phase(  0));
+            start_clk(.clk( LEC_CLK_10G), .freq_mhz(10240), .jitter( 0), .phase(  0));
+            start_clk(.clk(LEC_CLK_160M), .freq_mhz(  160), .jitter( 0), .phase(  0));
             reset();
             lpgbt_rx_init();
         join

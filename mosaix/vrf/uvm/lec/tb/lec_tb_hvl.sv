@@ -21,19 +21,6 @@ module lec_tb_hvl #(
     // Clock interface
     clk_gen_if clk_if ();
     initial begin
-        clk_gen_agent_cfg clk_agent_cfg;
-        clk_agent_cfg                 = clk_gen_agent_cfg::type_id::create("clk_agent_cfg");
-        clk_agent_cfg.time_unit       = CLK_GEN_UVC_TIME_UNIT_FS;
-        clk_agent_cfg.base_clk_period = 97_656;  //in fs
-        clk_agent_cfg.max_clk_ratio   = 2048;
-        clk_agent_cfg.is_active       = UVM_ACTIVE;
-        clk_agent_cfg.register_clk("clk_gclk", 0);  //160MHz reference clock
-        clk_agent_cfg.register_clk("clk_dser", 1);  //De-serializer clock 1.28GHz
-        clk_agent_cfg.register_clk("clk_scsc", 2);  //Slow control SC clock
-        clk_agent_cfg.register_clk("clk_scpm", 3);  //Slow control PM clock
-        clk_agent_cfg.register_clk("clk_bx", 4);  //BX clock
-        `uvm_info("LEC_TB", {"Registered clocks:", clk_agent_cfg.sprint_registered_clocks()}, UVM_MEDIUM)
-        uvm_config_db#(clk_gen_agent_cfg)::set(null, {ENV_PATH, ".clk_agent"}, "cfg", clk_agent_cfg);
         uvm_config_db#(virtual clk_gen_if)::set(null, {ENV_PATH, ".clk_agent"}, "vif", clk_if);
     end
 
@@ -47,7 +34,7 @@ module lec_tb_hvl #(
     ) sc_ti (sc_if);
     assign tb_if.SCWR_p = sc_if.wr;
     assign sc_if.rd = tb_if.SCRD_p;
-    assign sc_if.clk = clk_if.clk[2];
+    assign sc_if.clk = clk_if.clk[LEC_CLK_SC];
 
     //slow_control PM-bus
     slow_control_if pm_if();
@@ -59,10 +46,10 @@ module lec_tb_hvl #(
     ) pm_ti (pm_if);
     assign tb_if.PMWR_p = pm_if.wr;
     assign pm_if.rd = tb_if.PMRD_p;
-    assign pm_if.clk = clk_if.clk[3];
+    assign pm_if.clk = clk_if.clk[LEC_CLK_PM];
 
     //Clock generator
-    assign tb_if.GCLK_p = clk_if.clk[0];
+    assign tb_if.GCLK_p = clk_if.clk[LEC_CLK_GCLK];
 
     //Reset and sync
     lec_gpio_if gpio_if();
@@ -70,49 +57,34 @@ module lec_tb_hvl #(
     assign tb_if.SYNC_p  = gpio_if.sync;
     initial uvm_config_db#(virtual lec_gpio_if)::set(null, ENV_PATH, "gpio_if", gpio_if);
 
-    //lpGBT datapath
-    for(genvar i=0 ; i<3 ; ++i) begin:LPGBT_RX_BOT
-        bit [1:0] tile_datarate[3][24];
-        always_comb begin
-            for(int l=0 ; l<3 ; ++l) begin
-                for(int t=0 ; t<24; ++t) begin
-                    tile_datarate[l][t] = gpio_if.bot_tile_datarate[(l*24)+t];
-                end
-            end
-        end
-        lpgbt_rx_ti #(
-            .ENV_PATH({ENV_PATH, "*"})
-        )lpgbt_rx(
-            .enable(gpio_if.lpgbt_rx_en),
-            .rx_datarate(gpio_if.lpgbt_rx_datarate),
-            .tile_datarate(tile_datarate[i]),
-            .clk_i(clk_if.clk[1]),
-            .dat_i(tb_if.HSDATABOT_p[i]),
-            .clk_o(),
-            .dat_o()
-        );
-    end
-    for(genvar i=0 ; i<3 ; ++i) begin:LPGBT_RX_TOP
-        bit [1:0] tile_datarate[3][24];
-        always_comb begin
-            for(int l=0 ; l<3 ; ++l) begin
-                for(int t=0 ; t<24; ++t) begin
-                    tile_datarate[l][t] = gpio_if.top_tile_datarate[(l*24)+t];
-                end
-            end
-        end
-        lpgbt_rx_ti #(
-            .ENV_PATH({ENV_PATH, "*"})
-        )lpgbt_rx(
-            .enable(gpio_if.lpgbt_rx_en),
-            .rx_datarate(gpio_if.lpgbt_rx_datarate),
-            .tile_datarate(tile_datarate[i]),
-            .clk_i(clk_if.clk[1]),
-            .dat_i(tb_if.HSDATATOP_p[i]),
-            .clk_o(),
-            .dat_o()
-        );
-    end
+    //Uplink data decoder (includes lpgbt datapath)
+    bit [71:0] top_lec_uplink_bfm_dat_o;
+    bit [71:0] bot_lec_uplink_bfm_dat_o;
+    bit top_lec_uplink_bfm_dat_o_valid;
+    bit bot_lec_uplink_bfm_dat_o_valid;
+    lec_uplink_bfm bot_lec_uplink_bfm (
+        .clk_10240                  (clk_if.clk[LEC_CLK_10G]),
+        .cfg_datarate               (gpio_if.uplink_datarate),
+        .cfg_bypass_scrambling      (1'b1),
+        .cfg_bypass_interleaving    (1'b1),
+        .cfg_bypass_fec             (1'b1),
+        .dat_i                      (tb_if.HSDATABOT_p),
+        .dat_i_valid                (gpio_if.uplink_rx_en),
+        .dat_o                      (bot_lec_uplink_bfm_dat_o),
+        .dat_o_valid                (bot_lec_uplink_bfm_dat_o_valid)
+    );
+
+    lec_uplink_bfm top_lec_uplink_bfm (
+        .clk_10240                  (clk_if.clk[LEC_CLK_10G]),
+        .cfg_datarate               (gpio_if.uplink_datarate),
+        .cfg_bypass_scrambling      (1'b1),
+        .cfg_bypass_interleaving    (1'b1),
+        .cfg_bypass_fec             (1'b1),
+        .dat_i                      (tb_if.HSDATATOP_p),
+        .dat_i_valid                (gpio_if.uplink_rx_en),
+        .dat_o                      (top_lec_uplink_bfm_dat_o),
+        .dat_o_valid                (top_lec_uplink_bfm_dat_o_valid)
+    );
 
     ////////////////////////////////////////////////////////////////////////////
     //Tile side connections
@@ -123,9 +95,9 @@ module lec_tb_hvl #(
         //Differential assignments
         assign tb_if.t_sbb_scrd_n = ~tb_if.t_sbb_scrd_p;
         assign tb_if.t_sbb_pmrd_n = ~tb_if.t_sbb_pmrd_p;
-        assign tb_if.t_sbb_tx_data_n = ~tb_if.t_sbb_tx_data_p;
         assign tb_if.b_sbb_scrd_n = ~tb_if.b_sbb_scrd_p;
         assign tb_if.b_sbb_pmrd_n = ~tb_if.b_sbb_pmrd_p;
+        assign tb_if.t_sbb_tx_data_n = ~tb_if.t_sbb_tx_data_p;
         assign tb_if.b_sbb_tx_data_n = ~tb_if.b_sbb_tx_data_p;
 
         //Default drivers
@@ -139,16 +111,18 @@ module lec_tb_hvl #(
             bit clk;
             int phase_delay_ps;
             initial phase_delay_ps = $urandom_range(MAX_TILE_DELAY_PS, 0);
-            always @(tb_if.GCLK_p) clk <= #(phase_delay_ps*1ps) tb_if.GCLK_p;
-            always @(posedge clk) tb_if.t_sbb_tx_data_p[i] <= $urandom_range(1,0);
+            always @(clk_if.clk[LEC_CLK_160M]) clk <= #(phase_delay_ps*1ps) clk_if.clk[LEC_CLK_160M];
+            //always @(posedge clk) tb_if.t_sbb_tx_data_p[i] <= $urandom_range(1,0);
+            always @(posedge clk) tb_if.t_sbb_tx_data_p[i] <= top_lec_uplink_bfm_dat_o_valid ? 1'b0 : $urandom_range(1,0);
         end
 
         for(genvar i=0 ; i<72 ; ++i) begin:SERIAL_BOT
             bit clk;
             int phase_delay_ps;
             initial phase_delay_ps = $urandom_range(MAX_TILE_DELAY_PS, 0);
-            always @(tb_if.GCLK_p) clk <= #(phase_delay_ps*1ps) tb_if.GCLK_p;
-            always @(posedge clk) tb_if.b_sbb_tx_data_p[i] <= $urandom_range(1,0);
+            always @(clk_if.clk[LEC_CLK_160M]) clk <= #(phase_delay_ps*1ps) clk_if.clk[LEC_CLK_160M];
+            //always @(posedge clk) tb_if.b_sbb_tx_data_p[i] <= $urandom_range(1,0);
+            always @(posedge clk) tb_if.b_sbb_tx_data_p[i] <= bot_lec_uplink_bfm_dat_o_valid&(i!=0) ? 1'b0 : $urandom_range(1,0);
         end
     end
 endmodule
