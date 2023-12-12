@@ -19,3 +19,28 @@ Work in progress.
   - The LEC must be able to transfer data from all tiles on a single high-speed link:
     - Token scheme managed by slow control where tiles' data pushing can be paused
     - Testing purpose only
+
+# Scans
+
+## DAC scan
+
+A DAC scan is a procedure where every DAC configuration is set and the corresponding analog result is measured with an ADC. The steps are as follows:
+
+1. Select tile
+2. Select current/voltage
+3. Set DAC value
+4. Wait for voltage settling
+5. Wait for ADC to sample value
+6. Read ADC value
+7. Repeat 3-6 for each DAC configuration
+
+### Requirements
+
+- The run time of a full segment DAC scan must be possible in less than 10 minutes.
+
+# Analog peripherals
+
+## DAC/ADC
+
+- The DAC voltage settling time must be shorter than 100 us.
+- Setting the DAC and reading back the resulting value through the ADC must be possible within 200 us (including slow control transaction times).
