@@ -322,6 +322,36 @@ module `RSU_MOD_NAME
   `PM_SC(10, (9+5+1+3))
   `PM_SC(11, (9+5+1+3))
 
+
+  // aux pads ; only power pads
+  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_psubdomain_inst_0();
+  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_psubdomain_inst_1();
+  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_psubdomain_inst_3();
+  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_psubdomain_inst_4();
+  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_psubdomain_inst_5();
+  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_psubdomain_inst_6();
+
+  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_ganadomain_inst_0();
+  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_ganadomain_inst_1();
+  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_ganadomain_inst_3();
+  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_ganadomain_inst_4();
+  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_ganadomain_inst_5();
+  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_ganadomain_inst_6();
+
+  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_gdigdomain_inst_0();
+  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_gdigdomain_inst_1();
+  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_gdigdomain_inst_3();
+  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_gdigdomain_inst_4();
+  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_gdigdomain_inst_5();
+  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_gdigdomain_inst_6();
+
+  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_gsrvdomain_inst_0();
+  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_gsrvdomain_inst_1();
+  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_gsrvdomain_inst_3();
+  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_gsrvdomain_inst_4();
+  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_gsrvdomain_inst_5();
+  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_gsrvdomain_inst_6();
+
   // wire assignments - sbb 0, inputs
   assign sbb_addr_i_p[0]        = t_sbb_addr_p_i;       // comes from block input
   assign sbb_addr_i_n[0]        = t_sbb_addr_n_i;       // comes from block input

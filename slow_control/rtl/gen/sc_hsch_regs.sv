@@ -24,9 +24,13 @@ module sc_hsch_regs (
   input  logic cfg_ro_gwt_psi_status__lock_pll,
   input  logic cfg_ro_gwt_psi_status__lock_dll,
   input  logic [5:0] cfg_ro_gwt_psi_status__monitor,
+  output logic [7:0] cfg_rw_gwt_psi_fsm_part1__cnt_rst_bgr_cfg,
+  output logic [7:0] cfg_rw_gwt_psi_fsm_part1__cnt_rst_start_pll_cfg,
+  output logic [7:0] cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_pll_cfg,
+  output logic [7:0] cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_dll_cfg,
 
-  input  logic clk,
-  input  logic rst,
+  input  logic clk_i,
+  input  logic rst_i,
   input  logic wen_i,
   input  logic [6:0] adr_i,
   input  logic [15:0] dat_i,
@@ -53,8 +57,8 @@ module sc_hsch_regs (
   assign cfg_rw_uplink_cfg__interleaver_bypass = reg_uplink_cfg_q[3:3];
   assign cfg_rw_uplink_cfg__test_pattern = reg_uplink_cfg_q[7:4];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_uplink_cfg_q <= reg_uplink_cfg_rst;
     end else begin
       reg_uplink_cfg_q <= reg_uplink_cfg_wen ? dat_i[7:0] : reg_uplink_cfg_q;
@@ -74,8 +78,8 @@ module sc_hsch_regs (
 
   assign cfg_rw_uplink_ctp_high_cfg__constant_test_pattern = reg_uplink_ctp_high_cfg_q[15:0];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_uplink_ctp_high_cfg_q <= reg_uplink_ctp_high_cfg_rst;
     end else begin
       reg_uplink_ctp_high_cfg_q <= reg_uplink_ctp_high_cfg_wen ? dat_i[15:0] : reg_uplink_ctp_high_cfg_q;
@@ -95,8 +99,8 @@ module sc_hsch_regs (
 
   assign cfg_rw_uplink_ctp_low_cfg__constant_test_pattern = reg_uplink_ctp_low_cfg_q[15:0];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_uplink_ctp_low_cfg_q <= reg_uplink_ctp_low_cfg_rst;
     end else begin
       reg_uplink_ctp_low_cfg_q <= reg_uplink_ctp_low_cfg_wen ? dat_i[15:0] : reg_uplink_ctp_low_cfg_q;
@@ -134,8 +138,8 @@ module sc_hsch_regs (
   assign cfg_rw_gwt_psi_cfg_part1__cfg_ldo = reg_gwt_psi_cfg_part1_q[12:11];
   assign cfg_rw_gwt_psi_cfg_part1__cfg_pll_hi = reg_gwt_psi_cfg_part1_q[15:13];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_gwt_psi_cfg_part1_q <= reg_gwt_psi_cfg_part1_rst;
     end else begin
       reg_gwt_psi_cfg_part1_q <= reg_gwt_psi_cfg_part1_wen ? dat_i[15:0] : reg_gwt_psi_cfg_part1_q;
@@ -155,8 +159,8 @@ module sc_hsch_regs (
 
   assign cfg_rw_gwt_psi_cfg_part2__cfg_pll_lo = reg_gwt_psi_cfg_part2_q[15:0];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_gwt_psi_cfg_part2_q <= reg_gwt_psi_cfg_part2_rst;
     end else begin
       reg_gwt_psi_cfg_part2_q <= reg_gwt_psi_cfg_part2_wen ? dat_i[15:0] : reg_gwt_psi_cfg_part2_q;
@@ -176,11 +180,57 @@ module sc_hsch_regs (
 
   assign cfg_rw_gwt_psi_cfg_part3__cfg_bgr = reg_gwt_psi_cfg_part3_q[7:0];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_gwt_psi_cfg_part3_q <= reg_gwt_psi_cfg_part3_rst;
     end else begin
       reg_gwt_psi_cfg_part3_q <= reg_gwt_psi_cfg_part3_wen ? dat_i[7:0] : reg_gwt_psi_cfg_part3_q;
+    end
+  end
+  ////////////////////////////////////////////////////////////////////////////
+
+  ////////////////////////////////////////////////////////////////////////////
+  // Register: gwt_psi_fsm_part1 address:7'h7
+  logic reg_gwt_psi_fsm_part1_wen;
+  logic [15:0] reg_gwt_psi_fsm_part1_q;
+  logic [15:0] reg_gwt_psi_fsm_part1_rst;
+
+  assign reg_gwt_psi_fsm_part1_wen = wen_i & (adr_i == 7'h7);
+
+  assign reg_gwt_psi_fsm_part1_rst[7:0] = 8'h4;
+  assign reg_gwt_psi_fsm_part1_rst[15:8] = 8'h4;
+
+  assign cfg_rw_gwt_psi_fsm_part1__cnt_rst_bgr_cfg = reg_gwt_psi_fsm_part1_q[7:0];
+  assign cfg_rw_gwt_psi_fsm_part1__cnt_rst_start_pll_cfg = reg_gwt_psi_fsm_part1_q[15:8];
+
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
+      reg_gwt_psi_fsm_part1_q <= reg_gwt_psi_fsm_part1_rst;
+    end else begin
+      reg_gwt_psi_fsm_part1_q <= reg_gwt_psi_fsm_part1_wen ? dat_i[15:0] : reg_gwt_psi_fsm_part1_q;
+    end
+  end
+  ////////////////////////////////////////////////////////////////////////////
+
+  ////////////////////////////////////////////////////////////////////////////
+  // Register: gwt_psi_fsm_part2 address:7'h8
+  logic reg_gwt_psi_fsm_part2_wen;
+  logic [15:0] reg_gwt_psi_fsm_part2_q;
+  logic [15:0] reg_gwt_psi_fsm_part2_rst;
+
+  assign reg_gwt_psi_fsm_part2_wen = wen_i & (adr_i == 7'h8);
+
+  assign reg_gwt_psi_fsm_part2_rst[7:0] = 8'h78;
+  assign reg_gwt_psi_fsm_part2_rst[15:8] = 8'h78;
+
+  assign cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_pll_cfg = reg_gwt_psi_fsm_part2_q[7:0];
+  assign cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_dll_cfg = reg_gwt_psi_fsm_part2_q[15:8];
+
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
+      reg_gwt_psi_fsm_part2_q <= reg_gwt_psi_fsm_part2_rst;
+    end else begin
+      reg_gwt_psi_fsm_part2_q <= reg_gwt_psi_fsm_part2_wen ? dat_i[15:0] : reg_gwt_psi_fsm_part2_q;
     end
   end
   ////////////////////////////////////////////////////////////////////////////
@@ -206,6 +256,8 @@ module sc_hsch_regs (
       7'h4: data_read_mux = reg_gwt_psi_cfg_part2_q;
       7'h5: data_read_mux = {8'h0, reg_gwt_psi_cfg_part3_q};
       7'h6: data_read_mux = {8'h0, reg_gwt_psi_status_q};
+      7'h7: data_read_mux = reg_gwt_psi_fsm_part1_q;
+      7'h8: data_read_mux = reg_gwt_psi_fsm_part2_q;
       default: data_read_mux = 16'hDEAD;
     endcase
   assign dat_o = data_read_mux;

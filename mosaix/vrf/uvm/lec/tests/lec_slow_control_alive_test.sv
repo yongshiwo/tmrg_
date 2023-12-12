@@ -34,9 +34,7 @@ class lec_slow_control_alive_test_seq extends lec_base_test_seq;
         seq.start(p_sequencer.sc_sqr);
         r_data = seq.r_data;
         `uvm_info("ALIVE_TEST_SEQ", $psprintf("txn\n%s", seq.req.sprint()), UVM_LOW)
-
         `uvm_info("ALIVE_TEST_SEQ", $psprintf("w_data = 'h%4x r_data = 'h%4x", w_data, r_data), UVM_LOW)
-
     endtask
 
     task uvm_regs_alive();

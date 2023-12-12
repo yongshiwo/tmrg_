@@ -29,8 +29,8 @@ module ${module_name} (
   ${p},
 %endfor
 
-  input  logic clk,
-  input  logic rst,
+  input  logic clk_i,
+  input  logic rst_i,
   input  logic wen_i,
   input  logic [${addr_w-1}:0] adr_i,
   input  logic [${data_w-1}:0] dat_i,
@@ -55,8 +55,8 @@ module ${module_name} (
   assign cfg_rw_${r["name"]}__${f["name"]} = reg_${r["name"]}_q[${f["msb"]}:${f["lsb"]}];
  %endfor
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_${r["name"]}_q <= reg_${r["name"]}_rst;
     end else begin
       reg_${r["name"]}_q <= reg_${r["name"]}_wen ? dat_i[${r["width"]-1}:0] : reg_${r["name"]}_q;

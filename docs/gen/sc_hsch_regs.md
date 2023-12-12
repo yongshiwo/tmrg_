@@ -35,6 +35,10 @@
   <tr><td rowspan="3">gwt_psi_status</td><td rowspan="3">r</td><td rowspan="3">0x6</td><td>lock_pll</td><td>0</td><td></td><td>PLL Lock status of GWT-PSI serializer</td></tr>
   <tr><td>lock_dll</td><td>1</td><td></td><td>DLL Lock status of GWT-PSI serializer</td></tr>
   <tr><td>monitor</td><td>[7:2]</td><td></td><td>DLL Lock status of GWT-PSI serializer</td></tr>
+  <tr><td rowspan="2">gwt_psi_fsm_part1</td><td rowspan="2">rw</td><td rowspan="2">0x7</td><td>cnt_rst_bgr_cfg</td><td>[7:0]</td><td>0x4</td><td>Sets the duration of SEND_BGR_PULSE state in high-speed channel fsm</td></tr>
+  <tr><td>cnt_rst_start_pll_cfg</td><td>[15:8]</td><td>0x4</td><td>Sets the duration of START_PLL state in high-speed channel fsm</td></tr>
+  <tr><td rowspan="2">gwt_psi_fsm_part2</td><td rowspan="2">rw</td><td rowspan="2">0x8</td><td>cnt_rst_wait_pll_cfg</td><td>[7:0]</td><td>0x78</td><td>Sets the duration of WAIT_FOR_PLL state in high-speed channel fsm</td></tr>
+  <tr><td>cnt_rst_wait_dll_cfg</td><td>[15:8]</td><td>0x78</td><td>Sets the duration of WAIT_FOR_DLL state in high-speed channel fsm</td></tr>
 
 </tbody>
 </table>
