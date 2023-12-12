@@ -13,6 +13,8 @@
   logic cfg_rw_uplink_cfg__fec_bypass;
   logic cfg_rw_uplink_cfg__interleaver_bypass;
   logic [3:0] cfg_rw_uplink_cfg__test_pattern;
+  logic cfg_rw_uplink_cfg__data_rate;
+  logic cfg_rw_uplink_cfg__enable;
   logic [15:0] cfg_rw_uplink_ctp_high_cfg__constant_test_pattern;
   logic [15:0] cfg_rw_uplink_ctp_low_cfg__constant_test_pattern;
   logic cfg_rw_gwt_psi_cfg_part1__en;
@@ -41,6 +43,8 @@
     .cfg_rw_uplink_cfg__fec_bypass (cfg_rw_uplink_cfg__fec_bypass),
     .cfg_rw_uplink_cfg__interleaver_bypass (cfg_rw_uplink_cfg__interleaver_bypass),
     .cfg_rw_uplink_cfg__test_pattern (cfg_rw_uplink_cfg__test_pattern),
+    .cfg_rw_uplink_cfg__data_rate (cfg_rw_uplink_cfg__data_rate),
+    .cfg_rw_uplink_cfg__enable (cfg_rw_uplink_cfg__enable),
     .cfg_rw_uplink_ctp_high_cfg__constant_test_pattern (cfg_rw_uplink_ctp_high_cfg__constant_test_pattern),
     .cfg_rw_uplink_ctp_low_cfg__constant_test_pattern (cfg_rw_uplink_ctp_low_cfg__constant_test_pattern),
     .cfg_rw_gwt_psi_cfg_part1__en (cfg_rw_gwt_psi_cfg_part1__en),

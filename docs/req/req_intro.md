@@ -39,3 +39,28 @@ Work in progress.
 - It must be possible to read out complete events, even if it takes longer to read them out than the integration window period.
 - Dropping complete packets is okay if the readout is busy with the previous integration window packet. However, the information that an integration window was dropped must be acknowledged.
 - It should be possible to readout 2 consecutive integration windows without any loss regardless of number of hits. (To be discussed whether possible)
+
+# Scans
+
+## DAC scan
+
+A DAC scan is a procedure where every DAC configuration is set and the corresponding analog result is measured with an ADC. The steps are as follows:
+
+1. Select tile
+2. Select current/voltage
+3. Set DAC value
+4. Wait for voltage settling
+5. Wait for ADC to sample value
+6. Read ADC value
+7. Repeat 3-6 for each DAC configuration
+
+### Requirements
+
+- The run time of a full segment DAC scan must be possible in less than 10 minutes.
+
+# Analog peripherals
+
+## DAC/ADC
+
+- The DAC voltage settling time must be shorter than 100 us.
+- Setting the DAC and reading back the resulting value through the ADC must be possible within 200 us (including slow control transaction times).
