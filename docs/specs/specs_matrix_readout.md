@@ -10,15 +10,96 @@ Depending if the tile address is required or not, the protocol can have the foll
 ![](./figures/readout_periphery/Protocol_proposed.png)
 
 Protocol case scenarios and words sent:
-- Hits on all 4 regions: |IDLE|Tile_Header|Region_Header|Data|Region_Header|Data|Region_Header|Data|Region_Header|Data|Tile_Trailer|IDLE|
 
-- Hits on 1 region: Tile_Header|Region_Header|Data|Tile_Trailer|IDLE|
+### Hits on all 4 regions:
 
-- No hits: |IDLE|Empty_Frame|IDLE|
+```packetdiag
+packetdiag {
+  colwidth = 16;
+  node_height = 20;
 
-- The full frame counter will be send periodically: |Readout_Status_1|Readout_Status_2|Readout_Status_3|IDLE|.
+  0-15: IDLE;
+  16-31: TILE_HEADER;
+  32-47: REGION_HEADER_0;
+  48-63: DATA [colheight = 3];
+  96-111: REGION_HEADER_1;
+  112-127: DATA [colheight = 3];
+  160-175: REGION_HEADER_2;
+  176-191: DATA [colheight = 3];
+  224-239: REGION_HEADER_3;
+  240-255: DATA [colheight = 3];
+  288-303: TILE_TRAILER;
+  304-319: IDLE;
 
-- In the eventuality of an error (Frames dropped, overflow in frame FIFO...), a Readout_Status will be send after the Tile_Trailer: |Tile_Trailer(ErrorCode)|Readout_Status_1|Readout_Status_2|Readout_Status_3|IDLE|.
+}
+```
+
+### Hits on 1 region
+
+```packetdiag
+packetdiag {
+  colwidth = 16;
+  node_height = 20;
+
+  0-15: IDLE;
+  16-31: TILE_HEADER;
+  32-47: REGION_HEADER_0;
+  48-63: DATA [colheight = 3];
+  96-111: TILE_TRAILER;
+  112-127: IDLE;
+
+}
+```
+
+### No hits
+
+```packetdiag
+packetdiag {
+  colwidth = 16;
+  node_height = 20;
+
+  0-15: IDLE;
+  16-31: EMPTY_FRAME;
+  32-47: IDLE;
+
+}
+```
+
+### Integration window counter
+
+The full counter will be send periodically.
+
+```packetdiag
+packetdiag {
+  colwidth = 16;
+  node_height = 20;
+
+  0-15: READOUT_STATUS_1;
+  16-31: READOUT_STATUS_2;
+  32-47: READOUT_STATUS_3;
+  48-63: IDLE;
+
+}
+```
+
+### Errors
+
+In the eventuality of an error (Frames dropped, overflow in frame FIFO...), a Readout_Status will be send after the Tile_Trailer.
+
+
+```packetdiag
+packetdiag {
+  colwidth = 16;
+  node_height = 20;
+
+  0-15: TILE_TRAILER;
+  16-31: READOUT_STATUS_1;
+  32-47: READOUT_STATUS_2;
+  48-63: READOUT_STATUS_3;
+  64-79: IDLE;
+
+}
+```
 
 ### Open question 1: Comparison tile header
 
