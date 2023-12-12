@@ -38,7 +38,9 @@ A DAC scan is a procedure where every DAC configuration is set and the correspon
 
 - The run time of a full segment DAC scan must be possible in less than 10 minutes.
 
-# DAC/ADC
+# Analog peripherals
+
+## DAC/ADC
 
 - The DAC voltage settling time must be shorter than 100 us.
 - Setting the DAC and reading back the resulting value through the ADC must be possible within 200 us (including slow control transaction times).
