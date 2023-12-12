@@ -70,7 +70,7 @@ addrmap sc_lec {
         } mux_40Mbs_1bit[2] = 2'b00;
         field {
             desc = "Adapts the data router to a predefined data rate of on-chip links: 0 - 40Mb/s; 1 - 80 Mb/s; 2 - 160Mb/s; 3 - no data";
-        } onchip_speed[2] = 2'b10;
+        } sbb_data_rate[2] = 2'b10;
         field {
             desc = "Adapts the data router to a predefined data rate of GWT-PSI serailizer: 0 - 5.12 Gb/s mode; 1 - 10.24 Gb/s mode";
         } uplink_mode_10G[1] = 1'b0;

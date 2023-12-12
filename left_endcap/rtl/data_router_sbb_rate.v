@@ -20,7 +20,7 @@
 **                                                                             *
 ********************************************************************************/
 
-module onchip_bit_select (
+module data_router_sbb_rate (
 
     input [95:0] data_raw0_i,
     input [95:0] data_raw1_i,
@@ -31,7 +31,7 @@ module onchip_bit_select (
 
     input mux_80Mbs_2bit_i,
     input [1:0] mux_40Mbs_1bit_i,
-    input onchip_speed_mode_i,
+    input sbb_data_rate_i,
 
     output [95:0] data_grouped_part1_o,
     output [95:0] data_grouped_part2_o,
@@ -337,8 +337,8 @@ mux_80Mbs_2bit_i ?
     data_40Mbs_raw5, data_40Mbs_raw4, data_40Mbs_raw1, data_40Mbs_raw0
   };
 
-  assign data_grouped_part1_o = onchip_speed_mode_i ? data_80Mbs_grouped_1_0 : data_40Mbs_grouped_3_2_1_0;
-  assign data_grouped_part2_o = onchip_speed_mode_i ? data_80Mbs_grouped_3_2 : data_40Mbs_grouped_5_4_1_0;
-  assign data_grouped_part3_o = onchip_speed_mode_i ? data_80Mbs_grouped_5_4 : data_40Mbs_grouped_5_4_3_2;
+  assign data_grouped_part1_o = sbb_data_rate_i ? data_80Mbs_grouped_1_0 : data_40Mbs_grouped_3_2_1_0;
+  assign data_grouped_part2_o = sbb_data_rate_i ? data_80Mbs_grouped_3_2 : data_40Mbs_grouped_5_4_1_0;
+  assign data_grouped_part3_o = sbb_data_rate_i ? data_80Mbs_grouped_5_4 : data_40Mbs_grouped_5_4_3_2;
 
 endmodule

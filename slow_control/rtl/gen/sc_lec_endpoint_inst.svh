@@ -26,7 +26,7 @@
   logic [2:0] cfg_rw_data_router_5G_mode_mux_7_5_cfg__uplink7;
   logic cfg_rw_data_router_cfg__mux_80Mbs_2bit;
   logic [1:0] cfg_rw_data_router_cfg__mux_40Mbs_1bit;
-  logic [1:0] cfg_rw_data_router_cfg__onchip_speed;
+  logic [1:0] cfg_rw_data_router_cfg__sbb_data_rate;
   logic cfg_rw_data_router_cfg__uplink_mode_10G;
   logic cfg_rw_timeout_wdg_cfg__watchdog_en;
   logic cfg_rw_timeout_wdg_cfg__timeout_en;
@@ -53,7 +53,7 @@
     .cfg_rw_data_router_5G_mode_mux_7_5_cfg__uplink7 (cfg_rw_data_router_5G_mode_mux_7_5_cfg__uplink7),
     .cfg_rw_data_router_cfg__mux_80Mbs_2bit (cfg_rw_data_router_cfg__mux_80Mbs_2bit),
     .cfg_rw_data_router_cfg__mux_40Mbs_1bit (cfg_rw_data_router_cfg__mux_40Mbs_1bit),
-    .cfg_rw_data_router_cfg__onchip_speed (cfg_rw_data_router_cfg__onchip_speed),
+    .cfg_rw_data_router_cfg__sbb_data_rate (cfg_rw_data_router_cfg__sbb_data_rate),
     .cfg_rw_data_router_cfg__uplink_mode_10G (cfg_rw_data_router_cfg__uplink_mode_10G),
     .cfg_rw_timeout_wdg_cfg__watchdog_en (cfg_rw_timeout_wdg_cfg__watchdog_en),
     .cfg_rw_timeout_wdg_cfg__timeout_en (cfg_rw_timeout_wdg_cfg__timeout_en),

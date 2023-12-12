@@ -93,7 +93,7 @@ package sc_lec_regs_pkg;
         `uvm_object_utils(sc_lec__data_router_cfg)
         rand uvm_reg_field mux_80Mbs_2bit;
         rand uvm_reg_field mux_40Mbs_1bit;
-        rand uvm_reg_field onchip_speed;
+        rand uvm_reg_field sbb_data_rate;
         rand uvm_reg_field uplink_mode_10G;
 
         function new(string name = "sc_lec__data_router_cfg");
@@ -105,8 +105,8 @@ package sc_lec_regs_pkg;
             this.mux_80Mbs_2bit.configure(this, 1, 0, "RW", 0, 'h0, 1, 1, 0);
             this.mux_40Mbs_1bit = uvm_reg_field::type_id::create("mux_40Mbs_1bit");
             this.mux_40Mbs_1bit.configure(this, 2, 1, "RW", 0, 'h0, 1, 1, 0);
-            this.onchip_speed = uvm_reg_field::type_id::create("onchip_speed");
-            this.onchip_speed.configure(this, 2, 3, "RW", 0, 'h2, 1, 1, 0);
+            this.sbb_data_rate = uvm_reg_field::type_id::create("sbb_data_rate");
+            this.sbb_data_rate.configure(this, 2, 3, "RW", 0, 'h2, 1, 1, 0);
             this.uplink_mode_10G = uvm_reg_field::type_id::create("uplink_mode_10G");
             this.uplink_mode_10G.configure(this, 1, 5, "RW", 0, 'h0, 1, 1, 0);
         endfunction : build

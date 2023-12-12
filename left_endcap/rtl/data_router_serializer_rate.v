@@ -20,7 +20,7 @@
 **                                                                             *
 ********************************************************************************/
 
-module offchip_mode_select (
+module data_router_serializer_rate (
     input [95:0] data_raw0_i,
     input [95:0] data_raw1_i,
     input [95:0] data_raw2_i,
@@ -32,7 +32,7 @@ module offchip_mode_select (
     input [95:0] data_grouped_part2_i,
     input [95:0] data_grouped_part3_i,
 
-    input [1:0] onchip_speed_mode_i,
+    input [1:0] sbb_data_rate_i,
 
     input [1:0] mux_10G_uplink0_i,
     input [1:0] mux_10G_uplink1_i,
@@ -80,28 +80,28 @@ module offchip_mode_select (
   wire [95:0] data_5G_mode_group5;
 
   assign data_5G_mode_group0 =
-onchip_speed_mode_i == 3 ? 96'd0 :
-onchip_speed_mode_i == 2 ? data_raw0_i : data_grouped_part1_i;
+sbb_data_rate_i == 3 ? 96'd0 :
+sbb_data_rate_i == 2 ? data_raw0_i : data_grouped_part1_i;
 
   assign data_5G_mode_group1 =
-onchip_speed_mode_i == 3 ? 96'd0 :
-onchip_speed_mode_i == 2 ? data_raw1_i : data_grouped_part1_i;
+sbb_data_rate_i == 3 ? 96'd0 :
+sbb_data_rate_i == 2 ? data_raw1_i : data_grouped_part1_i;
 
   assign data_5G_mode_group2 =
-onchip_speed_mode_i == 3 ? 96'd0 :
-onchip_speed_mode_i == 2 ? data_raw2_i : data_grouped_part2_i;
+sbb_data_rate_i == 3 ? 96'd0 :
+sbb_data_rate_i == 2 ? data_raw2_i : data_grouped_part2_i;
 
   assign data_5G_mode_group3 =
-onchip_speed_mode_i == 3 ? 96'd0 :
-onchip_speed_mode_i == 2 ? data_raw3_i : data_grouped_part2_i;
+sbb_data_rate_i == 3 ? 96'd0 :
+sbb_data_rate_i == 2 ? data_raw3_i : data_grouped_part2_i;
 
   assign data_5G_mode_group4 =
-onchip_speed_mode_i == 3 ? 96'd0 :
-onchip_speed_mode_i == 2 ? data_raw4_i : data_grouped_part3_i;
+sbb_data_rate_i == 3 ? 96'd0 :
+sbb_data_rate_i == 2 ? data_raw4_i : data_grouped_part3_i;
 
   assign data_5G_mode_group5 =
-onchip_speed_mode_i == 3 ? 96'd0 :
-onchip_speed_mode_i == 2 ? data_raw5_i : data_grouped_part3_i;
+sbb_data_rate_i == 3 ? 96'd0 :
+sbb_data_rate_i == 2 ? data_raw5_i : data_grouped_part3_i;
 
   /* Routing data into one of the eight output uplinks 10 Gb/s mode */
   assign data_10G_mode_uplink0_o =

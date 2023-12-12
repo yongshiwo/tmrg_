@@ -20,7 +20,7 @@ module sc_lec_regs (
   output logic [2:0] cfg_rw_data_router_5G_mode_mux_7_5_cfg__uplink7,
   output logic cfg_rw_data_router_cfg__mux_80Mbs_2bit,
   output logic [1:0] cfg_rw_data_router_cfg__mux_40Mbs_1bit,
-  output logic [1:0] cfg_rw_data_router_cfg__onchip_speed,
+  output logic [1:0] cfg_rw_data_router_cfg__sbb_data_rate,
   output logic cfg_rw_data_router_cfg__uplink_mode_10G,
   output logic cfg_rw_timeout_wdg_cfg__watchdog_en,
   output logic cfg_rw_timeout_wdg_cfg__timeout_en,
@@ -140,7 +140,7 @@ module sc_lec_regs (
 
   assign cfg_rw_data_router_cfg__mux_80Mbs_2bit = reg_data_router_cfg_q[0:0];
   assign cfg_rw_data_router_cfg__mux_40Mbs_1bit = reg_data_router_cfg_q[2:1];
-  assign cfg_rw_data_router_cfg__onchip_speed = reg_data_router_cfg_q[4:3];
+  assign cfg_rw_data_router_cfg__sbb_data_rate = reg_data_router_cfg_q[4:3];
   assign cfg_rw_data_router_cfg__uplink_mode_10G = reg_data_router_cfg_q[5:5];
 
   always @(posedge clk_i or posedge rst_i) begin

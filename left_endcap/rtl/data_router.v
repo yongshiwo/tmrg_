@@ -24,7 +24,7 @@ module data_router (
 
     input mux_80Mbs_2bit_i,
     input [1:0] mux_40Mbs_1bit_i,
-    input [1:0] onchip_speed_mode_i,
+    input [1:0] sbb_data_rate_i,
     input uplink_mode_10G_i,
     input [1:0] mux_10G_uplink0_i,
     input [1:0] mux_10G_uplink1_i,
@@ -61,11 +61,11 @@ module data_router (
 
 );
 
-  wire [95:0] data_grouped_lower_onchip_speed_part1;
-  wire [95:0] data_grouped_lower_onchip_speed_part2;
-  wire [95:0] data_grouped_lower_onchip_speed_part3;
+  wire [95:0] data_grouped_lower_sbb_rate_part1;
+  wire [95:0] data_grouped_lower_sbb_rate_part2;
+  wire [95:0] data_grouped_lower_sbb_rate_part3;
 
-  onchip_bit_select onchip_bit_select (
+  data_router_sbb_rate data_router_sbb_rate (
       .data_raw0_i(data_raw0_i),
       .data_raw1_i(data_raw1_i),
       .data_raw2_i(data_raw2_i),
@@ -74,10 +74,10 @@ module data_router (
       .data_raw5_i(data_raw5_i),
       .mux_80Mbs_2bit_i(mux_80Mbs_2bit_i),
       .mux_40Mbs_1bit_i(mux_40Mbs_1bit_i),
-      .onchip_speed_mode_i(onchip_speed_mode_i[0]),
-      .data_grouped_part1_o(data_grouped_lower_onchip_speed_part1),
-      .data_grouped_part2_o(data_grouped_lower_onchip_speed_part2),
-      .data_grouped_part3_o(data_grouped_lower_onchip_speed_part3)
+      .sbb_data_rate_i(sbb_data_rate_i[0]),
+      .data_grouped_part1_o(data_grouped_lower_sbb_rate_part1),
+      .data_grouped_part2_o(data_grouped_lower_sbb_rate_part2),
+      .data_grouped_part3_o(data_grouped_lower_sbb_rate_part3)
   );
 
   wire [ 95:0] data_5G_mode_uplink0;
@@ -98,7 +98,7 @@ module data_router (
   wire [191:0] data_10G_mode_uplink6;
   wire [191:0] data_10G_mode_uplink7;
 
-  offchip_mode_select offchip_mode_select (
+  data_router_serializer_rate data_router_serializer_rate (
       .data_raw0_i(data_raw0_i),
       .data_raw1_i(data_raw1_i),
       .data_raw2_i(data_raw2_i),
@@ -106,11 +106,11 @@ module data_router (
       .data_raw4_i(data_raw4_i),
       .data_raw5_i(data_raw5_i),
 
-      .data_grouped_part1_i(data_grouped_lower_onchip_speed_part1),
-      .data_grouped_part2_i(data_grouped_lower_onchip_speed_part2),
-      .data_grouped_part3_i(data_grouped_lower_onchip_speed_part3),
+      .data_grouped_part1_i(data_grouped_lower_sbb_rate_part1),
+      .data_grouped_part2_i(data_grouped_lower_sbb_rate_part2),
+      .data_grouped_part3_i(data_grouped_lower_sbb_rate_part3),
 
-      .onchip_speed_mode_i(onchip_speed_mode_i),
+      .sbb_data_rate_i(sbb_data_rate_i),
 
       .mux_10G_uplink0_i(mux_10G_uplink0_i),
       .mux_10G_uplink1_i(mux_10G_uplink1_i),
