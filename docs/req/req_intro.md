@@ -20,6 +20,26 @@ Work in progress.
     - Token scheme managed by slow control where tiles' data pushing can be paused
     - Testing purpose only
 
+# Matrix Readout
+
+-  Packet-based solution based on the integration window. The hits detected during an integration window are transferred together in a packet.
+- The packets must be transmitted in order (intg_win0, intg_win1, intg_wind2 ... and NOT intg_win0, intg_win2, intg_wind1).
+- N x `sync` signal pulses must generate N-1 integration windows and N-1 corresponding data packets.
+- Following dropped packets, a status message must be sent with the integration window counter, allowing the back-end to understand how many packets were dropped. Even if no more sync pulses are received after the last dropped packet.
+- The full 32-bit integration window counter must be sent periodically to the backend from every TILE data link.
+- In case of trigger FIFO overflow, an error message must be sent.
+- The readout protocol must only use 16-bit words. The parsing of each word must be possible by looking at single 16-bit words (i.e. sequence-specific words are not allowed).
+- Operation mode, the readout should be able to ship out full frames regardless of the number of hits.
+- The frame counter must not be interrupted for the entirety of the run, ~12 hours, although overflow is ok.
+- Reset of readout must not touch frame counter.
+- Integration window counter must be resettable by unique command, i.e. the command resets the integration window counter and nothing else.
+- There must be functionality to quickly pause/unpause the readout (including strobing of pixels) - to keep a tile stable(?) while recovering/resetting it. The frame counter must keep counting to ensure synchronization. This should ideally be done by simple commands.
+- The above will facilitate the possibility for granular recovery (Recovering a tile while other tiles are running without interruption).
+- Every pixel hit must be associated with a single clearly defined integration window. This also means that the first packet cannot contain stray pixel hits from the period before the first sync pulse.
+- It must be possible to read out complete events, even if it takes longer to read them out than the integration window period.
+- Dropping complete packets is okay if the readout is busy with the previous integration window packet. However, the information that an integration window was dropped must be acknowledged.
+- It should be possible to readout 2 consecutive integration windows without any loss regardless of number of hits. (To be discussed whether possible)
+
 # Scans
 
 ## DAC scan
