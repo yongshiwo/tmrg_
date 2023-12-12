@@ -1,11 +1,10 @@
 
-# Hit Data Readout
+# Matrix Readout
 
-This chapter is dedicated to the hit data readout block, located in the periphery of the tiles. In other words, how the pixel hit addresses for the different time windows are sent from the pixel matrix to the left endcap.
+This chapter is dedicated to the matrix readout block, located in the periphery of the tiles. In other words, how the pixel hit addresses for the different integration windows are transmitted from the pixel matrix to the LEC.
 
 ## Readout protocol
 
-This is the current baseline, as it can provide a good balance between checksum, integration counter and occupancy of the link with the left endcap.
 Depending if the tile address is required or not, the protocol can have the following words:
 
 ![](./figures/readout_periphery/Protocol_proposed.png)
@@ -68,9 +67,9 @@ In this diagram, 3 FSM types can be seen. These FSM are:
 
 (note that these diagrams are not clock accurate, further implementations to be done in RTL)
 
-### Coordination among FIFOs
+### Sync pulse acknowledgement when dropping packets
 
-The duration of a frame readout can be multiple time windows. As we need to acknowledge all time windows (system level requirement), it is mandatory to keep track of the number of time windows dropped during the readout of a frame. For doing this, a trigger FIFO was added at top level.
+The time required to read out a complete packet can be longer than multiple integration windows. As we need to acknowledge all integration windows (as a consequence of the [system level requirement](../../req/req_intro.md) to acknowledge all sync pulses), it is mandatory to keep track of the number of integration windows dropped during the readout of a packet. For doing this, a sync pulse FIFO must be added at the top level.
 
 ### Ordering of the regions readout:
 
@@ -88,8 +87,8 @@ As seen, the FIFO in the last region got higher average occupancy, which leads t
 
 ## Clock and throughtput specifications
 
-### Serializer clock frequencies:
-The serializer must work with frequencies 160 Mbit/s or 80 Mbit/s. Its consequences are:
+### Tile Backbone Serializer
+The tile backbone serializer must work with frequencies 160 Mbit/s or 80 Mbit/s. This means that:
 
 -   System not capable to cope with base cluster size and interaction rate (2.1 cluster and 100 kHz interaction rate).
 -   If interaction rate is reduced to 50 kHz, the system will be able to work.

@@ -20,30 +20,30 @@ Work in progress.
     - Token scheme managed by slow control where tiles' data pushing can be paused
     - Testing purpose only
 
-# Hit data readout
+# Matrix Readout
 
--  Frame-based solution. The hits detected during an integration window are transferred together in a packet.
-- This information must be transmitted in order (intg_win0, intg_win1, intg_wind2 ... and NOT intg_win0, intg_win2, intg_wind1).
-- Every integration window (sync pulses) must be acknowledged.
-- Corner case: integration window must be acknowledged even if there are no more subsequent sync pulses.
-- Frame counter must be sent periodically.
+-  Packet-based solution based on the integration window. The hits detected during an integration window are transferred together in a packet.
+- The packets must be transmitted in order (intg_win0, intg_win1, intg_wind2 ... and NOT intg_win0, intg_win2, intg_wind1).
+- N x `sync` signal pulses must generate N-1 integration windows and N-1 corresponding data packets.
+- Following dropped packets, a status message must be sent with the integration window counter, allowing the back-end to understand how many packets were dropped. Even if no more sync pulses are received after the last dropped packet.
+- The full 32-bit integration window counter must be sent periodically to the backend from every TILE data link.
 - In case of trigger FIFO overflow, an error message must be sent.
-- The readout protocol assumes 16-bit words.
+- The readout protocol must only use 16-bit words. The parsing of each word must be possible by looking at single 16-bit words (i.e. sequence-specific words are not allowed).
 - Operation mode, the readout should be able to ship out full frames regardless of the number of hits.
 - The frame counter must not be interrupted for the entirety of the run, ~12 hours, although overflow is ok.
 - Reset of readout must not touch frame counter.
-- Frame counter must be reset with a separate command.
+- Integration window counter must be resetable by unique command, i.e. the command resets the integration window counter and nothing else.
 - There must be functionality to quickly pause/unpause the readout (including strobing of pixels) - to keep a tile stable(?) while recovering/resetting it. The frame counter must keep counting to ensure synchronization. This should ideally be done by simple commands.
 - The above will facilitate the possibility for granular recovery (Recovering a tile while other tiles are running without interruption).
 
-### Readout Mode of operation proposals
+### How to deal with timewalk for large events
 
 Drop integration registers or block connection between pixel front-end and integration registers?:
 
 - **Idea: read two full blackout events, back to back** The idea of the frame drop mode of operation is to ensure that frames with interesting events that cause a high amount of pixel hits are read completely. However, due to timewalk, some pixel hits of these interesting events can fall in the next frame. To ensure both frames are read successfully, the integration registers from the next frame are frozen and kept until the read registers are read. To do so, the connection between the pixel front-end and integration register must be blocked while the readout registers are not read.
 
 - **Option 1**: If hits remain in the read pixels once the integration period is over, the hits stored in the integration registers are flushed, and the state machine continues reading the data stored in the read flipflops
-    - Front-end of the pixel (reset to the integration registers sent when dropping frame):
+The following diagram shows the digital pixel frontend. The `CLR_INT` signal is asserted when dropping a packet, resetting the content of the integration register.
 
     ![](./../specs/figures/readout_periphery/Frontend_drop_int_reg.png)
 
