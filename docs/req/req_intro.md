@@ -32,7 +32,7 @@ Work in progress.
 - Operation mode, the readout should be able to ship out full frames regardless of the number of hits.
 - The frame counter must not be interrupted for the entirety of the run, ~12 hours, although overflow is ok.
 - Reset of readout must not touch frame counter.
-- Integration window counter must be resetable by unique command, i.e. the command resets the integration window counter and nothing else.
+- Integration window counter must be resettable by unique command, i.e. the command resets the integration window counter and nothing else.
 - There must be functionality to quickly pause/unpause the readout (including strobing of pixels) - to keep a tile stable(?) while recovering/resetting it. The frame counter must keep counting to ensure synchronization. This should ideally be done by simple commands.
 - The above will facilitate the possibility for granular recovery (Recovering a tile while other tiles are running without interruption).
 
