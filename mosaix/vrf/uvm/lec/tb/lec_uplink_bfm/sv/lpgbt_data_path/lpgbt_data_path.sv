@@ -55,6 +55,7 @@ module lpgbt_data_path (
         .upLinkFrame(frame),
         .dataRateMode(dataRate),
         .fecMode(fecMode),
+        .bypass(bypass_interleaver),
         .clk(clkOut),
         .dataFec5(dataFec5),
         .dataFec12(dataFec12),
@@ -72,10 +73,16 @@ module lpgbt_data_path (
         .DECODED_dataFec12(dataFec12_dec)
     );
 
+    logic [233:0] dataFec5_scr;
+    logic [205:0] dataFec12_scr;
+
+    assign dataFec5_scr = bypass_fec ? dataFec5 : dataFec5_dec;
+    assign dataFec12_scr = bypass_fec ? dataFec12 : dataFec12_dec;
+
     upLinkDescrambler_mockup UL_DESCR (
         .clk(clkOut),
-        .scrambledDataFec5(dataFec5_dec),
-        .scrambledDataFec12(dataFec12_dec),
+        .scrambledDataFec5(dataFec5_scr),
+        .scrambledDataFec12(dataFec12_scr),
         .fecMode(fecMode),
         .txDataRate(dataRate),
         .bypass(bypass_scrambler),

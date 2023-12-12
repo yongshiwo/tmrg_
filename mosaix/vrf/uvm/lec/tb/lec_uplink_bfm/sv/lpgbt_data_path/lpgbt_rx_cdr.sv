@@ -17,6 +17,10 @@ module lpgbt_rx_cdr (
 
     always @(clkIn) clkOut <= #clk_phase_delay clkIn;
 
+    logic dataIn_filtered;
+
+    assign #5ps dataIn_filtered = dataIn; //removes glitches less than 5ps
+
     initial begin
         forever begin
             ready = 1'b0;
@@ -25,7 +29,7 @@ module lpgbt_rx_cdr (
             clk_edge = $time;
             @(posedge clkIn);
             clk_period = $time - clk_edge;
-            @(posedge dataIn);
+            @(posedge dataIn_filtered);
             clk_phase_delay = ($time - clk_edge)%clk_period + (clk_period/2);
             repeat(2) @(posedge clkOut);
             ready = 1'b1;
@@ -33,6 +37,6 @@ module lpgbt_rx_cdr (
         end
     end
 
-    assign dataOut = dataIn;
+    assign dataOut = dataIn_filtered;
 
 endmodule
