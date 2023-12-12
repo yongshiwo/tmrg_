@@ -23,6 +23,7 @@
   <tr><td>timeout_en</td><td>1</td><td>0x1</td><td>Enables timeout in left endcap</td></tr>
   <tr><td>timeout_cnt_lock_gwt</td><td>[6:2]</td><td>0x1e</td><td>Sets timeout counter value used while waiting for GWT-PSI lock</td></tr>
   <tr><td>timeout_cnt_lock_dagg</td><td>[15:7]</td><td>0x1fe</td><td>Sets timeout counter value used while waiting for data aggregator lock</td></tr>
+  <tr><td rowspan="1">pum_cfg</td><td rowspan="1">rw</td><td rowspan="1">0x3</td><td>cnt_rst_serializer_cfg</td><td>[7:0]</td><td>0xa</td><td>Sets the duration of FSM_RESET_SERIALIZER state in power-up manager fsm</td></tr>
 
 </tbody>
 </table>

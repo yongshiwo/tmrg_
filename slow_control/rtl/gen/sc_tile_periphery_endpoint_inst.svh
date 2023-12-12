@@ -46,11 +46,11 @@
     .cfg_rw_mon_tile_sel__mon_tile_sel (cfg_rw_mon_tile_sel__mon_tile_sel),
     .cfg_rw_mon_curr_sel__mon_curr_sel (cfg_rw_mon_curr_sel__mon_curr_sel),
     .cfg_rw_mon_volt_sel__mon_volt_sel (cfg_rw_mon_volt_sel__mon_volt_sel),
-    .slow_control_address       (sc_tile_periphery_address),
-    .slow_control_bcast_address (sc_tile_periphery_bcast_address),
-    .slow_control_bcast_enable  (sc_tile_periphery_bcast_enable),
-    .slow_control_clk           (sc_tile_periphery_clk),
-    .slow_control_rst           (sc_tile_periphery_rst),
-    .slow_control_wr            (sc_tile_periphery_wr),
-    .slow_control_rd            (sc_tile_periphery_rd)
+    .slow_control_address_i       (sc_tile_periphery_address),
+    .slow_control_bcast_address_i (sc_tile_periphery_bcast_address),
+    .slow_control_bcast_enable_i  (sc_tile_periphery_bcast_enable),
+    .slow_control_clk_i           (sc_tile_periphery_clk),
+    .slow_control_rst_i           (sc_tile_periphery_rst),
+    .slow_control_wr_i            (sc_tile_periphery_wr),
+    .slow_control_rd_o            (sc_tile_periphery_rd)
   );

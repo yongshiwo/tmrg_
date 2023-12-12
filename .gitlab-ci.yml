@@ -95,7 +95,7 @@ build_doc:
     - apt-get --no-install-recommends install -y kinit krb5-user libkrb5-dev krb5-config gcc git subversion rsync ssh
     - pip install --upgrade pip setuptools wheel
     # Install mkdocs
-    - pip install mkdocs==${MKDOCS_VERSION} mkdocs-material==${MATERIAL_VERSION} mkdocs-static-i18n==${I18NSTATIC_VERSION}
+    - pip install mkdocs==${MKDOCS_VERSION} mkdocs-material==${MATERIAL_VERSION} mkdocs-static-i18n==${I18NSTATIC_VERSION} mkdocs-kroki-plugin mkdocs-glightbox
     # Build documentation
     - mkdir -p build_doc/${BRANCH_NAME}
     - "sed -i 's@site_url: https://mosaixdocs.docs.cern.ch@site_url: https://mosaixdocs.docs.cern.ch/'\"${BRANCH_NAME}\"'@' mkdocs.yml"
@@ -104,7 +104,8 @@ build_doc:
     - echo "${MOSAIX_SERVICE_ACCOUNT_PASSWORD}" | kinit -f mosaix@CERN.CH
     - klist
     # copy htaccess for access control
-    - cp docs/htaccess build_doc/${BRANCH_NAME}/.htaccess
+    - cp docs/htaccess.frontpage build_doc/${BRANCH_NAME}/.htaccess
+    - cp docs/htaccess.design_specs build_doc/${BRANCH_NAME}/specs/.htaccess
     # upload to eos
     - rsync -av -e "ssh -K ${SSH_OPTIONS}" build_doc/${BRANCH_NAME} mosaix@${LXPLUS_HOST}:${EOS_PATH}/.
   artifacts:

@@ -44,7 +44,7 @@ $(MOSAIX_GIT_ROOT)/docs/gen/%_regs.md: $(SLOW_CONTROL_DIR)/.work/%.json $(SLOW_C
 	\mkdir -p $(MOSAIX_GIT_ROOT)/docs/gen/
 	$(RENDER_PY) -json $< -mako $(word 2,$^) -ofile $@
 
-$(SLOW_CONTROL_DIR)/vrf/uvm/gen/%_regs_pkg.sv: $(SLOW_CONTROL_DIR)/rdl/%.rdl $(SLOW_CONTROL_DIR)/scripts/templates/
+$(SLOW_CONTROL_DIR)/vrf/uvm/gen/%_regs_pkg.sv: $(SLOW_CONTROL_DIR)/rdl/%.rdl $(SLOW_CONTROL_DIR)/scripts/templates/peakrdl_uvm
 	\mkdir -p $(SLOW_CONTROL_DIR)/vrf/uvm/gen/
 	$(RDL2UVM_PY) -rdl $< -uvm $@ -tpl_dir $(word 2,$^)
 

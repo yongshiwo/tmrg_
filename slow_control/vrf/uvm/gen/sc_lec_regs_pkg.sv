@@ -70,12 +70,28 @@ package sc_lec_regs_pkg;
         endfunction : build
     endclass : sc_lec__timeout_wdg_cfg
 
+    // Reg - sc_lec::pum_cfg
+    class sc_lec__pum_cfg extends uvm_reg;
+        `uvm_object_utils(sc_lec__pum_cfg)
+        rand uvm_reg_field cnt_rst_serializer_cfg;
+
+        function new(string name = "sc_lec__pum_cfg");
+            super.new(name, 16, UVM_NO_COVERAGE);
+        endfunction : new
+
+        virtual function void build();
+            this.cnt_rst_serializer_cfg = uvm_reg_field::type_id::create("cnt_rst_serializer_cfg");
+            this.cnt_rst_serializer_cfg.configure(this, 8, 0, "RW", 0, 'ha, 1, 1, 0);
+        endfunction : build
+    endclass : sc_lec__pum_cfg
+
     // Addrmap - sc_lec
     class sc_lec extends uvm_reg_block;
         `uvm_object_utils(sc_lec)
         rand sc_lec__data_router_4_0_cfg data_router_4_0_cfg;
         rand sc_lec__data_router_5_cfg data_router_5_cfg;
         rand sc_lec__timeout_wdg_cfg timeout_wdg_cfg;
+        rand sc_lec__pum_cfg pum_cfg;
 
         function new(string name = "sc_lec");
             super.new(name);
@@ -87,17 +103,22 @@ package sc_lec_regs_pkg;
             this.data_router_4_0_cfg.configure(this);
 
             this.data_router_4_0_cfg.build();
-            this.default_map.add_reg(this.data_router_4_0_cfg, 'h0);
+            this.default_map.add_reg(this.data_router_4_0_cfg, ('h0>>1));
             this.data_router_5_cfg = sc_lec__data_router_5_cfg::type_id::create("data_router_5_cfg");
             this.data_router_5_cfg.configure(this);
 
             this.data_router_5_cfg.build();
-            this.default_map.add_reg(this.data_router_5_cfg, 'h2);
+            this.default_map.add_reg(this.data_router_5_cfg, ('h2>>1));
             this.timeout_wdg_cfg = sc_lec__timeout_wdg_cfg::type_id::create("timeout_wdg_cfg");
             this.timeout_wdg_cfg.configure(this);
 
             this.timeout_wdg_cfg.build();
-            this.default_map.add_reg(this.timeout_wdg_cfg, 'h4);
+            this.default_map.add_reg(this.timeout_wdg_cfg, ('h4>>1));
+            this.pum_cfg = sc_lec__pum_cfg::type_id::create("pum_cfg");
+            this.pum_cfg.configure(this);
+
+            this.pum_cfg.build();
+            this.default_map.add_reg(this.pum_cfg, ('h6>>1));
         endfunction : build
     endclass : sc_lec
 

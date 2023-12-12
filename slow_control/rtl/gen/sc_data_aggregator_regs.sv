@@ -35,8 +35,8 @@ module sc_data_aggregator_regs (
   input  logic [7:0] cfg_ro_prbs_valid_24_17_status__ch_24_17,
   input  logic [15:0] cfg_ro_prbs_valid_16_1_status__ch_16_1,
 
-  input  logic clk,
-  input  logic rst,
+  input  logic clk_i,
+  input  logic rst_i,
   input  logic wen_i,
   input  logic [6:0] adr_i,
   input  logic [15:0] dat_i,
@@ -55,8 +55,8 @@ module sc_data_aggregator_regs (
 
   assign cfg_rw_enable_channel_16_1_cfg__ch_16_1 = reg_enable_channel_16_1_cfg_q[15:0];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_enable_channel_16_1_cfg_q <= reg_enable_channel_16_1_cfg_rst;
     end else begin
       reg_enable_channel_16_1_cfg_q <= reg_enable_channel_16_1_cfg_wen ? dat_i[15:0] : reg_enable_channel_16_1_cfg_q;
@@ -76,8 +76,8 @@ module sc_data_aggregator_regs (
 
   assign cfg_rw_enable_channel_24_17_cfg__ch_24_17 = reg_enable_channel_24_17_cfg_q[7:0];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_enable_channel_24_17_cfg_q <= reg_enable_channel_24_17_cfg_rst;
     end else begin
       reg_enable_channel_24_17_cfg_q <= reg_enable_channel_24_17_cfg_wen ? dat_i[7:0] : reg_enable_channel_24_17_cfg_q;
@@ -97,8 +97,8 @@ module sc_data_aggregator_regs (
 
   assign cfg_rw_track_mode_cfg__lr_all = reg_track_mode_cfg_q[11:0];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_track_mode_cfg_q <= reg_track_mode_cfg_rst;
     end else begin
       reg_track_mode_cfg_q <= reg_track_mode_cfg_wen ? dat_i[11:0] : reg_track_mode_cfg_q;
@@ -124,8 +124,8 @@ module sc_data_aggregator_regs (
   assign cfg_rw_train_channel_4_1_cfg__lr3 = reg_train_channel_4_1_cfg_q[11:8];
   assign cfg_rw_train_channel_4_1_cfg__lr4 = reg_train_channel_4_1_cfg_q[15:12];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_train_channel_4_1_cfg_q <= reg_train_channel_4_1_cfg_rst;
     end else begin
       reg_train_channel_4_1_cfg_q <= reg_train_channel_4_1_cfg_wen ? dat_i[15:0] : reg_train_channel_4_1_cfg_q;
@@ -147,8 +147,8 @@ module sc_data_aggregator_regs (
   assign cfg_rw_train_channel_6_5_cfg__lr5 = reg_train_channel_6_5_cfg_q[3:0];
   assign cfg_rw_train_channel_6_5_cfg__lr6 = reg_train_channel_6_5_cfg_q[7:4];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_train_channel_6_5_cfg_q <= reg_train_channel_6_5_cfg_rst;
     end else begin
       reg_train_channel_6_5_cfg_q <= reg_train_channel_6_5_cfg_wen ? dat_i[7:0] : reg_train_channel_6_5_cfg_q;
@@ -168,8 +168,8 @@ module sc_data_aggregator_regs (
 
   assign cfg_rw_phase_set_lr1_cfg__lr1 = reg_phase_set_lr1_cfg_q[15:0];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_phase_set_lr1_cfg_q <= reg_phase_set_lr1_cfg_rst;
     end else begin
       reg_phase_set_lr1_cfg_q <= reg_phase_set_lr1_cfg_wen ? dat_i[15:0] : reg_phase_set_lr1_cfg_q;
@@ -189,8 +189,8 @@ module sc_data_aggregator_regs (
 
   assign cfg_rw_phase_set_lr2_cfg__lr2 = reg_phase_set_lr2_cfg_q[15:0];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_phase_set_lr2_cfg_q <= reg_phase_set_lr2_cfg_rst;
     end else begin
       reg_phase_set_lr2_cfg_q <= reg_phase_set_lr2_cfg_wen ? dat_i[15:0] : reg_phase_set_lr2_cfg_q;
@@ -210,8 +210,8 @@ module sc_data_aggregator_regs (
 
   assign cfg_rw_phase_set_lr3_cfg__lr3 = reg_phase_set_lr3_cfg_q[15:0];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_phase_set_lr3_cfg_q <= reg_phase_set_lr3_cfg_rst;
     end else begin
       reg_phase_set_lr3_cfg_q <= reg_phase_set_lr3_cfg_wen ? dat_i[15:0] : reg_phase_set_lr3_cfg_q;
@@ -231,8 +231,8 @@ module sc_data_aggregator_regs (
 
   assign cfg_rw_phase_set_lr4_cfg__lr4 = reg_phase_set_lr4_cfg_q[15:0];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_phase_set_lr4_cfg_q <= reg_phase_set_lr4_cfg_rst;
     end else begin
       reg_phase_set_lr4_cfg_q <= reg_phase_set_lr4_cfg_wen ? dat_i[15:0] : reg_phase_set_lr4_cfg_q;
@@ -252,8 +252,8 @@ module sc_data_aggregator_regs (
 
   assign cfg_rw_phase_set_lr5_cfg__lr5 = reg_phase_set_lr5_cfg_q[15:0];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_phase_set_lr5_cfg_q <= reg_phase_set_lr5_cfg_rst;
     end else begin
       reg_phase_set_lr5_cfg_q <= reg_phase_set_lr5_cfg_wen ? dat_i[15:0] : reg_phase_set_lr5_cfg_q;
@@ -273,8 +273,8 @@ module sc_data_aggregator_regs (
 
   assign cfg_rw_phase_set_lr6_cfg__lr6 = reg_phase_set_lr6_cfg_q[15:0];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_phase_set_lr6_cfg_q <= reg_phase_set_lr6_cfg_rst;
     end else begin
       reg_phase_set_lr6_cfg_q <= reg_phase_set_lr6_cfg_wen ? dat_i[15:0] : reg_phase_set_lr6_cfg_q;
@@ -296,8 +296,8 @@ module sc_data_aggregator_regs (
   assign cfg_rw_control_cfg__data_gating_en = reg_control_cfg_q[0:0];
   assign cfg_rw_control_cfg__re_init_en = reg_control_cfg_q[1:1];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_control_cfg_q <= reg_control_cfg_rst;
     end else begin
       reg_control_cfg_q <= reg_control_cfg_wen ? dat_i[1:0] : reg_control_cfg_q;
@@ -321,8 +321,8 @@ module sc_data_aggregator_regs (
   assign cfg_rw_prbs_cfg__prbs_mode = reg_prbs_cfg_q[9:4];
   assign cfg_rw_prbs_cfg__prbs_on = reg_prbs_cfg_q[15:10];
 
-  always @(posedge clk or posedge rst) begin
-    if (rst) begin
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
       reg_prbs_cfg_q <= reg_prbs_cfg_rst;
     end else begin
       reg_prbs_cfg_q <= reg_prbs_cfg_wen ? dat_i[15:0] : reg_prbs_cfg_q;

@@ -31,6 +31,12 @@ markdown_extensions:
 
 plugins:
   - search
+  - kroki:
+      FencePrefix: ""
+      FileTypes:
+        - png
+        - svg
+  - glightbox
 
 nav:
 
@@ -39,6 +45,7 @@ nav:
     - Contributors: misc/contributors.md
     - List of publications: misc/list_of_publications.md
     - Nomenclature: misc/nomenclature.md
+    - Examples: misc/examples.md
 
   - Requirements:
     - Introduction: req/req_intro.md
@@ -57,7 +64,7 @@ nav:
     - Tile: specs/specs_tiles.md
     - Powering scheme: specs/specs_powering_scheme.md
     - Periphery: specs/specs_periphery.md
-    - Hit Data Readout: specs/specs_hit_data_readout.md
+    - Matrix Readout: specs/specs_matrix_readout.md
     - Matrices:
       - Pixel Matrix: specs/specs_pixel_matrix.md
       - Double Column: specs/specs_double_column.md

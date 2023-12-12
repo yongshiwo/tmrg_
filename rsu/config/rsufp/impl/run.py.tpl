@@ -586,7 +586,7 @@ def main():
     else:
         options.append("-batch")  # disable GUI startup
     retval = subprocess.call(
-        ["innovus -stylus -files ../hier_flow/run_innovus.tcl " + " ".join(options)],
+        ["innovus -stylus -files ../sai_flow/run_innovus.tcl " + " ".join(options)],
         shell=True,
         cwd="work",
     )

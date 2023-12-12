@@ -82,7 +82,7 @@ class slow_control_txn_item extends uvm_sequence_item;
             if(rsp_rw != req_rw) return 1'b0;
             if(rsp_reg_addr != req_reg_addr) return 1'b0;
             if(rsp_dev_addr != req_dev_addr) return 1'b0;
-            if(rsp_timedout != 1'b1) return 1'b0;
+            if(rsp_timedout == 1'b1) return 1'b0;
         end
         return 1'b1;
     endfunction

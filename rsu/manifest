@@ -26,7 +26,6 @@ target(
     rtl_files=[
         "rtl/defines/periphery.defines.v",
         "rtl/sensor_tile.v",
-        "rtl/sensor_tile_aux_pads.v",
         "rtl/unit_bias_wrapper.v",
         "rtl/power_switches_wrapper.v",
         "rtl/pixel_matrix_wrapper.v",
@@ -65,7 +64,6 @@ try:
             #"unit_bias",  # not here yet
             "pixel_matrix_hl_model",
             #"tile_power_switches",  # not here yet
-            #"sensor_tile_aux_pads", # not here yet
         ]
     )
 except (
@@ -115,10 +113,15 @@ target(
         "rtl/defines/rsu.defines.v",
         "rtl/rsu.v",
         "rtl/sbb_buffer_wrapper.v",
+        "rtl/sensor_tile_aux_pads_ganadomain.v",
+        "rtl/sensor_tile_aux_pads_gdigdomain.v",
+        "rtl/sensor_tile_aux_pads_gsrvdomain.v",
+        "rtl/sensor_tile_aux_pads_psubdomain.v",
     ],
     includes=[
         "sensor_tile_rtl",
         "pm_sc",
+        #"sensor_tile_aux_pads", # not here yet
     ],
     libs=[
         "STD_13T_DFM_1P2V_LVT",
