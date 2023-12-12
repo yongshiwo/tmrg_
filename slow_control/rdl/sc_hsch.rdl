@@ -20,6 +20,12 @@ addrmap sc_hsch {
         field {
             desc = "Sets one of the patterns that is send further instead of data";
         } test_pattern[4] = 4'b0000;
+        field {
+            desc = "Sets data rate mode in the uplink: 1 - 10Gb/s mode, 0 - 5Gb/s";
+        } data_rate[1] = 1'b0;
+        field {
+             desc = "Enables the uplink";
+        } enable[1] = 1'b1;
 
     } uplink_cfg;
 

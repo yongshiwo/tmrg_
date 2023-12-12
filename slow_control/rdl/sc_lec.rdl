@@ -6,27 +6,75 @@ addrmap sc_lec {
 
     reg {
         field {
-            desc = "Selects a number of data group from data aggregator to be directed to a hi speed channel";
-        } mux0[3] = 3'b000;
+            desc = "Selects a bundle of two data groups (24 input links per group) that is sent to a high speed channel: 0 - groups 1,0; 1 - groups 3,2; 2 - groups 5,4; 3 - no data";
+        } uplink0[2] = 2'b00;
         field {
-            desc = "Selects a number of data group from data aggregator to be directed to a hi speed channel";
-        } mux1[3] = 3'b001;
+            desc = "Selects a bundle of two data groups (24 input links per group) that is sent to a high speed channel: 0 - groups 1,0; 1 - groups 3,2; 2 - groups 5,4; 3 - no data";
+        } uplink1[2] = 2'b01;
         field {
-            desc = "Selects a number of data group from data aggregator to be directed to a hi speed channel";
-        } mux2[3] = 3'b010;
+            desc = "Selects a bundle of two data groups (24 input links per group) that is sent to a high speed channel: 0 - groups 1,0; 1 - groups 3,2; 2 - groups 5,4; 3 - no data";
+        } uplink2[2] = 2'b10;
         field {
-            desc = "Selects a number of data group from data aggregator to be directed to a hi speed channel";
-        } mux3[3] = 3'b011;
+            desc = "Selects a bundle of two data groups (24 input links per group) that is sent to a high speed channel: 0 - groups 1,0; 1 - groups 3,2; 2 - groups 5,4; 3 - no data";
+        } uplink3[2] = 2'b11;
         field {
-            desc = "Selects a number of data group from data aggregator to be directed to a hi speed channel";
-        } mux4[3] = 3'b100;
-    } data_router_4_0_cfg;
+            desc = "Selects a bundle of two data groups (24 input links per group) that is sent to a high speed channel: 0 - groups 1,0; 1 - groups 3,2; 2 - groups 5,4; 3 - no data";
+        } uplink4[2] = 2'b00;
+        field {
+            desc = "Selects a bundle of two data groups (24 input links per group) that is sent to a high speed channel: 0 - groups 1,0; 1 - groups 3,2; 2 - groups 5,4; 3 - no data";
+        } uplink5[2] = 2'b01;
+        field {
+            desc = "Selects a bundle of two data groups (24 input links per group) that is sent to a high speed channel: 0 - groups 1,0; 1 - groups 3,2; 2 - groups 5,4; 3 - no data";
+        } uplink6[2] = 2'b10;
+        field {
+            desc = "Selects a bundle of two data groups (24 input links per group) that is sent to a high speed channel: 0 - groups 1,0; 1 - groups 3,2; 2 - groups 5,4; 3 - no data";
+        } uplink7[2] = 2'b11;
+    } data_router_10G_mode_mux_cfg;
 
     reg {
         field {
-            desc = "Selects a number of data group from data aggregator to be directed to a hi speed channel";
-        } mux5[3] = 3'b101;
-    } data_router_5_cfg;
+            desc = "Selects a data group (24 input links per group) that is forwarded to a high speed channel: 5-0 - data groups from 5 to 0 respectively, 6-7 - no data";
+        } uplink0[3] = 3'b000;
+        field {
+            desc = "Selects a data group (24 input links per group) that is forwarded to a high speed channel: 5-0 - data groups from 5 to 0 respectively, 6-7 - no data";
+        } uplink1[3] = 3'b001;
+        field {
+            desc = "Selects a data group (24 input links per group) that is forwarded to a high speed channel: 5-0 - data groups from 5 to 0 respectively, 6-7 - no data";
+        } uplink2[3] = 3'b010;
+        field {
+            desc = "Selects a data group (24 input links per group) that is forwarded to a high speed channel: 5-0 - data groups from 5 to 0 respectively, 6-7 - no data";
+        } uplink3[3] = 3'b011;
+        field {
+            desc = "Selects a data group (24 input links per group) that is forwarded to a high speed channel: 5-0 - data groups from 5 to 0 respectively, 6-7 - no data";
+        } uplink4[3] = 3'b100;
+    } data_router_5G_mode_mux_4_0_cfg;
+
+    reg {
+        field {
+            desc = "Selects a data group (24 input links per group) that is forwarded to a high speed channel: 5-0 - data groups from 5 to 0 respectively, 6-7 - no data";
+        } uplink5[3] = 3'b101;
+        field {
+            desc = "Selects a data group (24 input links per group) that is forwarded to a high speed channel: 5-0 - data groups from 5 to 0 respectively, 6-7 - no data";
+        } uplink6[3] = 3'b111;
+        field {
+            desc = "Selects a data group (24 input links per group) that is forwarded to a high speed channel: 5-0 - data groups from 5 to 0 respectively, 6-7 - no data";
+        } uplink7[3] = 3'b111;
+    } data_router_5G_mode_mux_7_5_cfg;
+
+    reg {
+        field {
+            desc = "When data arrives at the rate of 80Mb/s it selects 2 bits from the nibble that is produced by the data aggregator @ 40MHz: 0 - 2 LSBs; 1 - MSBs";
+        } mux_80Mbs_2bit[1] = 1'b0;
+        field {
+            desc = "When data arrives at the rate of 40Mb/s it selects 1 bit from the nibble that is produced by the data aggregator @ 40MHz: 0 - LSB; 1-2 - middle bits; 3 - MSB";
+        } mux_40Mbs_1bit[2] = 2'b00;
+        field {
+            desc = "Adapts the data router to a predefined data rate of on-chip links: 0 - 40Mb/s; 1 - 80 Mb/s; 2 - 160Mb/s; 3 - no data";
+        } sbb_data_rate[2] = 2'b10;
+        field {
+            desc = "Adapts the data router to a predefined data rate of GWT-PSI serailizer: 0 - 5.12 Gb/s mode; 1 - 10.24 Gb/s mode";
+        } uplink_mode_10G[1] = 1'b0;
+    } data_router_cfg;
 
     reg {
         field {

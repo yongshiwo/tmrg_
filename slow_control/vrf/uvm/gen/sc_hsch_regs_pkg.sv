@@ -12,6 +12,8 @@ package sc_hsch_regs_pkg;
         rand uvm_reg_field fec_bypass;
         rand uvm_reg_field interleaver_bypass;
         rand uvm_reg_field test_pattern;
+        rand uvm_reg_field data_rate;
+        rand uvm_reg_field enable;
 
         function new(string name = "sc_hsch__uplink_cfg");
             super.new(name, 16, UVM_NO_COVERAGE);
@@ -28,6 +30,10 @@ package sc_hsch_regs_pkg;
             this.interleaver_bypass.configure(this, 1, 3, "RW", 0, 'h1, 1, 1, 0);
             this.test_pattern = uvm_reg_field::type_id::create("test_pattern");
             this.test_pattern.configure(this, 4, 4, "RW", 0, 'h0, 1, 1, 0);
+            this.data_rate = uvm_reg_field::type_id::create("data_rate");
+            this.data_rate.configure(this, 1, 8, "RW", 0, 'h0, 1, 1, 0);
+            this.enable = uvm_reg_field::type_id::create("enable");
+            this.enable.configure(this, 1, 9, "RW", 0, 'h1, 1, 1, 0);
         endfunction : build
     endclass : sc_hsch__uplink_cfg
 

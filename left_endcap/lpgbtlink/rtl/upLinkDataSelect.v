@@ -19,7 +19,7 @@
  *
  *  upLinkDataSelect
  *
- *  control signals :
+ *  Control signals :
 
  *  fecMode:
  *    0 - FEC 5
@@ -29,8 +29,6 @@
  *  2016/05/30 Szymon Kulis    : Created
  *  2016/10/19 Jose Fonseca    : Modified
  *  2023/04/27 Pedro Leitao    : Modified for ER2 stitched chip. Added verible waivers
- *  2023/05/26 Pedro Leitao    : Removed tx_data_rate, this is now only 5GFEC12
- *  2023/07/04 Piotr Dorosz    : Tailored dataFec12 size to 5GFEC12
  *
  **/
 
@@ -40,34 +38,54 @@ module upLinkDataSelect (
     input clk,
 
     // input data:
-    input [15:0] txDataGroup0,
-    input [15:0] txDataGroup1,
-    input [15:0] txDataGroup2,
-    input [15:0] txDataGroup3,
-    input [15:0] txDataGroup4,
-    input [15:0] txDataGroup5,
+    input [31:0] txDataGroup0,
+    input [31:0] txDataGroup1,
+    input [31:0] txDataGroup2,
+    input [31:0] txDataGroup3,
+    input [31:0] txDataGroup4,
+    input [31:0] txDataGroup5,
+
+    // control signals:
+    input dataRate,
 
     // output data:
-    output reg [101:0] dataFec12
+    output reg [205:0] dataFec12
 );
 
   // tmrg default triplicate
 
+  localparam DR10G = 1'b1;
   localparam txIC = 2'b11;  // idle state in the protocol
   localparam txEC = 2'b11;  // idle state in the protocol
   localparam txDummyFec12 = 10'b0;  // unused
 
   always @* begin
-    dataFec12 = {
-      txIC,
-      txEC,
-      txDummyFec12[1:0],
-      txDataGroup5[15:0],
-      txDataGroup4[15:0],
-      txDataGroup3[15:0],
-      txDataGroup2[15:0],
-      txDataGroup1[15:0],
-      txDataGroup0[15:0]
-    };
+    dataFec12 = 0;
+    if (dataRate == DR10G) begin
+      dataFec12 = {
+        txIC,
+        txEC,
+        txDummyFec12[9:0],
+        txDataGroup5[31:0],
+        txDataGroup4[31:0],
+        txDataGroup3[31:0],
+        txDataGroup2[31:0],
+        txDataGroup1[31:0],
+        txDataGroup0[31:0]
+      };
+    end else begin
+      dataFec12 = {
+        104'd0,
+        txIC,
+        txEC,
+        txDummyFec12[1:0],
+        txDataGroup5[15:0],
+        txDataGroup4[15:0],
+        txDataGroup3[15:0],
+        txDataGroup2[15:0],
+        txDataGroup1[15:0],
+        txDataGroup0[15:0]
+      };
+    end
   end
 endmodule

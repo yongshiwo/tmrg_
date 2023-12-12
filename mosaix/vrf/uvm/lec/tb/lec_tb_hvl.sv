@@ -94,17 +94,13 @@ module lec_tb_hvl #(
         parameter int MAX_TILE_DELAY_PS = 50_000;
         //Differential assignments
         assign tb_if.t_sbb_scrd_n = ~tb_if.t_sbb_scrd_p;
-        assign tb_if.t_sbb_pmrd_n = ~tb_if.t_sbb_pmrd_p;
-        assign tb_if.b_sbb_scrd_n = ~tb_if.b_sbb_scrd_p;
-        assign tb_if.b_sbb_pmrd_n = ~tb_if.b_sbb_pmrd_p;
         assign tb_if.t_sbb_tx_data_n = ~tb_if.t_sbb_tx_data_p;
+        assign tb_if.b_sbb_scrd_n = ~tb_if.b_sbb_scrd_p;
         assign tb_if.b_sbb_tx_data_n = ~tb_if.b_sbb_tx_data_p;
 
         //Default drivers
         assign tb_if.t_sbb_scrd_p = 1'b0;
-        assign tb_if.t_sbb_pmrd_p = 1'b0;
         assign tb_if.b_sbb_scrd_p = 1'b0;
-        assign tb_if.b_sbb_pmrd_p = 1'b0;
 
         //Serial drivers from Tile
         for(genvar i=0 ; i<72 ; ++i) begin:SERIAL_TOP

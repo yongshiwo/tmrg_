@@ -37,7 +37,7 @@ module high_speed_channel (
     input n_rst_gwt_psi_i,
 
     // data flow
-    input [95:0] data_aligned_i,
+    input [191:0] data_aligned_i,
     output data_o,
     output data_bar_o,
 
@@ -183,21 +183,23 @@ module high_speed_channel (
       .clk_80M_ser_i(clk_80_i),
       .clk_160M_ser_i(clk_160_i),
       .clk_320M_ser_i(clk_320_i),
-      .uplink_data_0_i(data_aligned_i[15:0]),
-      .uplink_data_1_i(data_aligned_i[31:16]),
-      .uplink_data_2_i(data_aligned_i[47:32]),
-      .uplink_data_3_i(data_aligned_i[63:48]),
-      .uplink_data_4_i(data_aligned_i[79:64]),
-      .uplink_data_5_i(data_aligned_i[95:80]),
+      .uplink_data_0_i({16'd0, data_aligned_i[15:0]}),
+      .uplink_data_1_i({16'd0, data_aligned_i[31:16]}),
+      .uplink_data_2_i({16'd0, data_aligned_i[47:32]}),
+      .uplink_data_3_i({16'd0, data_aligned_i[63:48]}),
+      .uplink_data_4_i({16'd0, data_aligned_i[79:64]}),
+      .uplink_data_5_i({16'd0, data_aligned_i[95:80]}),
       .uplink_scrambler_bypass_i(cfg_rw_uplink_cfg__scrambler_bypass),
       .uplink_scrambler_reset_i(cfg_rw_uplink_cfg__scrambler_rst),
       .uplink_fec_bypass_i(cfg_rw_uplink_cfg__fec_bypass),
       .uplink_interleaver_bypass_i(cfg_rw_uplink_cfg__interleaver_bypass),
+      .uplink_tx_data_rate_i(cfg_rw_uplink_cfg__data_rate),
       .uplink_test_pattern_i(cfg_rw_uplink_cfg__test_pattern),
       .uplink_constant_test_pattern_i({
         cfg_rw_uplink_ctp_high_cfg__constant_test_pattern,
         cfg_rw_uplink_ctp_low_cfg__constant_test_pattern
       }),
+      .uplink_enable_i(cfg_rw_uplink_cfg__enable),
       .uplink_tx_data_32b320M_o(data_fec_320)
   );
 
