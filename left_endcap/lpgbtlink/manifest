@@ -17,6 +17,7 @@ rtl_files = [
     "rtl/gf_multBy3_4.v",
     "rtl/rs_encoder_N15K13.v",
     "rtl/scrambler51bitOrder49.v",
+    "rtl/scrambler53bitOrder49.v",
     "rtl/ser40Mto320M.v",
     "rtl/serDataMux.v",
     "rtl/serializerLowSpeed.v",

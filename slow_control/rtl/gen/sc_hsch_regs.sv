@@ -7,6 +7,8 @@ module sc_hsch_regs (
   output logic cfg_rw_uplink_cfg__fec_bypass,
   output logic cfg_rw_uplink_cfg__interleaver_bypass,
   output logic [3:0] cfg_rw_uplink_cfg__test_pattern,
+  output logic cfg_rw_uplink_cfg__data_rate,
+  output logic cfg_rw_uplink_cfg__enable,
   output logic [15:0] cfg_rw_uplink_ctp_high_cfg__constant_test_pattern,
   output logic [15:0] cfg_rw_uplink_ctp_low_cfg__constant_test_pattern,
   output logic cfg_rw_gwt_psi_cfg_part1__en,
@@ -40,8 +42,8 @@ module sc_hsch_regs (
   ////////////////////////////////////////////////////////////////////////////
   // Register: uplink_cfg address:7'h0
   logic reg_uplink_cfg_wen;
-  logic [7:0] reg_uplink_cfg_q;
-  logic [7:0] reg_uplink_cfg_rst;
+  logic [9:0] reg_uplink_cfg_q;
+  logic [9:0] reg_uplink_cfg_rst;
 
   assign reg_uplink_cfg_wen = wen_i & (adr_i == 7'h0);
 
@@ -50,18 +52,22 @@ module sc_hsch_regs (
   assign reg_uplink_cfg_rst[2:2] = 1'h1;
   assign reg_uplink_cfg_rst[3:3] = 1'h1;
   assign reg_uplink_cfg_rst[7:4] = 4'h0;
+  assign reg_uplink_cfg_rst[8:8] = 1'h0;
+  assign reg_uplink_cfg_rst[9:9] = 1'h1;
 
   assign cfg_rw_uplink_cfg__scrambler_bypass = reg_uplink_cfg_q[0:0];
   assign cfg_rw_uplink_cfg__scrambler_rst = reg_uplink_cfg_q[1:1];
   assign cfg_rw_uplink_cfg__fec_bypass = reg_uplink_cfg_q[2:2];
   assign cfg_rw_uplink_cfg__interleaver_bypass = reg_uplink_cfg_q[3:3];
   assign cfg_rw_uplink_cfg__test_pattern = reg_uplink_cfg_q[7:4];
+  assign cfg_rw_uplink_cfg__data_rate = reg_uplink_cfg_q[8:8];
+  assign cfg_rw_uplink_cfg__enable = reg_uplink_cfg_q[9:9];
 
   always @(posedge clk_i or posedge rst_i) begin
     if (rst_i) begin
       reg_uplink_cfg_q <= reg_uplink_cfg_rst;
     end else begin
-      reg_uplink_cfg_q <= reg_uplink_cfg_wen ? dat_i[7:0] : reg_uplink_cfg_q;
+      reg_uplink_cfg_q <= reg_uplink_cfg_wen ? dat_i[9:0] : reg_uplink_cfg_q;
     end
   end
   ////////////////////////////////////////////////////////////////////////////
@@ -249,7 +255,7 @@ module sc_hsch_regs (
   logic [15:0] data_read_mux;
   always @(*)
     case (adr_i)
-      7'h0: data_read_mux = {8'h0, reg_uplink_cfg_q};
+      7'h0: data_read_mux = {6'h0, reg_uplink_cfg_q};
       7'h1: data_read_mux = reg_uplink_ctp_high_cfg_q;
       7'h2: data_read_mux = reg_uplink_ctp_low_cfg_q;
       7'h3: data_read_mux = reg_gwt_psi_cfg_part1_q;
