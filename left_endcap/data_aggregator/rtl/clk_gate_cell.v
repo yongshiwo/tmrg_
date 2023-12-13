@@ -7,7 +7,7 @@ module clk_gate_cell (
   reg enable_flop;
 
   always @(negedge clk_i) begin
-    enable_flop <= #1 en_i;
+    enable_flop <= en_i;
   end
   assign clkg_o = clk_i & enable_flop;
 

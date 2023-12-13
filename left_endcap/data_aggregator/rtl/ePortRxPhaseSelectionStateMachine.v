@@ -147,7 +147,7 @@ module ePortRxPhaseSelectionStateMachine (
 
 
   // we do not care about voting here as the signal has non triplicated source anyway
-  always @(posedge clk_40_i) bit_edge_chn <= #1 bit_edge_mux_out;
+  always @(posedge clk_40_i) bit_edge_chn <= bit_edge_mux_out;
 
   // demultiplexing for the output ports
   wire [ChTotalWidth-1:0] ch0phase_select_filter = phase_select_filter[ChTotalWidth-1:0];
@@ -299,7 +299,7 @@ module ePortRxPhaseSelectionStateMachine (
   end
 
   always @(posedge clk_40_i) begin
-    channel <= #1 channel_next_voted;
+    channel <= channel_next_voted;
   end
 
   integer i, j;
