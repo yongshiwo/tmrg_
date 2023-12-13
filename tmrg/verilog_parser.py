@@ -61,6 +61,7 @@
 #   1.0.9 - Enhanced udpInstance to handle identifiers with leading '\' and subscripting
 #   1.0.10 - Fixed change added in 1.0.9 to work for all identifiers, not just those used
 #           for udpInstance.
+#   1.1.0 - Adding named results and support for a variety of SV constructs
 #
 #   Szymon Kulis, CERN, 2015-2020
 #   Renamed to verilog_parser.py, integreated to TMRG, adjusted to the TMRG needs
@@ -77,24 +78,13 @@ import functools
 import logging
 import textwrap
 import os
-
-"""
-if sys.version_info[0] >= 3:
-    from .pyparsing241 import *
-    from . import pyparsing241 as pyparsing
-else:
-    from .pyparsing152 import *
-    from . import pyparsing152 as pyparsing
-"""
-from pyparsing import *
-import pyparsing
-
-usePackrat = True
-usePsyco = False
-
 import glob
 import copy
 
+from pyparsing import *
+
+usePackrat = True
+usePsyco = False
 packratOn = False
 psycoOn = False
 

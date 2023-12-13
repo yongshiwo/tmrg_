@@ -6,6 +6,26 @@ The latest version (highest in this file) is the running version.
 When updating it, keep in mind.
 A [template](#[template]) is available at the end with the different sections.
 
+## [1.1.0]
+### Added
+- Support for `struct` and `enum` SV constructs via `typedef`
+- Support for structure and enumeration definition both inside and outside modules
+- Support for structure and enumeration module ports
+- Support for multiple dimensions in packed vectors and unpacked arrays
+- Support for time precision specification in delays
+- Support for `sync/async_set_reset` synthesis pragmas
+- Voted signals can be specified also via `assign` statements. This can be used to vote unpacked arrays.
+- Test cases for the features above
+
+### Changed
+- Rely on `pyparsing` dependency
+- Object deepcopy is now *Pickle*-based
+- Elaboration, Triplication and Formatting relies more heavily on named parsing results, instead of positional
+- Improved reusability and modularity by removing and unifying redundant code
+
+### Removed
+- Local copies of `pyparsing`.
+
 ## [1.0.0]
 ### Added
 - Changelog
