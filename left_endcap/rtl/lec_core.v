@@ -229,28 +229,29 @@ module lec_core (
 
   //////////////////////////////////////////////////////////////////
   // power management control
-  slow_control_phy #(
-      .IDLE_SIZE(8)
-  ) pm_phy (
-      .rst_n(!GRSTB), // signal polarity or the description has to be changed (as of now reset is active high!)
+
+  pm_wrapper pm_wrapper (
+      .rst_n(!GRSTB),
       .clk_i(clk160),
-      .wr_i(PMWR),  // manchester encoded input to the ASIC
-      .rd_o(PMRD),  // manchester encoded output of the ASIC
-      .clk_o(),  // clock recovered from manchester input data
-      .wr_o(),  // recovered NRZ data
-      .rd_i()  // NRZ response data from endpoint. this must be manchester encoded
+      .wr_i(PMWR),
+      .rd_o(PMRD),
+      .t_pm_sc_rst_o(t_pm_sc_rst_o),
+      .t_pm_sc_clk_o(t_pm_sc_clk_o),
+      .t_pm_sc_ctr_o(t_pm_sc_ctr_o),
+      .t_pm_sc_data_from_lec_side_o(t_pm_sc_data_from_lec_side_o),
+      .t_pm_sc_data_from_rec_side_i(t_pm_sc_data_from_rec_side_i),
+      .b_pm_sc_rst_o(t_pm_sc_rst_o),
+      .b_pm_sc_clk_o(t_pm_sc_clk_o),
+      .b_pm_sc_ctr_o(t_pm_sc_ctr_o),
+      .b_pm_sc_data_from_lec_side_o(t_pm_sc_data_from_lec_side_o),
+      .b_pm_sc_data_from_rec_side_i(t_pm_sc_data_from_rec_side_i)
   );
 
   //////////////////////////////////////////////////////////////////
   // slow control definitions
   wire lec_scclk;
-  wire lec_scrd;
   wire [5:0] dagg_scrd;
   wire [7:0] hsch_scrd;
-  wire or_of_dagg_scrd, or_of_hsch_scrd;
-  assign or_of_dagg_scrd = |dagg_scrd;
-  assign or_of_hsch_scrd = |hsch_scrd;
-
 
   // ////////////////////////////////////////////////////////////////
   // sc_endpoint - carbon copy from mosaix_rtl/slow_control/rtl/gen/sc_lec_endpoint_inst.svh
@@ -263,19 +264,19 @@ module lec_core (
   assign sc_lec_rst = rst_d[0];
   assign sc_lec_wr = lec_scwr;
 
-  slow_control_phy #(
-      .IDLE_SIZE(8)
-  ) sc_phy (
-      .rst_n(!GRSTB), // signal polarity or the description has to be changed (as of now reset is active high!)
+  sc_wrapper sc_wrapper (
+      .rst_n(!GRSTB),
       .clk_i(clk160),
-      .wr_i(SCWR),  // manchester encoded input to the ASIC
-      .rd_o(SCRD),  // manchester encoded output of the ASIC
-      .clk_o(lec_scclk),  // clock recovered from manchester input data
-      .wr_o(lec_scwr),  // recovered NRZ data
-      .rd_i(lec_scrd)  // NRZ response data from endpoint. this must be manchester encoded
+      .wr_i(SCWR),
+      .rd_o(SCRD),
+      .scclk_o(lec_scclk),
+      .scwr_o(lec_scwr),
+      .t_sbb_scrd_i(t_sbb_scrd),
+      .b_sbb_scrd_i(b_sbb_scrd),
+      .dagg_scrd_i(dagg_scrd),
+      .hsch_scrd_i(hsch_scrd),
+      .lec_core_scrd_i(sc_lec_rd)
   );
-
-  assign lec_scrd = t_sbb_scrd || b_sbb_scrd || or_of_dagg_scrd || or_of_hsch_scrd || sc_lec_rd;
 
   // ////////////////////////////////////////////////////////////////
   // data signal definitions

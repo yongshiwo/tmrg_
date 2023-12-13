@@ -1,0 +1,52 @@
+/* *****************************************************************************
+ *  MOSAIX                                                                     *
+ *  Copyright (C) 2023 MOSAIX design team, CERN                                *
+ *  www.cern.ch/mosaix                                                         *
+ *                                                                             *
+ *  This IP block is free for HEP experiments and other scientific research    *
+ *  purposes. Commercial exploitation of a chip containing the IP is not       *
+ *  permitted.  You can not redistribute the IP without written permission     *
+ *  from the authors. Any modifications of the IP have to be communicated back *
+ *  to the authors. The use of the IP should be acknowledged in publications,  *
+ *  public presentations, user manual, and other documents.                    *
+ *                                                                             *
+ *  This IP is distributed in the hope that it will be useful, but WITHOUT ANY *
+ *  WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS  *
+ *  FOR A PARTICULAR PURPOSE.                                                  *
+ *                                                                             *
+ *                                                                             *
+ *  History:                                                                   *
+ *  2023/12/13 Piotr Dorosz    : Created                                       *
+ *                                                                             *
+ ******************************************************************************/
+
+module pm_wrapper (
+    input rst_n,
+    input clk_i,
+    input wr_i,
+    output rd_o,
+    output t_pm_sc_rst_o,
+    output t_pm_sc_clk_o,
+    output [1:0] t_pm_sc_ctr_o,
+    output t_pm_sc_data_from_lec_side_o,
+    input t_pm_sc_data_from_rec_side_i,
+    output b_pm_sc_rst_o,
+    output b_pm_sc_clk_o,
+    output [1:0] b_pm_sc_ctr_o,
+    output b_pm_sc_data_from_lec_side_o,
+    input b_pm_sc_data_from_rec_side_i
+);
+
+  slow_control_phy #(
+      .IDLE_SIZE(8)
+  ) pm_phy (
+      .rst_n(rst_n),
+      .clk_i(clk_i),
+      .wr_i (wr_i),
+      .rd_o (rd_o),
+      .clk_o(),
+      .wr_o (),
+      .rd_i ()
+  );
+
+endmodule
