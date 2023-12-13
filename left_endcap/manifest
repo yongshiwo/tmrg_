@@ -30,8 +30,8 @@ rtl_files = [
     "rtl/timeout_manager.v",
     "rtl/watchdog.v",
     "rtl/clock_manager.v",
-    "rtl/pm_wrapper.v"
-    "rtl/sc_wrapper.v"
+    "rtl/pm_wrapper.v",
+    "rtl/sc_wrapper.v",
 ]
 
 target(
