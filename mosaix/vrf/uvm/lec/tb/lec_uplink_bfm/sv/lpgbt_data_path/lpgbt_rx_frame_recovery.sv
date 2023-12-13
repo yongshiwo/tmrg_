@@ -34,10 +34,23 @@ module lpgbt_rx_frame_recovery (
         end
         idx = hdr_confidence.find_index with (item == HDR_MATCH_CNT);
         if(idx.size() != 1) begin
-            foreach(hdr_confidence[i]) begin
-                $display("%4d : %2d", i, hdr_confidence[i]);
+            string err_msg;
+            for(int r=0 ; r<16 ; ++r) begin
+                for(int c=0 ; c<16 ; ++c) begin
+                    int i;
+                    i = c*16 + r;
+                    err_msg = $sformatf("%s%4d : %2d |", err_msg, i, hdr_confidence[i]);
+                end
+                err_msg = {err_msg, "\n"};
             end
-            `uvm_fatal($sformatf("%m"), $psprintf("Something badly wrong. Headers found at locations %p", idx))
+            if(idx.size() == 0) begin
+                int max[$], max_locations[$];
+                max =  hdr_confidence.max();
+                max_locations = hdr_confidence.find_index with (item == max[0]);
+                `uvm_fatal($sformatf("%m"), $psprintf("Frame aligner could not lock. Header confidence levels:\n%s max = %p : %0d", err_msg, max_locations, max[0]))
+            end else begin
+                `uvm_fatal($sformatf("%m"), $psprintf("Multiple locations with potential headers: %p. Header confidence levels:\n%s", idx, err_msg))
+            end
         end
         clkEn = 1'b1;
         cntrPh = idx[0] - 1;
