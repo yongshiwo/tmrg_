@@ -56,7 +56,7 @@ module upLinkInterleaver (
   always @(dataFec12 or fec12 or txDataRate or bypass) begin
 
     if (txDataRate == TxDataRate5G12) begin
-      if (bypass) upLinkFrame[127:0] = {HEADER, dataFec12, fec12};
+      if (bypass) upLinkFrame[127:0] = {HEADER, dataFec12[101:0], fec12[23:0]};
       else begin
         upLinkFrame[127:0] = {
           HEADER,
