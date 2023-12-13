@@ -58,33 +58,23 @@ module lec_tb_hvl #(
     initial uvm_config_db#(virtual lec_gpio_if)::set(null, ENV_PATH, "gpio_if", gpio_if);
 
     //Uplink data decoder (includes lpgbt datapath)
-    bit [71:0] top_lec_uplink_bfm_dat_o;
-    bit [71:0] bot_lec_uplink_bfm_dat_o;
-    bit top_lec_uplink_bfm_dat_o_valid;
-    bit bot_lec_uplink_bfm_dat_o_valid;
-    lec_uplink_bfm bot_lec_uplink_bfm (
+    logic [7:0] uplink_bfm_dat_i;
+    bit [143:0] uplink_bfm_dat_o;
+    assign uplink_bfm_dat_i = {tb_if.HSDATATOP_p, tb_if.HSDATABOT_p};
+    lec_uplink_bfm uplink_bfm (
         .clk_10240                  (clk_if.clk[LEC_CLK_10G]),
-        .cfg_datarate               (gpio_if.uplink_datarate),
-        .cfg_bypass_scrambling      (1'b1),
-        .cfg_bypass_interleaving    (1'b1),
-        .cfg_bypass_fec             (1'b1),
-        .dat_i                      (tb_if.HSDATABOT_p),
-        .dat_i_valid                (gpio_if.uplink_rx_en),
-        .dat_o                      (bot_lec_uplink_bfm_dat_o),
-        .dat_o_valid                (bot_lec_uplink_bfm_dat_o_valid)
+        .cfg_datarate               (gpio_if.uplink_bfm_cfg_datarate),
+        .cfg_bypass_scrambling      (gpio_if.uplink_bfm_cfg_bypass_scrambler),
+        .cfg_bypass_interleaving    (gpio_if.uplink_bfm_cfg_bypass_interleaver),
+        .cfg_bypass_fec             (gpio_if.uplink_bfm_cfg_bypass_fec),
+        .enable                     (gpio_if.uplink_bfm_enable),
+        .ready                      (gpio_if.uplink_bfm_ready),
+        .dat_i                      (uplink_bfm_dat_i),
+        .dat_o                      (uplink_bfm_dat_o)
     );
 
-    lec_uplink_bfm top_lec_uplink_bfm (
-        .clk_10240                  (clk_if.clk[LEC_CLK_10G]),
-        .cfg_datarate               (gpio_if.uplink_datarate),
-        .cfg_bypass_scrambling      (1'b1),
-        .cfg_bypass_interleaving    (1'b1),
-        .cfg_bypass_fec             (1'b1),
-        .dat_i                      (tb_if.HSDATATOP_p),
-        .dat_i_valid                (gpio_if.uplink_rx_en),
-        .dat_o                      (top_lec_uplink_bfm_dat_o),
-        .dat_o_valid                (top_lec_uplink_bfm_dat_o_valid)
-    );
+    //Data checker
+    logic [143:0] tile_data_o;
 
     ////////////////////////////////////////////////////////////////////////////
     //Tile side connections
@@ -103,23 +93,15 @@ module lec_tb_hvl #(
         assign tb_if.b_sbb_scrd_p = 1'b0;
 
         //Serial drivers from Tile
-        for(genvar i=0 ; i<72 ; ++i) begin:SERIAL_TOP
+        for(genvar i=0 ; i<144 ; ++i) begin:SERIAL
             bit clk;
             int phase_delay_ps;
             initial phase_delay_ps = $urandom_range(MAX_TILE_DELAY_PS, 0);
             always @(clk_if.clk[LEC_CLK_160M]) clk <= #(phase_delay_ps*1ps) clk_if.clk[LEC_CLK_160M];
-            //always @(posedge clk) tb_if.t_sbb_tx_data_p[i] <= $urandom_range(1,0);
-            always @(posedge clk) tb_if.t_sbb_tx_data_p[i] <= top_lec_uplink_bfm_dat_o_valid ? 1'b0 : $urandom_range(1,0);
+            //always @(posedge clk) tile_data_o[i] <= $urandom_range(1,0);
+            always @(posedge clk) tile_data_o[i] <= ((i!=0)&&(gpio_if.uplink_bfm_enable==gpio_if.uplink_bfm_ready)&&(gpio_if.uplink_bfm_enable!=8'b0)) ? 1'b0 : $urandom_range(1,0);
         end
-
-        for(genvar i=0 ; i<72 ; ++i) begin:SERIAL_BOT
-            bit clk;
-            int phase_delay_ps;
-            initial phase_delay_ps = $urandom_range(MAX_TILE_DELAY_PS, 0);
-            always @(clk_if.clk[LEC_CLK_160M]) clk <= #(phase_delay_ps*1ps) clk_if.clk[LEC_CLK_160M];
-            //always @(posedge clk) tb_if.b_sbb_tx_data_p[i] <= $urandom_range(1,0);
-            always @(posedge clk) tb_if.b_sbb_tx_data_p[i] <= bot_lec_uplink_bfm_dat_o_valid&(i!=0) ? 1'b0 : $urandom_range(1,0);
-        end
+        assign {tb_if.t_sbb_tx_data_p, tb_if.b_sbb_tx_data_p} = tile_data_o;
     end
 endmodule
 `endif

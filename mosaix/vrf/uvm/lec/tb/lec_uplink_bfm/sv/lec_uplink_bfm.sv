@@ -1,13 +1,16 @@
-module lec_uplink_bfm (
-    input  bit          clk_10240,
-    input  bit[2:0]     cfg_datarate, //1'b0: 5.12Gbps, 1'b1: 10.24Gbps
-    input  bit[2:0]     cfg_bypass_scrambling,
-    input  bit[2:0]     cfg_bypass_interleaving,
-    input  bit[2:0]     cfg_bypass_fec,
-    input  logic[2:0]   dat_i,
-    input  bit          dat_i_valid,
-    output bit[71:0]    dat_o,
-    output bit          dat_o_valid
+module lec_uplink_bfm #(
+    parameter int NUM_HS_LINKS      = 8,
+    parameter int NUM_TILE_INPUTS   = 144
+)(
+    input  bit                      clk_10240,              //All other clocks are derived locally
+    input  bit[NUM_HS_LINKS-1:0]    cfg_datarate,           //1'b0: 5.12Gbps, 1'b1: 10.24Gbps
+    input  bit[NUM_HS_LINKS-1:0]    cfg_bypass_scrambling,
+    input  bit[NUM_HS_LINKS-1:0]    cfg_bypass_interleaving,
+    input  bit[NUM_HS_LINKS-1:0]    cfg_bypass_fec,
+    input  bit[NUM_HS_LINKS-1:0]    enable,                 //Must be asserted after PLL is locked and data is valid
+    output bit[NUM_HS_LINKS-1:0]    ready,                  //Will be asserted by the module when the data is locked and correctly deserialized
+    input  logic[NUM_HS_LINKS-1:0]  dat_i,
+    output bit[NUM_TILE_INPUTS-1:0] dat_o
 );
 
     //////////////////////////////////////////////////////////////////////////
@@ -32,18 +35,16 @@ module lec_uplink_bfm (
     //////////////////////////////////////////////////////////////////////////
 
 
-    bit [2:0] ready;
-    assign dat_o_valid = &ready;
-    for(genvar i=0 ; i<3 ; ++i) begin:g_lpgbt
+    bit [NUM_HS_LINKS-1:0] [5:0] [7:0] channel; //Each lpgbt link has 6 groups and each group has 4 channels @5G and 8 channel @10G
+    for(genvar i=0 ; i<NUM_HS_LINKS ; ++i) begin:g_lpgbt
         bit [5:0] [31:0] group; //6 eRX groups in lpgbt with FEC12 @10G or @5G
-        bit [5:0] [7:0] channel; //each group has 4 channels @5G and 8 channel @10G
         bit clk_hs;
         bit clk_recov;
         assign clk_hs = cfg_datarate[i] ? clk_10240 : clk_5120;
         lpgbt_data_path data_path (
             .clkIn              (clk_hs),
             .dataIn             (dat_i[i]),
-            .enable             (dat_i_valid),
+            .enable             (enable[i]),
             .dataRate           (cfg_datarate[i]),
             .bypass_scrambler   (cfg_bypass_scrambling[i]),
             .bypass_fec         (cfg_bypass_fec[i]),
@@ -80,7 +81,7 @@ module lec_uplink_bfm (
             //      {16'h0, c[3][3:0], c[2][3:0], c[1][3:0], c[0][3:0]}
             always@(posedge clk_160) begin
                 for(int c=0 ; c<(cfg_datarate[i] ? 8 : 4) ; ++c) begin
-                    channel[g][c] <= buffer[c*4 + idx];
+                    channel[i][g][c] <= buffer[c*4 + idx];
                 end
                 idx <= idx-1;
             end

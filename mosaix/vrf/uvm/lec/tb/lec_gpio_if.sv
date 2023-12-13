@@ -6,7 +6,11 @@ interface lec_gpio_if;
     bit rst_b;
     bit sync;
 
-    bit uplink_rx_en;
-    lec_uplink_datarate_e uplink_datarate;
+    bit [7:0] uplink_bfm_enable;
+    bit [7:0] uplink_bfm_ready;
+    bit [7:0] uplink_bfm_cfg_datarate;
+    bit [7:0] uplink_bfm_cfg_bypass_scrambler;
+    bit [7:0] uplink_bfm_cfg_bypass_fec;
+    bit [7:0] uplink_bfm_cfg_bypass_interleaver;
 endinterface
 `endif

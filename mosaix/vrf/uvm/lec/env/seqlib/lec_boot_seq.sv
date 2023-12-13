@@ -32,10 +32,6 @@ class lec_boot_seq extends lec_base_seq;
         #4us;
     endtask
 
-    task lpgbt_rx_init();
-        p_sequencer.gpio_if.uplink_rx_en = 1'b0;
-    endtask
-
     task lec_init();
         slow_control_init();
         //TODO: wait pll to lock
@@ -51,7 +47,6 @@ class lec_boot_seq extends lec_base_seq;
             start_clk(.clk( LEC_CLK_10G), .freq_mhz(10240), .jitter( 0), .phase(  0));
             start_clk(.clk(LEC_CLK_160M), .freq_mhz(  160), .jitter( 0), .phase(  0));
             reset();
-            lpgbt_rx_init();
         join
         lec_init();
         `uvm_info("LEC_BOOT_SEQ", "LEC boot-up complete", UVM_LOW)
