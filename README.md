@@ -292,12 +292,3 @@ endif
 ## Issue/Merge requeste templating
 
 Templates are in place when creating. Please follow the suggested guidelines.
-
-To facilitate, the selected labels have been created:
-
-- /label ~requirement :
-- /label ~analog full custom :
-- /label ~bug: Adds bugs
-- /label ~discussion:
-- /label ~doc: Documentation
-- (...)
