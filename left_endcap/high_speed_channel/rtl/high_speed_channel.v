@@ -42,7 +42,6 @@ module high_speed_channel (
     output data_bar_o,
 
     // slow control
-    input sc_clk_i,
     input sc_rst_i,
     input sc_wr_i,
     output sc_rd_o,
@@ -63,7 +62,6 @@ module high_speed_channel (
   assign sc_hsch_address = sc_addr_i;
   assign sc_hsch_bcast_address = sc_addr_i;
   assign sc_hsch_bcast_enable = 1'b1;
-  assign sc_hsch_clk = sc_clk_i;
   assign sc_hsch_rst = sc_rst_i;
   assign sc_hsch_wr = sc_wr_i;
   assign sc_rd_o = sc_hsch_rd;

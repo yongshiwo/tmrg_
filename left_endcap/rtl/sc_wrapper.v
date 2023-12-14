@@ -21,36 +21,34 @@
  ******************************************************************************/
 
 module sc_wrapper (
-    input rst_n,
+    input GRSTB_i,
     input clk_i,
-    input wr_i,
-    output rd_o,
-    output scclk_o,
-    output scwr_o,
+    input SCWR_i,
+    output SCRD_o,
+    output sbb_scwr_o,
     input t_sbb_scrd_i,
     input b_sbb_scrd_i,
-    input [5:0] dagg_scrd_i,
-    input [7:0] hsch_scrd_i,
+    input [5:0] lec_dagg_scrd_i,
+    input [7:0] lec_hsch_scrd_i,
     input lec_core_scrd_i
 );
 
   wire or_of_scrd;
   wire or_of_dagg_scrd, or_of_hsch_scrd;
-  assign or_of_dagg_scrd = |dagg_scrd_i;
-  assign or_of_hsch_scrd = |hsch_scrd_i;
+  assign or_of_dagg_scrd = |lec_dagg_scrd_i;
+  assign or_of_hsch_scrd = |lec_hsch_scrd_i;
   assign or_of_scrd = t_sbb_scrd_i || b_sbb_scrd_i || or_of_dagg_scrd || or_of_hsch_scrd || lec_core_scrd_i;
 
   slow_control_phy #(
       .IDLE_SIZE(8)
   ) sc_phy (
-      .rst_n(rst_n), // signal polarity or the description has to be changed (as of now reset is active high!)
+      .rst_n(!GRSTB_i), // signal polarity or the description has to be changed (as of now reset is active high!)
       .clk_i(clk_i),
-      .wr_i(wr_i),  // manchester encoded input to the ASIC
-      .rd_o(rd_o),  // manchester encoded output of the ASIC
-      .clk_o(scclk_o),  // clock recovered from manchester input data
-      .wr_o(scwr_o),  // recovered NRZ data
-      .rd_i(or_of_scrd)  // NRZ response data from endpoint. this must be manchester encoded
+      .wr_i(SCWR_i),
+      .rd_o(SCRD_o),
+      .clk_o(),
+      .wr_o(sbb_scwr_o),
+      .rd_i(or_of_scrd)
   );
-
 
 endmodule

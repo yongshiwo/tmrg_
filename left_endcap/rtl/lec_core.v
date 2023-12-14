@@ -129,7 +129,7 @@ module lec_core (
   wire SCRD;
 
   wire sbb_clk;
-  wire lec_scwr;
+  wire sbb_scwr;
   wire t_sbb_scrd, b_sbb_scrd;
   wire [71:0] t_sbb_tx_data;
   wire [71:0] b_sbb_tx_data;
@@ -187,7 +187,7 @@ module lec_core (
       .b_sbb_tx_data_o(b_sbb_tx_data),
 
       //SE slow control
-      .sbb_scwr_i  (lec_scwr),
+      .sbb_scwr_i  (sbb_scwr),
       .t_sbb_scrd_o(t_sbb_scrd),
       .b_sbb_scrd_o(b_sbb_scrd)
   );
@@ -231,10 +231,10 @@ module lec_core (
   // power management control
 
   pm_wrapper pm_wrapper (
-      .rst_n(!GRSTB),
+      .GRSTB_i(GRSTB),
       .clk_i(clk160),
-      .wr_i(PMWR),
-      .rd_o(PMRD),
+      .PMWR_i(PMWR),
+      .PMRD_o(PMRD),
       .t_pm_sc_rst_o(t_pm_sc_rst_o),
       .t_pm_sc_clk_o(t_pm_sc_clk_o),
       .t_pm_sc_ctr_o(t_pm_sc_ctr_o),
@@ -249,7 +249,6 @@ module lec_core (
 
   //////////////////////////////////////////////////////////////////
   // slow control definitions
-  wire lec_scclk;
   wire [5:0] dagg_scrd;
   wire [7:0] hsch_scrd;
 
@@ -260,21 +259,19 @@ module lec_core (
   assign sc_lec_address = {4'd13, 1'b1, 3'b000, 1'b1};
   assign sc_lec_bcast_address = {4'd13, 1'b0, 3'b000, 1'b1};
   assign sc_lec_bcast_enable = 1'b0;
-  assign sc_lec_clk = lec_scclk;
   assign sc_lec_rst = rst_d[0];
-  assign sc_lec_wr = lec_scwr;
+  assign sc_lec_wr = sbb_scwr;
 
   sc_wrapper sc_wrapper (
-      .rst_n(!GRSTB),
+      .GRSTB_i(GRSTB),
       .clk_i(clk160),
-      .wr_i(SCWR),
-      .rd_o(SCRD),
-      .scclk_o(lec_scclk),
-      .scwr_o(lec_scwr),
+      .SCWR_i(SCWR),
+      .SCRD_o(SCRD),
+      .sbb_scwr_o(sbb_scwr),
       .t_sbb_scrd_i(t_sbb_scrd),
       .b_sbb_scrd_i(b_sbb_scrd),
-      .dagg_scrd_i(dagg_scrd),
-      .hsch_scrd_i(hsch_scrd),
+      .lec_dagg_scrd_i(dagg_scrd),
+      .lec_hsch_scrd_i(hsch_scrd),
       .lec_core_scrd_i(sc_lec_rd)
   );
 
@@ -374,9 +371,8 @@ module lec_core (
           .clk_40_i(clk40_array[i]),
           .clk_80_i(clk80_array[i]),
           .clk_160_i(clk160_array[i]),
-          .sc_clk_i(lec_scclk),
           .sc_rst_i(rst_d[0]),
-          .sc_wr_i(lec_scwr),
+          .sc_wr_i(sbb_scwr),
           .sc_rd_o(dagg_scrd[i]),
           .sc_addr_i(dagg_addr[i]),
           .data_i(data_from_tiles[i]),
@@ -440,9 +436,8 @@ module lec_core (
           .data_aligned_i(data_group_routed[i]),
           .data_o(hi_speed_data_p[i]),
           .data_bar_o(hi_speed_data_n[i]),
-          .sc_clk_i(lec_scclk),
           .sc_rst_i(rst_d[0]),
-          .sc_wr_i(lec_scwr),
+          .sc_wr_i(sbb_scwr),
           .sc_rd_o(hsch_scrd[i]),
           .sc_addr_i(hsch_addr[i]),
           .gwt_psi_ready_o(gwt_psi_ready[i]),

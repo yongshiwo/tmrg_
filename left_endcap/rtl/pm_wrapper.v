@@ -21,10 +21,10 @@
  ******************************************************************************/
 
 module pm_wrapper (
-    input rst_n,
+    input GRSTB_i,
     input clk_i,
-    input wr_i,
-    output rd_o,
+    input PMWR_i,
+    output PMRD_o,
     output t_pm_sc_rst_o,
     output t_pm_sc_clk_o,
     output [1:0] t_pm_sc_ctr_o,
@@ -40,10 +40,10 @@ module pm_wrapper (
   slow_control_phy #(
       .IDLE_SIZE(8)
   ) pm_phy (
-      .rst_n(rst_n),
+      .rst_n(!GRSTB_i),
       .clk_i(clk_i),
-      .wr_i (wr_i),
-      .rd_o (rd_o),
+      .wr_i (PMWR_i),
+      .rd_o (PMRD_o),
       .clk_o(),
       .wr_o (),
       .rd_i ()
