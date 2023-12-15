@@ -638,10 +638,11 @@ class VerilogFormatter:
         pre = ""
         if "attrs" in tokens:
             pre += self.format(tokens.get("attrs")) + " "
-        if "type" in tokens:
-            pre += self.format(tokens.get("type")) + " "
-        if "range" in tokens:
-            pre += self.format(tokens.get("range")) + " "
+        if "standard_type" in tokens:
+            pre += self.format(tokens.get("standard_type")) + " "
+
+        for r in tokens.get("packed_ranges"):
+            pre += self(self.format(r)) + " "
 
         for p in tokens.get("params"):
             pname = self.format(p.get("name")[0])

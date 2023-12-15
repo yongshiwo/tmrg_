@@ -50,15 +50,15 @@ class SEE(VerilogElaborator):
             # we want to affect net only on the bottom of the hierarhy
             if len(self.modules[module]["instances"]) == 0:
                 for net in self.modules[module]["io"]:
-                    _type = self.modules[module]["io"][net]["type"]
+                    _type = self.modules[module]["io"][net].direction
                     if _type != "output":
                         continue
 
                     depths = []
-                    for k in self.modules[module]["io"][net]["unpacked_ranges"]:
+                    for k in self.modules[module]["io"][net].unpacked:
                         depths.append( (k["from"], k["to"]) )
 
-                    for k in self.modules[module]["io"][net]["packed_ranges"]:
+                    for k in self.modules[module]["io"][net].packed:
                         depths.append( (k["from"], k["to"]) )
 
                     if not depths:
@@ -70,7 +70,7 @@ class SEE(VerilogElaborator):
             else:
                 # in other case we loop over hierarchy
                 for instId in self.modules[module]["instances"]:
-                    inst = self.modules[module]["instances"][instId]['instance']
+                    inst = self.modules[module]["instances"][instId].module_name
                     if ("[" in instId) or ("-" in instId):
                         instId = "\\"+instId+" "
                     if inst in self.modules:
@@ -88,7 +88,7 @@ class SEE(VerilogElaborator):
             else:
                 # in other case we loop over hierarchy
                 for instId in self.modules[module]["instances"]:
-                    inst = self.modules[module]["instances"][instId]['instance']
+                    inst = self.modules[module]["instances"][instId].module_name
                     if ("[" in instId) or ("-" in instId):
                         instId = "\\"+instId+" "
                     if inst in self.modules:

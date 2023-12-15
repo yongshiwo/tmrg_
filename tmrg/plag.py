@@ -56,7 +56,7 @@ class PLA(VerilogElaborator):
     def generate(self):
         logging.debug("")
 
-        instances = self.getAllInsttances(self.topModule, self.topModule)
+        instances = self.getAllInstances(self.topModule, self.topModule)
         logging.info("Found '%d' instances in the design" % len(instances))
 
         cells = self.config.get("plag", "cells")
