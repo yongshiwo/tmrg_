@@ -45,7 +45,7 @@ A slow control transaction consists of the following fields:
 
 Slow control initiator (a controller in DAQ or test system) may initiate a WRITE or a READ transaction over the slow control input port of the ASIC. While READ transactions are always non-posted (i.e., ASIC sends a READ response transaction on the slow control output port when it receives and decodes a valid READ transaction),WRITE transactions can be either posted (i.e., no response) or non-posted.
 
-READ transactions from the initiator must not be pipelined. In other words, the initiator must wait for a response to READ transaction before initiating another READ/WRITE transaction. READ response transaction has the same format as READ transaction.
+Transactions from the initiator must not be pipelined. In other words, the initiator must wait for a response to a transaction (in the case of READ and non-posted WRITE operations) before initiating another READ/WRITE transaction. READ response transaction has the same format as READ transaction.
 
 Table below shows example WRITE, READ and READ-response transactions:
 
