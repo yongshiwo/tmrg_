@@ -146,33 +146,39 @@ In the TRU, 3 FSM types are used. These FSM are:
 
 ### Waveform between Integration periphery and pixel matrix
 
-The connection between periphery and pixel matrix is managed by the *integration_fsm* placed in each region.
+The process of reading the pixel matrix into the region FIFOs is managed by the *sync_pulse_generator* and the *integration_sm*.
 
-A waveform showing the *integration_fsm* and the digital pixel is shown below. More information about the digital pixel signals can be seen in the pixel specifications section.
+The *sync_pulse_generator* receive the sync pulse from the out-chip services and generates the WINDOW_MARK to delimitate the integration windows. Internally, the signal TIMEBASE is used as a 24 bits counter which resets every time the sync pulse is received. When the TIMEBASE reaches a certain configurable value (TIMEBASE == n) the WINDOW_MARK signal is fired. If no sync pulse is received, the TIMEBASE counter continues counting until overeflow, moment in which will stop.
+
+The *integration_sm* receives the WINDOW_MARK signal
 
 ```wavedrom
 { signal: [
-  ['Integration FSM',
   { name: "CLK_40",   wave: "p...................................." },
+  ['sync pulse gen',
   { name: "SYNC_INTERNAL",   wave: "0..1..0...1..0...1..0...1..0...1..0..", node: "...a" },
-  { name: "TIMEBASE",   wave: "2...222222222222222222222222222222222", data: "16h'FFFF 0 1 2 3 4 5 6 0 1 2 3 4 5 6 0 1 2 3 4 5 6 0 1 2 3 4 5 6 0 1 2 3 4",  node: "....b"},
-  { name: "WINDOW_MARK",   wave: "0....10.....10.....10.....10.....10..", node: ".....c"},
-  { name: "INTEGRATION_FSM",   wave: "x23...54.....564....54.....564....564", data: ["Idle", "armed", "wait", "integrating", "wait", "frame", "integrating", "drop", "integrating", "wait", "frame", "integrating", "wait", "frame"], node: "......d" },
+  { name: "TIMEBASE",   wave: "2...222222222222222222222222222222222", data: "16h'FFFF 0 1 2 3 4 5 6 0 1 2 3 4 5 6 0 1 2 3 4 5 6 0 1 2 3 4 5 6 0 1 2 3 4",  node: "....bc"},
+  { name: "WINDOW_MARK",   wave: "0....10.....10.....10.....10.....10..", node: ".....d......h......l......o......x"},
+  ],
+  ['Integ. FSM',
+  { name: "INTEGRATION_FSM",   wave: "x23...54.....564....54.....564....564", data: ["Idle", "armed", "wait", "integrating", "wait", "frame", "integrating", "drop", "integrating", "wait", "frame", "integrating", "wait", "frame"], node: "......ef.....ij.....m......pq.....yw" },
   { name: "INTEGRATION_WINDOW",   wave: "x......3......4......5......6......7.", data: ["INTG_WINDOW_0", "INTG_WINDOW_1","INTG_WINDOW_2", "INTG_WINDOW_3", ""] },
+  { name: "DROP_FRAME",   wave: "1......0............10..............." },
+  { name: "FRAME",   wave: "0.............10............10.....10"  },
   ],
   ['Digital pixel',
   { name: "CLR_RO",   wave: "1......0............................." },
-  { name: "CLR_INT",   wave: "1......0............10..............." },
+  { name: "CLR_INT",   wave: "1......0............10..............." , node: ".......g" },
   { name: "FRAME",   wave: "0.............10............10.....10"  },
   { name: "DISC_OUT",  wave: "x0......1....0..1..0.....1......0...." },
-  { name: "INT_REG",   wave: "x.0.....1.....0.1....0...1..0........",},
-  { name: "RO_REG",   wave: "x0............1.......0.....1....0..."},
-  { name: "PIX_RST",  wave: "x.0...................pl.........pl.."  },
+  { name: "INT_REG",   wave: "x0......1.....0.1...0....1..0........", node: "....................n"},
+  { name: "RO_REG",   wave: "x0............1.......0.....1....0...", node: "..............k.............u......z"},
+  { name: "PIX_RST",  wave: "x0....................pl.........pl.."  },
    ],
 
 ],
   edge: [
-    'a~b ', 'c-~>d',
+    'a~b ', 'c-~>d', 'd-~>e', 'f-g', 'h-~>i',  'j-k', 'l-~>m',  'm-n', 'o-~>p',  'q-u', 'x-~>y', 'w-z',
   ]
 
   }
