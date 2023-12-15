@@ -8,12 +8,11 @@ Slow control consists of two independent interfaces:
  - Power Management (slow_control_pm)
  - Core slow control (slow_control_sc)
 
-Although independent, those interfaces are expected to have similar slow control protocol and architecture with different address spaces to the user. Address space can be found [here](https://mosaixdoc.docs.cern.ch/master/gen/sc_lec_regs/).
-
+Although independent, those interfaces are expected to have similar slow control protocol and architecture with different address spaces to the user.
 
 The block diagram below depicts a brief overview of the slow_control_pm and slow_control_sc interfaces (for the sake of simplicity, the presented architecture does not accurately represent mosaix's architecture).
 
-![](./figures/slow_control/slow_control_bd-slow_control_bd.png)
+ ![Slow control block diagram. slow_control_pm is highlighted in red while slow_control_sc in green](./figures/slow_control/slow_control_bd-slow_control_bd.png){#fig-slow_control_db}
 
 # Protocol
 ##
@@ -74,18 +73,20 @@ Slow_control_sc and slow_control_pm IOs to the ASIC are CLPS (CERN Low Power Sig
 
 ## Address space
 
-Since power management and core slow control interfaces are independent, they present two independent address spaces to the user. Address space is word addressable. Word size for PM space is 1 byte and word size for SC space is 2 bytes. https://mosaixdoc.docs.cern.ch/master/gen/sc_lec_regs/ summarizes slow_control_pm and slow_control_sc address maps. Note that not all addresses within the address space are accessible.
+Since power management and core slow control interfaces are independent, they present two independent address spaces to the user. Address space is word addressable. Word size for PM space is 1 byte and word size for SC space is 2 bytes.
+
+- [ ] add a figure that summarizes slow_control_pm and slow_control_sc address maps. Note that not all addresses within the address space are accessible.
 
 In what follows, the architecture of the slow_control_pm and slow_control_sc interfaces are described in a more detailed way.
 
 # Slow control core interface (slow_control_sc)
-As shown in the slow control block diagram, the user sends data to a block at physical layer (i.e., SC_PHY) which is placed at left end cap. Then, SC_PHY block transmits the received data/command to the proper endpoint (SC_ENDPOINT) and receives back the response from the endpoints. Please refer to https://mosaixdoc.docs.cern.ch/44-provide-doc-for-slow-control/specs/specs_slow_control_phy/ for implementation details on the SC_PHY block.
+As shown in the slow control block diagram @fig-slow_control_db, the user sends data to a block at physical layer (i.e., SC_PHY) which is placed at left end cap. Then, SC_PHY block transmits the received data/command to the proper endpoint (SC_ENDPOINT) and receives back the response from the endpoints. Please refer to https://mosaixdoc.docs.cern.ch/master/specs/specs_slow_control_phy/ for implementation details on the SC_PHY block.
 
 ***SC_PHY:*** block receives write input (manchester encoded) data from the outer world with a slow rate (at 10 Mbps). This rate is fixed and cannot be changed.
 
 However, those data are not aligned with the internal fast clock at 160 MHz; and thus one of the primary goals of SC_PHY is to correctly receive the data and align them with the slow clock which is used off-chip to send the write data.
 
-After aligning the write input data with the slow clock, the next step is to transmit the write data to the endpoints (at LEC and tiles).
+After aligning the manchester encoded data with the slow clock, the next step is to decode them and transmit the decoded data to the endpoints (at LEC and tiles).
 
 ***CLK_MNGT*** block divides the global clock or gclk_i_320MHz (running at 320 MHz) to the target clock frequency (160 MHz) used in the SC_PHY.
 
@@ -97,7 +98,7 @@ After aligning the write input data with the slow clock, the next step is to tra
 ![](./figures/slow_control/sc_endpoint_bd.png)
 Please refer to https://mosaixdoc.docs.cern.ch/44-provide-doc-for-slow-control/specs/specs_slow_control_sc_endpoint/ for implementation details.
 
-Moreover, SC_PHY receives the response from the endpoints, encodes them, and sends the corresponding data to the user off-chip. Implementation details on SC_PHY can be found here: https://mosaixdoc.docs.cern.ch/44-provide-doc-for-slow-control/specs/specs_slow_control_phy/
+Moreover, SC_PHY receives the response from the endpoints, encodes them, and sends the corresponding data to the user off-chip. Implementation details on SC_PHY can be found here: https://mosaixdoc.docs.cern.ch/master/specs/specs_slow_control_phy/
 
 
 # Slow control power management interface (slow_control_pm)
@@ -131,7 +132,7 @@ slow_control_pm architecture follows some consecutive steps, which are described
 ***PM_ENDPOINT*** receives write data from PM_PHY and configures the special power management registers on the LEC. Then, it sends the appropriate data to the PM_MC. PM_ENDPOINT is also responsible for storing the readback word received by PM_SCs on the tiles.
 
 ***PM_MC:*** block receives the response from the PM_ENDPOINT and configures/monitors the target switches in the tiles. PM_MC drives the daisy chaining connection across the secondary controllers in the tiles. Further, it receives the read data from the the tiles and send those data to the PM_ENDPOINT. Implementation details on PM_MC can be found here:
-https://mosaixdoc.docs.cern.ch/44-provide-doc-for-slow-control/specs/specs_slow_control_pm_mc/
+https://mosaixdoc.docs.cern.ch/master/specs/specs_slow_control_pm_mc/
 
 ***PM_SC:*** block is used to configure switches, analog monitoring and SBB on the tiles. There are several PM_SCs blocks across the tiles connected through a serial type daisy-chain arrangement. Implementation details on PM_SC can be found here:
-https://mosaixdoc.docs.cern.ch/44-provide-doc-for-slow-control/specs/specs_slow_control_pm_sc/
+https://mosaixdoc.docs.cern.ch/master/specs/specs_slow_control_pm_sc/
