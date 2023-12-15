@@ -22,4 +22,5 @@
 
 ( Add links and references to material needed for clarifying requirement )
 
-/label ~requirement
+(don't forget the labels)
+/label ~feature_request::medium
