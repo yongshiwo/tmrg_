@@ -1,9 +1,13 @@
 module lec_uplink_bfm #(
     parameter int NUM_HS_LINKS      = 8,
-    parameter int NUM_TILE_INPUTS   = 144
+    parameter int NUM_TILE_INPUTS   = 144,
+    localparam bit[1:0] TILE_DATARATE_160M = 2'b00,
+    localparam bit[1:0] TILE_DATARATE_80M  = 2'b01,
+    localparam bit[1:0] TILE_DATARATE_40M  = 2'b10
 )(
     input  bit                      clk_10240,              //All other clocks are derived locally
-    input  bit[NUM_HS_LINKS-1:0]    cfg_datarate,           //1'b0: 5.12Gbps, 1'b1: 10.24Gbps
+    input  bit                      cfg_uplink_datarate,    //1'b0: 5.12Gbps, 1'b1: 10.24Gbps
+    input  bit[1:0]                 cfg_tile_datarate,
     input  bit[NUM_HS_LINKS-1:0]    cfg_bypass_scrambling,
     input  bit[NUM_HS_LINKS-1:0]    cfg_bypass_interleaving,
     input  bit[NUM_HS_LINKS-1:0]    cfg_bypass_fec,
@@ -30,62 +34,97 @@ module lec_uplink_bfm #(
     assign clk_160  = clk_div[5];
     assign clk_80   = clk_div[6];
     assign clk_40   = clk_div[7];
-
-    assign clk_hs = cfg_datarate ? clk_10240 : clk_5120;
     //////////////////////////////////////////////////////////////////////////
 
 
-    bit [NUM_HS_LINKS-1:0] [5:0] [7:0] channel; //Each lpgbt link has 6 groups and each group has 4 channels @5G and 8 channel @10G
-    for(genvar i=0 ; i<NUM_HS_LINKS ; ++i) begin:g_lpgbt
+
+
+
+    //////////////////////////////////////////////////////////////////////////
+    // lpGBT decoding and data recovery
+
+    //Each lpgbt link has 6 groups and each group can contain data from 4 to 32
+    //tiles depending on uplink bandwidth and tile datarate.
+    //  ------------------------------------------------------------------------
+    // | Up-link bandwidth (Gbps)  | 5.12 | 5.12 | 5.12 | 10.24 | 10.24 | 10.24 |
+    // | ------------------------- | ---- | ---- | ---- | ----- | ----- | ----- |
+    // | Tile bandwidth (Mbps)     | 40   | 80   | 160  | 40    | 80    | 160   |
+    // | Maximum number of tiles   | 96   | 48   | 24   | 192   | 96    | 48    |
+    // | Number of tiles per group | 16   | 8    | 4    | 32    | 16    | 8     |
+    //  ------------------------------------------------------------------------
+    bit [NUM_HS_LINKS-1:0] [5:0] [31:0] lpgbt_data;
+    for(genvar l=0 ; l<NUM_HS_LINKS ; ++l) begin:g_lpgbt
         bit [5:0] [31:0] group; //6 eRX groups in lpgbt with FEC12 @10G or @5G
         bit clk_hs;
-        bit clk_recov;
-        assign clk_hs = cfg_datarate[i] ? clk_10240 : clk_5120;
+        bit clk_40_recov;
+        assign clk_hs = cfg_uplink_datarate ? clk_10240 : clk_5120;
         lpgbt_data_path data_path (
             .clkIn              (clk_hs),
-            .dataIn             (dat_i[i]),
-            .enable             (enable[i]),
-            .dataRate           (cfg_datarate[i]),
-            .bypass_scrambler   (cfg_bypass_scrambling[i]),
-            .bypass_fec         (cfg_bypass_fec[i]),
-            .bypass_interleaver (cfg_bypass_interleaving[i]),
-            .G0                 (group[i][0]),
-            .G1                 (group[i][1]),
-            .G2                 (group[i][2]),
-            .G3                 (group[i][3]),
-            .G4                 (group[i][4]),
-            .G5                 (group[i][5]),
+            .dataIn             (dat_i[l]),
+            .enable             (enable[l]),
+            .dataRate           (cfg_uplink_datarate),
+            .bypass_scrambler   (cfg_bypass_scrambling[l]),
+            .bypass_fec         (cfg_bypass_fec[l]),
+            .bypass_interleaver (cfg_bypass_interleaving[l]),
+            .G0                 (group[l][0]),
+            .G1                 (group[l][1]),
+            .G2                 (group[l][2]),
+            .G3                 (group[l][3]),
+            .G4                 (group[l][4]),
+            .G5                 (group[l][5]),
             .G6                 (),
             .EC                 (),
             .IC                 (),
-            .clkOut             (clk_recov),
-            .ready              (ready[i])
+            .clkOut             (clk_40_recov),
+            .ready              (ready[l])
         );
 
         for(genvar g=0 ; g<6 ; ++g) begin:g_channel_demux
+
             bit [31:0] buffer;
             int idx;
+            bit clk_tile;
+            int bits_per_tile;
+            int tiles_per_group;
 
-            always@(posedge clk_recov) begin
-                buffer  <= group[g];
-                idx     <= 3;
+            always_comb begin
+                case(cfg_tile_datarate)
+                    TILE_DATARATE_160M: begin
+                        clk_tile        = clk_160;
+                        tiles_per_group = cfg_uplink_datarate ? 8 : 4;
+                        bits_per_tile   = 4;
+                    end
+                    TILE_DATARATE_80M: begin
+                        clk_tile        = clk_80;
+                        tiles_per_group = cfg_uplink_datarate ? 16 : 8;
+                        bits_per_tile   = 2;
+                    end
+                    TILE_DATARATE_40M: begin
+                        clk_tile        = clk_40;
+                        tiles_per_group = cfg_uplink_datarate ? 32 : 16;
+                        bits_per_tile   = 1;
+                    end
+                    default: begin
+                        clk_tile        = 1'b0;
+                        tiles_per_group = 0;
+                        bits_per_tile   = 0;
+                    end
+                endcase
             end
 
-            //////////////////////////////////////////////////////////
-            // At 10G, lpgbt_rx deserializes 32 bits per egroup.
-            // These 32 bits organized as follows:
-            //      {c[7][3:0], c[6][3:0], ..., c[0][3:0]}
-            //
-            // At 5G, lpgbt_rx deserializes 16 bits per egroup.
-            // These 32 bits in a egroup are organized as follows:
-            //      {16'h0, c[3][3:0], c[2][3:0], c[1][3:0], c[0][3:0]}
-            always@(posedge clk_160) begin
-                for(int c=0 ; c<(cfg_datarate[i] ? 8 : 4) ; ++c) begin
-                    channel[i][g][c] <= buffer[c*4 + idx];
+            always@(posedge clk_40_recov) begin
+                buffer  <= group[g];
+                idx     <= bits_per_tile ? bits_per_tile-1 : 0;
+            end
+
+            always@(posedge clk_tile) begin
+                for(int t=0 ; t<tiles_per_group ; ++t) begin
+                    lpgbt_data[l][g][t] <= buffer[t*bits_per_tile + idx];
                 end
                 idx <= idx-1;
             end
         end
     end
+    //////////////////////////////////////////////////////////////////////////
 
 endmodule

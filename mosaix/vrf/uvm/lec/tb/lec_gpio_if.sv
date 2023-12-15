@@ -8,7 +8,8 @@ interface lec_gpio_if;
 
     bit [7:0] uplink_bfm_enable;
     bit [7:0] uplink_bfm_ready;
-    bit [7:0] uplink_bfm_cfg_datarate;
+    bit       uplink_bfm_cfg_uplink_datarate;
+    bit       uplink_bfm_cfg_tile_datarate;
     bit [7:0] uplink_bfm_cfg_bypass_scrambler;
     bit [7:0] uplink_bfm_cfg_bypass_fec;
     bit [7:0] uplink_bfm_cfg_bypass_interleaver;

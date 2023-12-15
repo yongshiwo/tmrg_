@@ -63,7 +63,8 @@ module lec_tb_hvl #(
     assign uplink_bfm_dat_i = {tb_if.HSDATATOP_p, tb_if.HSDATABOT_p};
     lec_uplink_bfm uplink_bfm (
         .clk_10240                  (clk_if.clk[LEC_CLK_10G]),
-        .cfg_datarate               (gpio_if.uplink_bfm_cfg_datarate),
+        .cfg_uplink_datarate        (gpio_if.uplink_bfm_cfg_uplink_datarate),
+        .cfg_tile_datarate          (gpio_if.uplink_bfm_cfg_tile_datarate),
         .cfg_bypass_scrambling      (gpio_if.uplink_bfm_cfg_bypass_scrambler),
         .cfg_bypass_interleaving    (gpio_if.uplink_bfm_cfg_bypass_interleaver),
         .cfg_bypass_fec             (gpio_if.uplink_bfm_cfg_bypass_fec),
