@@ -82,8 +82,8 @@ module `LEC_MOD_NAME
     output wire          b_sbb_scwr_n_o,     // slow control write, 2.5 Mbps
     input  wire          b_sbb_scrd_p_i,     // slow control write
     input  wire          b_sbb_scrd_n_i,     // slow control write
-    input  wire [72-1:0] b_sbb_tx_data_p_i,  // 2x72 160Mbps link
-    input  wire [72-1:0] b_sbb_tx_data_n_i,  // 2x72 160Mbps link
+    input  wire [71:0] b_sbb_tx_data_p_i,  // 2x72 160Mbps link
+    input  wire [71:0] b_sbb_tx_data_n_i,  // 2x72 160Mbps link
     output wire b_pm_sc_rst_o,                 // power management slow control
     output wire b_pm_sc_clk_o,                 // power management slow control
     output wire [1:0] b_pm_sc_ctr_o,           // power management slow control
@@ -126,22 +126,19 @@ module `LEC_MOD_NAME
       .t_sbb_rst_bar_n_o(t_sbb_rst_bar_n_o),
       .t_sbb_sync_p_o(t_sbb_sync_p_o),
       .t_sbb_sync_n_o(t_sbb_sync_n_o),
-      .t_sbb_scclk_p_o(),
-      .t_sbb_scclk_n_o(),
       .t_sbb_scwr_p_o(t_sbb_scwr_p_o),
       .t_sbb_scwr_n_o(t_sbb_scwr_n_o),
       .t_sbb_scrd_p_i(t_sbb_scrd_p_i),
       .t_sbb_scrd_n_i(t_sbb_scrd_n_i),
       .t_sbb_tx_data_p_i(t_sbb_tx_data_p_i),
       .t_sbb_tx_data_n_i(t_sbb_tx_data_n_i),
-      .t_sbb_pmclk_p_o(t_sbb_pmclk_p_o),
-      .t_sbb_pmclk_n_o(t_sbb_pmclk_n_o),
-      .t_sbb_pmrstb_p_o(t_sbb_pmrstb_p_o),
-      .t_sbb_pmrstb_n_o(t_sbb_pmrstb_n_o),
-      .t_sbb_pmwr_p_o(t_sbb_pmwr_p_o),
-      .t_sbb_pmwr_n_o(t_sbb_pmwr_n_o),
-      .t_sbb_pmrd_p_i(1'b0),
-      .t_sbb_pmrd_n_i(1'b1),
+      .t_pm_sc_rst_o(t_pm_sc_rst_o),
+      .t_pm_sc_clk_o(t_pm_sc_clk_o),
+      .t_pm_sc_ctr_o(t_pm_sc_ctr_o),
+      .t_pm_sc_data_from_lec_side_o(t_pm_sc_data_from_lec_side_o),
+      .t_pm_sc_data_from_rec_side_i(t_pm_sc_data_from_rec_side_i),
+      .t_ubias_mon_volt_mon_io(t_ubias_mon_volt_mon_io),
+      .t_ubias_mon_curr_mon_io(t_ubias_mon_curr_mon_io),
 
       // bottom mosaix connections
       .b_sbb_addr_p_o(b_sbb_addr_p_o),
@@ -152,22 +149,19 @@ module `LEC_MOD_NAME
       .b_sbb_rst_bar_n_o(b_sbb_rst_bar_n_o),
       .b_sbb_sync_p_o(b_sbb_sync_p_o),
       .b_sbb_sync_n_o(b_sbb_sync_n_o),
-      .b_sbb_scclk_p_o(),
-      .b_sbb_scclk_n_o(),
       .b_sbb_scwr_p_o(b_sbb_scwr_p_o),
       .b_sbb_scwr_n_o(b_sbb_scwr_n_o),
       .b_sbb_scrd_p_i(b_sbb_scrd_p_i),
       .b_sbb_scrd_n_i(b_sbb_scrd_n_i),
       .b_sbb_tx_data_p_i(b_sbb_tx_data_p_i),
       .b_sbb_tx_data_n_i(b_sbb_tx_data_n_i),
-      .b_sbb_pmclk_p_o(b_sbb_pmclk_p_o),
-      .b_sbb_pmclk_n_o(b_sbb_pmclk_n_o),
-      .b_sbb_pmrstb_p_o(b_sbb_pmrstb_p_o),
-      .b_sbb_pmrstb_n_o(b_sbb_pmrstb_n_o),
-      .b_sbb_pmwr_p_o(b_sbb_pmwr_p_o),
-      .b_sbb_pmwr_n_o(b_sbb_pmwr_n_o),
-      .b_sbb_pmrd_p_i(1'b0),
-      .b_sbb_pmrd_n_i(1'b1)
+      .b_pm_sc_rst_o(b_pm_sc_rst_o),
+      .b_pm_sc_clk_o(b_pm_sc_clk_o),
+      .b_pm_sc_ctr_o(b_pm_sc_ctr_o),
+      .b_pm_sc_data_from_lec_side_o(b_pm_sc_data_from_lec_side_o),
+      .b_pm_sc_data_from_rec_side_i(b_pm_sc_data_from_rec_side_i),
+      .b_ubias_mon_volt_mon_io(b_ubias_mon_volt_mon_io),
+      .b_ubias_mon_curr_mon_io(b_ubias_mon_curr_mon_io)
   );
 `endif
 

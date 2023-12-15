@@ -13,6 +13,8 @@
   logic cfg_rw_uplink_cfg__fec_bypass;
   logic cfg_rw_uplink_cfg__interleaver_bypass;
   logic [3:0] cfg_rw_uplink_cfg__test_pattern;
+  logic cfg_rw_uplink_cfg__data_rate;
+  logic cfg_rw_uplink_cfg__enable;
   logic [15:0] cfg_rw_uplink_ctp_high_cfg__constant_test_pattern;
   logic [15:0] cfg_rw_uplink_ctp_low_cfg__constant_test_pattern;
   logic cfg_rw_gwt_psi_cfg_part1__en;
@@ -30,6 +32,10 @@
   logic cfg_ro_gwt_psi_status__lock_pll;
   logic cfg_ro_gwt_psi_status__lock_dll;
   logic [5:0] cfg_ro_gwt_psi_status__monitor;
+  logic [7:0] cfg_rw_gwt_psi_fsm_part1__cnt_rst_bgr_cfg;
+  logic [7:0] cfg_rw_gwt_psi_fsm_part1__cnt_rst_start_pll_cfg;
+  logic [7:0] cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_pll_cfg;
+  logic [7:0] cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_dll_cfg;
 
   sc_hsch_endpoint sc_hsch_endpoint (
     .cfg_rw_uplink_cfg__scrambler_bypass (cfg_rw_uplink_cfg__scrambler_bypass),
@@ -37,6 +43,8 @@
     .cfg_rw_uplink_cfg__fec_bypass (cfg_rw_uplink_cfg__fec_bypass),
     .cfg_rw_uplink_cfg__interleaver_bypass (cfg_rw_uplink_cfg__interleaver_bypass),
     .cfg_rw_uplink_cfg__test_pattern (cfg_rw_uplink_cfg__test_pattern),
+    .cfg_rw_uplink_cfg__data_rate (cfg_rw_uplink_cfg__data_rate),
+    .cfg_rw_uplink_cfg__enable (cfg_rw_uplink_cfg__enable),
     .cfg_rw_uplink_ctp_high_cfg__constant_test_pattern (cfg_rw_uplink_ctp_high_cfg__constant_test_pattern),
     .cfg_rw_uplink_ctp_low_cfg__constant_test_pattern (cfg_rw_uplink_ctp_low_cfg__constant_test_pattern),
     .cfg_rw_gwt_psi_cfg_part1__en (cfg_rw_gwt_psi_cfg_part1__en),
@@ -54,6 +62,10 @@
     .cfg_ro_gwt_psi_status__lock_pll (cfg_ro_gwt_psi_status__lock_pll),
     .cfg_ro_gwt_psi_status__lock_dll (cfg_ro_gwt_psi_status__lock_dll),
     .cfg_ro_gwt_psi_status__monitor (cfg_ro_gwt_psi_status__monitor),
+    .cfg_rw_gwt_psi_fsm_part1__cnt_rst_bgr_cfg (cfg_rw_gwt_psi_fsm_part1__cnt_rst_bgr_cfg),
+    .cfg_rw_gwt_psi_fsm_part1__cnt_rst_start_pll_cfg (cfg_rw_gwt_psi_fsm_part1__cnt_rst_start_pll_cfg),
+    .cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_pll_cfg (cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_pll_cfg),
+    .cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_dll_cfg (cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_dll_cfg),
     .slow_control_address_i       (sc_hsch_address),
     .slow_control_bcast_address_i (sc_hsch_bcast_address),
     .slow_control_bcast_enable_i  (sc_hsch_bcast_enable),

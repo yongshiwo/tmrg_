@@ -19,77 +19,151 @@
 **  2023/10/09 Piotr Dorosz    : Created                                       *
 **                                                                             *
 ********************************************************************************/
-`timescale 1ps / 1ps
 
 module data_router (
-    input [2:0] group0_mux_i,
-    input [2:0] group1_mux_i,
-    input [2:0] group2_mux_i,
-    input [2:0] group3_mux_i,
-    input [2:0] group4_mux_i,
-    input [2:0] group5_mux_i,
 
-    input [95:0] data_group0_i,
-    input [95:0] data_group1_i,
-    input [95:0] data_group2_i,
-    input [95:0] data_group3_i,
-    input [95:0] data_group4_i,
-    input [95:0] data_group5_i,
+    input mux_80Mbs_2bit_i,
+    input [1:0] mux_40Mbs_1bit_i,
+    input [1:0] sbb_data_rate_i,
+    input uplink_mode_10G_i,
+    input [1:0] mux_10G_uplink0_i,
+    input [1:0] mux_10G_uplink1_i,
+    input [1:0] mux_10G_uplink2_i,
+    input [1:0] mux_10G_uplink3_i,
+    input [1:0] mux_10G_uplink4_i,
+    input [1:0] mux_10G_uplink5_i,
+    input [1:0] mux_10G_uplink6_i,
+    input [1:0] mux_10G_uplink7_i,
+    input [2:0] mux_5G_uplink0_i,
+    input [2:0] mux_5G_uplink1_i,
+    input [2:0] mux_5G_uplink2_i,
+    input [2:0] mux_5G_uplink3_i,
+    input [2:0] mux_5G_uplink4_i,
+    input [2:0] mux_5G_uplink5_i,
+    input [2:0] mux_5G_uplink6_i,
+    input [2:0] mux_5G_uplink7_i,
 
-    output [95:0] data_group0_o,
-    output [95:0] data_group1_o,
-    output [95:0] data_group2_o,
-    output [95:0] data_group3_o,
-    output [95:0] data_group4_o,
-    output [95:0] data_group5_o
+    input [95:0] data_raw0_i,
+    input [95:0] data_raw1_i,
+    input [95:0] data_raw2_i,
+    input [95:0] data_raw3_i,
+    input [95:0] data_raw4_i,
+    input [95:0] data_raw5_i,
+
+    output [191:0] data_uplink0_o,
+    output [191:0] data_uplink1_o,
+    output [191:0] data_uplink2_o,
+    output [191:0] data_uplink3_o,
+    output [191:0] data_uplink4_o,
+    output [191:0] data_uplink5_o,
+    output [191:0] data_uplink6_o,
+    output [191:0] data_uplink7_o
+
 );
 
-  assign data_group0_o =
-    group0_mux_i == 0 ? data_group0_i :
-    group0_mux_i == 1 ? data_group1_i :
-    group0_mux_i == 2 ? data_group2_i :
-    group0_mux_i == 3 ? data_group3_i :
-    group0_mux_i == 4 ? data_group4_i :
-    group0_mux_i == 5 ? data_group5_i : 1'b0;
+  wire [95:0] data_grouped_lower_sbb_rate_part1;
+  wire [95:0] data_grouped_lower_sbb_rate_part2;
+  wire [95:0] data_grouped_lower_sbb_rate_part3;
 
-  assign data_group1_o =
-    group1_mux_i == 0 ? data_group0_i :
-    group1_mux_i == 1 ? data_group1_i :
-    group1_mux_i == 2 ? data_group2_i :
-    group1_mux_i == 3 ? data_group3_i :
-    group1_mux_i == 4 ? data_group4_i :
-    group1_mux_i == 5 ? data_group5_i : 1'b0;
+  data_router_sbb_rate data_router_sbb_rate (
+      .data_raw0_i(data_raw0_i),
+      .data_raw1_i(data_raw1_i),
+      .data_raw2_i(data_raw2_i),
+      .data_raw3_i(data_raw3_i),
+      .data_raw4_i(data_raw4_i),
+      .data_raw5_i(data_raw5_i),
+      .mux_80Mbs_2bit_i(mux_80Mbs_2bit_i),
+      .mux_40Mbs_1bit_i(mux_40Mbs_1bit_i),
+      .sbb_data_rate_i(sbb_data_rate_i[0]),
+      .data_grouped_part1_o(data_grouped_lower_sbb_rate_part1),
+      .data_grouped_part2_o(data_grouped_lower_sbb_rate_part2),
+      .data_grouped_part3_o(data_grouped_lower_sbb_rate_part3)
+  );
 
-  assign data_group2_o =
-    group2_mux_i == 0 ? data_group0_i :
-    group2_mux_i == 1 ? data_group1_i :
-    group2_mux_i == 2 ? data_group2_i :
-    group2_mux_i == 3 ? data_group3_i :
-    group2_mux_i == 4 ? data_group4_i :
-    group2_mux_i == 5 ? data_group5_i : 1'b0;
+  wire [ 95:0] data_5G_mode_uplink0;
+  wire [ 95:0] data_5G_mode_uplink1;
+  wire [ 95:0] data_5G_mode_uplink2;
+  wire [ 95:0] data_5G_mode_uplink3;
+  wire [ 95:0] data_5G_mode_uplink4;
+  wire [ 95:0] data_5G_mode_uplink5;
+  wire [ 95:0] data_5G_mode_uplink6;
+  wire [ 95:0] data_5G_mode_uplink7;
 
-  assign data_group3_o =
-    group3_mux_i == 0 ? data_group0_i :
-    group3_mux_i == 1 ? data_group1_i :
-    group3_mux_i == 2 ? data_group2_i :
-    group3_mux_i == 3 ? data_group3_i :
-    group3_mux_i == 4 ? data_group4_i :
-    group3_mux_i == 5 ? data_group5_i : 1'b0;
+  wire [191:0] data_10G_mode_uplink0;
+  wire [191:0] data_10G_mode_uplink1;
+  wire [191:0] data_10G_mode_uplink2;
+  wire [191:0] data_10G_mode_uplink3;
+  wire [191:0] data_10G_mode_uplink4;
+  wire [191:0] data_10G_mode_uplink5;
+  wire [191:0] data_10G_mode_uplink6;
+  wire [191:0] data_10G_mode_uplink7;
 
-  assign data_group4_o =
-    group4_mux_i == 0 ? data_group0_i :
-    group4_mux_i == 1 ? data_group1_i :
-    group4_mux_i == 2 ? data_group2_i :
-    group4_mux_i == 3 ? data_group3_i :
-    group4_mux_i == 4 ? data_group4_i :
-    group4_mux_i == 5 ? data_group5_i : 1'b0;
+  data_router_serializer_rate data_router_serializer_rate (
+      .data_raw0_i(data_raw0_i),
+      .data_raw1_i(data_raw1_i),
+      .data_raw2_i(data_raw2_i),
+      .data_raw3_i(data_raw3_i),
+      .data_raw4_i(data_raw4_i),
+      .data_raw5_i(data_raw5_i),
 
-  assign data_group5_o =
-    group5_mux_i == 0 ? data_group0_i :
-    group5_mux_i == 1 ? data_group1_i :
-    group5_mux_i == 2 ? data_group2_i :
-    group5_mux_i == 3 ? data_group3_i :
-    group5_mux_i == 4 ? data_group4_i :
-    group5_mux_i == 5 ? data_group5_i : 1'b0;
+      .data_grouped_part1_i(data_grouped_lower_sbb_rate_part1),
+      .data_grouped_part2_i(data_grouped_lower_sbb_rate_part2),
+      .data_grouped_part3_i(data_grouped_lower_sbb_rate_part3),
+
+      .sbb_data_rate_i(sbb_data_rate_i),
+
+      .mux_10G_uplink0_i(mux_10G_uplink0_i),
+      .mux_10G_uplink1_i(mux_10G_uplink1_i),
+      .mux_10G_uplink2_i(mux_10G_uplink2_i),
+      .mux_10G_uplink3_i(mux_10G_uplink3_i),
+      .mux_10G_uplink4_i(mux_10G_uplink4_i),
+      .mux_10G_uplink5_i(mux_10G_uplink5_i),
+      .mux_10G_uplink6_i(mux_10G_uplink6_i),
+      .mux_10G_uplink7_i(mux_10G_uplink7_i),
+
+      .mux_5G_uplink0_i(mux_5G_uplink0_i),
+      .mux_5G_uplink1_i(mux_5G_uplink1_i),
+      .mux_5G_uplink2_i(mux_5G_uplink2_i),
+      .mux_5G_uplink3_i(mux_5G_uplink3_i),
+      .mux_5G_uplink4_i(mux_5G_uplink4_i),
+      .mux_5G_uplink5_i(mux_5G_uplink5_i),
+      .mux_5G_uplink6_i(mux_5G_uplink6_i),
+      .mux_5G_uplink7_i(mux_5G_uplink7_i),
+
+      .data_10G_mode_uplink0_o(data_10G_mode_uplink0),
+      .data_10G_mode_uplink1_o(data_10G_mode_uplink1),
+      .data_10G_mode_uplink2_o(data_10G_mode_uplink2),
+      .data_10G_mode_uplink3_o(data_10G_mode_uplink3),
+      .data_10G_mode_uplink4_o(data_10G_mode_uplink4),
+      .data_10G_mode_uplink5_o(data_10G_mode_uplink5),
+      .data_10G_mode_uplink6_o(data_10G_mode_uplink6),
+      .data_10G_mode_uplink7_o(data_10G_mode_uplink7),
+
+      .data_5G_mode_uplink0_o(data_5G_mode_uplink0),
+      .data_5G_mode_uplink1_o(data_5G_mode_uplink1),
+      .data_5G_mode_uplink2_o(data_5G_mode_uplink2),
+      .data_5G_mode_uplink3_o(data_5G_mode_uplink3),
+      .data_5G_mode_uplink4_o(data_5G_mode_uplink4),
+      .data_5G_mode_uplink5_o(data_5G_mode_uplink5),
+      .data_5G_mode_uplink6_o(data_5G_mode_uplink6),
+      .data_5G_mode_uplink7_o(data_5G_mode_uplink7)
+  );
+
+  assign data_uplink0_o =
+    uplink_mode_10G_i ? data_10G_mode_uplink0 : {16'd0,data_5G_mode_uplink0[95:80],16'd0,data_5G_mode_uplink0[79:64],16'd0,data_5G_mode_uplink0[63:48],16'd0,data_5G_mode_uplink0[47:32],16'd0,data_5G_mode_uplink0[31:16],16'd0,data_5G_mode_uplink0[15:0]};
+  assign data_uplink1_o =
+    uplink_mode_10G_i ? data_10G_mode_uplink1 : {16'd0,data_5G_mode_uplink1[95:80],16'd0,data_5G_mode_uplink1[79:64],16'd0,data_5G_mode_uplink1[63:48],16'd0,data_5G_mode_uplink1[47:32],16'd0,data_5G_mode_uplink1[31:16],16'd0,data_5G_mode_uplink1[15:0]};
+  assign data_uplink2_o =
+    uplink_mode_10G_i ? data_10G_mode_uplink2 : {16'd0,data_5G_mode_uplink2[95:80],16'd0,data_5G_mode_uplink2[79:64],16'd0,data_5G_mode_uplink2[63:48],16'd0,data_5G_mode_uplink2[47:32],16'd0,data_5G_mode_uplink2[31:16],16'd0,data_5G_mode_uplink2[15:0]};
+  assign data_uplink3_o =
+    uplink_mode_10G_i ? data_10G_mode_uplink3 : {16'd0,data_5G_mode_uplink3[95:80],16'd0,data_5G_mode_uplink3[79:64],16'd0,data_5G_mode_uplink3[63:48],16'd0,data_5G_mode_uplink3[47:32],16'd0,data_5G_mode_uplink3[31:16],16'd0,data_5G_mode_uplink3[15:0]};
+  assign data_uplink4_o =
+    uplink_mode_10G_i ? data_10G_mode_uplink4 : {16'd0,data_5G_mode_uplink4[95:80],16'd0,data_5G_mode_uplink4[79:64],16'd0,data_5G_mode_uplink4[63:48],16'd0,data_5G_mode_uplink4[47:32],16'd0,data_5G_mode_uplink4[31:16],16'd0,data_5G_mode_uplink4[15:0]};
+  assign data_uplink5_o =
+    uplink_mode_10G_i ? data_10G_mode_uplink5 : {16'd0,data_5G_mode_uplink5[95:80],16'd0,data_5G_mode_uplink5[79:64],16'd0,data_5G_mode_uplink5[63:48],16'd0,data_5G_mode_uplink5[47:32],16'd0,data_5G_mode_uplink5[31:16],16'd0,data_5G_mode_uplink5[15:0]};
+  assign data_uplink6_o =
+    uplink_mode_10G_i ? data_10G_mode_uplink6 : {16'd0,data_5G_mode_uplink6[95:80],16'd0,data_5G_mode_uplink6[79:64],16'd0,data_5G_mode_uplink6[63:48],16'd0,data_5G_mode_uplink6[47:32],16'd0,data_5G_mode_uplink6[31:16],16'd0,data_5G_mode_uplink6[15:0]};
+  assign data_uplink7_o =
+    uplink_mode_10G_i ? data_10G_mode_uplink7 : {16'd0,data_5G_mode_uplink7[95:80],16'd0,data_5G_mode_uplink7[79:64],16'd0,data_5G_mode_uplink7[63:48],16'd0,data_5G_mode_uplink7[47:32],16'd0,data_5G_mode_uplink7[31:16],16'd0,data_5G_mode_uplink7[15:0]};
 
 endmodule

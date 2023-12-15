@@ -20,6 +20,12 @@ addrmap sc_hsch {
         field {
             desc = "Sets one of the patterns that is send further instead of data";
         } test_pattern[4] = 4'b0000;
+        field {
+            desc = "Sets data rate mode in the uplink: 1 - 10Gb/s mode, 0 - 5Gb/s";
+        } data_rate[1] = 1'b0;
+        field {
+             desc = "Enables the uplink";
+        } enable[1] = 1'b1;
 
     } uplink_cfg;
 
@@ -102,5 +108,25 @@ addrmap sc_hsch {
             desc = "DLL Lock status of GWT-PSI serializer";
         } monitor[6];
     } gwt_psi_status;
+
+    reg {
+        field {
+            desc = "Sets the duration of SEND_BGR_PULSE state in high-speed channel fsm";
+        } cnt_rst_bgr_cfg[8] = 8'b0000_0100;
+        field {
+            desc = "Sets the duration of START_PLL state in high-speed channel fsm";
+        } cnt_rst_start_pll_cfg[8] = 8'b0000_0100;
+
+    } gwt_psi_fsm_part1;
+
+    reg {
+        field {
+            desc = "Sets the duration of WAIT_FOR_PLL state in high-speed channel fsm";
+        } cnt_rst_wait_pll_cfg[8] = 8'b0111_1000;
+        field {
+            desc = "Sets the duration of WAIT_FOR_DLL state in high-speed channel fsm";
+        } cnt_rst_wait_dll_cfg[8] = 8'b0111_1000;
+
+    } gwt_psi_fsm_part2;
 
 };

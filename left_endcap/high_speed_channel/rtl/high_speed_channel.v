@@ -37,7 +37,7 @@ module high_speed_channel (
     input n_rst_gwt_psi_i,
 
     // data flow
-    input [95:0] data_aligned_i,
+    input [191:0] data_aligned_i,
     output data_o,
     output data_bar_o,
 
@@ -83,62 +83,76 @@ module high_speed_channel (
   parameter READY = 3'b100;
   reg [2:0] state;
 
-  reg [3:0] cnt;
-  wire clk_slow;
-  // synopsys translate_off
-  initial begin
-    cnt = $urandom();
-  end
-  // synopsys translate_on
-
-  always @(posedge clk_40fsm_i) begin
-    cnt <= #1 cnt - 4'd1;
-  end
-  assign clk_slow = !cnt[3];
+  reg [7:0] fsm_cnt_rst_bgr;
+  reg [7:0] fsm_cnt_rst_start_pll;
+  reg [7:0] fsm_cnt_rst_wait_pll;
+  reg [7:0] fsm_cnt_rst_wait_dll;
 
   // Power-up state machine
-  always @(posedge clk_slow or posedge n_rst_gwt_psi_i) begin
+  always @(posedge clk_40fsm_i) begin
     if (!n_rst_gwt_psi_i || !n_rst_gwt_psi_from_sc) begin
       state <= #1 SEND_BGR_PULSE;
       n_rst_gwt_psi_logic <= #1 1'b0;
       n_rst_gwt_psi_ref <= #1 1'b0;
       n_rst_gwt_psi_dll <= #1 1'b0;
       n_rst_gwt_psi_bgr <= #1 1'b0;
+      fsm_cnt_rst_bgr <= #1 0;
+      fsm_cnt_rst_start_pll <= #1 0;
+      fsm_cnt_rst_wait_pll <= #1 0;
+      fsm_cnt_rst_wait_dll <= #1 0;
     end else begin
       n_rst_gwt_psi_logic <= #1 1'b0;
-      n_rst_gwt_psi_ref   <= #1 1'b0;
-      n_rst_gwt_psi_dll   <= #1 1'b0;
-      n_rst_gwt_psi_bgr   <= #1 1'b0;
+      n_rst_gwt_psi_ref <= #1 1'b0;
+      n_rst_gwt_psi_dll <= #1 1'b0;
+      n_rst_gwt_psi_bgr <= #1 1'b0;
+      fsm_cnt_rst_bgr <= #1 0;
+      fsm_cnt_rst_start_pll <= #1 0;
       case (state)
         SEND_BGR_PULSE: begin
-          state <= #1 START_PLL;
           n_rst_gwt_psi_logic <= #1 1'b0;
-          n_rst_gwt_psi_ref <= #1 1'b0;
-          n_rst_gwt_psi_dll <= #1 1'b0;
-          n_rst_gwt_psi_bgr <= #1 1'b1;
+          n_rst_gwt_psi_ref   <= #1 1'b0;
+          n_rst_gwt_psi_dll   <= #1 1'b0;
+          n_rst_gwt_psi_bgr   <= #1 1'b1;
+          if (fsm_cnt_rst_bgr < cfg_rw_gwt_psi_fsm_part1__cnt_rst_bgr_cfg) begin
+            fsm_cnt_rst_bgr <= #1 fsm_cnt_rst_bgr + 1'b1;
+            state <= #1 SEND_BGR_PULSE;
+          end else state <= #1 START_PLL;
         end
         START_PLL: begin
-          state <= #1 WAIT_FOR_PLL;
           n_rst_gwt_psi_logic <= #1 1'b0;
-          n_rst_gwt_psi_ref <= #1 1'b0;
-          n_rst_gwt_psi_dll <= #1 1'b0;
-          n_rst_gwt_psi_bgr <= #1 1'b0;
+          n_rst_gwt_psi_ref   <= #1 1'b0;
+          n_rst_gwt_psi_dll   <= #1 1'b0;
+          n_rst_gwt_psi_bgr   <= #1 1'b0;
+          if (fsm_cnt_rst_start_pll < cfg_rw_gwt_psi_fsm_part1__cnt_rst_start_pll_cfg) begin
+            fsm_cnt_rst_start_pll <= #1 fsm_cnt_rst_start_pll + 1'b1;
+            state <= #1 START_PLL;
+          end else state <= #1 WAIT_FOR_PLL;
         end
         WAIT_FOR_PLL: begin
           n_rst_gwt_psi_logic <= #1 1'b0;
           n_rst_gwt_psi_ref   <= #1 1'b1;
           n_rst_gwt_psi_dll   <= #1 1'b0;
           n_rst_gwt_psi_bgr   <= #1 1'b0;
-          if (cfg_ro_gwt_psi_status__lock_pll) state <= #1 WAIT_FOR_DLL;
-          else state <= #1 WAIT_FOR_PLL;
+          if (fsm_cnt_rst_wait_pll < cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_pll_cfg) begin
+            fsm_cnt_rst_wait_pll <= #1 fsm_cnt_rst_wait_pll + 1'b1;
+            state <= #1 WAIT_FOR_PLL;
+          end else if (cfg_ro_gwt_psi_status__lock_pll) begin
+            state <= #1 WAIT_FOR_DLL;
+            fsm_cnt_rst_wait_pll <= #1 0;
+          end else state <= #1 WAIT_FOR_PLL;
         end
         WAIT_FOR_DLL: begin
           n_rst_gwt_psi_logic <= #1 1'b0;
           n_rst_gwt_psi_ref   <= #1 1'b1;
           n_rst_gwt_psi_dll   <= #1 1'b1;
           n_rst_gwt_psi_bgr   <= #1 1'b0;
-          if (cfg_ro_gwt_psi_status__lock_dll) state <= #1 READY;
-          else state <= #1 WAIT_FOR_DLL;
+          if (fsm_cnt_rst_wait_dll < cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_dll_cfg) begin
+            fsm_cnt_rst_wait_dll <= #1 fsm_cnt_rst_wait_dll + 1'b1;
+            state <= #1 WAIT_FOR_DLL;
+          end else if (cfg_ro_gwt_psi_status__lock_dll) begin
+            state <= #1 READY;
+            fsm_cnt_rst_wait_dll <= #1 0;
+          end else state <= #1 WAIT_FOR_DLL;
         end
         READY: begin
           n_rst_gwt_psi_logic <= #1 1'b1;
@@ -153,10 +167,15 @@ module high_speed_channel (
           n_rst_gwt_psi_ref <= #1 1'b0;
           n_rst_gwt_psi_dll <= #1 1'b0;
           n_rst_gwt_psi_bgr <= #1 1'b0;
+          fsm_cnt_rst_bgr <= #1 0;
+          fsm_cnt_rst_start_pll <= #1 0;
+          fsm_cnt_rst_wait_pll <= #1 0;
+          fsm_cnt_rst_wait_dll <= #1 0;
         end
       endcase
     end
   end
+
 
   lpgbtlink_tx lpgbtlink_tx (
       .clk_40M_i(clk_40fsm_i),
@@ -164,21 +183,23 @@ module high_speed_channel (
       .clk_80M_ser_i(clk_80_i),
       .clk_160M_ser_i(clk_160_i),
       .clk_320M_ser_i(clk_320_i),
-      .uplink_data_0_i(data_aligned_i[15:0]),
-      .uplink_data_1_i(data_aligned_i[31:16]),
-      .uplink_data_2_i(data_aligned_i[47:32]),
-      .uplink_data_3_i(data_aligned_i[63:48]),
-      .uplink_data_4_i(data_aligned_i[79:64]),
-      .uplink_data_5_i(data_aligned_i[95:80]),
+      .uplink_data_0_i(data_aligned_i[31:0]),
+      .uplink_data_1_i(data_aligned_i[63:32]),
+      .uplink_data_2_i(data_aligned_i[95:64]),
+      .uplink_data_3_i(data_aligned_i[127:96]),
+      .uplink_data_4_i(data_aligned_i[159:128]),
+      .uplink_data_5_i(data_aligned_i[191:160]),
       .uplink_scrambler_bypass_i(cfg_rw_uplink_cfg__scrambler_bypass),
       .uplink_scrambler_reset_i(cfg_rw_uplink_cfg__scrambler_rst),
       .uplink_fec_bypass_i(cfg_rw_uplink_cfg__fec_bypass),
       .uplink_interleaver_bypass_i(cfg_rw_uplink_cfg__interleaver_bypass),
+      .uplink_tx_data_rate_i(cfg_rw_uplink_cfg__data_rate),
       .uplink_test_pattern_i(cfg_rw_uplink_cfg__test_pattern),
       .uplink_constant_test_pattern_i({
         cfg_rw_uplink_ctp_high_cfg__constant_test_pattern,
         cfg_rw_uplink_ctp_low_cfg__constant_test_pattern
       }),
+      .uplink_enable_i(cfg_rw_uplink_cfg__enable),
       .uplink_tx_data_32b320M_o(data_fec_320)
   );
 

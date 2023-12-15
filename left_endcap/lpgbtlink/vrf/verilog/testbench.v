@@ -29,16 +29,18 @@ module testbench;
   assign clk640Mser = clk640M;
 
   // data inputs
-  reg [15:0] upLinkData0;
-  reg [15:0] upLinkData1;
-  reg [15:0] upLinkData2;
-  reg [15:0] upLinkData3;
-  reg [15:0] upLinkData4;
-  reg [15:0] upLinkData5;
+  reg [31:0] upLinkData0;
+  reg [31:0] upLinkData1;
+  reg [31:0] upLinkData2;
+  reg [31:0] upLinkData3;
+  reg [31:0] upLinkData4;
+  reg [31:0] upLinkData5;
   reg upLinkScramblerBypass;
   reg upLinkScramblerReset;
   reg upLinkFecBypass;
   reg upLinkInterleaverBypass;
+  reg txDataRate;
+  reg uplinkEnable;
   reg [3:0] upLinkTestPattern;
   reg [31:0] constantPattern;
 
@@ -52,41 +54,41 @@ module testbench;
   assign clk40MB = clk40M;
   wire clk40MC;
   assign clk40MC = clk40M;
-  wire [15:0] upLinkData0A;
+  wire [31:0] upLinkData0A;
   assign upLinkData0A = upLinkData0;
-  wire [15:0] upLinkData1A;
+  wire [31:0] upLinkData1A;
   assign upLinkData1A = upLinkData1;
-  wire [15:0] upLinkData2A;
+  wire [31:0] upLinkData2A;
   assign upLinkData2A = upLinkData2;
-  wire [15:0] upLinkData3A;
+  wire [31:0] upLinkData3A;
   assign upLinkData3A = upLinkData3;
-  wire [15:0] upLinkData4A;
+  wire [31:0] upLinkData4A;
   assign upLinkData4A = upLinkData4;
-  wire [15:0] upLinkData5A;
+  wire [31:0] upLinkData5A;
   assign upLinkData5A = upLinkData5;
-  wire [15:0] upLinkData0B;
+  wire [31:0] upLinkData0B;
   assign upLinkData0B = upLinkData0;
-  wire [15:0] upLinkData1B;
+  wire [31:0] upLinkData1B;
   assign upLinkData1B = upLinkData1;
-  wire [15:0] upLinkData2B;
+  wire [31:0] upLinkData2B;
   assign upLinkData2B = upLinkData2;
-  wire [15:0] upLinkData3B;
+  wire [31:0] upLinkData3B;
   assign upLinkData3B = upLinkData3;
-  wire [15:0] upLinkData4B;
+  wire [31:0] upLinkData4B;
   assign upLinkData4B = upLinkData4;
-  wire [15:0] upLinkData5B;
+  wire [31:0] upLinkData5B;
   assign upLinkData5B = upLinkData5;
-  wire [15:0] upLinkData0C;
+  wire [31:0] upLinkData0C;
   assign upLinkData0C = upLinkData0;
-  wire [15:0] upLinkData1C;
+  wire [31:0] upLinkData1C;
   assign upLinkData1C = upLinkData1;
-  wire [15:0] upLinkData2C;
+  wire [31:0] upLinkData2C;
   assign upLinkData2C = upLinkData2;
-  wire [15:0] upLinkData3C;
+  wire [31:0] upLinkData3C;
   assign upLinkData3C = upLinkData3;
-  wire [15:0] upLinkData4C;
+  wire [31:0] upLinkData4C;
   assign upLinkData4C = upLinkData4;
-  wire [15:0] upLinkData5C;
+  wire [31:0] upLinkData5C;
   assign upLinkData5C = upLinkData5;
   wire upLinkScramblerBypassA;
   assign upLinkScramblerBypassA = upLinkScramblerBypass;
@@ -100,6 +102,10 @@ module testbench;
   assign upLinkFecBypassA = upLinkFecBypass;
   wire upLinkInterleaverBypassA;
   assign upLinkInterleaverBypassA = upLinkInterleaverBypass;
+  wire txDataRateA;
+  assign txDataRateA = txDataRate;
+  wire uplinkEnableA;
+  assign uplinkEnableA = uplinkEnable;
   wire [3:0] upLinkTestPatternA;
   assign upLinkTestPatternA = upLinkTestPattern;
   wire [31:0] constantPatternA;
@@ -110,6 +116,10 @@ module testbench;
   assign upLinkFecBypassB = upLinkFecBypass;
   wire upLinkInterleaverBypassB;
   assign upLinkInterleaverBypassB = upLinkInterleaverBypass;
+  wire txDataRateB;
+  assign txDataRateB = txDataRate;
+  wire uplinkEnableB;
+  assign uplinkEnableB = uplinkEnable;
   wire [3:0] upLinkTestPatternB;
   assign upLinkTestPatternB = upLinkTestPattern;
   wire [31:0] constantPatternB;
@@ -120,6 +130,10 @@ module testbench;
   assign upLinkFecBypassC = upLinkFecBypass;
   wire upLinkInterleaverBypassC;
   assign upLinkInterleaverBypassC = upLinkInterleaverBypass;
+  wire txDataRateC;
+  assign txDataRateC = txDataRate;
+  wire uplinkEnableC;
+  assign uplinkEnableC = uplinkEnable;
   wire [3:0] upLinkTestPatternC;
   assign upLinkTestPatternC = upLinkTestPattern;
   wire [31:0] constantPatternC;
@@ -163,12 +177,18 @@ module testbench;
       .uplink_interleaver_bypass_iA(upLinkInterleaverBypassA),
       .uplink_interleaver_bypass_iB(upLinkInterleaverBypassB),
       .uplink_interleaver_bypass_iC(upLinkInterleaverBypassC),
+      .uplink_tx_data_rate_iA(txDataRateA),
+      .uplink_tx_data_rate_iB(txDataRateB),
+      .uplink_tx_data_rate_iC(txDataRateC),
       .uplink_test_pattern_iA(upLinkTestPatternA),
       .uplink_test_pattern_iB(upLinkTestPatternB),
       .uplink_test_pattern_iC(upLinkTestPatternC),
       .uplink_constant_test_pattern_iA(constantPatternA),
       .uplink_constant_test_pattern_iB(constantPatternB),
       .uplink_constant_test_pattern_iC(constantPatternC),
+      .uplink_enable_iA(uplinkEnableA),
+      .uplink_enable_iB(uplinkEnableB),
+      .uplink_enable_iC(uplinkEnableC),
       .uplink_tx_data_32b320M_o(txData32b320M)
   );
 `else
@@ -188,8 +208,10 @@ module testbench;
       .uplink_scrambler_reset_i      (upLinkScramblerReset),
       .uplink_fec_bypass_i           (upLinkFecBypass),
       .uplink_interleaver_bypass_i   (upLinkInterleaverBypass),
+      .uplink_tx_data_rate_i         (txDataRate),
       .uplink_test_pattern_i         (upLinkTestPattern),
       .uplink_constant_test_pattern_i(constantPattern),
+      .uplink_enable_i               (uplinkEnable),
       .uplink_tx_data_32b320M_o      (txData32b320M)
   );
 `endif
@@ -206,22 +228,26 @@ module testbench;
     upLinkScramblerReset = 0;
     upLinkFecBypass = 0;
     upLinkInterleaverBypass = 0;
+    txDataRate = 0;
     upLinkTestPattern = 0;
     constantPattern = 0;
+    uplinkEnable = 0;
 
     @(negedge clk40M);
     upLinkScramblerReset = 1;
+    uplinkEnable = 1;
 
     repeat (32) @(negedge clk40M);
     upLinkScramblerReset = 0;
 
-    for (integer i = 0; i < 1; i = i + 1) begin
+    for (integer i = 0; i < 2; i = i + 1) begin
+      txDataRate = i;
       upLinkScramblerReset = 1;
       repeat (32) @(negedge clk40M);
       upLinkScramblerReset = 0;
       repeat (32) @(negedge clk40M);
 
-      $display("[%t ps] Start of stimuli at 5GFEC12", $realtime);
+      $display("[%t ps] Start of txDataRate '%d'", $realtime, txDataRate);
       repeat (1000) begin
         @(negedge clk40M);
         upLinkData0 = $urandom;
@@ -231,34 +257,12 @@ module testbench;
         upLinkData4 = $urandom;
         upLinkData5 = $urandom;
       end
-      $display("[%t ps] endof of stimuli at 5GFEC12", $realtime);
+      $display("[%t ps] endof of txDataRate '%d'", $realtime, txDataRate);
     end
 
     repeat (10) @(negedge clk40M);
     $finish();
   end
-
-
-  // - - - - - - - - - - - - poorsman receiver
-  wire rx_locked_o;
-  wire [15:0] uplink_data_0_o;
-  wire [15:0] uplink_data_1_o;
-  wire [15:0] uplink_data_2_o;
-  wire [15:0] uplink_data_3_o;
-  wire [15:0] uplink_data_4_o;
-  wire [15:0] uplink_data_5_o;
-
-  tb_lpgbtlink_rx tb_lpgbtlink_rx (
-      .clk320M_i(clk320Mser),
-      .rx_data_32b320M_i(txData32b320M),
-      .rx_locked_o(rx_locked_o),
-      .uplink_data_0_o(uplink_data_0_o),
-      .uplink_data_1_o(uplink_data_1_o),
-      .uplink_data_2_o(uplink_data_2_o),
-      .uplink_data_3_o(uplink_data_3_o),
-      .uplink_data_4_o(uplink_data_4_o),
-      .uplink_data_5_o(uplink_data_5_o)
-  );
 
   // - - - - - - - - - - - - Timing annotation section - - - - - - - - - - - - -
 `ifdef NETLIST
@@ -277,8 +281,6 @@ module testbench;
     $dumpvars(0, DUT);
   end
 `endif
-
-
 endmodule
 
 `ifdef TMR
@@ -301,66 +303,3 @@ module tb_voter (
   end
 endmodule
 `endif
-
-module tb_lpgbtlink_rx (
-    input wire clk320M_i,
-    input wire [31:0] rx_data_32b320M_i,
-
-    output wire rx_locked_o,
-    output wire [15:0] uplink_data_0_o,
-    output wire [15:0] uplink_data_1_o,
-    output wire [15:0] uplink_data_2_o,
-    output wire [15:0] uplink_data_3_o,
-    output wire [15:0] uplink_data_4_o,
-    output wire [15:0] uplink_data_5_o
-);
-
-  // clk generation from frame alignment
-  wire clk320M;
-  wire clk40M;
-  reg  skip_cycle;
-  tb_lpgbtlink_rx_clkdiv tb_lpgbtlink_rx_clkdiv (
-      .clk320M_i(clk320M_i),
-      .skip_cycle_i(skip_cycle),
-      .clk320M_o(clk320M),
-      .clk40M_o(clk40M)
-  );
-
-  // input sampling
-  reg [31:0] rx_data_32b320M;
-  always @(posedge clk320M) rx_data_32b320M <= #1 rx_data_32b320M_i;
-  reg [255:0] rx_data_255b40M;
-  always @(posedge clk40M) rx_data_255b40M <= #1{rx_data_255b40M, rx_data_32b320M};
-
-  // frame alignment
-  initial begin
-    skip_cycle = 0;
-    forever begin
-      repeat (256) @(posedge clk320M_i);
-      @(posedge clk320M_i);
-      skip_cycle = 1;
-      @(posedge clk320M_i);
-      skip_cycle = 0;
-    end
-  end
-
-
-endmodule
-
-module tb_lpgbtlink_rx_clkdiv (
-    input  wire clk320M_i,
-    input  wire skip_cycle_i,
-    output wire clk320M_o,
-    output wire clk40M_o
-);
-
-  reg [2:0] clkdiv;
-  initial clkdiv = $urandom;
-  always @(posedge clk320M_i) begin
-    clkdiv <= #1 skip_cycle_i ? clkdiv : clkdiv - 1;
-  end
-
-  assign clk320M_o = clk320M_i;
-  assign clk40M_o  = clkdiv[2];
-
-endmodule
