@@ -125,21 +125,21 @@ Tile header was requested to allocate the tile address. The impact in performanc
 Every 2^11 = 2048 sync pulses, a Readout status will be send by all the tiles readout.
 
 
-## TRU top
-The TRU has the following in-out:
+## TRU (Top Readout Unit)
+The TRU top module has the following in-out signals:
     ![](./figures/readout_periphery/TRU_top.png)
 
-The TRU diagram is:
+The TRU TRU diagram is:
     ![](./figures/readout_periphery/Readout_FSM_block_diagram.png)
 
 ## FSM specifications
 
-In this diagram, 3 FSM types can be seen. These FSM are:
-    - RRU_sm: In charge of reading the matrix and writing to the region FIFO.
+In the TRU, 3 FSM types are used. These FSM are:
+    - RRU_sm (Region Readout Unit FSM): In charge of reading the matrix and writing to the region FIFO.
        ![](./figures/readout_periphery/RRU_SM.png)
     - Integration_sm: In charge of coordinating the 3 RRU_sm. It will be in charge of receiving the sync pulses, count the integration windows dropped, send frame to matrix...
        ![](./figures/readout_periphery/frame_SM.png)
-    - TRU_sm: In charge of reading the different region FIFOs and building the words that are sent to the left endcap.
+    - TRU_sm (Top Readout Unit): In charge of reading the different region FIFOs and building the words that are sent to the left endcap.
       ![](./figures/readout_periphery/TRU_SM.png)
 
 (note that these diagrams are not clock accurate, further implementations to be done in RTL)
@@ -180,7 +180,7 @@ The matrix can be read at frequencies 40 MHz or 20 MHz. The same frequency selec
 ### Data written in FIFO, FIFO width:
 
 - FIFO width is 17 bits, 2 for markers and 15 for pixel address: [window_start][window_end][15 bit address]
-- Triplication only needed for [window_start] and [window_end] bits
+- Triplication only needed for [window_start] and [window_end] marker bits.
 
 It is impossible to know which pixel address is the last one as the *any_valid_hit* and the *pixel_adress* change together. This means that only after writing the value to the FIFO, it will be possible to know if it was the last value or not.
 
