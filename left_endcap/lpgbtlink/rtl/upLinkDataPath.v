@@ -19,13 +19,20 @@
  *
  *  upLinkDataPath
  *
+ *  Control signals :
+ *  txDataRate:
+ *    0 - 5.12 Gb/s
+ *    1 - 10.24 Gb/s
+ *
+ *  fecMode:
+ *    0 - FEC 5
+ *    1 - FEC 12
+ *
  *  History:
  *  2016/05/20 Szymon Kulis    : Created
  *  2016/10/25 Jose Foseca     : Modified
  *  2016/12/08 Szymon Kulis    : BERT generator added
  *  2023/04/27 Pedro Leitao    : Modified for ER2 stitched chip
- *  2023/05/26 Pedro Leitao    : Removed tx_data_rate, forced to 5GFEC12
- *  2023/07/04 Piotr Dorosz    : Tailored dataFec12 size to 5GFEC12
  *
  **/
 
@@ -35,20 +42,21 @@ module upLinkDataPath (
     input clk40M,
 
     // input data:
-    input [15:0] txData0,
-    input [15:0] txData1,
-    input [15:0] txData2,
-    input [15:0] txData3,
-    input [15:0] txData4,
-    input [15:0] txData5,
+    input [31:0] txData0,
+    input [31:0] txData1,
+    input [31:0] txData2,
+    input [31:0] txData3,
+    input [31:0] txData4,
+    input [31:0] txData5,
 
     // control signals
     input          scramblerBypass,
     input          interleaverBypass,
     input          fecBypass,
+    input          txDataRate,
     input          scramblerReset,
     // output data
-    output [127:0] upLinkFrame
+    output [255:0] upLinkFrame
 );
 
   // -------------------------------------------------------------------------- //
@@ -57,11 +65,12 @@ module upLinkDataPath (
   // tmrg default triplicate
   // -------------------------------------------------------------------------- //
 
-  wire [101:0] dataFec12;
+  wire [205:0] dataFec12;
 
   upLinkDataSelect ULDS (
       .clk(clk40M),
       .dataFec12(dataFec12),
+      .dataRate(txDataRate),
       .txDataGroup0(txData0),
       .txDataGroup1(txData1),
       .txDataGroup2(txData2),
@@ -70,30 +79,33 @@ module upLinkDataPath (
       .txDataGroup5(txData5)
   );
 
-  wire [101:0] scrambledDataFec12;
+  wire [205:0] scrambledDataFec12;
 
   upLinkScrambler UPS (
       .bypass(scramblerBypass),
       .clk(clk40M),
       .dataFec12(dataFec12),
       .reset(scramblerReset),
-      .scrambledDataFec12(scrambledDataFec12)
+      .scrambledDataFec12(scrambledDataFec12),
+      .txDataRate(txDataRate)
   );
 
-  wire [23:0] fec12_enc, fec12;
+  wire [47:0] fec12_enc, fec12;
 
   upLinkFECEncoder ULFE (
       .dataFec12(scrambledDataFec12),
-      .fec12(fec12_enc)
+      .fec12(fec12_enc),
+      .drMode(txDataRate)
   );
 
-  assign fec12 = (fecBypass) ? 24'd0 : fec12_enc;
+  assign fec12 = (fecBypass) ? 48'd0 : fec12_enc;
 
   upLinkInterleaver ULI (
       .clk(clk40M),
       .bypass(interleaverBypass),
       .dataFec12(scrambledDataFec12),
       .fec12(fec12),
+      .txDataRate(txDataRate),
       .upLinkFrame(upLinkFrame)
   );
 

@@ -13,13 +13,29 @@
   logic cfg_rw_uplink_cfg__fec_bypass;
   logic cfg_rw_uplink_cfg__interleaver_bypass;
   logic [3:0] cfg_rw_uplink_cfg__test_pattern;
+  logic cfg_rw_uplink_cfg__data_rate;
+  logic cfg_rw_uplink_cfg__enable;
   logic [15:0] cfg_rw_uplink_ctp_high_cfg__constant_test_pattern;
   logic [15:0] cfg_rw_uplink_ctp_low_cfg__constant_test_pattern;
-  logic cfg_rw_gwt_psi_cfg__enable;
-  logic [5:0] cfg_rw_gwt_psi_cfg__dll_lock_threshold;
-  logic [1:0] cfg_rw_gwt_psi_cfg__dll_confirm_count_select;
-  logic cfg_rw_gwt_psi_cfg__startup_enable;
-  logic cfg_ro_gwt_psi_status__lock;
+  logic cfg_rw_gwt_psi_cfg_part1__en;
+  logic cfg_rw_gwt_psi_cfg_part1__rst;
+  logic [1:0] cfg_rw_gwt_psi_cfg_part1__cfg_dll_su;
+  logic cfg_rw_gwt_psi_cfg_part1__en_dll_su;
+  logic cfg_rw_gwt_psi_cfg_part1__rst_pll_ref;
+  logic cfg_rw_gwt_psi_cfg_part1__rst_dll;
+  logic [2:0] cfg_rw_gwt_psi_cfg_part1__cfg_dll;
+  logic cfg_rw_gwt_psi_cfg_part1__rst_bgr;
+  logic [1:0] cfg_rw_gwt_psi_cfg_part1__cfg_ldo;
+  logic [2:0] cfg_rw_gwt_psi_cfg_part1__cfg_pll_hi;
+  logic [15:0] cfg_rw_gwt_psi_cfg_part2__cfg_pll_lo;
+  logic [7:0] cfg_rw_gwt_psi_cfg_part3__cfg_bgr;
+  logic cfg_ro_gwt_psi_status__lock_pll;
+  logic cfg_ro_gwt_psi_status__lock_dll;
+  logic [5:0] cfg_ro_gwt_psi_status__monitor;
+  logic [7:0] cfg_rw_gwt_psi_fsm_part1__cnt_rst_bgr_cfg;
+  logic [7:0] cfg_rw_gwt_psi_fsm_part1__cnt_rst_start_pll_cfg;
+  logic [7:0] cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_pll_cfg;
+  logic [7:0] cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_dll_cfg;
 
   sc_hsch_endpoint sc_hsch_endpoint (
     .cfg_rw_uplink_cfg__scrambler_bypass (cfg_rw_uplink_cfg__scrambler_bypass),
@@ -27,18 +43,34 @@
     .cfg_rw_uplink_cfg__fec_bypass (cfg_rw_uplink_cfg__fec_bypass),
     .cfg_rw_uplink_cfg__interleaver_bypass (cfg_rw_uplink_cfg__interleaver_bypass),
     .cfg_rw_uplink_cfg__test_pattern (cfg_rw_uplink_cfg__test_pattern),
+    .cfg_rw_uplink_cfg__data_rate (cfg_rw_uplink_cfg__data_rate),
+    .cfg_rw_uplink_cfg__enable (cfg_rw_uplink_cfg__enable),
     .cfg_rw_uplink_ctp_high_cfg__constant_test_pattern (cfg_rw_uplink_ctp_high_cfg__constant_test_pattern),
     .cfg_rw_uplink_ctp_low_cfg__constant_test_pattern (cfg_rw_uplink_ctp_low_cfg__constant_test_pattern),
-    .cfg_rw_gwt_psi_cfg__enable (cfg_rw_gwt_psi_cfg__enable),
-    .cfg_rw_gwt_psi_cfg__dll_lock_threshold (cfg_rw_gwt_psi_cfg__dll_lock_threshold),
-    .cfg_rw_gwt_psi_cfg__dll_confirm_count_select (cfg_rw_gwt_psi_cfg__dll_confirm_count_select),
-    .cfg_rw_gwt_psi_cfg__startup_enable (cfg_rw_gwt_psi_cfg__startup_enable),
-    .cfg_ro_gwt_psi_status__lock (cfg_ro_gwt_psi_status__lock),
-    .slow_control_address       (sc_hsch_address),
-    .slow_control_bcast_address (sc_hsch_bcast_address),
-    .slow_control_bcast_enable  (sc_hsch_bcast_enable),
-    .slow_control_clk           (sc_hsch_clk),
-    .slow_control_rst           (sc_hsch_rst),
-    .slow_control_wr            (sc_hsch_wr),
-    .slow_control_rd            (sc_hsch_rd)
+    .cfg_rw_gwt_psi_cfg_part1__en (cfg_rw_gwt_psi_cfg_part1__en),
+    .cfg_rw_gwt_psi_cfg_part1__rst (cfg_rw_gwt_psi_cfg_part1__rst),
+    .cfg_rw_gwt_psi_cfg_part1__cfg_dll_su (cfg_rw_gwt_psi_cfg_part1__cfg_dll_su),
+    .cfg_rw_gwt_psi_cfg_part1__en_dll_su (cfg_rw_gwt_psi_cfg_part1__en_dll_su),
+    .cfg_rw_gwt_psi_cfg_part1__rst_pll_ref (cfg_rw_gwt_psi_cfg_part1__rst_pll_ref),
+    .cfg_rw_gwt_psi_cfg_part1__rst_dll (cfg_rw_gwt_psi_cfg_part1__rst_dll),
+    .cfg_rw_gwt_psi_cfg_part1__cfg_dll (cfg_rw_gwt_psi_cfg_part1__cfg_dll),
+    .cfg_rw_gwt_psi_cfg_part1__rst_bgr (cfg_rw_gwt_psi_cfg_part1__rst_bgr),
+    .cfg_rw_gwt_psi_cfg_part1__cfg_ldo (cfg_rw_gwt_psi_cfg_part1__cfg_ldo),
+    .cfg_rw_gwt_psi_cfg_part1__cfg_pll_hi (cfg_rw_gwt_psi_cfg_part1__cfg_pll_hi),
+    .cfg_rw_gwt_psi_cfg_part2__cfg_pll_lo (cfg_rw_gwt_psi_cfg_part2__cfg_pll_lo),
+    .cfg_rw_gwt_psi_cfg_part3__cfg_bgr (cfg_rw_gwt_psi_cfg_part3__cfg_bgr),
+    .cfg_ro_gwt_psi_status__lock_pll (cfg_ro_gwt_psi_status__lock_pll),
+    .cfg_ro_gwt_psi_status__lock_dll (cfg_ro_gwt_psi_status__lock_dll),
+    .cfg_ro_gwt_psi_status__monitor (cfg_ro_gwt_psi_status__monitor),
+    .cfg_rw_gwt_psi_fsm_part1__cnt_rst_bgr_cfg (cfg_rw_gwt_psi_fsm_part1__cnt_rst_bgr_cfg),
+    .cfg_rw_gwt_psi_fsm_part1__cnt_rst_start_pll_cfg (cfg_rw_gwt_psi_fsm_part1__cnt_rst_start_pll_cfg),
+    .cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_pll_cfg (cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_pll_cfg),
+    .cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_dll_cfg (cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_dll_cfg),
+    .slow_control_address_i       (sc_hsch_address),
+    .slow_control_bcast_address_i (sc_hsch_bcast_address),
+    .slow_control_bcast_enable_i  (sc_hsch_bcast_enable),
+    .slow_control_clk_i           (sc_hsch_clk),
+    .slow_control_rst_i           (sc_hsch_rst),
+    .slow_control_wr_i            (sc_hsch_wr),
+    .slow_control_rd_o            (sc_hsch_rd)
   );

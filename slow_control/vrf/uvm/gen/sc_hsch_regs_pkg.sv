@@ -12,6 +12,8 @@ package sc_hsch_regs_pkg;
         rand uvm_reg_field fec_bypass;
         rand uvm_reg_field interleaver_bypass;
         rand uvm_reg_field test_pattern;
+        rand uvm_reg_field data_rate;
+        rand uvm_reg_field enable;
 
         function new(string name = "sc_hsch__uplink_cfg");
             super.new(name, 16, UVM_NO_COVERAGE);
@@ -28,6 +30,10 @@ package sc_hsch_regs_pkg;
             this.interleaver_bypass.configure(this, 1, 3, "RW", 0, 'h1, 1, 1, 0);
             this.test_pattern = uvm_reg_field::type_id::create("test_pattern");
             this.test_pattern.configure(this, 4, 4, "RW", 0, 'h0, 1, 1, 0);
+            this.data_rate = uvm_reg_field::type_id::create("data_rate");
+            this.data_rate.configure(this, 1, 8, "RW", 0, 'h0, 1, 1, 0);
+            this.enable = uvm_reg_field::type_id::create("enable");
+            this.enable.configure(this, 1, 9, "RW", 0, 'h1, 1, 1, 0);
         endfunction : build
     endclass : sc_hsch__uplink_cfg
 
@@ -61,44 +67,134 @@ package sc_hsch_regs_pkg;
         endfunction : build
     endclass : sc_hsch__uplink_ctp_low_cfg
 
-    // Reg - sc_hsch::gwt_psi_cfg
-    class sc_hsch__gwt_psi_cfg extends uvm_reg;
-        `uvm_object_utils(sc_hsch__gwt_psi_cfg)
-        rand uvm_reg_field enable;
-        rand uvm_reg_field dll_lock_threshold;
-        rand uvm_reg_field dll_confirm_count_select;
-        rand uvm_reg_field startup_enable;
+    // Reg - sc_hsch::gwt_psi_cfg_part1
+    class sc_hsch__gwt_psi_cfg_part1 extends uvm_reg;
+        `uvm_object_utils(sc_hsch__gwt_psi_cfg_part1)
+        rand uvm_reg_field en;
+        rand uvm_reg_field rst;
+        rand uvm_reg_field cfg_dll_su;
+        rand uvm_reg_field en_dll_su;
+        rand uvm_reg_field rst_pll_ref;
+        rand uvm_reg_field rst_dll;
+        rand uvm_reg_field cfg_dll;
+        rand uvm_reg_field rst_bgr;
+        rand uvm_reg_field cfg_ldo;
+        rand uvm_reg_field cfg_pll_hi;
 
-        function new(string name = "sc_hsch__gwt_psi_cfg");
+        function new(string name = "sc_hsch__gwt_psi_cfg_part1");
             super.new(name, 16, UVM_NO_COVERAGE);
         endfunction : new
 
         virtual function void build();
-            this.enable = uvm_reg_field::type_id::create("enable");
-            this.enable.configure(this, 1, 0, "RW", 0, 'h1, 1, 1, 0);
-            this.dll_lock_threshold = uvm_reg_field::type_id::create("dll_lock_threshold");
-            this.dll_lock_threshold.configure(this, 6, 1, "RW", 0, 'ha, 1, 1, 0);
-            this.dll_confirm_count_select = uvm_reg_field::type_id::create("dll_confirm_count_select");
-            this.dll_confirm_count_select.configure(this, 2, 7, "RW", 0, 'h1, 1, 1, 0);
-            this.startup_enable = uvm_reg_field::type_id::create("startup_enable");
-            this.startup_enable.configure(this, 1, 9, "RW", 0, 'h1, 1, 1, 0);
+            this.en = uvm_reg_field::type_id::create("en");
+            this.en.configure(this, 1, 0, "RW", 0, 'h1, 1, 1, 0);
+            this.rst = uvm_reg_field::type_id::create("rst");
+            this.rst.configure(this, 1, 1, "RW", 0, 'h1, 1, 1, 0);
+            this.cfg_dll_su = uvm_reg_field::type_id::create("cfg_dll_su");
+            this.cfg_dll_su.configure(this, 2, 2, "RW", 0, 'h0, 1, 1, 0);
+            this.en_dll_su = uvm_reg_field::type_id::create("en_dll_su");
+            this.en_dll_su.configure(this, 1, 4, "RW", 0, 'h0, 1, 1, 0);
+            this.rst_pll_ref = uvm_reg_field::type_id::create("rst_pll_ref");
+            this.rst_pll_ref.configure(this, 1, 5, "RW", 0, 'h1, 1, 1, 0);
+            this.rst_dll = uvm_reg_field::type_id::create("rst_dll");
+            this.rst_dll.configure(this, 1, 6, "RW", 0, 'h1, 1, 1, 0);
+            this.cfg_dll = uvm_reg_field::type_id::create("cfg_dll");
+            this.cfg_dll.configure(this, 3, 7, "RW", 0, 'h0, 1, 1, 0);
+            this.rst_bgr = uvm_reg_field::type_id::create("rst_bgr");
+            this.rst_bgr.configure(this, 1, 10, "RW", 0, 'h1, 1, 1, 0);
+            this.cfg_ldo = uvm_reg_field::type_id::create("cfg_ldo");
+            this.cfg_ldo.configure(this, 2, 11, "RW", 0, 'h0, 1, 1, 0);
+            this.cfg_pll_hi = uvm_reg_field::type_id::create("cfg_pll_hi");
+            this.cfg_pll_hi.configure(this, 3, 13, "RW", 0, 'h0, 1, 1, 0);
         endfunction : build
-    endclass : sc_hsch__gwt_psi_cfg
+    endclass : sc_hsch__gwt_psi_cfg_part1
+
+    // Reg - sc_hsch::gwt_psi_cfg_part2
+    class sc_hsch__gwt_psi_cfg_part2 extends uvm_reg;
+        `uvm_object_utils(sc_hsch__gwt_psi_cfg_part2)
+        rand uvm_reg_field cfg_pll_lo;
+
+        function new(string name = "sc_hsch__gwt_psi_cfg_part2");
+            super.new(name, 16, UVM_NO_COVERAGE);
+        endfunction : new
+
+        virtual function void build();
+            this.cfg_pll_lo = uvm_reg_field::type_id::create("cfg_pll_lo");
+            this.cfg_pll_lo.configure(this, 16, 0, "RW", 0, 'h0, 1, 1, 0);
+        endfunction : build
+    endclass : sc_hsch__gwt_psi_cfg_part2
+
+    // Reg - sc_hsch::gwt_psi_cfg_part3
+    class sc_hsch__gwt_psi_cfg_part3 extends uvm_reg;
+        `uvm_object_utils(sc_hsch__gwt_psi_cfg_part3)
+        rand uvm_reg_field cfg_bgr;
+
+        function new(string name = "sc_hsch__gwt_psi_cfg_part3");
+            super.new(name, 16, UVM_NO_COVERAGE);
+        endfunction : new
+
+        virtual function void build();
+            this.cfg_bgr = uvm_reg_field::type_id::create("cfg_bgr");
+            this.cfg_bgr.configure(this, 8, 0, "RW", 0, 'h0, 1, 1, 0);
+        endfunction : build
+    endclass : sc_hsch__gwt_psi_cfg_part3
 
     // Reg - sc_hsch::gwt_psi_status
     class sc_hsch__gwt_psi_status extends uvm_reg;
         `uvm_object_utils(sc_hsch__gwt_psi_status)
-        rand uvm_reg_field lock;
+        rand uvm_reg_field lock_pll;
+        rand uvm_reg_field lock_dll;
+        rand uvm_reg_field monitor;
 
         function new(string name = "sc_hsch__gwt_psi_status");
             super.new(name, 16, UVM_NO_COVERAGE);
         endfunction : new
 
         virtual function void build();
-            this.lock = uvm_reg_field::type_id::create("lock");
-            this.lock.configure(this, 1, 0, "RO", 1, 'h0, 0, 1, 0);
+            this.lock_pll = uvm_reg_field::type_id::create("lock_pll");
+            this.lock_pll.configure(this, 1, 0, "RO", 1, 'h0, 0, 1, 0);
+            this.lock_dll = uvm_reg_field::type_id::create("lock_dll");
+            this.lock_dll.configure(this, 1, 1, "RO", 1, 'h0, 0, 1, 0);
+            this.monitor = uvm_reg_field::type_id::create("monitor");
+            this.monitor.configure(this, 6, 2, "RO", 1, 'h0, 0, 1, 0);
         endfunction : build
     endclass : sc_hsch__gwt_psi_status
+
+    // Reg - sc_hsch::gwt_psi_fsm_part1
+    class sc_hsch__gwt_psi_fsm_part1 extends uvm_reg;
+        `uvm_object_utils(sc_hsch__gwt_psi_fsm_part1)
+        rand uvm_reg_field cnt_rst_bgr_cfg;
+        rand uvm_reg_field cnt_rst_start_pll_cfg;
+
+        function new(string name = "sc_hsch__gwt_psi_fsm_part1");
+            super.new(name, 16, UVM_NO_COVERAGE);
+        endfunction : new
+
+        virtual function void build();
+            this.cnt_rst_bgr_cfg = uvm_reg_field::type_id::create("cnt_rst_bgr_cfg");
+            this.cnt_rst_bgr_cfg.configure(this, 8, 0, "RW", 0, 'h4, 1, 1, 0);
+            this.cnt_rst_start_pll_cfg = uvm_reg_field::type_id::create("cnt_rst_start_pll_cfg");
+            this.cnt_rst_start_pll_cfg.configure(this, 8, 8, "RW", 0, 'h4, 1, 1, 0);
+        endfunction : build
+    endclass : sc_hsch__gwt_psi_fsm_part1
+
+    // Reg - sc_hsch::gwt_psi_fsm_part2
+    class sc_hsch__gwt_psi_fsm_part2 extends uvm_reg;
+        `uvm_object_utils(sc_hsch__gwt_psi_fsm_part2)
+        rand uvm_reg_field cnt_rst_wait_pll_cfg;
+        rand uvm_reg_field cnt_rst_wait_dll_cfg;
+
+        function new(string name = "sc_hsch__gwt_psi_fsm_part2");
+            super.new(name, 16, UVM_NO_COVERAGE);
+        endfunction : new
+
+        virtual function void build();
+            this.cnt_rst_wait_pll_cfg = uvm_reg_field::type_id::create("cnt_rst_wait_pll_cfg");
+            this.cnt_rst_wait_pll_cfg.configure(this, 8, 0, "RW", 0, 'h78, 1, 1, 0);
+            this.cnt_rst_wait_dll_cfg = uvm_reg_field::type_id::create("cnt_rst_wait_dll_cfg");
+            this.cnt_rst_wait_dll_cfg.configure(this, 8, 8, "RW", 0, 'h78, 1, 1, 0);
+        endfunction : build
+    endclass : sc_hsch__gwt_psi_fsm_part2
 
     // Addrmap - sc_hsch
     class sc_hsch extends uvm_reg_block;
@@ -106,8 +202,12 @@ package sc_hsch_regs_pkg;
         rand sc_hsch__uplink_cfg uplink_cfg;
         rand sc_hsch__uplink_ctp_high_cfg uplink_ctp_high_cfg;
         rand sc_hsch__uplink_ctp_low_cfg uplink_ctp_low_cfg;
-        rand sc_hsch__gwt_psi_cfg gwt_psi_cfg;
+        rand sc_hsch__gwt_psi_cfg_part1 gwt_psi_cfg_part1;
+        rand sc_hsch__gwt_psi_cfg_part2 gwt_psi_cfg_part2;
+        rand sc_hsch__gwt_psi_cfg_part3 gwt_psi_cfg_part3;
         rand sc_hsch__gwt_psi_status gwt_psi_status;
+        rand sc_hsch__gwt_psi_fsm_part1 gwt_psi_fsm_part1;
+        rand sc_hsch__gwt_psi_fsm_part2 gwt_psi_fsm_part2;
 
         function new(string name = "sc_hsch");
             super.new(name);
@@ -119,27 +219,47 @@ package sc_hsch_regs_pkg;
             this.uplink_cfg.configure(this);
 
             this.uplink_cfg.build();
-            this.default_map.add_reg(this.uplink_cfg, 'h0);
+            this.default_map.add_reg(this.uplink_cfg, ('h0>>1));
             this.uplink_ctp_high_cfg = sc_hsch__uplink_ctp_high_cfg::type_id::create("uplink_ctp_high_cfg");
             this.uplink_ctp_high_cfg.configure(this);
 
             this.uplink_ctp_high_cfg.build();
-            this.default_map.add_reg(this.uplink_ctp_high_cfg, 'h2);
+            this.default_map.add_reg(this.uplink_ctp_high_cfg, ('h2>>1));
             this.uplink_ctp_low_cfg = sc_hsch__uplink_ctp_low_cfg::type_id::create("uplink_ctp_low_cfg");
             this.uplink_ctp_low_cfg.configure(this);
 
             this.uplink_ctp_low_cfg.build();
-            this.default_map.add_reg(this.uplink_ctp_low_cfg, 'h4);
-            this.gwt_psi_cfg = sc_hsch__gwt_psi_cfg::type_id::create("gwt_psi_cfg");
-            this.gwt_psi_cfg.configure(this);
+            this.default_map.add_reg(this.uplink_ctp_low_cfg, ('h4>>1));
+            this.gwt_psi_cfg_part1 = sc_hsch__gwt_psi_cfg_part1::type_id::create("gwt_psi_cfg_part1");
+            this.gwt_psi_cfg_part1.configure(this);
 
-            this.gwt_psi_cfg.build();
-            this.default_map.add_reg(this.gwt_psi_cfg, 'h6);
+            this.gwt_psi_cfg_part1.build();
+            this.default_map.add_reg(this.gwt_psi_cfg_part1, ('h6>>1));
+            this.gwt_psi_cfg_part2 = sc_hsch__gwt_psi_cfg_part2::type_id::create("gwt_psi_cfg_part2");
+            this.gwt_psi_cfg_part2.configure(this);
+
+            this.gwt_psi_cfg_part2.build();
+            this.default_map.add_reg(this.gwt_psi_cfg_part2, ('h8>>1));
+            this.gwt_psi_cfg_part3 = sc_hsch__gwt_psi_cfg_part3::type_id::create("gwt_psi_cfg_part3");
+            this.gwt_psi_cfg_part3.configure(this);
+
+            this.gwt_psi_cfg_part3.build();
+            this.default_map.add_reg(this.gwt_psi_cfg_part3, ('ha>>1));
             this.gwt_psi_status = sc_hsch__gwt_psi_status::type_id::create("gwt_psi_status");
             this.gwt_psi_status.configure(this);
 
             this.gwt_psi_status.build();
-            this.default_map.add_reg(this.gwt_psi_status, 'h8);
+            this.default_map.add_reg(this.gwt_psi_status, ('hc>>1));
+            this.gwt_psi_fsm_part1 = sc_hsch__gwt_psi_fsm_part1::type_id::create("gwt_psi_fsm_part1");
+            this.gwt_psi_fsm_part1.configure(this);
+
+            this.gwt_psi_fsm_part1.build();
+            this.default_map.add_reg(this.gwt_psi_fsm_part1, ('he>>1));
+            this.gwt_psi_fsm_part2 = sc_hsch__gwt_psi_fsm_part2::type_id::create("gwt_psi_fsm_part2");
+            this.gwt_psi_fsm_part2.configure(this);
+
+            this.gwt_psi_fsm_part2.build();
+            this.default_map.add_reg(this.gwt_psi_fsm_part2, ('h10>>1));
         endfunction : build
     endclass : sc_hsch
 

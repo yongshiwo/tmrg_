@@ -274,82 +274,82 @@ package pm_tile_regs_pkg;
             this.rw_1.configure(this);
 
             this.rw_1.build();
-            this.default_map.add_reg(this.rw_1, 'h0);
+            this.default_map.add_reg(this.rw_1, ('h0>>1));
             this.rw_2 = pm_tile__rw_2::type_id::create("rw_2");
             this.rw_2.configure(this);
 
             this.rw_2.build();
-            this.default_map.add_reg(this.rw_2, 'h2);
+            this.default_map.add_reg(this.rw_2, ('h2>>1));
             this.rw_3 = pm_tile__rw_3::type_id::create("rw_3");
             this.rw_3.configure(this);
 
             this.rw_3.build();
-            this.default_map.add_reg(this.rw_3, 'h4);
+            this.default_map.add_reg(this.rw_3, ('h4>>1));
             this.rw_4 = pm_tile__rw_4::type_id::create("rw_4");
             this.rw_4.configure(this);
 
             this.rw_4.build();
-            this.default_map.add_reg(this.rw_4, 'h6);
+            this.default_map.add_reg(this.rw_4, ('h6>>1));
             this.rw_5 = pm_tile__rw_5::type_id::create("rw_5");
             this.rw_5.configure(this);
 
             this.rw_5.build();
-            this.default_map.add_reg(this.rw_5, 'h8);
+            this.default_map.add_reg(this.rw_5, ('h8>>1));
             this.rw_6 = pm_tile__rw_6::type_id::create("rw_6");
             this.rw_6.configure(this);
 
             this.rw_6.build();
-            this.default_map.add_reg(this.rw_6, 'ha);
+            this.default_map.add_reg(this.rw_6, ('ha>>1));
             this.rw_7 = pm_tile__rw_7::type_id::create("rw_7");
             this.rw_7.configure(this);
 
             this.rw_7.build();
-            this.default_map.add_reg(this.rw_7, 'hc);
+            this.default_map.add_reg(this.rw_7, ('hc>>1));
             this.rw_8 = pm_tile__rw_8::type_id::create("rw_8");
             this.rw_8.configure(this);
 
             this.rw_8.build();
-            this.default_map.add_reg(this.rw_8, 'he);
+            this.default_map.add_reg(this.rw_8, ('he>>1));
             this.ro_1 = pm_tile__ro_1::type_id::create("ro_1");
             this.ro_1.configure(this);
 
             this.ro_1.build();
-            this.default_map.add_reg(this.ro_1, 'h10);
+            this.default_map.add_reg(this.ro_1, ('h10>>1));
             this.ro_2 = pm_tile__ro_2::type_id::create("ro_2");
             this.ro_2.configure(this);
 
             this.ro_2.build();
-            this.default_map.add_reg(this.ro_2, 'h12);
+            this.default_map.add_reg(this.ro_2, ('h12>>1));
             this.ro_3 = pm_tile__ro_3::type_id::create("ro_3");
             this.ro_3.configure(this);
 
             this.ro_3.build();
-            this.default_map.add_reg(this.ro_3, 'h14);
+            this.default_map.add_reg(this.ro_3, ('h14>>1));
             this.ro_4 = pm_tile__ro_4::type_id::create("ro_4");
             this.ro_4.configure(this);
 
             this.ro_4.build();
-            this.default_map.add_reg(this.ro_4, 'h16);
+            this.default_map.add_reg(this.ro_4, ('h16>>1));
             this.ro_5 = pm_tile__ro_5::type_id::create("ro_5");
             this.ro_5.configure(this);
 
             this.ro_5.build();
-            this.default_map.add_reg(this.ro_5, 'h18);
+            this.default_map.add_reg(this.ro_5, ('h18>>1));
             this.ro_6 = pm_tile__ro_6::type_id::create("ro_6");
             this.ro_6.configure(this);
 
             this.ro_6.build();
-            this.default_map.add_reg(this.ro_6, 'h1a);
+            this.default_map.add_reg(this.ro_6, ('h1a>>1));
             this.ro_7 = pm_tile__ro_7::type_id::create("ro_7");
             this.ro_7.configure(this);
 
             this.ro_7.build();
-            this.default_map.add_reg(this.ro_7, 'h1c);
+            this.default_map.add_reg(this.ro_7, ('h1c>>1));
             this.ro_8 = pm_tile__ro_8::type_id::create("ro_8");
             this.ro_8.configure(this);
 
             this.ro_8.build();
-            this.default_map.add_reg(this.ro_8, 'h1e);
+            this.default_map.add_reg(this.ro_8, ('h1e>>1));
         endfunction : build
     endclass : pm_tile
 

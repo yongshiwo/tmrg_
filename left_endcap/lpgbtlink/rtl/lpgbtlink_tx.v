@@ -1,6 +1,7 @@
+
 /* *****************************************************************************
- *  MOSAIX                                                                      *
- *  Copyright (C) 2023 MOSAIX design team, CERN                                 *
+ *  MOSAIX                                                                     *
+ *  Copyright (C) 2023 MOSAIX design team, CERN                                *
  *                                                                             *
  *  This IP block is free for HEP experiments and other scientific research    *
  *  purposes. Commercial exploitation of a chip containing the IP is not       *
@@ -19,7 +20,6 @@
  *  2023/04/05 Pedro Leitao    : Adapted to ER2 stitched chip needs            *
  *                                 - only FEC12, no IC/EC                      *
  *                                 - reduced pattern generation features       *
- *  2023/05/26 Pedro Leitao    : Removed tx_data_rate, forced to 5GFEC12       *
  *                                                                             *
  ******************************************************************************/
 
@@ -35,20 +35,22 @@ module lpgbtlink_tx (
     // - Up link ---------------------------------------------------------------
     // -------------------------------------------------------------------------
     // input data:
-    input [15:0] uplink_data_0_i,
-    input [15:0] uplink_data_1_i,
-    input [15:0] uplink_data_2_i,
-    input [15:0] uplink_data_3_i,
-    input [15:0] uplink_data_4_i,
-    input [15:0] uplink_data_5_i,
+    input [31:0] uplink_data_0_i,
+    input [31:0] uplink_data_1_i,
+    input [31:0] uplink_data_2_i,
+    input [31:0] uplink_data_3_i,
+    input [31:0] uplink_data_4_i,
+    input [31:0] uplink_data_5_i,
 
     // control signals
     input        uplink_scrambler_bypass_i,
     input        uplink_scrambler_reset_i,
     input        uplink_fec_bypass_i,
     input        uplink_interleaver_bypass_i,
+    input        uplink_tx_data_rate_i,
     input [ 3:0] uplink_test_pattern_i,
     input [31:0] uplink_constant_test_pattern_i,
+    input        uplink_enable_i,
 
     // output data
     output [31:0] uplink_tx_data_32b320M_o
@@ -56,8 +58,8 @@ module lpgbtlink_tx (
   // tmrg default triplicate
   // tmrg do_not_triplicate uplink_tx_data_32b320M_o clk_40M_ser_i clk_80M_ser_i clk_160M_ser_i clk_320M_ser_i
 
-  wire [127:0] uplink_frame_raw;
-  wire [127:0] uplink_frame;
+  wire [255:0] uplink_frame_raw;
+  wire [255:0] uplink_frame;
 
   upLinkDataPath ULDP (
       .clk40M(clk_40M_i),
@@ -71,6 +73,7 @@ module lpgbtlink_tx (
       .txData3(uplink_data_3_i),
       .txData4(uplink_data_4_i),
       .txData5(uplink_data_5_i),
+      .txDataRate(uplink_tx_data_rate_i),
       .upLinkFrame(uplink_frame_raw)
   );
 
@@ -79,54 +82,42 @@ module lpgbtlink_tx (
       .constantPattern(uplink_constant_test_pattern_i),
       .inputDataFrame(uplink_frame_raw),
       .outputDataFrame(uplink_frame),
-      .pattern(uplink_test_pattern_i)
+      .pattern(uplink_test_pattern_i),
+      .txDataRate(uplink_tx_data_rate_i)
   );
 
-  wire [15:0] uplink_tx_data_16b320M;
-  //tmrg do_not_triplicate uplink_tx_data_16b320M
+  wire [31:0] uplink_tx_data_32b320M;
+  //tmrg do_not_triplicate uplink_tx_data_32b320M
   serializerLowSpeed SLS (
-      .clk40M (clk_40M_ser_i),
-      .clk80M (clk_80M_ser_i),
+      .clk40M(clk_40M_ser_i),
+      .clk80M(clk_80M_ser_i),
       .clk160M(clk_160M_ser_i),
       .clk320M(clk_320M_ser_i),
-      .dataIn (uplink_frame),
-      .dataOut(uplink_tx_data_16b320M)
+      .dataIn(uplink_frame),
+      .dataOut(uplink_tx_data_32b320M),
+      .enable(uplink_enable_i),
+      .txDataRate(uplink_tx_data_rate_i)
   );
 
   // adapt to GWT-PSI input
-  assign uplink_tx_data_32b320M_o = {
-    uplink_tx_data_16b320M[15],
-    uplink_tx_data_16b320M[15],
-    uplink_tx_data_16b320M[14],
-    uplink_tx_data_16b320M[14],
-    uplink_tx_data_16b320M[13],
-    uplink_tx_data_16b320M[13],
-    uplink_tx_data_16b320M[12],
-    uplink_tx_data_16b320M[12],
-    uplink_tx_data_16b320M[11],
-    uplink_tx_data_16b320M[11],
-    uplink_tx_data_16b320M[10],
-    uplink_tx_data_16b320M[10],
-    uplink_tx_data_16b320M[9],
-    uplink_tx_data_16b320M[9],
-    uplink_tx_data_16b320M[8],
-    uplink_tx_data_16b320M[8],
-    uplink_tx_data_16b320M[7],
-    uplink_tx_data_16b320M[7],
-    uplink_tx_data_16b320M[6],
-    uplink_tx_data_16b320M[6],
-    uplink_tx_data_16b320M[5],
-    uplink_tx_data_16b320M[5],
-    uplink_tx_data_16b320M[4],
-    uplink_tx_data_16b320M[4],
-    uplink_tx_data_16b320M[3],
-    uplink_tx_data_16b320M[3],
-    uplink_tx_data_16b320M[2],
-    uplink_tx_data_16b320M[2],
-    uplink_tx_data_16b320M[1],
-    uplink_tx_data_16b320M[1],
-    uplink_tx_data_16b320M[0],
-    uplink_tx_data_16b320M[0]
-  };
+  assign uplink_tx_data_32b320M_o = uplink_tx_data_rate_i ? uplink_tx_data_32b320M :
+    {
+      uplink_tx_data_32b320M[31], uplink_tx_data_32b320M[31],
+      uplink_tx_data_32b320M[30], uplink_tx_data_32b320M[30],
+      uplink_tx_data_32b320M[29], uplink_tx_data_32b320M[29],
+      uplink_tx_data_32b320M[28], uplink_tx_data_32b320M[28],
+      uplink_tx_data_32b320M[27], uplink_tx_data_32b320M[27],
+      uplink_tx_data_32b320M[26], uplink_tx_data_32b320M[26],
+      uplink_tx_data_32b320M[25], uplink_tx_data_32b320M[25],
+      uplink_tx_data_32b320M[24], uplink_tx_data_32b320M[24],
+      uplink_tx_data_32b320M[15], uplink_tx_data_32b320M[15],
+      uplink_tx_data_32b320M[14], uplink_tx_data_32b320M[14],
+      uplink_tx_data_32b320M[13], uplink_tx_data_32b320M[13],
+      uplink_tx_data_32b320M[12], uplink_tx_data_32b320M[12],
+      uplink_tx_data_32b320M[11], uplink_tx_data_32b320M[11],
+      uplink_tx_data_32b320M[10], uplink_tx_data_32b320M[10],
+      uplink_tx_data_32b320M[ 9], uplink_tx_data_32b320M[ 9],
+      uplink_tx_data_32b320M[ 8], uplink_tx_data_32b320M[ 8]
+    };
 
 endmodule

@@ -1,0 +1,32 @@
+"""
+sensor_tile_aux_pads manifest
+"""
+
+import logging
+from tmake import use, load, lib, exceptions
+
+load("../tools/tmake_tpsco65isc_flowkit")         # load the flow external to tmake repo
+use("tpsco65isc_flowkit")                         # use the loaded flow
+load("../tools/tpsco65isc_base/tmake_tpsco65isc") # load tpsco65isc library manifest
+use("tmrg")
+use("sim")
+
+# library creation for top integration
+try:
+    v_files = ["model/sensor_tile_aux_pads.v"]
+    l_files = {
+        "MAX":   "liberty/sensor_tile_aux_pads_max.lib",
+        "MIN":   "liberty/sensor_tile_aux_pads_min.lib",
+        "TYP":   "liberty/sensor_tile_aux_pads_typ.lib",
+        "SKEW1": "liberty/sensor_tile_aux_pads_skew1.lib",
+        "SKEW2": "liberty/sensor_tile_aux_pads_skew2.lib",
+    }
+
+    lib(
+        name= "sensor_tile_aux_pads",
+        v_files=v_files,
+        lib_files=l_files,
+        layout_info="oa/sensor_tile_aux_pads"
+    )
+except (exceptions.TmakeFileError, exceptions.TmakeManifestError, FileNotFoundError) as e_str:
+    logging.warning("Unable to create lib '%s' (%s)", "sensor_tile_aux_pads" , str(e_str))
