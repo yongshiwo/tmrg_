@@ -11,7 +11,7 @@ Slow control consists of two independent interfaces:
 Although independent, those interfaces are expected to have similar slow control protocol and architecture with different address spaces to the user. Address space can be found [here](https://mosaixdoc.docs.cern.ch/master/gen/sc_lec_regs/).
 
 
-The block diagram below depicts a brief overview of the pm and sc interfaces (for the sake of simplicity, the presented architecture does not accurately represent mosaix's architecture).
+The block diagram below depicts a brief overview of the slow_control_pm and slow_control_sc interfaces (for the sake of simplicity, the presented architecture does not accurately represent mosaix's architecture).
 
 ![](./figures/slow_control/slow_control_bd-slow_control_bd.png)
 
@@ -54,9 +54,9 @@ Table below shows example WRITE, READ and READ-response transactions:
 | ---------------- | ----------------- | -------- | ---- | ------------------------------------------------------------------- | ----------------------------- |
 | WRITE_posted            | Input to the ASIC | 4'b1010  | 2'b00 | Any valid register address                                          | Data to write to the register |
 | WRITE_non-posted        | Input to the ASIC | 4'b1010  | 2'b01 | Any valid register address                                          | Data to write to the register |
-| WRITE-response    | Output of the ASIC | 4'b10101 | 2'b01 | Register address as specified in the corresponding WRITE_non-posted transaction | Value of the register                              |
+| WRITE-response    | Output of the ASIC | 4'b1010 | 2'b01 | Register address as specified in the corresponding WRITE_non-posted transaction | Value of the register                              |
 | READ             | Input to the ASIC | 4'b1010  | 2'b10 | Any valid register address                                          | 16'd0 (or 8'd0)               |
-| READ-response    | Output of the ASIC | 4'b10101 | 2'b10 | Register address as specified in the corresponding READ transaction | Value of the register                              |
+| READ-response    | Output of the ASIC | 4'b1010 | 2'b10 | Register address as specified in the corresponding READ transaction | Value of the register                              |
 
 The following figure visualizes the supported READ and WRITE operations.
 ![](./figures/slow_control/trans_format.png)
@@ -74,7 +74,7 @@ Slow_control_sc and slow_control_pm IOs to the ASIC are CLPS (CERN Low Power Sig
 
 ## Address space
 
-Since power management and core slow controls are independent, they present two independent address spaces to the user. Address space is word addressable. Word size for PM space is 1 byte and word size for SC space is 2 bytes. https://mosaixdoc.docs.cern.ch/master/gen/sc_lec_regs/ summarizes slow_control_pm and slow_control_sc address maps. Note that not all addresses within the address space are accessible.
+Since power management and core slow control interfaces are independent, they present two independent address spaces to the user. Address space is word addressable. Word size for PM space is 1 byte and word size for SC space is 2 bytes. https://mosaixdoc.docs.cern.ch/master/gen/sc_lec_regs/ summarizes slow_control_pm and slow_control_sc address maps. Note that not all addresses within the address space are accessible.
 
 In what follows, the architecture of the slow_control_pm and slow_control_sc interfaces are described in a more detailed way.
 
@@ -83,7 +83,7 @@ As shown in the slow control block diagram, the user sends data to a block at ph
 
 ***SC_PHY:*** block receives write input (manchester encoded) data from the outer world with a slow rate (at 10 Mbps). This rate is fixed and cannot be changed.
 
-However, those data are not aligned with the internal fast clock at 160 MHz; and thus one of the primary goals of SC_PHY is to correctly receive the data and align them with the slow clock (5 MHz) which is used off-chip to send the write data.
+However, those data are not aligned with the internal fast clock at 160 MHz; and thus one of the primary goals of SC_PHY is to correctly receive the data and align them with the slow clock which is used off-chip to send the write data.
 
 After aligning the write input data with the slow clock, the next step is to transmit the write data to the endpoints (at LEC and tiles).
 
@@ -108,27 +108,27 @@ slow_control_pm is used to configure/monitor the following:
 - analog monitoring on the unit bias
 - ADC monitoring on the LEC
 
- The power management slow control interface follows a different approach than the slow_control_sc. In particular, there are 3 endpoints (PM_ENDPOINT) in the LEC responsible for configuring i) the special, power-up registers, ii) ADC monitoring registers. Additionally, there are 2 power management main controllers (PM_MC), placed in the LEC, which propagate the write data to the power management secondary controllers (PM_SC) in the tiles for configuring i) SBB, ii) power switches, and iii) analog monitoring in the unit bias. This is achieved through a daisy chaining method where PM_SCs are connected in series. This is illustrated in the following block diagram.
+ The power management slow control interface follows a different approach than the slow_control_sc. In particular, there are several endpoints (PM_ENDPOINT) in the LEC responsible for configuring i) the special, power-up registers, ii) ADC monitoring registers. Additionally, there are 2 power management main controllers (PM_MC), placed in the LEC, which propagate the write data to the power management secondary controllers (PM_SC) in the tiles for configuring i) SBB, ii) power switches, and iii) analog monitoring in the unit bias. This is achieved through a daisy chaining method where PM_SCs are connected in series. This is illustrated in the following block diagram.
 
 ![](./figures/slow_control/slow_control_pm_bd.png)
 
 slow_control_pm architecture follows some consecutive steps, which are described in the following paragraphs.
 
-***Step 1***: PM_PHY receives the serial, write data from the user. Following a similar approach with the one used in the SC_PHY, PM_PHY recovers the clock and slow data, and then, sends those data to the PM_ENDPOINTs which are placed in LEC.
+***Step 1***: PM_PHY receives the serial, write data from the user. Following a similar approach with the one used in the SC_PHY, PM_PHY recovers the slow clock and data, and then, sends those data to the PM_ENDPOINTs which are placed in LEC.
 
-***Step 2***:  PM_ENDPOINTs receive the write nrz data from PM_PHY and configure some special registers (responsible for powering up the chip) in the LEC.
+***Step 2***:  PM_ENDPOINTs receive the write nrz data from PM_PHY and configure some special registers in the LEC.
 
 ***Step 3***: Once the special registers are configured, PM_ENDPOINTs send an acknowledge to PM_MC. Then, PM_MC is responsible to configure the target switches in the tiles by sending the proper data to the controllers located in the tiles.
 
 ***Step 4***: The data sent form the PM_MC to the first PM_SC found in the tile, are propagated to the rest of the PM_SCs though a serial manner. PM_SCs have serial input and output connections to allow for series connection (aka daisy chaining) of those controllers. This is achieved through daisy chained shift registers.
 
-***Step 5***: Once a read transaction is executed, the values of the power management registers in the tiles, are read back through the whole chain of PM_SCs again serially. The readback word is stored in a slow_control_pm register at the LEC. This is done through PM_ENDPOINTs.
+***Step 5***: Once a read transaction is executed, the values of the power management registers in the tiles, are read back through the whole chain of PM_SCs serially. The readback word is stored in the special registers at the LEC. This is done through PM_ENDPOINTs.
 
 ***Step 6***: The read data from the pm_endpoints are sent to PM_PHY which is responsible for manchester encoding and transmit them to the user offchip at the target slow control rate.
 
 ***PM_PHY*** block's architecture in the write-related part (receiving data offchip) is similar to what explained above for the sc_phy. The first goal of this block is to recover clock and data from the manchester encoded data received by the user offchip. Then, PM_PHY configures some special registers at LEC through the PM_ENDPOINTs.
 
-***PM_ENDPOINT*** receives write data from PM_PHY and configures the special power management registers on the LEC. Then, it sends the appropriate data to the PM_MC. PM_ENDPOINT is also responsible for storing the readback word received by PM_SCs on the tiles. Similar architecture with the one explained in sc_endpoint.
+***PM_ENDPOINT*** receives write data from PM_PHY and configures the special power management registers on the LEC. Then, it sends the appropriate data to the PM_MC. PM_ENDPOINT is also responsible for storing the readback word received by PM_SCs on the tiles.
 
 ***PM_MC:*** block receives the response from the PM_ENDPOINT and configures/monitors the target switches in the tiles. PM_MC drives the daisy chaining connection across the secondary controllers in the tiles. Further, it receives the read data from the the tiles and send those data to the PM_ENDPOINT. Implementation details on PM_MC can be found here:
 https://mosaixdoc.docs.cern.ch/44-provide-doc-for-slow-control/specs/specs_slow_control_pm_mc/
