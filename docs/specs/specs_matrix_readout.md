@@ -144,6 +144,41 @@ In the TRU, 3 FSM types are used. These FSM are:
 
 (note that these diagrams are not clock accurate, further implementations to be done in RTL)
 
+### Waveform between Integration periphery and pixel matrix
+
+The connection between periphery and pixel matrix is managed by the *integration_fsm* placed in each region.
+
+A waveform showing the *integration_fsm* and the digital pixel is shown below. More information about the digital pixel signals can be seen in the pixel specifications section.
+
+```wavedrom
+{ signal: [
+  ['Integration FSM',
+  { name: "CLK_40",   wave: "p...................................." },
+  { name: "SYNC_INTERNAL",   wave: "0..1..0...1..0...1..0...1..0...1..0..", node: "...a" },
+  { name: "TIMEBASE",   wave: "2...222222222222222222222222222222222", data: "16h'FFFF 0 1 2 3 4 5 6 0 1 2 3 4 5 6 0 1 2 3 4 5 6 0 1 2 3 4 5 6 0 1 2 3 4",  node: "....b"},
+  { name: "WINDOW_MARK",   wave: "0....10.....10.....10.....10.....10..", node: ".....c"},
+  { name: "INTEGRATION_FSM",   wave: "x23...54.....564....54.....564....564", data: ["Idle", "armed", "wait", "integrating", "wait", "frame", "integrating", "drop", "integrating", "wait", "frame", "integrating", "wait", "frame"], node: "......d" },
+  { name: "INTEGRATION_WINDOW",   wave: "x......3......4......5......6......7.", data: ["INTG_WINDOW_0", "INTG_WINDOW_1","INTG_WINDOW_2", "INTG_WINDOW_3", ""] },
+  ],
+  ['Digital pixel',
+  { name: "CLR_RO",   wave: "1......0............................." },
+  { name: "CLR_INT",   wave: "1......0............10..............." },
+  { name: "FRAME",   wave: "0.............10............10.....10"  },
+  { name: "DISC_OUT",  wave: "x0......1....0..1..0.....1......0...." },
+  { name: "INT_REG",   wave: "x.0.....1.....0.1....0...1..0........",},
+  { name: "RO_REG",   wave: "x0............1.......0.....1....0..."},
+  { name: "PIX_RST",  wave: "x.0...................pl.........pl.."  },
+   ],
+
+],
+  edge: [
+    'a~b ', 'c-~>d',
+  ]
+
+  }
+```
+Initially, the signals
+
 ### Sync pulse acknowledgement when dropping packets
 
 The time required to read out a complete packet can be longer than multiple integration windows. As we need to acknowledge all integration windows (as a consequence of the [system level requirement](../../req/req_intro.md) to acknowledge all sync pulses), it is mandatory to keep track of the number of integration windows dropped during the readout of a packet. For doing this, a sync pulse FIFO must be added at the top level.
