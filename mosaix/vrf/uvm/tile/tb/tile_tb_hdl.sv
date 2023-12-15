@@ -1,9 +1,9 @@
-`ifndef _RSU_TB_HDL__SV
-`define _RSU_TB_HDL__SV
-module rsu_tb_hdl #(
-    rsu_tb_if tb_if
+`ifndef _TILE_TB_HDL__SV
+`define _TILE_TB_HDL__SV
+module tile_tb_hdl #(
+    tile_tb_if tb_if
 );
-rsu dut (
+tile dut (
     .t_sbb_addr_p_i              (tb_if.t_sbb_addr_p_i              ),
     .t_sbb_addr_n_i              (tb_if.t_sbb_addr_n_i              ),
     .t_sbb_addr_p_o              (tb_if.t_sbb_addr_p_o              ),

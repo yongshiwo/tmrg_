@@ -1,10 +1,10 @@
-`ifndef _RSU_TB_HVL__SV
-`define _RSU_TB_HVL__SV
-module rsu_tb_hvl (
-    rsu_tb_if tb_if
+`ifndef _TILE_TB_HVL__SV
+`define _TILE_TB_HVL__SV
+module tile_tb_hvl (
+    tile_tb_if tb_if
 );
     import uvm_pkg::*;
-    import rsu_env_pkg::*;
+    import tile_env_pkg::*;
     `include "uvm_macros.svh"
 
 
@@ -19,8 +19,8 @@ module rsu_tb_hvl (
     ) sc_ti (sc_if);
 
     //Reset and sync
-    rsu_gpio_if gpio_if();
-    initial uvm_config_db#(virtual rsu_gpio_if)::set(null, ENV_PATH, "gpio_if", gpio_if);
+    tile_gpio_if gpio_if();
+    initial uvm_config_db#(virtual tile_gpio_if)::set(null, ENV_PATH, "gpio_if", gpio_if);
 
     if(IS_ACTIVE) begin:CONNECTIONS_ACTIVE
         assign tb_if.t_sbb_addr_n_i       = ~tb_if.t_sbb_addr_p_i;

@@ -1,10 +1,10 @@
-`ifndef _RSU_ALIVE_TEST__SV
-`define _RSU_ALIVE_TEST__SV
+`ifndef _TILE_ALIVE_TEST__SV
+`define _TILE_ALIVE_TEST__SV
 
-class rsu_alive_test_seq extends rsu_base_test_seq;
-    `uvm_object_utils(rsu_alive_test_seq)
+class tile_alive_test_seq extends tile_base_test_seq;
+    `uvm_object_utils(tile_alive_test_seq)
 
-    function new(string name = "rsu_alive_test_seq");
+    function new(string name = "tile_alive_test_seq");
         super.new(name);
     endfunction
 
@@ -47,17 +47,17 @@ class rsu_alive_test_seq extends rsu_base_test_seq;
 
 endclass
 
-class rsu_alive_test extends rsu_base_test;
-    `uvm_component_utils(rsu_alive_test)
+class tile_alive_test extends tile_base_test;
+    `uvm_component_utils(tile_alive_test)
 
-    function new(string name="rsu_alive_test", uvm_component parent);
+    function new(string name="tile_alive_test", uvm_component parent);
         super.new(name, parent);
     endfunction
 
     virtual task run_phase(uvm_phase phase);
         phase.raise_objection(this, "test");
         begin
-            rsu_alive_test_seq seq = rsu_alive_test_seq::type_id::create("seq");
+            tile_alive_test_seq seq = tile_alive_test_seq::type_id::create("seq");
             assert(seq.randomize());
             seq.start(env.vsqr);
         end

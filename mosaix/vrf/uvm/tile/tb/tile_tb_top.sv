@@ -1,6 +1,6 @@
-`ifndef _RSU_TB_TOP__SV
-`define _RSU_TB_TOP__SV
-module rsu_tb_top;
+`ifndef _TILE_TB_TOP__SV
+`define _TILE_TB_TOP__SV
+module tile_tb_top;
     import uvm_pkg::*;
     `include "uvm_macros.svh"
 
@@ -13,9 +13,9 @@ module rsu_tb_top;
     parameter int DColRowAddrBitW    = $clog2(NumberOfRows) + 1;
     parameter int SColRowAddrBitW    = $clog2(NumberOfRows);
 
-    rsu_tb_if  tb_if();
+    tile_tb_if  tb_if();
 
-    rsu_tb_hdl #(
+    tile_tb_hdl #(
         .SensorTileIndex    (SensorTileIndex    ),
         .Top1Bottom0        (Top1Bottom0        ),
         .FifoDepth          (FifoDepth          ),
@@ -26,7 +26,7 @@ module rsu_tb_top;
         .SColRowAddrBitW    (SColRowAddrBitW    )
     )tb_hdl(tb_if);
 
-    rsu_tb_hvl #(
+    tile_tb_hvl #(
         .SensorTileIndex    (SensorTileIndex    ),
         .Top1Bottom0        (Top1Bottom0        ),
         .FifoDepth          (FifoDepth          ),

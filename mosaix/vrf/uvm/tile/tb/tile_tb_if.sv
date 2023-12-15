@@ -1,6 +1,6 @@
-`ifndef _RSU_TB_IF__SV
-`define _RSU_TB_IF__SV
-interface rsu_tb_if;
+`ifndef _TILE_TB_IF__SV
+`define _TILE_TB_IF__SV
+interface tile_tb_if;
     logic [4:0]     t_sbb_addr_p_i;                 // static addr;     from the sbb on the left
     logic [4:0]     t_sbb_addr_n_i;                 // static addr;     from the sbb on the left
     logic [4:0]     t_sbb_addr_p_o;                 // static addr + 1; to the sbb on the right

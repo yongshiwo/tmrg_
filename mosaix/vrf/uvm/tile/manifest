@@ -1,18 +1,18 @@
 """
-RSU UVM env
+TILE UVM env
 """
 from tmake import env, test
 
 env(
-    name        = "rsu_uvm_env",
-    desc        = "RSU UVM Env that is reusable in MOSAIX",
+    name        = "tile_uvm_env",
+    desc        = "TILE UVM Env that is reusable in MOSAIX",
     includes    = [
     ],
     vrf_files   = [
-        "env/rsu_env_pkg.sv",
-        "tb/rsu_tb_if.sv",
-        "tb/rsu_gpio_if.sv",
-        "tb/rsu_tb_hvl.sv",
+        "env/tile_env_pkg.sv",
+        "tb/tile_tb_if.sv",
+        "tb/tile_gpio_if.sv",
+        "tb/tile_tb_hvl.sv",
     ],
     vrf_incdirs = [
         "env",
@@ -21,21 +21,21 @@ env(
 )
 
 env(
-    name            = "rsu_uvm_top",
-    desc            = "tmake Env for RSU uvm tests",
+    name            = "tile_uvm_top",
+    desc            = "tmake Env for TILE uvm tests",
     default_sim     = "xcelium",
     vrf_framework   = "uvm",
-    target          = "rsu_rtl",
+    target          = "tile_rtl",
     includes        = [
-        "rsu_uvm_env",
+        "tile_uvm_env",
         "slow_control_uvc",
         "clk_gen_uvc",
         "toolbox",
     ],
     vrf_files       = [
-        "tests/rsu_tests_pkg.sv",
-        "tb/rsu_tb_hdl.sv",
-        "tb/rsu_tb_top.sv",
+        "tests/tile_tests_pkg.sv",
+        "tb/tile_tb_hdl.sv",
+        "tb/tile_tb_top.sv",
     ],
     vrf_incdirs     = [
         "tests",
@@ -45,10 +45,10 @@ env(
             "-access +rw",
             "-64bit",
             "-uvmhome CDNS-1.2",
-            "-top rsu_env_pkg",
-            "-top rsu_tests_pkg",
+            "-top tile_env_pkg",
+            "-top tile_tests_pkg",
             "-top uvm_pkg",
-            "-top rsu_tb_top",
+            "-top tile_tb_top",
         ],
     },
     vrf_defines     = [
@@ -59,6 +59,6 @@ env(
 
 test(
     name                = "AliveTest",
-    includes            = ["rsu_uvm_top"],
-    vrf_framework_top   = "rsu_alive_test",
+    includes            = ["tile_uvm_top"],
+    vrf_framework_top   = "tile_alive_test",
 )
