@@ -148,9 +148,11 @@ In the TRU, 3 FSM types are used. These FSM are:
 
 The process of reading the pixel matrix into the region FIFOs is managed by the *sync_pulse_generator* and the *integration_sm*.
 
-The *sync_pulse_generator* receive the sync pulse from the out-chip services and generates the WINDOW_MARK to delimitate the integration windows. Internally, the signal TIMEBASE is used as a 24 bits counter which resets every time the sync pulse is received. When the TIMEBASE reaches a certain configurable value (TIMEBASE == n) the WINDOW_MARK signal is fired. If no sync pulse is received, the TIMEBASE counter continues counting until overeflow, moment in which will stop.
+The *sync_pulse_generator* receives the sync pulse from the out-chip services and generates the WINDOW_MARK to delimitate the integration windows. Internally, the signal TIMEBASE is used as a 24-bit counter which resets every time the sync pulse is received. When the TIMEBASE reaches a certain configurable value (TIMEBASE == n) the WINDOW_MARK signal is fired. If no sync pulse is received, the TIMEBASE counter continues counting until overflow, when will stop.
 
-The *integration_sm* receives the WINDOW_MARK signal
+The *integration_sm* receives WINDOW_MARK from the *sync_pulse_generator* and propagates it to the pixel matrix. The *integration_sm* needs to check if the pixel matrix is busy with the previous frame to decide if it has to send a FRAME or a FRAME_DROP. Note that FRAME and FRAME_DROP are not sent immediately after the integration window due to the behavior of the digital pixel (more info in the digital pixel section of the specs).
+
+A waveform showing the digital pixel together with the *sync_pulse_generator* and the *integration_sm* is:
 
 ```wavedrom
 { signal: [
@@ -183,7 +185,6 @@ The *integration_sm* receives the WINDOW_MARK signal
 
   }
 ```
-Initially, the signals
 
 ### Sync pulse acknowledgement when dropping packets
 
