@@ -78,7 +78,6 @@ nav:
         - sc_phy: specs/specs_slow_control_phy.md
         - sc_endpoint: specs/specs_slow_control_sc_endpoint.md
       - Power Management Interface:
-        - pm_phy: specs/specs_slow_control_pm_phy.md
         - pm_endpoint: specs/specs_slow_control_pm_endpoint.md
         - pm_mc: specs/specs_slow_control_pm_mc.md
         - pm_sc: specs/specs_slow_control_pm_sc.md
