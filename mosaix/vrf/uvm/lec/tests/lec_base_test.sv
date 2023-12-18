@@ -3,15 +3,14 @@
 
 class lec_base_test_seq extends lec_base_seq;
     `uvm_object_utils(lec_base_test_seq)
+    rand lec_boot_seq boot_seq;
 
     function new(string name = "lec_base_test_seq");
         super.new(name);
+        boot_seq = lec_boot_seq::type_id::create("boot_seq");
     endfunction
 
     task boot();
-        lec_boot_seq boot_seq;
-        boot_seq = lec_boot_seq::type_id::create("boot_seq");
-        if(!boot_seq.randomize()) `uvm_fatal("RAND_ERR", "Randomization of boot sequence failed!")
         boot_seq.start(p_sequencer);
     endtask
 
