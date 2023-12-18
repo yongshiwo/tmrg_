@@ -152,6 +152,13 @@ tests = {
             "simulator_options": {},
             "info": "LEC AliveTest (UVM) - only checks elaboration of UVM content",
         },
+        {
+            "dir": "mosaix",
+            "cmd": "tmake -t ReadoutAliveTest lec_rtl-vrf",
+            "supported_simulators": ["xcelium"],
+            "simulator_options": {},
+            "info": "LEC ReadoutAliveTest (UVM) - checks if LEC uplink BFM can lock",
+        },
         # {
         #    "dir": "mosaix",
         #    "cmd": "tmake -t RandRegTest mosaixRtl-vrf",
