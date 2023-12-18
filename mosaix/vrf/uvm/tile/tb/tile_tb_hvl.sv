@@ -1,6 +1,9 @@
 `ifndef _TILE_TB_HVL__SV
 `define _TILE_TB_HVL__SV
-module tile_tb_hvl (
+module tile_tb_hvl #(
+    parameter string ENV_PATH = "*",
+    parameter bit IS_ACTIVE = 1'b0
+)(
     tile_tb_if tb_if
 );
     import uvm_pkg::*;

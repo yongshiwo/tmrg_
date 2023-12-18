@@ -25,7 +25,7 @@ env(
     desc            = "tmake Env for TILE uvm tests",
     default_sim     = "xcelium",
     vrf_framework   = "uvm",
-    target          = "tile_rtl",
+    target          = "sensor_tile_rtl",
     includes        = [
         "tile_uvm_env",
         "slow_control_uvc",
