@@ -8,9 +8,10 @@ The high-level architecture of the sc_phy block is depicted in the block diagram
 ![](./figures/slow_control/sc_phy_bd.png)
 
 while the following table shows the input and outputs signals of the sc_phy along with their description.
-| Signals   | Direction | Description                                                                                                                                                                      |
-| --------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| clk_160_i | Input     | Fast global clock                                                                                                                                                                |
+
+| Signals   | Direction | Description  |
+| --------- | --------- |-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| clk_160_i | Input     | Fast global clock                                                                             |
 | wr_i  | Input     | Serial write input (manchester encoded). Multiple data rates are supported (baseline @ 2.5MHz)                                                                                   |
 | rd_i      | Input     | Serial read input, non-return-to-zero (nrz) data (i.e., not manchester encoded) from endpoints. Those data should be aligned with the fast clock (i.e., clk_160_i)                                                                |
 | clk_2.5_o | Output    | The generated slow clock @ 2.5MHz (clock frequency changes along with the input data rate (i.e., when the user changes data transition rate, the output slow clock will follow). |
