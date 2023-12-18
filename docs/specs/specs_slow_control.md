@@ -10,13 +10,14 @@ Slow control consists of two independent interfaces:
 
 Although independent, those interfaces are expected to have similar slow control protocol and architecture with different address spaces to the user.
 
-The block diagram [below](fig-slow_control_db) depicts a brief overview of the slow_control_pm and slow_control_sc interfaces (for the sake of simplicity, the presented architecture does not accurately represent mosaix's architecture).
+The block diagram [below](@fig:slow_control_bd) depicts a brief overview of the slow_control_pm and slow_control_sc interfaces (for the sake of simplicity, the presented architecture does not accurately represent mosaix's architecture).
 
- ![Block Diagram](./figures/slow_control/slow_control_bd-slow_control_bd.png){fig-slow_control_db}
+ ![Block Diagram](./figures/slow_control/slow_control_bd-slow_control_bd.png){#fig:slow_control_bd}
  *Slow control block diagram. slow_control_pm is highlighted in red while slow_control_sc in green*
 
-# Protocol
-##
+- [ ] find out how to cross-reference figures and tables when using mkdocs.
+
+## Protocol
 Slow control in mosaix is a serial protocol consisting of two protocol layers:
 
 
@@ -59,16 +60,10 @@ Table below shows example WRITE, READ and READ-response transactions:
 | READ-response    | Output of the ASIC | 4'b1010 | 2'b10 | Register address as specified in the corresponding READ transaction | Value of the register                              |
 
 The following figure visualizes the supported READ and WRITE operations.
-![This is the caption](./figures/slow_control/trans_format.png){#fig:label}
-See figure @fig:label
-
-<figure markdown>
-  ![Image title](./figures/slow_control/trans_format.png)
-  <figcaption>Image caption</figcaption>
-</figure>
+![](./figures/slow_control/trans_format.png){#fig:slow_control_trans}
+*The supported WRITE and READ transactions*
 
 ### Physical Layer
-
 Transactions are always transmitted in MSB first order over the serial link. Bits of the slow control inputs (pm_wr_i, sc_wr_i) and outputs are encoded using Manchester code.
 
 Manchester coding is utilized to communicate with the outer world. Therefore, the binary data received (i.e., wr_i) and sent (i.e., rd_o) off-chip are not transmitted as nrz, but they follow the manchester coding technique explained below:
@@ -79,15 +74,14 @@ Manchester coding is utilized to communicate with the outer world. Therefore, th
 Slow_control_sc and slow_control_pm IOs to the ASIC are CLPS (CERN Low Power Signalling) compliant.
 
 ## Address space
+Since power management and core slow control interfaces are independent, they present two independent address spaces to the user. Address space is word addressable. Word size for PM space is 1 byte and word size for SC space is 2 bytes. Note that not all addresses within the address space are accessible.
 
-Since power management and core slow control interfaces are independent, they present two independent address spaces to the user. Address space is word addressable. Word size for PM space is 1 byte and word size for SC space is 2 bytes.
-
-- [ ] add a figure that summarizes slow_control_pm and slow_control_sc address maps. Note that not all addresses within the address space are accessible.
+- [ ] add a figure that summarizes slow_control_pm and slow_control_sc address maps.
 
 In what follows, the architecture of the slow_control_pm and slow_control_sc interfaces are described in a more detailed way.
 
-# Slow control core interface (slow_control_sc)
-As shown in the slow control block diagram @fig-slow_control_db, the user sends data to a block at physical layer (i.e., SC_PHY) which is placed at left end cap. Then, SC_PHY block transmits the received data/command to the proper endpoint (SC_ENDPOINT) and receives back the response from the endpoints. Please refer to https://mosaixdoc.docs.cern.ch/master/specs/specs_slow_control_phy/ for implementation details on the SC_PHY block.
+## Slow control core interface (slow_control_sc)
+As shown in the slow control block diagram @fig-slow_control_db, the user sends data to a block at physical layer (i.e., SC_PHY) which is placed at left end cap. Then, SC_PHY block transmits the received data/command to the proper endpoint (SC_ENDPOINT) and receives back the response from the endpoints. Please refer to [Slow Control PHY](specs_slow_control_phy) for implementation details on the SC_PHY block.
 
 ***SC_PHY:*** block receives write input (manchester encoded) data from the outer world with a slow rate (at 10 Mbps). This rate is fixed and cannot be changed.
 
@@ -101,14 +95,18 @@ After aligning the manchester encoded data with the slow clock, the next step is
 
 ![](./figures/slow_control/rst_sync.png)
 
+*Reset synchronizer: asynchronous set, synchronous released set.*
+
 ***SC_ENDPOINT:*** block is fed by SC_PHY. It is responsible for: 1) deserializing the data from SC_PHY, 2) writing/reading the target register, 3) receiving the read data from the target register, 4) serializing those data, and 5) sending the response back to SC_PHY. The block diagram of SC_ENDPOINT is illustrated below:
 ![](./figures/slow_control/sc_endpoint_bd.png)
-Please refer to https://mosaixdoc.docs.cern.ch/44-provide-doc-for-slow-control/specs/specs_slow_control_sc_endpoint/ for implementation details.
+*Interaction between SC_PHY and SC_ENDPOINT*
 
-Moreover, SC_PHY receives the response from the endpoints, encodes them, and sends the corresponding data to the user off-chip. Implementation details on SC_PHY can be found here: https://mosaixdoc.docs.cern.ch/master/specs/specs_slow_control_phy/
+Please refer to [Slow Control SC_ENDPOINT](specs_slow_control_sc_endpoint) for implementation details.
+
+Moreover, SC_PHY receives the response from the endpoints, encodes them (using Manchester coding), and sends the corresponding data to the user off-chip.
 
 
-# Slow control power management interface (slow_control_pm)
+## Slow control power management interface (slow_control_pm)
 slow_control_pm is used to configure/monitor the following:
 - switches on the tiles
 - SBB
@@ -119,6 +117,7 @@ slow_control_pm is used to configure/monitor the following:
  The power management slow control interface follows a different approach than the slow_control_sc. In particular, there are several endpoints (PM_ENDPOINT) in the LEC responsible for configuring i) the special, power-up registers, ii) ADC monitoring registers. Additionally, there are 2 power management main controllers (PM_MC), placed in the LEC, which propagate the write data to the power management secondary controllers (PM_SC) in the tiles for configuring i) SBB, ii) power switches, and iii) analog monitoring in the unit bias. This is achieved through a daisy chaining method where PM_SCs are connected in series. This is illustrated in the following block diagram.
 
 ![](./figures/slow_control/slow_control_pm_bd.png)
+*Daisy chaining connection across PM_MC in the LEC and PM_SCs in the tiles*
 
 slow_control_pm architecture follows some consecutive steps, which are described in the following paragraphs.
 
@@ -136,10 +135,8 @@ slow_control_pm architecture follows some consecutive steps, which are described
 
 ***PM_PHY*** block's architecture in the write-related part (receiving data offchip) is similar to what explained above for the sc_phy. The first goal of this block is to recover clock and data from the manchester encoded data received by the user offchip. Then, PM_PHY configures some special registers at LEC through the PM_ENDPOINTs.
 
-***PM_ENDPOINT*** receives write data from PM_PHY and configures the special power management registers on the LEC. Then, it sends the appropriate data to the PM_MC. PM_ENDPOINT is also responsible for storing the readback word received by PM_SCs on the tiles.
+***PM_ENDPOINT*** receives write data from PM_PHY and configures the special power management registers on the LEC. Then, it sends the appropriate data to the PM_MC. PM_ENDPOINT is also responsible for storing the readback word received by PM_SCs on the tiles. Implementation of this block is similar with the one described in the [SC_ENDPOINT](specs_slow_control_sc_endpoint).
 
-***PM_MC:*** block receives the response from the PM_ENDPOINT and configures/monitors the target switches in the tiles. PM_MC drives the daisy chaining connection across the secondary controllers in the tiles. Further, it receives the read data from the the tiles and send those data to the PM_ENDPOINT. Implementation details on PM_MC can be found here:
-https://mosaixdoc.docs.cern.ch/master/specs/specs_slow_control_pm_mc/
+***PM_MC:*** block receives the response from the PM_ENDPOINT and configures/monitors the target switches in the tiles. PM_MC drives the daisy chaining connection across the secondary controllers in the tiles. Further, it receives the read data from the the tiles and send those data to the PM_ENDPOINT. Implementation details on PM_MC can be found [here](specs_slow_control_pm_mc).
 
-***PM_SC:*** block is used to configure switches, analog monitoring and SBB on the tiles. There are several PM_SCs blocks across the tiles connected through a serial type daisy-chain arrangement. Implementation details on PM_SC can be found here:
-https://mosaixdoc.docs.cern.ch/master/specs/specs_slow_control_pm_sc/
+***PM_SC:*** block is used to configure switches, analog monitoring and SBB on the tiles. There are several PM_SCs blocks across the tiles connected through a serial type daisy-chain arrangement. Implementation details on PM_SC can be found [here](specs_slow_control_pm_sc).
