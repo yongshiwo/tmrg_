@@ -3,13 +3,13 @@ Left endcap UVM env
 """
 from tmake import env, test, load
 
-load("uvcs/lpgbt_rx_uvc")
+load("tb/lec_uplink_bfm")
 
 env(
     name        = "lec_uvm_env",
     desc        = "LEC UVM Env that is reusable in MOSAIX",
     includes    = [
-        "lpgbt_rx_uvc",
+        "lec_uplink_bfm",
     ],
     vrf_files   = [
         "../../../../slow_control/vrf/uvm/gen/sc_lec_regs_pkg.sv",
@@ -54,13 +54,15 @@ env(
             "-top lec_tests_pkg",
             "-top uvm_pkg",
             "-top lec_tb_top",
+            "-notimingchecks", #Must be removed for GL simulations
         ],
     },
     vrf_defines     = [
         "NTC",
         "RECREM",
         "UVM_REG_DATA_WIDTH=16",
-        "UVM_REG_ADDR_WIDTH=16"
+        "UVM_REG_ADDR_WIDTH=16",
+        "FUNCTIONAL",
     ],
 )
 
@@ -74,4 +76,10 @@ test(
     name                = "SlowControlAliveTest",
     includes            = ["lec_uvm_top"],
     vrf_framework_top   = "lec_slow_control_alive_test",
+)
+
+test(
+    name                = "ReadoutAliveTest",
+    includes            = ["lec_uvm_top"],
+    vrf_framework_top   = "lec_readout_alive_test",
 )
