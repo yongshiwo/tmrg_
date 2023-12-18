@@ -5,6 +5,7 @@
 Mosaix's configuration and monitoring registers will be accessed through a two-wire (one input and one output), serial communication protocol, namely slow control.
 
 Slow control consists of two independent interfaces:
+
  - Power Management (slow_control_pm)
  - Core slow control (slow_control_sc)
 
