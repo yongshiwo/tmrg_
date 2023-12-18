@@ -10,9 +10,10 @@ Slow control consists of two independent interfaces:
 
 Although independent, those interfaces are expected to have similar slow control protocol and architecture with different address spaces to the user.
 
-The block diagram below depicts a brief overview of the slow_control_pm and slow_control_sc interfaces (for the sake of simplicity, the presented architecture does not accurately represent mosaix's architecture).
+The block diagram [below](fig-slow_control_db) depicts a brief overview of the slow_control_pm and slow_control_sc interfaces (for the sake of simplicity, the presented architecture does not accurately represent mosaix's architecture).
 
- ![Slow control block diagram. slow_control_pm is highlighted in red while slow_control_sc in green](./figures/slow_control/slow_control_bd-slow_control_bd.png){#fig-slow_control_db}
+ ![Block Diagram](./figures/slow_control/slow_control_bd-slow_control_bd.png){fig-slow_control_db}
+ *Slow control block diagram. slow_control_pm is highlighted in red while slow_control_sc in green*
 
 # Protocol
 ##
@@ -58,7 +59,13 @@ Table below shows example WRITE, READ and READ-response transactions:
 | READ-response    | Output of the ASIC | 4'b1010 | 2'b10 | Register address as specified in the corresponding READ transaction | Value of the register                              |
 
 The following figure visualizes the supported READ and WRITE operations.
-![](./figures/slow_control/trans_format.png)
+![This is the caption](./figures/slow_control/trans_format.png){#fig:label}
+See figure @fig:label
+
+<figure markdown>
+  ![Image title](./figures/slow_control/trans_format.png)
+  <figcaption>Image caption</figcaption>
+</figure>
 
 ### Physical Layer
 
