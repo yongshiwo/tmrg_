@@ -3,6 +3,9 @@
 
 # pylint: disable=line-too-long, unspecified-encoding
 
+# Rendering
+NR_DIGITS = 4
+
 # General dimensions
 RSU_W = 21666.0
 RSU_H = 19564.0
@@ -66,18 +69,43 @@ AREA_SENSITIVE_MATRIX = MATRIX_SENSITIVE_W * (
 )  # the area underneath the matrix can be made sensitive
 SENSITIVE_RSU_PERC = 100 * (12 * AREA_SENSITIVE_MATRIX) / AREA_RSU
 
+# Isolation blocks ; 20231219
+ISO_UBIAS_MATRIX_H = 5  # isolation between unit bias and matrix
+ISO_UBIAS_MATRIX_W = PIXEL_MATRIX_BLOCK_W  # isolation between unit bias and matrix
+ISO_MATRIX_PERIPHERY_H = 5  # isolation between and matrix and periphery
+ISO_MATRIX_PERIPHERY_W = (
+    PIXEL_MATRIX_BLOCK_W  # isolation between and matrix and periphery
+)
+
 # Left over space
-LEFTOVER_SPACE_PER_TILE_H = TILE_H - (PERIPHERY_H + PIXEL_MATRIX_BLOCK_H + BIASING_H)
+LEFTOVER_SPACE_PER_TILE_H = TILE_H - (
+    PERIPHERY_H
+    + PIXEL_MATRIX_BLOCK_H
+    + BIASING_H
+    + ISO_UBIAS_MATRIX_H
+    + ISO_MATRIX_PERIPHERY_H
+)
 LEFTOVER_SPACE_PER_TILE_W = TILE_W - (PIXEL_MATRIX_BLOCK_W + POWER_SWITCHES_W)
 
 LEFTOVER_SPACE_PER_RSU_H = RSU_H - (
-    2 * PERIPHERY_H + 2 * PIXEL_MATRIX_BLOCK_H + 2 * BIASING_H
+    2 * PERIPHERY_H
+    + 2 * PIXEL_MATRIX_BLOCK_H
+    + 2 * BIASING_H
+    + 2 * ISO_UBIAS_MATRIX_H
+    + 2 * ISO_MATRIX_PERIPHERY_H
 )
 LEFTOVER_SPACE_PER_RSU_W = RSU_W - (
     6 * PIXEL_MATRIX_BLOCK_W + 6 * POWER_SWITCHES_W + 2 * SBB_W
 )
 
-NR_DIGITS = 4
+# Block correction, accounting with leftover spacing
+SBB_W_CORR = (
+    SBB_W + LEFTOVER_SPACE_PER_RSU_W / 2
+)  # allocate remainder of spacing to the ssb; this includes necessary isolations
+
+PERIPHERY_TOP_H_CORR = PERIPHERY_TOP_H + LEFTOVER_SPACE_PER_RSU_H / 2
+PERIPHERY_H_CORR = PERIPHERY_TOP_H_CORR + PERIPHERY_BOT_H
+
 
 out_str = [
     "MOSAIX floorplan dimensions",
@@ -114,10 +142,18 @@ out_str = [
     f"\n# AREA_RSU                            : '{round(AREA_RSU,NR_DIGITS)}'",
     f"\n# AREA_SENSITIVE_MATRIX               : '{round(AREA_SENSITIVE_MATRIX,NR_DIGITS)}'",
     f"\n# SENSITIVE_RSU_PERC                  : '{round(SENSITIVE_RSU_PERC,NR_DIGITS)}'",
+    f"\n# ISO_UBIAS_MATRIX_H                  : '{round(ISO_UBIAS_MATRIX_H,NR_DIGITS)}'",
+    f"\n# ISO_UBIAS_MATRIX_W                  : '{round(ISO_UBIAS_MATRIX_W,NR_DIGITS)}'",
+    f"\n# ISO_MATRIX_PERIPHERY_H              : '{round(ISO_MATRIX_PERIPHERY_H,NR_DIGITS)}'",
+    f"\n# ISO_MATRIX_PERIPHERY_W              : '{round(ISO_MATRIX_PERIPHERY_W,NR_DIGITS)}'",
     f"\n# LEFTOVER_SPACE_PER_TILE_H           : '{round(LEFTOVER_SPACE_PER_TILE_H,NR_DIGITS)}'",
     f"\n# LEFTOVER_SPACE_PER_TILE_W           : '{round(LEFTOVER_SPACE_PER_TILE_W,NR_DIGITS)}'",
     f"\n# LEFTOVER_SPACE_PER_RSU_H            : '{round(LEFTOVER_SPACE_PER_RSU_H,NR_DIGITS)}'",
     f"\n# LEFTOVER_SPACE_PER_RSU_W            : '{round(LEFTOVER_SPACE_PER_RSU_W,NR_DIGITS)}'",
+    "\n==========================================",
+    f"\n# SBB_W_CORR                          : '{round(SBB_W_CORR,NR_DIGITS)}'",
+    f"\n# PERIPHERY_TOP_H_CORR                : '{round(PERIPHERY_TOP_H_CORR,NR_DIGITS)}'",
+    f"\n# PERIPHERY_H_CORR                    : '{round(PERIPHERY_H_CORR,NR_DIGITS)}'",
 ]
 
 
