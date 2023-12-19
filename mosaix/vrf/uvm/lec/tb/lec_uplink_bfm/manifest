@@ -30,6 +30,8 @@ env (
         "sv/lpgbt_data_path/lpgbt_rx_frame_recovery.sv",
         "sv/lpgbt_data_path/lpgbt_data_path.sv",
 
+        "sv/lec_uplink_pkg.sv",
+        "sv/lec_uplink_if.sv",
         "sv/lec_uplink_bfm.sv",
     ],
     vrf_incdirs = [

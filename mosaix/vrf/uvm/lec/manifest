@@ -14,9 +14,7 @@ env(
     vrf_files   = [
         "../../../../slow_control/vrf/uvm/gen/sc_lec_regs_pkg.sv",
         "env/lec_env_pkg.sv",
-        "tb/lec_tb_if.sv",
-        "tb/lec_gpio_if.sv",
-        "tb/lec_tb_hvl.sv",
+        "tb/lec_ti.sv",
     ],
     vrf_incdirs = [
         "env",
@@ -37,9 +35,8 @@ env(
     ],
     vrf_files       = [
         "tests/lec_tests_pkg.sv",
-        "tb/lec_tb_hdl.sv",
-        "tb/lec_tb_top.sv",
-        "tb/lec_serial_driver.sv",
+        "tb/lec_gpio_if.sv",
+        "tb/lec_tb.sv",
     ],
     vrf_incdirs     = [
         "tests",
@@ -52,7 +49,7 @@ env(
             "-top lec_env_pkg",
             "-top lec_tests_pkg",
             "-top uvm_pkg",
-            "-top lec_tb_top",
+            "-top lec_tb",
             "-notimingchecks", #Must be removed for GL simulations
         ],
     },

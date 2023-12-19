@@ -10,6 +10,8 @@ module tile_tb;
     slow_control_if sc_if();
     //TODO: Add readout interface
 
+    assign sc_if.clk = clk_if.clk[TILE_CLK_SC];
+
     initial begin
         uvm_config_db#(virtual tile_gpio_if)::set(null, "uvm_test_top.env", "gpio_if", gpio_if);
         uvm_config_db#(virtual clk_gen_if)::set(null, "uvm_test_top.env.clk_agent", "vif", clk_if);

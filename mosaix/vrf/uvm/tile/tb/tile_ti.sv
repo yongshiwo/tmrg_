@@ -6,10 +6,6 @@ module tile_ti #(
 )(
     slow_control_if sc_if
 );
-    import uvm_pkg::*;
-    import tile_env_pkg::*;
-    `include "uvm_macros.svh"
-
     slow_control_ti #(
         .PATH({ENV_PATH,".sc_agent"}),
         .REG_ADDR_WIDTH(7),
