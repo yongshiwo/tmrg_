@@ -2,7 +2,7 @@
 `define _TILE_TI__SV
 module tile_ti #(
     parameter string ENV_PATH = "uvm_test_top.env",
-    parameter bit IS_ACTIVE = 1'b0
+    parameter bit IS_ACTIVE = 1'b1
 )(
     slow_control_if sc_if
 );

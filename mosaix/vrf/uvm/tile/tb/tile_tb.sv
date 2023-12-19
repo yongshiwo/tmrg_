@@ -36,7 +36,7 @@ module tile_tb;
         .sbb_tx_data_p_o    (),                             // 160 Mbps readout line
         .sbb_tx_data_n_o    (),                             // 160 Mbps readout line
 
-        //These interfaces are not tested at sensor tile level
+        //These interfaces are not tested at sensor tile level and therefore not connected
         .pm_en_switch_i(),
         .ubias_mon_tile_sel_i(),
         .ubias_mon_curr_sel_i(),

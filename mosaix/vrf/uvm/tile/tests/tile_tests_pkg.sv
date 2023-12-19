@@ -7,5 +7,6 @@ package tile_tests_pkg;
 
     `include "tile_base_test.sv"
     `include "tile_alive_test.sv"
+    `include "tile_sc_alive_test.sv"
 
 endpackage
