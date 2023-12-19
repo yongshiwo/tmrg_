@@ -2,9 +2,9 @@
 `define _TILE_VSQR__SV
 class tile_vsqr extends uvm_sequencer;
 
-    slow_control_sequencer sc_sqr;
-    clk_gen_uvc_sequencer  clk_sqr;
-    virtual tile_gpio_if   gpio_if;
+    slow_control_sequencer  sc_sqr;
+    clk_gen_sequencer       clk_sqr;
+    virtual tile_gpio_if    gpio_if;
 
     `uvm_sequencer_utils(tile_vsqr)
 

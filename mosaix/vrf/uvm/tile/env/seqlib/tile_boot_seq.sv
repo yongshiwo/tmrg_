@@ -2,8 +2,6 @@
 `define _TILE_BOOT_SEQ__SV
 class tile_boot_seq extends tile_base_seq;
 
-    int clk_period_ps = 3124;
-    int clk_jitter_ps = 50;
     int reset_propogation_time_ns = 1500;
 
     `uvm_object_utils(tile_boot_seq)
@@ -12,16 +10,16 @@ class tile_boot_seq extends tile_base_seq;
         super.new(name);
     endfunction
 
-    task clk_start();
-        clk_gen_uvc_sequence_start clk_seq;
-        clk_seq = clk_gen_uvc_sequence_start::type_id::create("clk_seq");
-        clk_seq.item.c_default.constraint_mode(0);
-        assert(clk_seq.randomize with {
-            item.period == clk_period_ps;
-            item.max_jitter == clk_jitter_ps;
-            item.phase == 0;
-        });
-        clk_seq.start(p_sequencer.clk_sqr);
+
+    task start_clk(tile_clk_idx_e clk, int freq_mhz, int jitter, int phase);
+        clk_gen_sequence_start seq;
+
+        seq = clk_gen_sequence_start::type_id::create("seq");
+        seq.clk_name    = clk.name();
+        seq.clk_ratio   = 160/freq_mhz;
+        seq.clk_jitter  = jitter;
+        seq.clk_phase   = phase;
+        seq.start(p_sequencer.clk_sqr);
     endtask
 
     task reset();
@@ -37,7 +35,8 @@ class tile_boot_seq extends tile_base_seq;
 
     task body();
         fork
-            clk_start();
+            start_clk(.clk(TILE_CLK_160M), .freq_mhz(160), .jitter(5), .phase(0));
+            start_clk(.clk(  TILE_CLK_SC), .freq_mhz( 10), .jitter(0), .phase(0));
             reset();
         join
         slow_control_init();

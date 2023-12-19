@@ -10,9 +10,7 @@ env(
     ],
     vrf_files   = [
         "env/tile_env_pkg.sv",
-        "tb/tile_tb_if.sv",
-        "tb/tile_gpio_if.sv",
-        "tb/tile_tb_hvl.sv",
+        "tb/tile_ti.sv",
     ],
     vrf_incdirs = [
         "env",
@@ -30,12 +28,11 @@ env(
         "tile_uvm_env",
         "slow_control_uvc",
         "clk_gen_uvc",
-        "toolbox",
     ],
     vrf_files       = [
         "tests/tile_tests_pkg.sv",
-        "tb/tile_tb_hdl.sv",
-        "tb/tile_tb_top.sv",
+        "tb/tile_gpio_if.sv",
+        "tb/tile_tb.sv",
     ],
     vrf_incdirs     = [
         "tests",
@@ -48,7 +45,7 @@ env(
             "-top tile_env_pkg",
             "-top tile_tests_pkg",
             "-top uvm_pkg",
-            "-top tile_tb_top",
+            "-top tile_tb",
         ],
     },
     vrf_defines     = [
