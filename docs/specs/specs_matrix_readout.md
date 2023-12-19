@@ -84,7 +84,7 @@ packetdiag {
 
 ### Errors
 
-In the eventuality of an error (Frames dropped, overflow in frame FIFO...), a Readout_Status will be send after the Tile_Trailer.
+In the eventuality of an error (overflow in sync pulse FIFO...), a Readout_Status will be send after the Tile_Trailer.
 
 
 ```packetdiag
@@ -125,21 +125,21 @@ Tile header was requested to allocate the tile address. The impact in performanc
 Every 2^11 = 2048 sync pulses, a Readout status will be send by all the tiles readout.
 
 
-## TRU top module (inputs/outputs)
-The Readout process has the following pin-out:
+## TRU (Top Readout Unit)
+The TRU top module has the following in-out signals:
     ![](./figures/readout_periphery/TRU_top.png)
+
+The TRU TRU diagram is:
+    ![](./figures/readout_periphery/Readout_FSM_block_diagram.png)
 
 ## FSM specifications
 
-The diagram of the readout process can be seen in:
-    ![](./figures/readout_periphery/Readout_FSM_block_diagram.png)
-
-In this diagram, 3 FSM types can be seen. These FSM are:
-    - RRU_sm: In charge of reading the matrix and writing to the FIFO.
+In the TRU, 3 FSM types are used. These FSM are:
+    - RRU_sm (Region Readout Unit FSM): In charge of reading the matrix and writing to the region FIFO.
        ![](./figures/readout_periphery/RRU_SM.png)
-    - frame_sm: In charge of coordinating the 3 RRU_sm. It will be in charge of the dropped frame counters, it will order the RRU_sm to load the new frame, to load a frame_lost...
+    - Integration_sm: In charge of coordinating the 3 RRU_sm. It will be in charge of receiving the sync pulses, count the integration windows dropped, send frame to matrix...
        ![](./figures/readout_periphery/frame_SM.png)
-    - TRU_sm: In charge of reading the different FIFOs and building the words that are sent to the left endcap.
+    - TRU_sm (Top Readout Unit): In charge of reading the different region FIFOs and building the words that are sent to the left endcap.
       ![](./figures/readout_periphery/TRU_SM.png)
 
 (note that these diagrams are not clock accurate, further implementations to be done in RTL)
@@ -179,16 +179,16 @@ The matrix can be read at frequencies 40 MHz or 20 MHz. The same frequency selec
 
 ### Data written in FIFO, FIFO width:
 
-- FIFO width is 17 bits: [frame_start][frame_end][15 bit address]
-- Triplication only needed for [frame_start] and [frame_end] bits
+- FIFO width is 17 bits, 2 for markers and 15 for pixel address: [window_start][window_end][15 bit address]
+- Triplication only needed for [window_start] and [window_end] marker bits.
 
 It is impossible to know which pixel address is the last one as the *any_valid_hit* and the *pixel_adress* change together. This means that only after writing the value to the FIFO, it will be possible to know if it was the last value or not.
 
-To fix this problem, a pipeline state between matrix and FIFO will be added, allowing the possibility to know in advance which is the last pixel address.
+To fix this problem, a pipeline state between matrix and region FIFO will be added, allowing the possibility to know in advance which is the last pixel address.
 
 ![](./figures/readout_periphery/Pixel_matrix_pipeline.png)
 
-### FIFO depth and number of regions (Open question):
+### Region FIFO depth and number of regions:
 
 In the following plot, we show the performance of the readout in terms of fraction with collision information dropped over memory depth for 3 and 4 regions at 1 segment for an integration period of 2 us. The area and power numbers are extracted from draft implementations without clock gating:
 
@@ -200,14 +200,14 @@ For the 3 selected options, we can show the performance in terms of fraction of 
 
 Note that option 3 achieves the best performance in the case of cluster size 2.6 and interaction rate x0.75.
 
-It is considered that with 11% more area and 6% more power consumption still possible to fit everything under the specified reticle. For this reason, the **FIFO depth 160 with 4 regions** seems the best option possible.
+It is considered that with 11% more area and 6% more power consumption still possible to fit everything under the specified reticle. For this reason, the **region FIFO depth 160 with 4 regions** seems the best option possible.
 
 ## Others
 
 ### Definition of readout performance indicator:
 
-The current performance indicator used is the **fraction of collisions with some hits lost**. The selection of this performance indicator comes from the "crop" mode of operation. On it, the frames with no hits at all were always correctly read, while the frames with a high pile-up of collisions were not, causing the number of frames with losses and the number of collisions with losses to be different.
+The current performance indicator used is the **fraction of collisions dropped**. The selection of this performance indicator comes from the "crop" mode of operation. On it, the integration windows with no hits at all were always correctly read, while the integration windows with a high number of pile-up collisions were not. This caused that the number of integration windows with losses and the number of collisions with losses to be different.
 
-However, in the drop operation mode this is no longer the case. Regardless of the number of hits in a frame, it will always be read fully. The next frame will be the one dropped. Following this, the **fraction of collisions with hits lost and the fraction of frames with hits lost is the same**. The frames drop are not the ones with a big number of hits, but the ones AFTER a frame with a big amount of hits. This frame dropped is then random in terms of the number of collisions it contains.
+However, in the drop operation mode this is no longer the case. Regardless of the number of hits in a integration window, it will always be read fully. The next integration window will be the one dropped regardless of its number of hits. Following this, the **fraction of collisions dropped and the fraction of integration windows dropped is the same**.
 
-For simplicity, it is recommended to talk in terms of **frames with hits lost is the same** instead of collisions with frames lost as a readout performance indicator.
+For simplicity, it is recommended to talk in terms of **integration windows dropped** instead of collisions dropped as a readout performance indicator.
