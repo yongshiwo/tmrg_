@@ -147,10 +147,24 @@ tests = {
     "uvm": [
         {
             "dir": "mosaix",
+            "cmd": "tmake -t AliveTest sensor_tile_rtl-vrf",
+            "supported_simulators": ["xcelium"],
+            "simulator_options": {},
+            "info": "Tile AliveTest (UVM) - only checks elaboration of UVM content",
+        },
+        {
+            "dir": "mosaix",
             "cmd": "tmake -t AliveTest lec_rtl-vrf",
             "supported_simulators": ["xcelium"],
             "simulator_options": {},
             "info": "LEC AliveTest (UVM) - only checks elaboration of UVM content",
+        },
+        {
+            "dir": "mosaix",
+            "cmd": "tmake -t AliveTest mosaix_rtl-vrf",
+            "supported_simulators": ["xcelium"],
+            "simulator_options": {},
+            "info": "mosaix AliveTest (UVM) - only checks elaboration of UVM content",
         },
         {
             "dir": "mosaix",
