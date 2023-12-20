@@ -1,7 +1,7 @@
 # Architecture of the MOSAIX sensor chip
 
 
-## Top level block diagram 
+## Top level block diagram
 
 Top level block diagram of the MOSAIX chip, one segment of larger sensors:
 
