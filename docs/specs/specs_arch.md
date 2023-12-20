@@ -17,3 +17,5 @@ Top level block diagram of the MOSAIX chip, one segment of larger sensors:
 Block diagram of the pixel array with the interfacing blocks:
 
 ![Block diagram of the pixel array](figures/top_architecture/FIG_PIXEL_ARRAY_ARCHITECTURE.png)
+
+[Link to specifications of pixel matrix](specs_pixel_matrix.md)
