@@ -9,9 +9,6 @@ class lec_env extends uvm_env;
     clk_gen_agent                               clk_agent;
     clk_gen_agent_cfg                           clk_agent_cfg;
     virtual lec_gpio_if                         gpio_if;
-    sc_lec                                      lec_top_regs;
-    slow_control_reg_adapter                    lec_top_reg_adapter;
-    uvm_reg_predictor #(slow_control_txn_item)  lec_top_reg_predictor;
 
     `uvm_component_utils(lec_env)
 
@@ -49,15 +46,6 @@ class lec_env extends uvm_env;
             `uvm_fatal("LEC_ENV", "gpio_if not set properly")
         end
 
-        lec_top_regs = sc_lec::type_id::create("sc_lec");
-        lec_top_regs.build();
-        lec_top_regs.lock_model();
-        lec_top_regs.reset();
-        lec_top_reg_adapter = slow_control_reg_adapter::type_id::create("lec_top_reg_adapter");
-        lec_top_reg_adapter.dev_addr = {4'd13, 1'b1, 3'b000, 1'b1};
-        lec_top_reg_adapter.bcast_enable = 1'b0;
-        lec_top_reg_adapter.bcast_addr = 9'b0;
-        lec_top_reg_predictor = uvm_reg_predictor#(slow_control_txn_item)::type_id::create("lec_top_reg_predictor", this);
     endfunction
 
     virtual function void connect_phase(uvm_phase phase);
@@ -65,13 +53,6 @@ class lec_env extends uvm_env;
         vsqr.pm_sqr     = pm_agent.sequencer;
         vsqr.clk_sqr    = clk_agent.sqr;
         vsqr.gpio_if    = gpio_if;
-        vsqr.lec_top_regs = lec_top_regs;
-
-        lec_top_regs.default_map.set_check_on_read();
-        lec_top_regs.default_map.set_sequencer(sc_agent.sequencer, lec_top_reg_adapter);
-        lec_top_reg_predictor.map = lec_top_regs.default_map;
-        lec_top_reg_predictor.adapter = lec_top_reg_adapter;
-        sc_agent.monitor.aport.connect(lec_top_reg_predictor.bus_in);
     endfunction
 
     virtual task run_phase(uvm_phase phase);

@@ -7,12 +7,11 @@ load("tb/lec_uplink_bfm")
 
 env(
     name        = "lec_uvm_env",
-    desc        = "LEC UVM Env that is reusable in MOSAIX",
+    desc        = "LEC UVM env that is reusable in MOSAIX",
     includes    = [
         "lec_uplink_bfm",
     ],
     vrf_files   = [
-        "../../../../slow_control/vrf/uvm/gen/sc_lec_regs_pkg.sv",
         "env/lec_env_pkg.sv",
         "tb/lec_ti.sv",
     ],
@@ -24,7 +23,7 @@ env(
 
 env(
     name            = "lec_uvm_top",
-    desc            = "Tmake Env for LEC uvm tests",
+    desc            = "tmake env for LEC uvm tests",
     default_sim     = "xcelium",
     vrf_framework   = "uvm",
     target          = "lec_rtl",
@@ -58,7 +57,6 @@ env(
         "RECREM",
         "UVM_REG_DATA_WIDTH=16",
         "UVM_REG_ADDR_WIDTH=16",
-        "FUNCTIONAL",
     ],
 )
 

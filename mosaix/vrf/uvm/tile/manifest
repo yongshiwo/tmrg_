@@ -5,7 +5,7 @@ from tmake import env, test
 
 env(
     name        = "tile_uvm_env",
-    desc        = "TILE UVM Env that is reusable in MOSAIX",
+    desc        = "TILE UVM env that is reusable in MOSAIX",
     includes    = [
     ],
     vrf_files   = [
@@ -20,7 +20,7 @@ env(
 
 env(
     name            = "tile_uvm_top",
-    desc            = "tmake Env for TILE uvm tests",
+    desc            = "tmake env for TILE uvm tests",
     default_sim     = "xcelium",
     vrf_framework   = "uvm",
     target          = "sensor_tile_rtl",
