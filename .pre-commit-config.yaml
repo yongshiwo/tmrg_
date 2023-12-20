@@ -7,6 +7,7 @@ exclude:  |
         tools/.*|
         mosaix/vrf/uvm/lec/tb/lec_uplink_bfm/sv/lpgbt_data_path/from_lpgbt_repo/.*|
         mosaix/vrf/uvm/shared/clk_gen_uvc/.*|
+        mosaix/vrf/uvm/shared/pin_uvc/.*|
         mosaix/vrf/uvm/shared/toolbox/.*|
         left_endcap/gwt_psi/.*
     )$
