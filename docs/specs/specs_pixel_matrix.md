@@ -23,5 +23,6 @@
 
 ## References
 
-Parts of this specification were addressed in [](https://indico.cern.ch/event/1356911/?note=260132#66-mosaix-top-level-progress) and in the linked topical [](https://indico.cern.ch/event/1356644/)
-
+Parts of this specification were addressed in
+[https://indico.cern.ch/event/1356911/?note=260132#66-mosaix-top-level-progress)](https://indico.cern.ch/event/1356911/?note=260132#66-mosaix-top-level-progress) and in the
+linked topical [https://indico.cern.ch/event/1356644/](https://indico.cern.ch/event/1356644/)
