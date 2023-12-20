@@ -16,6 +16,7 @@ env(
         "clk_gen_uvc",
         "pin_uvc",
         "toolbox",
+        "mosaix_shared",
     ],
     vrf_files       = [
         "mosaix_pkg.sv",

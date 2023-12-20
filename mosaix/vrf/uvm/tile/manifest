@@ -30,6 +30,7 @@ env(
         "clk_gen_uvc",
         "pin_uvc",
         "toolbox",
+        "mosaix_shared",
     ],
     vrf_files       = [
         "tests/tile_tests_pkg.sv",

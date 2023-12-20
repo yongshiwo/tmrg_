@@ -2,9 +2,6 @@
 `define _MOSAIX_TB__SV
 module mosaix_tb;
 
-    import uvm_pkg::*;
-    `include "uvm_macros.svh"
-
     //Interfaces
     clk_gen_if          clk_if();
     pin_uvc_interface   rst_if();
@@ -14,7 +11,7 @@ module mosaix_tb;
     lec_uplink_if       uplink_if();
 
     initial begin
-        run_test();
+        uvm_pkg::run_test();
     end
 
     lec_ti #(
@@ -57,8 +54,8 @@ module mosaix_tb;
         .PMWR_n_i                       (~pm_if.wr),
         .PMRD_p_o                       ( pm_if.rd),
         .PMRD_n_o                       (),
-        .GCLK_p_i                       ( clk_if.clk[LEC_CLK_GCLK]),
-        .GCLK_n_i                       (~clk_if.clk[LEC_CLK_GCLK]),
+        .GCLK_p_i                       ( clk_if.clk[CLK_GCLK]),
+        .GCLK_n_i                       (~clk_if.clk[CLK_GCLK]),
         .GRSTB_p_i                      ( rst_if.pin),
         .GRSTB_n_i                      (~rst_if.pin),
         .SYNC_p_i                       ( sync_if.pin),

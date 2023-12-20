@@ -11,9 +11,8 @@ module lec_ti #(
     pin_uvc_interface   sync_if,
     clk_gen_if          clk_if
 );
-    import lec_env_pkg::*;
+    import mosaix_shared_pkg::*;
     import uvm_pkg::*;
-    `include "uvm_macros.svh"
 
     //slow_control SC-bus
     slow_control_ti #(
@@ -22,7 +21,7 @@ module lec_ti #(
         .REG_DATA_WIDTH(16),
         .IS_ACTIVE(1'b1)
     ) sc_ti (sc_if);
-    assign sc_if.clk = clk_if.clk[LEC_CLK_SC];
+    assign sc_if.clk = clk_if.clk[CLK_SC];
 
     //slow_control PM-bus
     slow_control_ti #(
@@ -31,7 +30,7 @@ module lec_ti #(
         .REG_DATA_WIDTH(16),
         .IS_ACTIVE(1'b1)
     ) pm_ti (pm_if);
-    assign pm_if.clk = clk_if.clk[LEC_CLK_PM];
+    assign pm_if.clk = clk_if.clk[CLK_PM];
 
     //Uplink data decoder (includes lpgbt datapath)
     lec_uplink_bfm uplink_bfm (uplink_if);

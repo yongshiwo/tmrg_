@@ -18,17 +18,15 @@ class lec_env extends uvm_env;
     endfunction
 
     function void build_clk_agent();
-        lec_clk_idx_e clk_idx;
         clk_agent = clk_gen_agent::type_id::create("clk_agent", this);
         clk_agent_cfg                 = clk_gen_agent_cfg::type_id::create("clk_agent_cfg");
         clk_agent_cfg.time_unit       = CLK_GEN_UVC_TIME_UNIT_FS;
-        clk_agent_cfg.base_clk_period = 97_656;  //in fs
-        clk_agent_cfg.max_clk_ratio   = 2048;
+        clk_agent_cfg.base_clk_period = mosaix_shared_pkg::lec_base_clk_period_fs;
+        clk_agent_cfg.max_clk_ratio   = mosaix_shared_pkg::lec_max_clk_ratio;
         clk_agent_cfg.is_active       = UVM_ACTIVE;
-        do begin
-            clk_agent_cfg.register_clk(clk_idx.name(), int'(clk_idx));
-            clk_idx = clk_idx.next;
-        end while(clk_idx != clk_idx.first);
+        foreach(lec_clks[i]) begin
+            clk_agent_cfg.register_clk(lec_clks[i].name(), int'(lec_clks[i]));
+        end
         `uvm_info("LEC_ENV", {"Registered clocks:", clk_agent_cfg.sprint_registered_clocks()}, UVM_MEDIUM)
         uvm_config_db#(clk_gen_agent_cfg)::set(this, "clk_agent", "cfg", clk_agent_cfg);
     endfunction

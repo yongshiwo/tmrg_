@@ -1,9 +1,7 @@
 `ifndef _TILE_TB__SV
 `define _TILE_TB__SV
 module tile_tb;
-    import uvm_pkg::*;
-    `include "uvm_macros.svh"
-    import tile_env_pkg::*;
+    import mosaix_shared_pkg::*;
 
     //Interfaces
     clk_gen_if          clk_if();
@@ -12,14 +10,14 @@ module tile_tb;
     slow_control_if     sc_if();
     //TODO: Add readout interface
 
-    assign sc_if.clk = clk_if.clk[TILE_CLK_SC];
+    assign sc_if.clk = clk_if.clk[CLK_SC];
 
     initial begin
-        run_test();
+        uvm_pkg::run_test();
     end
 
     tile_ti #(
-        .ENV_PATH   ("uvm_test_top.env").
+        .ENV_PATH   ("uvm_test_top.env"),
         .IS_ACTIVE  (1'b1)
     ) ti (
         .clk_if     (clk_if),
@@ -29,20 +27,20 @@ module tile_tb;
     );
 
     sensor_tile dut (
-        .sbb_addr_p_i       (),                             // ssb addr
-        .sbb_addr_n_i       (),                             // ssb addr
-        .sbb_clk_p_i        ( clk_if.clk[TILE_CLK_160M]),   // 160 MHz clock
-        .sbb_clk_n_i        (~clk_if.clk[TILE_CLK_160M]),   // 160 MHz clock
-        .sbb_rst_bar_p_i    ( rst_if.pin),                  // quasi-static, reset bar
-        .sbb_rst_bar_n_i    (~rst_if.pin),                  // quasi-static, reset bar
-        .sbb_sync_p_i       ( sync_if.pin),                 // very slow clock (>1us), async
-        .sbb_sync_n_i       (~sync_if.pin),                 // very slow clock (>1us), async
-        .sbb_scwr_p_i       ( sc_if.wr),                    // 2.5 Mbps slow control write line
-        .sbb_scwr_n_i       (~sc_if.wr),                    // 2.5 Mbps slow control write line
-        .sbb_scrd_p_o       ( sc_if.rd),                    // 2.5 Mbps slow control read line
-        .sbb_scrd_n_o       (),                             // 2.5 Mbps slow control read line
-        .sbb_tx_data_p_o    (),                             // 160 Mbps readout line
-        .sbb_tx_data_n_o    (),                             // 160 Mbps readout line
+        .sbb_addr_p_i       (),
+        .sbb_addr_n_i       (),
+        .sbb_clk_p_i        ( clk_if.clk[CLK_160M]),
+        .sbb_clk_n_i        (~clk_if.clk[CLK_160M]),
+        .sbb_rst_bar_p_i    ( rst_if.pin),
+        .sbb_rst_bar_n_i    (~rst_if.pin),
+        .sbb_sync_p_i       ( sync_if.pin),
+        .sbb_sync_n_i       (~sync_if.pin),
+        .sbb_scwr_p_i       ( sc_if.wr),
+        .sbb_scwr_n_i       (~sc_if.wr),
+        .sbb_scrd_p_o       ( sc_if.rd),
+        .sbb_scrd_n_o       (),
+        .sbb_tx_data_p_o    (),
+        .sbb_tx_data_n_o    (),
 
         //These interfaces are not tested at sensor tile level and therefore not connected
         .pm_en_switch_i(),

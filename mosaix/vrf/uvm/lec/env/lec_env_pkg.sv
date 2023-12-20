@@ -3,10 +3,9 @@ package lec_env_pkg;
     import slow_control_pkg::* ;
     import clk_gen_pkg::* ;
     import pin_uvc_pkg::*;
+    import mosaix_shared_pkg::*;
 
     `include "uvm_macros.svh"
-
-    `include "lec_types.sv"
 
     `include "lec_vsqr.sv"
     `include "lec_env_cfg.sv"

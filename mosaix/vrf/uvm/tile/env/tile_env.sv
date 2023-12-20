@@ -17,17 +17,15 @@ class tile_env extends uvm_env;
     endfunction
 
     function void build_clk_agent();
-        tile_clk_idx_e clk_idx;
         clk_agent = clk_gen_agent::type_id::create("clk_agent", this);
         clk_agent_cfg                 = clk_gen_agent_cfg::type_id::create("clk_agent_cfg");
         clk_agent_cfg.time_unit       = CLK_GEN_UVC_TIME_UNIT_PS;
-        clk_agent_cfg.base_clk_period = 6250;  //in ps
-        clk_agent_cfg.max_clk_ratio   = 16;
+        clk_agent_cfg.base_clk_period = mosaix_shared_pkg::tile_base_clk_period_ps;  //in ps
+        clk_agent_cfg.max_clk_ratio   = mosaix_shared_pkg::tile_max_clk_ratio;
         clk_agent_cfg.is_active       = cfg.is_active;
-        do begin
-            clk_agent_cfg.register_clk(clk_idx.name(), int'(clk_idx));
-            clk_idx = clk_idx.next;
-        end while(clk_idx != clk_idx.first);
+        foreach(tile_clks[i]) begin
+            clk_agent_cfg.register_clk(tile_clks[i].name(), int'(tile_clks[i]));
+        end
         `uvm_info("TILE_ENV", {"Registered clocks:", clk_agent_cfg.sprint_registered_clocks()}, UVM_HIGH)
         uvm_config_db#(clk_gen_agent_cfg)::set(this, "clk_agent", "cfg", clk_agent_cfg);
     endfunction

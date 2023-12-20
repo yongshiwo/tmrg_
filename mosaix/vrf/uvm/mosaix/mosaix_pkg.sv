@@ -4,6 +4,7 @@ package mosaix_pkg;
     import clk_gen_pkg::* ;
     import tile_env_pkg::* ;
     import lec_env_pkg::* ;
+    import mosaix_shared_pkg::*;
 
     `include "uvm_macros.svh"
 

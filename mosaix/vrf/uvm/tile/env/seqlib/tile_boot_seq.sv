@@ -10,12 +10,12 @@ class tile_boot_seq extends tile_base_seq;
         super.new(name);
     endfunction
 
-    task start_clk(tile_clk_idx_e clk, int freq_mhz, int jitter, int phase);
+    task start_clk(clk_idx_e clk, int jitter, int phase);
         clk_gen_sequence_start seq;
 
         seq = clk_gen_sequence_start::type_id::create("seq");
         seq.clk_name    = clk.name();
-        seq.clk_ratio   = 160/freq_mhz;
+        seq.clk_ratio   = tile_clk_ratio[clk];
         seq.clk_jitter  = jitter;
         seq.clk_phase   = phase;
         seq.start(p_sequencer.clk_sqr);
@@ -36,8 +36,8 @@ class tile_boot_seq extends tile_base_seq;
 
     task body();
         fork
-            start_clk(.clk(TILE_CLK_160M), .freq_mhz(160), .jitter(5), .phase(0));
-            start_clk(.clk(  TILE_CLK_SC), .freq_mhz( 10), .jitter(0), .phase(0));
+            start_clk(.clk(CLK_160M), .jitter(5), .phase(0));
+            start_clk(.clk(  CLK_SC), .jitter(0), .phase(0));
             reset();
         join
         slow_control_init();
