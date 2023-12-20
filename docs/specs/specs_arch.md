@@ -20,4 +20,3 @@ Block diagram of the pixel array with the interfacing blocks:
 
 [Link to specifications of pixel matrix](specs_pixel_matrix.md)
 
-End of page
