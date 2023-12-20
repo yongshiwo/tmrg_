@@ -10,7 +10,6 @@ class tile_boot_seq extends tile_base_seq;
         super.new(name);
     endfunction
 
-
     task start_clk(tile_clk_idx_e clk, int freq_mhz, int jitter, int phase);
         clk_gen_sequence_start seq;
 
@@ -23,9 +22,11 @@ class tile_boot_seq extends tile_base_seq;
     endtask
 
     task reset();
-        p_sequencer.gpio_if.rst_b = 1'b0;
-        #(reset_propogation_time_ns*1ns);
-        p_sequencer.gpio_if.rst_b = 1'b1;
+        pin_uvc_sequence_pulse rst_seq;
+        rst_seq = pin_uvc_sequence_pulse::type_id::create("rst_seq");
+        rst_seq.duration = 1us;
+        rst_seq.pulse_high = 1'b1;
+        rst_seq.start(p_sequencer.rst_sqr);
     endtask
 
     task slow_control_init();

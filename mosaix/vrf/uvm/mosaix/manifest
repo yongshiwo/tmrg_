@@ -14,6 +14,8 @@ env(
         "lec_uvm_env",
         "slow_control_uvc",
         "clk_gen_uvc",
+        "pin_uvc",
+        "toolbox",
     ],
     vrf_files       = [
         "mosaix_pkg.sv",

@@ -2,12 +2,13 @@
 `define _TILE_ENV__SV
 class tile_env extends uvm_env;
 
-    tile_env_cfg            cfg;
-    tile_vsqr               vsqr;
-    slow_control_agent      sc_agent;
-    clk_gen_agent           clk_agent;
-    clk_gen_agent_cfg       clk_agent_cfg;
-    virtual tile_gpio_if    gpio_if;
+    tile_env_cfg        cfg;
+    tile_vsqr           vsqr;
+    slow_control_agent  sc_agent;
+    clk_gen_agent       clk_agent;
+    clk_gen_agent_cfg   clk_agent_cfg;
+    pin_uvc_env         pin_env;
+    pin_uvc_env_cfg     pin_env_cfg;
 
     `uvm_component_utils(tile_env)
 
@@ -29,7 +30,14 @@ class tile_env extends uvm_env;
         end while(clk_idx != clk_idx.first);
         `uvm_info("TILE_ENV", {"Registered clocks:", clk_agent_cfg.sprint_registered_clocks()}, UVM_MEDIUM)
         uvm_config_db#(clk_gen_agent_cfg)::set(this, "clk_agent", "cfg", clk_agent_cfg);
+    endfunction
 
+    function void build_pin_env();
+        pin_env_cfg = pin_uvc_env_cfg::type_id::create("pin_env_cfg");
+        pin_env_cfg.add_active_agent(1'b0);
+        pin_env_cfg.add_active_agent(1'b0);
+        uvm_config_db#(pin_uvc_env_cfg)::set(this, "pin_env", "cfg", pin_env_cfg);
+        pin_env = pin_uvc_env::type_id::create("pin_env", this);
     endfunction
 
     virtual function void build_phase(uvm_phase phase);
@@ -39,17 +47,14 @@ class tile_env extends uvm_env;
         vsqr = tile_vsqr::type_id::create("vsqr", this);
         sc_agent = slow_control_agent::type_id::create("sc_agent", this);
         build_clk_agent();
-
-        if (!uvm_config_db#(virtual tile_gpio_if)::get(this, "", "gpio_if", gpio_if)) begin
-            `uvm_fatal("TILE_ENV", "gpio_if not set properly")
-        end
-
+        build_pin_env();
     endfunction
 
     virtual function void connect_phase(uvm_phase phase);
         vsqr.sc_sqr     = sc_agent.sequencer;
         vsqr.clk_sqr    = clk_agent.sqr;
-        vsqr.gpio_if    = gpio_if;
+        vsqr.rst_sqr    = pin_env.agents[0].sqr;
+        vsqr.sync_sqr   = pin_env.agents[1].sqr;
     endfunction
 
     virtual task run_phase(uvm_phase phase);

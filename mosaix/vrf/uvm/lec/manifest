@@ -31,10 +31,11 @@ env(
         "lec_uvm_env",
         "slow_control_uvc",
         "clk_gen_uvc",
+        "pin_uvc",
+        "toolbox",
     ],
     vrf_files       = [
         "tests/lec_tests_pkg.sv",
-        "tb/lec_gpio_if.sv",
         "tb/lec_tb.sv",
     ],
     vrf_incdirs     = [

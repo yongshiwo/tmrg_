@@ -4,7 +4,8 @@ class tile_vsqr extends uvm_sequencer;
 
     slow_control_sequencer  sc_sqr;
     clk_gen_sequencer       clk_sqr;
-    virtual tile_gpio_if    gpio_if;
+    pin_uvc_sequencer       rst_sqr;
+    pin_uvc_sequencer       sync_sqr;
 
     `uvm_sequencer_utils(tile_vsqr)
 

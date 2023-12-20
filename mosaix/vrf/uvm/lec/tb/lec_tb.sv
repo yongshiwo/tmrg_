@@ -7,18 +7,14 @@ module lec_tb;
     `include "uvm_macros.svh"
 
     //Interfaces
-    clk_gen_if      clk_if();
-    lec_gpio_if     gpio_if(); //reset, sync
-    slow_control_if sc_if();
-    slow_control_if pm_if();
-    lec_uplink_if   uplink_if();
-
-    assign sc_if.clk = clk_if.clk[LEC_CLK_SC];
-    assign pm_if.clk = clk_if.clk[LEC_CLK_PM];
+    clk_gen_if          clk_if();
+    pin_uvc_interface   rst_if();
+    pin_uvc_interface   sync_if();
+    slow_control_if     sc_if();
+    slow_control_if     pm_if();
+    lec_uplink_if       uplink_if();
 
     initial begin
-        uvm_config_db#(virtual lec_gpio_if)::set(null, "uvm_test_top.env", "gpio_if", gpio_if);
-        uvm_config_db#(virtual clk_gen_if)::set(null, "uvm_test_top.env.clk_agent", "vif", clk_if);
         run_test();
     end
 
@@ -30,24 +26,28 @@ module lec_tb;
         int phase_delay_ps;
         initial phase_delay_ps = $urandom_range(MAX_TILE_DELAY_PS, 0);
         always @(clk_if.clk[LEC_CLK_160M]) clk <= #(phase_delay_ps*1ps) clk_if.clk[LEC_CLK_160M];
-        //always @(posedge clk) tile_data[i] <= $urandom_range(1,0);
-        always @(posedge clk) tile_data[i] <= ((i!=0)&&(gpio_if.uplink_bfm_enable==gpio_if.uplink_bfm_ready)&&(gpio_if.uplink_bfm_enable!=8'b0)) ? 1'b0 : $urandom_range(1,0);
+        always @(posedge clk) tile_data[i] <= $urandom_range(1,0);
     end
 
     lec_ti ti (
         .sc_if      (sc_if),
         .pm_if      (pm_if),
-        .uplink_if  (uplink_if)
+        .uplink_if  (uplink_if),
+        .rst_if     (rst_if),
+        .sync_if    (sync_if),
+        .clk_if     (clk_if)
     );
 
+    /*
     initial begin
-        force dut.lec_inst.lec_core_inst.gen_hsch[0].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_inst.lec_core_inst.gen_hsch[0].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
-        force dut.lec_inst.lec_core_inst.gen_hsch[1].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_inst.lec_core_inst.gen_hsch[1].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
-        force dut.lec_inst.lec_core_inst.gen_hsch[2].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_inst.lec_core_inst.gen_hsch[2].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
-        force dut.lec_inst.lec_core_inst.gen_hsch[3].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_inst.lec_core_inst.gen_hsch[3].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
-        force dut.lec_inst.lec_core_inst.gen_hsch[4].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_inst.lec_core_inst.gen_hsch[4].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
-        force dut.lec_inst.lec_core_inst.gen_hsch[5].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_inst.lec_core_inst.gen_hsch[5].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
+        force dut.lec_core_inst.gen_hsch[0].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_core_inst.gen_hsch[0].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
+        force dut.lec_core_inst.gen_hsch[1].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_core_inst.gen_hsch[1].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
+        force dut.lec_core_inst.gen_hsch[2].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_core_inst.gen_hsch[2].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
+        force dut.lec_core_inst.gen_hsch[3].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_core_inst.gen_hsch[3].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
+        force dut.lec_core_inst.gen_hsch[4].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_core_inst.gen_hsch[4].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
+        force dut.lec_core_inst.gen_hsch[5].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_core_inst.gen_hsch[5].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
     end
+    */
 
     lec dut (
         .HSDATATOP_p_o                  ( uplink_if.dat_i[7:4]),
@@ -58,10 +58,10 @@ module lec_tb;
         .PMRD_n_o                       (),
         .GCLK_p_i                       ( clk_if.clk[LEC_CLK_GCLK]),
         .GCLK_n_i                       (~clk_if.clk[LEC_CLK_GCLK]),
-        .GRSTB_p_i                      ( gpio_if.rst_b),
-        .GRSTB_n_i                      (~gpio_if.rst_b),
-        .SYNC_p_i                       ( gpio_if.sync),
-        .SYNC_n_i                       (~gpio_if.sync),
+        .GRSTB_p_i                      ( rst_if.pin),
+        .GRSTB_n_i                      (~rst_if.pin),
+        .SYNC_p_i                       ( sync_if.pin),
+        .SYNC_n_i                       (~sync_if.pin),
         .SCWR_p_i                       ( sc_if.wr),
         .SCWR_n_i                       (~sc_if.wr),
         .SCRD_p_o                       ( sc_if.rd),

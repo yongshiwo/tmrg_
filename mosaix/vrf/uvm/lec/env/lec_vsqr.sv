@@ -2,11 +2,11 @@
 `define _LEC_VSQR__SV
 class lec_vsqr extends uvm_sequencer;
 
-    slow_control_sequencer sc_sqr;
-    slow_control_sequencer pm_sqr;
-    clk_gen_sequencer      clk_sqr;
-    virtual lec_gpio_if    gpio_if;
-    sc_lec                 lec_top_regs;
+    slow_control_sequencer  sc_sqr;
+    slow_control_sequencer  pm_sqr;
+    clk_gen_sequencer       clk_sqr;
+    pin_uvc_sequencer       rst_sqr;
+    pin_uvc_sequencer       sync_sqr;
 
     `uvm_sequencer_utils(lec_vsqr)
 

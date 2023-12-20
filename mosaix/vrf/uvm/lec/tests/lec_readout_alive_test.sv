@@ -9,15 +9,7 @@ class lec_readout_alive_test_seq extends lec_base_test_seq;
     endfunction
 
     task enable_rx();
-        p_sequencer.gpio_if.uplink_bfm_cfg_uplink_datarate = LEC_UPLINK_DATARATE_5G;
-        p_sequencer.gpio_if.uplink_bfm_cfg_tile_datarate = TILE_UPLINK_DATARATE_160M;
-        foreach(p_sequencer.gpio_if.uplink_bfm_enable[i]) begin
-            p_sequencer.gpio_if.uplink_bfm_enable[i] = 1'b0;
-            p_sequencer.gpio_if.uplink_bfm_cfg_bypass_interleaver[i] = 1'b1; //TODO: get this from register value
-            p_sequencer.gpio_if.uplink_bfm_cfg_bypass_scrambler[i] = 1'b1;
-            p_sequencer.gpio_if.uplink_bfm_cfg_bypass_fec[i] = 1'b1;
-            p_sequencer.gpio_if.uplink_bfm_enable[i] = (i<6) ? 1'b1 : 1'b0; //TODO: this has to be re-enabled based on scrambling configuration
-        end
+        //TODO: Add a uplink bfm seq
     endtask
 
     task body();

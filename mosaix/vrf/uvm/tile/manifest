@@ -28,10 +28,11 @@ env(
         "tile_uvm_env",
         "slow_control_uvc",
         "clk_gen_uvc",
+        "pin_uvc",
+        "toolbox",
     ],
     vrf_files       = [
         "tests/tile_tests_pkg.sv",
-        "tb/tile_gpio_if.sv",
         "tb/tile_tb.sv",
     ],
     vrf_incdirs     = [

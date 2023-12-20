@@ -37,6 +37,7 @@ class lec_slow_control_alive_test_seq extends lec_base_test_seq;
         `uvm_info("ALIVE_TEST_SEQ", $psprintf("w_data = 'h%4x r_data = 'h%4x", w_data, r_data), UVM_LOW)
     endtask
 
+    /*
     task uvm_regs_alive();
         uvm_status_e status;
         uvm_reg_data_t w_data, r_data;
@@ -46,12 +47,13 @@ class lec_slow_control_alive_test_seq extends lec_base_test_seq;
         p_sequencer.lec_top_regs.timeout_wdg_cfg.read(status, r_data);
         `uvm_info("ALIVE_TEST_SEQ", $psprintf("Reading using uvm_regs from lec_top_regs.timeout_wdg_cfg value = 'h%4x status = %s", r_data, status.name()), UVM_LOW)
     endtask
+    */
 
     task body();
         `uvm_info("ALIVE_TEST_SEQ", "Clean Elaboration", UVM_LOW)
         boot();
         slow_control_alive();
-        uvm_regs_alive();
+        //uvm_regs_alive();
         #10us;
     endtask
 

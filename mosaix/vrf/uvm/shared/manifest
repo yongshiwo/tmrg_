@@ -7,3 +7,4 @@ from tmake import load
 load("slow_control_uvc")
 load("toolbox")
 load("clk_gen_uvc")
+load("pin_uvc")
