@@ -15,14 +15,17 @@ module tile_tb;
     assign sc_if.clk = clk_if.clk[TILE_CLK_SC];
 
     initial begin
-        uvm_config_db#(virtual clk_gen_if)::set(null, "uvm_test_top.env.clk_agent", "vif", clk_if);
-        uvm_config_db#(virtual pin_uvc_interface)::set(null, "uvm_test_top.env.pin_env.agents[0]", "vif", rst_if);
-        uvm_config_db#(virtual pin_uvc_interface)::set(null, "uvm_test_top.env.pin_env.agents[1]", "vif", sync_if);
         run_test();
     end
 
-    tile_ti ti (
-        .sc_if(sc_if)
+    tile_ti #(
+        .ENV_PATH   ("uvm_test_top.env").
+        .IS_ACTIVE  (1'b1)
+    ) ti (
+        .clk_if     (clk_if),
+        .rst_if     (rst_if),
+        .sync_if    (sync_if),
+        .sc_if      (sc_if)
     );
 
     sensor_tile dut (

@@ -23,19 +23,24 @@ class tile_env extends uvm_env;
         clk_agent_cfg.time_unit       = CLK_GEN_UVC_TIME_UNIT_PS;
         clk_agent_cfg.base_clk_period = 6250;  //in ps
         clk_agent_cfg.max_clk_ratio   = 16;
-        clk_agent_cfg.is_active       = UVM_ACTIVE;
+        clk_agent_cfg.is_active       = cfg.is_active;
         do begin
             clk_agent_cfg.register_clk(clk_idx.name(), int'(clk_idx));
             clk_idx = clk_idx.next;
         end while(clk_idx != clk_idx.first);
-        `uvm_info("TILE_ENV", {"Registered clocks:", clk_agent_cfg.sprint_registered_clocks()}, UVM_MEDIUM)
+        `uvm_info("TILE_ENV", {"Registered clocks:", clk_agent_cfg.sprint_registered_clocks()}, UVM_HIGH)
         uvm_config_db#(clk_gen_agent_cfg)::set(this, "clk_agent", "cfg", clk_agent_cfg);
     endfunction
 
     function void build_pin_env();
         pin_env_cfg = pin_uvc_env_cfg::type_id::create("pin_env_cfg");
-        pin_env_cfg.add_active_agent(1'b0);
-        pin_env_cfg.add_active_agent(1'b0);
+        if(cfg.is_active == UVM_ACTIVE) begin
+            pin_env_cfg.add_active_agent(.do_randomize(1'b0), .start_value(1'b0));
+            pin_env_cfg.add_active_agent(.do_randomize(1'b0), .start_value(1'b0));
+        end else begin
+            pin_env_cfg.add_passive_agent(.do_randomize(1'b0), .start_value(1'b0));
+            pin_env_cfg.add_passive_agent(.do_randomize(1'b0), .start_value(1'b0));
+        end
         uvm_config_db#(pin_uvc_env_cfg)::set(this, "pin_env", "cfg", pin_env_cfg);
         pin_env = pin_uvc_env::type_id::create("pin_env", this);
     endfunction

@@ -12,7 +12,6 @@ package mosaix_pkg;
     `include "mosaix_env.sv"
 
     `include "mosaix_base_seq.sv"
-    `include "mosaix_boot_seq.sv"
 
     `include "mosaix_base_test.sv"
     `include "mosaix_alive_test.sv"

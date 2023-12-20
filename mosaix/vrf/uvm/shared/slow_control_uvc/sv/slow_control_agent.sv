@@ -19,7 +19,7 @@ class slow_control_agent extends uvm_agent;
             `uvm_fatal(get_name(), "Unable to retrieve handle to config object")
         end
 
-        `uvm_info(get_full_name(), $psprintf("\n%s", cfg.sprint()), UVM_MEDIUM)
+        `uvm_info(get_full_name(), $psprintf("\n%s", cfg.sprint()), UVM_HIGH)
         if(cfg.active == UVM_ACTIVE) begin
             driver    = slow_control_driver::type_id::create("driver", this);
             sequencer = slow_control_sequencer::type_id::create("sequencer", this);

@@ -26,7 +26,7 @@ class mosaix_alive_test extends mosaix_base_test;
         begin
             mosaix_alive_test_seq seq = mosaix_alive_test_seq::type_id::create("seq");
             assert(seq.randomize());
-            seq.start(env.vsqr);
+            seq.start(env.m_vsqr);
         end
         phase.drop_objection(this, "test");
     endtask

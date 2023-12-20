@@ -3,15 +3,15 @@
 
 class mosaix_base_test_seq extends mosaix_base_seq;
     `uvm_object_utils(mosaix_base_test_seq)
-    rand mosaix_boot_seq boot_seq;
+    rand lec_boot_seq boot_seq;
 
     function new(string name = "mosaix_base_test_seq");
         super.new(name);
-        boot_seq = mosaix_boot_seq::type_id::create("boot_seq");
+        boot_seq = lec_boot_seq::type_id::create("boot_seq");
     endfunction
 
     task boot();
-        boot_seq.start(p_sequencer);
+        boot_seq.start(p_sequencer.lec_sqr);
     endtask
 
     task body();

@@ -19,7 +19,6 @@ env(
     ],
     vrf_files       = [
         "mosaix_pkg.sv",
-        "tb/mosaix_gpio_if.sv",
         "tb/mosaix_tb.sv",
     ],
     vrf_incdirs     = [
