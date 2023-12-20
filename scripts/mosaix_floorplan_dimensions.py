@@ -13,7 +13,6 @@ DIODE_OPENING = 5
 PIXEL_W = 22.8  # 20231022 ; z-width is 22.8um
 PIXEL_H = 20.8  # 20231022 ; z-width is 20.8um
 POWER_SWITCHES_W = 20  # 20231022 from Szymon
-SBB_W = 60  # 20231127 ; from TDR
 BIASING_H = 60  # 20231127 ; from TDR
 PADS_H = 364  # 20231128 from MOSAIX_pads/aux_tile_pads_2pads ; includes isolations
 PADS_W = 310  # 20231128 from MOSAIX_pads/aux_tile_pads_2pads ; includes isolations; 2 landing pads
@@ -26,41 +25,64 @@ PERIPHERY_BOT_H = PADS_H  # 20231127 attempting 100um T-shape periphery
 PERIPHERY_BOT_W = 0  # 20231127 attempting 100um T-shape periphery
 PERIPHERY_H = PERIPHERY_TOP_H + PERIPHERY_BOT_H
 
-# Tile
-TILE_W = (RSU_W - 2 * SBB_W) / 6  # tile does not include sbb
-TILE_H = RSU_H / 2
-
-# Biasing
-BIASING_W = TILE_W - POWER_SWITCHES_W  # 20231218 Simone requests as wide as possible
-
 # Pixel Matrix
 # After topical of https://indico.cern.ch/event/1356644 some dimensions were fixed, hence the update of this script
 # For previous versions of this file, check file history on gitlab
+NR_OF_ROWS_INT = 444  # fixed on https://indico.cern.ch/event/1356644
+NR_OF_DCOL_INT = 78  # fixed on https://indico.cern.ch/event/1356644
 DCOL_W = 2 * PIXEL_W  # double column width
 ANALOGCOL_W = PIXEL_W / 2 + DIODE_OPENING / 2  # analog column width
 HALF_DIGGCOL_W = PIXEL_W - ANALOGCOL_W  # half digital column width
 DDIGCOL_W = 2 * HALF_DIGGCOL_W  # double digital column width
-NR_OF_DCOL_INT = 78  # fixed on https://indico.cern.ch/event/1356644
 MATRIX_SENSITIVE_W = NR_OF_DCOL_INT * DCOL_W
 PIXEL_MATRIX_BLOCK_W = (
     MATRIX_SENSITIVE_W + 2 * BIAS_LINES_WIDTH / 2
 )  # dimension of pixel_matrix OA layout
-
-NR_OF_ROWS_INT = 444  # fixed on https://indico.cern.ch/event/1356644
 MATRIX_SENSITIVE_H = NR_OF_ROWS_INT * PIXEL_H
 PIXEL_MATRIX_BLOCK_H = MATRIX_SENSITIVE_H  # dimension of pixel_matrix OA layout
 
-# stitched backbone
-SBB_H = TILE_H - PERIPHERY_H
+# Stitched backbone
+SBB_W = (RSU_W - (6 * POWER_SWITCHES_W + 6 * PIXEL_MATRIX_BLOCK_W)) / 2  # 20231219
+SBB_H = 76 * 4 * PIXEL_H + 20  # 20231219
+
+# Tile
+TILE_W = (RSU_W - 2 * SBB_W) / 6  # tile does not include sbb
+TILE_H = RSU_H / 2
+
+# Isolation blocks ; 20231219
+ISO_UBIAS_MATRIX_H = 5  # isolation between unit bias and matrix
+ISO_UBIAS_MATRIX_W = TILE_W  # isolation between unit bias and matrix
+ISO_MATRIX_PERIPHERY_H = 15  # isolation between and matrix and periphery
+ISO_MATRIX_PERIPHERY_W = TILE_W  # isolation between and matrix and periphery
+
+# Biasing
+BIASING_W = (
+    TILE_W  # 20231219 maximum width allocated to account for the monitoring ADC unknown
+)
 
 # stitched backbone
-POWER_SWITCHES_H = TILE_H - PERIPHERY_H
+POWER_SWITCHES_H = PIXEL_MATRIX_BLOCK_H
 
 # periphery
-PERIPHERY_TOP_W = PIXEL_MATRIX_BLOCK_W
+PERIPHERY_TOP_W = TILE_W
 PERIPHERY_BOT_W = (
     PIXEL_MATRIX_BLOCK_W - 2 * PADS_W
 )  # 20231127 attempting 100um T-shape periphery
+
+# Left over space
+LEFTOVER_SPACE_PER_RSU_H = RSU_H - (
+    2 * PERIPHERY_H
+    + 2 * ISO_MATRIX_PERIPHERY_H
+    + 2 * PIXEL_MATRIX_BLOCK_H
+    + 2 * ISO_UBIAS_MATRIX_H
+    + 2 * BIASING_H
+)
+LEFTOVER_SPACE_PER_RSU_W = RSU_W - (
+    6 * PIXEL_MATRIX_BLOCK_W + 6 * POWER_SWITCHES_W + 2 * SBB_W
+)
+
+PERIPHERY_TOP_H_CORR = PERIPHERY_TOP_H + LEFTOVER_SPACE_PER_RSU_H / 2
+PERIPHERY_H_CORR = PERIPHERY_TOP_H_CORR + PERIPHERY_BOT_H
 
 # Areas & sensitivity calculations
 AREA_RSU = RSU_W * RSU_H
@@ -68,43 +90,6 @@ AREA_SENSITIVE_MATRIX = MATRIX_SENSITIVE_W * (
     MATRIX_SENSITIVE_H + POWER_SWITCHES_W
 )  # the area underneath the matrix can be made sensitive
 SENSITIVE_RSU_PERC = 100 * (12 * AREA_SENSITIVE_MATRIX) / AREA_RSU
-
-# Isolation blocks ; 20231219
-ISO_UBIAS_MATRIX_H = 5  # isolation between unit bias and matrix
-ISO_UBIAS_MATRIX_W = PIXEL_MATRIX_BLOCK_W  # isolation between unit bias and matrix
-ISO_MATRIX_PERIPHERY_H = 5  # isolation between and matrix and periphery
-ISO_MATRIX_PERIPHERY_W = (
-    PIXEL_MATRIX_BLOCK_W  # isolation between and matrix and periphery
-)
-
-# Left over space
-LEFTOVER_SPACE_PER_TILE_H = TILE_H - (
-    PERIPHERY_H
-    + PIXEL_MATRIX_BLOCK_H
-    + BIASING_H
-    + ISO_UBIAS_MATRIX_H
-    + ISO_MATRIX_PERIPHERY_H
-)
-LEFTOVER_SPACE_PER_TILE_W = TILE_W - (PIXEL_MATRIX_BLOCK_W + POWER_SWITCHES_W)
-
-LEFTOVER_SPACE_PER_RSU_H = RSU_H - (
-    2 * PERIPHERY_H
-    + 2 * PIXEL_MATRIX_BLOCK_H
-    + 2 * BIASING_H
-    + 2 * ISO_UBIAS_MATRIX_H
-    + 2 * ISO_MATRIX_PERIPHERY_H
-)
-LEFTOVER_SPACE_PER_RSU_W = RSU_W - (
-    6 * PIXEL_MATRIX_BLOCK_W + 6 * POWER_SWITCHES_W + 2 * SBB_W
-)
-
-# Block correction, accounting with leftover spacing
-SBB_W_CORR = (
-    SBB_W + LEFTOVER_SPACE_PER_RSU_W / 2
-)  # allocate remainder of spacing to the ssb; this includes necessary isolations
-
-PERIPHERY_TOP_H_CORR = PERIPHERY_TOP_H + LEFTOVER_SPACE_PER_RSU_H / 2
-PERIPHERY_H_CORR = PERIPHERY_TOP_H_CORR + PERIPHERY_BOT_H
 
 
 out_str = [
@@ -146,16 +131,12 @@ out_str = [
     f"\n# ISO_UBIAS_MATRIX_W                  : '{round(ISO_UBIAS_MATRIX_W,NR_DIGITS)}'",
     f"\n# ISO_MATRIX_PERIPHERY_H              : '{round(ISO_MATRIX_PERIPHERY_H,NR_DIGITS)}'",
     f"\n# ISO_MATRIX_PERIPHERY_W              : '{round(ISO_MATRIX_PERIPHERY_W,NR_DIGITS)}'",
-    f"\n# LEFTOVER_SPACE_PER_TILE_H           : '{round(LEFTOVER_SPACE_PER_TILE_H,NR_DIGITS)}'",
-    f"\n# LEFTOVER_SPACE_PER_TILE_W           : '{round(LEFTOVER_SPACE_PER_TILE_W,NR_DIGITS)}'",
     f"\n# LEFTOVER_SPACE_PER_RSU_H            : '{round(LEFTOVER_SPACE_PER_RSU_H,NR_DIGITS)}'",
     f"\n# LEFTOVER_SPACE_PER_RSU_W            : '{round(LEFTOVER_SPACE_PER_RSU_W,NR_DIGITS)}'",
     "\n==========================================",
-    f"\n# SBB_W_CORR                          : '{round(SBB_W_CORR,NR_DIGITS)}'",
     f"\n# PERIPHERY_TOP_H_CORR                : '{round(PERIPHERY_TOP_H_CORR,NR_DIGITS)}'",
     f"\n# PERIPHERY_H_CORR                    : '{round(PERIPHERY_H_CORR,NR_DIGITS)}'",
 ]
-
 
 with open(
     "mosaix_floorplan_dimensions.rpt", "w"
