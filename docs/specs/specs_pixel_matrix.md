@@ -3,7 +3,7 @@
 ## Pixel and array dimensions
 
 - Pixel
-    - Width (z-axiz pitch): **22.8 um**
+    - Width (z-axis pitch): **22.8 um**
     - Height (r-phi axis pitch): **20.8 um**
 - Array of one tile
     - Number of *double* columns: **78**
