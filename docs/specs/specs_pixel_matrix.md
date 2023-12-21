@@ -12,13 +12,12 @@
     - Matrix block boundary-box
         - Width: 1.5 + 78 * 2 * 22.8 + 1.5 = 3559.8 um
         - Height: 444 * 20.8 = 9235.2 um
-- Unit bias boundary-box dimensions
-    - Width: 1.5 + 78 * 2 * 22.8 + 1.5 = 3559.8 um
-    - Height: 60 um
 
-WARNING: the exact boundary box dimensions are being optimised in the floorplan tool by PVL.
-The design values shall come from the floorplan flow and final numbers of boundary-box dimensions
-above should be corrected by PVL.
+
+WARNING (2023-12-21): at the time of this writing the exact boundary box dimensions of the blocks might still be optimised in the floorplan tool by PVL.
+Refer to OA cell  rsufp/rsufp/layout of MOSAIX SOS repo for the executable specification of the exact dimensions.
+
+
 
 
 ## References
