@@ -139,7 +139,7 @@ class lec_uplink_bfm_init_seq extends uvm_sequence;
                     link == i;
                     op == local::op;
                 })) `uvm_fatal("RAND_ERROR", "Randomization failed")
-                link[i].start(m_sequencer);
+                ctrl_seq.start(m_sequencer);
             end
         end
     endtask

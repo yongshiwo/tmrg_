@@ -37,6 +37,8 @@ module lec_ti #(
     lec_uplink_bfm uplink_bfm (uplink_if);
     assign uplink_if.clk_10240 = clk_if.clk[CLK_10G];
 
+    assign tile_if.clk = clk_if.clk[CLK_160M];
+
     initial begin
         uvm_config_db#(virtual clk_gen_if)::set(null, {ENV_PATH, ".clk_agent"}, "vif", clk_if);
         uvm_config_db#(virtual pin_uvc_interface)::set(null, {ENV_PATH, ".pin_env.agents[0]"}, "vif", rst_if);

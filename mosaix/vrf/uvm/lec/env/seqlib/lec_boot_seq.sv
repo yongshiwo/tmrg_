@@ -25,7 +25,7 @@ class lec_boot_seq extends lec_base_seq;
         pin_uvc_sequence_pulse rst_seq;
         rst_seq = pin_uvc_sequence_pulse::type_id::create("rst_seq");
         rst_seq.duration = 1us;
-        rst_seq.pulse_high = 1'b1;
+        rst_seq.pulse_high = 1'b0;
         rst_seq.start(p_sequencer.rst_sqr);
     endtask
 
