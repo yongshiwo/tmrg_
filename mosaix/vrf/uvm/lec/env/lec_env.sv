@@ -2,14 +2,16 @@
 `define _LEC_ENV__SV
 class lec_env extends uvm_env;
 
-    lec_env_cfg         cfg;
-    lec_vsqr            vsqr;
-    slow_control_agent  sc_agent;
-    slow_control_agent  pm_agent;
-    clk_gen_agent       clk_agent;
-    clk_gen_agent_cfg   clk_agent_cfg;
-    pin_uvc_env         pin_env;
-    pin_uvc_env_cfg     pin_env_cfg;
+    lec_env_cfg             cfg;
+    lec_vsqr                vsqr;
+    slow_control_agent      sc_agent;
+    slow_control_agent      pm_agent;
+    clk_gen_agent           clk_agent;
+    clk_gen_agent_cfg       clk_agent_cfg;
+    pin_uvc_env             pin_env;
+    pin_uvc_env_cfg         pin_env_cfg;
+    lec_uplink_agent        uplink_agent;
+    lec_uplink_agent_cfg    uplink_agent_cfg;
 
     `uvm_component_utils(lec_env)
 
@@ -39,6 +41,12 @@ class lec_env extends uvm_env;
         pin_env = pin_uvc_env::type_id::create("pin_env", this);
     endfunction
 
+    function void build_uplink_agent();
+        uplink_agent = lec_uplink_agent::type_id::create("uplink_agent", this);
+        uplink_agent_cfg = lec_uplink_agent_cfg::type_id::create("uplink_agent_cfg");
+        uvm_config_db#(lec_uplink_agent_cfg)::set(this, "uplink_agent", "cfg", uplink_agent_cfg);
+    endfunction
+
     virtual function void build_phase(uvm_phase phase);
         if (!uvm_config_db#(lec_env_cfg)::get(this, "*", "lec_env_cfg", cfg)) begin
             `uvm_fatal("LEC_ENV", "Configuration object is not set properly")
@@ -48,14 +56,16 @@ class lec_env extends uvm_env;
         pm_agent  = slow_control_agent::type_id::create("pm_agent", this);
         build_clk_agent();
         build_pin_env();
+        build_uplink_agent();
     endfunction
 
     virtual function void connect_phase(uvm_phase phase);
-        vsqr.sc_sqr     = sc_agent.sequencer;
-        vsqr.pm_sqr     = pm_agent.sequencer;
-        vsqr.clk_sqr    = clk_agent.sqr;
-        vsqr.rst_sqr    = pin_env.agents[0].sqr;
-        vsqr.sync_sqr   = pin_env.agents[1].sqr;
+        vsqr.sc_sqr         = sc_agent.sequencer;
+        vsqr.pm_sqr         = pm_agent.sequencer;
+        vsqr.clk_sqr        = clk_agent.sqr;
+        vsqr.rst_sqr        = pin_env.agents[0].sqr;
+        vsqr.sync_sqr       = pin_env.agents[1].sqr;
+        vsqr.uplink_bfm_sqr = uplink_agent.sequencer;
     endfunction
 
     virtual task run_phase(uvm_phase phase);

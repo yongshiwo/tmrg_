@@ -8,14 +8,10 @@ class lec_readout_alive_test_seq extends lec_base_test_seq;
         super.new(name);
     endfunction
 
-    task enable_rx();
-        //TODO: Add a uplink bfm seq
-    endtask
-
     task body();
         `uvm_info("ALIVE_TEST_SEQ", "Clean Elaboration", UVM_LOW)
         boot();
-        enable_rx();
+        init_uplink();
         #10us;
     endtask
 

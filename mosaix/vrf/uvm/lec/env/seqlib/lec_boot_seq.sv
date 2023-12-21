@@ -34,13 +34,6 @@ class lec_boot_seq extends lec_base_seq;
         #4us;
     endtask
 
-    task lec_init();
-        slow_control_init();
-        //TODO: wait pll to lock
-        //TODO: wait for phase detectors to lock
-        #20us;
-    endtask
-
     task body();
         fork
             start_clk(.clk(CLK_GCLK), .jitter( 5), .phase(  0));
@@ -50,8 +43,8 @@ class lec_boot_seq extends lec_base_seq;
             start_clk(.clk(CLK_160M), .jitter( 0), .phase(  0));
             reset();
         join
-        lec_init();
-        `uvm_info("LEC_BOOT_SEQ", "LEC boot-up complete", UVM_LOW)
+        slow_control_init();
+        `uvm_info("LEC_BOOT_SEQ", "LEC boot-up complete (clocks are running, reset is done and slow control is initialized)", UVM_LOW)
     endtask
 
 endclass

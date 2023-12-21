@@ -1,5 +1,15 @@
 package mosaix_shared_pkg;
 
+    parameter int NUM_RSUS          = 12;
+    parameter int NUM_TILES_PER_RSU = 12;
+    parameter int NUM_HS_LINKS      = 8;
+    parameter int NUM_TILES         = 144;
+
+    typedef enum bit {
+        MOSAIX_TOP = 1'b0,
+        MOSAIX_BOT = 1'b1
+    } mosaix_top_bot_e;
+
     typedef enum bit {
         LEC_UPLINK_DATARATE_5G  = 1'b0,
         LEC_UPLINK_DATARATE_10G = 1'b1

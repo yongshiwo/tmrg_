@@ -3,6 +3,7 @@ module lec_uplink_bfm (
 );
 
     import lec_uplink_pkg::*;
+    import mosaix_shared_pkg::*;
 
     //////////////////////////////////////////////////////////////////////////
     // Clock generation
@@ -76,17 +77,17 @@ module lec_uplink_bfm (
 
             always_comb begin
                 case(uplink_if.cfg_tile_datarate)
-                    TILE_DATARATE_160M: begin
+                    TILE_UPLINK_DATARATE_160M: begin
                         clk_tile        = clk_160;
                         tiles_per_group = uplink_if.cfg_uplink_datarate ? 8 : 4;
                         bits_per_tile   = 4;
                     end
-                    TILE_DATARATE_80M: begin
+                    TILE_UPLINK_DATARATE_80M: begin
                         clk_tile        = clk_80;
                         tiles_per_group = uplink_if.cfg_uplink_datarate ? 16 : 8;
                         bits_per_tile   = 2;
                     end
-                    TILE_DATARATE_40M: begin
+                    TILE_UPLINK_DATARATE_40M: begin
                         clk_tile        = clk_40;
                         tiles_per_group = uplink_if.cfg_uplink_datarate ? 32 : 16;
                         bits_per_tile   = 1;

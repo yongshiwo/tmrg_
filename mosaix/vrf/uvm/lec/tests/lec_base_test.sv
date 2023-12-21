@@ -4,14 +4,20 @@
 class lec_base_test_seq extends lec_base_seq;
     `uvm_object_utils(lec_base_test_seq)
     rand lec_boot_seq boot_seq;
+    rand lec_uplink_init_seq uplink_init_seq;
 
     function new(string name = "lec_base_test_seq");
         super.new(name);
         boot_seq = lec_boot_seq::type_id::create("boot_seq");
+        uplink_init_seq = lec_uplink_init_seq::type_id::create("uplink_init_seq");
     endfunction
 
     task boot();
         boot_seq.start(p_sequencer);
+    endtask
+
+    task init_uplink();
+        uplink_init_seq.start(p_sequencer);
     endtask
 
     task body();

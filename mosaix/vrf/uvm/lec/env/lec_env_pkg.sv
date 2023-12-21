@@ -4,6 +4,7 @@ package lec_env_pkg;
     import clk_gen_pkg::* ;
     import pin_uvc_pkg::*;
     import mosaix_shared_pkg::*;
+    import lec_uplink_pkg::*;
 
     `include "uvm_macros.svh"
 
@@ -13,5 +14,6 @@ package lec_env_pkg;
 
     `include "lec_base_seq.sv"
     `include "lec_boot_seq.sv"
+    `include "lec_uplink_init_seq.sv"
 
 endpackage

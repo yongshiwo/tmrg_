@@ -1,9 +1,9 @@
-""" Manifest for lec_uplink_bfm """
+""" Manifest for lec_uplink_uvc """
 from tmake import env
 
 env (
-    name = "lec_uplink_bfm",
-    desc = "BFM to read high-speed serial links of lec",
+    name = "lec_uplink_uvc",
+    desc = "UVC to read high-speed serial links of lec",
     vrf_files = [
         "sv/lpgbt_data_path/from_lpgbt_repo/descrambler51bitOrder49.v",
         "sv/lpgbt_data_path/from_lpgbt_repo/descrambler58bitOrder58.v",

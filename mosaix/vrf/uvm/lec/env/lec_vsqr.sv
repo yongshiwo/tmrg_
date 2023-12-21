@@ -7,6 +7,7 @@ class lec_vsqr extends uvm_sequencer;
     clk_gen_sequencer       clk_sqr;
     pin_uvc_sequencer       rst_sqr;
     pin_uvc_sequencer       sync_sqr;
+    lec_uplink_sequencer    uplink_bfm_sqr;
 
     `uvm_sequencer_utils(lec_vsqr)
 

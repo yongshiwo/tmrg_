@@ -3,13 +3,13 @@ Left endcap UVM env
 """
 from tmake import env, test, load
 
-load("tb/lec_uplink_bfm")
+load("uvc/lec_uplink_uvc")
 
 env(
     name        = "lec_uvm_env",
     desc        = "LEC UVM env that is reusable in MOSAIX",
     includes    = [
-        "lec_uplink_bfm",
+        "lec_uplink_uvc",
     ],
     vrf_files   = [
         "env/lec_env_pkg.sv",

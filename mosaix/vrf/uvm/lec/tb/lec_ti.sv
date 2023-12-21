@@ -34,11 +34,13 @@ module lec_ti #(
 
     //Uplink data decoder (includes lpgbt datapath)
     lec_uplink_bfm uplink_bfm (uplink_if);
+    assign uplink_if.clk_10240 = clk_if.clk[CLK_10G];
 
     initial begin
         uvm_config_db#(virtual clk_gen_if)::set(null, {ENV_PATH, ".clk_agent"}, "vif", clk_if);
         uvm_config_db#(virtual pin_uvc_interface)::set(null, {ENV_PATH, ".pin_env.agents[0]"}, "vif", rst_if);
         uvm_config_db#(virtual pin_uvc_interface)::set(null, {ENV_PATH, ".pin_env.agents[1]"}, "vif", sync_if);
+        uvm_config_db#(virtual lec_uplink_if)::set(null, {ENV_PATH, ".uplink_agent"}, "vif", uplink_if);
     end
 
 endmodule
