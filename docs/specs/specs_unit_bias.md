@@ -9,4 +9,3 @@
 
 WARNING (2023-12-21): at the time of this writing the exact boundary box dimensions of the blocks might still be optimised in the floorplan tool by PVL.
 Refer to OA cell  rsufp/rsufp/layout of MOSAIX SOS repo for the executable specification of the exact dimensions.
-
