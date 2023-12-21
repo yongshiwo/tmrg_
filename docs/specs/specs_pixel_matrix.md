@@ -21,12 +21,6 @@ The design values shall come from the floorplan flow and final numbers of bounda
 above should be corrected by PVL.
 
 
-
-## Illustrations
-
-TODO: get from PVL a human friendly illustration for the pixel array and immediate surroundings and put it here.
-
-
 ## References
 
 Parts of this specification were addressed in
