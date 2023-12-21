@@ -12,6 +12,8 @@ class lec_env extends uvm_env;
     pin_uvc_env_cfg         pin_env_cfg;
     lec_uplink_agent        uplink_agent;
     lec_uplink_agent_cfg    uplink_agent_cfg;
+    tile_data_gen_agent     tile_agent;
+    tile_data_gen_agent_cfg tile_agent_cfg;
 
     `uvm_component_utils(lec_env)
 
@@ -47,6 +49,14 @@ class lec_env extends uvm_env;
         uvm_config_db#(lec_uplink_agent_cfg)::set(this, "uplink_agent", "cfg", uplink_agent_cfg);
     endfunction
 
+    function void build_tile_agent();
+        tile_agent = tile_data_gen_agent::type_id::create("tile_agent", this);
+        tile_agent_cfg = tile_data_gen_agent_cfg::type_id::create("tile_agent_cfg");
+        if(!std::randomize(tile_agent_cfg)) `uvm_fatal("RAND_ERROR", "Randomization failed")
+        tile_agent_cfg.is_active = cfg.is_active;
+        uvm_config_db#(tile_data_gen_agent_cfg)::set(this, "tile_agent", "cfg", tile_agent_cfg);
+    endfunction
+
     virtual function void build_phase(uvm_phase phase);
         if (!uvm_config_db#(lec_env_cfg)::get(this, "*", "lec_env_cfg", cfg)) begin
             `uvm_fatal("LEC_ENV", "Configuration object is not set properly")
@@ -57,6 +67,7 @@ class lec_env extends uvm_env;
         build_clk_agent();
         build_pin_env();
         build_uplink_agent();
+        build_tile_agent();
     endfunction
 
     virtual function void connect_phase(uvm_phase phase);
@@ -66,6 +77,9 @@ class lec_env extends uvm_env;
         vsqr.rst_sqr        = pin_env.agents[0].sqr;
         vsqr.sync_sqr       = pin_env.agents[1].sqr;
         vsqr.uplink_bfm_sqr = uplink_agent.sequencer;
+        if(cfg.is_active == UVM_ACTIVE) begin
+            vsqr.tile_sqr      = tile_agent.sequencer;
+        end
     endfunction
 
     virtual task run_phase(uvm_phase phase);

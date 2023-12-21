@@ -4,12 +4,14 @@ Left endcap UVM env
 from tmake import env, test, load
 
 load("uvc/lec_uplink_uvc")
+load("uvc/tile_data_gen_uvc")
 
 env(
     name        = "lec_uvm_env",
     desc        = "LEC UVM env that is reusable in MOSAIX",
     includes    = [
         "lec_uplink_uvc",
+        "tile_data_gen_uvc",
     ],
     vrf_files   = [
         "env/lec_env_pkg.sv",

@@ -10,6 +10,7 @@ class lec_readout_alive_test_seq extends lec_base_test_seq;
 
     task body();
         `uvm_info("ALIVE_TEST_SEQ", "Clean Elaboration", UVM_LOW)
+        send_rand_tile_data();
         boot();
         init_uplink();
         #10us;

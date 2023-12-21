@@ -11,6 +11,7 @@ module lec_tb;
     slow_control_if     sc_if();
     slow_control_if     pm_if();
     lec_uplink_if       uplink_if();
+    tile_data_gen_if    tile_if();
 
     initial begin
         uvm_pkg::run_test();
@@ -33,6 +34,7 @@ module lec_tb;
         .uplink_if  (uplink_if),
         .rst_if     (rst_if),
         .sync_if    (sync_if),
+        .tile_if    (tile_if),
         .clk_if     (clk_if)
     );
 
@@ -76,8 +78,8 @@ module lec_tb;
         .t_sbb_scwr_n_o                 (),
         .t_sbb_scrd_p_i                 (1'b0),
         .t_sbb_scrd_n_i                 (1'b1),
-        .t_sbb_tx_data_p_i              ( tile_data[143:72]),
-        .t_sbb_tx_data_n_i              (~tile_data[143:72]),
+        .t_sbb_tx_data_p_i              ( tile_if.dat[143:72]),
+        .t_sbb_tx_data_n_i              (~tile_if.dat[143:72]),
         .t_pm_sc_rst_o                  (),
         .t_pm_sc_clk_o                  (),
         .t_pm_sc_ctr_o                  (),
@@ -97,8 +99,8 @@ module lec_tb;
         .b_sbb_scwr_n_o                 (),
         .b_sbb_scrd_p_i                 (1'b0),
         .b_sbb_scrd_n_i                 (1'b1),
-        .b_sbb_tx_data_p_i              ( tile_data[71:0]),
-        .b_sbb_tx_data_n_i              (~tile_data[71:0]),
+        .b_sbb_tx_data_p_i              ( tile_if.dat[71:0]),
+        .b_sbb_tx_data_n_i              (~tile_if.dat[71:0]),
         .b_pm_sc_rst_o                  (),
         .b_pm_sc_clk_o                  (),
         .b_pm_sc_ctr_o                  (),

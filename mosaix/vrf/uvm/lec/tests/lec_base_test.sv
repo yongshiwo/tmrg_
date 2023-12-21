@@ -20,6 +20,13 @@ class lec_base_test_seq extends lec_base_seq;
         uplink_init_seq.start(p_sequencer);
     endtask
 
+    task send_rand_tile_data();
+        tile_data_gen_seq tile_data_seq;
+        tile_data_seq = tile_data_gen_seq::type_id::create("tile_data_seq");
+        tile_data_seq.drive_all_random.constraint_mode(1);
+        if(!tile_data_seq.randomize()) `uvm_fatal("RAND_ERROR", "Randomization failed")
+    endtask
+
     task body();
     endtask
 

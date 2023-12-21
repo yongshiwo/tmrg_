@@ -9,6 +9,7 @@ module mosaix_tb;
     slow_control_if     sc_if();
     slow_control_if     pm_if();
     lec_uplink_if       uplink_if();
+    tile_data_gen_if    tile_if();
 
     initial begin
         uvm_pkg::run_test();
@@ -22,7 +23,8 @@ module mosaix_tb;
         .uplink_if  (uplink_if),
         .rst_if     (rst_if),
         .sync_if    (sync_if),
-        .clk_if     (clk_if)
+        .clk_if     (clk_if),
+        .tile_if    (tile_if)
     );
 
     for(genvar t=0 ; t<144 ; ++t) begin : g_tile
