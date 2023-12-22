@@ -23,6 +23,8 @@ class lec_base_test_seq extends lec_base_seq;
     task send_rand_tile_data();
         tile_data_gen_seq tile_data_seq;
         tile_data_seq = tile_data_gen_seq::type_id::create("tile_data_seq");
+        //TODO: change after https://gitlab.cern.ch/mosaix/mosaix_rtl/-/issues/161 is fixed
+        //tile_data_seq.drive_all_random.constraint_mode(1);
         tile_data_seq.drive_all_0.constraint_mode(1);
         if(!tile_data_seq.randomize()) `uvm_fatal("RAND_ERROR", "Randomization failed")
         tile_data_seq.start(p_sequencer.tile_sqr);

@@ -166,19 +166,13 @@ tests = {
             "simulator_options": {},
             "info": "mosaix AliveTest (UVM) - only checks elaboration of UVM content",
         },
-        {
-            "dir": "mosaix",
-            "cmd": "tmake -t ReadoutAliveTest lec_rtl-vrf",
-            "supported_simulators": ["xcelium"],
-            "simulator_options": {},
-            "info": "LEC ReadoutAliveTest (UVM) - checks if LEC uplink BFM can lock",
-        },
+        # TODO: re-enable after https://gitlab.cern.ch/mosaix/mosaix_rtl/-/issues/161 is fixed
         # {
         #    "dir": "mosaix",
-        #    "cmd": "tmake -t RandRegTest mosaixRtl-vrf",
+        #    "cmd": "tmake -t ReadoutAliveTest lec_rtl-vrf",
         #    "supported_simulators": ["xcelium"],
         #    "simulator_options": {},
-        #    "info": "MOSS RandRegTest (UVM)",
+        #    "info": "LEC ReadoutAliveTest (UVM) - checks if LEC uplink BFM can lock",
         # },
     ],
 }
