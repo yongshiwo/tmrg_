@@ -10,21 +10,23 @@ class lec_boot_seq extends lec_base_seq;
         super.new(name);
     endfunction
 
-    task start_clk(lec_clk_idx_e clk, int freq_mhz, int jitter, int phase);
+    task start_clk(clk_idx_e clk, int jitter, int phase);
         clk_gen_sequence_start seq;
 
         seq = clk_gen_sequence_start::type_id::create("seq");
         seq.clk_name    = clk.name();
-        seq.clk_ratio   = 10240/freq_mhz;
+        seq.clk_ratio   = mosaix_shared_pkg::lec_clk_ratio[clk];
         seq.clk_jitter  = jitter;
         seq.clk_phase   = phase;
         seq.start(p_sequencer.clk_sqr);
     endtask
 
     task reset();
-        p_sequencer.gpio_if.rst_b = 1'b0;
-        #(reset_propogation_time_ns*1ns);
-        p_sequencer.gpio_if.rst_b = 1'b1;
+        pin_uvc_sequence_pulse rst_seq;
+        rst_seq = pin_uvc_sequence_pulse::type_id::create("rst_seq");
+        rst_seq.duration = 1us;
+        rst_seq.pulse_high = 1'b0;
+        rst_seq.start(p_sequencer.rst_sqr);
     endtask
 
     task slow_control_init();
@@ -32,24 +34,18 @@ class lec_boot_seq extends lec_base_seq;
         #4us;
     endtask
 
-    task lec_init();
-        slow_control_init();
-        //TODO: wait pll to lock
-        //TODO: wait for phase detectors to lock
-        #20us;
-    endtask
-
     task body();
         fork
-            start_clk(.clk(LEC_CLK_GCLK), .freq_mhz(  320), .jitter( 5), .phase(  0));
-            start_clk(.clk(  LEC_CLK_SC), .freq_mhz(   10), .jitter( 0), .phase(  0));
-            start_clk(.clk(  LEC_CLK_PM), .freq_mhz(   10), .jitter( 0), .phase(  0));
-            start_clk(.clk( LEC_CLK_10G), .freq_mhz(10240), .jitter( 0), .phase(  0));
-            start_clk(.clk(LEC_CLK_160M), .freq_mhz(  160), .jitter( 0), .phase(  0));
+            //TODO: enable jitter on GCLK, SC and PM
+            start_clk(.clk(CLK_GCLK), .jitter( 5), .phase(  0));
+            start_clk(.clk(  CLK_SC), .jitter( 0), .phase(  0));
+            start_clk(.clk(  CLK_PM), .jitter( 0), .phase(  0));
+            start_clk(.clk( CLK_10G), .jitter( 0), .phase(  0));
+            start_clk(.clk(CLK_160M), .jitter( 0), .phase(  0));
             reset();
         join
-        lec_init();
-        `uvm_info("LEC_BOOT_SEQ", "LEC boot-up complete", UVM_LOW)
+        slow_control_init();
+        `uvm_info("LEC_BOOT_SEQ", "LEC boot-up complete (clocks are running, reset is done and slow control is initialized)", UVM_LOW)
     endtask
 
 endclass
