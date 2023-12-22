@@ -102,7 +102,9 @@ module lpgbt_rx_frame_recovery (
     end
 
     always @(posedge clk) begin : FRAME
-        if(frameSz == 128) begin
+        if(enable == 1'b0) begin
+            frame <= 256'b0;
+        end else if(frameSz == 128) begin
             frame <= {128'b0, frame128};
         end else begin
             frame <= frame256;

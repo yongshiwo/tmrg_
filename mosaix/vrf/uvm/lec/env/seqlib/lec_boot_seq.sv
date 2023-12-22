@@ -36,6 +36,7 @@ class lec_boot_seq extends lec_base_seq;
 
     task body();
         fork
+            //TODO: enable jitter on GCLK, SC and PM
             start_clk(.clk(CLK_GCLK), .jitter( 5), .phase(  0));
             start_clk(.clk(  CLK_SC), .jitter( 0), .phase(  0));
             start_clk(.clk(  CLK_PM), .jitter( 0), .phase(  0));

@@ -21,6 +21,7 @@ class lec_uplink_monitor extends uvm_monitor;
         fork
             forever begin
                 lec_uplink_txn_item txn;
+                txn = lec_uplink_txn_item::type_id::create("txn");
                 wait(vif.mon.ready[link] == 1'b1);
                 txn.op                  = LEC_UPLINK_BFM_CONFIGURE_LINK;
                 txn.tile_datarate       = vif.mon.cfg_tile_datarate;
@@ -30,6 +31,7 @@ class lec_uplink_monitor extends uvm_monitor;
                 txn.bypass_interleaving = vif.mon.cfg_bypass_interleaving[link];
                 aport.write(txn);
                 `uvm_info(get_name(), $psprintf("txn\n%s", txn.sprint()), UVM_HIGH)
+                wait(vif.mon.ready[link] == 1'b0);
             end
         join_none
     endtask
