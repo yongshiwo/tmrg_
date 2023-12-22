@@ -269,7 +269,10 @@ The script `make_doc` will generate the documentation and launch firefox in the 
 1. Verilog/SystemVerilog: https://github.com/lowRISC/style-guides/blob/master/VerilogCodingStyle.md
 
 ## PDK documentation
-- to be added
+
+### CERN DFM documentation
+
+is located [here](cad/TJ65_CERN_DFM_Manual_v0.2.pdf)
 
 ## Used tools / submodules:
 1. [tmake](https://gitlab.cern.ch/tmake/tmake), documentation [here](https://cern.ch/tmake)
