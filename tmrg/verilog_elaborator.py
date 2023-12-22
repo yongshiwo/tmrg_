@@ -337,7 +337,7 @@ class Signal:
         self.net_type = None
         self.attributes = None
         self.dont_touch = False
-        self.triplicate = False
+        self.triplicate = None
         self.direction = ""
         self.size = 1
         self.type_size = 1
@@ -395,7 +395,8 @@ class Instance:
 class Interface:
     def __init__(self):
         self.modports = []
-        self.signals = []
+        self.signals = {}
+        self.default_tmr = False
 
 class Structure:
     def __init__(self):
@@ -603,23 +604,39 @@ class VerilogElaborator():
         elems = tokens.get("elems")
 
         res = Interface()
-        res.elems = {}
         for elem in elems:
-
             if elem.getName() == "signal":
+                elem = elem.get("netDecl")
                 base_sig = self.__elaborate_signal_declaration(elem)
 
-                for reg in field.get("identifiers"):
+                for reg in elem.get("identifiers"):
                     sig = copy.deepcopy(base_sig)
                     sig.unpacked = self.__elaborate_ranges(reg.get("unpacked_ranges"))
 
-                    res.elems[reg.get("name")[0]] = sig
-                    res.size += size
+                    res.signals[reg.get("name")[0]] = sig
 
-            if elem.getName() == "modport":
-                pass
+            elif elem.getName() == "modport":
+                res.modports.append(elem.get("name")[0])
 
-            raise Exception()
+            elif elem.getName() == "directive_default":
+                res.default_tmr = elem[0].lower() == 'triplicate'
+
+            elif elem.getName() == "directive_triplicate":
+                for net in elem:
+                    if net not in res.signals:
+                        continue
+
+                    res.signals[net].triplicate = True
+
+            elif elem.getName() == "directive_do_not_triplicate":
+                for net in elem:
+                    if net not in res.signals:
+                        continue
+
+                    res.signals[net].triplicate = False
+
+            else:
+                raise ErrorMessage("Found unsupported `%s` in interface declaration." % elem.getName())
 
         return res
 
@@ -1252,7 +1269,7 @@ class VerilogElaborator():
             tokens = self.files[fname]
             for item in tokens:
                 if item.getName() == "interfaceDecl":
-                    name = item.get("name")[0]
+                    name = item.get("id")[0]
                     self.interfaces[name] = self.__interfacedecl(item)
                     continue
 

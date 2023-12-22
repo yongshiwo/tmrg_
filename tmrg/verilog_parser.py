@@ -548,29 +548,6 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                 Suppress(self.semi)
         ).setName("enumDecl").setResultsName("enumDecl")
 
-        modport_decl = Group(
-            Keyword("modport") +
-            Group(identifier).setResultsName("name") +
-            Suppress("(") +
-            delimitedList(directions.setResultsName("dir") + delimitedList(Group(identifier).setResultsName("id"))) +
-            Suppress(")") + Suppress(self.semi)
-        ).setResultsName("modport")
-
-        interface_statement = (
-            Group( self.standardTypeNetDecl | self.customTypeNetDecl ).setResultsName("signal") |
-            modport_decl
-        )
-
-        self.interfaceDecl = Group(
-            Keyword("interface") +
-            Group(identifier).setResultsName("id") +
-            Suppress(self.semi) +
-            Group(ZeroOrMore(interface_statement)).setResultsName("elems") +
-            Keyword("endinterface")
-        )
-
-        self.interfaceDecl.parseString("interface a; endinterface", parse_all=True)
-
         self.genVarDecl = Group(Keyword("genvar") +
                                 Group(delimitedList(self.expr)) +
                                 Suppress(self.semi)
@@ -755,6 +732,37 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         package_import_item = Group(identifier + "::" + (identifier | "*")).setResultsName("package_import_item")
         package_import_declaration = Group(Keyword("import") + Group(delimitedList(package_import_item)) + Suppress(self.semi)).setResultsName("package_import_declaration")
+
+        modport_decl = Group(
+            Keyword("modport") +
+            Group(identifier).setResultsName("name") +
+            Suppress("(") +
+            Group(delimitedList(
+                Group(
+                    directions.setResultsName("dir") +
+                    Group(delimitedList(
+                        Group(identifier).setResultsName("id")
+                    )).setResultsName("signals")
+                )
+            )).setResultsName("ports") +
+            Suppress(")") + Suppress(self.semi)
+        ).setResultsName("modport")
+
+        interface_statement = (
+            Group( self.standardTypeNetDecl | self.customTypeNetDecl ).setResultsName("signal") |
+            modport_decl |
+            self.directive_default |
+            self.directive_triplicate |
+            self.directive_doNotTriplicate
+        )
+
+        self.interfaceDecl = Group(
+            Keyword("interface") +
+            Group(identifier).setResultsName("id") +
+            Suppress(self.semi) +
+            Group(ZeroOrMore(interface_statement)).setResultsName("elems") +
+            Keyword("endinterface")
+        ).setResultsName("interfaceDecl")
 
         """
         x::= <specparam_declaration>

@@ -156,7 +156,7 @@ class VerilogFormatter:
             for r in port.get("unpacked_ranges"):
                 unpacked += " " + self.format(r)
 
-            oStr += "%s%s%s;\n" % (label, port.get("name")[0], unpacked)
+            oStr += i + "%s%s%s;\n" % (label, port.get("name")[0], unpacked)
         return oStr
 
     def _format_netdeclwassign(self, tokens, i="", ending=";\n"):
@@ -655,6 +655,30 @@ class VerilogFormatter:
             oStr += self.format(p.get("expr@value"))+";\n"
 
         return oStr
+
+    def _format_modport(self, tokens, i=""):
+        res = i + "modport " + tokens.get("name")[0] + " (\n"
+
+        l = []
+        for port in tokens.get("ports"):
+            l.append(i + "  " + port.get("dir") + " " + ", ".join([i[0] for i in port.get("signals")]))
+
+        res += ",\n".join(l) + "\n"
+        res += i + ");\n"
+
+        return res
+
+    def _format_interfacedecl(self, tokens, i=""):
+        res = i + "interface " + tokens.get("id")[0] + ";\n"
+        for elem in tokens.get("elems"):
+            if elem.getName() == "signal":
+                res += self._format_netdecl(elem[0], i + "  ")
+            elif elem.getName() == "modport":
+                res += "\n" + self._format_modport(elem, i + "  ")
+
+        res += i + "endinterface\n\n"
+
+        return res
 
     def _format_localparamdecl(self, tokens, i=""):
         return self._format_paramdecl(tokens)

@@ -543,6 +543,57 @@ class TMR(VerilogElaborator):
         else:
             return tokens
 
+    def __triplicate_interfacedecl(self, tokens):
+        if_name = tokens.get("id")[0]
+        tokens["id"][0] = if_name + "TMR"
+
+        res = []
+        for outer_elem in tokens.get("elems"):
+            if outer_elem.getName() == "signal":
+                elem = outer_elem.get("netDecl")
+
+                do_tmr = None
+                names = []
+                for reg in elem.get("identifiers"):
+                    reg_name = reg.get("name")[0]
+                    this_tmr = self.interfaces[if_name].signals[reg_name].triplicate
+                    print("Reg %s tmr %s" % (reg_name, this_tmr))
+                    print("default %s" % self.interfaces[if_name].default_tmr)
+
+                    if this_tmr is None:
+                        this_tmr = self.interfaces[if_name].default_tmr
+                        print("Setting to default %s" % this_tmr)
+
+                    if this_tmr is not None:
+                        if do_tmr is None:
+                            do_tmr = this_tmr
+                            print("Setting do_tmr to %s" % do_tmr)
+
+                        elif this_tmr != do_tmr:
+                            raise ErrorMessage("Mixing signals to be triplicated and not to be triplicated in a single declaration, in interface %s. This is not supported." % name)
+
+                    names.append(reg_name)
+
+
+                print(outer_elem)
+                print(do_tmr)
+                if do_tmr:
+                    for i in self.EXT:
+                        cpy = outer_elem.deepcopy()
+
+                        for name in names:
+                            self.replace(cpy, name, name + i)
+
+                        res.append(cpy)
+                else:
+                    res.append(outer_elem)
+
+            elif elem.getName() == "modport":
+                pass
+
+        tokens["elems"] = res
+        return tokens
+
     def __triplicate_netdecl(self, tokens):
         logging.debug("[net decl]")
         logging.debug("      left : "+str(tokens.get("identifiers")))
