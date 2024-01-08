@@ -100,32 +100,20 @@ module sbb_buffer_wrapper (
   assign sbb_scrd_p_o = sbb_scrd_p_i | (|sbb_scrd_local_p_i);
   assign sbb_scrd_n_o = sbb_scrd_n_i | (|sbb_scrd_local_n_i);
 
-  // enable drivers depending on the addr
-  // as the address changes, we will require less drivers
-  wire [ 4:0] sbb_addr;
-  reg  [71:0] tx_data_enable;
-  wire [71:0] tx_data;
+  // data resampling scheme
+  wire sbb_clk;
+  reg [71:0] sbb_tx_data_p;
+  reg [71:0] sbb_tx_data_n;
 
-  always @* begin
-    tx_data_enable = ~0;
+  assign sbb_clk = sbb_clk_p_i;
+  always @(posedge sbb_clk) sbb_tx_data_p <= {sbb_tx_data_p_i, sbb_tx_data_local_p_i};
+  always @(posedge sbb_clk) sbb_tx_data_n <= {sbb_tx_data_n_i, sbb_tx_data_local_n_i};
 
-    /*
-        if(sbb_addr >= 1) tx_data_enable[71:69] = 3'd0;
-        if(sbb_addr >= 2) tx_data_enable[68:66] = 3'd0;
-        if(sbb_addr >= 3) tx_data_enable[65:63] = 3'd0;
-        */
-
-    for (integer addr = 24; addr >= 0; addr = addr - 1) begin
-      if (sbb_addr > addr) tx_data_enable[72-3*sbb_addr-:3] = 3'd0;
-    end
-
-  end
-
-  assign tx_data = sbb_tx_data_p_i[72-3-1:0] & tx_data_enable;
-  assign sbb_tx_data_p_o = {sbb_tx_data_p_i, sbb_tx_data_local_p_i};
-  assign sbb_tx_data_n_o = {~sbb_tx_data_p_i, sbb_tx_data_local_n_i};
+  assign sbb_tx_data_p_o = sbb_tx_data_p;
+  assign sbb_tx_data_n_o = sbb_tx_data_n;
 
   // address incrementer; should it be its own block?
+  wire [4:0] sbb_addr;
   assign sbb_addr = sbb_addr_p_i + 1;
   assign sbb_addr_p_o = sbb_addr;
   assign sbb_addr_n_o = ~sbb_addr;
