@@ -1,0 +1,60 @@
+"""
+Services controller manifest
+"""
+import logging
+from tmake import use, target, env, test, load, lib, exceptions
+
+load("../tools/tmake_tpsco65isc_flowkit")         # load the flow external to tmake repo
+load("../tools/tpsco65isc_base/tmake_tpsco65isc") # load tpsco65isc library manifest
+use("tpsco65isc_flowkit")                         # use the loaded flow
+use("tmrg")
+use("sim")
+
+# #####################################################################
+# Services node
+target(
+    name="services_node",
+    top="services_node",
+    rtl_files=[
+        "rtl/services_node.v",
+        "rtl/sr_node.v",
+    ],
+    libs=["STD_13T_DFM_1P2V_LVT"]
+)
+
+# Create lib
+try:
+    lib(
+        name= "services_node",
+        v_files=["implementation/services_node/tmr-impl/output/services_nodeTMR.v"],
+        lib_files={
+        "TYP":   "implementation/services_node/tmr-impl/output/services_node_typ.lib",
+        "MAX":   "implementation/services_node/tmr-impl/output/services_node_max.lib",
+        "MIN":   "implementation/services_node/tmr-impl/output/services_node_min.lib",
+        "SKEW1": "implementation/services_node/tmr-impl/output/services_node_skew1.lib",
+        "SKEW2": "implementation/services_node/tmr-impl/output/services_node_skew2.lib",
+    },
+        layout_info="implementation/services_node/tmr-impl/output/oa/services_node"
+    )
+
+except (
+        exceptions.TmakeFileError,
+        exceptions.TmakeManifestError,
+        FileNotFoundError,
+        ) as e_str:
+    logging.warning("Unable to create lib '%s' (%s)", "services_node" , str(e_str))
+
+
+
+env(
+    name="services_node_env",
+    target="services_node",
+    vrf_files=[]
+)
+
+test(
+    name="compilation_test",
+    includes=["services_node_env"],
+    vrf_files=["vrf/verilog/compilation_test.v"],
+    default_sim="xcelium"
+)
