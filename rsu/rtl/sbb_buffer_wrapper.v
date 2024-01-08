@@ -106,8 +106,8 @@ module sbb_buffer_wrapper (
   reg [71:0] sbb_tx_data_n;
 
   assign sbb_clk = sbb_clk_p_i;
-  always @(posedge sbb_clk) sbb_tx_data_p <= {sbb_tx_data_p_i, sbb_tx_data_local_p_i};
-  always @(posedge sbb_clk) sbb_tx_data_n <= {sbb_tx_data_n_i, sbb_tx_data_local_n_i};
+  always @(posedge sbb_clk) sbb_tx_data_p <= {sbb_tx_data_p_i[68:0], sbb_tx_data_local_p_i};
+  always @(posedge sbb_clk) sbb_tx_data_n <= {sbb_tx_data_n_i[68:0], sbb_tx_data_local_n_i};
 
   assign sbb_tx_data_p_o = sbb_tx_data_p;
   assign sbb_tx_data_n_o = sbb_tx_data_n;
