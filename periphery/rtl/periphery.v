@@ -184,7 +184,7 @@ module periphery #(
   assign sc_tile_periphery_bcast_address = tile_addr;
   assign sc_tile_periphery_bcast_enable = 1'b1;
   assign sc_tile_periphery_clk = clk_40Mbase;
-  assign sc_tile_periphery_rst = ~rst;  // TODO: need to fix this!
+  assign sc_tile_periphery_rst = rst;
   assign sc_tile_periphery_wr = sc_wr;
   assign sc_rd = sc_tile_periphery_rd;
 

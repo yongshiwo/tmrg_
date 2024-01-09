@@ -24,9 +24,9 @@
 module sensor_tile #(
     parameter Top1Bottom0        = 1,
     parameter SensorTileIndex    = 0,
-    parameter FifoDepth          = 128,
+    parameter FifoDepth          = 160,
     parameter NumberOfCols       = 156,
-    parameter NumberOfRows       = 427,
+    parameter NumberOfRows       = 444,
     parameter NumberOfDoubleCols = NumberOfCols / 2,
     parameter DColRowAddrBitW    = $clog2(NumberOfRows) + 1,
     parameter SColRowAddrBitW    = $clog2(NumberOfRows)
