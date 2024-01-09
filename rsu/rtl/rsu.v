@@ -41,14 +41,14 @@ module `RSU_MOD_NAME
     input wire t_sc_sync_i,                 // very slow clock (>1us), async, from the sbb on the left
     output wire t_sc_sync_o,                // very slow clock (>1us), async, to the sbb on the right
     input wire t_sc_wr_i,                   // slow control write, 2.5 Mbps, from the sbb on the left
-    output wire t_sc_wr_o,                // slow control write, 2.5 Mbps, to the sbb on the right
-    output wire t_sc_rd_o,                // slow control write, to the sbb on the left
-    input wire t_sc_rd_i,                 // slow control write, from the sbb on the right
+    output wire t_sc_wr_o,                  // slow control write, 2.5 Mbps, to the sbb on the right
+    output wire t_sc_rd_o,                  // slow control write, to the sbb on the left
+    input wire t_sc_rd_i,                   // slow control write, from the sbb on the right
     input wire  t_srv_sr_rst_i,             // services controller shift register
     output wire t_srv_sr_rst_o,             // services controller shift register
     input wire  t_srv_sr_clk_i,             // services controller shift register
     output wire t_srv_sr_clk_o,             // services controller shift register
-    output wire t_srv_sr_sel_i,             // services controller shift register
+    input  wire t_srv_sr_sel_i,             // services controller shift register
     output wire t_srv_sr_sel_o,             // services controller shift register
     input wire  [1:0] t_srv_sr_ctr_i,       // services controller shift register
     output wire [1:0] t_srv_sr_ctr_o,       // services controller shift register
@@ -73,17 +73,17 @@ module `RSU_MOD_NAME
     output wire b_sc_rst_o,                 // quasi-static, reset bar, to the sbb on the right
     input wire b_sc_sync_i,                 // very slow clock (>1us), async, from the sbb on the left
     output wire b_sc_sync_o,                // very slow clock (>1us), async, to the sbb on the right
-    input wire b_sc_wr_i,                 // slow control write, 2.5 Mbps, from the sbb on the left
-    output wire b_sc_wr_o,                // slow control write, 2.5 Mbps, to the sbb on the right
-    output wire b_sc_rd_o,                // slow control write, to the sbb on the left
-    input wire b_sc_rd_i,                 // slow control write, from the sbb on the right
+    input wire b_sc_wr_i,                   // slow control write, 2.5 Mbps, from the sbb on the left
+    output wire b_sc_wr_o,                  // slow control write, 2.5 Mbps, to the sbb on the right
+    output wire b_sc_rd_o,                  // slow control write, to the sbb on the left
+    input wire b_sc_rd_i,                   // slow control write, from the sbb on the right
     input wire  b_srv_sr_rst_i,             // services controller shift register
     output wire b_srv_sr_rst_o,             // services controller shift register
     input wire  b_srv_sr_clk_i,             // services controller shift register
     output wire b_srv_sr_clk_o,             // services controller shift register
     input wire  [1:0] b_srv_sr_ctr_i,       // services controller shift register
     output wire [1:0] b_srv_sr_ctr_o,       // services controller shift register
-    output wire b_srv_sr_sel_i,             // services controller shift register
+    input wire b_srv_sr_sel_i,             // services controller shift register
     output wire b_srv_sr_sel_o,             // services controller shift register
     input wire  b_srv_sr_data_from_lec_i,   // services controller shift register
     output wire b_srv_sr_data_from_lec_o,   // services controller shift register
