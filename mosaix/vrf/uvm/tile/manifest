@@ -1,0 +1,63 @@
+"""
+TILE UVM env
+"""
+from tmake import env, test
+
+env(
+    name        = "tile_uvm_env",
+    desc        = "TILE UVM env that is reusable in MOSAIX",
+    includes    = [
+    ],
+    vrf_files   = [
+        "env/tile_env_pkg.sv",
+        "tb/tile_ti.sv",
+    ],
+    vrf_incdirs = [
+        "env",
+        "env/seqlib",
+    ],
+)
+
+env(
+    name            = "tile_uvm_top",
+    desc            = "tmake env for TILE uvm tests",
+    default_sim     = "xcelium",
+    vrf_framework   = "uvm",
+    target          = "sensor_tile_rtl",
+    includes        = [
+        "tile_uvm_env",
+        "slow_control_uvc",
+        "clk_gen_uvc",
+        "pin_uvc",
+        "toolbox",
+        "mosaix_shared",
+    ],
+    vrf_files       = [
+        "tests/tile_tests_pkg.sv",
+        "tb/tile_tb.sv",
+    ],
+    vrf_incdirs     = [
+        "tests",
+    ],
+    vrf_options     = {
+        "xcelium":[
+            "-access +rw",
+            "-64bit",
+            "-uvmhome CDNS-1.2",
+            "-top tile_env_pkg",
+            "-top tile_tests_pkg",
+            "-top uvm_pkg",
+            "-top tile_tb",
+        ],
+    },
+    vrf_defines     = [
+        "NTC",
+        "RECREM"
+    ],
+)
+
+test(
+    name                = "AliveTest",
+    includes            = ["tile_uvm_top"],
+    vrf_framework_top   = "tile_alive_test",
+)

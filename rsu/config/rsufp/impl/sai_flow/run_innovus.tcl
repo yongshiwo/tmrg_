@@ -24,6 +24,7 @@
 # ********************************************************************************/
 
 # This single tcl scripts generates the necessary partitions for lec, rsu and rec
+# All dimensions come from scripts/mosaix_floorplan_dimensions.rpt
 
 # Reads configuration and helper files
 source ../scripts/tmake_config.tcl
@@ -37,25 +38,42 @@ set rec_w  1500
 set smosaix_w [expr $lec_w + $rsu_w + $rec_w]
 set mosaix_h 19564
 
-set pads_w 310 ;# from MOSAIX_pads/aux_tile_pads_2pads
-set pads_h 364 ;# from MOSAIX_pads/aux_tile_pads_2pads
-set sbb_wrapper_w 60
-set power_switches_w 20
+set pixel_w 22.8
+set pixel_h 20.8
 
+set nr_dcol 78
+set nr_rows 444
+set ubias_lines_endcap 3
+
+set pixel_matrix_w [expr 2*$nr_dcol*$pixel_w + $ubias_lines_endcap]
+set pixel_matrix_h [expr $nr_rows*$pixel_h]
+
+set power_switches_w 20
+set power_switches_h $pixel_matrix_h
+
+set pads_w 310
+set pads_h 364
+set per_bot_h $pads_h
+set per_top_h 102.8
+set per_h [expr $per_top_h + $per_bot_h]
+
+set iso_mat_per_h 15
+set iso_ubi_mat_h 5
+
+set sbb_wrapper_w 93.6
+set sbb_wrapper_h [expr $mosaix_h/2 - $per_h - $iso_mat_per_h]
+
+set tile_h [expr $mosaix_h/2]
 set tile_w [expr ($rsu_w - 2*$sbb_wrapper_w)/6]
 
-set unit_bias_w [expr $tile_w - $power_switches_w]
+set per_w [expr $tile_w - $power_switches_w]
+
+set unit_bias_w $tile_w
 set unit_bias_h 60
 
-set pixel_matrix_w [expr $tile_w - $power_switches_w]
+set iso_ubi_mat_w $tile_w
 
-set periphery_w [expr $tile_w - $power_switches_w]
-set periphery_h 100
-
-set sbb_wrapper_h    [expr $mosaix_h/2 - ($periphery_h + $pads_h)]
-set power_switches_h [expr $mosaix_h/2 - ($periphery_h + $pads_h)]
-set pixel_matrix_h   [expr $mosaix_h/2 - ($periphery_h + $pads_h + $unit_bias_h)]
-
+set iso_mat_per_w [expr $tile_w - $power_switches_w]
 
 # read mmmc
 read_mmmc ../hier_flow/mmmc.tcl
@@ -79,20 +97,22 @@ create_blackbox -cell sbb_buf_wrapper                 -size $sbb_wrapper_w    $s
 create_blackbox -cell unit_bias_wrapper               -size $unit_bias_w      $unit_bias_h      -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 }
 create_blackbox -cell pixel_matrix_wrapper            -size $pixel_matrix_w   $pixel_matrix_h   -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 }
 create_blackbox -cell power_switches_wrapper          -size $power_switches_w $power_switches_h -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 }
-create_blackbox -cell peripheryTMR                    -size $periphery_w      $periphery_h      -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 }
-create_blackbox -cell sensor_tile_aux_pads_gsrvdomain -size $pads_w           $pads_h      -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 }
-create_blackbox -cell sensor_tile_aux_pads_ganadomain -size $pads_w           $pads_h           -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 }
-create_blackbox -cell sensor_tile_aux_pads_gdigdomain -size $pads_w           $pads_h           -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 }
-create_blackbox -cell sensor_tile_aux_pads_psubdomain -size $pads_w           $pads_h           -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 }
+create_blackbox -cell peripheryTMR                    -size $per_w            $per_h            -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 }
+create_blackbox -cell sensor_tile_aux_pads_gsrvdomain -size $pads_w           $pads_h           -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 4 5 6 7}
+create_blackbox -cell sensor_tile_aux_pads_ganadomain -size $pads_w           $pads_h           -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 4 5 6 7}
+create_blackbox -cell sensor_tile_aux_pads_gdigdomain -size $pads_w           $pads_h           -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 4 5 6 7}
+create_blackbox -cell sensor_tile_aux_pads_psubdomain -size $pads_w           $pads_h           -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 4 5 6 7}
+create_blackbox -cell iso_ubias_matrix                -size $iso_ubi_mat_w    $iso_ubi_mat_h    -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 }
+create_blackbox -cell iso_matrix_periphery            -size $iso_mat_per_w    $iso_mat_per_h    -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 }
 
 # Place all macros accordingly
 # sbb
-set_db inst:${design_name}/sbb_buf_wrapper_0 .orient mx
-set_db inst:${design_name}/sbb_buf_wrapper_1 .orient mx
-set_db inst:${design_name}/sbb_buf_wrapper_0 .location "0               [expr ${mosaix_h}/2]"
-set_db inst:${design_name}/sbb_buf_wrapper_1 .location "[expr $rsu_w/2] [expr ${mosaix_h}/2]"
-set_db inst:${design_name}/sbb_buf_wrapper_2 .location "0               [expr $pads_h + $periphery_h]"
-set_db inst:${design_name}/sbb_buf_wrapper_3 .location "[expr $rsu_w/2] [expr $pads_h + $periphery_h]"
+set_db inst:${design_name}/sbb_buf_wrapper_inst_0 .orient mx
+set_db inst:${design_name}/sbb_buf_wrapper_inst_1 .orient mx
+set_db inst:${design_name}/sbb_buf_wrapper_inst_0 .location "0               [expr ${mosaix_h}/2]"
+set_db inst:${design_name}/sbb_buf_wrapper_inst_1 .location "[expr $rsu_w/2] [expr ${mosaix_h}/2]"
+set_db inst:${design_name}/sbb_buf_wrapper_inst_2 .location "0               [expr $per_h + $iso_mat_per_h]"
+set_db inst:${design_name}/sbb_buf_wrapper_inst_3 .location "[expr $rsu_w/2] [expr $per_h + $iso_mat_per_h]"
 
 # tiles
 for {set i 0} {$i<6} {incr i} {
@@ -100,44 +120,59 @@ for {set i 0} {$i<6} {incr i} {
     set_db inst:${design_name}/tile_${i}/pixel_matrix_wrapper_inst   .orient mx
     set_db inst:${design_name}/tile_${i}/periphery_inst              .orient mx
     set_db inst:${design_name}/tile_${i}/unit_bias_wrapper_inst      .orient mx
+    set_db inst:${design_name}/tile_${i}/iso_ubias_matrix_inst       .orient mx
+    set_db inst:${design_name}/tile_${i}/iso_matrix_periphery_inst   .orient mx
 }
 
+## tiles 0 - 2
 for {set i 0} {$i<3} {incr i} {
     set sensor_tile_offset [expr $sbb_wrapper_w + ${i}*${tile_w}]
     set tile_id [expr 0+$i]
-    set_db inst:${design_name}/tile_${tile_id}/power_switches_wrapper_inst .location "$sensor_tile_offset [expr $mosaix_h/2]"
-    set_db inst:${design_name}/tile_${tile_id}/pixel_matrix_wrapper_inst   .location "[expr $sensor_tile_offset + $power_switches_w] [expr $mosaix_h/2 + $unit_bias_h]"
-    set_db inst:${design_name}/tile_${tile_id}/periphery_inst              .location "[expr $sensor_tile_offset + $power_switches_w] [expr $mosaix_h/2 + $unit_bias_h + $pixel_matrix_h]"
-    set_db inst:${design_name}/tile_${tile_id}/unit_bias_wrapper_inst      .location "[expr $sensor_tile_offset + $power_switches_w] [expr $mosaix_h/2]"
+    set_db inst:${design_name}/tile_${tile_id}/power_switches_wrapper_inst .location "[expr $sensor_tile_offset + $pixel_matrix_w] [expr $mosaix_h/2 + $unit_bias_h + $iso_ubi_mat_h]"
+    set_db inst:${design_name}/tile_${tile_id}/pixel_matrix_wrapper_inst   .location "[expr $sensor_tile_offset] [expr $mosaix_h/2 + $unit_bias_h + $iso_ubi_mat_h]"
+    set_db inst:${design_name}/tile_${tile_id}/unit_bias_wrapper_inst      .location "[expr $sensor_tile_offset] [expr $mosaix_h/2]"
+    set_db inst:${design_name}/tile_${tile_id}/iso_ubias_matrix_inst       .location "[expr $sensor_tile_offset] [expr $mosaix_h/2 + $unit_bias_h]"
+    set_db inst:${design_name}/tile_${tile_id}/iso_matrix_periphery_inst   .location "[expr $sensor_tile_offset] [expr $mosaix_h/2 + $unit_bias_h + $iso_ubi_mat_h + $pixel_matrix_h]"
+    set_db inst:${design_name}/tile_${tile_id}/periphery_inst              .location "[expr $sensor_tile_offset] [expr $mosaix_h/2 + $unit_bias_h + $iso_ubi_mat_h + $pixel_matrix_h + $iso_mat_per_h]"
 }
 
+## tiles 3 - 5
 for {set i 0} {$i<3} {incr i} {
     set sensor_tile_offset [expr $rsu_w/2 + $sbb_wrapper_w + ${i}*${tile_w}]
     set tile_id [expr 3+$i]
-    set_db inst:${design_name}/tile_${tile_id}/power_switches_wrapper_inst .location "$sensor_tile_offset [expr $mosaix_h/2]"
-    set_db inst:${design_name}/tile_${tile_id}/pixel_matrix_wrapper_inst   .location "[expr $sensor_tile_offset + $power_switches_w] [expr $mosaix_h/2 + $unit_bias_h]"
-    set_db inst:${design_name}/tile_${tile_id}/periphery_inst              .location "[expr $sensor_tile_offset + $power_switches_w] [expr $mosaix_h/2 + $unit_bias_h + $pixel_matrix_h]"
-    set_db inst:${design_name}/tile_${tile_id}/unit_bias_wrapper_inst      .location "[expr $sensor_tile_offset + $power_switches_w] [expr $mosaix_h/2]"
+    set_db inst:${design_name}/tile_${tile_id}/power_switches_wrapper_inst .location "[expr $sensor_tile_offset + $pixel_matrix_w] [expr $mosaix_h/2 + $unit_bias_h + $iso_ubi_mat_h]"
+    set_db inst:${design_name}/tile_${tile_id}/pixel_matrix_wrapper_inst   .location "[expr $sensor_tile_offset] [expr $mosaix_h/2 + $unit_bias_h + $iso_ubi_mat_h]"
+    set_db inst:${design_name}/tile_${tile_id}/unit_bias_wrapper_inst      .location "[expr $sensor_tile_offset] [expr $mosaix_h/2]"
+    set_db inst:${design_name}/tile_${tile_id}/iso_ubias_matrix_inst       .location "[expr $sensor_tile_offset] [expr $mosaix_h/2 + $unit_bias_h]"
+    set_db inst:${design_name}/tile_${tile_id}/iso_matrix_periphery_inst   .location "[expr $sensor_tile_offset] [expr $mosaix_h/2 + $unit_bias_h + $iso_ubi_mat_h + $pixel_matrix_h]"
+    set_db inst:${design_name}/tile_${tile_id}/periphery_inst              .location "[expr $sensor_tile_offset] [expr $mosaix_h/2 + $unit_bias_h + $iso_ubi_mat_h + $pixel_matrix_h + $iso_mat_per_h]"
 }
 
+## tiles 6 - 8
 for {set i 0} {$i<3} {incr i} {
     set sensor_tile_offset [expr $sbb_wrapper_w + ${i}*${tile_w}]
     set tile_id [expr 6+$i]
-    set_db inst:${design_name}/tile_${tile_id}/power_switches_wrapper_inst .location "$sensor_tile_offset [expr $pads_h + $periphery_h]"
-    set_db inst:${design_name}/tile_${tile_id}/pixel_matrix_wrapper_inst   .location "[expr $sensor_tile_offset + $power_switches_w] [expr $pads_h + $periphery_h]"
-    set_db inst:${design_name}/tile_${tile_id}/periphery_inst              .location "[expr $sensor_tile_offset + $power_switches_w] [expr $pads_h]"
-    set_db inst:${design_name}/tile_${tile_id}/unit_bias_wrapper_inst      .location "[expr $sensor_tile_offset + $power_switches_w] [expr $mosaix_h/2 - $unit_bias_h]"
+    set_db inst:${design_name}/tile_${tile_id}/power_switches_wrapper_inst .location "[expr $sensor_tile_offset + $pixel_matrix_w] [expr $per_h + $iso_mat_per_h]"
+    set_db inst:${design_name}/tile_${tile_id}/pixel_matrix_wrapper_inst   .location "[expr $sensor_tile_offset] [expr $per_h + $iso_mat_per_h]"
+    set_db inst:${design_name}/tile_${tile_id}/unit_bias_wrapper_inst      .location "[expr $sensor_tile_offset] [expr $mosaix_h/2 - $unit_bias_h]"
+    set_db inst:${design_name}/tile_${tile_id}/iso_ubias_matrix_inst       .location "[expr $sensor_tile_offset] [expr $mosaix_h/2 - $unit_bias_h - $iso_ubi_mat_h]"
+    set_db inst:${design_name}/tile_${tile_id}/iso_matrix_periphery_inst   .location "[expr $sensor_tile_offset] [expr $per_h]"
+    set_db inst:${design_name}/tile_${tile_id}/periphery_inst              .location "[expr $sensor_tile_offset] 0"
 }
 
+## tiles 9 - 11
 for {set i 0} {$i<3} {incr i} {
     set sensor_tile_offset [expr $rsu_w/2 + $sbb_wrapper_w + ${i}*${tile_w}]
     set tile_id [expr 9+$i]
-    set_db inst:${design_name}/tile_${tile_id}/power_switches_wrapper_inst .location "$sensor_tile_offset [expr $pads_h + $periphery_h]"
-    set_db inst:${design_name}/tile_${tile_id}/pixel_matrix_wrapper_inst   .location "[expr $sensor_tile_offset + $power_switches_w] [expr $pads_h + $periphery_h]"
-    set_db inst:${design_name}/tile_${tile_id}/periphery_inst              .location "[expr $sensor_tile_offset + $power_switches_w] [expr $pads_h]"
-    set_db inst:${design_name}/tile_${tile_id}/unit_bias_wrapper_inst      .location "[expr $sensor_tile_offset + $power_switches_w] [expr $mosaix_h/2 - $unit_bias_h]"
+    set_db inst:${design_name}/tile_${tile_id}/power_switches_wrapper_inst .location "[expr $sensor_tile_offset + $pixel_matrix_w] [expr $per_h + $iso_mat_per_h]"
+    set_db inst:${design_name}/tile_${tile_id}/pixel_matrix_wrapper_inst   .location "[expr $sensor_tile_offset] [expr $per_h + $iso_mat_per_h]"
+    set_db inst:${design_name}/tile_${tile_id}/unit_bias_wrapper_inst      .location "[expr $sensor_tile_offset] [expr $mosaix_h/2 - $unit_bias_h]"
+    set_db inst:${design_name}/tile_${tile_id}/iso_ubias_matrix_inst       .location "[expr $sensor_tile_offset] [expr $mosaix_h/2 - $unit_bias_h - $iso_ubi_mat_h]"
+    set_db inst:${design_name}/tile_${tile_id}/iso_matrix_periphery_inst   .location "[expr $sensor_tile_offset] [expr $per_h]"
+    set_db inst:${design_name}/tile_${tile_id}/periphery_inst              .location "[expr $sensor_tile_offset] 0"
 }
 
+# tile pad placement
 for {set i 0} {$i<3} {incr i} {
     set_db inst:${design_name}/sensor_tile_aux_pads_gsrvdomain_inst_${i} .orient mx
     set_db inst:${design_name}/sensor_tile_aux_pads_ganadomain_inst_${i} .orient mx
@@ -185,38 +220,39 @@ for {set i 3} {$i<6} {incr i} {
     set_db inst:${design_name}/sensor_tile_aux_pads_psubdomain_inst_${i} .location "[expr $ix + $tile_w - $pads_w - $power_switches_w]  0"
 }
 
-# Create partitions
-# tile 6 is just an example, for now
-set tile_id 6
-create_boundary_constraint -type fence -hinst pm_sc_${tile_id} -rects "0 0 [expr $sbb_wrapper_w + $power_switches_w] [expr $periphery_h + $pads_h]"
-create_row -site $floorplan_site -rects "0 0 [expr $sbb_wrapper_w + $power_switches_w] [expr $periphery_h + $pads_h]"
-create_partition -hinst pm_sc_6 -core_spacing 0.0 0.0 0.0 0.0 -rail_width 0.0 -min_pitch_left 2 -min_pitch_right 2 -min_pitch_top 2 -min_pitch_bottom 2 -reserved_layer { 1 2 3 4 5 6 7} -pin_layer_top { 2 4 6} -pin_layer_left { 3 5 7} -pin_layer_bottom { 2 4 6} -pin_layer_right { 3 5 7} -place_halo 0.0 0.0 0.0 0.0 -route_halo 0.0 -route_halo_top_layer 4 -route_halo_bottom_layer 1
-
 if {0} {
-    # power stripe for testing; add here what needs to be added
-    set_db add_stripes_ignore_block_check false
-    set_db add_stripes_break_at none
-    set_db add_stripes_route_over_rows_only false
-    set_db add_stripes_rows_without_stripes_only false
-    set_db add_stripes_extend_to_closest_target none
-    set_db add_stripes_stop_at_last_wire_for_area false
-    set_db add_stripes_partial_set_through_domain false
-    set_db add_stripes_ignore_non_default_domains true
-    set_db add_stripes_trim_antenna_back_to_shape none
-    set_db add_stripes_spacing_type edge_to_edge
-    set_db add_stripes_spacing_from_block 0
-    set_db add_stripes_stripe_min_length stripe_width
-    set_db add_stripes_stacked_via_top_layer ZA
-    set_db add_stripes_stacked_via_bottom_layer M1
-    set_db add_stripes_via_using_exact_crossover_size false
-    set_db add_stripes_split_vias false
-    set_db add_stripes_orthogonal_only true
-    set_db add_stripes_allow_jog { padcore_ring  block_ring }
-    set_db add_stripes_skip_via_on_pin {  standardcell }
-    set_db add_stripes_skip_via_on_wire_shape {  noshape   }
-    add_stripes -nets {GAVDD GAVSS GDVDD GDVSS SVDD SVSS TXVDD TXVSS PSUB} -layer M7 -direction horizontal -width 10 -spacing 2.5 -set_to_set_distance 100 -extend_to design_boundary -create_pins 1 -start_from bottom -switch_layer_over_obs false -max_same_layer_jog_length 2 -pad_core_ring_top_layer_limit ZA -pad_core_ring_bottom_layer_limit M1 -block_ring_top_layer_limit ZA -block_ring_bottom_layer_limit M1 -use_wire_group 0 -snap_wire_center_to_grid none
-}
+    # Create partitions / blocks for logic placement
+    # tile 6 is just an example, for now
+    set tile_id 6
+    create_boundary_constraint -type fence -hinst pm_sc_${tile_id} -rects "0 0 [expr $sbb_wrapper_w + $power_switches_w] [expr $per_h + $pads_h]"
+    create_row -site $floorplan_site -rects "0 0 [expr $sbb_wrapper_w + $power_switches_w] [expr $per_h + $pads_h]"
+    create_partition -hinst pm_sc_6 -core_spacing 0.0 0.0 0.0 0.0 -rail_width 0.0 -min_pitch_left 2 -min_pitch_right 2 -min_pitch_top 2 -min_pitch_bottom 2 -reserved_layer { 1 2 3 4 5 6 7} -pin_layer_top { 2 4 6} -pin_layer_left { 3 5 7} -pin_layer_bottom { 2 4 6} -pin_layer_right { 3 5 7} -place_halo 0.0 0.0 0.0 0.0 -route_halo 0.0 -route_halo_top_layer 4 -route_halo_bottom_layer 1
 
+    if {0} {
+        # power stripe for testing; add here what needs to be added
+        set_db add_stripes_ignore_block_check false
+        set_db add_stripes_break_at none
+        set_db add_stripes_route_over_rows_only false
+        set_db add_stripes_rows_without_stripes_only false
+        set_db add_stripes_extend_to_closest_target none
+        set_db add_stripes_stop_at_last_wire_for_area false
+        set_db add_stripes_partial_set_through_domain false
+        set_db add_stripes_ignore_non_default_domains true
+        set_db add_stripes_trim_antenna_back_to_shape none
+        set_db add_stripes_spacing_type edge_to_edge
+        set_db add_stripes_spacing_from_block 0
+        set_db add_stripes_stripe_min_length stripe_width
+        set_db add_stripes_stacked_via_top_layer ZA
+        set_db add_stripes_stacked_via_bottom_layer M1
+        set_db add_stripes_via_using_exact_crossover_size false
+        set_db add_stripes_split_vias false
+        set_db add_stripes_orthogonal_only true
+        set_db add_stripes_allow_jog { padcore_ring  block_ring }
+        set_db add_stripes_skip_via_on_pin {  standardcell }
+        set_db add_stripes_skip_via_on_wire_shape {  noshape   }
+        add_stripes -nets {GAVDD GAVSS GDVDD GDVSS SVDD SVSS TXVDD TXVSS PSUB} -layer M7 -direction horizontal -width 10 -spacing 2.5 -set_to_set_distance 100 -extend_to design_boundary -create_pins 1 -start_from bottom -switch_layer_over_obs false -max_same_layer_jog_length 2 -pad_core_ring_top_layer_limit ZA -pad_core_ring_bottom_layer_limit M1 -block_ring_top_layer_limit ZA -block_ring_bottom_layer_limit M1 -use_wire_group 0 -snap_wire_center_to_grid none
+    }
+}
 # Export all necessary views
 # { AV_TYP_hold AV_MIN_RCBEST_hold AV_MIN_CBEST_hold AV_MAX_RCWORST_hold AV_MAX_CWORST_hold AV_SKEW2_RCBEST_hold AV_SKEW2_CBEST_hold AV_SKEW1_RCWORST_hold AV_SKEW1_CWORST_hold }
 

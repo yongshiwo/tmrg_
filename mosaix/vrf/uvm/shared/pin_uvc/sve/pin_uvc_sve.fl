@@ -1,0 +1,3 @@
++incdir+$PIN_UVC_DIR/sve
+$PIN_UVC_DIR/sve/pin_uvc_hw_config_pkg.sv
+$PIN_UVC_DIR/sve/pin_uvc_sve_pkg.sv
