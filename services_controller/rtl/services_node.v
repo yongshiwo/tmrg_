@@ -21,7 +21,7 @@
  ******************************************************************************/
 
 module services_node (
-    input wire [3:0] sbb_addr_i,
+    input wire [4:0] sbb_addr_i,
     input wire sc_rst_i,
     input wire sc_sync_i,
     input wire sc_wr_i,
@@ -33,9 +33,9 @@ module services_node (
     input wire sr_dat_from_lec_i,
     input wire sr_dat_from_rec_i,
 
-    output wire [3:0] sbb_addr_o,
-    output wire grst_o,
-    output wire gsync_o,
+    output wire [4:0] sbb_addr_o,
+    output wire sc_rst_o,
+    output wire sc_sync_o,
     output wire sc_wr_o,
     output wire sc_rd_o,
     output wire sr_rst_o,
@@ -74,8 +74,8 @@ module services_node (
 
   // //////////////////////////////////////////////////
   // Addr increment
-  wire [3:0] sbb_addr;
-  assign sbb_addr = sbb_addr_i + 4'd1;
+  wire [4:0] sbb_addr;
+  assign sbb_addr = sbb_addr_i + 5'd1;
 
   // //////////////////////////////////////////////////
   // shift register nodes
@@ -146,112 +146,116 @@ module services_node (
 
   // //////////////////////////////////////////////////
   // rebuffering and driving stages
-  DFMCLKBUFD16 sbb_addr_0_preserve (
+  DFMCLKBUFD16A sbb_addr_0_preserve (
       .A(sbb_addr[0]),
       .Y(sbb_addr_o[0])
   );
-  DFMCLKBUFD16 sbb_addr_1_preserve (
+  DFMCLKBUFD16A sbb_addr_1_preserve (
       .A(sbb_addr[1]),
       .Y(sbb_addr_o[1])
   );
-  DFMCLKBUFD16 sbb_addr_2_preserve (
+  DFMCLKBUFD16A sbb_addr_2_preserve (
       .A(sbb_addr[2]),
       .Y(sbb_addr_o[2])
   );
-  DFMCLKBUFD16 sbb_addr_3_preserve (
+  DFMCLKBUFD16A sbb_addr_3_preserve (
       .A(sbb_addr[3]),
       .Y(sbb_addr_o[3])
   );
-  DFMCLKBUFD16 grst_preserve (
-      .A(grst_i),
-      .Y(grst_o)
+  DFMCLKBUFD16A sbb_addr_4_preserve (
+      .A(sbb_addr[4]),
+      .Y(sbb_addr_o[4])
   );
-  DFMCLKBUFD16 gsync_preserve (
-      .A(gsync_i),
-      .Y(gsync_o)
+  DFMCLKBUFD16A grst_preserve (
+      .A(sc_rst_i),
+      .Y(sc_rst_o)
   );
-  DFMCLKBUFD16 sc_wr_preserve (
+  DFMCLKBUFD16A gsync_preserve (
+      .A(sc_sync_i),
+      .Y(sc_sync_o)
+  );
+  DFMCLKBUFD16A sc_wr_preserve (
       .A(sc_wr_i),
       .Y(sc_wr_o)
   );
-  DFMCLKBUFD16 sc_rd_preserve (
+  DFMCLKBUFD16A sc_rd_preserve (
       .A(sc_rd),
       .Y(sc_rd_o)
   );
-  DFMCLKBUFD16 sr_rst_preserve (
+  DFMCLKBUFD16A sr_rst_preserve (
       .A(sr_rst_i),
       .Y(sr_rst_o)
   );
-  DFMCLKBUFD16 sr_clk_preserve (
+  DFMCLKBUFD16A sr_clk_preserve (
       .A(sr_clk_i),
       .Y(sr_clk_o)
   );
-  DFMCLKBUFD16 sr_sel_o_preserve (
+  DFMCLKBUFD16A sr_sel_o_preserve (
       .A(sr_sel_i),
       .Y(sr_sel_o)
   );
-  DFMCLKBUFD16 sr_ctr_0_preserve (
+  DFMCLKBUFD16A sr_ctr_0_preserve (
       .A(sr_ctr_i[0]),
       .Y(sr_ctr_o[0])
   );
-  DFMCLKBUFD16 sr_ctr_1_preserve (
+  DFMCLKBUFD16A sr_ctr_1_preserve (
       .A(sr_ctr_i[1]),
       .Y(sr_ctr_o[1])
   );
-  DFMCLKBUFD16 sr_dat_from_lec_preserve (
+  DFMCLKBUFD16A sr_dat_from_lec_preserve (
       .A(sr_dat_to_lec),
       .Y(sr_dat_from_lec_o)
   );
-  DFMCLKBUFD16 sr_dat_from_rec_preserve (
+  DFMCLKBUFD16A sr_dat_from_rec_preserve (
       .A(sr_dat_from_rec_i),
       .Y(sr_dat_from_rec_o)
   );
 
-  DFMCLKBUFD16 sw_avdd_en_0_preserve (
+  DFMCLKBUFD16A sw_avdd_en_0_preserve (
       .A(sw_avdd_en[0]),
       .Y(sw_avdd_en_o[0])
   );
-  DFMCLKBUFD16 sw_avdd_en_1_preserve (
+  DFMCLKBUFD16A sw_avdd_en_1_preserve (
       .A(sw_avdd_en[1]),
       .Y(sw_avdd_en_o[1])
   );
-  DFMCLKBUFD16 sw_avdd_en_2_preserve (
+  DFMCLKBUFD16A sw_avdd_en_2_preserve (
       .A(sw_avdd_en[2]),
       .Y(sw_avdd_en_o[2])
   );
-  DFMCLKBUFD16 sw_dvdd_en_0_preserve (
+  DFMCLKBUFD16A sw_dvdd_en_0_preserve (
       .A(sw_dvdd_en[0]),
       .Y(sw_dvdd_en_o[0])
   );
-  DFMCLKBUFD16 sw_dvdd_en_1_preserve (
+  DFMCLKBUFD16A sw_dvdd_en_1_preserve (
       .A(sw_dvdd_en[1]),
       .Y(sw_dvdd_en_o[1])
   );
-  DFMCLKBUFD16 sw_dvdd_en_2_preserve (
+  DFMCLKBUFD16A sw_dvdd_en_2_preserve (
       .A(sw_dvdd_en[2]),
       .Y(sw_dvdd_en_o[2])
   );
-  DFMCLKBUFD16 sw_psub_en_0_preserve (
+  DFMCLKBUFD16A sw_psub_en_0_preserve (
       .A(sw_psub_en[0]),
       .Y(sw_psub_en_o[0])
   );
-  DFMCLKBUFD16 sw_psub_en_1_preserve (
+  DFMCLKBUFD16A sw_psub_en_1_preserve (
       .A(sw_psub_en[1]),
       .Y(sw_psub_en_o[1])
   );
-  DFMCLKBUFD16 sw_psub_en_2_preserve (
+  DFMCLKBUFD16A sw_psub_en_2_preserve (
       .A(sw_psub_en[2]),
       .Y(sw_psub_en_o[2])
   );
-  DFMCLKBUFD16 tilemon_en_0_preserve (
+  DFMCLKBUFD16A tilemon_en_0_preserve (
       .A(tilemon_en[0]),
       .Y(tilemon_en_o[0])
   );
-  DFMCLKBUFD16 tilemon_en_1_preserve (
+  DFMCLKBUFD16A tilemon_en_1_preserve (
       .A(tilemon_en[1]),
       .Y(tilemon_en_o[1])
   );
-  DFMCLKBUFD16 tilemon_en_2_preserve (
+  DFMCLKBUFD16A tilemon_en_2_preserve (
       .A(tilemon_en[2]),
       .Y(tilemon_en_o[2])
   );
@@ -283,6 +287,5 @@ module services_node (
   // tmrg do_not_triplicate tilemon_en_0_preserve
   // tmrg do_not_triplicate tilemon_en_1_preserve
   // tmrg do_not_triplicate tilemon_en_2_preserve
-
 
 endmodule

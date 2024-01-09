@@ -32,27 +32,21 @@ module sensor_tile #(
     parameter SColRowAddrBitW    = $clog2(NumberOfRows)
 ) (
     // control
-    input  wire [4:0] sbb_addr_p_i,     // ssb addr
-    input  wire [4:0] sbb_addr_n_i,     // ssb addr
-    input  wire       sbb_clk_p_i,      // 160 MHz clock
-    input  wire       sbb_clk_n_i,      // 160 MHz clock
-    input  wire       sbb_rst_bar_p_i,  // quasi-static, reset bar
-    input  wire       sbb_rst_bar_n_i,  // quasi-static, reset bar
-    input  wire       sbb_sync_p_i,     // very slow clock (>1us), async
-    input  wire       sbb_sync_n_i,     // very slow clock (>1us), async
-    input  wire       sbb_scwr_p_i,     // 2.5 Mbps slow control write line
-    input  wire       sbb_scwr_n_i,     // 2.5 Mbps slow control write line
-    output wire       sbb_scrd_p_o,     // 2.5 Mbps slow control read line
-    output wire       sbb_scrd_n_o,     // 2.5 Mbps slow control read line
-    output wire       sbb_tx_data_p_o,  // 160 Mbps readout line
-    output wire       sbb_tx_data_n_o,  // 160 Mbps readout line
-
-    input wire [2:0] pm_en_switch_i,         //  control of the power switches via the PM_SC block
-    input wire       ubias_mon_tile_sel_i,   // control of the monitoring block via the PM_SC block
-    input wire [4:0] ubias_mon_curr_sel_i,   // control of the monitoring block via the PM_SC block
-    input wire [8:0] ubias_mon_volt_sel_i,   // control of the monitoring block via the PM_SC block
-    inout wire       ubias_mon_volt_mon_io,
-    inout wire       ubias_mon_curr_mon_io
+    input  wire [4:0] sbb_addr_i,             // ssb addr
+    input  wire       sbb_clk_p_i,            // 160 MHz clock
+    input  wire       sbb_clk_n_i,            // 160 MHz clock
+    input  wire       sc_rst_i,               // quasi-static, reset bar
+    input  wire       sc_sync_i,              // very slow clock (>1us), async
+    input  wire       sc_wr_i,                // 2.5 Mbps slow control write line
+    output wire       sc_rd_o,                // 2.5 Mbps slow control read line
+    output wire       sbb_tx_data_p_o,        // 160 Mbps readout line
+    output wire       sbb_tx_data_n_o,        // 160 Mbps readout line
+    input  wire       sw_avdd_en_i,           // control of the power switches
+    input  wire       sw_dvdd_en_i,           // control of the power switches
+    input  wire       sw_psub_en_i,           // control of the power switches
+    input  wire       ubias_mon_tile_sel_i,   // control of the monitoring block via the PM_SC block
+    inout  wire       ubias_mon_volt_mon_io,  // global line for ubias monitoring
+    inout  wire       ubias_mon_curr_mon_io   // global line for ubias monitoring
 );
 
   // ////////////////////////////////////////////////////////////////
@@ -106,11 +100,24 @@ module sensor_tile #(
   wire [                NumberOfDoubleCols-1:0] ubias_vpulseh_io;
   wire [                NumberOfDoubleCols-1:0] ubias_vpulsel_io;
 
+  // ////////////////////////////////////////////////////////////////
+  // to be placed abutted to the periphery
+  wire                                          top1_bottom0;
+  wire [                                   1:0] tile_addr;
+  tile_addr_gen #(
+      .Top1Bottom0(Top1Bottom0),
+      .SensorTileIndex(SensorTileIndex)
+  ) tile_addr_gen_inst (
+      .top1_bottom0_o (top1_bottom0),
+      .rsu_tile_addr_o(tile_addr)
+  );
 
   // ////////////////////////////////////////////////////////////////
   // unit bias
   //  - includes unit bias macrocell
   //  - direct drive of cfg signal from periphery
+  wire [4:0] mon_curr_sel_i_nc;
+  wire [8:0] mon_volt_sel_i_nc;
   unit_bias_wrapper #(
       .NumberOfDoubleCols(NumberOfDoubleCols)
   ) unit_bias_wrapper_inst (
@@ -136,8 +143,8 @@ module sensor_tile #(
       .ndac_vpulseh_i(ubias_ndac_vpulseh),
       .en_amp_pwr_boost_i(ubias_en_amp_pwr_boost),
       .mon_tile_sel_i(ubias_mon_tile_sel_i),
-      .mon_curr_sel_i(ubias_mon_curr_sel_i),
-      .mon_volt_sel_i(ubias_mon_volt_sel_i),
+      .mon_curr_sel_i(mon_curr_sel_i_nc),        // unclear where these should from for now. see https://indico.cern.ch/event/1364180/?note=261519#83-aob
+      .mon_volt_sel_i(mon_volt_sel_i_nc),        // unclear where these should from for now. see https://indico.cern.ch/event/1364180/?note=261519#83-aob
       .mon_volt_mon_io(ubias_mon_volt_mon_io),
       .mon_curr_mon_io(ubias_mon_curr_mon_io)
   );
@@ -176,9 +183,9 @@ module sensor_tile #(
 
   // ////////////////////////////////////////////////////////////////
   // Power switches
-  wire pm_en_psub = pm_en_switch_i[0];
-  wire pm_en_avdd = pm_en_switch_i[1];
-  wire pm_en_dvdd = pm_en_switch_i[2];
+  wire pm_en_psub = sw_avdd_en_i;
+  wire pm_en_avdd = sw_dvdd_en_i;
+  wire pm_en_dvdd = sw_psub_en_i;
 
   power_switches_wrapper power_switches_wrapper_inst (
       .pm_en_psub_i(pm_en_psub),
@@ -187,37 +194,21 @@ module sensor_tile #(
   );
 
   // ////////////////////////////////////////////////////////////////
-  wire top1_bottom0;
-  wire [1:0] rsu_tile_addr;
-  tile_addr_gen #(
-      .Top1Bottom0(Top1Bottom0),
-      .SensorTileIndex(SensorTileIndex)
-  ) tile_addr_gen_inst (
-      .top1_bottom0_o (top1_bottom0),
-      .rsu_tile_addr_o(rsu_tile_addr)
-  );
-
-  // ////////////////////////////////////////////////////////////////
   // Periphery
 
   // check 'rsu/rtl/defines' for defines
   `PERIPHERY_MOD_NAME periphery_inst (
-      .top1_bottom0_i      (top1_bottom0),
-      .rsu_tile_addr_i     (rsu_tile_addr),
-      .sbb_tile_addr_p_i   (sbb_addr_p_i),
-      .sbb_tile_addr_n_i   (sbb_addr_n_i),
       .sbb_clk_p_i         (sbb_clk_p_i),
       .sbb_clk_n_i         (sbb_clk_n_i),
-      .sbb_rst_bar_p_i     (sbb_rst_bar_p_i),
-      .sbb_rst_bar_n_i     (sbb_rst_bar_n_i),
-      .sbb_sync_p_i        (sbb_sync_p_i),
-      .sbb_sync_n_i        (sbb_sync_n_i),
-      .sbb_scwr_p_i        (sbb_scwr_p_i),
-      .sbb_scwr_n_i        (sbb_scwr_n_i),
-      .sbb_scrd_p_o        (sbb_scrd_p_o),
-      .sbb_scrd_n_o        (sbb_scrd_n_o),
       .sbb_tx_data_p_o     (sbb_tx_data_p_o),
       .sbb_tx_data_n_o     (sbb_tx_data_n_o),
+      .top1_bottom0_i      (top1_bottom0),
+      .tile_addr_i         (tile_addr),
+      .sbb_addr_i          (sbb_addr_i),
+      .sc_rst_i            (sc_rst_i),
+      .sc_sync_i           (sc_sync_i),
+      .sc_wr_i             (sc_wr_i),
+      .sc_rd_o             (sc_rd_o),
       .perip_frame_o       (perip_frame),
       .perip_pix_rst_o     (perip_pix_rst),
       .perip_clr_int_o     (perip_clr_int),

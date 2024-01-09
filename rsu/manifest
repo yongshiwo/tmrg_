@@ -17,6 +17,7 @@ load("../unit_bias")
 load("../tile_power_switches")
 load("../sensor_tile_aux_pads")
 load("../stitched_backbone")
+load("../services_controller")
 
 # #####################################################################
 # Tile
@@ -120,7 +121,7 @@ target(
     ],
     includes=[
         "sensor_tile_rtl",
-        "pm_sc",
+        "services_node",
         #"sensor_tile_aux_pads", # not here yet
     ],
     libs=[
