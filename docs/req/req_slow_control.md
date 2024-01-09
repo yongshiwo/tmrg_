@@ -5,6 +5,7 @@
   - Slow control should consist of two independent interfaces:
     - Power management interface (slow_control_pm)
     - Slow core control interface (slow_control_sc)
+  - Both the slow control interfaces must implement the same protocol
 
 - The main inputs/output of slow control should be differential CLPS (CERN Low Power Signaling) compliant at 10 Mbps (to be evaluated)
 

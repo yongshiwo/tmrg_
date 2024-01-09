@@ -9,7 +9,7 @@ Slow control consists of two independent interfaces:
  - Power Management (slow_control_pm)
  - Core slow control (slow_control_sc)
 
-Although independent, those interfaces are expected to have similar slow control protocol and architecture with different address spaces to the user.
+Although independent, those interfaces implement same slow control protocol and architecture while exposing different address spaces to the user.
 
 The block diagram [below](@fig:slow_control_bd) depicts a brief overview of the slow_control_pm and slow_control_sc interfaces (for the sake of simplicity, the presented architecture does not accurately represent mosaix's architecture).
 
@@ -24,8 +24,8 @@ Slow control in mosaix is a serial protocol consisting of two protocol layers:
 
 | Layer ID | Layer Name        | Protocol Data Unit | Description                                             |
 | -------- | ----------------- | ------------------ | ------------------------------------------------------- |
-| Layer 1  | Physical Layer    | Bits               | Specifies line encoding, signalling and bit ordering    |
 | Layer 2  | Transaction Layer | Transaction        | Specifies transaction types, transaction ordering rules |
+| Layer 1  | Physical Layer    | Bits               | Specifies line encoding, signalling and bit ordering    |
 
 ### Transaction Layer
 A slow control transaction consists of the following fields:
@@ -35,15 +35,8 @@ A slow control transaction consists of the following fields:
 | -------- | ---------- | ---------- | ------------------------------------------------------------------------------------- |
 | A        | HDR        | 4          | Fixed 4bit (4'hA) value that indicates a start of transaction                         |
 | B        | RW         | 2          | Two bit field to indicate transaction type. 0: WRITE_posted transaction, 1: WRITE_non-posted transaction 2: READ transaction |
-| C        | ADDR       | ADDR_BIT_W | Register address                                                                      |
-| D        | DATA       | DATA_BIT_W | Register write or read data                                                           |
-
-"ADDR_BIT_W" and "DATA_BIT_W" parameters are different between slow_control_sc and slow_control_pm slow-control interfaces.
-
-| Parameter  | slow_control_sc  | slow_control_pm  |
-| ---------- | ---------------- | ---------------- |
-| ADDR_BIT_W | 18               | 9                |
-| DATA_BIT_W | 16               | 8                |
+| C        | ADDR       | 16         | Register address                                                                      |
+| D        | DATA       | 16         | Register write or read data                                                           |
 
 Slow control initiator (a controller in DAQ or test system) may initiate a WRITE or a READ transaction over the slow control input port of the ASIC. While READ transactions are always non-posted (i.e., ASIC sends a READ response transaction on the slow control output port when it receives and decodes a valid READ transaction),WRITE transactions can be either posted (i.e., no response) or non-posted.
 
@@ -75,7 +68,7 @@ Manchester coding is utilized to communicate with the outer world. Therefore, th
 Slow_control_sc and slow_control_pm IOs to the ASIC are CLPS (CERN Low Power Signalling) compliant.
 
 ## Address space
-Since power management and core slow control interfaces are independent, they present two independent address spaces to the user. Address space is word addressable. Word size for PM space is 1 byte and word size for SC space is 2 bytes. Note that not all addresses within the address space are accessible.
+Since power management and core slow control interfaces are independent, they present two independent address spaces to the user. Address space is word addressable. Word size for PM and SC address space is 2 bytes. Note that not all addresses within the address space are accessible.
 
 - [ ] add a figure that summarizes slow_control_pm and slow_control_sc address maps.
 
