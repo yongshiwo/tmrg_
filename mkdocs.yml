@@ -91,9 +91,6 @@ nav:
       - LEC: gen/sc_lec_regs.md
       - LEC data aggregators: gen/sc_data_aggregator_regs.md
       - LEC high speed channel: gen/sc_hsch_regs.md
-      - Tile Bias: gen/sc_tile_bias_regs.md
       - Tile Periphery: gen/sc_tile_periphery_regs.md
     - Power Management:
       - LEC: gen/pm_lec_regs.md
-      - Tile: gen/pm_tile_regs.md
-      - SBB: gen/pm_sbb_regs.md
