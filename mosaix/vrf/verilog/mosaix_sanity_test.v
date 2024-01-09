@@ -96,30 +96,30 @@ module mosaix_sanity_test;
 
   assign GCLK = clk320M;
   assign SYNC = clk_2u_clk;
+  reg tb_tile_rx_rst;
 
   initial begin
-    PMWR  = 1'b0;
+    tb_tile_rx_rst = 1;
+    PMWR = 1'b0;
     GRSTB = 1'b0;
-    SCWR  = 1'b0;
+    SCWR = 1'b0;
 
-    repeat (10) @(posedge clk2M5);
+    repeat (2) @(posedge clk2M5);
     GRSTB = 1'b1;
+
+    repeat (2) @(posedge clk2M5);
+    tb_tile_rx_rst = 1'b0;
 
     // missing stimuli
 
-    repeat (250) @(posedge clk2M5);
+    repeat (5) @(posedge clk_2u_clk);
     $finish();
 
   end
 
-
   // spy the tile's output
   // tile receivers
-  reg tb_tile_rx_rst;
   initial begin
-    tb_tile_rx_rst = 1;
-    repeat (100) @(posedge clk2M5);
-    tb_tile_rx_rst = 1'b0;
   end
   wire [71:0] tb_t_tile_rx_lock, tb_b_tile_rx_lock;
   wire [71:0] tb_t_tile_data, tb_b_tile_data;
