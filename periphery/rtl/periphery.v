@@ -22,13 +22,13 @@
 
 
 module periphery #(
-    parameter  NrOfRrus           = 4,
-    parameter  FifoDepth          = 160,
-    parameter  NumberOfCols       = 32,
-    parameter  NumberOfRows       = 427,
-    localparam NumberOfDoubleCols = NumberOfCols / 2,
-    localparam DColRowAddrBitW    = $clog2(NumberOfRows) + 1,
-    localparam SColRowAddrBitW    = $clog2(NumberOfRows)
+    parameter NrOfRrus           = 4,
+    parameter FifoDepth          = 160,
+    parameter NumberOfCols       = 32,
+    parameter NumberOfRows       = 427,
+    parameter NumberOfDoubleCols = NumberOfCols / 2,
+    parameter DColRowAddrBitW    = $clog2(NumberOfRows) + 1,
+    parameter SColRowAddrBitW    = $clog2(NumberOfRows)
 ) (
 
     // outside world interfaces
@@ -257,16 +257,17 @@ module periphery #(
   );
 
   // ////////////////////////////////////////////////////////////////
-  // ubias from endpoint. TODO
-  assign bgr_set_o          = 0;
-  assign tune_curr_o        = 0;
-  assign tune_volt_o        = 0;
-  assign ndac_ibias_o       = 0;
-  assign ndac_ireset_o      = 0;
-  assign en_hr_ireset_o     = 0;
-  assign ndac_idb_o         = 0;
-  assign ndac_vs_o          = 0;
-  assign ndac_vcasb_o       = 0;
-  assign ndac_vpulseh_o     = 0;
-  assign en_amp_pwr_boost_o = 0;
+  // ubias from endpoint
+  assign bgr_set_o          = cfg_rw_bgr_set__bgr_set;
+  assign tune_curr_o        = cfg_rw_bgr_dac__tune_curr;
+  assign tune_volt_o        = cfg_rw_bgr_dac__tune_volt;
+  assign ndac_ibias_o       = cfg_rw_ndac_ibias__ndac_ibias;
+  assign ndac_ireset_o      = cfg_rw_ndac_ireset__ndac_ireset;
+  assign en_hr_ireset_o     = cfg_rw_en_hr_ireset__en_hr_ireset;
+  assign ndac_idb_o         = cfg_rw_ndac_idb__ndac_idb;
+  assign ndac_vs_o          = cfg_rw_ndac_vs__ndac_vs;
+  assign ndac_vcasb_o       = cfg_rw_ndac_vcasb__ndac_vcasb;
+  assign ndac_vpulseh_o     = cfg_rw_ndac_vpulseh__ndac_vpulseh;
+  assign en_amp_pwr_boost_o = cfg_rw_en_amp_pwr_boost__en_amp_pwr_boost;
+
 endmodule
