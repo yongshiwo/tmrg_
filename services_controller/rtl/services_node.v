@@ -260,6 +260,40 @@ module services_node (
       .Y(tilemon_en_o[2])
   );
 
+  DFMCLKBUFD16A sbb_cfg_0_preserve (
+      .A(sbb_cfg[0]),
+      .Y(sbb_cfg_o[0])
+  );
+  DFMCLKBUFD16A sbb_cfg_1_preserve (
+      .A(sbb_cfg[1]),
+      .Y(sbb_cfg_o[1])
+  );
+  DFMCLKBUFD16A sbb_cfg_2_preserve (
+      .A(sbb_cfg[2]),
+      .Y(sbb_cfg_o[2])
+  );
+  DFMCLKBUFD16A sbb_cfg_3_preserve (
+      .A(sbb_cfg[3]),
+      .Y(sbb_cfg_o[3])
+  );
+  DFMCLKBUFD16A sbb_cfg_4_preserve (
+      .A(sbb_cfg[4]),
+      .Y(sbb_cfg_o[4])
+  );
+  DFMCLKBUFD16A sbb_cfg_5_preserve (
+      .A(sbb_cfg[5]),
+      .Y(sbb_cfg_o[5])
+  );
+  DFMCLKBUFD16A sbb_cfg_6_preserve (
+      .A(sbb_cfg[6]),
+      .Y(sbb_cfg_o[6])
+  );
+  DFMCLKBUFD16A sbb_cfg_7_preserve (
+      .A(sbb_cfg[7]),
+      .Y(sbb_cfg_o[7])
+  );
+
+
   // tmrg do_not_triplicate sbb_addr_0_preserve
   // tmrg do_not_triplicate sbb_addr_1_preserve
   // tmrg do_not_triplicate sbb_addr_2_preserve
@@ -287,5 +321,13 @@ module services_node (
   // tmrg do_not_triplicate tilemon_en_0_preserve
   // tmrg do_not_triplicate tilemon_en_1_preserve
   // tmrg do_not_triplicate tilemon_en_2_preserve
+  // tmrg do_not_triplicate sbb_cfg_0_preserve
+  // tmrg do_not_triplicate sbb_cfg_1_preserve
+  // tmrg do_not_triplicate sbb_cfg_2_preserve
+  // tmrg do_not_triplicate sbb_cfg_3_preserve
+  // tmrg do_not_triplicate sbb_cfg_4_preserve
+  // tmrg do_not_triplicate sbb_cfg_5_preserve
+  // tmrg do_not_triplicate sbb_cfg_6_preserve
+  // tmrg do_not_triplicate sbb_cfg_7_preserve
 
 endmodule

@@ -26,14 +26,14 @@
 
 module `RSU_MOD_NAME
  (
-    input wire t_sbb_clk_p_i,               // 160 MHz clock, from the sbb on the left
     input wire t_sbb_clk_n_i,               // 160 MHz clock, from the sbb on the left
+    input wire t_sbb_clk_p_i,               // 160 MHz clock, from the sbb on the left
     output wire t_sbb_clk_p_o,              // 160 MHz clock, to the sbb on the right
     output wire t_sbb_clk_n_o,              // 160 MHz clock, to the sbb on the right
-    output wire [72-1:0] t_sbb_tx_data_p_o, // 72x 160Mbps link, to the sbb on the left
-    output wire [72-1:0] t_sbb_tx_data_n_o, // 72x 160Mbps link, to the sbb on the left
-    input wire [72-1:0] t_sbb_tx_data_p_i,  // 72x -3 160Mbps link, from the sbb on the right
-    input wire [72-1:0] t_sbb_tx_data_n_i,  // 72x -3 160Mbps link, from the sbb on the right
+    output wire [71:0] t_sbb_tx_data_p_o,   // 72x 160Mbps link, to the sbb on the left
+    output wire [71:0] t_sbb_tx_data_n_o,   // 72x 160Mbps link, to the sbb on the left
+    input wire [71:0] t_sbb_tx_data_p_i,    // 72x -3 160Mbps link, from the sbb on the right
+    input wire [71:0] t_sbb_tx_data_n_i,    // 72x -3 160Mbps link, from the sbb on the right
     input wire [4:0] t_sbb_addr_i,          // static addr,     from the sbb on the left
     output wire [4:0] t_sbb_addr_o,         // static addr + 1, to the sbb on the right
     input wire t_sc_rst_i,                  // quasi-static, reset bar, from the sbb on the left
@@ -63,10 +63,10 @@ module `RSU_MOD_NAME
     input wire b_sbb_clk_n_i,               // 160 MHz clock, from the sbb on the left
     output wire b_sbb_clk_p_o,              // 160 MHz clock, to the sbb on the right
     output wire b_sbb_clk_n_o,              // 160 MHz clock, to the sbb on the right
-    output wire [72-1:0] b_sbb_tx_data_p_o, // 72x 160Mbps link, to the sbb on the left
-    output wire [72-1:0] b_sbb_tx_data_n_o, // 72x 160Mbps link, to the sbb on the left
-    input wire [72-1:0] b_sbb_tx_data_p_i,  // 72x -3 160Mbps link, from the sbb on the right
-    input wire [72-1:0] b_sbb_tx_data_n_i,  // 72x -3 160Mbps link, from the sbb on the right
+    output wire [71:0] b_sbb_tx_data_p_o,   // 72x 160Mbps link, to the sbb on the left
+    output wire [71:0] b_sbb_tx_data_n_o,   // 72x 160Mbps link, to the sbb on the left
+    input wire [71:0] b_sbb_tx_data_p_i,    // 72x -3 160Mbps link, from the sbb on the right
+    input wire [71:0] b_sbb_tx_data_n_i,    // 72x -3 160Mbps link, from the sbb on the right
     input wire [4:0] b_sbb_addr_i,          // static addr,     from the sbb on the left
     output wire [4:0] b_sbb_addr_o,         // static addr + 1, to the sbb on the right
     input wire b_sc_rst_i,                  // quasi-static, reset bar, from the sbb on the left
@@ -83,7 +83,7 @@ module `RSU_MOD_NAME
     output wire b_srv_sr_clk_o,             // services controller shift register
     input wire  [1:0] b_srv_sr_ctr_i,       // services controller shift register
     output wire [1:0] b_srv_sr_ctr_o,       // services controller shift register
-    input wire b_srv_sr_sel_i,             // services controller shift register
+    input wire b_srv_sr_sel_i,              // services controller shift register
     output wire b_srv_sr_sel_o,             // services controller shift register
     input wire  b_srv_sr_data_from_lec_i,   // services controller shift register
     output wire b_srv_sr_data_from_lec_o,   // services controller shift register
@@ -91,7 +91,6 @@ module `RSU_MOD_NAME
     output wire b_srv_sr_data_from_rec_o,   // services controller shift register
     inout wire b_ubias_mon_volt_mon_io,     // global monitoring for ubias
     inout wire b_ubias_mon_curr_mon_io      // global monitoring for ubias
-
 );
 
 `ifndef RSU_CREATE_BLACKBOX
@@ -343,20 +342,20 @@ module `RSU_MOD_NAME
   assign tile_clk_p_i[11: 9] = sbb_clk_local_p[3];  // comes from sbb
   assign tile_clk_n_i[11: 9] = sbb_clk_local_n[3];  // comes from sbb
 
-  assign tile_sc_rst_i[ 2: 0] = sc_rst_o[0];        // comes from srv controller
-  assign tile_sc_rst_i[ 5: 3] = sc_rst_o[1];        // comes from srv controller
-  assign tile_sc_rst_i[ 8: 6] = sc_rst_o[2];        // comes from srv controller
-  assign tile_sc_rst_i[11: 9] = sc_rst_o[3];        // comes from srv controller
+  assign tile_sc_rst_i[ 2: 0] = {3{sc_rst_o[0]}};   // comes from srv controller
+  assign tile_sc_rst_i[ 5: 3] = {3{sc_rst_o[1]}};   // comes from srv controller
+  assign tile_sc_rst_i[ 8: 6] = {3{sc_rst_o[2]}};   // comes from srv controller
+  assign tile_sc_rst_i[11: 9] = {3{sc_rst_o[3]}};   // comes from srv controller
 
-  assign tile_sc_sync_i[ 2: 0] = sc_sync_o[0];      // comes from srv controller
-  assign tile_sc_sync_i[ 5: 3] = sc_sync_o[1];      // comes from srv controller
-  assign tile_sc_sync_i[ 8: 6] = sc_sync_o[2];      // comes from srv controller
-  assign tile_sc_sync_i[11: 9] = sc_sync_o[3];      // comes from srv controller
+  assign tile_sc_sync_i[ 2: 0] = {3{sc_sync_o[0]}}; // comes from srv controller
+  assign tile_sc_sync_i[ 5: 3] = {3{sc_sync_o[1]}}; // comes from srv controller
+  assign tile_sc_sync_i[ 8: 6] = {3{sc_sync_o[2]}}; // comes from srv controller
+  assign tile_sc_sync_i[11: 9] = {3{sc_sync_o[3]}}; // comes from srv controller
 
-  assign tile_sc_wr_i[ 2: 0] = sc_wr_o[0];          // comes from srv controller
-  assign tile_sc_wr_i[ 5: 3] = sc_wr_o[1];          // comes from srv controller
-  assign tile_sc_wr_i[ 8: 6] = sc_wr_o[2];          // comes from srv controller
-  assign tile_sc_wr_i[11: 9] = sc_wr_o[3];          // comes from srv controller
+  assign tile_sc_wr_i[ 2: 0] = {3{sc_wr_o[0]}};     // comes from srv controller
+  assign tile_sc_wr_i[ 5: 3] = {3{sc_wr_o[1]}};     // comes from srv controller
+  assign tile_sc_wr_i[ 8: 6] = {3{sc_wr_o[2]}};     // comes from srv controller
+  assign tile_sc_wr_i[11: 9] = {3{sc_wr_o[3]}};     // comes from srv controller
 
   assign tile_sw_avdd_en_i[ 0]     = sw_avdd_en_o[0][0];
   assign tile_sw_avdd_en_i[ 1]     = sw_avdd_en_o[0][1];

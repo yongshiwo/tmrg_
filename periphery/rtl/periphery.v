@@ -256,4 +256,17 @@ module periphery #(
       .rst(rst)
   );
 
+  // ////////////////////////////////////////////////////////////////
+  // ubias from endpoint. TODO
+  assign bgr_set_o          = 0;
+  assign tune_curr_o        = 0;
+  assign tune_volt_o        = 0;
+  assign ndac_ibias_o       = 0;
+  assign ndac_ireset_o      = 0;
+  assign en_hr_ireset_o     = 0;
+  assign ndac_idb_o         = 0;
+  assign ndac_vs_o          = 0;
+  assign ndac_vcasb_o       = 0;
+  assign ndac_vpulseh_o     = 0;
+  assign en_amp_pwr_boost_o = 0;
 endmodule
