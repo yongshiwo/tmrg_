@@ -38,18 +38,18 @@ module sc_data_aggregator_regs (
   input  logic clk_i,
   input  logic rst_i,
   input  logic wen_i,
-  input  logic [6:0] adr_i,
+  input  logic [7:0] adr_i,
   input  logic [15:0] dat_i,
   output logic [15:0] dat_o
 );
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: enable_channel_16_1_cfg address:7'h0
+  // Register: enable_channel_16_1_cfg address:8'h0
   logic reg_enable_channel_16_1_cfg_wen;
   logic [15:0] reg_enable_channel_16_1_cfg_q;
   logic [15:0] reg_enable_channel_16_1_cfg_rst;
 
-  assign reg_enable_channel_16_1_cfg_wen = wen_i & (adr_i == 7'h0);
+  assign reg_enable_channel_16_1_cfg_wen = wen_i & (adr_i == 8'h0);
 
   assign reg_enable_channel_16_1_cfg_rst[15:0] = 16'hffff;
 
@@ -65,12 +65,12 @@ module sc_data_aggregator_regs (
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: enable_channel_24_17_cfg address:7'h1
+  // Register: enable_channel_24_17_cfg address:8'h1
   logic reg_enable_channel_24_17_cfg_wen;
   logic [7:0] reg_enable_channel_24_17_cfg_q;
   logic [7:0] reg_enable_channel_24_17_cfg_rst;
 
-  assign reg_enable_channel_24_17_cfg_wen = wen_i & (adr_i == 7'h1);
+  assign reg_enable_channel_24_17_cfg_wen = wen_i & (adr_i == 8'h1);
 
   assign reg_enable_channel_24_17_cfg_rst[7:0] = 8'hff;
 
@@ -86,12 +86,12 @@ module sc_data_aggregator_regs (
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: track_mode_cfg address:7'h2
+  // Register: track_mode_cfg address:8'h2
   logic reg_track_mode_cfg_wen;
   logic [11:0] reg_track_mode_cfg_q;
   logic [11:0] reg_track_mode_cfg_rst;
 
-  assign reg_track_mode_cfg_wen = wen_i & (adr_i == 7'h2);
+  assign reg_track_mode_cfg_wen = wen_i & (adr_i == 8'h2);
 
   assign reg_track_mode_cfg_rst[11:0] = 12'h555;
 
@@ -107,12 +107,12 @@ module sc_data_aggregator_regs (
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: train_channel_4_1_cfg address:7'h3
+  // Register: train_channel_4_1_cfg address:8'h3
   logic reg_train_channel_4_1_cfg_wen;
   logic [15:0] reg_train_channel_4_1_cfg_q;
   logic [15:0] reg_train_channel_4_1_cfg_rst;
 
-  assign reg_train_channel_4_1_cfg_wen = wen_i & (adr_i == 7'h3);
+  assign reg_train_channel_4_1_cfg_wen = wen_i & (adr_i == 8'h3);
 
   assign reg_train_channel_4_1_cfg_rst[3:0] = 4'h0;
   assign reg_train_channel_4_1_cfg_rst[7:4] = 4'h0;
@@ -134,12 +134,12 @@ module sc_data_aggregator_regs (
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: train_channel_6_5_cfg address:7'h4
+  // Register: train_channel_6_5_cfg address:8'h4
   logic reg_train_channel_6_5_cfg_wen;
   logic [7:0] reg_train_channel_6_5_cfg_q;
   logic [7:0] reg_train_channel_6_5_cfg_rst;
 
-  assign reg_train_channel_6_5_cfg_wen = wen_i & (adr_i == 7'h4);
+  assign reg_train_channel_6_5_cfg_wen = wen_i & (adr_i == 8'h4);
 
   assign reg_train_channel_6_5_cfg_rst[3:0] = 4'h0;
   assign reg_train_channel_6_5_cfg_rst[7:4] = 4'h0;
@@ -157,12 +157,12 @@ module sc_data_aggregator_regs (
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: phase_set_lr1_cfg address:7'h5
+  // Register: phase_set_lr1_cfg address:8'h5
   logic reg_phase_set_lr1_cfg_wen;
   logic [15:0] reg_phase_set_lr1_cfg_q;
   logic [15:0] reg_phase_set_lr1_cfg_rst;
 
-  assign reg_phase_set_lr1_cfg_wen = wen_i & (adr_i == 7'h5);
+  assign reg_phase_set_lr1_cfg_wen = wen_i & (adr_i == 8'h5);
 
   assign reg_phase_set_lr1_cfg_rst[15:0] = 16'h2222;
 
@@ -178,12 +178,12 @@ module sc_data_aggregator_regs (
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: phase_set_lr2_cfg address:7'h6
+  // Register: phase_set_lr2_cfg address:8'h6
   logic reg_phase_set_lr2_cfg_wen;
   logic [15:0] reg_phase_set_lr2_cfg_q;
   logic [15:0] reg_phase_set_lr2_cfg_rst;
 
-  assign reg_phase_set_lr2_cfg_wen = wen_i & (adr_i == 7'h6);
+  assign reg_phase_set_lr2_cfg_wen = wen_i & (adr_i == 8'h6);
 
   assign reg_phase_set_lr2_cfg_rst[15:0] = 16'h2222;
 
@@ -199,12 +199,12 @@ module sc_data_aggregator_regs (
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: phase_set_lr3_cfg address:7'h7
+  // Register: phase_set_lr3_cfg address:8'h7
   logic reg_phase_set_lr3_cfg_wen;
   logic [15:0] reg_phase_set_lr3_cfg_q;
   logic [15:0] reg_phase_set_lr3_cfg_rst;
 
-  assign reg_phase_set_lr3_cfg_wen = wen_i & (adr_i == 7'h7);
+  assign reg_phase_set_lr3_cfg_wen = wen_i & (adr_i == 8'h7);
 
   assign reg_phase_set_lr3_cfg_rst[15:0] = 16'h2222;
 
@@ -220,12 +220,12 @@ module sc_data_aggregator_regs (
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: phase_set_lr4_cfg address:7'h8
+  // Register: phase_set_lr4_cfg address:8'h8
   logic reg_phase_set_lr4_cfg_wen;
   logic [15:0] reg_phase_set_lr4_cfg_q;
   logic [15:0] reg_phase_set_lr4_cfg_rst;
 
-  assign reg_phase_set_lr4_cfg_wen = wen_i & (adr_i == 7'h8);
+  assign reg_phase_set_lr4_cfg_wen = wen_i & (adr_i == 8'h8);
 
   assign reg_phase_set_lr4_cfg_rst[15:0] = 16'h2222;
 
@@ -241,12 +241,12 @@ module sc_data_aggregator_regs (
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: phase_set_lr5_cfg address:7'h9
+  // Register: phase_set_lr5_cfg address:8'h9
   logic reg_phase_set_lr5_cfg_wen;
   logic [15:0] reg_phase_set_lr5_cfg_q;
   logic [15:0] reg_phase_set_lr5_cfg_rst;
 
-  assign reg_phase_set_lr5_cfg_wen = wen_i & (adr_i == 7'h9);
+  assign reg_phase_set_lr5_cfg_wen = wen_i & (adr_i == 8'h9);
 
   assign reg_phase_set_lr5_cfg_rst[15:0] = 16'h2222;
 
@@ -262,12 +262,12 @@ module sc_data_aggregator_regs (
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: phase_set_lr6_cfg address:7'ha
+  // Register: phase_set_lr6_cfg address:8'ha
   logic reg_phase_set_lr6_cfg_wen;
   logic [15:0] reg_phase_set_lr6_cfg_q;
   logic [15:0] reg_phase_set_lr6_cfg_rst;
 
-  assign reg_phase_set_lr6_cfg_wen = wen_i & (adr_i == 7'ha);
+  assign reg_phase_set_lr6_cfg_wen = wen_i & (adr_i == 8'ha);
 
   assign reg_phase_set_lr6_cfg_rst[15:0] = 16'h2222;
 
@@ -283,12 +283,12 @@ module sc_data_aggregator_regs (
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: control_cfg address:7'hb
+  // Register: control_cfg address:8'hb
   logic reg_control_cfg_wen;
   logic [1:0] reg_control_cfg_q;
   logic [1:0] reg_control_cfg_rst;
 
-  assign reg_control_cfg_wen = wen_i & (adr_i == 7'hb);
+  assign reg_control_cfg_wen = wen_i & (adr_i == 8'hb);
 
   assign reg_control_cfg_rst[0:0] = 1'h1;
   assign reg_control_cfg_rst[1:1] = 1'h1;
@@ -306,12 +306,12 @@ module sc_data_aggregator_regs (
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: prbs_cfg address:7'hc
+  // Register: prbs_cfg address:8'hc
   logic reg_prbs_cfg_wen;
   logic [15:0] reg_prbs_cfg_q;
   logic [15:0] reg_prbs_cfg_rst;
 
-  assign reg_prbs_cfg_wen = wen_i & (adr_i == 7'hc);
+  assign reg_prbs_cfg_wen = wen_i & (adr_i == 8'hc);
 
   assign reg_prbs_cfg_rst[3:0] = 4'hf;
   assign reg_prbs_cfg_rst[9:4] = 6'h0;
@@ -332,73 +332,73 @@ module sc_data_aggregator_regs (
 
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: phase_get_lr1_status address:7'hd
+  // Register: phase_get_lr1_status address:8'hd
   logic [15:0] reg_phase_get_lr1_status_q;
   assign reg_phase_get_lr1_status_q[15:0] = cfg_ro_phase_get_lr1_status__lr1;
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: phase_get_lr2_status address:7'he
+  // Register: phase_get_lr2_status address:8'he
   logic [15:0] reg_phase_get_lr2_status_q;
   assign reg_phase_get_lr2_status_q[15:0] = cfg_ro_phase_get_lr2_status__lr2;
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: phase_get_lr3_status address:7'hf
+  // Register: phase_get_lr3_status address:8'hf
   logic [15:0] reg_phase_get_lr3_status_q;
   assign reg_phase_get_lr3_status_q[15:0] = cfg_ro_phase_get_lr3_status__lr3;
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: phase_get_lr4_status address:7'h10
+  // Register: phase_get_lr4_status address:8'h10
   logic [15:0] reg_phase_get_lr4_status_q;
   assign reg_phase_get_lr4_status_q[15:0] = cfg_ro_phase_get_lr4_status__lr4;
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: phase_get_lr5_status address:7'h11
+  // Register: phase_get_lr5_status address:8'h11
   logic [15:0] reg_phase_get_lr5_status_q;
   assign reg_phase_get_lr5_status_q[15:0] = cfg_ro_phase_get_lr5_status__lr5;
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: phase_get_lr6_status address:7'h12
+  // Register: phase_get_lr6_status address:8'h12
   logic [15:0] reg_phase_get_lr6_status_q;
   assign reg_phase_get_lr6_status_q[15:0] = cfg_ro_phase_get_lr6_status__lr6;
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: lock_16_1_status address:7'h13
+  // Register: lock_16_1_status address:8'h13
   logic [15:0] reg_lock_16_1_status_q;
   assign reg_lock_16_1_status_q[15:0] = cfg_ro_lock_16_1_status__ch_16_1;
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: lock_24_17_status_status address:7'h14
+  // Register: lock_24_17_status_status address:8'h14
   logic [7:0] reg_lock_24_17_status_status_q;
   assign reg_lock_24_17_status_status_q[7:0] = cfg_ro_lock_24_17_status_status__lock;
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: prbs_error_4_1_status address:7'h15
+  // Register: prbs_error_4_1_status address:8'h15
   logic [15:0] reg_prbs_error_4_1_status_q;
   assign reg_prbs_error_4_1_status_q[15:0] = cfg_ro_prbs_error_4_1_status__lr_4_1;
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: prbs_error_6_5_status address:7'h16
+  // Register: prbs_error_6_5_status address:8'h16
   logic [7:0] reg_prbs_error_6_5_status_q;
   assign reg_prbs_error_6_5_status_q[7:0] = cfg_ro_prbs_error_6_5_status__lr_6_5;
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: prbs_valid_24_17_status address:7'h17
+  // Register: prbs_valid_24_17_status address:8'h17
   logic [7:0] reg_prbs_valid_24_17_status_q;
   assign reg_prbs_valid_24_17_status_q[7:0] = cfg_ro_prbs_valid_24_17_status__ch_24_17;
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: prbs_valid_16_1_status address:7'h18
+  // Register: prbs_valid_16_1_status address:8'h18
   logic [15:0] reg_prbs_valid_16_1_status_q;
   assign reg_prbs_valid_16_1_status_q[15:0] = cfg_ro_prbs_valid_16_1_status__ch_16_1;
   ////////////////////////////////////////////////////////////////////////////
@@ -408,31 +408,31 @@ module sc_data_aggregator_regs (
   logic [15:0] data_read_mux;
   always @(*)
     case (adr_i)
-      7'h0: data_read_mux = reg_enable_channel_16_1_cfg_q;
-      7'h1: data_read_mux = {8'h0, reg_enable_channel_24_17_cfg_q};
-      7'h2: data_read_mux = {4'h0, reg_track_mode_cfg_q};
-      7'h3: data_read_mux = reg_train_channel_4_1_cfg_q;
-      7'h4: data_read_mux = {8'h0, reg_train_channel_6_5_cfg_q};
-      7'h5: data_read_mux = reg_phase_set_lr1_cfg_q;
-      7'h6: data_read_mux = reg_phase_set_lr2_cfg_q;
-      7'h7: data_read_mux = reg_phase_set_lr3_cfg_q;
-      7'h8: data_read_mux = reg_phase_set_lr4_cfg_q;
-      7'h9: data_read_mux = reg_phase_set_lr5_cfg_q;
-      7'ha: data_read_mux = reg_phase_set_lr6_cfg_q;
-      7'hb: data_read_mux = {14'h0, reg_control_cfg_q};
-      7'hc: data_read_mux = reg_prbs_cfg_q;
-      7'hd: data_read_mux = reg_phase_get_lr1_status_q;
-      7'he: data_read_mux = reg_phase_get_lr2_status_q;
-      7'hf: data_read_mux = reg_phase_get_lr3_status_q;
-      7'h10: data_read_mux = reg_phase_get_lr4_status_q;
-      7'h11: data_read_mux = reg_phase_get_lr5_status_q;
-      7'h12: data_read_mux = reg_phase_get_lr6_status_q;
-      7'h13: data_read_mux = reg_lock_16_1_status_q;
-      7'h14: data_read_mux = {8'h0, reg_lock_24_17_status_status_q};
-      7'h15: data_read_mux = reg_prbs_error_4_1_status_q;
-      7'h16: data_read_mux = {8'h0, reg_prbs_error_6_5_status_q};
-      7'h17: data_read_mux = {8'h0, reg_prbs_valid_24_17_status_q};
-      7'h18: data_read_mux = reg_prbs_valid_16_1_status_q;
+      8'h0: data_read_mux = reg_enable_channel_16_1_cfg_q;
+      8'h1: data_read_mux = {8'h0, reg_enable_channel_24_17_cfg_q};
+      8'h2: data_read_mux = {4'h0, reg_track_mode_cfg_q};
+      8'h3: data_read_mux = reg_train_channel_4_1_cfg_q;
+      8'h4: data_read_mux = {8'h0, reg_train_channel_6_5_cfg_q};
+      8'h5: data_read_mux = reg_phase_set_lr1_cfg_q;
+      8'h6: data_read_mux = reg_phase_set_lr2_cfg_q;
+      8'h7: data_read_mux = reg_phase_set_lr3_cfg_q;
+      8'h8: data_read_mux = reg_phase_set_lr4_cfg_q;
+      8'h9: data_read_mux = reg_phase_set_lr5_cfg_q;
+      8'ha: data_read_mux = reg_phase_set_lr6_cfg_q;
+      8'hb: data_read_mux = {14'h0, reg_control_cfg_q};
+      8'hc: data_read_mux = reg_prbs_cfg_q;
+      8'hd: data_read_mux = reg_phase_get_lr1_status_q;
+      8'he: data_read_mux = reg_phase_get_lr2_status_q;
+      8'hf: data_read_mux = reg_phase_get_lr3_status_q;
+      8'h10: data_read_mux = reg_phase_get_lr4_status_q;
+      8'h11: data_read_mux = reg_phase_get_lr5_status_q;
+      8'h12: data_read_mux = reg_phase_get_lr6_status_q;
+      8'h13: data_read_mux = reg_lock_16_1_status_q;
+      8'h14: data_read_mux = {8'h0, reg_lock_24_17_status_status_q};
+      8'h15: data_read_mux = reg_prbs_error_4_1_status_q;
+      8'h16: data_read_mux = {8'h0, reg_prbs_error_6_5_status_q};
+      8'h17: data_read_mux = {8'h0, reg_prbs_valid_24_17_status_q};
+      8'h18: data_read_mux = reg_prbs_valid_16_1_status_q;
       default: data_read_mux = 16'hDEAD;
     endcase
   assign dat_o = data_read_mux;

@@ -21,38 +21,37 @@ module sc_tile_periphery_endpoint (
   output logic [4:0] cfg_rw_mon_curr_sel__mon_curr_sel,
   output logic [8:0] cfg_rw_mon_volt_sel__mon_volt_sel,
 
-  input  logic [8:0] slow_control_address_i, //{rsu(4b), top_bottom(1b), tile(3b), endpoint_id(1b)}
-  input  logic [8:0] slow_control_bcast_address_i,
-  input  logic slow_control_bcast_enable_i,  //If 0 then endpoint doesn't participate in broadcast
-  input  logic slow_control_clk_i,
-  input  logic slow_control_rst_i,
-  input  logic slow_control_wr_i,
-  output logic slow_control_rd_o
+  input  logic [7:0] slow_control_endpoint_address_i,
+  input  logic [7:0] slow_control_endpoint_bcast_address_i,
+  input  logic [7:0] slow_control_endpoint_bcast_address_mask_i,
+  input  logic       slow_control_endpoint_bcast_enable_i,  //If 0 then endpoint doesn't participate in broadcast
+  input  logic       slow_control_clk_i,
+  input  logic       slow_control_rst_i,
+  input  logic       slow_control_wr_i,
+  output logic       slow_control_rd_o
 );
 
 
   ////////////////////////////////////////////////////////////////////////////
   // slow_control_serdes
   logic rf_wen_i;
-  logic [6:0] rf_adr_i;
+  logic [7:0] rf_adr_i;
   logic [15:0] rf_dat_i;
   logic [15:0] rf_dat_o;
 
-  slow_control_serdes #(
-    .ADDR_W (7),
-    .DATA_W (16)
-  ) serdes (
-    .clk_i            (slow_control_clk_i),
-    .rst_i            (slow_control_rst_i),
-    .address_i        (slow_control_address_i),
-    .bcast_address_i  (slow_control_bcast_address_i),
-    .bcast_enable_i   (slow_control_bcast_enable_i),
-    .wr_i             (slow_control_wr_i),
-    .rd_o             (slow_control_rd_o),
-    .rf_wen_o         (rf_wen_i),
-    .rf_addr_o        (rf_adr_i),
-    .rf_wdata_o       (rf_dat_i),
-    .rf_rdata_i       (rf_dat_o)
+  slow_control_serdes serdes (
+    .clk_i                      (slow_control_clk_i),
+    .rst_i                      (slow_control_rst_i),
+    .ep_address_i               (slow_control_endpoint_address_i),
+    .ep_bcast_address_i         (slow_control_endpoint_bcast_address_i),
+    .ep_bcast_address_mask_i    (slow_control_endpoint_bcast_address_mask_i),
+    .ep_bcast_enable_i          (slow_control_endpoint_bcast_enable_i),
+    .wr_i                       (slow_control_wr_i),
+    .rd_o                       (slow_control_rd_o),
+    .rf_wen_o                   (rf_wen_i),
+    .rf_addr_o                  (rf_adr_i),
+    .rf_wdata_o                 (rf_dat_i),
+    .rf_rdata_i                 (rf_dat_o)
   );
 
   ////////////////////////////////////////////////////////////////////////////
@@ -76,12 +75,12 @@ module sc_tile_periphery_endpoint (
     .cfg_rw_mon_tile_sel__mon_tile_sel (cfg_rw_mon_tile_sel__mon_tile_sel),
     .cfg_rw_mon_curr_sel__mon_curr_sel (cfg_rw_mon_curr_sel__mon_curr_sel),
     .cfg_rw_mon_volt_sel__mon_volt_sel (cfg_rw_mon_volt_sel__mon_volt_sel),
-    .clk_i    (slow_control_clk_i),
-    .rst_i    (slow_control_rst_i),
-    .wen_i  (rf_wen_i),
-    .adr_i  (rf_adr_i),
-    .dat_i  (rf_dat_i),
-    .dat_o  (rf_dat_o)
+    .clk_i (slow_control_clk_i),
+    .rst_i (slow_control_rst_i),
+    .wen_i (rf_wen_i),
+    .adr_i (rf_adr_i),
+    .dat_i (rf_dat_i),
+    .dat_o (rf_dat_o)
   );
 
 

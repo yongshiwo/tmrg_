@@ -34,18 +34,18 @@ module sc_hsch_regs (
   input  logic clk_i,
   input  logic rst_i,
   input  logic wen_i,
-  input  logic [6:0] adr_i,
+  input  logic [7:0] adr_i,
   input  logic [15:0] dat_i,
   output logic [15:0] dat_o
 );
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: uplink_cfg address:7'h0
+  // Register: uplink_cfg address:8'h0
   logic reg_uplink_cfg_wen;
   logic [9:0] reg_uplink_cfg_q;
   logic [9:0] reg_uplink_cfg_rst;
 
-  assign reg_uplink_cfg_wen = wen_i & (adr_i == 7'h0);
+  assign reg_uplink_cfg_wen = wen_i & (adr_i == 8'h0);
 
   assign reg_uplink_cfg_rst[0:0] = 1'h1;
   assign reg_uplink_cfg_rst[1:1] = 1'h0;
@@ -73,12 +73,12 @@ module sc_hsch_regs (
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: uplink_ctp_high_cfg address:7'h1
+  // Register: uplink_ctp_high_cfg address:8'h1
   logic reg_uplink_ctp_high_cfg_wen;
   logic [15:0] reg_uplink_ctp_high_cfg_q;
   logic [15:0] reg_uplink_ctp_high_cfg_rst;
 
-  assign reg_uplink_ctp_high_cfg_wen = wen_i & (adr_i == 7'h1);
+  assign reg_uplink_ctp_high_cfg_wen = wen_i & (adr_i == 8'h1);
 
   assign reg_uplink_ctp_high_cfg_rst[15:0] = 16'h0;
 
@@ -94,12 +94,12 @@ module sc_hsch_regs (
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: uplink_ctp_low_cfg address:7'h2
+  // Register: uplink_ctp_low_cfg address:8'h2
   logic reg_uplink_ctp_low_cfg_wen;
   logic [15:0] reg_uplink_ctp_low_cfg_q;
   logic [15:0] reg_uplink_ctp_low_cfg_rst;
 
-  assign reg_uplink_ctp_low_cfg_wen = wen_i & (adr_i == 7'h2);
+  assign reg_uplink_ctp_low_cfg_wen = wen_i & (adr_i == 8'h2);
 
   assign reg_uplink_ctp_low_cfg_rst[15:0] = 16'h1;
 
@@ -115,12 +115,12 @@ module sc_hsch_regs (
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: gwt_psi_cfg_part1 address:7'h3
+  // Register: gwt_psi_cfg_part1 address:8'h3
   logic reg_gwt_psi_cfg_part1_wen;
   logic [15:0] reg_gwt_psi_cfg_part1_q;
   logic [15:0] reg_gwt_psi_cfg_part1_rst;
 
-  assign reg_gwt_psi_cfg_part1_wen = wen_i & (adr_i == 7'h3);
+  assign reg_gwt_psi_cfg_part1_wen = wen_i & (adr_i == 8'h3);
 
   assign reg_gwt_psi_cfg_part1_rst[0:0] = 1'h1;
   assign reg_gwt_psi_cfg_part1_rst[1:1] = 1'h1;
@@ -154,12 +154,12 @@ module sc_hsch_regs (
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: gwt_psi_cfg_part2 address:7'h4
+  // Register: gwt_psi_cfg_part2 address:8'h4
   logic reg_gwt_psi_cfg_part2_wen;
   logic [15:0] reg_gwt_psi_cfg_part2_q;
   logic [15:0] reg_gwt_psi_cfg_part2_rst;
 
-  assign reg_gwt_psi_cfg_part2_wen = wen_i & (adr_i == 7'h4);
+  assign reg_gwt_psi_cfg_part2_wen = wen_i & (adr_i == 8'h4);
 
   assign reg_gwt_psi_cfg_part2_rst[15:0] = 16'h0;
 
@@ -175,12 +175,12 @@ module sc_hsch_regs (
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: gwt_psi_cfg_part3 address:7'h5
+  // Register: gwt_psi_cfg_part3 address:8'h5
   logic reg_gwt_psi_cfg_part3_wen;
   logic [7:0] reg_gwt_psi_cfg_part3_q;
   logic [7:0] reg_gwt_psi_cfg_part3_rst;
 
-  assign reg_gwt_psi_cfg_part3_wen = wen_i & (adr_i == 7'h5);
+  assign reg_gwt_psi_cfg_part3_wen = wen_i & (adr_i == 8'h5);
 
   assign reg_gwt_psi_cfg_part3_rst[7:0] = 8'h0;
 
@@ -196,12 +196,12 @@ module sc_hsch_regs (
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: gwt_psi_fsm_part1 address:7'h7
+  // Register: gwt_psi_fsm_part1 address:8'h7
   logic reg_gwt_psi_fsm_part1_wen;
   logic [15:0] reg_gwt_psi_fsm_part1_q;
   logic [15:0] reg_gwt_psi_fsm_part1_rst;
 
-  assign reg_gwt_psi_fsm_part1_wen = wen_i & (adr_i == 7'h7);
+  assign reg_gwt_psi_fsm_part1_wen = wen_i & (adr_i == 8'h7);
 
   assign reg_gwt_psi_fsm_part1_rst[7:0] = 8'h4;
   assign reg_gwt_psi_fsm_part1_rst[15:8] = 8'h4;
@@ -219,12 +219,12 @@ module sc_hsch_regs (
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: gwt_psi_fsm_part2 address:7'h8
+  // Register: gwt_psi_fsm_part2 address:8'h8
   logic reg_gwt_psi_fsm_part2_wen;
   logic [15:0] reg_gwt_psi_fsm_part2_q;
   logic [15:0] reg_gwt_psi_fsm_part2_rst;
 
-  assign reg_gwt_psi_fsm_part2_wen = wen_i & (adr_i == 7'h8);
+  assign reg_gwt_psi_fsm_part2_wen = wen_i & (adr_i == 8'h8);
 
   assign reg_gwt_psi_fsm_part2_rst[7:0] = 8'h78;
   assign reg_gwt_psi_fsm_part2_rst[15:8] = 8'h78;
@@ -243,7 +243,7 @@ module sc_hsch_regs (
 
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: gwt_psi_status address:7'h6
+  // Register: gwt_psi_status address:8'h6
   logic [7:0] reg_gwt_psi_status_q;
   assign reg_gwt_psi_status_q[0:0] = cfg_ro_gwt_psi_status__lock_pll;
   assign reg_gwt_psi_status_q[1:1] = cfg_ro_gwt_psi_status__lock_dll;
@@ -255,15 +255,15 @@ module sc_hsch_regs (
   logic [15:0] data_read_mux;
   always @(*)
     case (adr_i)
-      7'h0: data_read_mux = {6'h0, reg_uplink_cfg_q};
-      7'h1: data_read_mux = reg_uplink_ctp_high_cfg_q;
-      7'h2: data_read_mux = reg_uplink_ctp_low_cfg_q;
-      7'h3: data_read_mux = reg_gwt_psi_cfg_part1_q;
-      7'h4: data_read_mux = reg_gwt_psi_cfg_part2_q;
-      7'h5: data_read_mux = {8'h0, reg_gwt_psi_cfg_part3_q};
-      7'h6: data_read_mux = {8'h0, reg_gwt_psi_status_q};
-      7'h7: data_read_mux = reg_gwt_psi_fsm_part1_q;
-      7'h8: data_read_mux = reg_gwt_psi_fsm_part2_q;
+      8'h0: data_read_mux = {6'h0, reg_uplink_cfg_q};
+      8'h1: data_read_mux = reg_uplink_ctp_high_cfg_q;
+      8'h2: data_read_mux = reg_uplink_ctp_low_cfg_q;
+      8'h3: data_read_mux = reg_gwt_psi_cfg_part1_q;
+      8'h4: data_read_mux = reg_gwt_psi_cfg_part2_q;
+      8'h5: data_read_mux = {8'h0, reg_gwt_psi_cfg_part3_q};
+      8'h6: data_read_mux = {8'h0, reg_gwt_psi_status_q};
+      8'h7: data_read_mux = reg_gwt_psi_fsm_part1_q;
+      8'h8: data_read_mux = reg_gwt_psi_fsm_part2_q;
       default: data_read_mux = 16'hDEAD;
     endcase
   assign dat_o = data_read_mux;
