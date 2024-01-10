@@ -7,7 +7,7 @@ This chapter is dedicated to the matrix readout block, located in the periphery 
 
 Depending if the tile address is required or not, the protocol can have the following words:
 
-![](./figures/readout_periphery/Protocol_proposed.png)
+![](./figures/matrix_readout/Protocol_proposed.png)
 
 Protocol case scenarios and words sent:
 
@@ -67,7 +67,7 @@ packetdiag {
 
 ### Integration window counter
 
-The full counter will be send periodically.
+The full counter will be sent periodically.
 
 ```packetdiag
 packetdiag {
@@ -84,7 +84,7 @@ packetdiag {
 
 ### Errors
 
-In the eventuality of an error (overflow in sync pulse FIFO...), a Readout_Status will be send after the Tile_Trailer.
+In the eventuality of an error (overflow in sync pulse FIFO...), a Readout_Status will be sent after the Tile_Trailer.
 
 
 ```packetdiag
@@ -104,47 +104,47 @@ packetdiag {
 ### Protocol ErrorFlags
 
 Table of error flags:
-    ![](./figures/readout_periphery/Protocol_error_flags.png)
+    ![](./figures/matrix_readout/Protocol_error_flags.png)
 
 ### Protocol StatusFlags
 
 Table of status flags:
-    ![](./figures/readout_periphery/Protocol_status_flags.png)
+    ![](./figures/matrix_readout/Protocol_status_flags.png)
 
 ### DataExtension word allocated in protocol. Usage to be defined
 
-Data extension word allocated in protocol to extend a Data word for consecutive hits in the priority encoder. When and how to send it to be defined.
+Data extension word allocated in the protocol to extend a Data word for consecutive hits in the priority encoder. When and how to send it to be defined.
 
 ### Bandwidth and FIFO depth consequences of sending a tile header for all packets
 
-Tile header was requested to allocate the tile address. The impact in performance robustness can be seen in the following table:
-    ![](./figures/readout_periphery/Protocol_comparison_tile_header.png)
+Tile header was requested to allocate the tile address. The impact on performance robustness can be seen in the following table:
+    ![](./figures/matrix_readout/Protocol_comparison_tile_header.png)
 
 ## Periodically send a ReadoutStatus
 
-Every 2^11 = 2048 sync pulses, a Readout status will be send by all the tiles readout.
+For every 2^11 = 2048 sync pulses, a Readout status will be sent by all the tiles readout.
 
 
 ## TRU (Top Readout Unit)
 The TRU top module has the following in-out signals:
-    ![](./figures/readout_periphery/TRU_top.png)
+    ![](./figures/matrix_readout/TRU_top.png)
 
-The TRU TRU diagram is:
-    ![](./figures/readout_periphery/Readout_FSM_block_diagram.png)
+The TRU diagram is:
+    ![](./figures/matrix_readout/Readout_FSM_block_diagram.png)
 
 ## FSM specifications
 
 In the TRU, 3 FSM types are used. These FSM are:
     - RRU_sm (Region Readout Unit FSM): In charge of reading the matrix and writing to the region FIFO.
-       ![](./figures/readout_periphery/RRU_SM.png)
-    - Integration_sm: In charge of coordinating the 3 RRU_sm. It will be in charge of receiving the sync pulses, count the integration windows dropped, send frame to matrix...
-       ![](./figures/readout_periphery/frame_SM.png)
+       ![](./figures/matrix_readout/RRU_SM.png)
+    - Integration_sm: In charge of coordinating the 3 RRU_sm. It receives the sync pulses, counts the integration windows dropped, and sends the frame signal to the pixel matrix...
+       ![](./figures/matrix_readout/frame_SM.png)
     - TRU_sm (Top Readout Unit): In charge of reading the different region FIFOs and building the words that are sent to the left endcap.
-      ![](./figures/readout_periphery/TRU_SM.png)
+      ![](./figures/matrix_readout/TRU_SM.png)
 
 (note that these diagrams are not clock accurate, further implementations to be done in RTL)
 
-### Waveform between Integration periphery and pixel matrix
+### Waveform between matrix readout and pixel matrix
 
 The process of reading the pixel matrix into the region FIFOs is managed by the *sync_pulse_generator* and the *integration_sm*.
 
@@ -186,9 +186,9 @@ A waveform showing the digital pixel together with the *sync_pulse_generator* an
   }
 ```
 
-### Sync pulse acknowledgement when dropping packets
+### Sync pulse acknowledgment when dropping packets
 
-The time required to read out a complete packet can be longer than multiple integration windows. As we need to acknowledge all integration windows (as a consequence of the [system level requirement](../../req/req_intro.md) to acknowledge all sync pulses), it is mandatory to keep track of the number of integration windows dropped during the readout of a packet. For doing this, a sync pulse FIFO must be added at the top level.
+The time required to read out a complete packet can be longer than multiple integration windows. As we need to acknowledge all integration windows (as a consequence of the [system level requirement](../../req/req_intro.md) to acknowledge all sync pulses), it is mandatory to keep track of the number of integration windows dropped during the readout of a packet. To do this, a sync pulse FIFO must be added at the top level.
 
 ### Ordering of the regions readout:
 
@@ -209,36 +209,36 @@ As seen, the FIFO in the last region got higher average occupancy, which leads t
 ### Tile Backbone Serializer
 The tile backbone serializer must work with frequencies 160 Mbit/s or 80 Mbit/s. This means that:
 
--   System not capable to cope with base cluster size and interaction rate (2.1 cluster and 100 kHz interaction rate).
--   If interaction rate is reduced to 50 kHz, the system will be able to work.
--   The system can cope with 75 kHz interaction rate only if cluster also reduces to 1.6 in z=0 and for integration periods 5 us and 10 us.
+-   System not capable of coping with base cluster size and interaction rate (2.1 average cluster size and 100 kHz interaction rate).
+-   If the interaction rate is reduced to 50 kHz, the system will be able to work.
+-   The system can cope with a 75 kHz interaction rate only if the average cluster size also reduces to 1.6 in z=0 and for integration periods 5 us and 10 us.
 
-### Readout periphery clock frequencies:
+### Matrix readout clock frequencies:
 
-The matrix can be read at frequencies 40 MHz or 20 MHz. The same frequency selected for reading the matrix will be used for the different FSMs on the readout periphery.
+The matrix can be read at frequencies 40 MHz or 20 MHz. The same frequency selected for reading the matrix will be used for the different FSMs on the matrix readout.
 
 ## FIFO specifications
 
 ### Data written in FIFO, FIFO width:
 
 - FIFO width is 17 bits, 2 for markers and 15 for pixel address: [window_start][window_end][15 bit address]
-- Triplication only needed for [window_start] and [window_end] marker bits.
+- Triplication only required for [window_start] and [window_end] marker bits.
 
 It is impossible to know which pixel address is the last one as the *any_valid_hit* and the *pixel_adress* change together. This means that only after writing the value to the FIFO, it will be possible to know if it was the last value or not.
 
 To fix this problem, a pipeline state between matrix and region FIFO will be added, allowing the possibility to know in advance which is the last pixel address.
 
-![](./figures/readout_periphery/Pixel_matrix_pipeline.png)
+![](./figures/matrix_readout/Pixel_matrix_pipeline.png)
 
 ### Region FIFO depth and number of regions:
 
 In the following plot, we show the performance of the readout in terms of fraction with collision information dropped over memory depth for 3 and 4 regions at 1 segment for an integration period of 2 us. The area and power numbers are extracted from draft implementations without clock gating:
 
-![](./figures/readout_periphery/Fraction_collisions_lost_area_and_power.png)
+![](./figures/matrix_readout/Fraction_collisions_lost_area_and_power.png)
 
 For the 3 selected options, we can show the performance in terms of fraction of collisions dropped for various integration rates and cluster sizes:
 
-![](./figures/readout_periphery/Fraction_collisions_various_cluster_rates.png)
+![](./figures/matrix_readout/Fraction_collisions_various_cluster_rates.png)
 
 Note that option 3 achieves the best performance in the case of cluster size 2.6 and interaction rate x0.75.
 
