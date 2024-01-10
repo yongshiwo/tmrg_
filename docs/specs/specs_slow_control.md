@@ -35,8 +35,9 @@ A slow control transaction consists of the following fields:
 | -------- | ---------- | ---------- | ------------------------------------------------------------------------------------- |
 | A        | HDR        | 4          | Fixed 4bit (4'hA) value that indicates a start of transaction                         |
 | B        | RW         | 2          | Two bit field to indicate transaction type. 0: WRITE_posted transaction, 1: WRITE_non-posted transaction 2: READ transaction |
-| C        | ADDR       | 16         | Register address                                                                      |
-| D        | DATA       | 16         | Register write or read data                                                           |
+| C        | EP_ADDR    | 8          | Endpoint address                                                                      |
+| D        | REG_ADDR   | 8          | Register address                                                                      |
+| E        | REG_DATA   | 16         | Register write or read data                                                           |
 
 Slow control initiator (a controller in DAQ or test system) may initiate a WRITE or a READ transaction over the slow control input port of the ASIC. While READ transactions are always non-posted (i.e., ASIC sends a READ response transaction on the slow control output port when it receives and decodes a valid READ transaction),WRITE transactions can be either posted (i.e., no response) or non-posted.
 
@@ -45,13 +46,13 @@ Transactions from the initiator must not be pipelined. In other words, the initi
 Table below shows example WRITE, READ and READ-response transactions:
 
 
-| Transaction type | Direction         | HDR      | RW   | ADDR                                                                | DATA                          |
-| ---------------- | ----------------- | -------- | ---- | ------------------------------------------------------------------- | ----------------------------- |
-| WRITE_posted            | Input to the ASIC | 4'b1010  | 2'b00 | Any valid register address                                          | Data to write to the register |
-| WRITE_non-posted        | Input to the ASIC | 4'b1010  | 2'b01 | Any valid register address                                          | Data to write to the register |
-| WRITE-response    | Output of the ASIC | 4'b1010 | 2'b01 | Register address as specified in the corresponding WRITE_non-posted transaction | Value of the register                              |
-| READ             | Input to the ASIC | 4'b1010  | 2'b10 | Any valid register address                                          | 16'd0 (or 8'd0)               |
-| READ-response    | Output of the ASIC | 4'b1010 | 2'b10 | Register address as specified in the corresponding READ transaction | Value of the register                              |
+| Transaction type | Direction          | HDR      | RW    | ADDR                                                                | DATA                          |
+| ---------------- | ------------------ | -------- | ----- | ------------------------------------------------------------------- | ----------------------------- |
+| WRITE_posted     | Input to the ASIC  | 4'b1010  | 2'b00 | Any valid register address                                          | Data to write to the register |
+| WRITE_non-posted | Input to the ASIC  | 4'b1010  | 2'b01 | Any valid register address                                          | Data to write to the register |
+| WRITE-response   | Output of the ASIC | 4'b1010  | 2'b01 | Register address as specified in the corresponding WRITE_non-posted transaction | Value of the register                              |
+| READ             | Input to the ASIC  | 4'b1010  | 2'b10 | Any valid register address                                          | 16'd0 (or 8'd0)               |
+| READ-response    | Output of the ASIC | 4'b1010  | 2'b10 | Register address as specified in the corresponding READ transaction | Value of the register         |
 
 The following figure visualizes the supported READ and WRITE operations.
 ![](./figures/slow_control/trans_format.png){#fig:slow_control_trans}
@@ -67,10 +68,29 @@ Manchester coding is utilized to communicate with the outer world. Therefore, th
 
 Slow_control_sc and slow_control_pm IOs to the ASIC are CLPS (CERN Low Power Signalling) compliant.
 
-## Address space
-Since power management and core slow control interfaces are independent, they present two independent address spaces to the user. Address space is word addressable. Word size for PM and SC address space is 2 bytes. Note that not all addresses within the address space are accessible.
+## Network topology and Address Space
 
-- [ ] add a figure that summarizes slow_control_pm and slow_control_sc address maps.
+From a user perpective both *slow_control_pm* and *slow_control_sc* interfaces implement a modified shared bus network topology. All the network devices (A.K.A slow control endpoints) receive the same manchester-decoded input signal. The user must use the EP_ADDR field of the transaction to specify which endpoint is addressed in the current transaction. Each endpoint in MOSAIX has a unique endpoint address. Additionally, the protocol allows for posted broadcast writes which use special endpoint addresses.
+
+Tables below summarize various endpoint flavors on PM and SC bus. The registers inside each endpoint flavor are listed in [Endpoints Register Map](gen/sc_tile_regs/) section. All the registers are word addressable (with word size being 2 bytes).
+
+| Endpoint flavor | # instances | broadcast supported | Description                                                        |
+|-----------------|-------------|---------------------|--------------------------------------------------------------------|
+| `pm_lec`        | 2           | yes                 | Registers to control PM primary controller and read monitoring ADC |
+
+
+| Endpoint flavour         | # instances | broadcast supported | Description                                                                                                        |
+|--------------------------|-------------|---------------------|--------------------------------------------------------------------------------------------------------------------|
+| `sc_tile`                | 144         | yes                 | Contains all periphery registers for controlling readout, matrix configuration, biasing etc. One instance per tile |
+| `sc_lec`                 | 1           | no                  | Generic LEC confiruation. Mainly registers which control routing of tile data to HS channels                       |
+| `sc_lec_data_aggregator` | 6           | yes                 |                                                                                                                    |
+| `sc_lec_hs_channel`      | 8           | yes                 | One instance per output high-speed link                                                                            |
+
+Encoding of EP_ADDR for various instances of endpoints is summarized in tables below.
+
+![](./figures/slow_control/pm_ep_addr_encoding.PNG){#fig:pm_ep_addr_encoding}
+
+![](./figures/slow_control/sc_ep_addr_encoding.PNG){#fig:sc_ep_addr_encoding}
 
 In what follows, the architecture of the slow_control_pm and slow_control_sc interfaces are described in a more detailed way.
 
