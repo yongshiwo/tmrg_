@@ -1,2 +1,0 @@
-+incdir+$CLK_UVC_DIR/sve
-$CLK_UVC_DIR/sve/clk_gen_uvc_sve_pkg.sv

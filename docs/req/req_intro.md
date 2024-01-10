@@ -27,7 +27,7 @@ Work in progress.
 - N x `sync` signal pulses must generate N-1 integration windows and N-1 corresponding data packets.
 - Following dropped packets, a status message must be sent with the integration window counter, allowing the back-end to understand how many packets were dropped. Even if no more sync pulses are received after the last dropped packet.
 - The full 32-bit integration window counter must be sent periodically to the backend from every TILE data link.
-- In case of trigger FIFO overflow, an error message must be sent.
+- In case of sync pulse FIFO overflow, an error message must be sent.
 - The readout protocol must only use 16-bit words. The parsing of each word must be possible by looking at single 16-bit words (i.e. sequence-specific words are not allowed).
 - Operation mode, the readout should be able to ship out full frames regardless of the number of hits.
 - The frame counter must not be interrupted for the entirety of the run, ~12 hours, although overflow is ok.
