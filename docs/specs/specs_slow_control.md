@@ -1,22 +1,21 @@
 # Slow Control Specifications
 
-[Topical meetings on slow control](https://cernbox.cern.ch/files/spaces/eos/project/m/moss-proto/07-MOSS2-DESIGN/SHARED-SPECIFICATIONS/11-SLOW-CONTROL/meetings?items-per-page=100&view-mode=resource-table&tiles-size=1&sort-by=name&sort-dir=asc)
+[Link to list of topical meetings on slow control](https://cernbox.cern.ch/files/spaces/eos/project/m/moss-proto/07-MOSAIX/SPECIFICATIONS/11-SLOW-CONTROL/meetings)
 
-Mosaix's configuration and monitoring registers will be accessed through a two-wire (one input and one output), serial communication protocol, namely slow control.
+The MOSAIX configuration and monitoring registers will be accessed via slow control.
 
 Slow control consists of two independent interfaces:
 
  - Power Management (slow_control_pm)
  - Core slow control (slow_control_sc)
 
-Although independent, those interfaces implement same slow control protocol and architecture while exposing different address spaces to the user.
+Although independent, these interfaces implement the same slow control protocol and architecture while exposing different address spaces to the user.
 
 The block diagram [below](@fig:slow_control_bd) depicts a brief overview of the slow_control_pm and slow_control_sc interfaces (for the sake of simplicity, the presented architecture does not accurately represent mosaix's architecture).
 
  ![Block Diagram](./figures/slow_control/slow_control_bd-slow_control_bd.png){#fig:slow_control_bd}
  *Slow control block diagram. slow_control_pm is highlighted in red while slow_control_sc in green*
 
-- [ ] find out how to cross-reference figures and tables when using mkdocs.
 
 ## Protocol
 Slow control in mosaix is a serial protocol consisting of two protocol layers:
@@ -72,7 +71,7 @@ Slow_control_sc and slow_control_pm IOs to the ASIC are CLPS (CERN Low Power Sig
 
 From a user perpective both *slow_control_pm* and *slow_control_sc* interfaces implement a modified shared bus network topology. All the network devices (A.K.A slow control endpoints) receive the same manchester-decoded input signal. The user must use the EP_ADDR field of the transaction to specify which endpoint is addressed in the current transaction. Each endpoint in MOSAIX has a unique endpoint address. Additionally, the protocol allows for posted broadcast writes which use special endpoint addresses.
 
-Tables below summarize various endpoint flavors on PM and SC bus. The registers inside each endpoint flavor are listed in [Endpoints Register Map](gen/sc_tile_regs/) section. All the registers are word addressable (with word size being 2 bytes).
+Tables below summarize various endpoint flavors on *slow_control_pm* and *slow_control_sc* bus. The registers inside each endpoint flavor are listed in [Endpoints Register Map](gen/sc_tile_regs/) section. All the registers are word addressable (with word size being 2 bytes).
 
 | Endpoint flavor | # instances | broadcast supported | Description                                                        |
 |-----------------|-------------|---------------------|--------------------------------------------------------------------|
