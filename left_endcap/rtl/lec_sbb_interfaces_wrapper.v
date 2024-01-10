@@ -37,18 +37,18 @@ module lec_sbb_interfaces_wrapper (
 
   //*** TX ***//
   // TOP
-  assign #(1: 2: 3) t_sbb_clk_p_o = sbb_clk_i;
-  assign #(1: 2: 3) t_sbb_clk_n_o = ~sbb_clk_i;
+  assign t_sbb_clk_p_o = sbb_clk_i;
+  assign t_sbb_clk_n_o = ~sbb_clk_i;
 
   // BOTTOM
-  assign #(1: 2: 3) b_sbb_clk_p_o = sbb_clk_i;
-  assign #(1: 2: 3) b_sbb_clk_n_o = ~sbb_clk_i;
+  assign b_sbb_clk_p_o = sbb_clk_i;
+  assign b_sbb_clk_n_o = ~sbb_clk_i;
 
   //*** RX ***//
   // TOP
-  assign #(1: 2: 3) t_sbb_tx_data_o = t_sbb_tx_data_p_i == ~t_sbb_tx_data_n_i ? t_sbb_tx_data_p_i : 72'hxx_xxxx_xxxx_xxxx_xxxx;
+  assign t_sbb_tx_data_o = t_sbb_tx_data_p_i == ~t_sbb_tx_data_n_i ? t_sbb_tx_data_p_i : 72'hxx_xxxx_xxxx_xxxx_xxxx;
   // BOTTOM
-  assign #(1: 2: 3) b_sbb_tx_data_o = b_sbb_tx_data_p_i == ~b_sbb_tx_data_n_i ? b_sbb_tx_data_p_i : 72'hxx_xxxx_xxxx_xxxx_xxxx;
+  assign b_sbb_tx_data_o = b_sbb_tx_data_p_i == ~b_sbb_tx_data_n_i ? b_sbb_tx_data_p_i : 72'hxx_xxxx_xxxx_xxxx_xxxx;
 
 
 endmodule

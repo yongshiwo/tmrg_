@@ -45,16 +45,16 @@ module lec_pads_interfaces_wrapper (
 );
 
   // TX
-  assign #(1: 2: 3) PMRD_p_o = PMRD_i;
-  assign #(1: 2: 3) PMRD_n_o = ~PMRD_i;
+  assign PMRD_p_o = PMRD_i;
+  assign PMRD_n_o = ~PMRD_i;
 
   // RX
-  assign #(1: 2: 3) PMWR_o   = PMWR_p_i == ~PMWR_n_i ? PMWR_p_i : 1'bx;
-  assign #(1: 2: 3) GCLK_o   = GCLK_p_i == ~GCLK_n_i ? GCLK_p_i : 1'bx;
-  assign #(1: 2: 3) GRSTB_o  = GRSTB_p_i == ~GRSTB_n_i ? GRSTB_p_i : 1'bx;
-  assign #(1: 2: 3) SYNC_o   = SYNC_p_i == ~SYNC_n_i ? SYNC_p_i : 1'bx;
-  assign #(1: 2: 3) SCWR_o   = SCWR_p_i == ~SCWR_n_i ? SCWR_p_i : 1'bx;
-  assign #(1: 2: 3) SCRD_p_o = SCRD_i;
-  assign #(1: 2: 3) SCRD_n_o = ~SCRD_i;
+  assign PMWR_o   = PMWR_p_i == ~PMWR_n_i ? PMWR_p_i : 1'bx;
+  assign GCLK_o   = GCLK_p_i == ~GCLK_n_i ? GCLK_p_i : 1'bx;
+  assign GRSTB_o  = GRSTB_p_i == ~GRSTB_n_i ? GRSTB_p_i : 1'bx;
+  assign SYNC_o   = SYNC_p_i == ~SYNC_n_i ? SYNC_p_i : 1'bx;
+  assign SCWR_o   = SCWR_p_i == ~SCWR_n_i ? SCWR_p_i : 1'bx;
+  assign SCRD_p_o = SCRD_i;
+  assign SCRD_n_o = ~SCRD_i;
 
 endmodule
