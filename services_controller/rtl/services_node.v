@@ -146,149 +146,149 @@ module services_node (
 
   // //////////////////////////////////////////////////
   // rebuffering and driving stages
-  DFMCLKBUFD16A sbb_addr_0_preserve (
+  DFMBUFD16A sbb_addr_0_preserve (
       .A(sbb_addr[0]),
       .Y(sbb_addr_o[0])
   );
-  DFMCLKBUFD16A sbb_addr_1_preserve (
+  DFMBUFD16A sbb_addr_1_preserve (
       .A(sbb_addr[1]),
       .Y(sbb_addr_o[1])
   );
-  DFMCLKBUFD16A sbb_addr_2_preserve (
+  DFMBUFD16A sbb_addr_2_preserve (
       .A(sbb_addr[2]),
       .Y(sbb_addr_o[2])
   );
-  DFMCLKBUFD16A sbb_addr_3_preserve (
+  DFMBUFD16A sbb_addr_3_preserve (
       .A(sbb_addr[3]),
       .Y(sbb_addr_o[3])
   );
-  DFMCLKBUFD16A sbb_addr_4_preserve (
+  DFMBUFD16A sbb_addr_4_preserve (
       .A(sbb_addr[4]),
       .Y(sbb_addr_o[4])
   );
-  DFMCLKBUFD16A grst_preserve (
+  DFMBUFD16A grst_preserve (
       .A(sc_rst_i),
       .Y(sc_rst_o)
   );
-  DFMCLKBUFD16A gsync_preserve (
+  DFMBUFD16A gsync_preserve (
       .A(sc_sync_i),
       .Y(sc_sync_o)
   );
-  DFMCLKBUFD16A sc_wr_preserve (
+  DFMBUFD16A sc_wr_preserve (
       .A(sc_wr_i),
       .Y(sc_wr_o)
   );
-  DFMCLKBUFD16A sc_rd_preserve (
+  DFMBUFD16A sc_rd_preserve (
       .A(sc_rd),
       .Y(sc_rd_o)
   );
-  DFMCLKBUFD16A sr_rst_preserve (
+  DFMBUFD16A sr_rst_preserve (
       .A(sr_rst_i),
       .Y(sr_rst_o)
   );
-  DFMCLKBUFD16A sr_clk_preserve (
+  DFMBUFD16A sr_clk_preserve (
       .A(sr_clk_i),
       .Y(sr_clk_o)
   );
-  DFMCLKBUFD16A sr_sel_o_preserve (
+  DFMBUFD16A sr_sel_o_preserve (
       .A(sr_sel_i),
       .Y(sr_sel_o)
   );
-  DFMCLKBUFD16A sr_ctr_0_preserve (
+  DFMBUFD16A sr_ctr_0_preserve (
       .A(sr_ctr_i[0]),
       .Y(sr_ctr_o[0])
   );
-  DFMCLKBUFD16A sr_ctr_1_preserve (
+  DFMBUFD16A sr_ctr_1_preserve (
       .A(sr_ctr_i[1]),
       .Y(sr_ctr_o[1])
   );
-  DFMCLKBUFD16A sr_dat_from_lec_preserve (
+  DFMBUFD16A sr_dat_from_lec_preserve (
       .A(sr_dat_to_lec),
       .Y(sr_dat_from_lec_o)
   );
-  DFMCLKBUFD16A sr_dat_from_rec_preserve (
+  DFMBUFD16A sr_dat_from_rec_preserve (
       .A(sr_dat_from_rec_i),
       .Y(sr_dat_from_rec_o)
   );
 
-  DFMCLKBUFD16A sw_avdd_en_0_preserve (
+  DFMBUFD16A sw_avdd_en_0_preserve (
       .A(sw_avdd_en[0]),
       .Y(sw_avdd_en_o[0])
   );
-  DFMCLKBUFD16A sw_avdd_en_1_preserve (
+  DFMBUFD16A sw_avdd_en_1_preserve (
       .A(sw_avdd_en[1]),
       .Y(sw_avdd_en_o[1])
   );
-  DFMCLKBUFD16A sw_avdd_en_2_preserve (
+  DFMBUFD16A sw_avdd_en_2_preserve (
       .A(sw_avdd_en[2]),
       .Y(sw_avdd_en_o[2])
   );
-  DFMCLKBUFD16A sw_dvdd_en_0_preserve (
+  DFMBUFD16A sw_dvdd_en_0_preserve (
       .A(sw_dvdd_en[0]),
       .Y(sw_dvdd_en_o[0])
   );
-  DFMCLKBUFD16A sw_dvdd_en_1_preserve (
+  DFMBUFD16A sw_dvdd_en_1_preserve (
       .A(sw_dvdd_en[1]),
       .Y(sw_dvdd_en_o[1])
   );
-  DFMCLKBUFD16A sw_dvdd_en_2_preserve (
+  DFMBUFD16A sw_dvdd_en_2_preserve (
       .A(sw_dvdd_en[2]),
       .Y(sw_dvdd_en_o[2])
   );
-  DFMCLKBUFD16A sw_psub_en_0_preserve (
+  DFMBUFD16A sw_psub_en_0_preserve (
       .A(sw_psub_en[0]),
       .Y(sw_psub_en_o[0])
   );
-  DFMCLKBUFD16A sw_psub_en_1_preserve (
+  DFMBUFD16A sw_psub_en_1_preserve (
       .A(sw_psub_en[1]),
       .Y(sw_psub_en_o[1])
   );
-  DFMCLKBUFD16A sw_psub_en_2_preserve (
+  DFMBUFD16A sw_psub_en_2_preserve (
       .A(sw_psub_en[2]),
       .Y(sw_psub_en_o[2])
   );
-  DFMCLKBUFD16A tilemon_en_0_preserve (
+  DFMBUFD16A tilemon_en_0_preserve (
       .A(tilemon_en[0]),
       .Y(tilemon_en_o[0])
   );
-  DFMCLKBUFD16A tilemon_en_1_preserve (
+  DFMBUFD16A tilemon_en_1_preserve (
       .A(tilemon_en[1]),
       .Y(tilemon_en_o[1])
   );
-  DFMCLKBUFD16A tilemon_en_2_preserve (
+  DFMBUFD16A tilemon_en_2_preserve (
       .A(tilemon_en[2]),
       .Y(tilemon_en_o[2])
   );
 
-  DFMCLKBUFD16A sbb_cfg_0_preserve (
+  DFMBUFD16A sbb_cfg_0_preserve (
       .A(sbb_cfg[0]),
       .Y(sbb_cfg_o[0])
   );
-  DFMCLKBUFD16A sbb_cfg_1_preserve (
+  DFMBUFD16A sbb_cfg_1_preserve (
       .A(sbb_cfg[1]),
       .Y(sbb_cfg_o[1])
   );
-  DFMCLKBUFD16A sbb_cfg_2_preserve (
+  DFMBUFD16A sbb_cfg_2_preserve (
       .A(sbb_cfg[2]),
       .Y(sbb_cfg_o[2])
   );
-  DFMCLKBUFD16A sbb_cfg_3_preserve (
+  DFMBUFD16A sbb_cfg_3_preserve (
       .A(sbb_cfg[3]),
       .Y(sbb_cfg_o[3])
   );
-  DFMCLKBUFD16A sbb_cfg_4_preserve (
+  DFMBUFD16A sbb_cfg_4_preserve (
       .A(sbb_cfg[4]),
       .Y(sbb_cfg_o[4])
   );
-  DFMCLKBUFD16A sbb_cfg_5_preserve (
+  DFMBUFD16A sbb_cfg_5_preserve (
       .A(sbb_cfg[5]),
       .Y(sbb_cfg_o[5])
   );
-  DFMCLKBUFD16A sbb_cfg_6_preserve (
+  DFMBUFD16A sbb_cfg_6_preserve (
       .A(sbb_cfg[6]),
       .Y(sbb_cfg_o[6])
   );
-  DFMCLKBUFD16A sbb_cfg_7_preserve (
+  DFMBUFD16A sbb_cfg_7_preserve (
       .A(sbb_cfg[7]),
       .Y(sbb_cfg_o[7])
   );
