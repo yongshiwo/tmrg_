@@ -36,7 +36,7 @@ The analog corners file  is in the repository:
 ```
 
 NOTE: the analog corners file does not include explicitly the corners for PSUB at -1.2V.
-There is a variable *vpwell* that is expected to be overriden in the analog testbenches.
+There is a variable *vpwell* that is expected to be overridden in the analog testbenches.
 The signoff of analog blocks shall include all tests repeated with PSUB at -1.2V in addition to the
 default 0V value for the variable *vpwell*.
 
