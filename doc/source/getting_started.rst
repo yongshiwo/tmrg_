@@ -24,27 +24,12 @@ The TMRG project source is stored in CERN GIT repository. To fetch the source co
 
 for ``kerberos``, ``https``, or ``ssh`` authorization method respectively.
 
-To start using the TMRG it is enough to source the environment file:
+In the next step, intsall the TMRG in your virtual environment:
 
 .. code-block:: bash
 
-    $ source etc/tmrg.sh
+    $ pip install -e tmrg
 
-MIC cluster
------------
-
-If you are using mic cluster @CERN, you can use an installation from  ``/homedir/skulis/tmrg/``.
-Bash users should source:
-
-.. code-block:: bash
-
-    $ source /homedir/skulis/tmrg/etc/tmrg.sh
-
-while, tcsh users should source:
-
-.. code-block:: bash
-
-    $ source /homedir/skulis/tmrg/etc/tmrg.csh
 
 Getting help
 =============

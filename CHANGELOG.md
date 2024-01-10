@@ -25,6 +25,7 @@ A [template](#[template]) is available at the end with the different sections.
 
 ### Removed
 - Local copies of `pyparsing`.
+- Mention of MIC cluster installation (not as it is not maintained anymore)
 
 ## [1.0.0]
 ### Added
