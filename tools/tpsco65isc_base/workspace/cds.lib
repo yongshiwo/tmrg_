@@ -19,8 +19,8 @@ SOFTINCLUDE      ${INCISIVE_HOME}/tools/inca/files/cds.lib
 # Tech libraries
 UNDEFINE pcellLib65n_maico_nm65c
 UNDEFINE tps65isc_digital_tech
-DEFINE pcellLib65n_maico_nm65c     ${CERN_MIC_TJ65_PDK}/pdk_tps65isc_4.7.0/TPSCo_PDK/${TPS_PDK_TECH}/pcell/ic61/${TPS_PDK_VARIANT}_default/pcellLib65n_maico_nm65c
-DEFINE tps65isc_digital_tech       ${CERN_MIC_TJ65_PDK}/ddk_tps65isc_cds_2.0.1/TPS65ISC_Cadence_DDK/${TPS_PDK_VARIANT}/Virtuoso/tps65isc_digital_tech
+DEFINE pcellLib65n_maico_nm65c     ${CERN_MIC_TJ65_PDK}/${TPS_PDK_VER}/TPSCo_PDK/${TPS_PDK_TECH}/pcell/ic61/${TPS_PDK_VARIANT}_default/pcellLib65n_maico_nm65c
+DEFINE tps65isc_digital_tech       ${CERN_MIC_TJ65_PDK}/${TPS_DDK_VER}/TPS65ISC_Cadence_DDK/${TPS_PDK_VARIANT}/Virtuoso/tps65isc_digital_tech
 
 DEFINE tps65isc $TPS_PDK_CDS_PV_DIR
 DEFINE tps65isc_qci $TPS_PDK_CALIBRE_QRC_DIR

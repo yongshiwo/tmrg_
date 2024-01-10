@@ -54,6 +54,9 @@ endif
 # iverilog-v12-devel
 setenv PATH ${PATH}:/cerneda/various/RHELx86/iverilog-20210727/bin
 
+# git-2.21.4 with subtree
+module load utils/git/2.21/git-2.21.4
+
 setenv DM_TYPE noDm
 setenv SUMASK 007
 setenv PUMASK 027

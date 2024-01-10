@@ -13,3 +13,30 @@ repos:
     rev: 22.3.0
     hooks:
     -   id: black
+-   repo: local
+    hooks:
+    -   id: pylint
+        name: pylint
+        entry: pylint
+        language: system
+        types: [python]
+    -   id: pylint
+        name: pylint manifest
+        entry: pylint
+        language: system
+        types: [file]
+        files: manifest
+-   repo: local
+    hooks:
+    -   id: verible-format
+        name: Verible verilog formater
+        entry: verible-verilog-format
+        language: system
+        types: [verilog]
+        args: [--inplace]
+    -   id: verible-lint
+        name: Verible verilog lint
+        entry: verible-verilog-lint
+        language: system
+        args: [--rules_config, .rules.verible_lint]
+        types: [verilog]
