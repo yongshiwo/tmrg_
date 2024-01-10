@@ -29,6 +29,6 @@ module sensor_tile_addr_decoder (
 );
   // tmrg default triplicate
 
-  assign tile_addr_o = {top1_bottom0_i, sbb_addr_i, tile_addr_i};
+  assign tile_addr_o = {sbb_addr_i, tile_addr_i, top1_bottom0_i};
 
 endmodule
