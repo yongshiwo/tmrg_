@@ -1,0 +1,15 @@
++enum-name-style
++line-length=length:500
++no-tabs
++no-trailing-spaces
++constraint-name-style
++mismatched-labels
++module-filename
++module-parameter
++module-port
++parameter-name-style
++signal-name-style
++undersized-binary-literal
+-explicit-parameter-storage-type
+-always-comb
+-signal-name-style
