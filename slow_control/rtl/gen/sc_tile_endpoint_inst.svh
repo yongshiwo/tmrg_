@@ -4,7 +4,7 @@
   logic [7:0] sc_tile_endpoint_address;
   logic [7:0] sc_tile_endpoint_bcast_address;
   logic       sc_tile_endpoint_bcast_enable;
-  logic       sc_tile_endpoint_bcast_address_mask;
+  logic [7:0] sc_tile_endpoint_bcast_address_mask;
   logic       sc_tile_clk;
   logic       sc_tile_rst;
   logic       sc_tile_wr;

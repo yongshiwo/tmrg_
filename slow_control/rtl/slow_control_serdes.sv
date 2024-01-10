@@ -20,7 +20,7 @@ module slow_control_serdes (
     // Control signals that determine endpoint behaviour. These inputs are usually connected to TIE cells
     input  logic [7:0]  ep_address_i,
     input  logic [7:0]  ep_bcast_address_i,
-    input  logic        ep_bcast_address_mask_i,
+    input  logic [7:0]  ep_bcast_address_mask_i,
     input  logic        ep_bcast_enable_i,
 
     // Slow control interface

@@ -4,7 +4,7 @@
   logic [7:0] sc_lec_endpoint_address;
   logic [7:0] sc_lec_endpoint_bcast_address;
   logic       sc_lec_endpoint_bcast_enable;
-  logic       sc_lec_endpoint_bcast_address_mask;
+  logic [7:0] sc_lec_endpoint_bcast_address_mask;
   logic       sc_lec_clk;
   logic       sc_lec_rst;
   logic       sc_lec_wr;

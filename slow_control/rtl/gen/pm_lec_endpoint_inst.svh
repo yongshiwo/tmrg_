@@ -4,7 +4,7 @@
   logic [7:0] pm_lec_endpoint_address;
   logic [7:0] pm_lec_endpoint_bcast_address;
   logic       pm_lec_endpoint_bcast_enable;
-  logic       pm_lec_endpoint_bcast_address_mask;
+  logic [7:0] pm_lec_endpoint_bcast_address_mask;
   logic       pm_lec_clk;
   logic       pm_lec_rst;
   logic       pm_lec_wr;

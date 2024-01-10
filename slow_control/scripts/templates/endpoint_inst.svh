@@ -25,7 +25,7 @@
   logic [7:0] ${name}_endpoint_address;
   logic [7:0] ${name}_endpoint_bcast_address;
   logic       ${name}_endpoint_bcast_enable;
-  logic       ${name}_endpoint_bcast_address_mask;
+  logic [7:0] ${name}_endpoint_bcast_address_mask;
   logic       ${name}_clk;
   logic       ${name}_rst;
   logic       ${name}_wr;
