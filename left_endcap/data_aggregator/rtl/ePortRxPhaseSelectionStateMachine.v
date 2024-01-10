@@ -40,7 +40,6 @@
  *  2023/06/20 Piotr Dorosz    : Adapted for MOSAIX
  **/
 
-`timescale 1ps / 1ps
 module ePortRxPhaseSelectionStateMachine (
     input clk_40_i,
 
@@ -294,8 +293,8 @@ module ePortRxPhaseSelectionStateMachine (
 
   // Next channel logic
   always @(channel or reset_channel_i) begin
-    if (reset_channel_i) channel_next = #1 2'b0;
-    else channel_next = #1 channel + 2'b01;
+    if (reset_channel_i) channel_next = 2'b0;
+    else channel_next = channel + 2'b01;
   end
 
   always @(posedge clk_40_i) begin
