@@ -71,7 +71,7 @@ Slow_control_sc and slow_control_pm IOs to the ASIC are CLPS (CERN Low Power Sig
 
 From a user perpective both *slow_control_pm* and *slow_control_sc* interfaces implement a modified shared bus network topology. All the network devices (A.K.A slow control endpoints) receive the same manchester-decoded input signal. The user must use the EP_ADDR field of the transaction to specify which endpoint is addressed in the current transaction. Each endpoint in MOSAIX has a unique endpoint address. Additionally, the protocol allows for posted broadcast writes which use special endpoint addresses.
 
-Tables below summarize various endpoint flavors on *slow_control_pm* and *slow_control_sc* bus. The registers inside each endpoint flavor are listed in [Endpoints Register Map](../gen/sc_tile_regs) section. All the registers are word addressable (with word size being 2 bytes).
+The tables below summarize various endpoint flavors on *slow_control_pm* and *slow_control_sc* bus. The registers inside each endpoint flavor are listed in the [Endpoints Register Map](../../gen/sc_tile_regs) section. All the registers are word addressable (with the word size being 2 bytes).
 
 | Endpoint flavor | # instances | broadcast supported | Description                                                        |
 |-----------------|-------------|---------------------|--------------------------------------------------------------------|
