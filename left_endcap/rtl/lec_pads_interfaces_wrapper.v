@@ -28,6 +28,8 @@ module lec_pads_interfaces_wrapper (
     input  wire GCLK_n_i,
     input  wire GRSTB_p_i,
     input  wire GRSTB_n_i,
+    input  wire SYNC_p_i,
+    input  wire SYNC_n_i,
     input  wire SCWR_p_i,
     input  wire SCWR_n_i,
     output wire SCRD_p_o,
@@ -37,6 +39,7 @@ module lec_pads_interfaces_wrapper (
     input  wire PMRD_i,
     output wire GCLK_o,
     output wire GRSTB_o,
+    output wire SYNC_o,
     output wire SCWR_o,
     input  wire SCRD_i
 );
@@ -49,6 +52,7 @@ module lec_pads_interfaces_wrapper (
   assign #(1: 2: 3) PMWR_o   = PMWR_p_i == ~PMWR_n_i ? PMWR_p_i : 1'bx;
   assign #(1: 2: 3) GCLK_o   = GCLK_p_i == ~GCLK_n_i ? GCLK_p_i : 1'bx;
   assign #(1: 2: 3) GRSTB_o  = GRSTB_p_i == ~GRSTB_n_i ? GRSTB_p_i : 1'bx;
+  assign #(1: 2: 3) SYNC_o   = SYNC_p_i == ~SYNC_n_i ? SYNC_p_i : 1'bx;
   assign #(1: 2: 3) SCWR_o   = SCWR_p_i == ~SCWR_n_i ? SCWR_p_i : 1'bx;
   assign #(1: 2: 3) SCRD_p_o = SCRD_i;
   assign #(1: 2: 3) SCRD_n_o = ~SCRD_i;
