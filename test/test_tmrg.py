@@ -49,7 +49,7 @@ def test_tmrg_warning_left_hand_side_concatenation(tmrg, capfd):
 
 def test_tmrg_error_unknown_type(tmrg, capfd):
     assert tmrg([file_in_test_dir("systemverilog/enums_02.sv")])
-    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Unknown net type `state2_t`. Available types: `state1_t, state3_t`. Cannot proceed!"])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Unknown net type `state2_t`. Available types: `state1_t, state3_t`. Cannot proceed!",])
 
 def test_tmrg_hierahical(tmrg, capfd):
     assert not tmrg([file_in_test_dir("verilog/hier/m1.v"), file_in_test_dir("verilog/hier/m2.v"), file_in_test_dir("verilog/hier/m3.v"), file_in_test_dir("verilog/hier/m4.v"), file_in_test_dir("verilog/hier/m5.v"), file_in_test_dir("verilog/hier/top.v")])
