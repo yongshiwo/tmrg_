@@ -53,6 +53,7 @@ set INIT_SOS=0
 set LOAD=0
 set CDSSYMLINK=0
 set CLUSTER=""
+set TOOLS_EUROP_VERSION=""
 
 set UPDATE_TMRG_GITSUBTREE=0
 set UPDATE_TMAKE_GITSUBTREE=0
@@ -111,11 +112,13 @@ end
 if ($HOST =~ *.cern.ch) then
   echo Found CERN cluster: $HOST
   set CLUSTER="cern"
+  set TOOLS_EUROP_VERSION="2021-22"
 endif
 
 if ($HOST =~ *.in2p3.fr) then
   echo Found IPHC cluster: $HOST
   set CLUSTER="iphc"
+  set TOOLS_EUROP_VERSION="2021-22"
 endif
 
 if ( $NO_GUI == 0 ) then
@@ -228,7 +231,7 @@ if ( $INIT_SOS ) then
     echo "Populate SOS ..."
     deactivate || true
     source venv/bin/activate.csh
-    cd tools/tpsco65isc_base && source $CLUSTER.modules.europractice.csh
+    cd tools/tpsco65isc_base && source ${CLUSTER}.modules.europractice.${TOOLS_EUROP_VERSION}.csh
     cd $root_dir/..
     soscmd newworkarea CERNSRV05 CERN_MIC_MOSAIX . -LCACHED
     soscmd populate .
@@ -248,7 +251,7 @@ if ( $LOAD ) then
     echo "[info] Loading tools ..."
     deactivate || true
     source venv/bin/activate.csh
-    cd tools/tpsco65isc_base && source $CLUSTER.modules.europractice.csh && source tpsco65isc.variables.csh
+    cd tools/tpsco65isc_base && source ${CLUSTER}.modules.europractice.${TOOLS_EUROP_VERSION}.csh && source tpsco65isc.variables.csh
     cd $root_dir
 endif
 
