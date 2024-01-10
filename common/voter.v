@@ -1,6 +1,6 @@
 module majorityVoter #(
   parameter WIDTH = 1
-)( 
+)(
   input wire  [WIDTH-1:0] inA,
   input wire  [WIDTH-1:0] inB,
   input wire  [WIDTH-1:0] inC,
