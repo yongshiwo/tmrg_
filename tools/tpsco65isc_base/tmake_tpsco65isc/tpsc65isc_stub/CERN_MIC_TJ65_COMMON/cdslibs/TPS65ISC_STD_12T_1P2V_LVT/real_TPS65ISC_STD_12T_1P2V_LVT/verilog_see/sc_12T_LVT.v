@@ -35,36 +35,6 @@ module S2CTIEL (
   assign ZN = 1'b0;
   // tmrg translate on
 endmodule
-module S2CBUFD16 (
-    A,
-    Y
-);
-  input A;
-  output Y;
-  // tmrg translate off
-  assign Y = A;
-  // tmrg translate on
-endmodule
-module S2CBUFD16A (
-    A,
-    Y
-);
-  input A;
-  output Y;
-  // tmrg translate off
-  assign Y = A;
-  // tmrg translate on
-endmodule
-module S2CCLKBUFD16 (
-    A,
-    Y
-);
-  input A;
-  output Y;
-  // tmrg translate off
-  assign Y = A;
-  // tmrg translate on
-endmodule
 module S2CCLKBUFD16A (
     A,
     Y

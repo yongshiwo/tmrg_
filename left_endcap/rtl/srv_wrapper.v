@@ -20,21 +20,23 @@
  *                                                                             *
  ******************************************************************************/
 
-module pm_wrapper (
+module srv_wrapper (
     input GRSTB_i,
     input clk_i,
     input PMWR_i,
     output PMRD_o,
-    output t_pm_sc_rst_o,
-    output t_pm_sc_clk_o,
-    output [1:0] t_pm_sc_ctr_o,
-    output t_pm_sc_data_from_lec_side_o,
-    input t_pm_sc_data_from_rec_side_i,
-    output b_pm_sc_rst_o,
-    output b_pm_sc_clk_o,
-    output [1:0] b_pm_sc_ctr_o,
-    output b_pm_sc_data_from_lec_side_o,
-    input b_pm_sc_data_from_rec_side_i
+    output t_srv_sr_rst_o,
+    output t_srv_sr_clk_o,
+    output t_srv_sr_sel_o,
+    output [1:0] t_srv_sr_ctr_o,
+    output t_srv_sr_data_from_lec_o,
+    input t_srv_sr_data_from_rec_i,
+    output b_srv_sr_rst_o,
+    output b_srv_sr_clk_o,
+    output b_srv_sr_sel_o,
+    output [1:0] b_srv_sr_ctr_o,
+    output b_srv_sr_data_from_lec_o,
+    input b_srv_sr_data_from_rec_i
 );
 
   slow_control_phy #(
@@ -48,5 +50,8 @@ module pm_wrapper (
       .wr_o (),
       .rd_i ()
   );
+
+  assign t_srv_sr_sel_o = 0;
+  assign b_srv_sr_sel_o = 0;
 
 endmodule

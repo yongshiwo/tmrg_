@@ -150,27 +150,6 @@ module ${cellname_prefix}TIEL(ZN);
   assign ZN = 1'b0;
   // tmrg translate on
 endmodule
-module ${cellname_prefix}BUFD16(A, Y);
-  input A;
-  output Y;
-  // tmrg translate off
-  assign Y = A;
-  // tmrg translate on
-endmodule
-module ${cellname_prefix}BUFD16A(A, Y);
-  input A;
-  output Y;
-  // tmrg translate off
-  assign Y = A;
-  // tmrg translate on
-endmodule
-module ${cellname_prefix}CLKBUFD16(A, Y);
-  input A;
-  output Y;
-  // tmrg translate off
-  assign Y = A;
-  // tmrg translate on
-endmodule
 module ${cellname_prefix}CLKBUFD16A(A, Y);
   input A;
   output Y;

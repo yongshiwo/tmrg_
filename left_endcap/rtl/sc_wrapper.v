@@ -25,19 +25,21 @@ module sc_wrapper (
     input clk_i,
     input SCWR_i,
     output SCRD_o,
-    output sbb_scwr_o,
-    input t_sbb_scrd_i,
-    input b_sbb_scrd_i,
-    input [5:0] lec_dagg_scrd_i,
-    input [7:0] lec_hsch_scrd_i,
-    input lec_core_scrd_i
+    output t_sc_sync_o,
+    output b_sc_sync_o,
+    input t_sc_rd_i,
+    input b_sc_rd_i,
+    input [5:0] sc_dagg_rd_i,
+    input [7:0] sc_hsch_rd_i,
+    input sc_lec_rd_i,
+    output wr_o
 );
 
   wire or_of_scrd;
   wire or_of_dagg_scrd, or_of_hsch_scrd;
-  assign or_of_dagg_scrd = |lec_dagg_scrd_i;
-  assign or_of_hsch_scrd = |lec_hsch_scrd_i;
-  assign or_of_scrd = t_sbb_scrd_i || b_sbb_scrd_i || or_of_dagg_scrd || or_of_hsch_scrd || lec_core_scrd_i;
+  assign or_of_dagg_scrd = |sc_dagg_rd_i;
+  assign or_of_hsch_scrd = |sc_hsch_rd_i;
+  assign or_of_scrd = t_sc_rd_i || b_sc_rd_i || or_of_dagg_scrd || or_of_hsch_scrd || sc_lec_rd_i;
 
   slow_control_phy #(
       .IDLE_SIZE(8)
@@ -47,7 +49,7 @@ module sc_wrapper (
       .wr_i(SCWR_i),
       .rd_o(SCRD_o),
       .clk_o(),
-      .wr_o(sbb_scwr_o),
+      .wr_o(wr_o),
       .rd_i(or_of_scrd)
   );
 

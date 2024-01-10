@@ -41,51 +41,43 @@ module lec_core (
     output wire [3:0] HSDATABOT_n_o,
 
     // top mosaix connections
-    output wire [ 4:0] t_sbb_addr_p_o,                // static address, all tie-lows
-    output wire [ 4:0] t_sbb_addr_n_o,                // static address, all tie-lows
-    output wire        t_sbb_clk_p_o,                 // 160 MHz clock, differential
-    output wire        t_sbb_clk_n_o,                 // 160 MHz clock, differential
-    output wire        t_sbb_rst_bar_p_o,             // quasi-static, reset bar
-    output wire        t_sbb_rst_bar_n_o,             // quasi-static, reset bar
-    output wire        t_sbb_sync_p_o,                // very slow clock (>1us), async
-    output wire        t_sbb_sync_n_o,                // very slow clock (>1us), async
-    output wire        t_sbb_scwr_p_o,                // slow control write, 2.5 Mbps
-    output wire        t_sbb_scwr_n_o,                // slow control write, 2.5 Mbps
-    input  wire        t_sbb_scrd_p_i,                // slow control write
-    input  wire        t_sbb_scrd_n_i,                // slow control write
-    input  wire [71:0] t_sbb_tx_data_p_i,             // 72 160Mbps link
-    input  wire [71:0] t_sbb_tx_data_n_i,             // 72 160Mbps link
-    output wire        t_pm_sc_rst_o,                 // power management slow control
-    output wire        t_pm_sc_clk_o,                 // power management slow control
-    output wire [ 1:0] t_pm_sc_ctr_o,                 // power management slow control
-    output wire        t_pm_sc_data_from_lec_side_o,  // power management slow control
-    input  wire        t_pm_sc_data_from_rec_side_i,  // power management slow control
-    inout  wire        t_ubias_mon_volt_mon_io,       // global monitoring for ubias
-    inout  wire        t_ubias_mon_curr_mon_io,       // global monitoring for ubias
+    output wire [ 4:0] t_sbb_addr_o,              // static address, all tie-lows
+    output wire        t_sbb_clk_p_o,             // 160 MHz clock, differential
+    output wire        t_sbb_clk_n_o,             // 160 MHz clock, differential
+    input  wire [71:0] t_sbb_tx_data_p_i,         // 72 160Mbps link
+    input  wire [71:0] t_sbb_tx_data_n_i,         // 72 160Mbps link
+    output wire        t_sc_rst_o,                // quasi-static, reset
+    output wire        t_sc_sync_o,               // very slow clock (>1us), async
+    output wire        t_sc_wr_o,                 // slow control write, 2.5 Mbps
+    input  wire        t_sc_rd_i,                 // slow control read
+    output wire        t_srv_sr_rst_o,            // services controller shift register
+    output wire        t_srv_sr_clk_o,            // services controller shift register
+    output wire        t_srv_sr_sel_o,            // services controller shift register
+    output wire [ 1:0] t_srv_sr_ctr_o,            // services controller shift register
+    output wire        t_srv_sr_data_from_lec_o,  // services controller shift register
+    input  wire        t_srv_sr_data_from_rec_i,  // services controller shift register
+    inout  wire        t_ubias_mon_volt_mon_io,   // global monitoring for ubias
+    inout  wire        t_ubias_mon_curr_mon_io,   // global monitoring for ubias
 
 
     // bottom mosaix connections
-    output wire [ 4:0] b_sbb_addr_p_o,                // static address, all tie-lows
-    output wire [ 4:0] b_sbb_addr_n_o,                // static address, all tie-lows
-    output wire        b_sbb_clk_p_o,                 // 160 MHz clock, differential
-    output wire        b_sbb_clk_n_o,                 // 160 MHz clock, differential
-    output wire        b_sbb_rst_bar_p_o,             // quasi-static, reset bar
-    output wire        b_sbb_rst_bar_n_o,             // quasi-static, reset bar
-    output wire        b_sbb_sync_p_o,                // very slow clock (>1us), async
-    output wire        b_sbb_sync_n_o,                // very slow clock (>1us), async
-    output wire        b_sbb_scwr_p_o,                // slow control write, 2.5 Mbps
-    output wire        b_sbb_scwr_n_o,                // slow control write, 2.5 Mbps
-    input  wire        b_sbb_scrd_p_i,                // slow control read
-    input  wire        b_sbb_scrd_n_i,                // slow control read
-    input  wire [71:0] b_sbb_tx_data_p_i,             // 72 160Mbps link
-    input  wire [71:0] b_sbb_tx_data_n_i,             // 72 160Mbps link
-    output wire        b_pm_sc_rst_o,                 // power management slow control
-    output wire        b_pm_sc_clk_o,                 // power management slow control
-    output wire [ 1:0] b_pm_sc_ctr_o,                 // power management slow control
-    output wire        b_pm_sc_data_from_lec_side_o,  // power management slow control
-    input  wire        b_pm_sc_data_from_rec_side_i,  // power management slow control
-    inout  wire        b_ubias_mon_volt_mon_io,       // global monitoring for ubias
-    inout  wire        b_ubias_mon_curr_mon_io        // global monitoring for ubias
+    output wire [ 4:0] b_sbb_addr_o,              // static address, all tie-lows
+    output wire        b_sbb_clk_p_o,             // 160 MHz clock, differential
+    output wire        b_sbb_clk_n_o,             // 160 MHz clock, differential
+    input  wire [71:0] b_sbb_tx_data_p_i,         // 72 160Mbps link
+    input  wire [71:0] b_sbb_tx_data_n_i,         // 72 160Mbps link
+    output wire        b_sc_rst_o,                // quasi-static, reset
+    output wire        b_sc_sync_o,               // very slow clock (>1us), async
+    output wire        b_sc_wr_o,                 // slow control write, 2.5 Mbps
+    input  wire        b_sc_rd_i,                 // slow control read
+    output wire        b_srv_sr_rst_o,            // services controller shift register
+    output wire        b_srv_sr_clk_o,            // services controller shift register
+    output wire        b_srv_sr_sel_o,            // services controller shift register
+    output wire [ 1:0] b_srv_sr_ctr_o,            // services controller shift register
+    output wire        b_srv_sr_data_from_lec_o,  // services controller shift register
+    input  wire        b_srv_sr_data_from_rec_i,  // services controller shift register
+    inout  wire        b_ubias_mon_volt_mon_io,   // global monitoring for ubias
+    inout  wire        b_ubias_mon_curr_mon_io    // global monitoring for ubias
 );
 
   // -------------------------------------------------------------------------- //
@@ -94,28 +86,17 @@ module lec_core (
   // tmrg default triplicate
   // tmrg do_not_triplicate HSDATATOP_p_o HSDATATOP_n_o HSDATABOT_p_o HSDATABOT_n_o
   // tmrg do_not_triplicate PMWR_p_i PMWR_n_i PMRD_p_o PMRD_n_o GCLK_p_i GCLK_n_i GRSTB_p_i GRSTB_n_i SYNC_p_i SYNC_n_i SCWR_p_i SCWR_n_i SCRD_p_o SCRD_n_o
-  // tmrg do_not_triplicate t_sbb_addr_p_o t_sbb_addr_n_o t_sbb_clk_p_o t_sbb_clk_n_o t_sbb_rst_bar_p_o t_sbb_rst_bar_n_o t_sbb_sync_p_o t_sbb_sync_n_o
-  // tmrg do_not_triplicate t_sbb_scwr_p_o t_sbb_scwr_n_o t_sbb_scrd_p_i t_sbb_scrd_n_i t_sbb_tx_data_p_i t_sbb_tx_data_n_i
-  // tmrg do_not_triplicate t_pm_sc_clk_o t_pm_sc_rst_o t_pm_sc_ctr_o t_pm_sc_data_from_lec_side_o t_pm_sc_data_from_rec_side_i t_ubias_mon_volt_mon_io t_ubias_mon_curr_mon_io
-  // tmrg do_not_triplicate b_sbb_addr_p_o b_sbb_addr_n_o b_sbb_clk_p_o b_sbb_clk_n_o b_sbb_rst_bar_p_o b_sbb_rst_bar_n_o b_sbb_sync_p_o b_sbb_sync_n_o
-  // tmrg do_not_triplicate b_sbb_scwr_p_o b_sbb_scwr_n_o b_sbb_scrd_p_i b_sbb_scrd_n_i b_sbb_tx_data_p_i b_sbb_tx_data_n_i
-  // tmrg do_not_triplicate b_pm_sc_clk_o b_pm_sc_rst_o b_pm_sc_ctr_o b_pm_sc_data_from_lec_side_o b_pm_sc_data_from_rec_side_i b_ubias_mon_volt_mon_io b_ubias_mon_curr_mon_io
+  // tmrg do_not_triplicate t_sbb_addr_o t_sbb_clk_p_o t_sbb_clk_n_o t_sbb_tx_data_p_i t_sbb_tx_data_n_i
+  // tmrg do_not_triplicate t_sc_rst_o t_sc_sync_o t_sc_wr_o t_sc_rd_i t_srv_sr_data_from_lec_o t_srv_sr_data_from_rec_i
+  // tmrg do_not_triplicate t_srv_sr_rst_o t_srv_sr_clk_o t_srv_sr_sel_o t_srv_sr_ctr_o t_ubias_mon_volt_mon_io t_ubias_mon_curr_mon_io
+  // tmrg do_not_triplicate b_sbb_addr_o b_sbb_clk_p_o b_sbb_clk_n_o b_sbb_tx_data_p_i b_sbb_tx_data_n_i
+  // tmrg do_not_triplicate b_sc_rst_o b_sc_sync_o b_sc_wr_o b_sc_rd_i b_srv_sr_data_from_lec_o b_srv_sr_data_from_rec_i
+  // tmrg do_not_triplicate b_srv_sr_rst_o b_srv_sr_clk_o b_srv_sr_sel_o b_srv_sr_ctr_o b_ubias_mon_volt_mon_io b_ubias_mon_curr_mon_io
   // tmrg do_not_triplicate pm_phy sc_phy
   // -------------------------------------------------------------------------- //
 
-  assign t_sbb_addr_p_o    = 5'b0_0000;
-  assign t_sbb_addr_n_o    = 5'b1_1111;
-  assign t_sbb_sync_p_o = SYNC_p_i;
-  assign t_sbb_sync_n_o = SYNC_n_i;
-  assign t_sbb_rst_bar_p_o = GRSTB_p_i;
-  assign t_sbb_rst_bar_n_o = GRSTB_n_i;
-
-  assign b_sbb_addr_p_o    = 5'b0_0000;
-  assign b_sbb_addr_n_o    = 5'b1_1111;
-  assign b_sbb_sync_p_o = SYNC_p_i;
-  assign b_sbb_sync_n_o = SYNC_n_i;
-  assign b_sbb_rst_bar_p_o = GRSTB_p_i;
-  assign b_sbb_rst_bar_n_o = GRSTB_n_i;
+  assign t_sbb_addr_o = 5'b0_0000;
+  assign b_sbb_addr_o = 5'b0_0000;
 
   // ////////////////////////////////////////////////////////////////
   // LEC interfaces, diff2se and se2diff
@@ -123,12 +104,11 @@ module lec_core (
   wire PMRD;
   wire GCLK;
   wire GRSTB;
+  wire SYNC;
   wire SCWR;
   wire SCRD;
-
+  wire lec_sc_wr;
   wire sbb_clk;
-  wire sbb_scwr;
-  wire t_sbb_scrd, b_sbb_scrd;
   wire [71:0] t_sbb_tx_data;
   wire [71:0] b_sbb_tx_data;
 
@@ -142,6 +122,8 @@ module lec_core (
       .GCLK_n_i (GCLK_n_i),
       .GRSTB_p_i(GRSTB_p_i),
       .GRSTB_n_i(GRSTB_n_i),
+      .SYNC_p_i (SYNC_p_i),
+      .SYNC_n_i (SYNC_n_i),
       .SCWR_p_i (SCWR_p_i),
       .SCWR_n_i (SCWR_n_i),
       .SCRD_p_o (SCRD_p_o),
@@ -152,42 +134,26 @@ module lec_core (
       .PMRD_i (PMRD),
       .GCLK_o (GCLK),
       .GRSTB_o(GRSTB),
+      .SYNC_o (SYNC),
       .SCWR_o (SCWR),
       .SCRD_i (SCRD)
   );
 
   lec_sbb_interfaces_wrapper lec_sbb_interfaces_wrapper (
-      //DIFF top
+      //DIFF
       .t_sbb_clk_p_o(t_sbb_clk_p_o),
       .t_sbb_clk_n_o(t_sbb_clk_n_o),
       .t_sbb_tx_data_p_i(t_sbb_tx_data_p_i),
       .t_sbb_tx_data_n_i(t_sbb_tx_data_n_i),
-      .t_sbb_scwr_p_o(t_sbb_scwr_p_o),
-      .t_sbb_scwr_n_o(t_sbb_scwr_n_o),
-      .t_sbb_scrd_p_i(t_sbb_scrd_p_i),
-      .t_sbb_scrd_n_i(t_sbb_scrd_n_i),
-
-      //DIFF bottom
       .b_sbb_clk_p_o(b_sbb_clk_p_o),
       .b_sbb_clk_n_o(b_sbb_clk_n_o),
       .b_sbb_tx_data_p_i(b_sbb_tx_data_p_i),
       .b_sbb_tx_data_n_i(b_sbb_tx_data_n_i),
-      .b_sbb_scwr_p_o(b_sbb_scwr_p_o),
-      .b_sbb_scwr_n_o(b_sbb_scwr_n_o),
-      .b_sbb_scrd_p_i(b_sbb_scrd_p_i),
-      .b_sbb_scrd_n_i(b_sbb_scrd_n_i),
 
-      //SE control signals
+      //SE
       .sbb_clk_i(sbb_clk),
-
-      // SE data
       .t_sbb_tx_data_o(t_sbb_tx_data),
-      .b_sbb_tx_data_o(b_sbb_tx_data),
-
-      //SE slow control
-      .sbb_scwr_i  (sbb_scwr),
-      .t_sbb_scrd_o(t_sbb_scrd),
-      .b_sbb_scrd_o(b_sbb_scrd)
+      .b_sbb_tx_data_o(b_sbb_tx_data)
   );
 
   //////////////////////////////////////////////////////////////////
@@ -208,6 +174,8 @@ module lec_core (
   //////////////////////////////////////////////////////////////////
   // reset control
   wire rst;
+  assign t_sc_rst_o = rst;
+  assign b_sc_rst_o = rst;
 
   reset_sync reset_sync (  //async reset sync release
       .clk_i(GCLK),
@@ -226,29 +194,31 @@ module lec_core (
   end
 
   //////////////////////////////////////////////////////////////////
-  // power management control
+  // services controller wrapper
 
-  pm_wrapper pm_wrapper (
+  srv_wrapper srv_wrapper (
       .GRSTB_i(GRSTB),
       .clk_i(clk160),
       .PMWR_i(PMWR),
       .PMRD_o(PMRD),
-      .t_pm_sc_rst_o(t_pm_sc_rst_o),
-      .t_pm_sc_clk_o(t_pm_sc_clk_o),
-      .t_pm_sc_ctr_o(t_pm_sc_ctr_o),
-      .t_pm_sc_data_from_lec_side_o(t_pm_sc_data_from_lec_side_o),
-      .t_pm_sc_data_from_rec_side_i(t_pm_sc_data_from_rec_side_i),
-      .b_pm_sc_rst_o(t_pm_sc_rst_o),
-      .b_pm_sc_clk_o(t_pm_sc_clk_o),
-      .b_pm_sc_ctr_o(t_pm_sc_ctr_o),
-      .b_pm_sc_data_from_lec_side_o(t_pm_sc_data_from_lec_side_o),
-      .b_pm_sc_data_from_rec_side_i(t_pm_sc_data_from_rec_side_i)
+      .t_srv_sr_rst_o(t_srv_sr_rst_o),
+      .t_srv_sr_clk_o(t_srv_sr_clk_o),
+      .t_srv_sr_sel_o(t_srv_sr_sel_o),
+      .t_srv_sr_ctr_o(t_srv_sr_ctr_o),
+      .t_srv_sr_data_from_lec_o(t_srv_sr_data_from_lec_o),
+      .t_srv_sr_data_from_rec_i(t_srv_sr_data_from_rec_i),
+      .b_srv_sr_rst_o(b_srv_sr_rst_o),
+      .b_srv_sr_clk_o(b_srv_sr_clk_o),
+      .b_srv_sr_sel_o(b_srv_sr_sel_o),
+      .b_srv_sr_ctr_o(b_srv_sr_ctr_o),
+      .b_srv_sr_data_from_lec_o(b_srv_sr_data_from_lec_o),
+      .b_srv_sr_data_from_rec_i(b_srv_sr_data_from_rec_i)
   );
 
   //////////////////////////////////////////////////////////////////
   // slow control definitions
-  wire [5:0] dagg_scrd;
-  wire [7:0] hsch_scrd;
+  wire [5:0] sc_dagg_rd;
+  wire [7:0] sc_hsch_rd;
 
   // ////////////////////////////////////////////////////////////////
   // sc_endpoint - carbon copy from mosaix_rtl/slow_control/rtl/gen/sc_lec_endpoint_inst.svh
@@ -258,20 +228,30 @@ module lec_core (
   assign sc_lec_bcast_address = {4'd13, 1'b0, 3'b000, 1'b1};
   assign sc_lec_bcast_enable = 1'b0;
   assign sc_lec_rst = rst_d[0];
-  assign sc_lec_wr = sbb_scwr;
+  assign sc_lec_wr = lec_sc_wr;
+
+  //////////////////////////////////////////////////////////////////
+  // slow control wrapper
 
   sc_wrapper sc_wrapper (
       .GRSTB_i(GRSTB),
       .clk_i(clk160),
-      .SCWR_i(SCWR),
-      .SCRD_o(SCRD),
-      .sbb_scwr_o(sbb_scwr),
-      .t_sbb_scrd_i(t_sbb_scrd),
-      .b_sbb_scrd_i(b_sbb_scrd),
-      .lec_dagg_scrd_i(dagg_scrd),
-      .lec_hsch_scrd_i(hsch_scrd),
-      .lec_core_scrd_i(sc_lec_rd)
+      .SCWR_i(SCWR),  // manchester encoded input to the ASIC
+      .SCRD_o(SCRD),  // manchester encoded output of the ASIC
+      .t_sc_sync_o(t_sc_sync_o),
+      .t_sc_rd_i(t_sc_rd_i),
+      .b_sc_sync_o(b_sc_sync_o),
+      .b_sc_rd_i(b_sc_rd_i),
+      .wr_o(lec_sc_wr),
+      .sc_dagg_rd_i(dagg_scrd),
+      .sc_hsch_rd_i(hsch_scrd),
+      .sc_lec_rd_i(sc_lec_rd)
   );
+
+  assign t_sc_wr_o   = lec_sc_wr;
+  assign b_sc_wr_o   = lec_sc_wr;
+  assign t_sc_sync_o = SYNC;
+  assign b_sc_sync_o = SYNC;
 
   // ////////////////////////////////////////////////////////////////
   // data signal definitions
@@ -370,8 +350,8 @@ module lec_core (
           .clk_80_i(clk80_array[i]),
           .clk_160_i(clk160_array[i]),
           .sc_rst_i(rst_d[0]),
-          .sc_wr_i(sbb_scwr),
-          .sc_rd_o(dagg_scrd[i]),
+          .sc_wr_i(lec_sc_wr),
+          .sc_rd_o(sc_dagg_rd[i]),
           .sc_addr_i(dagg_addr[i]),
           .data_i(data_from_tiles[i]),
           .data_aligned_o(data_group[i]),
@@ -435,8 +415,8 @@ module lec_core (
           .data_o(hi_speed_data_p[i]),
           .data_bar_o(hi_speed_data_n[i]),
           .sc_rst_i(rst_d[0]),
-          .sc_wr_i(sbb_scwr),
-          .sc_rd_o(hsch_scrd[i]),
+          .sc_wr_i(lec_sc_wr),
+          .sc_rd_o(sc_hsch_rd[i]),
           .sc_addr_i(hsch_addr[i]),
           .gwt_psi_ready_o(gwt_psi_ready[i]),
           .gwt_psi_enabled_o(enable_gwt_psi[i])
