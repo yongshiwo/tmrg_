@@ -29,10 +29,10 @@ A list of the subchapters description is below. The description is not extensive
     * The [Pixel Matrix](../specs_pixel_matrix)
     * The [Double Column](../specs_double_column)
     * The [Pixel](../specs_pixel)
-- The [Unit Bias](../specs_unit_bias) describes tile's unit bias.
-- The [On-chip communication](../specs_sbb) describes the on-chip communication over the stitched backbone.
-- The [Slow Control](../slow_control) describes the slow control. This includes the Chip Control and Power Management slow control.
-- The [Design-for-manufacturing](../specs_dfm) describes the adopted techniques on the DFM.
-- The [Radiation hardness](../specs_radhard) describes the expected  radiation level and the radiation hardness the chip should cope with.
-- The [Testability](../specs_testability) describes the added testability. For example, testout mux or reference for the unit bias at the tile level.
-- The [Functional verification](../specs_functional_verification) describes the verification plan.
+- The [Unit Bias](../specs_unit_bias) chapter describes tile's unit bias.
+- The [On-chip communication](../specs_sbb) chapter describes the on-chip communication over the stitched backbone.
+- The [Slow Control](../slow_control) chapter describes the slow control. This includes the Chip Control and Power Management slow control.
+- The [Implementation](../specs_implementation) chapter describes the implementation rules, constraints, techniques and conventions to be followed in the design.
+- The [Radiation hardness](../specs_radhard) chapter describes the expected  radiation level and the radiation hardness the chip should cope with.
+- The [Testability](../specs_testability) chapter describes the added testability. For example, testout mux or reference for the unit bias at the tile level.
+- The [Functional verification](../specs_functional_verification) chapter describes the verification plan.
