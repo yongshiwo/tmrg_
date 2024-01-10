@@ -51,7 +51,15 @@ module srv_wrapper (
       .rd_i ()
   );
 
+  assign t_srv_sr_rst_o = 0;
+  assign t_srv_sr_clk_o = 0;
   assign t_srv_sr_sel_o = 0;
+  assign t_srv_sr_ctr_o = 0;
+  assign t_srv_sr_data_from_lec_o = 0;
+  assign b_srv_sr_rst_o = 0;
+  assign b_srv_sr_clk_o = 0;
   assign b_srv_sr_sel_o = 0;
+  assign b_srv_sr_ctr_o = 0;
+  assign b_srv_sr_data_from_lec_o = 0;
 
 endmodule
