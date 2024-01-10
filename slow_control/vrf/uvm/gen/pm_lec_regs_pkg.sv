@@ -15,7 +15,7 @@ package pm_lec_regs_pkg;
 
         virtual function void build();
             this.f = uvm_reg_field::type_id::create("f");
-            this.f.configure(this, 1, 0, "RW", 0, 'h0, 1, 1, 0);
+            this.f.configure(this, 16, 0, "RW", 0, 'h0, 1, 1, 0);
         endfunction : build
     endclass : pm_lec__dummy_rw_1
 
@@ -30,7 +30,7 @@ package pm_lec_regs_pkg;
 
         virtual function void build();
             this.f = uvm_reg_field::type_id::create("f");
-            this.f.configure(this, 1, 0, "RW", 0, 'h0, 1, 1, 0);
+            this.f.configure(this, 16, 0, "RW", 0, 'h0, 1, 1, 0);
         endfunction : build
     endclass : pm_lec__dummy_rw_2
 
@@ -45,7 +45,7 @@ package pm_lec_regs_pkg;
 
         virtual function void build();
             this.f = uvm_reg_field::type_id::create("f");
-            this.f.configure(this, 1, 0, "RW", 0, 'h0, 1, 1, 0);
+            this.f.configure(this, 16, 0, "RW", 0, 'h0, 1, 1, 0);
         endfunction : build
     endclass : pm_lec__dummy_rw_3
 
@@ -60,7 +60,7 @@ package pm_lec_regs_pkg;
 
         virtual function void build();
             this.f = uvm_reg_field::type_id::create("f");
-            this.f.configure(this, 1, 0, "RW", 0, 'h0, 1, 1, 0);
+            this.f.configure(this, 16, 0, "RW", 0, 'h0, 1, 1, 0);
         endfunction : build
     endclass : pm_lec__dummy_rw_4
 
@@ -75,7 +75,7 @@ package pm_lec_regs_pkg;
 
         virtual function void build();
             this.f = uvm_reg_field::type_id::create("f");
-            this.f.configure(this, 1, 0, "RW", 0, 'h0, 1, 1, 0);
+            this.f.configure(this, 16, 0, "RW", 0, 'h0, 1, 1, 0);
         endfunction : build
     endclass : pm_lec__dummy_rw_5
 
@@ -90,7 +90,7 @@ package pm_lec_regs_pkg;
 
         virtual function void build();
             this.f = uvm_reg_field::type_id::create("f");
-            this.f.configure(this, 1, 0, "RW", 0, 'h0, 1, 1, 0);
+            this.f.configure(this, 16, 0, "RW", 0, 'h0, 1, 1, 0);
         endfunction : build
     endclass : pm_lec__dummy_rw_6
 
@@ -105,7 +105,7 @@ package pm_lec_regs_pkg;
 
         virtual function void build();
             this.f = uvm_reg_field::type_id::create("f");
-            this.f.configure(this, 1, 0, "RW", 0, 'h0, 1, 1, 0);
+            this.f.configure(this, 16, 0, "RW", 0, 'h0, 1, 1, 0);
         endfunction : build
     endclass : pm_lec__dummy_rw_7
 
@@ -120,7 +120,7 @@ package pm_lec_regs_pkg;
 
         virtual function void build();
             this.f = uvm_reg_field::type_id::create("f");
-            this.f.configure(this, 1, 0, "RW", 0, 'h0, 1, 1, 0);
+            this.f.configure(this, 16, 0, "RW", 0, 'h0, 1, 1, 0);
         endfunction : build
     endclass : pm_lec__dummy_rw_8
 

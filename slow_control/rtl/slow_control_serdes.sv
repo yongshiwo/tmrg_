@@ -43,24 +43,16 @@ module slow_control_serdes #(
 // Triplication
 // tmrg default triplicate
 
-  localparam int TXN_WIDTH = TXN_WIDTH_FIELD_HDR+TXN_WIDTH_FIELD_RW+TXN_WIDTH_FIELD_EP_ADDR+TXN_WIDTH_FIELD_REG_ADDR+TXN_WIDTH_FIELD_DATA;
+  localparam int TXN_WIDTH = TXN_WIDTH_FIELD_HDR+TXN_WIDTH_FIELD_RW+TXN_WIDTH_FIELD_EP_ADDR+TXN_WIDTH_FIELD_REG_ADDR+TXN_WIDTH_FIELD_REG_DATA;
 
-  localparam bit WR_P                                  = 2'b00; //No response
-  localparam bit WR_NP                                 = 2'b01; //Send response
-  localparam bit RD                                    = 2'b10;
-  localparam bit [TXN_WIDTH_FIELD_HDR-1:0] HDR_PATTERN = 4'b1010;
+  localparam bit [TXN_WIDTH_FIELD_RW-1:0] WR_P          = 2'b00; //No response
+  localparam bit [TXN_WIDTH_FIELD_RW-1:0] WR_NP         = 2'b01; //Send response
+  localparam bit [TXN_WIDTH_FIELD_RW-1:0] RD            = 2'b10;
+  localparam bit [TXN_WIDTH_FIELD_HDR-1:0] HDR_PATTERN  = 4'b1010;
 
-  //Registers
+  // State variables
   logic [TXN_WIDTH-1:0] sr, sr_next; //Shift register
   logic rsp, rsp_next; //this bit is asserted when SERDES is sending a response
-
-  // Auxiliary signals
-  logic is_broadcast, is_valid_write, is_valid_read, is_valid_txn;
-  logic [TXN_WIDTH_FIELD_HDR-1:0]       sr_hdr;
-  logic [TXN_WIDTH_FIELD_RW-1:0]        sr_rw;
-  logic [TXN_WIDTH_FIELD_EP_ADDR-1:0]   sr_ep_addr;
-  logic [TXN_WIDTH_FIELD_REG_ADDR-1:0]  sr_reg_addr;
-  logic [TXN_WIDTH_FIELD_DATA-1:0]      sr_data;
 
   // Sequential logic
   always @(posedge clk_i or posedge rst_i) begin
@@ -73,7 +65,14 @@ module slow_control_serdes #(
     end
   end
 
-  // Auxiallary logic
+  // Auxiallary logic for better readability
+  logic is_broadcast, is_valid_write, is_valid_read, is_valid_txn;
+  logic [TXN_WIDTH_FIELD_HDR-1:0]       sr_hdr;
+  logic [TXN_WIDTH_FIELD_RW-1:0]        sr_rw;
+  logic [TXN_WIDTH_FIELD_EP_ADDR-1:0]   sr_ep_addr;
+  logic [TXN_WIDTH_FIELD_REG_ADDR-1:0]  sr_reg_addr;
+  logic [TXN_WIDTH_FIELD_REG_DATA-1:0]  sr_data;
+
   assign {sr_hdr, sr_rw, sr_ep_addr, sr_reg_addr, sr_data} = sr;
   assign is_broadcast = ep_bcast_enable_i & ((sr_ep_addr & ep_bcast_address_mask_i) === ep_bcast_address_i);
   assign is_valid_txn = is_valid_read || is_valid_write;
@@ -87,12 +86,12 @@ module slow_control_serdes #(
         is_valid_read   = 1'b0;
         sr_next         = {TXN_WIDTH{1'b0}};
         rsp_next        = 1'b0;
-      end else if ((sr_rw == WR_NP) && (sr_ep_addr == address_i)) begin             // WRITE Non-Posted command addressed to this endpoint
+      end else if ((sr_rw === WR_NP) && (sr_ep_addr === ep_address_i)) begin        // WRITE Non-Posted command addressed to this endpoint
         is_valid_write  = 1'b1;
         is_valid_read   = 1'b0;
         sr_next         = {sr_hdr, sr_rw, sr_ep_addr, sr_reg_addr, rf_rdata_i};
         rsp_next        = 1'b1;
-      end else if ((sr_rw == RD) && (sr_ep_addr == address_i)) begin                // READ command addressed to this endpoint
+      end else if ((sr_rw === RD) && (sr_ep_addr === ep_address_i)) begin           // READ command addressed to this endpoint
         is_valid_write  = 1'b0;
         is_valid_read   = 1'b1;
         sr_next         = {sr_hdr, sr_rw, sr_ep_addr, sr_reg_addr, rf_rdata_i};
