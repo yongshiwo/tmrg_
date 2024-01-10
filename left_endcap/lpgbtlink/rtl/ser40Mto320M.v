@@ -18,6 +18,7 @@
  *  2023/04/27 Piotr Dorosz    : Asigning bits in pairs to specific channel    *
  *                                                                             *
  **************************************************************************** */
+`timescale 1 ps / 1 ps
 
 module ser40Mto320MGroup (
     // Clock Inputs:
