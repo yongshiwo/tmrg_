@@ -16,19 +16,12 @@
 *********************************************************************************/
 `ifndef __SLOW_CONTROL_SERDES__SV__
 `define __SLOW_CONTROL_SERDES__SV__
-module slow_control_serdes #(
-    localparam int TXN_WIDTH_FIELD_HDR      = 4,
-    localparam int TXN_WIDTH_FIELD_RW       = 2,
-    localparam int TXN_WIDTH_FIELD_EP_ADDR  = 8,
-    localparam int TXN_WIDTH_FIELD_REG_ADDR = 8,
-    localparam int TXN_WIDTH_FIELD_REG_DATA = 16
-) (
-
+module slow_control_serdes (
     // Control signals that determine endpoint behaviour. These inputs are usually connected to TIE cells
-    input  logic [TXN_WIDTH_FIELD_EP_ADDR-1:0]  ep_address_i,
-    input  logic [TXN_WIDTH_FIELD_EP_ADDR-1:0]  ep_bcast_address_i,
-    input  logic                                ep_bcast_address_mask_i,
-    input  logic                                ep_bcast_enable_i,
+    input  logic [7:0]  ep_address_i,
+    input  logic [7:0]  ep_bcast_address_i,
+    input  logic        ep_bcast_address_mask_i,
+    input  logic        ep_bcast_enable_i,
 
     // Slow control interface
     input  logic clk_i, // slow clock from slow_control_phy
@@ -37,15 +30,20 @@ module slow_control_serdes #(
     output logic rd_o,  // serial, output read data to phy
 
     // Register map interface
-    output logic                                rf_wen_o,   // register file write enable
-    output logic [TXN_WIDTH_FIELD_REG_DATA-1:0] rf_wdata_o, // register file write data
-    output logic [TXN_WIDTH_FIELD_REG_ADDR-1:0] rf_addr_o,  // register file address
-    input  logic [TXN_WIDTH_FIELD_REG_DATA-1:0] rf_rdata_i  // register file read data
+    output logic        rf_wen_o,   // register file write enable
+    output logic [15:0] rf_wdata_o, // register file write data
+    output logic [ 7:0] rf_addr_o,  // register file address
+    input  logic [15:0] rf_rdata_i  // register file read data
 );
 
 // Triplication
 // tmrg default triplicate
 
+  localparam int TXN_WIDTH_FIELD_HDR      = 4;
+  localparam int TXN_WIDTH_FIELD_RW       = 2;
+  localparam int TXN_WIDTH_FIELD_EP_ADDR  = 8;
+  localparam int TXN_WIDTH_FIELD_REG_ADDR = 8;
+  localparam int TXN_WIDTH_FIELD_REG_DATA = 16;
   localparam int TXN_WIDTH = TXN_WIDTH_FIELD_HDR+TXN_WIDTH_FIELD_RW+TXN_WIDTH_FIELD_EP_ADDR+TXN_WIDTH_FIELD_REG_ADDR+TXN_WIDTH_FIELD_REG_DATA;
 
   localparam bit [TXN_WIDTH_FIELD_RW-1:0] WR_P          = 2'b00; //No response
