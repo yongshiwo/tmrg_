@@ -53,4 +53,7 @@ module sc_wrapper (
       .rd_i(or_of_scrd)
   );
 
+  assign t_sc_sync_o = 0;
+  assign b_sc_sync_o = 0;
+
 endmodule
