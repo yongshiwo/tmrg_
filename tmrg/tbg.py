@@ -33,6 +33,8 @@ from .toolset import *
 class TBG(TMR):
     def __init__(self, options, args):
         TMR.__init__(self, options, args)
+        self.dutName = options.dutName
+        self.tbName = options.tbName
 
     def loadVoterDefinition(self, voterName="majorityVoterTB"):
         vfile = os.path.join(self.scriptDir,  self.config.get("tmrg", "voter_definition"))
@@ -40,6 +42,11 @@ class TBG(TMR):
         return readFile(vfile).replace("majorityVoter", voterName)
 
     def generate(self):
+        if self.tbName!="" and len(self.modules)==1:
+            rename_tb = 1
+        else:
+            rename_tb = 0
+
         logging.debug("")
         oStr = "`timescale 1 ps / 1 ps\n"
         voterCell = "majorityVoterTB"
@@ -47,12 +54,15 @@ class TBG(TMR):
         for module in self.modules:
             clocks = []
             resets = []
-            oStr += "module %s_test;\n" % module
+            if (rename_tb):
+                oStr += "module %s;\n" % self.tbName
+            else:
+                oStr += "module %s_test;\n" % module
 
-            oStr += "\n// - - - - - - - - - - - - - - Parameters section  - - - - - - - - - - - - - - \n"
+            oStr += "\n// - - - - - - - - - - - - - - Parameters section  - - - - - - - - - - - - - -\n"
 
             parameters = ""
-            psep = "\n    "
+            psep = "\n"
             for k in self.modules[module]["params"]:
                 if self.modules[module]["params"][k]['type'] == 'localparam':
                     continue
@@ -63,7 +73,7 @@ class TBG(TMR):
             if len(parameters):
                 parameters = "\n`ifndef NETLIST\n  #("+parameters+"\n  )\n`endif\n "
 
-            oStr += "\n// - - - - - - - - - - - - - - Input/Output section  - - - - - - - - - - - - - \n"
+            oStr += "\n// - - - - - - - - - - - - - - Input/Output section  - - - - - - - - - - - - -\n"
             # initial declaration
             for ioName in sorted(self.modules[module]["io"]):
                 io = self.modules[module]["io"][ioName]
@@ -71,16 +81,16 @@ class TBG(TMR):
                 unpacked_ranges_str = " ".join([k["range"] for k in io["unpacked_ranges"]])
 
                 if io["type"] == "input":
-                    oStr += "  reg %s %s %s;\n" % (packed_ranges_str, ioName, unpacked_ranges_str)
-
+                    line += "  reg %s %s %s;\n" % (packed_ranges_str, ioName, unpacked_ranges_str)
+                    oStr += line.replace(" ;",";")
                     if ioName.lower().find("clk") >= 0 or ioName.lower().find("clock") >= 0:
                         clocks.append(ioName)
                     if ioName.lower().find("rst") >= 0 or ioName.lower().find("reset") >= 0:
                         resets.append(ioName)
 
                 elif io["type"] == "output":
-                    oStr += "  wire %s %s %s;\n" % (packed_ranges_str, ioName, unpacked_ranges_str)
-
+                    line += "  wire %s %s %s;\n" % (packed_ranges_str, ioName, unpacked_ranges_str)
+                    oStr += line.replace(" ;",";")
                 else:
                     logging.warning("Unsupported IO type: %s" % io["type"])
 
@@ -104,7 +114,7 @@ class TBG(TMR):
                     for ext in self.EXT:
                         oStr += "  wire %s %s%s %s;\n" % (packed_ranges_str, ioName, ext, unpacked_ranges_str)
                     oStr += "  wire %stmrErr;\n" % (ioName)
-                    
+
                     width = ""
                     _len = LinearExpression(1)
                     for i in self.modules[module]["nets"][ioName]["packed_ranges"]:
@@ -141,7 +151,7 @@ class TBG(TMR):
                     logging.warning("Unsupported IO type: %s" % io["type"])
 
             # dut tmr instantiation
-            oStr += "  %sTMR%s DUT (\n" % (module, parameters)
+            oStr += "  %sTMR%s %s (\n" % (module, parameters, self.dutName)
             sep = "    "
             for ioName in sorted(self.modules[module]["io"]):
                 if self.modules[module]["nets"][ioName]["tmr"]:
@@ -154,7 +164,7 @@ class TBG(TMR):
             oStr += "\n  );\n"
             oStr += "`else\n"
             # dut instantiation
-            oStr += "  %s%s DUT (\n" % (module, parameters)
+            oStr += "  %s%s %s (\n" % (module, parameters, self.dutName)
             sep = "    "
             for ioName in sorted(self.modules[module]["io"]):
                 oStr += "%s.%s(%s)" % (sep, ioName, ioName)
@@ -162,22 +172,19 @@ class TBG(TMR):
             oStr += "\n  );\n"
             oStr += "`endif\n"
 
-            oStr += "\n// - - - - - - - - - - - - Optional formal SEU injection section - - - - - - - - - - - - - \n"
+            oStr += "\n// - - - - - - - - - - - - Optional formal SEU injection section - - - - - - - - - - - - -\n"
+            oStr += "`ifdef FRMSVA\n"
             oStr += "`ifdef TMR\n"
             oStr += "`ifdef NETLIST\n"
-            oStr += "`ifdef FRMSVA\n"
             oStr += "`include \"seu_assert.sv\"\n"
             oStr += "`endif\n"
             oStr += "`endif\n"
-            oStr += "`endif\n"
-
-            oStr += "\n// - - - - - - - - - - - - Timing annotation section - - - - - - - - - - - - - \n"
-            oStr += """`ifdef SDF
-  initial
-    $sdf_annotate("r2g.sdf", DUT, ,"sdf.log");
-`endif
-"""
-
+            oStr += "`else\n"
+            oStr += "\n// - - - - - - - - - - - - Timing annotation section - - - - - - - - - - - - -\n"
+            oStr += "`ifdef SDF\n"
+            oStr += "  initial\n"
+            oStr += '    $sdf_annotate("r2g.sdf", %s, ,"sdf.log");\n' % self.dutName
+            oStr += "`endif"
             oStr += "\n// - - - - - - - - - - - - Single Event Effect section - - - - - - - - - - - -\n"
             oStr += """`ifdef SEE
 
@@ -272,8 +279,9 @@ class TBG(TMR):
                 oStr += "          #(%s_PERIOD/2);\n" % (clock.upper())
                 oStr += "        end\n"
                 oStr += "    end\n"
+                oStr += "`endif\n"
 
-            oStr += "endmodule\n"
+            oStr += "endmodule"
         if self.options.outputFname != "":
             logging.info("Writing testbench to %s" % self.options.outputFname)
             f = open(self.options.outputFname, "w")
@@ -305,6 +313,9 @@ def main():
                       action="append", default=[], help="Include directories")
     parser.add_option("",   "--top-module",        dest="top_module",
                       action="store", default="",  help="Specify top module name")
+    parser.add_option("",   "--testbench-name",    dest="tbName", default="",
+                      help="Testbench name. If not provided the the name will be <module>_test")
+    parser.add_option("",   "--dut-name",          dest="dutName", default="DUT", help="DUT name")
 
     logFormatter = logging.Formatter('[%(levelname)-7s] %(message)s')
     rootLogger = logging.getLogger()
