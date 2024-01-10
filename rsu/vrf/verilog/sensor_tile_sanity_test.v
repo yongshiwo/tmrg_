@@ -3,8 +3,8 @@
 
 module sensor_tile_sanity_test;
 
-  localparam NumberOfDoubleCols = 18;
-  localparam NumberOfRows = 478;
+  localparam NumberOfDoubleCols = 78;
+  localparam NumberOfRows = 444;
   localparam FifoDepth = 160;
   localparam SensorTileIndex = 3;
 
@@ -28,35 +28,20 @@ module sensor_tile_sanity_test;
   initial clk2M5 = 0;
 
   reg  [4:0] sbb_addr;
-  wire       sbb_clk;
-  reg        sbb_rst_bar;
-  wire       sbb_sync;
-  reg        sbb_scwr;
-  wire       sbb_scrd;
-  wire       sbb_tx_data;
-
-  wire [4:0] sbb_addr_p = sbb_addr;
-  wire [4:0] sbb_addr_n = ~sbb_addr;
-  wire       sbb_clk_p = sbb_clk;
-  wire       sbb_clk_n = ~sbb_clk;
-  wire       sbb_rst_bar_p = sbb_rst_bar;
-  wire       sbb_rst_bar_n = ~sbb_rst_bar;
-  wire       sbb_sync_p = sbb_sync;
-  wire       sbb_sync_n = ~sbb_sync;
-  wire       sbb_scwr_p = sbb_scwr;
-  wire       sbb_scwr_n = ~sbb_scwr;
+  wire       sbb_clk_p = clk160M;
+  wire       sbb_clk_n = ~clk160M;
+  reg        sc_rst;
+  wire       sc_sync = clk_2u_clk;
+  reg        sc_wr;
+  wire       sc_rd;
   wire       sbb_tx_data_p;
   wire       sbb_tx_data_n;
-  reg  [2:0] tile_pm_en_switch;
-  wire [2:0] pm_en_switch;
-  wire       ubias_mon_tile_sel;
-  wire [4:0] ubias_mon_curr_sel;
-  wire [8:0] ubias_mon_volt_sel;
+  reg        sw_avdd_en;
+  reg        sw_dvdd_en;
+  reg        sw_psub_en;
+  reg        ubias_mon_tile_sel;
   wire       ubias_mon_volt_mon_io;
   wire       ubias_mon_curr_mon_io;
-
-  assign sbb_clk  = clk160M;
-  assign sbb_sync = clk_2u_clk;
 
   // sensor unit instantiation
   sensor_tile #(
@@ -66,51 +51,53 @@ module sensor_tile_sanity_test;
       .NumberOfCols(NumberOfDoubleCols / 2),
       .NumberOfRows(NumberOfRows)
   ) dut (
-      .sbb_addr_p_i(sbb_addr_p),
-      .sbb_addr_n_i(sbb_addr_n),
+      .sbb_addr_i(sbb_addr),
       .sbb_clk_p_i(sbb_clk_p),
       .sbb_clk_n_i(sbb_clk_n),
-      .sbb_rst_bar_p_i(sbb_rst_bar_p),
-      .sbb_rst_bar_n_i(sbb_rst_bar_n),
-      .sbb_sync_p_i(sbb_sync_p),
-      .sbb_sync_n_i(sbb_sync_n),
-      .sbb_scwr_p_i(sbb_scwr_p),
-      .sbb_scwr_n_i(sbb_scwr_n),
-      .sbb_scrd_p_o(sbb_scrd_p),
-      .sbb_scrd_n_o(sbb_scrd_n),
+      .sc_rst_i(sc_rst),
+      .sc_sync_i(sc_sync),
+      .sc_wr_i(sc_wr),
+      .sc_rd_o(sc_rd),
       .sbb_tx_data_p_o(sbb_tx_data_p),
       .sbb_tx_data_n_o(sbb_tx_data_n),
-      .pm_en_switch_i(pm_en_switch),
+      .sw_avdd_en_i(sw_avdd_en),
+      .sw_dvdd_en_i(sw_dvdd_en),
+      .sw_psub_en_i(sw_psub_en),
       .ubias_mon_tile_sel_i(ubias_mon_tile_sel),
-      .ubias_mon_volt_sel_i(ubias_mon_volt_sel),
-      .ubias_mon_curr_sel_i(ubias_mon_curr_sel),
       .ubias_mon_volt_mon_io(ubias_mon_volt_mon_io),
       .ubias_mon_curr_mon_io(ubias_mon_curr_mon_io)
   );
 
   reg tb_tile_rx_rst;
   initial begin
-    sbb_addr = 3;
-    sbb_rst_bar = 0;
-    sbb_scwr = 0;
-    tile_pm_en_switch = 3'b111;
-    tb_tile_rx_rst = 1;
+    tb_tile_rx_rst     = 1'b1;
+    sbb_addr           = 5'b1_0000;
+    sc_rst             = 1'b0;
+    sc_wr              = 1'b0;
+    sw_avdd_en         = 1'b0;
+    sw_dvdd_en         = 1'b0;
+    sw_psub_en         = 1'b0;
+    ubias_mon_tile_sel = 1'b0;
 
     repeat (10) @(posedge clk2M5);
-    sbb_rst_bar = 1;
+    sc_rst = 1;
+
+    repeat (10) @(posedge clk2M5);
+    sc_rst = 0;
+
+    repeat (10) @(posedge clk2M5);
     tb_tile_rx_rst = 0;
 
-    repeat (10) @(posedge clk2M5);
-    sbb_rst_bar = 1;
-
-    repeat (500) @(posedge clk2M5);
+    repeat (10) @(posedge clk_2u_clk);
     $finish();
 
   end
 
   // receiver
   wire tb_tile_rx_lock;
-  tb_tile_rx tb_tile_rx_inst (
+  tb_tile_rx #(
+      .Filename($sformatf("tb_tile_rx.txt"))
+  ) tb_tile_rx_inst (
       .clk160M(clk160M),
       .rst_i  (tb_tile_rx_rst),
       .data_i (sbb_tx_data_p),

@@ -17,53 +17,17 @@
  *                                                                             *
  *  History:                                                                   *
  *  2023/08/03 Pedro Leitao    : Created                                       *
+ *  2024/01/08 Pedro Leitao    : Updated model to sampled sbb data             *
  *                                                                             *
  ******************************************************************************/
 
-
-
 module sbb_buffer_wrapper (
-    input wire [4:0] sbb_addr_p_i,  // static addr,     from the sbb on the left
-    input wire [4:0] sbb_addr_n_i,  // static addr,     from the sbb on the left
-    output wire [4:0] sbb_addr_p_o,  // static addr + 1, to the sbb on the right
-    output wire [4:0] sbb_addr_n_o,  // static addr + 1, to the sbb on the right
-    output wire [4:0][2:0] sbb_addr_local_p_o,  // static addr + 1
-    output wire [4:0][2:0] sbb_addr_local_n_o,  // static addr + 1
-
     input  wire       sbb_clk_p_i,        // 160 MHz clock, from the sbb on the left
     input  wire       sbb_clk_n_i,        // 160 MHz clock, from the sbb on the left
     output wire       sbb_clk_p_o,        // 160 MHz clock, to the sbb on the right
     output wire       sbb_clk_n_o,        // 160 MHz clock, to the sbb on the right
     output wire [2:0] sbb_clk_local_p_o,  // 160 MHz clock, to each tile
     output wire [2:0] sbb_clk_local_n_o,  // 160 MHz clock, to each tile
-
-    input  wire       sbb_rst_bar_p_i,        // quasi-static, reset bar, from the sbb on the left
-    input  wire       sbb_rst_bar_n_i,        // quasi-static, reset bar, from the sbb on the left
-    output wire       sbb_rst_bar_p_o,        // quasi-static, reset bar, to the sbb on the right
-    output wire       sbb_rst_bar_n_o,        // quasi-static, reset bar, to the sbb on the right
-    output wire [2:0] sbb_rst_bar_local_p_o,  // quasi-static, reset bar, to each tile
-    output wire [2:0] sbb_rst_bar_local_n_o,  // quasi-static, reset bar, to each tile
-
-    input wire sbb_sync_p_i,  // very slow clock (>1us), async, from the sbb on the left
-    input wire sbb_sync_n_i,  // very slow clock (>1us), async, from the sbb on the left
-    output wire sbb_sync_p_o,  // very slow clock (>1us), async, to the sbb on the right
-    output wire sbb_sync_n_o,  // very slow clock (>1us), async, to the sbb on the right
-    output wire [2:0] sbb_sync_local_p_o,  // very slow clock (>1us), async, to each tile
-    output wire [2:0] sbb_sync_local_n_o,  // very slow clock (>1us), async, to each tile
-
-    input wire sbb_scwr_p_i,  // slow control write, 2.5 Mbps, from the sbb on the left
-    input wire sbb_scwr_n_i,  // slow control write, 2.5 Mbps, from the sbb on the left
-    output wire sbb_scwr_p_o,  // slow control write, 2.5 Mbps, to the sbb on the right
-    output wire sbb_scwr_n_o,  // slow control write, 2.5 Mbps, to the sbb on the right
-    output wire [2:0] sbb_scwr_local_p_o,  // slow control write, 2.5 Mbps, to each tile
-    output wire [2:0] sbb_scwr_local_n_o,  // slow control write, 2.5 Mbps, to each tile
-
-    output wire       sbb_scrd_p_o,        // slow control write, to the sbb on the left
-    output wire       sbb_scrd_n_o,        // slow control write, to the sbb on the left
-    input  wire       sbb_scrd_p_i,        // slow control write, from the sbb on the right
-    input  wire       sbb_scrd_n_i,        // slow control write, from the sbb on the right
-    input  wire [2:0] sbb_scrd_local_p_i,  // slow control read, from each tile
-    input  wire [2:0] sbb_scrd_local_n_i,  // slow control read, from each tile
 
     output wire [71:0] sbb_tx_data_p_o,        // 72x 160Mbps link, to the sbb on the left
     output wire [71:0] sbb_tx_data_n_o,        // 72x 160Mbps link, to the sbb on the left
@@ -82,24 +46,6 @@ module sbb_buffer_wrapper (
   assign sbb_clk_local_p_o = {3{sbb_clk_p_i}};
   assign sbb_clk_local_n_o = {3{sbb_clk_n_i}};
 
-  assign sbb_rst_bar_p_o = sbb_rst_bar_p_i;
-  assign sbb_rst_bar_n_o = sbb_rst_bar_n_i;
-  assign sbb_rst_bar_local_p_o = {3{sbb_rst_bar_p_i}};
-  assign sbb_rst_bar_local_n_o = {3{sbb_rst_bar_n_i}};
-
-  assign sbb_sync_p_o = sbb_sync_p_i;
-  assign sbb_sync_n_o = sbb_sync_n_i;
-  assign sbb_sync_local_p_o = {3{sbb_sync_p_i}};
-  assign sbb_sync_local_n_o = {3{sbb_sync_n_i}};
-
-  assign sbb_scwr_p_o = sbb_scwr_p_i;
-  assign sbb_scwr_n_o = sbb_scwr_n_i;
-  assign sbb_scwr_local_p_o = {3{sbb_scwr_p_i}};
-  assign sbb_scwr_local_n_o = {3{sbb_scwr_n_i}};
-
-  assign sbb_scrd_p_o = sbb_scrd_p_i | (|sbb_scrd_local_p_i);
-  assign sbb_scrd_n_o = sbb_scrd_n_i | (|sbb_scrd_local_n_i);
-
   // data resampling scheme
   wire sbb_clk;
   reg [71:0] sbb_tx_data_p;
@@ -111,14 +57,6 @@ module sbb_buffer_wrapper (
 
   assign sbb_tx_data_p_o = sbb_tx_data_p;
   assign sbb_tx_data_n_o = sbb_tx_data_n;
-
-  // address incrementer; should it be its own block?
-  wire [4:0] sbb_addr;
-  assign sbb_addr = sbb_addr_p_i + 1;
-  assign sbb_addr_p_o = sbb_addr;
-  assign sbb_addr_n_o = ~sbb_addr;
-  assign sbb_addr_local_p_o = {3{sbb_addr}};
-  assign sbb_addr_local_n_o = {3{~sbb_addr}};
 
   // end of model
 endmodule
