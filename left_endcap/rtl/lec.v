@@ -51,7 +51,7 @@ module `LEC_MOD_NAME
     input wire [71:0] t_sbb_tx_data_p_i,    // 72x -3 160Mbps link, from the sbb on the right
     input wire [71:0] t_sbb_tx_data_n_i,    // 72x -3 160Mbps link, from the sbb on the right
     output wire [4:0] t_sbb_addr_o,         // static addr + 1, to the sbb on the right
-    output wire t_sc_rst_o,                 // quasi-static, reset bar, to the sbb on the right
+    output wire t_sc_rst_o,                 // quasi-static, reset, to the sbb on the right
     output wire t_sc_sync_o,                // very slow clock (>1us), async, to the sbb on the right
     output wire t_sc_wr_o,                  // slow control write, 2.5 Mbps, to the sbb on the right
     input wire t_sc_rd_i,                   // slow control write, from the sbb on the right
