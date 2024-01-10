@@ -32,7 +32,7 @@ module data_aggregator (
     input sc_rst_i,
     input sc_wr_i,
     output sc_rd_o,
-    input [8:0] sc_addr_i,
+    input [7:0] sc_addr_i,
 
     // Data:
     input  [23:0] data_i,
@@ -60,7 +60,7 @@ module data_aggregator (
   `include "sc_lec_data_aggregator_endpoint_inst.svh"
 
   assign sc_lec_data_aggregator_endpoint_address = sc_addr_i;
-  assign sc_lec_data_aggregator_endpoint_bcast_address = sc_addr_i;
+  assign sc_lec_data_aggregator_endpoint_bcast_address = {5'b11101, 3'd0};
   assign sc_lec_data_aggregator_endpoint_bcast_address_mask = 8'hFF;
   assign sc_lec_data_aggregator_endpoint_bcast_enable = 1'b1;
   assign sc_lec_data_aggregator_clk = sc_clk_i;

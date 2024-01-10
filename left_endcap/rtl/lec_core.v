@@ -234,9 +234,9 @@ module lec_core (
   // sc_endpoint - carbon copy from mosaix_rtl/slow_control/rtl/gen/sc_lec_endpoint_inst.svh
   `include "sc_lec_endpoint_inst.svh"
 
-  assign sc_lec_endpoint_address = {4'd13, 1'b1, 3'b000, 1'b1};
-  assign sc_lec_endpoint_bcast_address = {4'd13, 1'b0, 3'b000, 1'b1};
-  assign sc_lec_endpoint_bcast_address_mask = 8'hFF;
+  assign sc_lec_endpoint_address = 8'b1110_0000;
+  assign sc_lec_endpoint_bcast_address = 8'h0;  //ignored since sc_lec_endpoint_bcast_enable == 0
+  assign sc_lec_endpoint_bcast_address_mask = 8'h0; //ignored since sc_lec_endpoint_bcast_enable == 0
   assign sc_lec_endpoint_bcast_enable = 1'b0;
   assign sc_lec_clk = lec_scclk;
   assign sc_lec_rst = rst_d[0];
@@ -317,25 +317,25 @@ module lec_core (
 
   // ////////////////////////////////////////////////////////////////
   // data aggregator sc_endpoint address
-  wire [8:0] dagg_addr[6];
-  assign dagg_addr[5] = {4'd13, 1'b1, 4'b0110};
-  assign dagg_addr[4] = {4'd13, 1'b1, 4'b0101};
-  assign dagg_addr[3] = {4'd13, 1'b1, 4'b0100};
-  assign dagg_addr[2] = {4'd13, 1'b1, 4'b0011};
-  assign dagg_addr[1] = {4'd13, 1'b1, 4'b0010};
-  assign dagg_addr[0] = {4'd13, 1'b1, 4'b0001};
+  wire [7:0] dagg_addr[6];
+  assign dagg_addr[5] = {5'b11101, 3'd6};
+  assign dagg_addr[4] = {5'b11101, 3'd5};
+  assign dagg_addr[3] = {5'b11101, 3'd4};
+  assign dagg_addr[2] = {5'b11101, 3'd3};
+  assign dagg_addr[1] = {5'b11101, 3'd2};
+  assign dagg_addr[0] = {5'b11101, 3'd1};
 
   // ////////////////////////////////////////////////////////////////
   // high speed channel sc_endpoint address
-  wire [8:0] hsch_addr[8];
-  assign hsch_addr[5] = {4'd13, 1'b1, 4'b1000};
-  assign hsch_addr[5] = {4'd13, 1'b1, 4'b0111};
-  assign hsch_addr[5] = {4'd13, 1'b1, 4'b0110};
-  assign hsch_addr[4] = {4'd13, 1'b1, 4'b0101};
-  assign hsch_addr[3] = {4'd13, 1'b1, 4'b0100};
-  assign hsch_addr[2] = {4'd13, 1'b1, 4'b0011};
-  assign hsch_addr[1] = {4'd13, 1'b1, 4'b0010};
-  assign hsch_addr[0] = {4'd13, 1'b1, 4'b0001};
+  wire [7:0] hsch_addr[8];
+  assign hsch_addr[7] = {4'b1111, 4'd8};
+  assign hsch_addr[6] = {4'b1111, 4'd7};
+  assign hsch_addr[5] = {4'b1111, 4'd6};
+  assign hsch_addr[4] = {4'b1111, 4'd5};
+  assign hsch_addr[3] = {4'b1111, 4'd4};
+  assign hsch_addr[2] = {4'b1111, 4'd3};
+  assign hsch_addr[1] = {4'b1111, 4'd2};
+  assign hsch_addr[0] = {4'b1111, 4'd1};
 
   //////////////////////////////////////////////////////////////////
   wire [7:0] clk40_array = {8{clk40}};

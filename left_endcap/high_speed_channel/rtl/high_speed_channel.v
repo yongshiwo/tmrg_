@@ -45,7 +45,7 @@ module high_speed_channel (
     input sc_rst_i,
     input sc_wr_i,
     output sc_rd_o,
-    input [8:0] sc_addr_i
+    input [7:0] sc_addr_i
 );
 
   wire [31:0] data_fec_320;
@@ -60,7 +60,7 @@ module high_speed_channel (
   `include "sc_lec_hs_channel_endpoint_inst.svh"
 
   assign sc_lec_hs_channel_endpoint_address = sc_addr_i;
-  assign sc_lec_hs_channel_endpoint_bcast_address = sc_addr_i;
+  assign sc_lec_hs_channel_endpoint_bcast_address = {4'b1111, 4'd0};
   assign sc_lec_hs_channel_endpoint_bcast_address_mask = 8'hFF;
   assign sc_lec_hs_channel_endpoint_bcast_enable = 1'b1;
   assign sc_lec_hs_channel_clk = sc_clk_i;
