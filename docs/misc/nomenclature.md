@@ -12,17 +12,15 @@ RSU : Repeated Sensor Unit
 
 * Region: Section of the pixel matrix of a tile linked with 1 FIFO in the periphery for storing the pixel addresses. Each region has its own independent FIFO.
 
-* Sync_pulse: External input signal which requests the generation of a window mark.
+* `sync_pulse`: External input signal which requests the generation of a `window_mark` pulse.
 
-* Window_mark: Matrix Readout internal signal that delimitates an integration window.
+* `window_mark`: Internal signal of the Matrix Readout that delimitates an integration window.
 
-* Interaction rate: Frequency in which Pb--Pb collisions occur in the LHC.
+* Interaction rate: Frequency in which particle collisions occur in the LHC.
 
-* FRAME: Digital pixel signal that transfers the pixel hits from the Integration Register to the Readout Register.
+* `FRAME`: Digital pixel signal that transfers the pixel hits from the Integration Register to the Readout Register.
 
-* DISC_OUT: Output of the pixel front-end discriminator.
-
-* FIFO: First In First Out.
+* `DISC_OUT`: Output of the pixel front-end discriminator.
 
 * TRU: Top Readout Unit.
 
