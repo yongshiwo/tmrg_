@@ -279,8 +279,8 @@ class TBG(TMR):
                 oStr += "          #(%s_PERIOD/2);\n" % (clock.upper())
                 oStr += "        end\n"
                 oStr += "    end\n"
-                oStr += "`endif\n"
 
+            oStr += "`endif\n"
             oStr += "endmodule"
         if self.options.outputFname != "":
             logging.info("Writing testbench to %s" % self.options.outputFname)
