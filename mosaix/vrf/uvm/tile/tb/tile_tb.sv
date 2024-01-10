@@ -27,26 +27,21 @@ module tile_tb;
     );
 
     sensor_tile dut (
-        .sbb_addr_p_i       (),
-        .sbb_addr_n_i       (),
+        .sbb_addr_i         (),
         .sbb_clk_p_i        ( clk_if.clk[CLK_160M]),
         .sbb_clk_n_i        (~clk_if.clk[CLK_160M]),
-        .sbb_rst_bar_p_i    ( rst_if.pin),
-        .sbb_rst_bar_n_i    (~rst_if.pin),
-        .sbb_sync_p_i       ( sync_if.pin),
-        .sbb_sync_n_i       (~sync_if.pin),
-        .sbb_scwr_p_i       ( sc_if.wr),
-        .sbb_scwr_n_i       (~sc_if.wr),
-        .sbb_scrd_p_o       ( sc_if.rd),
-        .sbb_scrd_n_o       (),
+        .sc_rst_i           ( rst_if.pin),
+        .sc_sync_i          ( sync_if.pin),
+        .sc_wr_i            ( sc_if.wr),
+        .sc_rd_o            ( sc_if.rd),
         .sbb_tx_data_p_o    (),
         .sbb_tx_data_n_o    (),
 
         //These interfaces are not tested at sensor tile level and therefore not connected
-        .pm_en_switch_i(),
+        .sw_avdd_en_i(),
+        .sw_dvdd_en_i(),
+        .sw_psub_en_i(),
         .ubias_mon_tile_sel_i(),
-        .ubias_mon_curr_sel_i(),
-        .ubias_mon_volt_sel_i(),
         .ubias_mon_volt_mon_io(),
         .ubias_mon_curr_mon_io()
     );
