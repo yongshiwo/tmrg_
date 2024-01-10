@@ -8,8 +8,11 @@
 **  2023/08/29 Ioannis Tsiokanos : Modified to render the code compatible       *
 **                                 with triplication tool (tmrg tool)           *
 **  2023/11/23 Ioannis Tsiokanos : Reset shift register when there is a valid   *
-**                                 header, but not a valid WRITE/READ command. *
+**                                 header, but not a valid WRITE/READ command.  *
 **                                 Support of consecutive transactions.         *                                                                       *
+**  2024/01/10 Adithya Pulli     : Refactored for better readability and added  *
+**                                 support for non posted writes. Also updated  *
+**                                 field widths to match the latest spec        *
 *********************************************************************************/
 `ifndef __SLOW_CONTROL_SERDES__SV__
 `define __SLOW_CONTROL_SERDES__SV__
