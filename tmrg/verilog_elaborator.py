@@ -544,7 +544,7 @@ class VerilogElaborator():
 
                 _types = self.__get_types()
                 if _type not in _types:
-                    raise ErrorMessage("Unknown net type `%s`. Available types: `%s`. Cannot proceed!" % (_type, ", ".join(_types.keys())))
+                    raise ErrorMessage("Unknown net type `%s`. Available types: `%s`. Cannot proceed!" % (_type, ", ".join(sorted(_types.keys()))))
 
                 _len = _types[_type].size
                 _from = _len - 1
@@ -635,7 +635,7 @@ class VerilogElaborator():
             _type = tokens.get("custom_type")[0]
 
             if not self.__is_custom_type(_type):
-                raise ErrorMessage("Unknown net type `%s`. Available types: `%s`. Cannot proceed!" % (_type, ", ".join(list(self.current_module["types"].keys()))))
+                raise ErrorMessage("Unknown net type `%s`. Available types: `%s`. Cannot proceed!" % (_type, ", ".join(sorted(list(self.current_module["types"].keys())))))
 
             custom = True
 
