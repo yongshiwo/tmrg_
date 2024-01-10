@@ -24,7 +24,7 @@ The TMRG project source is stored in CERN GIT repository. To fetch the source co
 
 for ``kerberos``, ``https``, or ``ssh`` authorization method respectively.
 
-In the next step, intsall the TMRG in your virtual environment:
+In the next step, install the TMRG in your virtual environment:
 
 .. code-block:: bash
 
