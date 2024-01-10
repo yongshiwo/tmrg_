@@ -1,6 +1,6 @@
 
 //This is a generated file
-module sc_hsch_endpoint (
+module sc_lec_hs_channel_endpoint (
 
   output logic cfg_rw_uplink_cfg__scrambler_bypass,
   output logic cfg_rw_uplink_cfg__scrambler_rst,
@@ -66,7 +66,7 @@ module sc_hsch_endpoint (
 
   ////////////////////////////////////////////////////////////////////////////
   // register file
-  sc_hsch_regs register_file (
+  sc_lec_hs_channel_regs register_file (
     .cfg_rw_uplink_cfg__scrambler_bypass (cfg_rw_uplink_cfg__scrambler_bypass),
     .cfg_rw_uplink_cfg__scrambler_rst (cfg_rw_uplink_cfg__scrambler_rst),
     .cfg_rw_uplink_cfg__fec_bypass (cfg_rw_uplink_cfg__fec_bypass),

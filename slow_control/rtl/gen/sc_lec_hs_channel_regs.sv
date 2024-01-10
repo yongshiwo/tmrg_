@@ -1,6 +1,6 @@
 
 //This is a generated file
-module sc_hsch_regs (
+module sc_lec_hs_channel_regs (
 
   output logic cfg_rw_uplink_cfg__scrambler_bypass,
   output logic cfg_rw_uplink_cfg__scrambler_rst,

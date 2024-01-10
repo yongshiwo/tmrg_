@@ -89,8 +89,8 @@ nav:
   - Endpoints Register Map:
     - Chip Control:
       - LEC: gen/sc_lec_regs.md
-      - LEC data aggregators: gen/sc_data_aggregator_regs.md
-      - LEC high speed channel: gen/sc_hsch_regs.md
-      - Tile Periphery: gen/sc_tile_periphery_regs.md
+      - LEC data aggregators: gen/sc_lec_data_aggregator_regs.md
+      - LEC high speed channel: gen/sc_lec_hs_channel_regs.md
+      - Tile Periphery: gen/sc_tile_regs.md
     - Power Management:
       - LEC: gen/pm_lec_regs.md

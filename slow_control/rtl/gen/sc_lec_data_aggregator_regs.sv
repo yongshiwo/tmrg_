@@ -1,6 +1,6 @@
 
 //This is a generated file
-module sc_data_aggregator_regs (
+module sc_lec_data_aggregator_regs (
 
   output logic [15:0] cfg_rw_enable_channel_16_1_cfg__ch_16_1,
   output logic [7:0] cfg_rw_enable_channel_24_17_cfg__ch_24_17,

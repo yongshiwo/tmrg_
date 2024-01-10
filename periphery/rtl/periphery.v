@@ -179,14 +179,15 @@ module periphery #(
 
   // ////////////////////////////////////////////////////////////////
   // tile sc_endpoint
-  `include "sc_tile_periphery_endpoint_inst.svh"
-  assign sc_tile_periphery_address = tile_addr;
-  assign sc_tile_periphery_bcast_address = tile_addr;
-  assign sc_tile_periphery_bcast_enable = 1'b1;
-  assign sc_tile_periphery_clk = clk_40Mbase;
-  assign sc_tile_periphery_rst = rst;
-  assign sc_tile_periphery_wr = sc_wr;
-  assign sc_rd = sc_tile_periphery_rd;
+  `include "sc_tile_endpoint_inst.svh"
+  assign sc_tile_endpoint_address = tile_addr;
+  assign sc_tile_endpoint_bcast_address = tile_addr;
+  assign sc_tile_endpoint_bcast_address_mask = 8'hFF;
+  assign sc_tile_endpoint_bcast_enable = 1'b1;
+  assign sc_tile_clk = clk_40Mbase;
+  assign sc_tile_rst = rst;
+  assign sc_tile_wr = sc_wr;
+  assign sc_rd = sc_tile_rd;
 
   // ////////////////////////////////////////////////////////////////
   // sync synchronizer

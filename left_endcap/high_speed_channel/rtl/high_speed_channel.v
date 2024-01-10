@@ -56,16 +56,17 @@ module high_speed_channel (
   wire n_rst_gwt_psi_from_sc;
 
   // ////////////////////////////////////////////////////////////////
-  // sc_endpoint - carbon copy from mosaix_rtl/slow_control/rtl/gen/sc_hsch_endpoint_inst.svh
-  `include "sc_hsch_endpoint_inst.svh"
+  // sc_endpoint - carbon copy from mosaix_rtl/slow_control/rtl/gen/sc_lec_hs_channel_endpoint_inst.svh
+  `include "sc_lec_hs_channel_endpoint_inst.svh"
 
-  assign sc_hsch_address = sc_addr_i;
-  assign sc_hsch_bcast_address = sc_addr_i;
-  assign sc_hsch_bcast_enable = 1'b1;
-  assign sc_hsch_clk = sc_clk_i;
-  assign sc_hsch_rst = sc_rst_i;
-  assign sc_hsch_wr = sc_wr_i;
-  assign sc_rd_o = sc_hsch_rd;
+  assign sc_lec_hs_channel_endpoint_address = sc_addr_i;
+  assign sc_lec_hs_channel_endpoint_bcast_address = sc_addr_i;
+  assign sc_lec_hs_channel_endpoint_bcast_address_mask = 8'hFF;
+  assign sc_lec_hs_channel_endpoint_bcast_enable = 1'b1;
+  assign sc_lec_hs_channel_clk = sc_clk_i;
+  assign sc_lec_hs_channel_rst = sc_rst_i;
+  assign sc_lec_hs_channel_wr = sc_wr_i;
+  assign sc_rd_o = sc_lec_hs_channel_rd;
 
   // ////////////////////////////////////////////////////////////////
   // Control logic for GWT-PSI

@@ -1,14 +1,14 @@
 
 //This is a generated file
 
-  logic [7:0] sc_data_aggregator_endpoint_address;
-  logic [7:0] sc_data_aggregator_endpoint_bcast_address;
-  logic       sc_data_aggregator_endpoint_bcast_enable;
-  logic       sc_data_aggregator_endpoint_bcast_address_mask;
-  logic       sc_data_aggregator_clk;
-  logic       sc_data_aggregator_rst;
-  logic       sc_data_aggregator_wr;
-  logic       sc_data_aggregator_rd;
+  logic [7:0] sc_lec_data_aggregator_endpoint_address;
+  logic [7:0] sc_lec_data_aggregator_endpoint_bcast_address;
+  logic       sc_lec_data_aggregator_endpoint_bcast_enable;
+  logic       sc_lec_data_aggregator_endpoint_bcast_address_mask;
+  logic       sc_lec_data_aggregator_clk;
+  logic       sc_lec_data_aggregator_rst;
+  logic       sc_lec_data_aggregator_wr;
+  logic       sc_lec_data_aggregator_rd;
   logic [15:0] cfg_rw_enable_channel_16_1_cfg__ch_16_1;
   logic [7:0] cfg_rw_enable_channel_24_17_cfg__ch_24_17;
   logic [11:0] cfg_rw_track_mode_cfg__lr_all;
@@ -42,7 +42,7 @@
   logic [7:0] cfg_ro_prbs_valid_24_17_status__ch_24_17;
   logic [15:0] cfg_ro_prbs_valid_16_1_status__ch_16_1;
 
-  sc_data_aggregator_endpoint sc_data_aggregator_endpoint (
+  sc_lec_data_aggregator_endpoint sc_lec_data_aggregator_endpoint (
     .cfg_rw_enable_channel_16_1_cfg__ch_16_1 (cfg_rw_enable_channel_16_1_cfg__ch_16_1),
     .cfg_rw_enable_channel_24_17_cfg__ch_24_17 (cfg_rw_enable_channel_24_17_cfg__ch_24_17),
     .cfg_rw_track_mode_cfg__lr_all (cfg_rw_track_mode_cfg__lr_all),
@@ -75,12 +75,12 @@
     .cfg_ro_prbs_error_6_5_status__lr_6_5 (cfg_ro_prbs_error_6_5_status__lr_6_5),
     .cfg_ro_prbs_valid_24_17_status__ch_24_17 (cfg_ro_prbs_valid_24_17_status__ch_24_17),
     .cfg_ro_prbs_valid_16_1_status__ch_16_1 (cfg_ro_prbs_valid_16_1_status__ch_16_1),
-    .slow_control_endpoint_address_i            (sc_data_aggregator_endpoint_address),
-    .slow_control_endpoint_bcast_address_i      (sc_data_aggregator_endpoint_bcast_address),
-    .slow_control_endpoint_bcast_enable_i       (sc_data_aggregator_endpoint_bcast_enable),
-    .slow_control_endpoint_bcast_address_mask_i (sc_data_aggregator_endpoint_bcast_address_mask),
-    .slow_control_clk_i                         (sc_data_aggregator_clk),
-    .slow_control_rst_i                         (sc_data_aggregator_rst),
-    .slow_control_wr_i                          (sc_data_aggregator_wr),
-    .slow_control_rd_o                          (sc_data_aggregator_rd)
+    .slow_control_endpoint_address_i            (sc_lec_data_aggregator_endpoint_address),
+    .slow_control_endpoint_bcast_address_i      (sc_lec_data_aggregator_endpoint_bcast_address),
+    .slow_control_endpoint_bcast_enable_i       (sc_lec_data_aggregator_endpoint_bcast_enable),
+    .slow_control_endpoint_bcast_address_mask_i (sc_lec_data_aggregator_endpoint_bcast_address_mask),
+    .slow_control_clk_i                         (sc_lec_data_aggregator_clk),
+    .slow_control_rst_i                         (sc_lec_data_aggregator_rst),
+    .slow_control_wr_i                          (sc_lec_data_aggregator_wr),
+    .slow_control_rd_o                          (sc_lec_data_aggregator_rd)
   );

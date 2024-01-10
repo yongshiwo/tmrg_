@@ -1,6 +1,6 @@
 
 //This is a generated file
-module sc_tile_periphery_regs (
+module sc_tile_regs (
 
   output logic cfg_rw_readout_config__rru_mode,
   output logic cfg_rw_integration_window_config__intg_window_mode,

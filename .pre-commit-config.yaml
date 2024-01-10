@@ -20,13 +20,10 @@ repos:
         exclude: |
             (?x)^(
                 slow_control/vrf/uvm/gen/pm_lec_regs_pkg.sv|
-                slow_control/vrf/uvm/gen/pm_sbb_regs_pkg.sv|
-                slow_control/vrf/uvm/gen/pm_tile_regs_pkg.sv|
-                slow_control/vrf/uvm/gen/sc_tile_periphery_regs_pkg.sv|
-                slow_control/vrf/uvm/gen/sc_tile_bias_regs_pkg.sv|
+                slow_control/vrf/uvm/gen/sc_tile_regs_pkg.sv|
                 slow_control/vrf/uvm/gen/sc_lec_regs_pkg.sv|
-                slow_control/vrf/uvm/gen/sc_data_aggregator_regs_pkg.sv|
-                slow_control/vrf/uvm/gen/sc_hsch_regs_pkg.sv|
+                slow_control/vrf/uvm/gen/sc_lec_data_aggregator_regs_pkg.sv|
+                slow_control/vrf/uvm/gen/sc_lec_hs_channel_regs_pkg.sv|
 
             )$
     -   id: end-of-file-fixer

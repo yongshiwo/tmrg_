@@ -234,9 +234,10 @@ module lec_core (
   // sc_endpoint - carbon copy from mosaix_rtl/slow_control/rtl/gen/sc_lec_endpoint_inst.svh
   `include "sc_lec_endpoint_inst.svh"
 
-  assign sc_lec_address = {4'd13, 1'b1, 3'b000, 1'b1};
-  assign sc_lec_bcast_address = {4'd13, 1'b0, 3'b000, 1'b1};
-  assign sc_lec_bcast_enable = 1'b0;
+  assign sc_lec_endpoint_address = {4'd13, 1'b1, 3'b000, 1'b1};
+  assign sc_lec_endpoint_bcast_address = {4'd13, 1'b0, 3'b000, 1'b1};
+  assign sc_lec_endpoint_bcast_address_mask = 8'hFF;
+  assign sc_lec_endpoint_bcast_enable = 1'b0;
   assign sc_lec_clk = lec_scclk;
   assign sc_lec_rst = rst_d[0];
   assign sc_lec_wr = lec_sc_wr;

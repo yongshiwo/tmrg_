@@ -1,6 +1,6 @@
 
 //This is a generated file
-module sc_tile_periphery_endpoint (
+module sc_tile_endpoint (
 
   output logic cfg_rw_readout_config__rru_mode,
   output logic cfg_rw_integration_window_config__intg_window_mode,
@@ -56,7 +56,7 @@ module sc_tile_periphery_endpoint (
 
   ////////////////////////////////////////////////////////////////////////////
   // register file
-  sc_tile_periphery_regs register_file (
+  sc_tile_regs register_file (
     .cfg_rw_readout_config__rru_mode (cfg_rw_readout_config__rru_mode),
     .cfg_rw_integration_window_config__intg_window_mode (cfg_rw_integration_window_config__intg_window_mode),
     .cfg_rw_integration_window_config__intg_window_gen_counter_threshold (cfg_rw_integration_window_config__intg_window_gen_counter_threshold),

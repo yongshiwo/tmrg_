@@ -57,15 +57,16 @@ module data_aggregator (
 
   // ////////////////////////////////////////////////////////////////
   // sc_endpoint - carbon copy from mosaix_rtl/slow_control/rtl/gen/sc_lec_endpoint_inst.svh
-  `include "sc_data_aggregator_endpoint_inst.svh"
+  `include "sc_lec_data_aggregator_endpoint_inst.svh"
 
-  assign sc_data_aggregator_address = sc_addr_i;
-  assign sc_data_aggregator_bcast_address = sc_addr_i;
-  assign sc_data_aggregator_bcast_enable = 1'b1;
-  assign sc_data_aggregator_clk = sc_clk_i;
-  assign sc_data_aggregator_rst = sc_rst_i;
-  assign sc_data_aggregator_wr = sc_wr_i;
-  assign sc_rd_o = sc_data_aggregator_rd;
+  assign sc_lec_data_aggregator_endpoint_address = sc_addr_i;
+  assign sc_lec_data_aggregator_endpoint_bcast_address = sc_addr_i;
+  assign sc_lec_data_aggregator_endpoint_bcast_address_mask = 8'hFF;
+  assign sc_lec_data_aggregator_endpoint_bcast_enable = 1'b1;
+  assign sc_lec_data_aggregator_clk = sc_clk_i;
+  assign sc_lec_data_aggregator_rst = sc_rst_i;
+  assign sc_lec_data_aggregator_wr = sc_wr_i;
+  assign sc_rd_o = sc_lec_data_aggregator_rd;
 
   wire [5:0] clk40;
   wire [5:0] clk40fsm;
