@@ -4,9 +4,9 @@
 
 ### References
 
-The specification of analog simulation corners was documented by Thanu in https://gitlab.cern.ch/moss/moss_rtl/-/issues/56
+The specification of analog simulation corners was documented by Thanu in [https://gitlab.cern.ch/moss/moss_rtl/-/issues/56](https://gitlab.cern.ch/moss/moss_rtl/-/issues/56)
 
-The information below was collected and discussed in https://gitlab.cern.ch/mosaix/mosaix_rtl/-/issues/28
+The information below was collected and discussed in [https://gitlab.cern.ch/mosaix/mosaix_rtl/-/issues/28](https://gitlab.cern.ch/mosaix/mosaix_rtl/-/issues/28)
 
 
 ### Analog simulation corners
@@ -22,7 +22,7 @@ These are the analog corners:
 
 
 
-The documenting pdf is on cernbox: https://cernbox.cern.ch/files/spaces/eos/project/m/moss-proto/02-TECHNOLOGY-KNOWLEDGE/Corners%20definition%20for%20analog%20simulations.pdf
+The documenting pdf is on cernbox: [https://cernbox.cern.ch/files/spaces/eos/project/m/moss-proto/02-TECHNOLOGY-KNOWLEDGE/Corners%20definition%20for%20analog%20simulations.pdf](https://cernbox.cern.ch/files/spaces/eos/project/m/moss-proto/02-TECHNOLOGY-KNOWLEDGE/Corners%20definition%20for%20analog%20simulations.pdf)
 and in the repo:
 ```
 [venv] lxmicp022.cern.ch_gaglieri > ls "../CERN_MIC_TJ65_COMMON/PDK/cad/Corners definition for analog simulations.pdf"
