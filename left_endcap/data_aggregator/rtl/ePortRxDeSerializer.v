@@ -29,8 +29,6 @@
  *
  **/
 
-`timescale 1 ps / 1 ps
-
 module ePortRxDeSerializer (
     // Input clocks:
     input clk_40_i,
@@ -68,9 +66,9 @@ module ePortRxDeSerializer (
   reg [3:0] des_160_stage1;
   reg [3:0] des_160_stage2;
 
-  always @(posedge clk_160_i) des_160_stage0 <= #(2) des_160_next;
-  always @* if (!clk_160_i) des_160_stage1 <= #(2) des_160_stage0;
-  always @(negedge clk_160_i) des_160_stage2 <= #(2) des_160_stage1;
+  always @(posedge clk_160_i) des_160_stage0 <= des_160_next;
+  always @* if (!clk_160_i) des_160_stage1 <= des_160_stage0;
+  always @(negedge clk_160_i) des_160_stage2 <= des_160_stage1;
 
   ///////////////////////////////////////////////////////////////////////////////
   wire [7:0] des_80_next = {des_160_stage2, des_160_stage1};
@@ -79,9 +77,9 @@ module ePortRxDeSerializer (
   reg  [7:0] des_80_stage1;
   reg  [7:0] des_80_stage2;
 
-  always @(posedge clk_80_i) des_80_stage0 <= #(2) des_80_next;
-  always @* if (!clk_80_i) des_80_stage1 <= #(2) des_80_stage0;
-  always @(negedge clk_80_i) des_80_stage2 <= #(2) des_80_stage1;
+  always @(posedge clk_80_i) des_80_stage0 <= des_80_next;
+  always @* if (!clk_80_i) des_80_stage1 <= des_80_stage0;
+  always @(negedge clk_80_i) des_80_stage2 <= des_80_stage1;
 
   ///////////////////////////////////////////////////////////////////////////////
   reg [15:0] des_40_next;  // = {des_80_ls_stage2,des_80_ls_stage1};
@@ -93,7 +91,7 @@ module ePortRxDeSerializer (
     des_40_next[3:0]   = {des_80_stage2[4], des_80_stage2[0], des_80_stage1[4], des_80_stage1[0]};
   end
 
-  always @(posedge clk_40_i) data_o <= #(2) des_40_next;
+  always @(posedge clk_40_i) data_o <= des_40_next;
 
   // synopsys translate_off
   // This initialization is required to avoid X'es in the very first

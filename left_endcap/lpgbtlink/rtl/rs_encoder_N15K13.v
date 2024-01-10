@@ -26,8 +26,6 @@
  *
  **/
 
-`timescale 1ns / 1ps
-
 module rs_encoder_N15K13 #(
     parameter N = 15,
     parameter K = 13,

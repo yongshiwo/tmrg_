@@ -10,8 +10,6 @@
 /* Scrambler order: 49                                                       */
 /* Scrambling recursive equation: Si = Di xnor Si-40 xnor Si-49              */
 
-`timescale 1 ps / 1 ps
-
 module scrambler53bitOrder49 #(
     parameter INIT_SEED = 53'h1f16348aab1a1a
 ) (

@@ -90,8 +90,8 @@ module upLinkPrbsGenerator (
   );
 
   always @(posedge clk40Mgated or negedge enable)
-    if (!enable) state <= #1 31'd1;
-    else state <= #1 stateNextVoted;
+    if (!enable) state <= 31'd1;
+    else state <= stateNextVoted;
 
   // tmrg do_not_triplicate fLEN fstate prbsNextState nextBit
   function automatic [30:0] prbsNextState;

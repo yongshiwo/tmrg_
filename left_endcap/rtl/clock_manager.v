@@ -18,7 +18,7 @@ module clock_manager (
 
 
   always @(posedge clk_i) begin
-    cnt <= #1 cnt - 4'd1;
+    cnt <= cnt - 4'd1;
   end
 
   assign clk320_o = !clk_i;
