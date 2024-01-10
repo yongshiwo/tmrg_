@@ -35,36 +35,6 @@ module DFMTIEL (
   assign ZN = 1'b0;
   // tmrg translate on
 endmodule
-module DFMBUFD16 (
-    A,
-    Y
-);
-  input A;
-  output Y;
-  // tmrg translate off
-  assign Y = A;
-  // tmrg translate on
-endmodule
-module DFMBUFD16A (
-    A,
-    Y
-);
-  input A;
-  output Y;
-  // tmrg translate off
-  assign Y = A;
-  // tmrg translate on
-endmodule
-module DFMCLKBUFD16 (
-    A,
-    Y
-);
-  input A;
-  output Y;
-  // tmrg translate off
-  assign Y = A;
-  // tmrg translate on
-endmodule
 module DFMCLKBUFD16A (
     A,
     Y
