@@ -88,9 +88,6 @@ module `LEC_MOD_NAME
 
   lec_pads_wrapper lec_pads_wrapper_inst () ;
 
-  wire t_sbb_rst_bar_p_o;
-  wire b_sbb_rst_bar_p_o;
-
   lec_core lec_core_inst (
       .HSDATATOP_p_o(HSDATATOP_p_o),
       .HSDATATOP_n_o(HSDATATOP_n_o),
@@ -112,57 +109,43 @@ module `LEC_MOD_NAME
       .HSDATABOT_n_o(HSDATABOT_n_o),
 
       // top mosaix connections
-      .t_sbb_addr_p_o(t_sbb_addr_o),
-      .t_sbb_addr_n_o(),
+      .t_sbb_addr_o(t_sbb_addr_o),
       .t_sbb_clk_p_o(t_sbb_clk_p_o),
       .t_sbb_clk_n_o(t_sbb_clk_n_o),
-      .t_sbb_rst_bar_p_o(t_sbb_rst_bar_p_o),
-      .t_sbb_rst_bar_n_o(),
-      .t_sbb_sync_p_o(t_sc_sync_o),
-      .t_sbb_sync_n_o(),
-      .t_sbb_scwr_p_o(t_sc_wr_o),
-      .t_sbb_scwr_n_o(),
-      .t_sbb_scrd_p_i(t_sc_rd_i),
-      .t_sbb_scrd_n_i(~t_sc_rd_i),
       .t_sbb_tx_data_p_i(t_sbb_tx_data_p_i),
       .t_sbb_tx_data_n_i(t_sbb_tx_data_n_i),
-      .t_pm_sc_rst_o(t_srv_sr_rst_o),
-      .t_pm_sc_clk_o(t_srv_sr_clk_o),
-      .t_pm_sc_ctr_o(t_srv_sr_ctr_o),
-      .t_pm_sc_data_from_lec_side_o(t_srv_sr_data_from_lec_o),
-      .t_pm_sc_data_from_rec_side_i(t_srv_sr_data_from_rec_i),
+      .t_sc_rst_o(t_sc_rst_o),
+      .t_sc_sync_o(t_sc_sync_o),
+      .t_sc_wr_o(t_sc_wr_o),
+      .t_sc_rd_i(t_sc_rd_i),
+      .t_srv_sr_rst_o(t_srv_sr_rst_o),
+      .t_srv_sr_clk_o(t_srv_sr_clk_o),
+      .t_srv_sr_sel_o(t_srv_sr_sel_o),
+      .t_srv_sr_ctr_o(t_srv_sr_ctr_o),
+      .t_srv_sr_data_from_lec_o(t_srv_sr_data_from_lec_o),
+      .t_srv_sr_data_from_rec_i(t_srv_sr_data_from_rec_i),
       .t_ubias_mon_volt_mon_io(t_ubias_mon_volt_mon_io),
       .t_ubias_mon_curr_mon_io(t_ubias_mon_curr_mon_io),
 
       // bottom mosaix connections
-      .b_sbb_addr_p_o(b_sbb_addr_o),
-      .b_sbb_addr_n_o(),
+      .b_sbb_addr_o(b_sbb_addr_o),
       .b_sbb_clk_p_o(b_sbb_clk_p_o),
       .b_sbb_clk_n_o(b_sbb_clk_n_o),
-      .b_sbb_rst_bar_p_o(b_sbb_rst_bar_p_o),
-      .b_sbb_rst_bar_n_o(),
-      .b_sbb_sync_p_o(b_sc_sync_o),
-      .b_sbb_sync_n_o(),
-      .b_sbb_scwr_p_o(b_sc_wr_o),
-      .b_sbb_scwr_n_o(),
-      .b_sbb_scrd_p_i(b_sc_rd_i),
-      .b_sbb_scrd_n_i(~b_sc_rd_i),
       .b_sbb_tx_data_p_i(b_sbb_tx_data_p_i),
       .b_sbb_tx_data_n_i(b_sbb_tx_data_n_i),
-      .b_pm_sc_rst_o(b_srv_sr_rst_o),
-      .b_pm_sc_clk_o(b_srv_sr_clk_o),
-      .b_pm_sc_ctr_o(b_srv_sr_ctr_o),
-      .b_pm_sc_data_from_lec_side_o(b_srv_sr_data_from_lec_o),
-      .b_pm_sc_data_from_rec_side_i(b_srv_sr_data_from_rec_i),
+      .b_sc_rst_o(b_sc_rst_o),
+      .b_sc_sync_o(b_sc_sync_o),
+      .b_sc_wr_o(b_sc_wr_o),
+      .b_sc_rd_i(b_sc_rd_i),
+      .b_srv_sr_rst_o(b_srv_sr_rst_o),
+      .b_srv_sr_clk_o(b_srv_sr_clk_o),
+      .b_srv_sr_sel_o(b_srv_sr_sel_o),
+      .b_srv_sr_ctr_o(b_srv_sr_ctr_o),
+      .b_srv_sr_data_from_lec_o(b_srv_sr_data_from_lec_o),
+      .b_srv_sr_data_from_rec_i(b_srv_sr_data_from_rec_i),
       .b_ubias_mon_volt_mon_io(b_ubias_mon_volt_mon_io),
       .b_ubias_mon_curr_mon_io(b_ubias_mon_curr_mon_io)
   );
-
-  // missing from lec_core.v
-  assign t_srv_sr_sel_o = 1'b0;
-  assign b_srv_sr_sel_o = 1'b0;
-  assign t_sc_rst_o = ~t_sbb_rst_bar_p_o;
-  assign b_sc_rst_o = ~b_sbb_rst_bar_p_o;
 
 `endif
 
