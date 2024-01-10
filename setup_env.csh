@@ -353,7 +353,7 @@ if ( $UPDATE_TPSCO65ISCBASE_GITSUBTREE ) then
   set mpath=tools/tpsco65isc_base
   set mname=tpsco65isc_base
   set murl=ssh://git@gitlab.cern.ch:7999/tpsco/tpsco65isc/tpsco65isc_base.git
-  set mbranch=master
+  set mbranch=16-dfmbufd16a-cell-does-not-exit-in-the-13t_dfm-lib
   git rm -r --cached $mpath
   rm -rf $mpath
   git commit -m "Removed $mpath submodule"
