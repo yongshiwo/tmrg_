@@ -23,7 +23,6 @@
 ********************************************************************************/
 
 // watchdog: if any lock goes down for more than 1 clock period it resets the appropriate module and restarts power-up procedure from that point
-`timescale 1ps / 1ps
 
 module watchdog (
     input clk_i,
@@ -50,19 +49,19 @@ module watchdog (
     for (i = 0; i < 8; i = i + 1) begin : gen_wdg_gwt
       always @(posedge clk_i) begin
         if (!enable_i || rst_i) begin
-          rst_gwt_psi[i] <= #1 0;
-          cnt_gwt[i] <= #1 0;
+          rst_gwt_psi[i] <= 0;
+          cnt_gwt[i] <= 0;
         end else if ((gwt_psi_ready_i[i] != 1) && enable_gwt_psi_i[i]) begin
           if (cnt_gwt[i]) begin
-            rst_gwt_psi[i] <= #1 1;
-            cnt_gwt[i] <= #1 0;
+            rst_gwt_psi[i] <= 1;
+            cnt_gwt[i] <= 0;
           end else begin
-            rst_gwt_psi[i] <= #1 0;
-            cnt_gwt[i] <= #1 cnt_gwt[i] + 1;
+            rst_gwt_psi[i] <= 0;
+            cnt_gwt[i] <= cnt_gwt[i] + 1;
           end
         end else begin
-          rst_gwt_psi[i] <= #1 0;
-          cnt_gwt[i] <= #1 0;
+          rst_gwt_psi[i] <= 0;
+          cnt_gwt[i] <= 0;
         end
       end
     end
@@ -72,19 +71,19 @@ module watchdog (
     for (i = 0; i < 36; i = i + 1) begin : gen_wdg_dagg
       always @(posedge clk_i) begin
         if (!enable_i || rst_i) begin
-          rst_dagg_4channels[i] <= #1 0;
-          cnt_dagg[i] <= #1 0;
+          rst_dagg_4channels[i] <= 0;
+          cnt_dagg[i] <= 0;
         end else if ((!lock_dagg_i[4*i] && enable_channel_dagg_i[4*i]) || (!lock_dagg_i[4*i+1] && enable_channel_dagg_i[4*i+1]) || (!lock_dagg_i[4*i+2] && enable_channel_dagg_i[4*i+2]) || (!lock_dagg_i[4*i+3] && enable_channel_dagg_i[4*i+3])) begin
           if (cnt_dagg[i]) begin
-            rst_dagg_4channels[i] <= #1 1;
-            cnt_dagg[i] <= #1 0;
+            rst_dagg_4channels[i] <= 1;
+            cnt_dagg[i] <= 0;
           end else begin
-            rst_dagg_4channels[i] <= #1 0;
-            cnt_dagg[i] <= #1 cnt_dagg[i] + 1;
+            rst_dagg_4channels[i] <= 0;
+            cnt_dagg[i] <= cnt_dagg[i] + 1;
           end
         end else begin
-          rst_dagg_4channels[i] <= #1 0;
-          cnt_dagg[i] <= #1 0;
+          rst_dagg_4channels[i] <= 0;
+          cnt_dagg[i] <= 0;
         end
       end
     end

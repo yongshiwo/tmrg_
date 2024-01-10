@@ -19,7 +19,6 @@
 **  2023/06/20 Piotr Dorosz    : Created                                       *
 **                                                                             *
 ********************************************************************************/
-`timescale 1ps / 1ps
 
 module data_aggregator (
     // Clocks inputs:

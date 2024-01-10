@@ -173,7 +173,7 @@ module buf_cell (
   reg y_tmp;
 
   always @(*) begin
-    y_tmp <= #100 a_i;
+    y_tmp <= a_i;
   end
   assign y_o = y_tmp;
 

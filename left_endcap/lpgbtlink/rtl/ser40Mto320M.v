@@ -184,7 +184,7 @@ module ser40Mto320M (
   reg [ 1:0] D3;
 
   always @(posedge clk40M)
-    D0 <= #100{
+    D0 <= {
       dataIn[15],
       dataIn[7],
       dataIn[11],
@@ -208,19 +208,19 @@ module ser40Mto320M (
       S1 = {D0[14], D0[12], D0[10], D0[8], D0[6], D0[4], D0[2], D0[0]};
     else S1 = {D0[15], D0[13], D0[11], D0[9], D0[7], D0[5], D0[3], D0[1]};
 
-  always @(negedge clk80M) D1 <= #100 S1;
+  always @(negedge clk80M) D1 <= S1;
 
   always @(clk80M or D1)
     if (clk80M) S2 = {D1[6], D1[4], D1[2], D1[0]};
     else S2 = {D1[7], D1[5], D1[3], D1[1]};
 
-  always @(negedge clk160M) D2 <= #100 S2;
+  always @(negedge clk160M) D2 <= S2;
 
   always @(clk160M or D2)
     if (clk160M) S3 = {D2[2], D2[0]};
     else S3 = {D2[3], D2[1]};
 
-  always @(negedge clk320M) D3 <= #100 S3;
+  always @(negedge clk320M) D3 <= S3;
 
   assign serOut = D3;
 

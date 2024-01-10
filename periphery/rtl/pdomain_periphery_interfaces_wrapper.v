@@ -21,48 +21,43 @@
 ********************************************************************************/
 
 `timescale 1ps / 1ps
-module sbb_periphery_interfaces_wrapper (
-    input wire [4:0] sbb_tile_addr_p_i,
-    input wire [4:0] sbb_tile_addr_n_i,
-    input wire sbb_clk_p_i,
-    input wire sbb_clk_n_i,
-    input wire sbb_rst_bar_p_i,
-    input wire sbb_rst_bar_n_i,
-    input wire sbb_sync_p_i,
-    input wire sbb_sync_n_i,
-    input wire sbb_scwr_p_i,
-    input wire sbb_scwr_n_i,
-    output wire sbb_scrd_p_o,
-    output wire sbb_scrd_n_o,
-    output wire sbb_tx_data_p_o,
-    output wire sbb_tx_data_n_o,
+module pdomain_periphery_interfaces_wrapper (
+    input  wire [4:0] sbb_addr_i,
+    output wire [4:0] sbb_addr_o,
 
-    output wire [4:0] sbb_tile_addr_o,
+    input  wire sbb_clk_p_i,
+    input  wire sbb_clk_n_i,
     output wire sbb_clk_o,
-    output wire sbb_rst_bar_o,
-    output wire sbb_sync_o,
-    output wire sbb_scwr_o,
-    input wire sbb_scrd_i,
-    input wire sbb_tx_data_i,
 
-    inout wire bias_io,
-    input wire [4:0] sbb_tx_cal_i,
-    input wire en_i  // d2s or s2d enable
+    input  wire sc_rst_i,
+    output wire sc_rst_o,
+
+    input  wire sc_sync_i,
+    output wire sc_sync_o,
+
+    input  wire sc_wr_i,
+    output wire sc_wr_o,
+
+    input  wire sc_rd_i,
+    output wire sc_rd_o,
+
+    input  wire sbb_tx_data_i,
+    output wire sbb_tx_data_p_o,
+    output wire sbb_tx_data_n_o
 );
 
   // tmrg default do_not_triplicate
 
   // RX
-  assign #(1: 2: 3) sbb_tile_addr_o = sbb_tile_addr_p_i == ~sbb_tile_addr_n_i ? sbb_tile_addr_p_i : 5'bx_xxxx;
-  assign #(1: 2: 3) sbb_clk_o = sbb_clk_p_i == ~sbb_clk_n_i ? sbb_clk_p_i : 1'bx;
-  assign #(1: 2: 3) sbb_rst_bar_o = sbb_rst_bar_p_i == ~sbb_rst_bar_n_i ? sbb_rst_bar_p_i : 1'bx;
-  assign #(1: 2: 3) sbb_sync_o = sbb_sync_p_i == ~sbb_sync_n_i ? sbb_sync_p_i : 1'bx;
-  assign #(1: 2: 3) sbb_scwr_o = sbb_scwr_p_i == ~sbb_scwr_n_i ? sbb_scwr_p_i : 1'bx;
+  assign sbb_addr_o = sbb_addr_i;
+  assign sbb_clk_o = sbb_clk_p_i == ~sbb_clk_n_i ? sbb_clk_p_i : 1'bx;
+  assign sc_rst_o = sc_rst_i;
+  assign sc_sync_o = sc_sync_i;
+  assign sc_wr_o = sc_wr_i;
 
   // TX
-  assign #(1: 2: 3) sbb_scrd_p_o = sbb_scrd_i;
-  assign #(1: 2: 3) sbb_scrd_n_o = ~sbb_scrd_i;
-  assign #(1: 2: 3) sbb_tx_data_p_o = sbb_tx_data_i;
-  assign #(1: 2: 3) sbb_tx_data_n_o = ~sbb_tx_data_i;
+  assign sc_rd_o = sc_rd_i;
+  assign sbb_tx_data_p_o = sbb_tx_data_i;
+  assign sbb_tx_data_n_o = ~sbb_tx_data_i;
 
 endmodule

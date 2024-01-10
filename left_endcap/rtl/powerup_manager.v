@@ -20,7 +20,6 @@
 **  2023/11/21 Piotr Dorosz    : Updated the amount of GWT-PSI to 8            *
 **                                                                             *
 ********************************************************************************/
-`timescale 1ps / 1ps
 
 module powerup_manager (
     input clk_i,
@@ -92,67 +91,67 @@ module powerup_manager (
   // Power-up state machine
   always @(posedge clk_i or posedge rst_i) begin
     if (rst_i) begin
-      state <= #1 FSM_RESET_SERIALIZER;
-      n_rst_gwt_psi <= #1 8'd0;
-      rst_dagg_4channels <= #1 36'hFFFF_FFFF_F;
-      cnt_rst_serializer <= #1 0;
+      state <= FSM_RESET_SERIALIZER;
+      n_rst_gwt_psi <= 8'd0;
+      rst_dagg_4channels <= 36'hFFFF_FFFF_F;
+      cnt_rst_serializer <= 0;
     end else begin
-      n_rst_gwt_psi <= #1 8'hFF;
-      rst_dagg_4channels <= #1 36'd0;
-      enable_watchdog <= #1 0;
-      cnt_rst_serializer <= #1 0;
+      n_rst_gwt_psi <= 8'hFF;
+      rst_dagg_4channels <= 36'd0;
+      enable_watchdog <= 0;
+      cnt_rst_serializer <= 0;
       case (state)
         FSM_RESET_SERIALIZER: begin
           if (cnt_rst_serializer < fsm_cnt_rst_serializer_cfg_i) begin
-            state <= #1 FSM_RESET_SERIALIZER;
-            cnt_rst_serializer <= #1 cnt_rst_serializer + 1'b1;
-          end else state <= #1 FSM_WAIT_FOR_SERIALIZER;
+            state <= FSM_RESET_SERIALIZER;
+            cnt_rst_serializer <= cnt_rst_serializer + 1'b1;
+          end else state <= FSM_WAIT_FOR_SERIALIZER;
 
           for (i = 0; i < 8; i = i + 1) begin
             if (!lock_enabled_ch_gwt_psi[i]) begin
-              n_rst_gwt_psi[i] <= #1 0;
+              n_rst_gwt_psi[i] <= 0;
             end
           end
           for (i = 0; i < 36; i = i + 1) begin
             if (!lock_enabled_4ch_dagg[i]) begin
-              rst_dagg_4channels[i] <= #1 1;
+              rst_dagg_4channels[i] <= 1;
             end
           end
         end
         FSM_WAIT_FOR_SERIALIZER: begin
-          if (lock_enabled_ch_gwt_psi == 8'hFF) state <= #1 FSM_RESET_DATA_AGGR;
-          else state <= #1 FSM_WAIT_FOR_SERIALIZER;
+          if (lock_enabled_ch_gwt_psi == 8'hFF) state <= FSM_RESET_DATA_AGGR;
+          else state <= FSM_WAIT_FOR_SERIALIZER;
 
           for (i = 0; i < 36; i = i + 1) begin
             if (!lock_enabled_4ch_dagg[i]) begin
-              rst_dagg_4channels[i] <= #1 1;
+              rst_dagg_4channels[i] <= 1;
             end
           end
         end
         FSM_RESET_DATA_AGGR: begin
-          state <= #1 FSM_WAIT_FOR_DATA_AGGR;
+          state <= FSM_WAIT_FOR_DATA_AGGR;
 
           for (i = 0; i < 36; i = i + 1) begin
             if (!lock_enabled_4ch_dagg[i]) begin
-              rst_dagg_4channels[i] <= #1 1;
+              rst_dagg_4channels[i] <= 1;
             end
           end
         end
         FSM_WAIT_FOR_DATA_AGGR: begin
-          if (lock_enabled_4ch_dagg == 36'hF_FFFF_FFFF) state <= #1 FSM_READY;
-          else state <= #1 FSM_WAIT_FOR_DATA_AGGR;
+          if (lock_enabled_4ch_dagg == 36'hF_FFFF_FFFF) state <= FSM_READY;
+          else state <= FSM_WAIT_FOR_DATA_AGGR;
         end
         FSM_READY: begin
-          enable_watchdog <= #1 1;
-          if (rst_gwt_psi_from_monitor != 8'd0) state <= #1 FSM_RESET_SERIALIZER;
-          else if (rst_dagg_4channels_from_monitor != 36'd0) state <= #1 FSM_RESET_DATA_AGGR;
-          else state <= #1 FSM_READY;
+          enable_watchdog <= 1;
+          if (rst_gwt_psi_from_monitor != 8'd0) state <= FSM_RESET_SERIALIZER;
+          else if (rst_dagg_4channels_from_monitor != 36'd0) state <= FSM_RESET_DATA_AGGR;
+          else state <= FSM_READY;
         end
         default: begin
-          enable_watchdog <= #1 1;
-          if (rst_gwt_psi_from_monitor != 8'd0) state <= #1 FSM_RESET_SERIALIZER;
-          else if (rst_dagg_4channels_from_monitor != 36'd0) state <= #1 FSM_RESET_DATA_AGGR;
-          else state <= #1 FSM_READY;
+          enable_watchdog <= 1;
+          if (rst_gwt_psi_from_monitor != 8'd0) state <= FSM_RESET_SERIALIZER;
+          else if (rst_dagg_4channels_from_monitor != 36'd0) state <= FSM_RESET_DATA_AGGR;
+          else state <= FSM_READY;
         end
       endcase
     end

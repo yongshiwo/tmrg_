@@ -20,8 +20,6 @@
 **                                                                             *
 ********************************************************************************/
 
-`timescale 1ps / 1ps
-
 module lec_core (
     output wire [3:0] HSDATATOP_p_o,
     output wire [3:0] HSDATATOP_n_o,
@@ -221,9 +219,9 @@ module lec_core (
   integer j;
   // this is to keep the reset of control a bit longer than other circuits
   always @(posedge clk40fsm) begin
-    rst_d[3] <= #1 rst;
+    rst_d[3] <= rst;
     for (j = 0; j < 3; j = j + 1) begin
-      rst_d[j] <= #1 rst_d[j+1];
+      rst_d[j] <= rst_d[j+1];
     end
   end
 
