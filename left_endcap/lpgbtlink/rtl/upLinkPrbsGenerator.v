@@ -21,8 +21,8 @@
  *
  *  History:
  *  2017/05/22 Szymon Kulis    : Created
- *  2023/05/10 Pedro Leitao    : Added verible waivers, adapted to ER2 stitched chip. set function to 'static'
- *  2023/10/23 Piotr Dorosz    : changed clock gating cell to a generic module instantiation
+ *  2023/05/10 Pedro Leitao    : Added verible waivers, adapted to ER2 stitched chip, set function to static
+ *  2023/11/16 Piotr Dorosz    : changed clock gate cell to a generic definition
  *
  **/
 // verilog_lint: waive-start parameter-name-style
@@ -33,10 +33,11 @@ module upLinkPrbsGenerator (
 
 
     // output data:
-    output reg [127:0] prbsData,
+    output reg [255:0] prbsData,
 
     // control signals
-    input [3:0] pattern
+    input [3:0] pattern,
+    input       txDataRate
 );
 
   // -------------------------------------------------------------------------- //
@@ -50,6 +51,9 @@ module upLinkPrbsGenerator (
   wire [30:0] stateNextVoted = stateNext;
 
   //`include "upLinkPatternGeneratorDefines.v"
+  localparam TXDATARATE_5G = 1'b0;
+  localparam TXDATARATE_10G = 1'b1;
+
   localparam [3:0] PATTERN_DATA = 0;
   localparam [3:0] PATTERN_PRBS7 = 1;
   localparam [3:0] PATTERN_PRBS15 = 2;
@@ -66,7 +70,8 @@ module upLinkPrbsGenerator (
 
 
   // this will work the same for the 10G mode
-  wire enable = (pattern == PATTERN_PRBS7) || (pattern == PATTERN_PRBS31);
+  wire enable = (pattern==PATTERN_PRBS7) || (pattern==PATTERN_PRBS15) ||
+                (pattern==PATTERN_PRBS23) || (pattern==PATTERN_PRBS31);
   /*
   reg clkGateLatch;
   always @(clk40M or enable)
@@ -85,11 +90,11 @@ module upLinkPrbsGenerator (
   );
 
   always @(posedge clk40Mgated or negedge enable)
-    if (!enable) state <= #1 31'd1;
-    else state <= #1 stateNextVoted;
+    if (!enable) state <= 31'd1;
+    else state <= stateNextVoted;
 
   // tmrg do_not_triplicate fLEN fstate prbsNextState nextBit
-  function [30:0] prbsNextState;  // verilog_lint: waive-start explicit-function-lifetime
+  function automatic [30:0] prbsNextState;
     input [5:0] fLEN;
     input [30:0] fstate;
 
@@ -122,7 +127,7 @@ module upLinkPrbsGenerator (
   end
   // synopsys translate_on
 
-  wire [3:0] patternExtended = pattern;
+  wire [4:0] patternExtended = {txDataRate, pattern};
   integer i;
   always @* begin
     stateNext = 1'bx;
@@ -137,8 +142,19 @@ module upLinkPrbsGenerator (
         end
         stateNext = stateTmp;
       end
-
-      PATTERN_PRBS31: begin
+      {
+        TXDATARATE_10G, PATTERN_PRBS7
+      } : begin
+        stateTmp = state;
+        for (i = 0; i < 256; i = i + 1) begin
+          stateTmp = prbsNextState(7, stateTmp);
+          prbsData[256-i-1] = stateTmp[0];
+        end
+        stateNext = stateTmp;
+      end
+      {
+        TXDATARATE_5G, PATTERN_PRBS31
+      } : begin
         stateTmp = state;
         for (i = 0; i < 128; i = i + 1) begin
           stateTmp = prbsNextState(31, stateTmp);
@@ -146,7 +162,16 @@ module upLinkPrbsGenerator (
         end
         stateNext = stateTmp;
       end
-
+      {
+        TXDATARATE_10G, PATTERN_PRBS31
+      } : begin
+        stateTmp = state;
+        for (i = 0; i < 256; i = i + 1) begin
+          stateTmp = prbsNextState(31, stateTmp);
+          prbsData[256-i-1] = stateTmp[0];
+        end
+        stateNext = stateTmp;
+      end
     endcase
   end
 

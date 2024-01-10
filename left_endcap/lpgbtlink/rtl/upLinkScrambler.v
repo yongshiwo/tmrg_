@@ -1,4 +1,3 @@
-
 /** ****************************************************************************
  *  lpGBTX                                                                     *
  *  Copyright (C) 2011-2016 GBTX Team, CERN                                    *
@@ -20,6 +19,12 @@
  *
  *  upLinkScrambler
  *
+ *  Control signals :
+
+ *  fecMode:
+ *    0 - FEC 5
+ *    1 - FEC 12
+ *
  *  History:
  *  2016/05/30 Szymon Kulis    : Created
  *  2016/10/26 Jose Fonseca    : Completed
@@ -31,19 +36,22 @@ module upLinkScrambler (
     // input clocks:
     input         clk,
     // input data:
-    input [101:0] dataFec12,
+    input [205:0] dataFec12,
 
     // control signals:
+    input txDataRate,
     input reset,
     input bypass,
 
     // output data:
-    output [101:0] scrambledDataFec12
+    output [205:0] scrambledDataFec12
 
 );
   // tmrg default triplicate
 
-  wire clk5GFEC12 = clk;
+  /* TODO replace with clock gating cell */
+  wire clk10GFEC12 = clk & txDataRate;
+  wire clk5GFEC12 = clk & ~txDataRate;
 
   // -----------------------------------------------------------------------------
   // --------------------- FEC 12 scramblers -------------------------------------
@@ -66,4 +74,20 @@ module upLinkScrambler (
       .scrambledData(scrambledDataFec12[101:51])
   );
 
+  // high data rate
+  scrambler51bitOrder49 FEC12H0 (
+      .bypass(bypass),
+      .clock(clk10GFEC12),
+      .data(dataFec12[152:102]),
+      .reset(reset),
+      .scrambledData(scrambledDataFec12[152:102])
+  );
+
+  scrambler53bitOrder49 FEC12H1 (
+      .bypass(bypass),
+      .clock(clk10GFEC12),
+      .data(dataFec12[205:153]),
+      .reset(reset),
+      .scrambledData(scrambledDataFec12[205:153])
+  );
 endmodule

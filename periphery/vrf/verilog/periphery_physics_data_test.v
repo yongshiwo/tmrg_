@@ -2,7 +2,7 @@
 
 `define GETSTRING(filename) `"filename`"
 `ifndef PHYSICS_DATA_FILENAME
-  `define PHYSICS_DATA_FILENAME "physics_data_test.medium.stimuli"
+  `define PHYSICS_DATA_FILENAME "physics_data_test.high.stimuli"
 `endif
 `define PIX_INJ_PATH_LEFT(r,dc)  pixel_matrix.i_hit[r][2*dc]
 `define PIX_INJ_PATH_RIGHT(r,dc) pixel_matrix.i_hit[r][2*dc+1]
@@ -15,7 +15,7 @@ module periphery_physics_data_test;
 
     parameter FifoDepth          = 128;
     parameter NumberOfCols       = 156;
-    parameter NumberOfRows       = 427;
+    parameter NumberOfRows       = 444;
     parameter NumberOfDoubleCols = NumberOfCols / 2;
     parameter AddrBitWidth       = $clog2(NumberOfRows) + 1;
 
@@ -32,7 +32,7 @@ module periphery_physics_data_test;
 
     // interface with sbb is differential
     reg sbb_clk;     // 160 MHz clock, differential
-    reg sbb_rst_bar; // quasi-static; reset bar
+    reg sbb_rst; // quasi-static; reset high
     reg sbb_sync;    // very slow clock (>1us); async
     reg sbb_scwr;    //
     wire sbb_scrd;    //
@@ -40,8 +40,7 @@ module periphery_physics_data_test;
 
     reg top1_bottom0;
     reg [1:0] rsu_tile_addr;
-    reg [4:0] sbb_tile_addr_p;
-    reg [4:0] sbb_tile_addr_n;
+    reg [4:0] sbb_tile_addr;
 
     wire [NumberOfDoubleCols-1:0]               perip_frame;     // frame pulse
     wire [NumberOfDoubleCols-1:0]               perip_pix_rst; // clear pixel per submatrix
@@ -77,19 +76,14 @@ module periphery_physics_data_test;
     `endif
     dut (
         .top1_bottom0_i(top1_bottom0),
-        .rsu_tile_addr_i(rsu_tile_addr),
-        .sbb_tile_addr_p_i(sbb_tile_addr_p),
-        .sbb_tile_addr_n_i(sbb_tile_addr_n),
+        .tile_addr_i(rsu_tile_addr),
+        .sbb_addr_i(sbb_tile_addr),
         .sbb_clk_p_i(sbb_clk),
         .sbb_clk_n_i(~sbb_clk),
-        .sbb_rst_bar_p_i(sbb_rst_bar),
-        .sbb_rst_bar_n_i(~sbb_rst_bar),
-        .sbb_sync_p_i(sbb_sync),
-        .sbb_sync_n_i(~sbb_sync),
-        .sbb_scwr_p_i(sbb_scwr),
-        .sbb_scwr_n_i(~sbb_scwr),
-        .sbb_scrd_p_o(sbb_scrd),
-        .sbb_scrd_n_o(),
+        .sc_rst_i(sbb_rst),
+        .sc_sync_i(sbb_sync),
+        .sc_wr_i(sbb_scwr),
+        .sc_rd_o(sbb_scrd),
         .sbb_tx_data_p_o(sbb_tx_data),
         .sbb_tx_data_n_o(),
         .perip_frame_o(perip_frame),
@@ -171,6 +165,8 @@ module periphery_physics_data_test;
   integer mode_operation=0;
   bit re_align;
 
+  //Variables for reading input data
+  integer num_pixel_hits [4] [$];
   int i;
 
   integer f_write_startstop_vcd;
@@ -195,10 +191,9 @@ module periphery_physics_data_test;
   initial begin
     top1_bottom0    = 1'b0;
     rsu_tile_addr   = 1'b1;
-    sbb_tile_addr_p = 5'b00100;
-    sbb_tile_addr_n = ~(5'b00100);
+    sbb_tile_addr = 5'b00100;
 
-    sbb_rst_bar = 0;
+    sbb_rst = 1'b1;
     sbb_scwr = 0;
     re_align = 0;
     tb_tile_rx_rst = 1;
@@ -206,8 +201,6 @@ module periphery_physics_data_test;
     initial_strobe = 0;
     start_strobe = 7'bxxxxxxx;
     mode_operation=1;
-
-    repeat (1000) @(posedge clk160); #1;
 
     #123; // async
 
@@ -224,11 +217,11 @@ module periphery_physics_data_test;
       force dut.cfg_rw_integration_window_config__intg_window_mode = 0;
     `endif
 
-    sbb_rst_bar = 0;
+    sbb_rst = 1'b1;
     tb_tile_rx_rst = 1;
     repeat (1) @(posedge sbb_sync);
     #123; // async
-    sbb_rst_bar = 1;
+    sbb_rst = 1'b0;
     tb_tile_rx_rst = 0;
     repeat (1) @(posedge sbb_sync);
     force periphery_physics_data_test.tb_tile_rx_inst.lock_confidence = 0;
@@ -261,11 +254,11 @@ module periphery_physics_data_test;
     $display("[%tps] end   of hit injection with rru_mode '%d'", $realtime, mode_operation);
     $fwrite(f_write_startstop_vcd, "%tps %d\n", $realtime, mode_operation);
 
-
     repeat (2) @(posedge sbb_sync);
     $finish();
 
   end
+
 
   // receiver
   tb_tile_rx tb_tile_rx_inst (

@@ -31,70 +31,61 @@ module periphery #(
     parameter SColRowAddrBitW    = $clog2(NumberOfRows)
 ) (
 
-    // interface with sbb is differential
-    input wire top1_bottom0_i,  // top=1,bottom=0
-    input  wire [1:0] rsu_tile_addr_i,   // address within the rsu; 1->6 : bottom ; 7 - 12 : top ; 0:invalid; 13-15:invalid
-    input wire [4:0] sbb_tile_addr_p_i,  // address set by the sbb
-    input wire [4:0] sbb_tile_addr_n_i,  // address set by the sbb
-    input wire sbb_clk_p_i,  // 160 MHz clock, differential
-    input wire sbb_clk_n_i,  // 160 MHz clock, differential
-    input wire sbb_rst_bar_p_i,  // quasi-static, reset bar
-    input wire sbb_rst_bar_n_i,  // quasi-static, reset bar
-    input wire sbb_sync_p_i,  // very slow clock (>1us), async
-    input wire sbb_sync_n_i,  // very slow clock (>1us), async
-    input wire sbb_scwr_p_i,  //
-    input wire sbb_scwr_n_i,  //
-    output wire sbb_scrd_p_o,  //
-    output wire sbb_scrd_n_o,  //
-    output wire sbb_tx_data_p_o,  //
-    output wire sbb_tx_data_n_o,  //
+    // outside world interfaces
+    input  wire       top1_bottom0_i,   // top=1,bottom=0
+    input  wire [1:0] tile_addr_i,      // address within the rsu; 1 to 3
+    input  wire [4:0] sbb_addr_i,       // sbb addr, 0:broadcast; 1-24
+    input  wire       sbb_clk_p_i,      // 160 MHz clock, differential
+    input  wire       sbb_clk_n_i,      // 160 MHz clock, differential
+    output wire       sbb_tx_data_p_o,  // 160 Mbps differential data output
+    output wire       sbb_tx_data_n_o,  // 160 Mbps differential data output
+    input  wire       sc_rst_i,         // reset, quasi-static
+    input  wire       sc_sync_i,        // very slow clock (>1us), async
+    input  wire       sc_wr_i,          // chip control slow control
+    output wire       sc_rd_o,          // chip control slow control
 
+    // pixel matrix interfaces
     output wire [NumberOfDoubleCols-1:0] perip_frame_o,  // frame pulse
     output wire [NumberOfDoubleCols-1:0] perip_pix_rst_o,  // clear pixel after readout
-    output wire [NumberOfDoubleCols-1:0] perip_clr_int_o,// global integration FF clear, level sensitive
-    output wire [NumberOfDoubleCols-1:0] perip_clr_ro_o, // global readout FF clear, level sensitive
-    input wire [NumberOfDoubleCols*DColRowAddrBitW-1:0] perip_hit_row_addr_i, // row addr of pixel with a hti (1 per double col)
+    output wire [NumberOfDoubleCols-1:0] perip_clr_int_o,                       // global integration FF clear, level sensitive
+    output wire [NumberOfDoubleCols-1:0] perip_clr_ro_o,                        // global readout FF clear, level sensitive
+    input  wire [NumberOfDoubleCols*DColRowAddrBitW-1:0] perip_hit_row_addr_i,  // row addr of pixel with a hti (1 per double col)
     input wire [NumberOfDoubleCols-1:0] perip_hit_valid_i,  // high if there is data
     output wire [NumberOfDoubleCols-1:0] perip_pulse_cmd_o,  // Pulse command
     output wire perip_dpulse_sel_o,  // Pulse command drives dpulse instead of apulse
     output wire perip_cfg_data_o,  // configuration data
-    output wire [NumberOfCols-1:0] perip_cfg_col_sel_o, // col address where configuration has to be applied
+    output wire [NumberOfCols-1:0] perip_cfg_col_sel_o,                         // col address where configuration has to be applied
     output wire perip_cfg_pulse_en_o,  // select pulse_en latch
     output wire perip_cfg_mask_o,  // select mask latch
-    output wire [SColRowAddrBitW-1:0] perip_cfg_row_addr_o, // row address where cfg_pulse_en and cfg_mask have to be applied
-    output wire [9:0] bgr_set_o,
-    output wire [3:0] tune_curr_o,
-    output wire [3:0] tune_volt_o,
-    output wire [6:0] ndac_ibias_o,
-    output wire [6:0] ndac_ireset_o,
-    output wire en_hr_ireset_o,
-    output wire [6:0] ndac_idb_o,
-    output wire [6:0] ndac_vs_o,
-    output wire [8:0] ndac_vcasb_o,
-    output wire [8:0] ndac_vpulseh_o,
-    output wire en_amp_pwr_boost_o
+    output wire [SColRowAddrBitW-1:0] perip_cfg_row_addr_o,                     // row address where cfg_pulse_en and cfg_mask have to be applied
+
+    // ubias interfaces
+    output wire [9:0] bgr_set_o,          // ubias control
+    output wire [3:0] tune_curr_o,        // ubias control
+    output wire [3:0] tune_volt_o,        // ubias control
+    output wire [6:0] ndac_ibias_o,       // ubias control
+    output wire [6:0] ndac_ireset_o,      // ubias control
+    output wire       en_hr_ireset_o,     // ubias control
+    output wire [6:0] ndac_idb_o,         // ubias control
+    output wire [6:0] ndac_vs_o,          // ubias control
+    output wire [8:0] ndac_vcasb_o,       // ubias control
+    output wire [8:0] ndac_vpulseh_o,     // ubias control
+    output wire       en_amp_pwr_boost_o  // ubias control
 );
 
   // ///////////////////////////////////////////////////////////////////////////////////////////////
   // tmrg default triplicate
-
-  // do not triplicate any of the IOs
   // tmrg do_not_triplicate top1_bottom0_i
-  // tmrg do_not_triplicate rsu_tile_addr_i
-  // tmrg do_not_triplicate sbb_tile_addr_p_i
-  // tmrg do_not_triplicate sbb_tile_addr_n_i
+  // tmrg do_not_triplicate tile_addr_i
+  // tmrg do_not_triplicate sbb_addr_i
   // tmrg do_not_triplicate sbb_clk_p_i
   // tmrg do_not_triplicate sbb_clk_n_i
-  // tmrg do_not_triplicate sbb_rst_bar_p_i
-  // tmrg do_not_triplicate sbb_rst_bar_n_i
-  // tmrg do_not_triplicate sbb_sync_p_i
-  // tmrg do_not_triplicate sbb_sync_n_i
-  // tmrg do_not_triplicate sbb_scwr_p_i
-  // tmrg do_not_triplicate sbb_scwr_n_i
-  // tmrg do_not_triplicate sbb_scrd_p_o
-  // tmrg do_not_triplicate sbb_scrd_n_o
   // tmrg do_not_triplicate sbb_tx_data_p_o
   // tmrg do_not_triplicate sbb_tx_data_n_o
+  // tmrg do_not_triplicate sc_rst_i
+  // tmrg do_not_triplicate sc_sync_i
+  // tmrg do_not_triplicate sc_wr_i
+  // tmrg do_not_triplicate sc_rd_o
   // tmrg do_not_triplicate perip_frame_o
   // tmrg do_not_triplicate perip_pix_rst_o
   // tmrg do_not_triplicate perip_clr_int_o
@@ -119,67 +110,47 @@ module periphery #(
   // tmrg do_not_triplicate ndac_vcasb_o
   // tmrg do_not_triplicate ndac_vpulseh_o
   // tmrg do_not_triplicate en_amp_pwr_boost_o
-  // tmrg do_not_triplicate mon_tile_sel_o
-  // tmrg do_not_triplicate mon_curr_sel_o
-  // tmrg do_not_triplicate mon_volt_sel_o
 
   // do not triplicate internal signals
   // tmrg do_not_triplicate sbb_clk
   // tmrg do_not_triplicate clk_40Mbase_fifo
   // tmrg do_not_triplicate clk_160Mser
-  // tmrg do_not_triplicate sbb_tx_data tx_data_o
-
-
-  // wire definitions
-  wire rst;
+  // tmrg do_not_triplicate sbb_tx_data
 
   // ////////////////////////////////////////////////////////////////
-  // sbb interfaces
+  // pdomain interfaces
+  wire [4:0] sbb_addr;
   wire sbb_clk;
-  wire sbb_rst_bar;
-  wire sbb_sync;
-  wire sbb_scwr;
-  wire sbb_scrd;
-  wire sbb_tx_data;
-  wire sbb_tx_bias_io;
-  wire [4:0] sbb_tx_cal_i;
-  wire [4:0] sbb_tile_addr;
-  wire sbb_tx_en_i;
-  wire [4:0] sbb_12aatile_addr;
+  wire sc_rst;
+  wire sc_sync;
+  wire sc_wr;
+  wire sc_rd;
 
-  sbb_periphery_interfaces_wrapper sbb_periphery_interfaces_wrapper_inst (
-      .sbb_tile_addr_p_i(sbb_tile_addr_p_i),
-      .sbb_tile_addr_n_i(sbb_tile_addr_n_i),
+  pdomain_periphery_interfaces_wrapper pdomain_periphery_interfaces_wrapper_inst (
+      .sbb_addr_i(sbb_addr_i),
+      .sbb_addr_o(sbb_addr),
       .sbb_clk_p_i(sbb_clk_p_i),
       .sbb_clk_n_i(sbb_clk_n_i),
-      .sbb_rst_bar_p_i(sbb_rst_bar_p_i),
-      .sbb_rst_bar_n_i(sbb_rst_bar_n_i),
-      .sbb_sync_p_i(sbb_sync_p_i),
-      .sbb_sync_n_i(sbb_sync_n_i),
-      .sbb_scwr_p_i(sbb_scwr_p_i),
-      .sbb_scwr_n_i(sbb_scwr_n_i),
-      .sbb_scrd_p_o(sbb_scrd_p_o),
-      .sbb_scrd_n_o(sbb_scrd_n_o),
-      .sbb_tx_data_p_o(sbb_tx_data_p_o),
-      .sbb_tx_data_n_o(sbb_tx_data_n_o),
-      .sbb_tile_addr_o(sbb_tile_addr),
       .sbb_clk_o(sbb_clk),
-      .sbb_rst_bar_o(sbb_rst_bar),
-      .sbb_sync_o(sbb_sync),
-      .sbb_scwr_o(sbb_scwr),
-      .sbb_scrd_i(sbb_scrd),
+      .sc_rst_i(sc_rst_i),
+      .sc_rst_o(sc_rst),
+      .sc_sync_i(sc_sync_i),
+      .sc_sync_o(sc_sync),
+      .sc_wr_i(sc_wr_i),
+      .sc_wr_o(sc_wr),
+      .sc_rd_i(sc_rd),
+      .sc_rd_o(sc_rd_o),
       .sbb_tx_data_i(sbb_tx_data),
-      .bias_io(sbb_tx_bias_io),
-      .sbb_tx_cal_i(sbb_tx_cal_i),
-      .en_i(sbb_tx_en_i)
+      .sbb_tx_data_p_o(sbb_tx_data_p_o),
+      .sbb_tx_data_n_o(sbb_tx_data_n_o)
   );
 
   // ////////////////////////////////////////////////////////////////
   wire [7:0] tile_addr;
   sensor_tile_addr_decoder sensor_tile_addr_decoder_inst (
       .top1_bottom0_i(top1_bottom0_i),
-      .rsu_tile_addr_i(rsu_tile_addr_i),
-      .sbb_addr_i(sbb_tile_addr),
+      .tile_addr_i(tile_addr_i),
+      .sbb_addr_i(sbb_addr),
       .tile_addr_o(tile_addr)
   );
 
@@ -197,40 +168,34 @@ module periphery #(
   );
 
   // ////////////////////////////////////////////////////////////////
-  wire rst_bar;
-  assign rst_bar = sbb_rst_bar;
-  wire sync;
-  assign sync = sbb_sync;
-
-  // ////////////////////////////////////////////////////////////////
   // reset synchronizer
-  // accepts async reset-low, generates sync-release reset high
+  // accepts async reset high, generates sync-release reset high
+  wire rst;
   per_reset_sync reset_sync_clk (
       .clk_i(clk_40Mbase),
-      .async_reset_b_i(rst_bar),
+      .async_reset_i(sc_rst),
       .sync_reset_o(rst)
   );
 
-
   // ////////////////////////////////////////////////////////////////
-  // sc_endpoint
+  // tile sc_endpoint
   `include "sc_tile_periphery_endpoint_inst.svh"
   assign sc_tile_periphery_address = tile_addr;
   assign sc_tile_periphery_bcast_address = tile_addr;
   assign sc_tile_periphery_bcast_enable = 1'b1;
   assign sc_tile_periphery_clk = clk_40Mbase;
   assign sc_tile_periphery_rst = rst;
-  assign sc_tile_periphery_wr = sbb_scwr;
-  assign sbb_scrd = sc_tile_periphery_rd;
-
+  assign sc_tile_periphery_wr = sc_wr;
+  assign sc_rd = sc_tile_periphery_rd;
 
   // ////////////////////////////////////////////////////////////////
   // sync synchronizer
-  wire syncsync;
+  // this only synchronizes the sync to clk40M base
+  wire sync;
   async_sync async_sync_inst (
       .clk_i  (clk_40Mbase),
-      .async_i(sync),
-      .sync_o (syncsync)
+      .async_i(sc_sync),
+      .sync_o (sync)
   );
 
   // ////////////////////////////////////////////////////////////////
@@ -247,7 +212,7 @@ module periphery #(
   frame_pulse_generator frame_pulse_generator (
       .clk_i(clk_40Mbase),
       .rst_i(rst),
-      .sync_i(syncsync),
+      .sync_i(sync),
       .frame_pulse_mode_i(cfg_wr_intg_window_mode),
       .frame_pulse_threshold_i(cfg_wr_intg_window_gen_counter_threshold),
       .frame_pulse_counter_o(cfg_ro_intg_window_counter),
@@ -289,5 +254,19 @@ module periphery #(
       .clk(clk_40Mbase),
       .rst(rst)
   );
+
+  // ////////////////////////////////////////////////////////////////
+  // ubias from endpoint
+  assign bgr_set_o          = cfg_rw_bgr_set__bgr_set;
+  assign tune_curr_o        = cfg_rw_bgr_dac__tune_curr;
+  assign tune_volt_o        = cfg_rw_bgr_dac__tune_volt;
+  assign ndac_ibias_o       = cfg_rw_ndac_ibias__ndac_ibias;
+  assign ndac_ireset_o      = cfg_rw_ndac_ireset__ndac_ireset;
+  assign en_hr_ireset_o     = cfg_rw_en_hr_ireset__en_hr_ireset;
+  assign ndac_idb_o         = cfg_rw_ndac_idb__ndac_idb;
+  assign ndac_vs_o          = cfg_rw_ndac_vs__ndac_vs;
+  assign ndac_vcasb_o       = cfg_rw_ndac_vcasb__ndac_vcasb;
+  assign ndac_vpulseh_o     = cfg_rw_ndac_vpulseh__ndac_vpulseh;
+  assign en_amp_pwr_boost_o = cfg_rw_en_amp_pwr_boost__en_amp_pwr_boost;
 
 endmodule

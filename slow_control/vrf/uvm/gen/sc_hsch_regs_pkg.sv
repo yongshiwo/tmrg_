@@ -12,6 +12,8 @@ package sc_hsch_regs_pkg;
         rand uvm_reg_field fec_bypass;
         rand uvm_reg_field interleaver_bypass;
         rand uvm_reg_field test_pattern;
+        rand uvm_reg_field data_rate;
+        rand uvm_reg_field enable;
 
         function new(string name = "sc_hsch__uplink_cfg");
             super.new(name, 16, UVM_NO_COVERAGE);
@@ -28,6 +30,10 @@ package sc_hsch_regs_pkg;
             this.interleaver_bypass.configure(this, 1, 3, "RW", 0, 'h1, 1, 1, 0);
             this.test_pattern = uvm_reg_field::type_id::create("test_pattern");
             this.test_pattern.configure(this, 4, 4, "RW", 0, 'h0, 1, 1, 0);
+            this.data_rate = uvm_reg_field::type_id::create("data_rate");
+            this.data_rate.configure(this, 1, 8, "RW", 0, 'h0, 1, 1, 0);
+            this.enable = uvm_reg_field::type_id::create("enable");
+            this.enable.configure(this, 1, 9, "RW", 0, 'h1, 1, 1, 0);
         endfunction : build
     endclass : sc_hsch__uplink_cfg
 
@@ -154,6 +160,42 @@ package sc_hsch_regs_pkg;
         endfunction : build
     endclass : sc_hsch__gwt_psi_status
 
+    // Reg - sc_hsch::gwt_psi_fsm_part1
+    class sc_hsch__gwt_psi_fsm_part1 extends uvm_reg;
+        `uvm_object_utils(sc_hsch__gwt_psi_fsm_part1)
+        rand uvm_reg_field cnt_rst_bgr_cfg;
+        rand uvm_reg_field cnt_rst_start_pll_cfg;
+
+        function new(string name = "sc_hsch__gwt_psi_fsm_part1");
+            super.new(name, 16, UVM_NO_COVERAGE);
+        endfunction : new
+
+        virtual function void build();
+            this.cnt_rst_bgr_cfg = uvm_reg_field::type_id::create("cnt_rst_bgr_cfg");
+            this.cnt_rst_bgr_cfg.configure(this, 8, 0, "RW", 0, 'h4, 1, 1, 0);
+            this.cnt_rst_start_pll_cfg = uvm_reg_field::type_id::create("cnt_rst_start_pll_cfg");
+            this.cnt_rst_start_pll_cfg.configure(this, 8, 8, "RW", 0, 'h4, 1, 1, 0);
+        endfunction : build
+    endclass : sc_hsch__gwt_psi_fsm_part1
+
+    // Reg - sc_hsch::gwt_psi_fsm_part2
+    class sc_hsch__gwt_psi_fsm_part2 extends uvm_reg;
+        `uvm_object_utils(sc_hsch__gwt_psi_fsm_part2)
+        rand uvm_reg_field cnt_rst_wait_pll_cfg;
+        rand uvm_reg_field cnt_rst_wait_dll_cfg;
+
+        function new(string name = "sc_hsch__gwt_psi_fsm_part2");
+            super.new(name, 16, UVM_NO_COVERAGE);
+        endfunction : new
+
+        virtual function void build();
+            this.cnt_rst_wait_pll_cfg = uvm_reg_field::type_id::create("cnt_rst_wait_pll_cfg");
+            this.cnt_rst_wait_pll_cfg.configure(this, 8, 0, "RW", 0, 'h78, 1, 1, 0);
+            this.cnt_rst_wait_dll_cfg = uvm_reg_field::type_id::create("cnt_rst_wait_dll_cfg");
+            this.cnt_rst_wait_dll_cfg.configure(this, 8, 8, "RW", 0, 'h78, 1, 1, 0);
+        endfunction : build
+    endclass : sc_hsch__gwt_psi_fsm_part2
+
     // Addrmap - sc_hsch
     class sc_hsch extends uvm_reg_block;
         `uvm_object_utils(sc_hsch)
@@ -164,6 +206,8 @@ package sc_hsch_regs_pkg;
         rand sc_hsch__gwt_psi_cfg_part2 gwt_psi_cfg_part2;
         rand sc_hsch__gwt_psi_cfg_part3 gwt_psi_cfg_part3;
         rand sc_hsch__gwt_psi_status gwt_psi_status;
+        rand sc_hsch__gwt_psi_fsm_part1 gwt_psi_fsm_part1;
+        rand sc_hsch__gwt_psi_fsm_part2 gwt_psi_fsm_part2;
 
         function new(string name = "sc_hsch");
             super.new(name);
@@ -206,6 +250,16 @@ package sc_hsch_regs_pkg;
 
             this.gwt_psi_status.build();
             this.default_map.add_reg(this.gwt_psi_status, ('hc>>1));
+            this.gwt_psi_fsm_part1 = sc_hsch__gwt_psi_fsm_part1::type_id::create("gwt_psi_fsm_part1");
+            this.gwt_psi_fsm_part1.configure(this);
+
+            this.gwt_psi_fsm_part1.build();
+            this.default_map.add_reg(this.gwt_psi_fsm_part1, ('he>>1));
+            this.gwt_psi_fsm_part2 = sc_hsch__gwt_psi_fsm_part2::type_id::create("gwt_psi_fsm_part2");
+            this.gwt_psi_fsm_part2.configure(this);
+
+            this.gwt_psi_fsm_part2.build();
+            this.default_map.add_reg(this.gwt_psi_fsm_part2, ('h10>>1));
         endfunction : build
     endclass : sc_hsch
 

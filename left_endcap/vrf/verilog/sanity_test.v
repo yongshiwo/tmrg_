@@ -9,6 +9,8 @@
 
 `timescale 1 fs / 1 fs
 
+// verilog_lint: waive-start module-filename
+
 module sanity_test;
 
   parameter ClkPeriod40 = 25_000_000;
@@ -37,20 +39,13 @@ module sanity_test;
   wire tb_t_sbb_sync_p, tb_t_sbb_sync_n;
   wire tb_t_sbb_scwr_p, tb_t_sbb_scwr_n;
   reg tb_t_sbb_scrd_p, tb_t_sbb_scrd_n;
-  wire tb_t_sbb_pmclk_p, tb_t_sbb_pmclk_n;
-  wire tb_t_sbb_pmrstb_p, tb_t_sbb_pmrstb_n;
-  wire tb_t_sbb_pmwr_p, tb_t_sbb_pmwr_n;
-  reg tb_t_sbb_pmrd_p, tb_t_sbb_pmrd_n;
+
   wire [4:0] tb_b_sbb_addr_p, tb_b_sbb_addr_n;
   wire tb_b_sbb_clk_p, tb_b_sbb_clk_n;
   wire tb_b_sbb_rst_bar_p, tb_b_sbb_rst_bar_n;
   wire tb_b_sbb_sync_p, tb_b_sbb_sync_n;
   wire tb_b_sbb_scwr_p, tb_b_sbb_scwr_n;
   reg tb_b_sbb_scrd_p, tb_b_sbb_scrd_n;
-  wire tb_b_sbb_pmclk_p, tb_b_sbb_pmclk_n;
-  wire tb_b_sbb_pmrstb_p, tb_b_sbb_pmrstb_n;
-  wire tb_b_sbb_pmwr_p, tb_b_sbb_pmwr_n;
-  reg tb_b_sbb_pmrd_p, tb_b_sbb_pmrd_n;
 
   wire t_pm_sc_rst_o;
   wire t_pm_sc_clk_o;
@@ -73,9 +68,7 @@ module sanity_test;
     tb_SCWR_n <= ~tb_SCWR_p;
     tb_SYNC_n <= ~tb_SYNC_p;
     tb_t_sbb_scrd_n <= ~tb_t_sbb_scrd_p;
-    tb_t_sbb_pmrd_n <= ~tb_t_sbb_pmrd_p;
     tb_b_sbb_scrd_n <= ~tb_b_sbb_scrd_p;
-    tb_b_sbb_pmrd_n <= ~tb_b_sbb_pmrd_p;
 
     tb_SCWR_p <= #data_for_man_enc ^clk40;
     tb_PMWR_p <= #data_for_man_enc ^clk40;
@@ -138,16 +131,7 @@ module sanity_test;
     end
   endgenerate
 
-`ifdef LECFP
-  lecfp
-`elsif LEC_RTL
-  lec
-`elsif LEC_IMPL
-  lec
-`else
-  lec
-`endif
-    dut (
+  `LEC_MOD_NAME dut (
       .HSDATATOP_p_o(data_off_chip[7:4]),
       .HSDATATOP_n_o(data_off_chip_n[7:4]),
       .PMWR_p_i(tb_PMWR_p),
@@ -168,52 +152,42 @@ module sanity_test;
       .HSDATABOT_n_o(data_off_chip_n[3:0]),
 
       // top mosaix connections
-      .t_sbb_addr_p_o(tb_t_sbb_addr_p),
-      .t_sbb_addr_n_o(tb_t_sbb_addr_n),
+      .t_sbb_addr_o(tb_t_sbb_addr_p),
       .t_sbb_clk_p_o(tb_t_sbb_clk_p),
       .t_sbb_clk_n_o(tb_t_sbb_clk_n),
-      .t_sbb_rst_bar_p_o(tb_t_sbb_rst_bar_p),
-      .t_sbb_rst_bar_n_o(tb_t_sbb_rst_bar_n),
-      .t_sbb_sync_p_o(tb_t_sbb_sync_p),
-      .t_sbb_sync_n_o(tb_t_sbb_sync_n),
-      .t_sbb_scwr_p_o(tb_t_sbb_scwr_p),
-      .t_sbb_scwr_n_o(tb_t_sbb_scwr_n),
-      .t_sbb_scrd_p_i(tb_t_sbb_scrd_p),
-      .t_sbb_scrd_n_i(tb_t_sbb_scrd_n),
+      .t_sc_rst_o(tb_t_sbb_rst_bar_p),
+      .t_sc_sync_o(tb_t_sbb_sync_p),
+      .t_sc_wr_o(tb_t_sbb_scwr_p),
+      .t_sc_rd_i(tb_t_sbb_scrd_p),
       .t_sbb_tx_data_p_i(data_from_rsu[143:72]),
       .t_sbb_tx_data_n_i(data_from_rsu_n[143:72]),
-
-      .t_pm_sc_rst_o(t_pm_sc_rst_o),
-      .t_pm_sc_clk_o(t_pm_sc_clk_o),
-      .t_pm_sc_ctr_o(t_pm_sc_ctr_o),
-      .t_pm_sc_data_from_lec_side_o(t_pm_sc_data_from_lec_side_o),
-      .t_pm_sc_data_from_rec_side_i(t_pm_sc_data_from_rec_side_i),
-      .t_ubias_mon_volt_mon_io(t_ubias_mon_volt_mon_io),
-      .t_ubias_mon_curr_mon_io(t_ubias_mon_curr_mon_io),
+      .t_srv_sr_rst_o(),
+      .t_srv_sr_clk_o(),
+      .t_srv_sr_sel_o(),
+      .t_srv_sr_ctr_o(),
+      .t_srv_sr_data_from_lec_o(),
+      .t_srv_sr_data_from_rec_i(),
+      .t_ubias_mon_volt_mon_io(),
+      .t_ubias_mon_curr_mon_io(),
 
       // bottom mosaix connections
-      .b_sbb_addr_p_o(tb_b_sbb_addr_p),
-      .b_sbb_addr_n_o(tb_b_sbb_addr_n),
+      .b_sbb_addr_o(tb_b_sbb_addr_p),
       .b_sbb_clk_p_o(tb_b_sbb_clk_p),
       .b_sbb_clk_n_o(tb_b_sbb_clk_n),
-      .b_sbb_rst_bar_p_o(tb_b_sbb_rst_bar_p),
-      .b_sbb_rst_bar_n_o(tb_b_sbb_rst_bar_n),
-      .b_sbb_sync_p_o(tb_b_sbb_sync_p),
-      .b_sbb_sync_n_o(tb_b_sbb_sync_n),
-      .b_sbb_scwr_p_o(tb_b_sbb_scwr_p),
-      .b_sbb_scwr_n_o(tb_b_sbb_scwr_n),
-      .b_sbb_scrd_p_i(tb_b_sbb_scrd_p),
-      .b_sbb_scrd_n_i(tb_b_sbb_scrd_n),
+      .b_sc_rst_o(tb_b_sbb_rst_bar_p),
+      .b_sc_sync_o(tb_b_sbb_sync_p),
+      .b_sc_wr_o(tb_b_sbb_scwr_p),
+      .b_sc_rd_i(tb_b_sbb_scrd_p),
       .b_sbb_tx_data_p_i(data_from_rsu[71:0]),
       .b_sbb_tx_data_n_i(data_from_rsu_n[71:0]),
-      .b_pm_sc_rst_o(b_pm_sc_rst_o),
-      .b_pm_sc_clk_o(b_pm_sc_clk_o),
-      .b_pm_sc_ctr_o(b_pm_sc_ctr_o),
-      .b_pm_sc_data_from_lec_side_o(b_pm_sc_data_from_lec_side_o),
-      .b_pm_sc_data_from_rec_side_i(b_pm_sc_data_from_rec_side_i),
-      .b_ubias_mon_volt_mon_io(b_ubias_mon_volt_mon_io),
-      .b_ubias_mon_curr_mon_io(b_ubias_mon_curr_mon_io)
-
+      .b_srv_sr_rst_o(),
+      .b_srv_sr_clk_o(),
+      .b_srv_sr_sel_o(),
+      .b_srv_sr_ctr_o(),
+      .b_srv_sr_data_from_lec_o(),
+      .b_srv_sr_data_from_rec_i(),
+      .b_ubias_mon_volt_mon_io(),
+      .b_ubias_mon_curr_mon_io()
   );
 
   generate
@@ -251,9 +225,7 @@ module sanity_test;
 
     tb_SYNC_p = 1;
     tb_t_sbb_scrd_p = 1;
-    tb_t_sbb_pmrd_p = 1;
     tb_b_sbb_scrd_p = 1;
-    tb_b_sbb_pmrd_p = 1;
 
     // data
     ser_data_in = {144{8'h44}};
@@ -272,38 +244,35 @@ module sanity_test;
     tb_t_sbb_scrd_p = 0;
     tb_b_sbb_scrd_p = 0;
 
-    // reducing simulation time by getting an instant pll lock
-    force dut.lec_core_inst.gen_hsch[0].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_core_inst.gen_hsch[0].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
-    force dut.lec_core_inst.gen_hsch[1].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_core_inst.gen_hsch[1].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
-    force dut.lec_core_inst.gen_hsch[2].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_core_inst.gen_hsch[2].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
-    force dut.lec_core_inst.gen_hsch[3].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_core_inst.gen_hsch[3].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
-    force dut.lec_core_inst.gen_hsch[4].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_core_inst.gen_hsch[4].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
-    force dut.lec_core_inst.gen_hsch[5].hsch.gwt_psi_wrapper.gwt_psi.clk_fb_pll_w = dut.lec_core_inst.gen_hsch[5].hsch.gwt_psi_wrapper.gwt_psi.clk_ref_i;
-
     #100ns;
     rst = 0;
 
-    #5us;
+    #25us;
 
     $display("Test PASSED");
     $finish;
   end
 
   initial begin
-    #10us;
+    #30us;
     $error("Timeout");
     $finish;
   end
 
   // checking if all enabled channels send data
   property data_avail_prop(clk_i, signal_o);
-    @(posedge clk_i) (##[10000:15000] signal_o);
+    @(posedge clk_i) (##[110_000:115_000] signal_o);
   endproperty
 
 
   generate
-    for (genvar i = 0; i < 8; i++) begin : g_data_avail
+    for (genvar i = 0; i < 6; i++) begin : g_data_avail
       initial begin
+`ifndef COMPLETE_SIM
+        #2us;
+`else
+        #20us;
+`endif
         assert property (data_avail_prop(clk5G12, data_off_chip[i]))
         else $error("No data CH%d", i);
       end
@@ -311,8 +280,13 @@ module sanity_test;
   endgenerate
 
   generate
-    for (genvar i = 0; i < 8; i++) begin : g_n_data_avail
+    for (genvar i = 0; i < 6; i++) begin : g_n_data_avail
       initial begin
+`ifndef COMPLETE_SIM
+        #2us;
+`else
+        #20us;
+`endif
         assert property (data_avail_prop(clk5G12, !data_off_chip_n[i]))
         else $error("No n_data CH%d", i);
       end

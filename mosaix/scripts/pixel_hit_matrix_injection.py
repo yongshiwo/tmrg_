@@ -16,9 +16,19 @@ else:
 MAKE_PLOTS = True
 
 NR_REGIONS = 4  # Number of regions
-NR_DOUBLE_COLUMNS = 19  # Number of columns per region
+TOTAL_NR_DOUBLE_COLUMNS = (
+    78  # 20240109 from https://mosaixdoc.docs.cern.ch/master/specs/specs_pixel_matrix/
+)
+NR_DOUBLE_COLUMNS_PER_RRUS = [
+    19,
+    19,
+    19,
+    19,
+]  # Number of columns per region, 20240109 from https://mosaixdoc.docs.cern.ch/master/specs/specs_pixel_matrix/
 INTEGRATION_PERIOD = 10  # Integration period in us
-NR_ROWS = 427
+NR_ROWS = (
+    444  # 20240109 from https://mosaixdoc.docs.cern.ch/master/specs/specs_pixel_matrix/
+)
 ADDR_BIT_WIDTH = 10
 
 STIMULI_NUM_PIXEL_HIT = Template(
@@ -85,7 +95,8 @@ with open(STIMULI_FILE, "w") as outfile_:
         for region, r_hits in enumerate(pixel_hit["r_hits"]):
             for _ in range(int(r_hits)):
                 dcol = random.randrange(
-                    ((region * NR_DOUBLE_COLUMNS)), ((region + 1) * NR_DOUBLE_COLUMNS)
+                    sum(NR_DOUBLE_COLUMNS_PER_RRUS[0:region]),
+                    sum(NR_DOUBLE_COLUMNS_PER_RRUS[0 : region + 1]),
                 )
                 row = random.randrange(0, NR_ROWS)
                 left_right, left_right_bin = random.choice([["LEFT", 0], ["RIGHT", 1]])

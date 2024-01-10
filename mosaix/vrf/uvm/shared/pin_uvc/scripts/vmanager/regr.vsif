@@ -1,0 +1,23 @@
+session PIN_UVC_SESSION {
+    top_dir: "$ENV(PIN_UVC_DIR)/work/regr";
+    pre_session_script: "make -f $ENV(PIN_UVC_DIR)/scripts/Makefile comp";
+    output_mode: terminal; // log_only
+    drm: parallel local;
+    max_runs_in_parallel: 5;
+}
+
+group PinUvcTests {
+    run_script: "echo $(pwd);make -f $ENV(PIN_UVC_DIR)/scripts/Makefile regr";
+    scan_script: "vm_scan.pl shell.flt ius.flt";
+    seed: random;
+    timeout: 3600;
+    
+    test pin_uvc_test_base {
+        count: 1;
+    }       
+    
+    test pin_uvc_test_pwm {
+        count: 19;
+    }
+    
+}

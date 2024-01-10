@@ -19,7 +19,6 @@
 **  2023/06/20 Piotr Dorosz    : Created                                       *
 **                                                                             *
 ********************************************************************************/
-`timescale 1ps / 1ps
 
 module prbs_checker (
     input wire clk_i,
@@ -102,12 +101,12 @@ module prbs_check_channel (
   assign prbs_error_o = prbs_error;
 
   always @(posedge clk_i) begin
-    if (rst_i) data <= #1{8{1'b0}};
-    else data <= #1 data_next;
+    if (rst_i) data <= {8{1'b0}};
+    else data <= data_next;
   end
 
   always @(negedge clk_i) begin
-    if (prbs_on_i && (data == 8'hFF)) start_cnt <= #1 1'b1;
+    if (prbs_on_i && (data == 8'hFF)) start_cnt <= 1'b1;
   end
 
   always @(*) begin
@@ -116,25 +115,25 @@ module prbs_check_channel (
 
   always @(negedge clk_i) begin
     if (rst_i) begin
-      cnt <= #1 3'd0;
-      prbs_valid <= #1 1'b0;
-      start_cnt <= #1 1'b0;
-      prbs_error <= #1 1'b0;
-      prbs_cnt <= #1 4'd0;
-      data_store <= #1 8'd0;
-      next_prbs_tmp <= #1 8'hFF;
+      cnt <= 3'd0;
+      prbs_valid <= 1'b0;
+      start_cnt <= 1'b0;
+      prbs_error <= 1'b0;
+      prbs_cnt <= 4'd0;
+      data_store <= 8'd0;
+      next_prbs_tmp <= 8'hFF;
     end else if (start_cnt) begin
       if (!cnt) begin
-        if (prbs_cnt == prbs_cnt_i) prbs_valid <= #1 1'b1;
-        cnt <= #1 cnt + 1'b1;
-        prbs_cnt <= #1 prbs_cnt + 1'b1;
-        data_store <= #1 data;
-        if (data != next_prbs_tmp) prbs_error <= #1 1'b1;
+        if (prbs_cnt == prbs_cnt_i) prbs_valid <= 1'b1;
+        cnt <= cnt + 1'b1;
+        prbs_cnt <= prbs_cnt + 1'b1;
+        data_store <= data;
+        if (data != next_prbs_tmp) prbs_error <= 1'b1;
       end else if (cnt < 7) begin
-        cnt <= #1 cnt + 1'b1;
+        cnt <= cnt + 1'b1;
       end else begin
-        cnt <= #1 3'd0;
-        next_prbs_tmp <= #1 next_prbs(data_store);
+        cnt <= 3'd0;
+        next_prbs_tmp <= next_prbs(data_store);
       end
     end
   end

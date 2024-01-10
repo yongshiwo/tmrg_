@@ -30,17 +30,18 @@
  *  2016/05/30 Szymon Kulis    : Created
  *  2016/10/19 Jose Fonseca    : Updated
  *  2023/04/27 Pedro Leitao    : Modified for ER2 stitched chip
- *  2023/05/26 Pedro Leitao    : Removed tx_data_rate, forced to 5GFEC12
- *  2023/07/04 Piotr Dorosz    : Tailored dataFec12 size to 5GFEC12
  *
  **/
 
 module upLinkFECEncoder (
     // input data:
-    input [101:0] dataFec12,
+    input [205:0] dataFec12,
+
+    // Control flag
+    input drMode,
 
     // output FEC codes:
-    output [23:0] fec12
+    output [47:0] fec12
 );
   // -------------------------------------------------------------------------- //
   // ------------- Triple Modular Redundancy Generator Directives ------------- //
@@ -55,10 +56,16 @@ module upLinkFECEncoder (
   wire [51:0] FEC12virtFrame_C0;
   wire [51:0] FEC12virtFrame_C1;
   wire [51:0] FEC12virtFrame_C2;
+  wire [51:0] FEC12virtFrame_C3;
+  wire [51:0] FEC12virtFrame_C4;
+  wire [51:0] FEC12virtFrame_C5;
 
-  assign FEC12virtFrame_C0 = {16'd0, dataFec12[67:66], dataFec12[33:0]};
-  assign FEC12virtFrame_C1 = {18'd0, dataFec12[101:100], dataFec12[65:34]};
-  assign FEC12virtFrame_C2 = {20'd0, dataFec12[99:68]};
+  assign FEC12virtFrame_C0 = (drMode) ? {16'd0, dataFec12[135:134], dataFec12[33:0]}   : {16'd0, dataFec12[67:66], dataFec12[33:0]};
+  assign FEC12virtFrame_C1 = (drMode) ? {16'd0, dataFec12[169:168], dataFec12[67:34]}  : {18'd0, dataFec12[101:100], dataFec12[65:34]};
+  assign FEC12virtFrame_C2 = (drMode) ? {16'd0, dataFec12[203:202], dataFec12[101:68]} : {20'd0, dataFec12[99:68]};
+  assign FEC12virtFrame_C3 = {18'd0, dataFec12[205:204], dataFec12[133:102]};
+  assign FEC12virtFrame_C4 = {20'd0, dataFec12[167:136]};
+  assign FEC12virtFrame_C5 = {20'd0, dataFec12[201:170]};
 
   rs_encoder_N15K13 FEC12_C0 (
       .msg(FEC12virtFrame_C0),
@@ -73,6 +80,21 @@ module upLinkFECEncoder (
   rs_encoder_N15K13 FEC12_C2 (
       .msg(FEC12virtFrame_C2),
       .parity(fec12[23:16])
+  );
+
+  rs_encoder_N15K13 FEC12_C3 (
+      .msg(FEC12virtFrame_C3),
+      .parity(fec12[31:24])
+  );
+
+  rs_encoder_N15K13 FEC12_C4 (
+      .msg(FEC12virtFrame_C4),
+      .parity(fec12[39:32])
+  );
+
+  rs_encoder_N15K13 FEC12_C5 (
+      .msg(FEC12virtFrame_C5),
+      .parity(fec12[47:40])
   );
 
 endmodule

@@ -31,6 +31,12 @@ markdown_extensions:
 
 plugins:
   - search
+  - kroki:
+      FencePrefix: ""
+      FileTypes:
+        - png
+        - svg
+  - glightbox
 
 nav:
 
@@ -39,9 +45,11 @@ nav:
     - Contributors: misc/contributors.md
     - List of publications: misc/list_of_publications.md
     - Nomenclature: misc/nomenclature.md
+    - Examples: misc/examples.md
 
   - Requirements:
     - Introduction: req/req_intro.md
+    - Slow Control: req/req_slow_control.md
 
   - Design specifications:
     - Introduction: specs/specs_intro.md
@@ -57,14 +65,22 @@ nav:
     - Tile: specs/specs_tiles.md
     - Powering scheme: specs/specs_powering_scheme.md
     - Periphery: specs/specs_periphery.md
-    - Hit Data Readout: specs/specs_hit_data_readout.md
+    - Matrix Readout: specs/specs_matrix_readout.md
     - Matrices:
       - Pixel Matrix: specs/specs_pixel_matrix.md
       - Double Column: specs/specs_double_column.md
       - Pixel:  specs/specs_pixel.md
     - Unit Bias: specs/specs_unit_bias.md
     - On-chip communication: specs/specs_sbb.md
-    - Slow Control: specs/slow_control.md
+    - Slow Control:
+      - Design Specifications: specs/specs_slow_control.md
+      - Core Slow Control Interface:
+        - sc_phy: specs/specs_slow_control_phy.md
+        - sc_endpoint: specs/specs_slow_control_sc_endpoint.md
+      - Power Management Interface:
+        - pm_endpoint: specs/specs_slow_control_pm_endpoint.md
+        - pm_mc: specs/specs_slow_control_pm_mc.md
+        - pm_sc: specs/specs_slow_control_pm_sc.md
     - Design-for-manufacturing: specs/specs_dfm.md
     - Radiation hardness: specs/specs_radhard.md
     - Testability: specs/specs_testability.md
