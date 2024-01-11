@@ -75,24 +75,24 @@ module slow_control_serdes (
   logic [TXN_WIDTH_FIELD_REG_DATA-1:0]  sr_data;
 
   assign {sr_hdr, sr_rw, sr_ep_addr, sr_reg_addr, sr_data} = sr;
-  assign is_broadcast = ep_bcast_enable_i & ((sr_ep_addr & ep_bcast_address_mask_i) === ep_bcast_address_i);
+  assign is_broadcast = ep_bcast_enable_i & ((sr_ep_addr & ep_bcast_address_mask_i) == ep_bcast_address_i);
   assign is_valid_txn = is_valid_read || is_valid_write;
 
 
   // Combinatorial logic
   always_comb begin
-    if((sr_hdr === HDR_PATTERN) && (rsp === 1'b0)) begin // SERDES is not busy sending a response and it noticed a header in the shift register sr
-      if((sr_rw === WR_P) && ((sr_ep_addr === ep_address_i) || is_broadcast)) begin // WRITE Posted command addressed to this endpoint
+    if((sr_hdr == HDR_PATTERN) && (rsp == 1'b0)) begin // SERDES is not busy sending a response and it noticed a header in the shift register sr
+      if((sr_rw == WR_P) && ((sr_ep_addr == ep_address_i) || is_broadcast)) begin // WRITE Posted command addressed to this endpoint
         is_valid_write  = 1'b1;
         is_valid_read   = 1'b0;
         sr_next         = {TXN_WIDTH{1'b0}};
         rsp_next        = 1'b0;
-      end else if ((sr_rw === WR_NP) && (sr_ep_addr === ep_address_i)) begin        // WRITE Non-Posted command addressed to this endpoint
+      end else if ((sr_rw == WR_NP) && (sr_ep_addr == ep_address_i)) begin        // WRITE Non-Posted command addressed to this endpoint
         is_valid_write  = 1'b1;
         is_valid_read   = 1'b0;
         sr_next         = {sr_hdr, sr_rw, sr_ep_addr, sr_reg_addr, rf_rdata_i};
         rsp_next        = 1'b1;
-      end else if ((sr_rw === RD) && (sr_ep_addr === ep_address_i)) begin           // READ command addressed to this endpoint
+      end else if ((sr_rw == RD) && (sr_ep_addr == ep_address_i)) begin           // READ command addressed to this endpoint
         is_valid_write  = 1'b0;
         is_valid_read   = 1'b1;
         sr_next         = {sr_hdr, sr_rw, sr_ep_addr, sr_reg_addr, rf_rdata_i};
