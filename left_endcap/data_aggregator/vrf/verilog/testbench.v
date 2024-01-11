@@ -122,6 +122,7 @@ module testbench;
     // configurations
     //enable_channel = {$urandom} % (24'hFFFFFF);
     enable_channel = 24'hFFFFFF;
+    channel_locked = {24{1'b1}};
 
     // data
     ser_data_in[0] = {$urandom} % (16'hFFFF);
@@ -155,7 +156,6 @@ module testbench;
     rst = 1;
     #3000ns;
     rst = 0;
-    channel_locked = {24{1'b1}};
 
     #20us;
     $display("Test PASSED");
