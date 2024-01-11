@@ -75,6 +75,9 @@ set iso_ubi_mat_w $tile_w
 
 set iso_mat_per_w [expr $tile_w - $power_switches_w]
 
+set services_node_w $sbb_wrapper_w
+set services_node_h 60
+
 # read mmmc
 read_mmmc ../hier_flow/mmmc.tcl
 read_physical -oa_ref_libs $oa_libs
@@ -91,28 +94,55 @@ create_floorplan -core_margins_by die -site $floorplan_site -die_size \
 
 # Delete all rows
 split_row -area "0 0 $rsu_w $mosaix_h"
+return
 
 # Create black boxes
-create_blackbox -cell sbb_buf_wrapper                 -size $sbb_wrapper_w    $sbb_wrapper_h    -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 }
-create_blackbox -cell unit_bias_wrapper               -size $unit_bias_w      $unit_bias_h      -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 }
-create_blackbox -cell pixel_matrix_wrapper            -size $pixel_matrix_w   $pixel_matrix_h   -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 }
-create_blackbox -cell power_switches_wrapper          -size $power_switches_w $power_switches_h -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 }
-create_blackbox -cell peripheryTMR                    -size $per_w            $per_h            -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 }
-create_blackbox -cell sensor_tile_aux_pads_gsrvdomain -size $pads_w           $pads_h           -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 4 5 6 7}
-create_blackbox -cell sensor_tile_aux_pads_ganadomain -size $pads_w           $pads_h           -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 4 5 6 7}
-create_blackbox -cell sensor_tile_aux_pads_gdigdomain -size $pads_w           $pads_h           -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 4 5 6 7}
-create_blackbox -cell sensor_tile_aux_pads_psubdomain -size $pads_w           $pads_h           -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 4 5 6 7}
-create_blackbox -cell iso_ubias_matrix                -size $iso_ubi_mat_w    $iso_ubi_mat_h    -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 }
-create_blackbox -cell iso_matrix_periphery            -size $iso_mat_per_w    $iso_mat_per_h    -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 }
+create_blackbox -cell unit_bias_wrapper         -size $unit_bias_w      $unit_bias_h      -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 }
+create_blackbox -cell pixel_matrix_wrapper      -size $pixel_matrix_w   $pixel_matrix_h   -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 }
+create_blackbox -cell power_switches_wrapper    -size $power_switches_w $power_switches_h -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 }
+create_blackbox -cell peripheryTMR              -size $per_w            $per_h            -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 }
+create_blackbox -cell tile_aux_pads_psub        -size $pads_w           $pads_h           -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 4 5 6 7}
+create_blackbox -cell tile_aux_pads_gsrv        -size [expr 2*$pads_w]  $pads_h           -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 4 5 6 7}
+create_blackbox -cell tile_aux_pads_gdmn        -size $pads_w           $pads_h           -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 4 5 6 7}
+create_blackbox -cell services_nodeTMR          -size $services_node_w  $services_node_w  -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 }
+#create_blackbox -cell iso_ubias_matrix          -size $iso_ubi_mat_w    $iso_ubi_mat_h    -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 }
+#create_blackbox -cell iso_matrix_periphery      -size $iso_mat_per_w    $iso_mat_per_h    -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 }
+
+# Add real instances
+# /eda/cadence/2021-22/RHELx86/INNOVUS_21.11.000/doc/TCRcom/create_inst.html
+create_inst -name sbb_buffer_wrapper_inst_0 -parent ${design_name} -base_cell stiched_backbone -location "0               [expr ${mosaix_h}/2]"           -orient {mx}
+create_inst -name sbb_buffer_wrapper_inst_1 -parent ${design_name} -base_cell stiched_backbone -location "[expr $rsu_w/2] [expr ${mosaix_h}/2]"           -orient {mx}
+create_inst -name sbb_buffer_wrapper_inst_2 -parent ${design_name} -base_cell stiched_backbone -location "0               [expr $per_h + $iso_mat_per_h]" -orient {r0}
+create_inst -name sbb_buffer_wrapper_inst_3 -parent ${design_name} -base_cell stiched_backbone -location "[expr $rsu_w/2] [expr $per_h + $iso_mat_per_h]" -orient {r0}
+
+create_inst -name mosaix_ubias_matrix_iso_inst -parent ${design_name}/sensor_tile_inst_0 -base_cell mosaix_ubias_matrix_iso -location "0  [expr ${mosaix_h}/2]" -orient {mx}
+create_inst -name mosaix_ubias_matrix_iso_inst -parent ${design_name}/sensor_tile_inst_1 -base_cell mosaix_ubias_matrix_iso -location "0  [expr ${mosaix_h}/2]" -orient {mx}
+create_inst -name mosaix_ubias_matrix_iso_inst -parent ${design_name}/sensor_tile_inst_2 -base_cell mosaix_ubias_matrix_iso -location "0  [expr ${mosaix_h}/2]" -orient {r0}
+create_inst -name mosaix_ubias_matrix_iso_inst -parent ${design_name}/sensor_tile_inst_3 -base_cell mosaix_ubias_matrix_iso -location "0  [expr ${mosaix_h}/2]" -orient {r0}
+
+create_inst -name mosaix_ubias_matrix_iso_inst -parent ${design_name}/sensor_tile_inst_0 -base_cell mosaix_matrix_per_iso -location "0  [expr ${mosaix_h}/2]" -orient {mx}
+create_inst -name mosaix_ubias_matrix_iso_inst -parent ${design_name}/sensor_tile_inst_1 -base_cell mosaix_matrix_per_iso -location "0  [expr ${mosaix_h}/2]" -orient {mx}
+create_inst -name mosaix_ubias_matrix_iso_inst -parent ${design_name}/sensor_tile_inst_2 -base_cell mosaix_matrix_per_iso -location "0  [expr ${mosaix_h}/2]" -orient {r0}
+create_inst -name mosaix_ubias_matrix_iso_inst -parent ${design_name}/sensor_tile_inst_3 -base_cell mosaix_matrix_per_iso -location "0  [expr ${mosaix_h}/2]" -orient {r0}
+
+# Place created blackboxes
+# /eda/cadence/2021-22/RHELx86/INNOVUS_21.11.000/doc/TCRcom/place_inst.html
+
+
+## tiles 0 - 2
+for {set i 0} {$i<3} {incr i} {
+    set sensor_tile_offset [expr $sbb_wrapper_w + ${i}*${tile_w}]
+    set tile_id [expr 0+$i]
+    place_inst inst:${design_name}/tile_${tile_id}/power_switches_wrapper_inst "[expr $sensor_tile_offset + $pixel_matrix_w] [expr $mosaix_h/2 + $unit_bias_h + $iso_ubi_mat_h]" mx
+    place_inst inst:${design_name}/tile_${tile_id}/pixel_matrix_wrapper_inst   "[expr $sensor_tile_offset] [expr $mosaix_h/2 + $unit_bias_h + $iso_ubi_mat_h]" mx
+    place_inst inst:${design_name}/tile_${tile_id}/unit_bias_wrapper_inst      "[expr $sensor_tile_offset] [expr $mosaix_h/2]" mx
+    place_inst inst:${design_name}/tile_${tile_id}/iso_ubias_matrix_inst       "[expr $sensor_tile_offset] [expr $mosaix_h/2 + $unit_bias_h]" mx
+    place_inst inst:${design_name}/tile_${tile_id}/iso_matrix_periphery_inst   "[expr $sensor_tile_offset] [expr $mosaix_h/2 + $unit_bias_h + $iso_ubi_mat_h + $pixel_matrix_h]" mx
+    place_inst inst:${design_name}/tile_${tile_id}/periphery_inst              "[expr $sensor_tile_offset] [expr $mosaix_h/2 + $unit_bias_h + $iso_ubi_mat_h + $pixel_matrix_h + $iso_mat_per_h]" mx
+}
+
 
 # Place all macros accordingly
-# sbb
-set_db inst:${design_name}/sbb_buf_wrapper_inst_0 .orient mx
-set_db inst:${design_name}/sbb_buf_wrapper_inst_1 .orient mx
-set_db inst:${design_name}/sbb_buf_wrapper_inst_0 .location "0               [expr ${mosaix_h}/2]"
-set_db inst:${design_name}/sbb_buf_wrapper_inst_1 .location "[expr $rsu_w/2] [expr ${mosaix_h}/2]"
-set_db inst:${design_name}/sbb_buf_wrapper_inst_2 .location "0               [expr $per_h + $iso_mat_per_h]"
-set_db inst:${design_name}/sbb_buf_wrapper_inst_3 .location "[expr $rsu_w/2] [expr $per_h + $iso_mat_per_h]"
 
 # tiles
 for {set i 0} {$i<6} {incr i} {

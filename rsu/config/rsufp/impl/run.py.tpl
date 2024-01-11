@@ -20,6 +20,9 @@ import coloredlogs
 def create_cds_lib():
     """Create cds_libs"""
     libs_physical = "$TMAKE_LIB_PHYSICAL".rstrip().split()
+    libs_physical.append("MOSAIX_isolations")
+    libs_physical.append("stitched_backbone")
+
     if os.path.exists("work/cds.lib"):
         return  # do not overwrite cds.lib because running flowtool might have added the implementation library
     with open("work/cds.lib", "w") as cdslib:
@@ -30,6 +33,12 @@ def create_cds_lib():
         )
         cdslib.write(
             "DEFINE tps65isc_digital_tech ${TPS_DDK_ROOT}/Virtuoso/tps65isc_digital_tech\n"
+        )
+        cdslib.write(
+            "DEFINE MOSAIX_isolations ${MOSAIX_GIT_ROOT}/../cdslibs/MOSAIX_isolations/oa/MOSAIX_isolations\n"
+        )
+        cdslib.write(
+            "DEFINE stitched_backbone ${MOSAIX_GIT_ROOT}/../cdslibs/stitched_backbone/oa/stitched_backbone\n"
         )
         for lib_physical in libs_physical:
             if os.path.isdir(lib_physical):
@@ -53,6 +62,8 @@ def create_tmake_config():
     aspects, such as the core site in mixed track designs, or the appropriate core site width.
     """
     libs_physical = "$TMAKE_LIB_PHYSICAL".rstrip().split()
+    libs_physical.append("MOSAIX_isolations")
+    libs_physical.append("stitched_backbone")
 
     oa_libs = []
     lef_libs = []
