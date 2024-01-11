@@ -8,10 +8,7 @@ module testbench;
 
   reg clk40, clk80, clk160, clk160sr;
   reg rst;
-  reg [1:0] track_mode;
   reg [23:0] enable_channel;
-  reg [3:0] train_channel;
-  reg [15:0] phase_select_in = 16'b0010_0010_0010_0010;
 
   reg [15:0] data_out_lr0;
   reg [15:0] data_out_lr1;
@@ -94,24 +91,18 @@ module testbench;
 `ifdef TMR
 `else
   data_aggregator data_aggregator (
-      .clk_40fsm_i(clk40),
       .clk_40_i(clk40),
       .clk_80_i(clk80),
       .clk_160_i(clk160),
-      .sc_clk_i(),
-      .sc_rst_i(rst),
-      .sc_wr_i(),
-      .sc_rd_o(),
-      .sc_addr_i(),
       .data_i(ser_data_out),
-      .data_aligned_o({
-        data_out_lr5, data_out_lr4, data_out_lr3, data_out_lr2, data_out_lr1, data_out_lr0
-      }),
-      .reset_channels_i({6{rst}}),
-      .enable_channel_o(),
-      .channel_locked_o(channel_locked),
+      .data_o({data_out_lr5, data_out_lr4, data_out_lr3, data_out_lr2, data_out_lr1, data_out_lr0}),
+      .prbs_rst_i({6{rst}}),
+      .prbs_cnt_i(),
+      .prbs_on_i(),
+      .prbs_error_o(),
       .prbs_valid_o()
   );
+
 `endif
 
   always #(ClkPeriod40 / 2) clk40 = !clk40;
@@ -129,10 +120,8 @@ module testbench;
   initial begin
 
     // configurations
-    track_mode = 2'b01; //2'd0 - EportRxTrackingModeFixed; 2'd1 - EportRxTrackingModeAutoStartup; 2'd2 - EportRxTrackingModeContinous; 2'd3 - EportRxTrackingModeContinousInitialPhase
     //enable_channel = {$urandom} % (24'hFFFFFF);
     enable_channel = 24'hFFFFFF;
-    train_channel = 4'b0000;
 
     // data
     ser_data_in[0] = {$urandom} % (16'hFFFF);
@@ -166,6 +155,7 @@ module testbench;
     rst = 1;
     #3000ns;
     rst = 0;
+    channel_locked = {24{1'b1}};
 
     #20us;
     $display("Test PASSED");

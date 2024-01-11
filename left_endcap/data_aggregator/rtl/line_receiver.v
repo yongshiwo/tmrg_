@@ -25,243 +25,57 @@
  *  2015/08/14 Szymon Kulis    : Modified for lpGBT
  *  2023/06/20 Piotr Dorosz    : Adapted for MOSAIX
  *  2023/09/28 Piotr Dorosz    : Moved phase generator outside line_receiver
+ *  2024/01/11 Piotr Dorosz    : Removed phase aligner
  **/
 
-
 module line_receiver (
-    // Clocks inputs:
-    input clk_40_i,
-    input clk_40fsm_i,
-    input clk_80_i,
-    input clk_160_i,
-
-    // Clocks outputs:
-    output [3:0] sampling_clocks_o,
-
-    // Data inputs:
-    input [14:0] ch0out_i,
-    input [14:0] ch1out_i,
-    input [14:0] ch2out_i,
-    input [14:0] ch3out_i,
-
-    // Control inputs:
-    input       data_gating_enable_i,
-    input       enable_re_init_i,
-    input [1:0] track_mode_i,
-    input [3:0] enable_channel_i,
-    input       reset_channels_i,
-    input [3:0] train_channel_i,
-    input [3:0] init_phase_ch0_i,
-    input [3:0] init_phase_ch1_i,
-    input [3:0] init_phase_ch2_i,
-    input [3:0] init_phase_ch3_i,
-    input [3:0] prbs_cnt_i,
-    input       prbs_mode_i,
-    input       prbs_on_i,
-
-    // Data outputs:
+    input         clk_40_i,
+    input         clk_80_i,
+    input         clk_160_i,
+    input  [ 3:0] data_i,
     output [15:0] data_o,
 
-    // Control outputs:
-    output [3:0] locked_phase_ch0_o,
-    output [3:0] locked_phase_ch1_o,
-    output [3:0] locked_phase_ch2_o,
-    output [3:0] locked_phase_ch3_o,
+    input        prbs_rst_i,
+    input  [3:0] prbs_cnt_i,
+    input        prbs_on_i,
     output [3:0] prbs_error_o,
-    output [3:0] prbs_valid_o,
-
-    output [14:0] cell_enable_ch0_o,
-    output [14:0] cell_enable_ch1_o,
-    output [14:0] cell_enable_ch2_o,
-    output [14:0] cell_enable_ch3_o,
-    output [14:0] cell_buffer_enable_ch0_o,
-    output [14:0] cell_buffer_enable_ch1_o,
-    output [14:0] cell_buffer_enable_ch2_o,
-    output [14:0] cell_buffer_enable_ch3_o,
-
-    // Status outputs:
-    output [3:0] channel_locked_o
+    output [3:0] prbs_valid_o
 );
 
   // -------------------------------------------------------------------------- //
   // ------------- Triple Modular Redundancy Generator Directives ------------- //
   // -------------------------------------------------------------------------- //
   // tmrg default triplicate
-  // tmrg do_not_triplicate serial_data_i
+  // tmrg do_not_triplicate data_i data_o
   // tmrg do_not_triplicate VDD VSS
-  // tmrg do_not_triplicate sampling_clocks_o re_sampling_clocks
-  // tmrg do_not_triplicate ch0out_i
-  // tmrg do_not_triplicate ch1out_i
-  // tmrg do_not_triplicate ch2out_i
-  // tmrg do_not_triplicate ch3out_i
-  // tmrg do_not_triplicate serial_data_aligned
-  // tmrg do_not_triplicate clk_80_i clk_160_i clk_40_i edge_clock
+  // tmrg do_not_triplicate clk_80_i clk_160_i clk_40_i
   // -------------------------------------------------------------------------- //
 
-  // sampling clock going to the resampling DFF
-  wire [3:0] re_sampling_clocks;
-
-  // 40Mhz clock to resample "edges" (xor outputs)
-  wire [3:0] edge_clock;
-
-  // Bit boundaries detection:
-  wire [13:1] bit_edge_ch0, bit_edge_ch1, bit_edge_ch2, bit_edge_ch3;
-
-  // Serial Data
-  wire [3:0] serial_data_aligned;
-
-  // Group is enabled when any of the channels is enabled
-  wire enable_group = |enable_channel_i;
-
-  // Deserializer clocks
-  wire clk_40_des;
-  wire clk_80_des;  // tmrg do_not_triplicate clk_80_des
-  wire clk_160_des;  // tmrg do_not_triplicate clk_160_des
-
-  wire [3:0] enable_edge_clock;
-
-  wire [3:0] phase_select_grey_ch0,
-           phase_select_grey_ch1,
-           phase_select_grey_ch2,
-           phase_select_grey_ch3;
-
   // -------------------------------------------------------------------------------------------------------------------------------------------------------- //
-  // Data Sampler ------------------------------------------------------------------------------------------------------------------------------------------- //
+  // De-Serializer ------------------------------------------------------------------------------------------------------------------------------------------ //
   // -------------------------------------------------------------------------------------------------------------------------------------------------------- //
-  ePortRxSampler data_sampler (
-      // Control:
-      .ch0_sample_select_grey(phase_select_grey_ch0),
-      .ch1_sample_select_grey(phase_select_grey_ch1),
-      .ch2_sample_select_grey(phase_select_grey_ch2),
-      .ch3_sample_select_grey(phase_select_grey_ch3),
-
-      // sampling clocks:
-      .sampling_clocks(re_sampling_clocks),
-      .edge_clock(edge_clock),
-
-      // Input serial data, multiple phases:
-      .ch0_serial_data_phases(ch0out_i),
-      .ch1_serial_data_phases(ch1out_i),
-      .ch2_serial_data_phases(ch2out_i),
-      .ch3_serial_data_phases(ch3out_i),
-
-      // Selected sample:
-      .ch0_serial_data_out(serial_data_aligned[0]),
-      .ch1_serial_data_out(serial_data_aligned[1]),
-      .ch2_serial_data_out(serial_data_aligned[2]),
-      .ch3_serial_data_out(serial_data_aligned[3]),
-
-      // Bit boundaries detection:
-      .ch0_bit_edge(bit_edge_ch0),
-      .ch1_bit_edge(bit_edge_ch1),
-      .ch2_bit_edge(bit_edge_ch2),
-      .ch3_bit_edge(bit_edge_ch3)
+  ePortRxDeSerializer de_serializer (
+      .clk_40_i(clk_40_i),
+      .clk_80_i(clk_80_i),
+      .clk_160_i(clk_160_i),
+      .data_i(data_i),
+      .data_o(data_o)
   );
 
   // -------------------------------------------------------------------------------------------------------------------------------------------------------- //
   // PRBS Checker ------------------------------------------------------------------------------------------------------------------------------------------- //
   // -------------------------------------------------------------------------------------------------------------------------------------------------------- //
   prbs_checker prbs_checker (
-      .clk_i(clk_160_des),
-      .rst_i(reset_channels_i),
-      .ch0_data_i(serial_data_aligned[0]),
-      .ch1_data_i(serial_data_aligned[1]),
-      .ch2_data_i(serial_data_aligned[2]),
-      .ch3_data_i(serial_data_aligned[3]),
+      .clk_i(clk_160_i),
+      .rst_i(prbs_rst_i),
+      .ch0_data_i(data_i[0]),
+      .ch1_data_i(data_i[1]),
+      .ch2_data_i(data_i[2]),
+      .ch3_data_i(data_i[3]),
       .prbs_cnt_i(prbs_cnt_i),
-      .prbs_mode_i(prbs_mode_i),
       .prbs_on_i(prbs_on_i),
       .prbs_valid_o(prbs_valid_o),
       .prbs_error_o(prbs_error_o)
-  );
-
-  // -------------------------------------------------------------------------------------------------------------------------------------------------------- //
-  // De-Serializer ------------------------------------------------------------------------------------------------------------------------------------------ //
-  // -------------------------------------------------------------------------------------------------------------------------------------------------------- //
-  ePortRxDeSerializer de_serializer (
-      // Input clocks:
-      .clk_40_i (clk_40_des),
-      .clk_80_i (clk_80_des),
-      .clk_160_i(clk_160_des),
-
-      // Serial data inputs:
-      .phase_aligner_channels_i(serial_data_aligned),
-
-      // Parallel data output;
-      .data_o(data_o)
-  );
-
-  // -------------------------------------------------------------------------------------------------------------------------------------------------------- //
-  // Phase Selection ---------------------------------------------------------------------------------------------------------------------------------------- //
-  // -------------------------------------------------------------------------------------------------------------------------------------------------------- //
-  ePortRxPhaseSelectionLogic phase_selection_logic (
-      // Clocks inputs:
-      .clk_40_i(clk_40fsm_i),
-
-      // Bit boundaries detection inputs:
-      .ch0_bit_edge_i(bit_edge_ch0),
-      .ch1_bit_edge_i(bit_edge_ch1),
-      .ch2_bit_edge_i(bit_edge_ch2),
-      .ch3_bit_edge_i(bit_edge_ch3),
-
-      // Control inputs:
-      .enable_group_i(enable_group),
-      .enable_re_init_i(enable_re_init_i),
-      .data_gating_enable_i(data_gating_enable_i),
-      .track_mode_i(track_mode_i),
-      .enable_channel_i(enable_channel_i),
-      .reset_channel_i(reset_channels_i),
-      .train_channel_i(train_channel_i),
-      .phase_select_channel0_i(init_phase_ch0_i),
-      .phase_select_channel1_i(init_phase_ch1_i),
-      .phase_select_channel2_i(init_phase_ch2_i),
-      .phase_select_channel3_i(init_phase_ch3_i),
-
-      // Control outputs:
-      .phase_select_channel0_o(locked_phase_ch0_o),
-      .phase_select_channel1_o(locked_phase_ch1_o),
-      .phase_select_channel2_o(locked_phase_ch2_o),
-      .phase_select_channel3_o(locked_phase_ch3_o),
-      .phase_select_channel0_grey_o(phase_select_grey_ch0),
-      .phase_select_channel1_grey_o(phase_select_grey_ch1),
-      .phase_select_channel2_grey_o(phase_select_grey_ch2),
-      .phase_select_channel3_grey_o(phase_select_grey_ch3),
-      .ch0_cell_enable_o(cell_enable_ch0_o),
-      .ch1_cell_enable_o(cell_enable_ch1_o),
-      .ch2_cell_enable_o(cell_enable_ch2_o),
-      .ch3_cell_enable_o(cell_enable_ch3_o),
-      .ch0_cell_buffer_enable_o(cell_buffer_enable_ch0_o),
-      .ch1_cell_buffer_enable_o(cell_buffer_enable_ch1_o),
-      .ch2_cell_buffer_enable_o(cell_buffer_enable_ch2_o),
-      .ch3_cell_buffer_enable_o(cell_buffer_enable_ch3_o),
-      .enable_edge_clock_o(enable_edge_clock),
-
-      // Status outputs:
-      .channel_locked_o(channel_locked_o)
-  );
-
-  // -------------------------------------------------------------------------------------------------------------------------------------------------------- //
-  // Clock Selection ---------------------------------------------------------------------------------------------------------------------------------------- //
-  // -------------------------------------------------------------------------------------------------------------------------------------------------------- //
-  ePortRxClockSelectionLogic clock_selection_logic (
-      // Clock inputs
-      .clk_40fsm_i(clk_40fsm_i),
-      .clk_40_i(clk_40_i),
-      .clk_80_i(clk_80_i),
-      .clk_160_i(clk_160_i),
-
-      // Control inputs
-      .enable_group(enable_group),
-      .enable_channel(enable_channel_i),
-      .enable_edge_clock(enable_edge_clock),
-
-      // Clock outputs
-      .clk_40_des_o(clk_40_des),
-      .clk_80_des_o(clk_80_des),
-      .clk_160_des_o(clk_160_des),
-      .edge_clock(edge_clock),
-      .sampling_clocks(sampling_clocks_o),
-      .resampling_clocks(re_sampling_clocks)
   );
 
 endmodule

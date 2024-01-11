@@ -28,7 +28,6 @@ module prbs_checker (
     input wire ch2_data_i,
     input wire ch3_data_i,
     input wire [3:0] prbs_cnt_i,
-    input wire prbs_mode_i,
     input wire prbs_on_i,
     output wire [3:0] prbs_valid_o,
     output wire [3:0] prbs_error_o
@@ -39,7 +38,6 @@ module prbs_checker (
       .rst_i(rst_i),
       .data_i(ch0_data_i),
       .prbs_cnt_i(prbs_cnt_i),
-      .prbs_mode_i(prbs_mode_i),
       .prbs_on_i(prbs_on_i),
       .prbs_valid_o(prbs_valid_o[0]),
       .prbs_error_o(prbs_error_o[0])
@@ -50,7 +48,6 @@ module prbs_checker (
       .rst_i(rst_i),
       .data_i(ch1_data_i),
       .prbs_cnt_i(prbs_cnt_i),
-      .prbs_mode_i(prbs_mode_i),
       .prbs_on_i(prbs_on_i),
       .prbs_valid_o(prbs_valid_o[1]),
       .prbs_error_o(prbs_error_o[1])
@@ -61,7 +58,6 @@ module prbs_checker (
       .rst_i(rst_i),
       .data_i(ch2_data_i),
       .prbs_cnt_i(prbs_cnt_i),
-      .prbs_mode_i(prbs_mode_i),
       .prbs_on_i(prbs_on_i),
       .prbs_valid_o(prbs_valid_o[2]),
       .prbs_error_o(prbs_error_o[2])
@@ -72,7 +68,6 @@ module prbs_checker (
       .rst_i(rst_i),
       .data_i(ch3_data_i),
       .prbs_cnt_i(prbs_cnt_i),
-      .prbs_mode_i(prbs_mode_i),
       .prbs_on_i(prbs_on_i),
       .prbs_valid_o(prbs_valid_o[3]),
       .prbs_error_o(prbs_error_o[3])
@@ -85,7 +80,6 @@ module prbs_check_channel (
     input wire rst_i,
     input wire data_i,
     input wire [3:0] prbs_cnt_i,
-    input wire prbs_mode_i,
     input wire prbs_on_i,
     output wire prbs_valid_o,
     output wire prbs_error_o
