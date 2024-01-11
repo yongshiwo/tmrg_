@@ -16,7 +16,7 @@ def parse_arguments():
     parser.add_argument("-rdl", required=True, help="Input RDL file")
     parser.add_argument("-json", default="out.json", help="Output JSON file")
     parser.add_argument("-data_width", default=16, help="Data Width")
-    parser.add_argument("-addr_width", default=7, help="Address Width")
+    parser.add_argument("-addr_width", default=8, help="Address Width")
     return parser.parse_args()
 
 
@@ -59,7 +59,7 @@ def convert_addrmap(obj: node.AddrmapNode) -> dict:
     json_obj = {}
     json_obj["name"] = obj.inst_name
     json_obj["data_w"] = 16
-    json_obj["addr_w"] = 7
+    json_obj["addr_w"] = 8
     json_obj["registers"] = []
     for child in obj.children():
         if isinstance(child, node.RegNode):
