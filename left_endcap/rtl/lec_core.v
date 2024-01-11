@@ -240,19 +240,20 @@ module lec_core (
       .sc_clk_i(clk160),
       .sc_wr_i(SCWR),
       .sc_rd_o(SCRD),
+      .sc_sync_i(SYNC),
       .sc_clk_o(sc_clk),
       .sc_wr_o(lec_sc_wr),
       .sbb_t_sc_rd_i(t_sc_rd_i),
       .sbb_b_sc_rd_i(b_sc_rd_i),
       .lec_dagg_sc_rd_i(dagg_scrd),
       .lec_hsch_sc_rd_i(hsch_scrd),
-      .lec_sc_rd_i(sc_lec_rd)
+      .lec_sc_rd_i(sc_lec_rd),
+      .sbb_t_sc_sync_o(t_sc_sync_o),
+      .sbb_b_sc_sync_o(b_sc_sync_o)
   );
 
-  assign t_sc_wr_o   = lec_sc_wr;
-  assign b_sc_wr_o   = lec_sc_wr;
-  assign t_sc_sync_o = SYNC;
-  assign b_sc_sync_o = SYNC;
+  assign t_sc_wr_o = lec_sc_wr;
+  assign b_sc_wr_o = lec_sc_wr;
 
   // ////////////////////////////////////////////////////////////////
   // data signal definitions

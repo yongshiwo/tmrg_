@@ -25,13 +25,16 @@ module sc_wrapper (
     input sc_clk_i,
     input sc_wr_i,
     output sc_rd_o,
+    input sc_sync_i,
     output sc_clk_o,
     output sc_wr_o,
     input sbb_t_sc_rd_i,
     input sbb_b_sc_rd_i,
     input [5:0] lec_dagg_sc_rd_i,
     input [7:0] lec_hsch_sc_rd_i,
-    input lec_sc_rd_i
+    input lec_sc_rd_i,
+    output sbb_t_sc_sync_o,
+    output sbb_b_sc_sync_o
 );
 
   wire or_of_scrd;
@@ -51,5 +54,8 @@ module sc_wrapper (
       .wr_o(sc_wr_o),
       .rd_i(or_of_scrd)
   );
+
+  assign sbb_t_sc_sync_o = sc_sync_i;
+  assign sbb_b_sc_sync_o = sc_sync_i;
 
 endmodule
