@@ -268,22 +268,56 @@ module deserializer #(
     output wire data_avail_o
 );
 
-  reg [WordWidth-1:0] data_d = 0, data_d_next;
+  reg [WordWidth-1:0]
+      data_d = 0,
+      data_d1 = 0,
+      data_d2 = 0,
+      data_d3 = 0,
+      data_d_next,
+      data_d_next1,
+      data_d_next2,
+      data_d_next3;
   reg [5:0] cnt = 0;
   reg start_cnt;
   reg data_avail_d = 0;
+  reg [1:0] shift_by = 0;
 
-  assign data_o = data_d;
+  assign data_o =
+    shift_by == 1 ? data_d1 :
+    shift_by == 2 ? data_d2 :
+    shift_by == 3 ? data_d3 : data_d;
+
   assign data_avail_o = data_avail_d;
 
   always @(posedge clk_40_i) begin
     if (rst_i) data_d <= #1 16'b0;
-    else data_d <= #1 data_d_next;
+    else begin
+      data_d  <= #1 data_d_next;
+      data_d1 <= #1 data_d_next1;
+      data_d2 <= #1 data_d_next2;
+      data_d3 <= #1 data_d_next3;
+    end
   end
 
   always @(*) begin
-    data_d_next = {data_d[11:0], data_i};
-    if (data_d == data_word_i) start_cnt = 1;
+    data_d_next  = {data_d[11:0], data_i};
+    data_d_next1 = {data_d[12:0], data_i[3:1]};
+    data_d_next2 = {data_d[13:0], data_i[3:2]};
+    data_d_next3 = {data_d[14:0], data_i[3]};
+
+    if (data_d == data_word_i) begin
+      start_cnt = 1;
+      shift_by  = 0;
+    end else if (data_d1 == data_word_i) begin
+      start_cnt = 1;
+      shift_by  = 1;
+    end else if (data_d2 == data_word_i) begin
+      start_cnt = 1;
+      shift_by  = 2;
+    end else if (data_d3 == data_word_i) begin
+      start_cnt = 1;
+      shift_by  = 3;
+    end
   end
 
   always @(posedge clk_40_i) begin
