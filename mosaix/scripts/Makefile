@@ -37,24 +37,24 @@ help: ## This help dialog.
 	done
 
 # Periphery pin placement; used in initial floorplaning trials
-../config/periphery/tmr-impl/config/pin_placement.tcl: ## Periphery pin placement; used in initial floorplaning trials
-	mkdir -p ../config/periphery/tmr-impl/config
-	python periphery_pin_locations.py ../config/periphery/tmr-impl/config/pin_placement.tcl
+../../periphery/config/periphery/tmr-impl/config/pin_placement.tcl: ## Periphery pin placement; used in initial floorplaning trials
+	mkdir -p ../../periphery/config/periphery/tmr-impl/config
+	python periphery_pin_locations.py ../../periphery/config/periphery/tmr-impl/config/pin_placement.tcl
 
-../vrf/verilog/physics_data_test.high.stimuli: ## Generate physics data stimuli
-	mkdir -p ../vrf/verilog
+../../periphery/vrf/verilog/physics_data_test.high.stimuli: ## Generate physics data stimuli
+	mkdir -p ../../periphery/vrf/verilog
 	python pixel_hit_generator.py pixel_hit.high high
-	python pixel_hit_matrix_injection.py pixel_hit.high ../vrf/verilog/physics_data_test.high.stimuli
+	python pixel_hit_matrix_injection.py pixel_hit.high ../../periphery/vrf/verilog/physics_data_test.high.stimuli
 	rm pixel_hit.high
 
-../vrf/verilog/physics_data_test.medium.stimuli: ## Generate physics data stimuli
-	mkdir -p ../vrf/verilog
+../../periphery/vrf/verilog/physics_data_test.medium.stimuli: ## Generate physics data stimuli
+	mkdir -p ../../periphery/vrf/verilog
 	python pixel_hit_generator.py pixel_hit.medium medium
-	python pixel_hit_matrix_injection.py pixel_hit.medium ../vrf/verilog/physics_data_test.medium.stimuli
+	python pixel_hit_matrix_injection.py pixel_hit.medium ../../periphery/vrf/verilog/physics_data_test.medium.stimuli
 	rm pixel_hit.medium
 
-../vrf/verilog/physics_data_test.low.stimuli: ## Generate physics data stimuli
-	mkdir -p ../vrf/verilog
+../../periphery/vrf/verilog/physics_data_test.low.stimuli: ## Generate physics data stimuli
+	mkdir -p ../../periphery/vrf/verilog
 	python pixel_hit_generator.py pixel_hit.low low
-	python pixel_hit_matrix_injection.py pixel_hit.low ../vrf/verilog/physics_data_test.low.stimuli
+	python pixel_hit_matrix_injection.py pixel_hit.low ../../periphery/vrf/verilog/physics_data_test.low.stimuli
 	rm pixel_hit.low

@@ -23,6 +23,7 @@ module slow_control_ti #(
 
         assign sc_if.wr = drv_wr_man;
         assign drv_rd_man = sc_if.rd;
+        assign drv_clk_wr = sc_if.clk;
 
         slow_control_man_enc drv_wr_man_enc(
             .clk_i(drv_clk_wr),
@@ -78,6 +79,31 @@ module slow_control_ti #(
         initial uvm_config_db #(virtual slow_control_monitor_bfm)::set(null, {PATH,"*"}, "mon_bfm", mon_bfm);
     end
 
+    if((!MANCHESTER_CODING_ENABLE)&IS_ACTIVE) begin:NRZ_ENCODED_DRIVER
+        //Driver
+        //TODO: if clock is removed then generate implement a simple CDR
+        slow_control_driver_bfm drv_bfm (
+            .clk_wr (sc_if.clk),
+            .clk_rd (sc_if.clk),
+            .wr     (sc_if.wr),
+            .rd     (sc_if.rd)
+        );
+
+        initial uvm_config_db #(virtual slow_control_driver_bfm)::set(null, {PATH,"*"}, "drv_bfm", drv_bfm);
+    end
+
+    if(!MANCHESTER_CODING_ENABLE) begin:NRZ_ENCODED_MONITOR
+        //Monitor
+        slow_control_monitor_bfm mon_bfm (
+            .clk_wr (sc_if.clk),
+            .clk_rd (sc_if.clk),
+            .wr     (sc_if.wr),
+            .rd     (sc_if.rd)
+        );
+
+        initial uvm_config_db #(virtual slow_control_monitor_bfm)::set(null, {PATH,"*"}, "mon_bfm", mon_bfm);
+    end
+
     //Config
     initial begin
         slow_control_agent_cfg cfg;
@@ -87,8 +113,6 @@ module slow_control_ti #(
         cfg.has_scoreboard = HAS_SCOREBOARD;
         cfg.reg_addr_width = REG_ADDR_WIDTH;
         cfg.reg_data_width = REG_DATA_WIDTH;
-        cfg.clk_freq_mhz = 2.5;
-        cfg.clk_jitter_ps = 200;
         uvm_config_db #(slow_control_agent_cfg)::set(null, {PATH,"*"}, "cfg", cfg);
     end
 

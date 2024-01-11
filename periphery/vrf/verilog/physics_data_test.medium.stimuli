@@ -1,0 +1,2040 @@
+// Automatically generated. Edit at your own risk.
+// integration id 0 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(0);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(0);
+num_pixel_hits[3].push_back(2);
+force    `PIX_INJ_PATH_RIGHT(126, 60) = 1;
+force    `PIX_INJ_PATH_RIGHT(343, 73) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_RIGHT(126, 60) = 0;
+force    `PIX_INJ_PATH_RIGHT(343, 73) = 0;
+// integration id 1 pile-up: 3
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(7);
+num_pixel_hits[1].push_back(3);
+num_pixel_hits[2].push_back(0);
+num_pixel_hits[3].push_back(3);
+force    `PIX_INJ_PATH_LEFT(124, 1) = 1;
+force    `PIX_INJ_PATH_LEFT(209, 5) = 1;
+force    `PIX_INJ_PATH_RIGHT(66, 6) = 1;
+force    `PIX_INJ_PATH_RIGHT(253, 8) = 1;
+force    `PIX_INJ_PATH_LEFT(150, 11) = 1;
+force    `PIX_INJ_PATH_LEFT(103, 13) = 1;
+force    `PIX_INJ_PATH_LEFT(363, 16) = 1;
+force    `PIX_INJ_PATH_LEFT(86, 27) = 1;
+force    `PIX_INJ_PATH_RIGHT(64, 32) = 1;
+force    `PIX_INJ_PATH_RIGHT(289, 35) = 1;
+force    `PIX_INJ_PATH_RIGHT(262, 57) = 1;
+force    `PIX_INJ_PATH_RIGHT(84, 62) = 1;
+force    `PIX_INJ_PATH_LEFT(317, 63) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(124, 1) = 0;
+force    `PIX_INJ_PATH_LEFT(209, 5) = 0;
+force    `PIX_INJ_PATH_RIGHT(66, 6) = 0;
+force    `PIX_INJ_PATH_RIGHT(253, 8) = 0;
+force    `PIX_INJ_PATH_LEFT(150, 11) = 0;
+force    `PIX_INJ_PATH_LEFT(103, 13) = 0;
+force    `PIX_INJ_PATH_LEFT(363, 16) = 0;
+force    `PIX_INJ_PATH_LEFT(86, 27) = 0;
+force    `PIX_INJ_PATH_RIGHT(64, 32) = 0;
+force    `PIX_INJ_PATH_RIGHT(289, 35) = 0;
+force    `PIX_INJ_PATH_RIGHT(262, 57) = 0;
+force    `PIX_INJ_PATH_RIGHT(84, 62) = 0;
+force    `PIX_INJ_PATH_LEFT(317, 63) = 0;
+// integration id 2 pile-up: 3
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(9);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(0);
+num_pixel_hits[3].push_back(0);
+force    `PIX_INJ_PATH_LEFT(371, 0) = 1;
+force    `PIX_INJ_PATH_LEFT(382, 7) = 1;
+force    `PIX_INJ_PATH_RIGHT(428, 8) = 1;
+force    `PIX_INJ_PATH_RIGHT(317, 10) = 1;
+force    `PIX_INJ_PATH_LEFT(349, 10) = 1;
+force    `PIX_INJ_PATH_LEFT(227, 12) = 1;
+force    `PIX_INJ_PATH_RIGHT(274, 12) = 1;
+force    `PIX_INJ_PATH_RIGHT(133, 16) = 1;
+force    `PIX_INJ_PATH_LEFT(395, 17) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(371, 0) = 0;
+force    `PIX_INJ_PATH_LEFT(382, 7) = 0;
+force    `PIX_INJ_PATH_RIGHT(428, 8) = 0;
+force    `PIX_INJ_PATH_RIGHT(317, 10) = 0;
+force    `PIX_INJ_PATH_LEFT(349, 10) = 0;
+force    `PIX_INJ_PATH_LEFT(227, 12) = 0;
+force    `PIX_INJ_PATH_RIGHT(274, 12) = 0;
+force    `PIX_INJ_PATH_RIGHT(133, 16) = 0;
+force    `PIX_INJ_PATH_LEFT(395, 17) = 0;
+// integration id 3 pile-up: 3
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(0);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(6);
+num_pixel_hits[3].push_back(0);
+force    `PIX_INJ_PATH_LEFT(217, 39) = 1;
+force    `PIX_INJ_PATH_LEFT(428, 42) = 1;
+force    `PIX_INJ_PATH_RIGHT(437, 43) = 1;
+force    `PIX_INJ_PATH_LEFT(63, 44) = 1;
+force    `PIX_INJ_PATH_RIGHT(61, 54) = 1;
+force    `PIX_INJ_PATH_RIGHT(258, 54) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(217, 39) = 0;
+force    `PIX_INJ_PATH_LEFT(428, 42) = 0;
+force    `PIX_INJ_PATH_RIGHT(437, 43) = 0;
+force    `PIX_INJ_PATH_LEFT(63, 44) = 0;
+force    `PIX_INJ_PATH_RIGHT(61, 54) = 0;
+force    `PIX_INJ_PATH_RIGHT(258, 54) = 0;
+// integration id 4 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(3);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(4);
+num_pixel_hits[3].push_back(0);
+force    `PIX_INJ_PATH_RIGHT(429, 1) = 1;
+force    `PIX_INJ_PATH_LEFT(31, 7) = 1;
+force    `PIX_INJ_PATH_RIGHT(128, 18) = 1;
+force    `PIX_INJ_PATH_LEFT(245, 41) = 1;
+force    `PIX_INJ_PATH_RIGHT(280, 47) = 1;
+force    `PIX_INJ_PATH_RIGHT(326, 52) = 1;
+force    `PIX_INJ_PATH_RIGHT(326, 56) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_RIGHT(429, 1) = 0;
+force    `PIX_INJ_PATH_LEFT(31, 7) = 0;
+force    `PIX_INJ_PATH_RIGHT(128, 18) = 0;
+force    `PIX_INJ_PATH_LEFT(245, 41) = 0;
+force    `PIX_INJ_PATH_RIGHT(280, 47) = 0;
+force    `PIX_INJ_PATH_RIGHT(326, 52) = 0;
+force    `PIX_INJ_PATH_RIGHT(326, 56) = 0;
+// integration id 5 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(6);
+num_pixel_hits[1].push_back(4);
+num_pixel_hits[2].push_back(0);
+num_pixel_hits[3].push_back(0);
+force    `PIX_INJ_PATH_LEFT(175, 1) = 1;
+force    `PIX_INJ_PATH_LEFT(148, 3) = 1;
+force    `PIX_INJ_PATH_RIGHT(400, 7) = 1;
+force    `PIX_INJ_PATH_LEFT(26, 15) = 1;
+force    `PIX_INJ_PATH_RIGHT(415, 15) = 1;
+force    `PIX_INJ_PATH_RIGHT(61, 17) = 1;
+force    `PIX_INJ_PATH_RIGHT(51, 24) = 1;
+force    `PIX_INJ_PATH_LEFT(13, 25) = 1;
+force    `PIX_INJ_PATH_RIGHT(22, 28) = 1;
+force    `PIX_INJ_PATH_LEFT(229, 37) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(175, 1) = 0;
+force    `PIX_INJ_PATH_LEFT(148, 3) = 0;
+force    `PIX_INJ_PATH_RIGHT(400, 7) = 0;
+force    `PIX_INJ_PATH_LEFT(26, 15) = 0;
+force    `PIX_INJ_PATH_RIGHT(415, 15) = 0;
+force    `PIX_INJ_PATH_RIGHT(61, 17) = 0;
+force    `PIX_INJ_PATH_RIGHT(51, 24) = 0;
+force    `PIX_INJ_PATH_LEFT(13, 25) = 0;
+force    `PIX_INJ_PATH_RIGHT(22, 28) = 0;
+force    `PIX_INJ_PATH_LEFT(229, 37) = 0;
+// integration id 6 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(3);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(0);
+num_pixel_hits[3].push_back(0);
+force    `PIX_INJ_PATH_LEFT(357, 5) = 1;
+force    `PIX_INJ_PATH_LEFT(56, 8) = 1;
+force    `PIX_INJ_PATH_LEFT(203, 10) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(357, 5) = 0;
+force    `PIX_INJ_PATH_LEFT(56, 8) = 0;
+force    `PIX_INJ_PATH_LEFT(203, 10) = 0;
+// integration id 7 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(0);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(3);
+num_pixel_hits[3].push_back(3);
+force    `PIX_INJ_PATH_RIGHT(240, 42) = 1;
+force    `PIX_INJ_PATH_LEFT(146, 44) = 1;
+force    `PIX_INJ_PATH_LEFT(415, 46) = 1;
+force    `PIX_INJ_PATH_RIGHT(263, 64) = 1;
+force    `PIX_INJ_PATH_RIGHT(85, 68) = 1;
+force    `PIX_INJ_PATH_LEFT(87, 74) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_RIGHT(240, 42) = 0;
+force    `PIX_INJ_PATH_LEFT(146, 44) = 0;
+force    `PIX_INJ_PATH_LEFT(415, 46) = 0;
+force    `PIX_INJ_PATH_RIGHT(263, 64) = 0;
+force    `PIX_INJ_PATH_RIGHT(85, 68) = 0;
+force    `PIX_INJ_PATH_LEFT(87, 74) = 0;
+// integration id 8 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(6);
+num_pixel_hits[1].push_back(3);
+num_pixel_hits[2].push_back(0);
+num_pixel_hits[3].push_back(0);
+force    `PIX_INJ_PATH_LEFT(207, 3) = 1;
+force    `PIX_INJ_PATH_LEFT(317, 5) = 1;
+force    `PIX_INJ_PATH_RIGHT(341, 7) = 1;
+force    `PIX_INJ_PATH_RIGHT(139, 13) = 1;
+force    `PIX_INJ_PATH_RIGHT(441, 13) = 1;
+force    `PIX_INJ_PATH_LEFT(18, 17) = 1;
+force    `PIX_INJ_PATH_RIGHT(352, 26) = 1;
+force    `PIX_INJ_PATH_RIGHT(125, 31) = 1;
+force    `PIX_INJ_PATH_LEFT(271, 36) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(207, 3) = 0;
+force    `PIX_INJ_PATH_LEFT(317, 5) = 0;
+force    `PIX_INJ_PATH_RIGHT(341, 7) = 0;
+force    `PIX_INJ_PATH_RIGHT(139, 13) = 0;
+force    `PIX_INJ_PATH_RIGHT(441, 13) = 0;
+force    `PIX_INJ_PATH_LEFT(18, 17) = 0;
+force    `PIX_INJ_PATH_RIGHT(352, 26) = 0;
+force    `PIX_INJ_PATH_RIGHT(125, 31) = 0;
+force    `PIX_INJ_PATH_LEFT(271, 36) = 0;
+// integration id 9 pile-up: 6
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(4);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(1);
+num_pixel_hits[3].push_back(25);
+force    `PIX_INJ_PATH_LEFT(378, 5) = 1;
+force    `PIX_INJ_PATH_RIGHT(431, 5) = 1;
+force    `PIX_INJ_PATH_RIGHT(380, 10) = 1;
+force    `PIX_INJ_PATH_RIGHT(34, 13) = 1;
+force    `PIX_INJ_PATH_LEFT(375, 48) = 1;
+force    `PIX_INJ_PATH_RIGHT(110, 57) = 1;
+force    `PIX_INJ_PATH_LEFT(236, 58) = 1;
+force    `PIX_INJ_PATH_LEFT(414, 58) = 1;
+force    `PIX_INJ_PATH_LEFT(427, 58) = 1;
+force    `PIX_INJ_PATH_LEFT(437, 58) = 1;
+force    `PIX_INJ_PATH_RIGHT(268, 59) = 1;
+force    `PIX_INJ_PATH_LEFT(392, 60) = 1;
+force    `PIX_INJ_PATH_RIGHT(296, 62) = 1;
+force    `PIX_INJ_PATH_LEFT(40, 63) = 1;
+force    `PIX_INJ_PATH_RIGHT(333, 63) = 1;
+force    `PIX_INJ_PATH_RIGHT(406, 63) = 1;
+force    `PIX_INJ_PATH_LEFT(437, 63) = 1;
+force    `PIX_INJ_PATH_LEFT(127, 68) = 1;
+force    `PIX_INJ_PATH_LEFT(232, 68) = 1;
+force    `PIX_INJ_PATH_LEFT(303, 69) = 1;
+force    `PIX_INJ_PATH_RIGHT(229, 71) = 1;
+force    `PIX_INJ_PATH_LEFT(210, 72) = 1;
+force    `PIX_INJ_PATH_RIGHT(126, 73) = 1;
+force    `PIX_INJ_PATH_RIGHT(204, 73) = 1;
+force    `PIX_INJ_PATH_LEFT(291, 73) = 1;
+force    `PIX_INJ_PATH_LEFT(12, 74) = 1;
+force    `PIX_INJ_PATH_LEFT(423, 74) = 1;
+force    `PIX_INJ_PATH_RIGHT(385, 75) = 1;
+force    `PIX_INJ_PATH_RIGHT(414, 76) = 1;
+force    `PIX_INJ_PATH_LEFT(89, 77) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(378, 5) = 0;
+force    `PIX_INJ_PATH_RIGHT(431, 5) = 0;
+force    `PIX_INJ_PATH_RIGHT(380, 10) = 0;
+force    `PIX_INJ_PATH_RIGHT(34, 13) = 0;
+force    `PIX_INJ_PATH_LEFT(375, 48) = 0;
+force    `PIX_INJ_PATH_RIGHT(110, 57) = 0;
+force    `PIX_INJ_PATH_LEFT(236, 58) = 0;
+force    `PIX_INJ_PATH_LEFT(414, 58) = 0;
+force    `PIX_INJ_PATH_LEFT(427, 58) = 0;
+force    `PIX_INJ_PATH_LEFT(437, 58) = 0;
+force    `PIX_INJ_PATH_RIGHT(268, 59) = 0;
+force    `PIX_INJ_PATH_LEFT(392, 60) = 0;
+force    `PIX_INJ_PATH_RIGHT(296, 62) = 0;
+force    `PIX_INJ_PATH_LEFT(40, 63) = 0;
+force    `PIX_INJ_PATH_RIGHT(333, 63) = 0;
+force    `PIX_INJ_PATH_RIGHT(406, 63) = 0;
+force    `PIX_INJ_PATH_LEFT(437, 63) = 0;
+force    `PIX_INJ_PATH_LEFT(127, 68) = 0;
+force    `PIX_INJ_PATH_LEFT(232, 68) = 0;
+force    `PIX_INJ_PATH_LEFT(303, 69) = 0;
+force    `PIX_INJ_PATH_RIGHT(229, 71) = 0;
+force    `PIX_INJ_PATH_LEFT(210, 72) = 0;
+force    `PIX_INJ_PATH_RIGHT(126, 73) = 0;
+force    `PIX_INJ_PATH_RIGHT(204, 73) = 0;
+force    `PIX_INJ_PATH_LEFT(291, 73) = 0;
+force    `PIX_INJ_PATH_LEFT(12, 74) = 0;
+force    `PIX_INJ_PATH_LEFT(423, 74) = 0;
+force    `PIX_INJ_PATH_RIGHT(385, 75) = 0;
+force    `PIX_INJ_PATH_RIGHT(414, 76) = 0;
+force    `PIX_INJ_PATH_LEFT(89, 77) = 0;
+// integration id 10 pile-up: 22
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(15);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(0);
+num_pixel_hits[3].push_back(3);
+force    `PIX_INJ_PATH_LEFT(264, 0) = 1;
+force    `PIX_INJ_PATH_RIGHT(211, 1) = 1;
+force    `PIX_INJ_PATH_LEFT(235, 3) = 1;
+force    `PIX_INJ_PATH_LEFT(140, 6) = 1;
+force    `PIX_INJ_PATH_LEFT(177, 6) = 1;
+force    `PIX_INJ_PATH_RIGHT(190, 7) = 1;
+force    `PIX_INJ_PATH_RIGHT(69, 9) = 1;
+force    `PIX_INJ_PATH_RIGHT(88, 9) = 1;
+force    `PIX_INJ_PATH_LEFT(361, 12) = 1;
+force    `PIX_INJ_PATH_RIGHT(97, 13) = 1;
+force    `PIX_INJ_PATH_LEFT(49, 14) = 1;
+force    `PIX_INJ_PATH_RIGHT(189, 15) = 1;
+force    `PIX_INJ_PATH_RIGHT(340, 17) = 1;
+force    `PIX_INJ_PATH_LEFT(81, 18) = 1;
+force    `PIX_INJ_PATH_RIGHT(259, 18) = 1;
+force    `PIX_INJ_PATH_RIGHT(342, 61) = 1;
+force    `PIX_INJ_PATH_LEFT(9, 66) = 1;
+force    `PIX_INJ_PATH_RIGHT(272, 67) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(264, 0) = 0;
+force    `PIX_INJ_PATH_RIGHT(211, 1) = 0;
+force    `PIX_INJ_PATH_LEFT(235, 3) = 0;
+force    `PIX_INJ_PATH_LEFT(140, 6) = 0;
+force    `PIX_INJ_PATH_LEFT(177, 6) = 0;
+force    `PIX_INJ_PATH_RIGHT(190, 7) = 0;
+force    `PIX_INJ_PATH_RIGHT(69, 9) = 0;
+force    `PIX_INJ_PATH_RIGHT(88, 9) = 0;
+force    `PIX_INJ_PATH_LEFT(361, 12) = 0;
+force    `PIX_INJ_PATH_RIGHT(97, 13) = 0;
+force    `PIX_INJ_PATH_LEFT(49, 14) = 0;
+force    `PIX_INJ_PATH_RIGHT(189, 15) = 0;
+force    `PIX_INJ_PATH_RIGHT(340, 17) = 0;
+force    `PIX_INJ_PATH_LEFT(81, 18) = 0;
+force    `PIX_INJ_PATH_RIGHT(259, 18) = 0;
+force    `PIX_INJ_PATH_RIGHT(342, 61) = 0;
+force    `PIX_INJ_PATH_LEFT(9, 66) = 0;
+force    `PIX_INJ_PATH_RIGHT(272, 67) = 0;
+// integration id 11 pile-up: 3
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(1);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(0);
+num_pixel_hits[3].push_back(3);
+force    `PIX_INJ_PATH_LEFT(203, 7) = 1;
+force    `PIX_INJ_PATH_LEFT(309, 67) = 1;
+force    `PIX_INJ_PATH_RIGHT(190, 73) = 1;
+force    `PIX_INJ_PATH_LEFT(251, 76) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(203, 7) = 0;
+force    `PIX_INJ_PATH_LEFT(309, 67) = 0;
+force    `PIX_INJ_PATH_RIGHT(190, 73) = 0;
+force    `PIX_INJ_PATH_LEFT(251, 76) = 0;
+// integration id 12 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(0);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(3);
+num_pixel_hits[3].push_back(1);
+force    `PIX_INJ_PATH_RIGHT(288, 40) = 1;
+force    `PIX_INJ_PATH_RIGHT(168, 50) = 1;
+force    `PIX_INJ_PATH_RIGHT(75, 52) = 1;
+force    `PIX_INJ_PATH_RIGHT(310, 73) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_RIGHT(288, 40) = 0;
+force    `PIX_INJ_PATH_RIGHT(168, 50) = 0;
+force    `PIX_INJ_PATH_RIGHT(75, 52) = 0;
+force    `PIX_INJ_PATH_RIGHT(310, 73) = 0;
+// integration id 13 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(0);
+num_pixel_hits[1].push_back(4);
+num_pixel_hits[2].push_back(1);
+num_pixel_hits[3].push_back(0);
+force    `PIX_INJ_PATH_RIGHT(406, 19) = 1;
+force    `PIX_INJ_PATH_RIGHT(310, 21) = 1;
+force    `PIX_INJ_PATH_LEFT(208, 31) = 1;
+force    `PIX_INJ_PATH_LEFT(367, 35) = 1;
+force    `PIX_INJ_PATH_RIGHT(39, 44) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_RIGHT(406, 19) = 0;
+force    `PIX_INJ_PATH_RIGHT(310, 21) = 0;
+force    `PIX_INJ_PATH_LEFT(208, 31) = 0;
+force    `PIX_INJ_PATH_LEFT(367, 35) = 0;
+force    `PIX_INJ_PATH_RIGHT(39, 44) = 0;
+// integration id 14 pile-up: 4
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(3);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(3);
+num_pixel_hits[3].push_back(6);
+force    `PIX_INJ_PATH_LEFT(186, 10) = 1;
+force    `PIX_INJ_PATH_RIGHT(198, 12) = 1;
+force    `PIX_INJ_PATH_LEFT(203, 15) = 1;
+force    `PIX_INJ_PATH_RIGHT(73, 48) = 1;
+force    `PIX_INJ_PATH_RIGHT(351, 52) = 1;
+force    `PIX_INJ_PATH_LEFT(145, 53) = 1;
+force    `PIX_INJ_PATH_RIGHT(187, 61) = 1;
+force    `PIX_INJ_PATH_LEFT(93, 65) = 1;
+force    `PIX_INJ_PATH_LEFT(48, 70) = 1;
+force    `PIX_INJ_PATH_RIGHT(69, 73) = 1;
+force    `PIX_INJ_PATH_LEFT(95, 76) = 1;
+force    `PIX_INJ_PATH_LEFT(313, 77) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(186, 10) = 0;
+force    `PIX_INJ_PATH_RIGHT(198, 12) = 0;
+force    `PIX_INJ_PATH_LEFT(203, 15) = 0;
+force    `PIX_INJ_PATH_RIGHT(73, 48) = 0;
+force    `PIX_INJ_PATH_RIGHT(351, 52) = 0;
+force    `PIX_INJ_PATH_LEFT(145, 53) = 0;
+force    `PIX_INJ_PATH_RIGHT(187, 61) = 0;
+force    `PIX_INJ_PATH_LEFT(93, 65) = 0;
+force    `PIX_INJ_PATH_LEFT(48, 70) = 0;
+force    `PIX_INJ_PATH_RIGHT(69, 73) = 0;
+force    `PIX_INJ_PATH_LEFT(95, 76) = 0;
+force    `PIX_INJ_PATH_LEFT(313, 77) = 0;
+// integration id 15 pile-up: 3
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(0);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(0);
+num_pixel_hits[3].push_back(6);
+force    `PIX_INJ_PATH_LEFT(418, 61) = 1;
+force    `PIX_INJ_PATH_LEFT(61, 62) = 1;
+force    `PIX_INJ_PATH_RIGHT(81, 65) = 1;
+force    `PIX_INJ_PATH_RIGHT(181, 71) = 1;
+force    `PIX_INJ_PATH_LEFT(207, 71) = 1;
+force    `PIX_INJ_PATH_RIGHT(427, 73) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(418, 61) = 0;
+force    `PIX_INJ_PATH_LEFT(61, 62) = 0;
+force    `PIX_INJ_PATH_RIGHT(81, 65) = 0;
+force    `PIX_INJ_PATH_RIGHT(181, 71) = 0;
+force    `PIX_INJ_PATH_LEFT(207, 71) = 0;
+force    `PIX_INJ_PATH_RIGHT(427, 73) = 0;
+// integration id 16 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(6);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(3);
+num_pixel_hits[3].push_back(0);
+force    `PIX_INJ_PATH_RIGHT(153, 3) = 1;
+force    `PIX_INJ_PATH_LEFT(131, 12) = 1;
+force    `PIX_INJ_PATH_LEFT(317, 12) = 1;
+force    `PIX_INJ_PATH_LEFT(205, 14) = 1;
+force    `PIX_INJ_PATH_LEFT(391, 14) = 1;
+force    `PIX_INJ_PATH_RIGHT(400, 17) = 1;
+force    `PIX_INJ_PATH_LEFT(189, 39) = 1;
+force    `PIX_INJ_PATH_LEFT(224, 41) = 1;
+force    `PIX_INJ_PATH_LEFT(166, 55) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_RIGHT(153, 3) = 0;
+force    `PIX_INJ_PATH_LEFT(131, 12) = 0;
+force    `PIX_INJ_PATH_LEFT(317, 12) = 0;
+force    `PIX_INJ_PATH_LEFT(205, 14) = 0;
+force    `PIX_INJ_PATH_LEFT(391, 14) = 0;
+force    `PIX_INJ_PATH_RIGHT(400, 17) = 0;
+force    `PIX_INJ_PATH_LEFT(189, 39) = 0;
+force    `PIX_INJ_PATH_LEFT(224, 41) = 0;
+force    `PIX_INJ_PATH_LEFT(166, 55) = 0;
+// integration id 17 pile-up: 6
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(10);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(0);
+num_pixel_hits[3].push_back(3);
+force    `PIX_INJ_PATH_RIGHT(22, 1) = 1;
+force    `PIX_INJ_PATH_LEFT(240, 2) = 1;
+force    `PIX_INJ_PATH_RIGHT(346, 2) = 1;
+force    `PIX_INJ_PATH_RIGHT(95, 5) = 1;
+force    `PIX_INJ_PATH_LEFT(188, 6) = 1;
+force    `PIX_INJ_PATH_LEFT(45, 8) = 1;
+force    `PIX_INJ_PATH_LEFT(77, 12) = 1;
+force    `PIX_INJ_PATH_RIGHT(402, 13) = 1;
+force    `PIX_INJ_PATH_LEFT(330, 16) = 1;
+force    `PIX_INJ_PATH_RIGHT(209, 17) = 1;
+force    `PIX_INJ_PATH_LEFT(312, 72) = 1;
+force    `PIX_INJ_PATH_LEFT(76, 73) = 1;
+force    `PIX_INJ_PATH_LEFT(179, 74) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_RIGHT(22, 1) = 0;
+force    `PIX_INJ_PATH_LEFT(240, 2) = 0;
+force    `PIX_INJ_PATH_RIGHT(346, 2) = 0;
+force    `PIX_INJ_PATH_RIGHT(95, 5) = 0;
+force    `PIX_INJ_PATH_LEFT(188, 6) = 0;
+force    `PIX_INJ_PATH_LEFT(45, 8) = 0;
+force    `PIX_INJ_PATH_LEFT(77, 12) = 0;
+force    `PIX_INJ_PATH_RIGHT(402, 13) = 0;
+force    `PIX_INJ_PATH_LEFT(330, 16) = 0;
+force    `PIX_INJ_PATH_RIGHT(209, 17) = 0;
+force    `PIX_INJ_PATH_LEFT(312, 72) = 0;
+force    `PIX_INJ_PATH_LEFT(76, 73) = 0;
+force    `PIX_INJ_PATH_LEFT(179, 74) = 0;
+// integration id 18 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(0);
+num_pixel_hits[1].push_back(1);
+num_pixel_hits[2].push_back(9);
+num_pixel_hits[3].push_back(10);
+force    `PIX_INJ_PATH_LEFT(137, 21) = 1;
+force    `PIX_INJ_PATH_RIGHT(83, 39) = 1;
+force    `PIX_INJ_PATH_RIGHT(339, 44) = 1;
+force    `PIX_INJ_PATH_LEFT(344, 44) = 1;
+force    `PIX_INJ_PATH_LEFT(340, 48) = 1;
+force    `PIX_INJ_PATH_LEFT(412, 49) = 1;
+force    `PIX_INJ_PATH_RIGHT(90, 50) = 1;
+force    `PIX_INJ_PATH_RIGHT(92, 50) = 1;
+force    `PIX_INJ_PATH_RIGHT(87, 53) = 1;
+force    `PIX_INJ_PATH_RIGHT(362, 55) = 1;
+force    `PIX_INJ_PATH_LEFT(344, 58) = 1;
+force    `PIX_INJ_PATH_RIGHT(427, 58) = 1;
+force    `PIX_INJ_PATH_RIGHT(67, 61) = 1;
+force    `PIX_INJ_PATH_RIGHT(145, 65) = 1;
+force    `PIX_INJ_PATH_RIGHT(321, 67) = 1;
+force    `PIX_INJ_PATH_RIGHT(104, 68) = 1;
+force    `PIX_INJ_PATH_LEFT(336, 70) = 1;
+force    `PIX_INJ_PATH_RIGHT(328, 73) = 1;
+force    `PIX_INJ_PATH_RIGHT(407, 73) = 1;
+force    `PIX_INJ_PATH_LEFT(61, 77) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(137, 21) = 0;
+force    `PIX_INJ_PATH_RIGHT(83, 39) = 0;
+force    `PIX_INJ_PATH_RIGHT(339, 44) = 0;
+force    `PIX_INJ_PATH_LEFT(344, 44) = 0;
+force    `PIX_INJ_PATH_LEFT(340, 48) = 0;
+force    `PIX_INJ_PATH_LEFT(412, 49) = 0;
+force    `PIX_INJ_PATH_RIGHT(90, 50) = 0;
+force    `PIX_INJ_PATH_RIGHT(92, 50) = 0;
+force    `PIX_INJ_PATH_RIGHT(87, 53) = 0;
+force    `PIX_INJ_PATH_RIGHT(362, 55) = 0;
+force    `PIX_INJ_PATH_LEFT(344, 58) = 0;
+force    `PIX_INJ_PATH_RIGHT(427, 58) = 0;
+force    `PIX_INJ_PATH_RIGHT(67, 61) = 0;
+force    `PIX_INJ_PATH_RIGHT(145, 65) = 0;
+force    `PIX_INJ_PATH_RIGHT(321, 67) = 0;
+force    `PIX_INJ_PATH_RIGHT(104, 68) = 0;
+force    `PIX_INJ_PATH_LEFT(336, 70) = 0;
+force    `PIX_INJ_PATH_RIGHT(328, 73) = 0;
+force    `PIX_INJ_PATH_RIGHT(407, 73) = 0;
+force    `PIX_INJ_PATH_LEFT(61, 77) = 0;
+// integration id 19 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(0);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(3);
+num_pixel_hits[3].push_back(3);
+force    `PIX_INJ_PATH_RIGHT(49, 42) = 1;
+force    `PIX_INJ_PATH_RIGHT(68, 50) = 1;
+force    `PIX_INJ_PATH_RIGHT(296, 51) = 1;
+force    `PIX_INJ_PATH_RIGHT(428, 61) = 1;
+force    `PIX_INJ_PATH_RIGHT(64, 67) = 1;
+force    `PIX_INJ_PATH_LEFT(76, 72) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_RIGHT(49, 42) = 0;
+force    `PIX_INJ_PATH_RIGHT(68, 50) = 0;
+force    `PIX_INJ_PATH_RIGHT(296, 51) = 0;
+force    `PIX_INJ_PATH_RIGHT(428, 61) = 0;
+force    `PIX_INJ_PATH_RIGHT(64, 67) = 0;
+force    `PIX_INJ_PATH_LEFT(76, 72) = 0;
+// integration id 20 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(3);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(0);
+num_pixel_hits[3].push_back(1);
+force    `PIX_INJ_PATH_LEFT(28, 0) = 1;
+force    `PIX_INJ_PATH_RIGHT(366, 10) = 1;
+force    `PIX_INJ_PATH_LEFT(26, 12) = 1;
+force    `PIX_INJ_PATH_LEFT(309, 69) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(28, 0) = 0;
+force    `PIX_INJ_PATH_RIGHT(366, 10) = 0;
+force    `PIX_INJ_PATH_LEFT(26, 12) = 0;
+force    `PIX_INJ_PATH_LEFT(309, 69) = 0;
+// integration id 21 pile-up: 3
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(19);
+num_pixel_hits[1].push_back(22);
+num_pixel_hits[2].push_back(0);
+num_pixel_hits[3].push_back(0);
+force    `PIX_INJ_PATH_LEFT(277, 0) = 1;
+force    `PIX_INJ_PATH_LEFT(111, 2) = 1;
+force    `PIX_INJ_PATH_LEFT(360, 2) = 1;
+force    `PIX_INJ_PATH_RIGHT(48, 4) = 1;
+force    `PIX_INJ_PATH_RIGHT(88, 4) = 1;
+force    `PIX_INJ_PATH_RIGHT(213, 5) = 1;
+force    `PIX_INJ_PATH_RIGHT(285, 5) = 1;
+force    `PIX_INJ_PATH_LEFT(203, 6) = 1;
+force    `PIX_INJ_PATH_RIGHT(281, 7) = 1;
+force    `PIX_INJ_PATH_RIGHT(376, 7) = 1;
+force    `PIX_INJ_PATH_LEFT(363, 9) = 1;
+force    `PIX_INJ_PATH_LEFT(23, 10) = 1;
+force    `PIX_INJ_PATH_LEFT(112, 10) = 1;
+force    `PIX_INJ_PATH_LEFT(124, 11) = 1;
+force    `PIX_INJ_PATH_RIGHT(155, 11) = 1;
+force    `PIX_INJ_PATH_RIGHT(192, 11) = 1;
+force    `PIX_INJ_PATH_RIGHT(335, 13) = 1;
+force    `PIX_INJ_PATH_RIGHT(46, 15) = 1;
+force    `PIX_INJ_PATH_RIGHT(395, 18) = 1;
+force    `PIX_INJ_PATH_RIGHT(276, 19) = 1;
+force    `PIX_INJ_PATH_LEFT(346, 19) = 1;
+force    `PIX_INJ_PATH_LEFT(408, 20) = 1;
+force    `PIX_INJ_PATH_LEFT(141, 22) = 1;
+force    `PIX_INJ_PATH_RIGHT(45, 23) = 1;
+force    `PIX_INJ_PATH_RIGHT(142, 23) = 1;
+force    `PIX_INJ_PATH_RIGHT(170, 24) = 1;
+force    `PIX_INJ_PATH_LEFT(232, 25) = 1;
+force    `PIX_INJ_PATH_RIGHT(378, 25) = 1;
+force    `PIX_INJ_PATH_RIGHT(157, 26) = 1;
+force    `PIX_INJ_PATH_LEFT(210, 26) = 1;
+force    `PIX_INJ_PATH_LEFT(296, 26) = 1;
+force    `PIX_INJ_PATH_LEFT(79, 27) = 1;
+force    `PIX_INJ_PATH_LEFT(44, 28) = 1;
+force    `PIX_INJ_PATH_RIGHT(103, 28) = 1;
+force    `PIX_INJ_PATH_RIGHT(39, 29) = 1;
+force    `PIX_INJ_PATH_LEFT(360, 30) = 1;
+force    `PIX_INJ_PATH_LEFT(74, 32) = 1;
+force    `PIX_INJ_PATH_RIGHT(137, 34) = 1;
+force    `PIX_INJ_PATH_RIGHT(7, 36) = 1;
+force    `PIX_INJ_PATH_RIGHT(42, 37) = 1;
+force    `PIX_INJ_PATH_LEFT(242, 37) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(277, 0) = 0;
+force    `PIX_INJ_PATH_LEFT(111, 2) = 0;
+force    `PIX_INJ_PATH_LEFT(360, 2) = 0;
+force    `PIX_INJ_PATH_RIGHT(48, 4) = 0;
+force    `PIX_INJ_PATH_RIGHT(88, 4) = 0;
+force    `PIX_INJ_PATH_RIGHT(213, 5) = 0;
+force    `PIX_INJ_PATH_RIGHT(285, 5) = 0;
+force    `PIX_INJ_PATH_LEFT(203, 6) = 0;
+force    `PIX_INJ_PATH_RIGHT(281, 7) = 0;
+force    `PIX_INJ_PATH_RIGHT(376, 7) = 0;
+force    `PIX_INJ_PATH_LEFT(363, 9) = 0;
+force    `PIX_INJ_PATH_LEFT(23, 10) = 0;
+force    `PIX_INJ_PATH_LEFT(112, 10) = 0;
+force    `PIX_INJ_PATH_LEFT(124, 11) = 0;
+force    `PIX_INJ_PATH_RIGHT(155, 11) = 0;
+force    `PIX_INJ_PATH_RIGHT(192, 11) = 0;
+force    `PIX_INJ_PATH_RIGHT(335, 13) = 0;
+force    `PIX_INJ_PATH_RIGHT(46, 15) = 0;
+force    `PIX_INJ_PATH_RIGHT(395, 18) = 0;
+force    `PIX_INJ_PATH_RIGHT(276, 19) = 0;
+force    `PIX_INJ_PATH_LEFT(346, 19) = 0;
+force    `PIX_INJ_PATH_LEFT(408, 20) = 0;
+force    `PIX_INJ_PATH_LEFT(141, 22) = 0;
+force    `PIX_INJ_PATH_RIGHT(45, 23) = 0;
+force    `PIX_INJ_PATH_RIGHT(142, 23) = 0;
+force    `PIX_INJ_PATH_RIGHT(170, 24) = 0;
+force    `PIX_INJ_PATH_LEFT(232, 25) = 0;
+force    `PIX_INJ_PATH_RIGHT(378, 25) = 0;
+force    `PIX_INJ_PATH_RIGHT(157, 26) = 0;
+force    `PIX_INJ_PATH_LEFT(210, 26) = 0;
+force    `PIX_INJ_PATH_LEFT(296, 26) = 0;
+force    `PIX_INJ_PATH_LEFT(79, 27) = 0;
+force    `PIX_INJ_PATH_LEFT(44, 28) = 0;
+force    `PIX_INJ_PATH_RIGHT(103, 28) = 0;
+force    `PIX_INJ_PATH_RIGHT(39, 29) = 0;
+force    `PIX_INJ_PATH_LEFT(360, 30) = 0;
+force    `PIX_INJ_PATH_LEFT(74, 32) = 0;
+force    `PIX_INJ_PATH_RIGHT(137, 34) = 0;
+force    `PIX_INJ_PATH_RIGHT(7, 36) = 0;
+force    `PIX_INJ_PATH_RIGHT(42, 37) = 0;
+force    `PIX_INJ_PATH_LEFT(242, 37) = 0;
+// integration id 22 pile-up: 3
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(4);
+num_pixel_hits[1].push_back(2);
+num_pixel_hits[2].push_back(19);
+num_pixel_hits[3].push_back(9);
+force    `PIX_INJ_PATH_RIGHT(197, 12) = 1;
+force    `PIX_INJ_PATH_RIGHT(404, 14) = 1;
+force    `PIX_INJ_PATH_RIGHT(27, 15) = 1;
+force    `PIX_INJ_PATH_LEFT(4, 16) = 1;
+force    `PIX_INJ_PATH_RIGHT(407, 22) = 1;
+force    `PIX_INJ_PATH_LEFT(84, 31) = 1;
+force    `PIX_INJ_PATH_LEFT(29, 38) = 1;
+force    `PIX_INJ_PATH_RIGHT(169, 38) = 1;
+force    `PIX_INJ_PATH_RIGHT(211, 39) = 1;
+force    `PIX_INJ_PATH_RIGHT(333, 39) = 1;
+force    `PIX_INJ_PATH_RIGHT(108, 40) = 1;
+force    `PIX_INJ_PATH_LEFT(237, 40) = 1;
+force    `PIX_INJ_PATH_RIGHT(300, 45) = 1;
+force    `PIX_INJ_PATH_RIGHT(152, 46) = 1;
+force    `PIX_INJ_PATH_LEFT(16, 48) = 1;
+force    `PIX_INJ_PATH_LEFT(113, 49) = 1;
+force    `PIX_INJ_PATH_RIGHT(234, 49) = 1;
+force    `PIX_INJ_PATH_RIGHT(286, 49) = 1;
+force    `PIX_INJ_PATH_RIGHT(22, 50) = 1;
+force    `PIX_INJ_PATH_RIGHT(233, 51) = 1;
+force    `PIX_INJ_PATH_RIGHT(26, 52) = 1;
+force    `PIX_INJ_PATH_LEFT(310, 52) = 1;
+force    `PIX_INJ_PATH_LEFT(109, 53) = 1;
+force    `PIX_INJ_PATH_LEFT(60, 54) = 1;
+force    `PIX_INJ_PATH_LEFT(221, 55) = 1;
+force    `PIX_INJ_PATH_LEFT(283, 57) = 1;
+force    `PIX_INJ_PATH_LEFT(79, 64) = 1;
+force    `PIX_INJ_PATH_RIGHT(275, 65) = 1;
+force    `PIX_INJ_PATH_LEFT(110, 66) = 1;
+force    `PIX_INJ_PATH_LEFT(3, 68) = 1;
+force    `PIX_INJ_PATH_RIGHT(252, 70) = 1;
+force    `PIX_INJ_PATH_LEFT(33, 74) = 1;
+force    `PIX_INJ_PATH_LEFT(290, 74) = 1;
+force    `PIX_INJ_PATH_RIGHT(34, 76) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_RIGHT(197, 12) = 0;
+force    `PIX_INJ_PATH_RIGHT(404, 14) = 0;
+force    `PIX_INJ_PATH_RIGHT(27, 15) = 0;
+force    `PIX_INJ_PATH_LEFT(4, 16) = 0;
+force    `PIX_INJ_PATH_RIGHT(407, 22) = 0;
+force    `PIX_INJ_PATH_LEFT(84, 31) = 0;
+force    `PIX_INJ_PATH_LEFT(29, 38) = 0;
+force    `PIX_INJ_PATH_RIGHT(169, 38) = 0;
+force    `PIX_INJ_PATH_RIGHT(211, 39) = 0;
+force    `PIX_INJ_PATH_RIGHT(333, 39) = 0;
+force    `PIX_INJ_PATH_RIGHT(108, 40) = 0;
+force    `PIX_INJ_PATH_LEFT(237, 40) = 0;
+force    `PIX_INJ_PATH_RIGHT(300, 45) = 0;
+force    `PIX_INJ_PATH_RIGHT(152, 46) = 0;
+force    `PIX_INJ_PATH_LEFT(16, 48) = 0;
+force    `PIX_INJ_PATH_LEFT(113, 49) = 0;
+force    `PIX_INJ_PATH_RIGHT(234, 49) = 0;
+force    `PIX_INJ_PATH_RIGHT(286, 49) = 0;
+force    `PIX_INJ_PATH_RIGHT(22, 50) = 0;
+force    `PIX_INJ_PATH_RIGHT(233, 51) = 0;
+force    `PIX_INJ_PATH_RIGHT(26, 52) = 0;
+force    `PIX_INJ_PATH_LEFT(310, 52) = 0;
+force    `PIX_INJ_PATH_LEFT(109, 53) = 0;
+force    `PIX_INJ_PATH_LEFT(60, 54) = 0;
+force    `PIX_INJ_PATH_LEFT(221, 55) = 0;
+force    `PIX_INJ_PATH_LEFT(283, 57) = 0;
+force    `PIX_INJ_PATH_LEFT(79, 64) = 0;
+force    `PIX_INJ_PATH_RIGHT(275, 65) = 0;
+force    `PIX_INJ_PATH_LEFT(110, 66) = 0;
+force    `PIX_INJ_PATH_LEFT(3, 68) = 0;
+force    `PIX_INJ_PATH_RIGHT(252, 70) = 0;
+force    `PIX_INJ_PATH_LEFT(33, 74) = 0;
+force    `PIX_INJ_PATH_LEFT(290, 74) = 0;
+force    `PIX_INJ_PATH_RIGHT(34, 76) = 0;
+// integration id 23 pile-up: 10
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(0);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(0);
+num_pixel_hits[3].push_back(0);
+`FRAME_PULSE_NEGEDGE
+// integration id 24 pile-up: 1
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(12);
+num_pixel_hits[1].push_back(12);
+num_pixel_hits[2].push_back(10);
+num_pixel_hits[3].push_back(0);
+force    `PIX_INJ_PATH_RIGHT(49, 0) = 1;
+force    `PIX_INJ_PATH_LEFT(65, 6) = 1;
+force    `PIX_INJ_PATH_RIGHT(358, 6) = 1;
+force    `PIX_INJ_PATH_LEFT(189, 7) = 1;
+force    `PIX_INJ_PATH_RIGHT(196, 8) = 1;
+force    `PIX_INJ_PATH_LEFT(122, 10) = 1;
+force    `PIX_INJ_PATH_RIGHT(422, 10) = 1;
+force    `PIX_INJ_PATH_RIGHT(300, 12) = 1;
+force    `PIX_INJ_PATH_LEFT(322, 13) = 1;
+force    `PIX_INJ_PATH_RIGHT(77, 15) = 1;
+force    `PIX_INJ_PATH_RIGHT(224, 16) = 1;
+force    `PIX_INJ_PATH_LEFT(202, 17) = 1;
+force    `PIX_INJ_PATH_LEFT(137, 19) = 1;
+force    `PIX_INJ_PATH_LEFT(423, 20) = 1;
+force    `PIX_INJ_PATH_RIGHT(204, 22) = 1;
+force    `PIX_INJ_PATH_LEFT(202, 24) = 1;
+force    `PIX_INJ_PATH_RIGHT(337, 25) = 1;
+force    `PIX_INJ_PATH_LEFT(341, 29) = 1;
+force    `PIX_INJ_PATH_LEFT(94, 32) = 1;
+force    `PIX_INJ_PATH_RIGHT(107, 33) = 1;
+force    `PIX_INJ_PATH_LEFT(33, 34) = 1;
+force    `PIX_INJ_PATH_RIGHT(42, 34) = 1;
+force    `PIX_INJ_PATH_LEFT(213, 35) = 1;
+force    `PIX_INJ_PATH_LEFT(260, 37) = 1;
+force    `PIX_INJ_PATH_RIGHT(391, 38) = 1;
+force    `PIX_INJ_PATH_LEFT(39, 39) = 1;
+force    `PIX_INJ_PATH_RIGHT(61, 39) = 1;
+force    `PIX_INJ_PATH_LEFT(50, 44) = 1;
+force    `PIX_INJ_PATH_RIGHT(215, 48) = 1;
+force    `PIX_INJ_PATH_LEFT(347, 48) = 1;
+force    `PIX_INJ_PATH_LEFT(28, 49) = 1;
+force    `PIX_INJ_PATH_RIGHT(162, 50) = 1;
+force    `PIX_INJ_PATH_LEFT(145, 51) = 1;
+force    `PIX_INJ_PATH_LEFT(403, 51) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_RIGHT(49, 0) = 0;
+force    `PIX_INJ_PATH_LEFT(65, 6) = 0;
+force    `PIX_INJ_PATH_RIGHT(358, 6) = 0;
+force    `PIX_INJ_PATH_LEFT(189, 7) = 0;
+force    `PIX_INJ_PATH_RIGHT(196, 8) = 0;
+force    `PIX_INJ_PATH_LEFT(122, 10) = 0;
+force    `PIX_INJ_PATH_RIGHT(422, 10) = 0;
+force    `PIX_INJ_PATH_RIGHT(300, 12) = 0;
+force    `PIX_INJ_PATH_LEFT(322, 13) = 0;
+force    `PIX_INJ_PATH_RIGHT(77, 15) = 0;
+force    `PIX_INJ_PATH_RIGHT(224, 16) = 0;
+force    `PIX_INJ_PATH_LEFT(202, 17) = 0;
+force    `PIX_INJ_PATH_LEFT(137, 19) = 0;
+force    `PIX_INJ_PATH_LEFT(423, 20) = 0;
+force    `PIX_INJ_PATH_RIGHT(204, 22) = 0;
+force    `PIX_INJ_PATH_LEFT(202, 24) = 0;
+force    `PIX_INJ_PATH_RIGHT(337, 25) = 0;
+force    `PIX_INJ_PATH_LEFT(341, 29) = 0;
+force    `PIX_INJ_PATH_LEFT(94, 32) = 0;
+force    `PIX_INJ_PATH_RIGHT(107, 33) = 0;
+force    `PIX_INJ_PATH_LEFT(33, 34) = 0;
+force    `PIX_INJ_PATH_RIGHT(42, 34) = 0;
+force    `PIX_INJ_PATH_LEFT(213, 35) = 0;
+force    `PIX_INJ_PATH_LEFT(260, 37) = 0;
+force    `PIX_INJ_PATH_RIGHT(391, 38) = 0;
+force    `PIX_INJ_PATH_LEFT(39, 39) = 0;
+force    `PIX_INJ_PATH_RIGHT(61, 39) = 0;
+force    `PIX_INJ_PATH_LEFT(50, 44) = 0;
+force    `PIX_INJ_PATH_RIGHT(215, 48) = 0;
+force    `PIX_INJ_PATH_LEFT(347, 48) = 0;
+force    `PIX_INJ_PATH_LEFT(28, 49) = 0;
+force    `PIX_INJ_PATH_RIGHT(162, 50) = 0;
+force    `PIX_INJ_PATH_LEFT(145, 51) = 0;
+force    `PIX_INJ_PATH_LEFT(403, 51) = 0;
+// integration id 25 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(0);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(0);
+num_pixel_hits[3].push_back(4);
+force    `PIX_INJ_PATH_RIGHT(311, 60) = 1;
+force    `PIX_INJ_PATH_LEFT(247, 66) = 1;
+force    `PIX_INJ_PATH_RIGHT(244, 74) = 1;
+force    `PIX_INJ_PATH_RIGHT(125, 76) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_RIGHT(311, 60) = 0;
+force    `PIX_INJ_PATH_LEFT(247, 66) = 0;
+force    `PIX_INJ_PATH_RIGHT(244, 74) = 0;
+force    `PIX_INJ_PATH_RIGHT(125, 76) = 0;
+// integration id 26 pile-up: 7
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(3);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(3);
+num_pixel_hits[3].push_back(3);
+force    `PIX_INJ_PATH_LEFT(191, 4) = 1;
+force    `PIX_INJ_PATH_RIGHT(113, 12) = 1;
+force    `PIX_INJ_PATH_RIGHT(418, 12) = 1;
+force    `PIX_INJ_PATH_RIGHT(171, 47) = 1;
+force    `PIX_INJ_PATH_LEFT(91, 53) = 1;
+force    `PIX_INJ_PATH_LEFT(79, 56) = 1;
+force    `PIX_INJ_PATH_RIGHT(92, 63) = 1;
+force    `PIX_INJ_PATH_LEFT(442, 74) = 1;
+force    `PIX_INJ_PATH_LEFT(57, 76) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(191, 4) = 0;
+force    `PIX_INJ_PATH_RIGHT(113, 12) = 0;
+force    `PIX_INJ_PATH_RIGHT(418, 12) = 0;
+force    `PIX_INJ_PATH_RIGHT(171, 47) = 0;
+force    `PIX_INJ_PATH_LEFT(91, 53) = 0;
+force    `PIX_INJ_PATH_LEFT(79, 56) = 0;
+force    `PIX_INJ_PATH_RIGHT(92, 63) = 0;
+force    `PIX_INJ_PATH_LEFT(442, 74) = 0;
+force    `PIX_INJ_PATH_LEFT(57, 76) = 0;
+// integration id 27 pile-up: 7
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(0);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(3);
+num_pixel_hits[3].push_back(3);
+force    `PIX_INJ_PATH_RIGHT(299, 46) = 1;
+force    `PIX_INJ_PATH_LEFT(131, 51) = 1;
+force    `PIX_INJ_PATH_LEFT(162, 55) = 1;
+force    `PIX_INJ_PATH_RIGHT(354, 57) = 1;
+force    `PIX_INJ_PATH_LEFT(10, 71) = 1;
+force    `PIX_INJ_PATH_LEFT(403, 75) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_RIGHT(299, 46) = 0;
+force    `PIX_INJ_PATH_LEFT(131, 51) = 0;
+force    `PIX_INJ_PATH_LEFT(162, 55) = 0;
+force    `PIX_INJ_PATH_RIGHT(354, 57) = 0;
+force    `PIX_INJ_PATH_LEFT(10, 71) = 0;
+force    `PIX_INJ_PATH_LEFT(403, 75) = 0;
+// integration id 28 pile-up: 1
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(0);
+num_pixel_hits[1].push_back(3);
+num_pixel_hits[2].push_back(0);
+num_pixel_hits[3].push_back(0);
+force    `PIX_INJ_PATH_LEFT(183, 23) = 1;
+force    `PIX_INJ_PATH_LEFT(380, 31) = 1;
+force    `PIX_INJ_PATH_RIGHT(298, 37) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(183, 23) = 0;
+force    `PIX_INJ_PATH_LEFT(380, 31) = 0;
+force    `PIX_INJ_PATH_RIGHT(298, 37) = 0;
+// integration id 29 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(3);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(1);
+num_pixel_hits[3].push_back(3);
+force    `PIX_INJ_PATH_LEFT(327, 2) = 1;
+force    `PIX_INJ_PATH_LEFT(175, 15) = 1;
+force    `PIX_INJ_PATH_LEFT(240, 16) = 1;
+force    `PIX_INJ_PATH_LEFT(296, 45) = 1;
+force    `PIX_INJ_PATH_RIGHT(118, 62) = 1;
+force    `PIX_INJ_PATH_LEFT(431, 75) = 1;
+force    `PIX_INJ_PATH_RIGHT(118, 76) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(327, 2) = 0;
+force    `PIX_INJ_PATH_LEFT(175, 15) = 0;
+force    `PIX_INJ_PATH_LEFT(240, 16) = 0;
+force    `PIX_INJ_PATH_LEFT(296, 45) = 0;
+force    `PIX_INJ_PATH_RIGHT(118, 62) = 0;
+force    `PIX_INJ_PATH_LEFT(431, 75) = 0;
+force    `PIX_INJ_PATH_RIGHT(118, 76) = 0;
+// integration id 30 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(0);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(3);
+num_pixel_hits[3].push_back(3);
+force    `PIX_INJ_PATH_LEFT(104, 45) = 1;
+force    `PIX_INJ_PATH_LEFT(115, 50) = 1;
+force    `PIX_INJ_PATH_LEFT(385, 52) = 1;
+force    `PIX_INJ_PATH_LEFT(252, 59) = 1;
+force    `PIX_INJ_PATH_LEFT(392, 72) = 1;
+force    `PIX_INJ_PATH_RIGHT(407, 74) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(104, 45) = 0;
+force    `PIX_INJ_PATH_LEFT(115, 50) = 0;
+force    `PIX_INJ_PATH_LEFT(385, 52) = 0;
+force    `PIX_INJ_PATH_LEFT(252, 59) = 0;
+force    `PIX_INJ_PATH_LEFT(392, 72) = 0;
+force    `PIX_INJ_PATH_RIGHT(407, 74) = 0;
+// integration id 31 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(0);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(0);
+num_pixel_hits[3].push_back(6);
+force    `PIX_INJ_PATH_LEFT(264, 64) = 1;
+force    `PIX_INJ_PATH_LEFT(220, 66) = 1;
+force    `PIX_INJ_PATH_LEFT(273, 69) = 1;
+force    `PIX_INJ_PATH_RIGHT(437, 72) = 1;
+force    `PIX_INJ_PATH_LEFT(250, 73) = 1;
+force    `PIX_INJ_PATH_LEFT(340, 73) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(264, 64) = 0;
+force    `PIX_INJ_PATH_LEFT(220, 66) = 0;
+force    `PIX_INJ_PATH_LEFT(273, 69) = 0;
+force    `PIX_INJ_PATH_RIGHT(437, 72) = 0;
+force    `PIX_INJ_PATH_LEFT(250, 73) = 0;
+force    `PIX_INJ_PATH_LEFT(340, 73) = 0;
+// integration id 32 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(3);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(6);
+num_pixel_hits[3].push_back(0);
+force    `PIX_INJ_PATH_RIGHT(241, 3) = 1;
+force    `PIX_INJ_PATH_LEFT(410, 8) = 1;
+force    `PIX_INJ_PATH_RIGHT(269, 9) = 1;
+force    `PIX_INJ_PATH_RIGHT(202, 38) = 1;
+force    `PIX_INJ_PATH_RIGHT(38, 39) = 1;
+force    `PIX_INJ_PATH_RIGHT(368, 40) = 1;
+force    `PIX_INJ_PATH_RIGHT(3, 43) = 1;
+force    `PIX_INJ_PATH_LEFT(75, 47) = 1;
+force    `PIX_INJ_PATH_LEFT(46, 56) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_RIGHT(241, 3) = 0;
+force    `PIX_INJ_PATH_LEFT(410, 8) = 0;
+force    `PIX_INJ_PATH_RIGHT(269, 9) = 0;
+force    `PIX_INJ_PATH_RIGHT(202, 38) = 0;
+force    `PIX_INJ_PATH_RIGHT(38, 39) = 0;
+force    `PIX_INJ_PATH_RIGHT(368, 40) = 0;
+force    `PIX_INJ_PATH_RIGHT(3, 43) = 0;
+force    `PIX_INJ_PATH_LEFT(75, 47) = 0;
+force    `PIX_INJ_PATH_LEFT(46, 56) = 0;
+// integration id 33 pile-up: 3
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(0);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(0);
+num_pixel_hits[3].push_back(0);
+`FRAME_PULSE_NEGEDGE
+// integration id 34 pile-up: 3
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(4);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(0);
+num_pixel_hits[3].push_back(0);
+force    `PIX_INJ_PATH_LEFT(40, 6) = 1;
+force    `PIX_INJ_PATH_RIGHT(119, 9) = 1;
+force    `PIX_INJ_PATH_RIGHT(45, 14) = 1;
+force    `PIX_INJ_PATH_RIGHT(265, 17) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(40, 6) = 0;
+force    `PIX_INJ_PATH_RIGHT(119, 9) = 0;
+force    `PIX_INJ_PATH_RIGHT(45, 14) = 0;
+force    `PIX_INJ_PATH_RIGHT(265, 17) = 0;
+// integration id 35 pile-up: 3
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(1);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(0);
+num_pixel_hits[3].push_back(0);
+force    `PIX_INJ_PATH_LEFT(408, 6) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(408, 6) = 0;
+// integration id 36 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(7);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(3);
+num_pixel_hits[3].push_back(1);
+force    `PIX_INJ_PATH_LEFT(196, 0) = 1;
+force    `PIX_INJ_PATH_LEFT(242, 5) = 1;
+force    `PIX_INJ_PATH_RIGHT(98, 6) = 1;
+force    `PIX_INJ_PATH_RIGHT(291, 6) = 1;
+force    `PIX_INJ_PATH_RIGHT(43, 9) = 1;
+force    `PIX_INJ_PATH_LEFT(305, 16) = 1;
+force    `PIX_INJ_PATH_LEFT(377, 18) = 1;
+force    `PIX_INJ_PATH_RIGHT(397, 40) = 1;
+force    `PIX_INJ_PATH_LEFT(231, 42) = 1;
+force    `PIX_INJ_PATH_RIGHT(431, 49) = 1;
+force    `PIX_INJ_PATH_LEFT(397, 71) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(196, 0) = 0;
+force    `PIX_INJ_PATH_LEFT(242, 5) = 0;
+force    `PIX_INJ_PATH_RIGHT(98, 6) = 0;
+force    `PIX_INJ_PATH_RIGHT(291, 6) = 0;
+force    `PIX_INJ_PATH_RIGHT(43, 9) = 0;
+force    `PIX_INJ_PATH_LEFT(305, 16) = 0;
+force    `PIX_INJ_PATH_LEFT(377, 18) = 0;
+force    `PIX_INJ_PATH_RIGHT(397, 40) = 0;
+force    `PIX_INJ_PATH_LEFT(231, 42) = 0;
+force    `PIX_INJ_PATH_RIGHT(431, 49) = 0;
+force    `PIX_INJ_PATH_LEFT(397, 71) = 0;
+// integration id 37 pile-up: 7
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(0);
+num_pixel_hits[1].push_back(4);
+num_pixel_hits[2].push_back(0);
+num_pixel_hits[3].push_back(0);
+force    `PIX_INJ_PATH_RIGHT(41, 19) = 1;
+force    `PIX_INJ_PATH_LEFT(116, 21) = 1;
+force    `PIX_INJ_PATH_LEFT(222, 23) = 1;
+force    `PIX_INJ_PATH_RIGHT(225, 25) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_RIGHT(41, 19) = 0;
+force    `PIX_INJ_PATH_LEFT(116, 21) = 0;
+force    `PIX_INJ_PATH_LEFT(222, 23) = 0;
+force    `PIX_INJ_PATH_RIGHT(225, 25) = 0;
+// integration id 38 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(3);
+num_pixel_hits[1].push_back(1);
+num_pixel_hits[2].push_back(6);
+num_pixel_hits[3].push_back(9);
+force    `PIX_INJ_PATH_LEFT(7, 10) = 1;
+force    `PIX_INJ_PATH_LEFT(273, 14) = 1;
+force    `PIX_INJ_PATH_RIGHT(340, 15) = 1;
+force    `PIX_INJ_PATH_RIGHT(170, 29) = 1;
+force    `PIX_INJ_PATH_RIGHT(425, 38) = 1;
+force    `PIX_INJ_PATH_LEFT(201, 39) = 1;
+force    `PIX_INJ_PATH_RIGHT(328, 40) = 1;
+force    `PIX_INJ_PATH_RIGHT(287, 43) = 1;
+force    `PIX_INJ_PATH_RIGHT(308, 43) = 1;
+force    `PIX_INJ_PATH_LEFT(330, 43) = 1;
+force    `PIX_INJ_PATH_LEFT(430, 57) = 1;
+force    `PIX_INJ_PATH_LEFT(431, 63) = 1;
+force    `PIX_INJ_PATH_RIGHT(119, 67) = 1;
+force    `PIX_INJ_PATH_RIGHT(255, 67) = 1;
+force    `PIX_INJ_PATH_LEFT(126, 68) = 1;
+force    `PIX_INJ_PATH_RIGHT(139, 68) = 1;
+force    `PIX_INJ_PATH_RIGHT(412, 69) = 1;
+force    `PIX_INJ_PATH_RIGHT(260, 70) = 1;
+force    `PIX_INJ_PATH_RIGHT(11, 75) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(7, 10) = 0;
+force    `PIX_INJ_PATH_LEFT(273, 14) = 0;
+force    `PIX_INJ_PATH_RIGHT(340, 15) = 0;
+force    `PIX_INJ_PATH_RIGHT(170, 29) = 0;
+force    `PIX_INJ_PATH_RIGHT(425, 38) = 0;
+force    `PIX_INJ_PATH_LEFT(201, 39) = 0;
+force    `PIX_INJ_PATH_RIGHT(328, 40) = 0;
+force    `PIX_INJ_PATH_RIGHT(287, 43) = 0;
+force    `PIX_INJ_PATH_RIGHT(308, 43) = 0;
+force    `PIX_INJ_PATH_LEFT(330, 43) = 0;
+force    `PIX_INJ_PATH_LEFT(430, 57) = 0;
+force    `PIX_INJ_PATH_LEFT(431, 63) = 0;
+force    `PIX_INJ_PATH_RIGHT(119, 67) = 0;
+force    `PIX_INJ_PATH_RIGHT(255, 67) = 0;
+force    `PIX_INJ_PATH_LEFT(126, 68) = 0;
+force    `PIX_INJ_PATH_RIGHT(139, 68) = 0;
+force    `PIX_INJ_PATH_RIGHT(412, 69) = 0;
+force    `PIX_INJ_PATH_RIGHT(260, 70) = 0;
+force    `PIX_INJ_PATH_RIGHT(11, 75) = 0;
+// integration id 39 pile-up: 12
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(0);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(3);
+num_pixel_hits[3].push_back(0);
+force    `PIX_INJ_PATH_LEFT(159, 39) = 1;
+force    `PIX_INJ_PATH_RIGHT(55, 40) = 1;
+force    `PIX_INJ_PATH_RIGHT(269, 46) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(159, 39) = 0;
+force    `PIX_INJ_PATH_RIGHT(55, 40) = 0;
+force    `PIX_INJ_PATH_RIGHT(269, 46) = 0;
+// integration id 40 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(0);
+num_pixel_hits[1].push_back(3);
+num_pixel_hits[2].push_back(3);
+num_pixel_hits[3].push_back(0);
+force    `PIX_INJ_PATH_RIGHT(388, 28) = 1;
+force    `PIX_INJ_PATH_RIGHT(241, 34) = 1;
+force    `PIX_INJ_PATH_RIGHT(318, 34) = 1;
+force    `PIX_INJ_PATH_RIGHT(133, 41) = 1;
+force    `PIX_INJ_PATH_LEFT(39, 43) = 1;
+force    `PIX_INJ_PATH_LEFT(74, 49) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_RIGHT(388, 28) = 0;
+force    `PIX_INJ_PATH_RIGHT(241, 34) = 0;
+force    `PIX_INJ_PATH_RIGHT(318, 34) = 0;
+force    `PIX_INJ_PATH_RIGHT(133, 41) = 0;
+force    `PIX_INJ_PATH_LEFT(39, 43) = 0;
+force    `PIX_INJ_PATH_LEFT(74, 49) = 0;
+// integration id 41 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(0);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(0);
+num_pixel_hits[3].push_back(3);
+force    `PIX_INJ_PATH_RIGHT(23, 66) = 1;
+force    `PIX_INJ_PATH_LEFT(22, 68) = 1;
+force    `PIX_INJ_PATH_RIGHT(440, 71) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_RIGHT(23, 66) = 0;
+force    `PIX_INJ_PATH_LEFT(22, 68) = 0;
+force    `PIX_INJ_PATH_RIGHT(440, 71) = 0;
+// integration id 42 pile-up: 6
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(3);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(0);
+num_pixel_hits[3].push_back(0);
+force    `PIX_INJ_PATH_LEFT(67, 5) = 1;
+force    `PIX_INJ_PATH_RIGHT(233, 6) = 1;
+force    `PIX_INJ_PATH_LEFT(85, 9) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(67, 5) = 0;
+force    `PIX_INJ_PATH_RIGHT(233, 6) = 0;
+force    `PIX_INJ_PATH_LEFT(85, 9) = 0;
+// integration id 43 pile-up: 6
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(0);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(0);
+num_pixel_hits[3].push_back(3);
+force    `PIX_INJ_PATH_LEFT(17, 64) = 1;
+force    `PIX_INJ_PATH_LEFT(79, 64) = 1;
+force    `PIX_INJ_PATH_LEFT(176, 74) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(17, 64) = 0;
+force    `PIX_INJ_PATH_LEFT(79, 64) = 0;
+force    `PIX_INJ_PATH_LEFT(176, 74) = 0;
+// integration id 44 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(7);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(3);
+num_pixel_hits[3].push_back(0);
+force    `PIX_INJ_PATH_RIGHT(203, 1) = 1;
+force    `PIX_INJ_PATH_RIGHT(186, 3) = 1;
+force    `PIX_INJ_PATH_RIGHT(302, 6) = 1;
+force    `PIX_INJ_PATH_RIGHT(268, 15) = 1;
+force    `PIX_INJ_PATH_RIGHT(225, 17) = 1;
+force    `PIX_INJ_PATH_RIGHT(171, 18) = 1;
+force    `PIX_INJ_PATH_RIGHT(381, 18) = 1;
+force    `PIX_INJ_PATH_LEFT(52, 40) = 1;
+force    `PIX_INJ_PATH_RIGHT(193, 43) = 1;
+force    `PIX_INJ_PATH_LEFT(33, 49) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_RIGHT(203, 1) = 0;
+force    `PIX_INJ_PATH_RIGHT(186, 3) = 0;
+force    `PIX_INJ_PATH_RIGHT(302, 6) = 0;
+force    `PIX_INJ_PATH_RIGHT(268, 15) = 0;
+force    `PIX_INJ_PATH_RIGHT(225, 17) = 0;
+force    `PIX_INJ_PATH_RIGHT(171, 18) = 0;
+force    `PIX_INJ_PATH_RIGHT(381, 18) = 0;
+force    `PIX_INJ_PATH_LEFT(52, 40) = 0;
+force    `PIX_INJ_PATH_RIGHT(193, 43) = 0;
+force    `PIX_INJ_PATH_LEFT(33, 49) = 0;
+// integration id 45 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(0);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(1);
+num_pixel_hits[3].push_back(6);
+force    `PIX_INJ_PATH_LEFT(437, 46) = 1;
+force    `PIX_INJ_PATH_LEFT(197, 58) = 1;
+force    `PIX_INJ_PATH_RIGHT(173, 65) = 1;
+force    `PIX_INJ_PATH_RIGHT(115, 66) = 1;
+force    `PIX_INJ_PATH_RIGHT(249, 74) = 1;
+force    `PIX_INJ_PATH_RIGHT(94, 77) = 1;
+force    `PIX_INJ_PATH_LEFT(150, 77) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(437, 46) = 0;
+force    `PIX_INJ_PATH_LEFT(197, 58) = 0;
+force    `PIX_INJ_PATH_RIGHT(173, 65) = 0;
+force    `PIX_INJ_PATH_RIGHT(115, 66) = 0;
+force    `PIX_INJ_PATH_RIGHT(249, 74) = 0;
+force    `PIX_INJ_PATH_RIGHT(94, 77) = 0;
+force    `PIX_INJ_PATH_LEFT(150, 77) = 0;
+// integration id 46 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(0);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(3);
+num_pixel_hits[3].push_back(0);
+force    `PIX_INJ_PATH_LEFT(320, 40) = 1;
+force    `PIX_INJ_PATH_RIGHT(248, 44) = 1;
+force    `PIX_INJ_PATH_LEFT(386, 46) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(320, 40) = 0;
+force    `PIX_INJ_PATH_RIGHT(248, 44) = 0;
+force    `PIX_INJ_PATH_LEFT(386, 46) = 0;
+// integration id 47 pile-up: 4
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(0);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(3);
+num_pixel_hits[3].push_back(0);
+force    `PIX_INJ_PATH_LEFT(271, 38) = 1;
+force    `PIX_INJ_PATH_RIGHT(144, 49) = 1;
+force    `PIX_INJ_PATH_RIGHT(186, 54) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(271, 38) = 0;
+force    `PIX_INJ_PATH_RIGHT(144, 49) = 0;
+force    `PIX_INJ_PATH_RIGHT(186, 54) = 0;
+// integration id 48 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(0);
+num_pixel_hits[1].push_back(3);
+num_pixel_hits[2].push_back(0);
+num_pixel_hits[3].push_back(0);
+force    `PIX_INJ_PATH_LEFT(373, 20) = 1;
+force    `PIX_INJ_PATH_LEFT(63, 23) = 1;
+force    `PIX_INJ_PATH_LEFT(407, 24) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(373, 20) = 0;
+force    `PIX_INJ_PATH_LEFT(63, 23) = 0;
+force    `PIX_INJ_PATH_LEFT(407, 24) = 0;
+// integration id 49 pile-up: 4
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(4);
+num_pixel_hits[1].push_back(6);
+num_pixel_hits[2].push_back(0);
+num_pixel_hits[3].push_back(0);
+force    `PIX_INJ_PATH_RIGHT(231, 0) = 1;
+force    `PIX_INJ_PATH_RIGHT(105, 1) = 1;
+force    `PIX_INJ_PATH_LEFT(142, 12) = 1;
+force    `PIX_INJ_PATH_RIGHT(108, 13) = 1;
+force    `PIX_INJ_PATH_RIGHT(435, 20) = 1;
+force    `PIX_INJ_PATH_LEFT(56, 25) = 1;
+force    `PIX_INJ_PATH_LEFT(394, 25) = 1;
+force    `PIX_INJ_PATH_LEFT(40, 32) = 1;
+force    `PIX_INJ_PATH_RIGHT(161, 32) = 1;
+force    `PIX_INJ_PATH_LEFT(143, 37) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_RIGHT(231, 0) = 0;
+force    `PIX_INJ_PATH_RIGHT(105, 1) = 0;
+force    `PIX_INJ_PATH_LEFT(142, 12) = 0;
+force    `PIX_INJ_PATH_RIGHT(108, 13) = 0;
+force    `PIX_INJ_PATH_RIGHT(435, 20) = 0;
+force    `PIX_INJ_PATH_LEFT(56, 25) = 0;
+force    `PIX_INJ_PATH_LEFT(394, 25) = 0;
+force    `PIX_INJ_PATH_LEFT(40, 32) = 0;
+force    `PIX_INJ_PATH_RIGHT(161, 32) = 0;
+force    `PIX_INJ_PATH_LEFT(143, 37) = 0;
+// integration id 50 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(10);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(3);
+num_pixel_hits[3].push_back(0);
+force    `PIX_INJ_PATH_LEFT(192, 2) = 1;
+force    `PIX_INJ_PATH_LEFT(303, 4) = 1;
+force    `PIX_INJ_PATH_LEFT(144, 7) = 1;
+force    `PIX_INJ_PATH_LEFT(299, 10) = 1;
+force    `PIX_INJ_PATH_LEFT(406, 12) = 1;
+force    `PIX_INJ_PATH_RIGHT(431, 12) = 1;
+force    `PIX_INJ_PATH_LEFT(236, 14) = 1;
+force    `PIX_INJ_PATH_LEFT(251, 16) = 1;
+force    `PIX_INJ_PATH_LEFT(390, 16) = 1;
+force    `PIX_INJ_PATH_LEFT(46, 17) = 1;
+force    `PIX_INJ_PATH_LEFT(275, 43) = 1;
+force    `PIX_INJ_PATH_LEFT(57, 53) = 1;
+force    `PIX_INJ_PATH_RIGHT(117, 55) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(192, 2) = 0;
+force    `PIX_INJ_PATH_LEFT(303, 4) = 0;
+force    `PIX_INJ_PATH_LEFT(144, 7) = 0;
+force    `PIX_INJ_PATH_LEFT(299, 10) = 0;
+force    `PIX_INJ_PATH_LEFT(406, 12) = 0;
+force    `PIX_INJ_PATH_RIGHT(431, 12) = 0;
+force    `PIX_INJ_PATH_LEFT(236, 14) = 0;
+force    `PIX_INJ_PATH_LEFT(251, 16) = 0;
+force    `PIX_INJ_PATH_LEFT(390, 16) = 0;
+force    `PIX_INJ_PATH_LEFT(46, 17) = 0;
+force    `PIX_INJ_PATH_LEFT(275, 43) = 0;
+force    `PIX_INJ_PATH_LEFT(57, 53) = 0;
+force    `PIX_INJ_PATH_RIGHT(117, 55) = 0;
+// integration id 51 pile-up: 3
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(1);
+num_pixel_hits[1].push_back(3);
+num_pixel_hits[2].push_back(21);
+num_pixel_hits[3].push_back(9);
+force    `PIX_INJ_PATH_LEFT(59, 5) = 1;
+force    `PIX_INJ_PATH_LEFT(244, 33) = 1;
+force    `PIX_INJ_PATH_LEFT(303, 35) = 1;
+force    `PIX_INJ_PATH_RIGHT(162, 37) = 1;
+force    `PIX_INJ_PATH_LEFT(196, 39) = 1;
+force    `PIX_INJ_PATH_LEFT(107, 40) = 1;
+force    `PIX_INJ_PATH_LEFT(131, 40) = 1;
+force    `PIX_INJ_PATH_LEFT(351, 41) = 1;
+force    `PIX_INJ_PATH_RIGHT(120, 42) = 1;
+force    `PIX_INJ_PATH_LEFT(395, 42) = 1;
+force    `PIX_INJ_PATH_RIGHT(420, 42) = 1;
+force    `PIX_INJ_PATH_LEFT(73, 43) = 1;
+force    `PIX_INJ_PATH_RIGHT(297, 44) = 1;
+force    `PIX_INJ_PATH_LEFT(331, 45) = 1;
+force    `PIX_INJ_PATH_RIGHT(384, 45) = 1;
+force    `PIX_INJ_PATH_LEFT(408, 45) = 1;
+force    `PIX_INJ_PATH_LEFT(71, 46) = 1;
+force    `PIX_INJ_PATH_LEFT(411, 47) = 1;
+force    `PIX_INJ_PATH_LEFT(263, 51) = 1;
+force    `PIX_INJ_PATH_LEFT(306, 53) = 1;
+force    `PIX_INJ_PATH_RIGHT(183, 54) = 1;
+force    `PIX_INJ_PATH_LEFT(263, 54) = 1;
+force    `PIX_INJ_PATH_LEFT(365, 55) = 1;
+force    `PIX_INJ_PATH_LEFT(379, 55) = 1;
+force    `PIX_INJ_PATH_LEFT(60, 56) = 1;
+force    `PIX_INJ_PATH_LEFT(107, 57) = 1;
+force    `PIX_INJ_PATH_LEFT(59, 58) = 1;
+force    `PIX_INJ_PATH_LEFT(50, 61) = 1;
+force    `PIX_INJ_PATH_RIGHT(184, 61) = 1;
+force    `PIX_INJ_PATH_LEFT(357, 61) = 1;
+force    `PIX_INJ_PATH_LEFT(214, 66) = 1;
+force    `PIX_INJ_PATH_LEFT(103, 68) = 1;
+force    `PIX_INJ_PATH_RIGHT(254, 68) = 1;
+force    `PIX_INJ_PATH_RIGHT(38, 74) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(59, 5) = 0;
+force    `PIX_INJ_PATH_LEFT(244, 33) = 0;
+force    `PIX_INJ_PATH_LEFT(303, 35) = 0;
+force    `PIX_INJ_PATH_RIGHT(162, 37) = 0;
+force    `PIX_INJ_PATH_LEFT(196, 39) = 0;
+force    `PIX_INJ_PATH_LEFT(107, 40) = 0;
+force    `PIX_INJ_PATH_LEFT(131, 40) = 0;
+force    `PIX_INJ_PATH_LEFT(351, 41) = 0;
+force    `PIX_INJ_PATH_RIGHT(120, 42) = 0;
+force    `PIX_INJ_PATH_LEFT(395, 42) = 0;
+force    `PIX_INJ_PATH_RIGHT(420, 42) = 0;
+force    `PIX_INJ_PATH_LEFT(73, 43) = 0;
+force    `PIX_INJ_PATH_RIGHT(297, 44) = 0;
+force    `PIX_INJ_PATH_LEFT(331, 45) = 0;
+force    `PIX_INJ_PATH_RIGHT(384, 45) = 0;
+force    `PIX_INJ_PATH_LEFT(408, 45) = 0;
+force    `PIX_INJ_PATH_LEFT(71, 46) = 0;
+force    `PIX_INJ_PATH_LEFT(411, 47) = 0;
+force    `PIX_INJ_PATH_LEFT(263, 51) = 0;
+force    `PIX_INJ_PATH_LEFT(306, 53) = 0;
+force    `PIX_INJ_PATH_RIGHT(183, 54) = 0;
+force    `PIX_INJ_PATH_LEFT(263, 54) = 0;
+force    `PIX_INJ_PATH_LEFT(365, 55) = 0;
+force    `PIX_INJ_PATH_LEFT(379, 55) = 0;
+force    `PIX_INJ_PATH_LEFT(60, 56) = 0;
+force    `PIX_INJ_PATH_LEFT(107, 57) = 0;
+force    `PIX_INJ_PATH_LEFT(59, 58) = 0;
+force    `PIX_INJ_PATH_LEFT(50, 61) = 0;
+force    `PIX_INJ_PATH_RIGHT(184, 61) = 0;
+force    `PIX_INJ_PATH_LEFT(357, 61) = 0;
+force    `PIX_INJ_PATH_LEFT(214, 66) = 0;
+force    `PIX_INJ_PATH_LEFT(103, 68) = 0;
+force    `PIX_INJ_PATH_RIGHT(254, 68) = 0;
+force    `PIX_INJ_PATH_RIGHT(38, 74) = 0;
+// integration id 52 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(0);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(6);
+num_pixel_hits[3].push_back(0);
+force    `PIX_INJ_PATH_RIGHT(0, 40) = 1;
+force    `PIX_INJ_PATH_RIGHT(288, 41) = 1;
+force    `PIX_INJ_PATH_LEFT(75, 48) = 1;
+force    `PIX_INJ_PATH_LEFT(76, 49) = 1;
+force    `PIX_INJ_PATH_LEFT(383, 51) = 1;
+force    `PIX_INJ_PATH_RIGHT(59, 55) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_RIGHT(0, 40) = 0;
+force    `PIX_INJ_PATH_RIGHT(288, 41) = 0;
+force    `PIX_INJ_PATH_LEFT(75, 48) = 0;
+force    `PIX_INJ_PATH_LEFT(76, 49) = 0;
+force    `PIX_INJ_PATH_LEFT(383, 51) = 0;
+force    `PIX_INJ_PATH_RIGHT(59, 55) = 0;
+// integration id 53 pile-up: 3
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(0);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(1);
+num_pixel_hits[3].push_back(4);
+force    `PIX_INJ_PATH_LEFT(123, 42) = 1;
+force    `PIX_INJ_PATH_RIGHT(230, 57) = 1;
+force    `PIX_INJ_PATH_LEFT(37, 59) = 1;
+force    `PIX_INJ_PATH_RIGHT(48, 59) = 1;
+force    `PIX_INJ_PATH_RIGHT(178, 59) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(123, 42) = 0;
+force    `PIX_INJ_PATH_RIGHT(230, 57) = 0;
+force    `PIX_INJ_PATH_LEFT(37, 59) = 0;
+force    `PIX_INJ_PATH_RIGHT(48, 59) = 0;
+force    `PIX_INJ_PATH_RIGHT(178, 59) = 0;
+// integration id 54 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(0);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(3);
+num_pixel_hits[3].push_back(3);
+force    `PIX_INJ_PATH_LEFT(384, 38) = 1;
+force    `PIX_INJ_PATH_RIGHT(330, 47) = 1;
+force    `PIX_INJ_PATH_RIGHT(96, 49) = 1;
+force    `PIX_INJ_PATH_RIGHT(118, 58) = 1;
+force    `PIX_INJ_PATH_LEFT(233, 62) = 1;
+force    `PIX_INJ_PATH_RIGHT(14, 65) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(384, 38) = 0;
+force    `PIX_INJ_PATH_RIGHT(330, 47) = 0;
+force    `PIX_INJ_PATH_RIGHT(96, 49) = 0;
+force    `PIX_INJ_PATH_RIGHT(118, 58) = 0;
+force    `PIX_INJ_PATH_LEFT(233, 62) = 0;
+force    `PIX_INJ_PATH_RIGHT(14, 65) = 0;
+// integration id 55 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(0);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(0);
+num_pixel_hits[3].push_back(0);
+`FRAME_PULSE_NEGEDGE
+// integration id 56 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(3);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(0);
+num_pixel_hits[3].push_back(0);
+force    `PIX_INJ_PATH_LEFT(12, 6) = 1;
+force    `PIX_INJ_PATH_RIGHT(148, 9) = 1;
+force    `PIX_INJ_PATH_LEFT(388, 10) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(12, 6) = 0;
+force    `PIX_INJ_PATH_RIGHT(148, 9) = 0;
+force    `PIX_INJ_PATH_LEFT(388, 10) = 0;
+// integration id 57 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(0);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(1);
+num_pixel_hits[3].push_back(13);
+force    `PIX_INJ_PATH_LEFT(14, 53) = 1;
+force    `PIX_INJ_PATH_LEFT(104, 58) = 1;
+force    `PIX_INJ_PATH_RIGHT(254, 58) = 1;
+force    `PIX_INJ_PATH_LEFT(262, 60) = 1;
+force    `PIX_INJ_PATH_RIGHT(130, 65) = 1;
+force    `PIX_INJ_PATH_RIGHT(110, 66) = 1;
+force    `PIX_INJ_PATH_RIGHT(223, 66) = 1;
+force    `PIX_INJ_PATH_LEFT(330, 66) = 1;
+force    `PIX_INJ_PATH_LEFT(20, 67) = 1;
+force    `PIX_INJ_PATH_LEFT(133, 67) = 1;
+force    `PIX_INJ_PATH_LEFT(291, 67) = 1;
+force    `PIX_INJ_PATH_LEFT(343, 68) = 1;
+force    `PIX_INJ_PATH_RIGHT(308, 70) = 1;
+force    `PIX_INJ_PATH_LEFT(350, 75) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(14, 53) = 0;
+force    `PIX_INJ_PATH_LEFT(104, 58) = 0;
+force    `PIX_INJ_PATH_RIGHT(254, 58) = 0;
+force    `PIX_INJ_PATH_LEFT(262, 60) = 0;
+force    `PIX_INJ_PATH_RIGHT(130, 65) = 0;
+force    `PIX_INJ_PATH_RIGHT(110, 66) = 0;
+force    `PIX_INJ_PATH_RIGHT(223, 66) = 0;
+force    `PIX_INJ_PATH_LEFT(330, 66) = 0;
+force    `PIX_INJ_PATH_LEFT(20, 67) = 0;
+force    `PIX_INJ_PATH_LEFT(133, 67) = 0;
+force    `PIX_INJ_PATH_LEFT(291, 67) = 0;
+force    `PIX_INJ_PATH_LEFT(343, 68) = 0;
+force    `PIX_INJ_PATH_RIGHT(308, 70) = 0;
+force    `PIX_INJ_PATH_LEFT(350, 75) = 0;
+// integration id 58 pile-up: 3
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(16);
+num_pixel_hits[1].push_back(1);
+num_pixel_hits[2].push_back(9);
+num_pixel_hits[3].push_back(7);
+force    `PIX_INJ_PATH_LEFT(33, 2) = 1;
+force    `PIX_INJ_PATH_RIGHT(406, 2) = 1;
+force    `PIX_INJ_PATH_RIGHT(31, 3) = 1;
+force    `PIX_INJ_PATH_RIGHT(2, 4) = 1;
+force    `PIX_INJ_PATH_RIGHT(416, 5) = 1;
+force    `PIX_INJ_PATH_LEFT(184, 9) = 1;
+force    `PIX_INJ_PATH_LEFT(406, 9) = 1;
+force    `PIX_INJ_PATH_LEFT(428, 9) = 1;
+force    `PIX_INJ_PATH_LEFT(81, 10) = 1;
+force    `PIX_INJ_PATH_RIGHT(106, 10) = 1;
+force    `PIX_INJ_PATH_RIGHT(249, 11) = 1;
+force    `PIX_INJ_PATH_LEFT(386, 12) = 1;
+force    `PIX_INJ_PATH_RIGHT(16, 14) = 1;
+force    `PIX_INJ_PATH_LEFT(91, 14) = 1;
+force    `PIX_INJ_PATH_RIGHT(131, 18) = 1;
+force    `PIX_INJ_PATH_RIGHT(153, 18) = 1;
+force    `PIX_INJ_PATH_LEFT(413, 23) = 1;
+force    `PIX_INJ_PATH_RIGHT(54, 43) = 1;
+force    `PIX_INJ_PATH_RIGHT(4, 44) = 1;
+force    `PIX_INJ_PATH_LEFT(413, 46) = 1;
+force    `PIX_INJ_PATH_RIGHT(290, 49) = 1;
+force    `PIX_INJ_PATH_LEFT(410, 50) = 1;
+force    `PIX_INJ_PATH_RIGHT(69, 53) = 1;
+force    `PIX_INJ_PATH_RIGHT(276, 53) = 1;
+force    `PIX_INJ_PATH_RIGHT(201, 55) = 1;
+force    `PIX_INJ_PATH_RIGHT(403, 56) = 1;
+force    `PIX_INJ_PATH_RIGHT(418, 59) = 1;
+force    `PIX_INJ_PATH_RIGHT(371, 61) = 1;
+force    `PIX_INJ_PATH_RIGHT(149, 65) = 1;
+force    `PIX_INJ_PATH_RIGHT(251, 70) = 1;
+force    `PIX_INJ_PATH_LEFT(134, 76) = 1;
+force    `PIX_INJ_PATH_RIGHT(392, 76) = 1;
+force    `PIX_INJ_PATH_LEFT(137, 77) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(33, 2) = 0;
+force    `PIX_INJ_PATH_RIGHT(406, 2) = 0;
+force    `PIX_INJ_PATH_RIGHT(31, 3) = 0;
+force    `PIX_INJ_PATH_RIGHT(2, 4) = 0;
+force    `PIX_INJ_PATH_RIGHT(416, 5) = 0;
+force    `PIX_INJ_PATH_LEFT(184, 9) = 0;
+force    `PIX_INJ_PATH_LEFT(406, 9) = 0;
+force    `PIX_INJ_PATH_LEFT(428, 9) = 0;
+force    `PIX_INJ_PATH_LEFT(81, 10) = 0;
+force    `PIX_INJ_PATH_RIGHT(106, 10) = 0;
+force    `PIX_INJ_PATH_RIGHT(249, 11) = 0;
+force    `PIX_INJ_PATH_LEFT(386, 12) = 0;
+force    `PIX_INJ_PATH_RIGHT(16, 14) = 0;
+force    `PIX_INJ_PATH_LEFT(91, 14) = 0;
+force    `PIX_INJ_PATH_RIGHT(131, 18) = 0;
+force    `PIX_INJ_PATH_RIGHT(153, 18) = 0;
+force    `PIX_INJ_PATH_LEFT(413, 23) = 0;
+force    `PIX_INJ_PATH_RIGHT(54, 43) = 0;
+force    `PIX_INJ_PATH_RIGHT(4, 44) = 0;
+force    `PIX_INJ_PATH_LEFT(413, 46) = 0;
+force    `PIX_INJ_PATH_RIGHT(290, 49) = 0;
+force    `PIX_INJ_PATH_LEFT(410, 50) = 0;
+force    `PIX_INJ_PATH_RIGHT(69, 53) = 0;
+force    `PIX_INJ_PATH_RIGHT(276, 53) = 0;
+force    `PIX_INJ_PATH_RIGHT(201, 55) = 0;
+force    `PIX_INJ_PATH_RIGHT(403, 56) = 0;
+force    `PIX_INJ_PATH_RIGHT(418, 59) = 0;
+force    `PIX_INJ_PATH_RIGHT(371, 61) = 0;
+force    `PIX_INJ_PATH_RIGHT(149, 65) = 0;
+force    `PIX_INJ_PATH_RIGHT(251, 70) = 0;
+force    `PIX_INJ_PATH_LEFT(134, 76) = 0;
+force    `PIX_INJ_PATH_RIGHT(392, 76) = 0;
+force    `PIX_INJ_PATH_LEFT(137, 77) = 0;
+// integration id 59 pile-up: 3
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(0);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(0);
+num_pixel_hits[3].push_back(0);
+`FRAME_PULSE_NEGEDGE
+// integration id 60 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(3);
+num_pixel_hits[1].push_back(4);
+num_pixel_hits[2].push_back(0);
+num_pixel_hits[3].push_back(1);
+force    `PIX_INJ_PATH_RIGHT(124, 1) = 1;
+force    `PIX_INJ_PATH_RIGHT(346, 3) = 1;
+force    `PIX_INJ_PATH_RIGHT(263, 7) = 1;
+force    `PIX_INJ_PATH_RIGHT(102, 29) = 1;
+force    `PIX_INJ_PATH_RIGHT(45, 31) = 1;
+force    `PIX_INJ_PATH_LEFT(193, 35) = 1;
+force    `PIX_INJ_PATH_RIGHT(278, 37) = 1;
+force    `PIX_INJ_PATH_LEFT(437, 73) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_RIGHT(124, 1) = 0;
+force    `PIX_INJ_PATH_RIGHT(346, 3) = 0;
+force    `PIX_INJ_PATH_RIGHT(263, 7) = 0;
+force    `PIX_INJ_PATH_RIGHT(102, 29) = 0;
+force    `PIX_INJ_PATH_RIGHT(45, 31) = 0;
+force    `PIX_INJ_PATH_LEFT(193, 35) = 0;
+force    `PIX_INJ_PATH_RIGHT(278, 37) = 0;
+force    `PIX_INJ_PATH_LEFT(437, 73) = 0;
+// integration id 61 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(0);
+num_pixel_hits[1].push_back(3);
+num_pixel_hits[2].push_back(1);
+num_pixel_hits[3].push_back(0);
+force    `PIX_INJ_PATH_RIGHT(136, 26) = 1;
+force    `PIX_INJ_PATH_LEFT(243, 33) = 1;
+force    `PIX_INJ_PATH_LEFT(115, 36) = 1;
+force    `PIX_INJ_PATH_LEFT(152, 38) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_RIGHT(136, 26) = 0;
+force    `PIX_INJ_PATH_LEFT(243, 33) = 0;
+force    `PIX_INJ_PATH_LEFT(115, 36) = 0;
+force    `PIX_INJ_PATH_LEFT(152, 38) = 0;
+// integration id 62 pile-up: 4
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(0);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(3);
+num_pixel_hits[3].push_back(0);
+force    `PIX_INJ_PATH_LEFT(191, 40) = 1;
+force    `PIX_INJ_PATH_LEFT(100, 51) = 1;
+force    `PIX_INJ_PATH_RIGHT(0, 52) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(191, 40) = 0;
+force    `PIX_INJ_PATH_LEFT(100, 51) = 0;
+force    `PIX_INJ_PATH_RIGHT(0, 52) = 0;
+// integration id 63 pile-up: 3
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(1);
+num_pixel_hits[1].push_back(12);
+num_pixel_hits[2].push_back(6);
+num_pixel_hits[3].push_back(0);
+force    `PIX_INJ_PATH_RIGHT(354, 18) = 1;
+force    `PIX_INJ_PATH_RIGHT(337, 21) = 1;
+force    `PIX_INJ_PATH_LEFT(418, 23) = 1;
+force    `PIX_INJ_PATH_RIGHT(50, 24) = 1;
+force    `PIX_INJ_PATH_LEFT(97, 24) = 1;
+force    `PIX_INJ_PATH_RIGHT(420, 26) = 1;
+force    `PIX_INJ_PATH_LEFT(152, 27) = 1;
+force    `PIX_INJ_PATH_RIGHT(408, 27) = 1;
+force    `PIX_INJ_PATH_LEFT(104, 29) = 1;
+force    `PIX_INJ_PATH_LEFT(32, 30) = 1;
+force    `PIX_INJ_PATH_LEFT(119, 30) = 1;
+force    `PIX_INJ_PATH_LEFT(137, 33) = 1;
+force    `PIX_INJ_PATH_RIGHT(438, 34) = 1;
+force    `PIX_INJ_PATH_RIGHT(98, 39) = 1;
+force    `PIX_INJ_PATH_RIGHT(344, 39) = 1;
+force    `PIX_INJ_PATH_RIGHT(410, 42) = 1;
+force    `PIX_INJ_PATH_RIGHT(184, 43) = 1;
+force    `PIX_INJ_PATH_RIGHT(107, 54) = 1;
+force    `PIX_INJ_PATH_LEFT(162, 56) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_RIGHT(354, 18) = 0;
+force    `PIX_INJ_PATH_RIGHT(337, 21) = 0;
+force    `PIX_INJ_PATH_LEFT(418, 23) = 0;
+force    `PIX_INJ_PATH_RIGHT(50, 24) = 0;
+force    `PIX_INJ_PATH_LEFT(97, 24) = 0;
+force    `PIX_INJ_PATH_RIGHT(420, 26) = 0;
+force    `PIX_INJ_PATH_LEFT(152, 27) = 0;
+force    `PIX_INJ_PATH_RIGHT(408, 27) = 0;
+force    `PIX_INJ_PATH_LEFT(104, 29) = 0;
+force    `PIX_INJ_PATH_LEFT(32, 30) = 0;
+force    `PIX_INJ_PATH_LEFT(119, 30) = 0;
+force    `PIX_INJ_PATH_LEFT(137, 33) = 0;
+force    `PIX_INJ_PATH_RIGHT(438, 34) = 0;
+force    `PIX_INJ_PATH_RIGHT(98, 39) = 0;
+force    `PIX_INJ_PATH_RIGHT(344, 39) = 0;
+force    `PIX_INJ_PATH_RIGHT(410, 42) = 0;
+force    `PIX_INJ_PATH_RIGHT(184, 43) = 0;
+force    `PIX_INJ_PATH_RIGHT(107, 54) = 0;
+force    `PIX_INJ_PATH_LEFT(162, 56) = 0;
+// integration id 64 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(0);
+num_pixel_hits[1].push_back(3);
+num_pixel_hits[2].push_back(4);
+num_pixel_hits[3].push_back(0);
+force    `PIX_INJ_PATH_RIGHT(405, 22) = 1;
+force    `PIX_INJ_PATH_LEFT(99, 32) = 1;
+force    `PIX_INJ_PATH_RIGHT(173, 35) = 1;
+force    `PIX_INJ_PATH_RIGHT(326, 48) = 1;
+force    `PIX_INJ_PATH_LEFT(391, 49) = 1;
+force    `PIX_INJ_PATH_RIGHT(143, 56) = 1;
+force    `PIX_INJ_PATH_RIGHT(216, 56) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_RIGHT(405, 22) = 0;
+force    `PIX_INJ_PATH_LEFT(99, 32) = 0;
+force    `PIX_INJ_PATH_RIGHT(173, 35) = 0;
+force    `PIX_INJ_PATH_RIGHT(326, 48) = 0;
+force    `PIX_INJ_PATH_LEFT(391, 49) = 0;
+force    `PIX_INJ_PATH_RIGHT(143, 56) = 0;
+force    `PIX_INJ_PATH_RIGHT(216, 56) = 0;
+// integration id 65 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(0);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(0);
+num_pixel_hits[3].push_back(0);
+`FRAME_PULSE_NEGEDGE
+// integration id 66 pile-up: 3
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(4);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(0);
+num_pixel_hits[3].push_back(3);
+force    `PIX_INJ_PATH_RIGHT(4, 6) = 1;
+force    `PIX_INJ_PATH_LEFT(313, 11) = 1;
+force    `PIX_INJ_PATH_RIGHT(275, 14) = 1;
+force    `PIX_INJ_PATH_LEFT(295, 15) = 1;
+force    `PIX_INJ_PATH_LEFT(303, 61) = 1;
+force    `PIX_INJ_PATH_LEFT(409, 70) = 1;
+force    `PIX_INJ_PATH_LEFT(99, 73) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_RIGHT(4, 6) = 0;
+force    `PIX_INJ_PATH_LEFT(313, 11) = 0;
+force    `PIX_INJ_PATH_RIGHT(275, 14) = 0;
+force    `PIX_INJ_PATH_LEFT(295, 15) = 0;
+force    `PIX_INJ_PATH_LEFT(303, 61) = 0;
+force    `PIX_INJ_PATH_LEFT(409, 70) = 0;
+force    `PIX_INJ_PATH_LEFT(99, 73) = 0;
+// integration id 67 pile-up: 3
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(0);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(3);
+num_pixel_hits[3].push_back(0);
+force    `PIX_INJ_PATH_RIGHT(437, 41) = 1;
+force    `PIX_INJ_PATH_RIGHT(222, 42) = 1;
+force    `PIX_INJ_PATH_RIGHT(416, 46) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_RIGHT(437, 41) = 0;
+force    `PIX_INJ_PATH_RIGHT(222, 42) = 0;
+force    `PIX_INJ_PATH_RIGHT(416, 46) = 0;
+// integration id 68 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(7);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(0);
+num_pixel_hits[3].push_back(0);
+force    `PIX_INJ_PATH_RIGHT(163, 0) = 1;
+force    `PIX_INJ_PATH_RIGHT(161, 1) = 1;
+force    `PIX_INJ_PATH_LEFT(46, 4) = 1;
+force    `PIX_INJ_PATH_RIGHT(426, 5) = 1;
+force    `PIX_INJ_PATH_LEFT(359, 9) = 1;
+force    `PIX_INJ_PATH_RIGHT(40, 10) = 1;
+force    `PIX_INJ_PATH_RIGHT(159, 18) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_RIGHT(163, 0) = 0;
+force    `PIX_INJ_PATH_RIGHT(161, 1) = 0;
+force    `PIX_INJ_PATH_LEFT(46, 4) = 0;
+force    `PIX_INJ_PATH_RIGHT(426, 5) = 0;
+force    `PIX_INJ_PATH_LEFT(359, 9) = 0;
+force    `PIX_INJ_PATH_RIGHT(40, 10) = 0;
+force    `PIX_INJ_PATH_RIGHT(159, 18) = 0;
+// integration id 69 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(3);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(1);
+num_pixel_hits[3].push_back(9);
+force    `PIX_INJ_PATH_RIGHT(147, 4) = 1;
+force    `PIX_INJ_PATH_RIGHT(90, 15) = 1;
+force    `PIX_INJ_PATH_LEFT(408, 18) = 1;
+force    `PIX_INJ_PATH_RIGHT(442, 53) = 1;
+force    `PIX_INJ_PATH_RIGHT(323, 57) = 1;
+force    `PIX_INJ_PATH_LEFT(63, 60) = 1;
+force    `PIX_INJ_PATH_LEFT(111, 60) = 1;
+force    `PIX_INJ_PATH_RIGHT(359, 62) = 1;
+force    `PIX_INJ_PATH_LEFT(170, 67) = 1;
+force    `PIX_INJ_PATH_LEFT(392, 67) = 1;
+force    `PIX_INJ_PATH_LEFT(440, 70) = 1;
+force    `PIX_INJ_PATH_LEFT(319, 71) = 1;
+force    `PIX_INJ_PATH_LEFT(114, 75) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_RIGHT(147, 4) = 0;
+force    `PIX_INJ_PATH_RIGHT(90, 15) = 0;
+force    `PIX_INJ_PATH_LEFT(408, 18) = 0;
+force    `PIX_INJ_PATH_RIGHT(442, 53) = 0;
+force    `PIX_INJ_PATH_RIGHT(323, 57) = 0;
+force    `PIX_INJ_PATH_LEFT(63, 60) = 0;
+force    `PIX_INJ_PATH_LEFT(111, 60) = 0;
+force    `PIX_INJ_PATH_RIGHT(359, 62) = 0;
+force    `PIX_INJ_PATH_LEFT(170, 67) = 0;
+force    `PIX_INJ_PATH_LEFT(392, 67) = 0;
+force    `PIX_INJ_PATH_LEFT(440, 70) = 0;
+force    `PIX_INJ_PATH_LEFT(319, 71) = 0;
+force    `PIX_INJ_PATH_LEFT(114, 75) = 0;
+// integration id 70 pile-up: 18
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(19);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(3);
+num_pixel_hits[3].push_back(0);
+force    `PIX_INJ_PATH_RIGHT(361, 0) = 1;
+force    `PIX_INJ_PATH_LEFT(383, 0) = 1;
+force    `PIX_INJ_PATH_RIGHT(434, 0) = 1;
+force    `PIX_INJ_PATH_LEFT(164, 1) = 1;
+force    `PIX_INJ_PATH_RIGHT(249, 2) = 1;
+force    `PIX_INJ_PATH_LEFT(340, 3) = 1;
+force    `PIX_INJ_PATH_RIGHT(394, 4) = 1;
+force    `PIX_INJ_PATH_RIGHT(143, 5) = 1;
+force    `PIX_INJ_PATH_LEFT(86, 6) = 1;
+force    `PIX_INJ_PATH_RIGHT(92, 6) = 1;
+force    `PIX_INJ_PATH_RIGHT(154, 9) = 1;
+force    `PIX_INJ_PATH_RIGHT(394, 10) = 1;
+force    `PIX_INJ_PATH_RIGHT(406, 10) = 1;
+force    `PIX_INJ_PATH_RIGHT(345, 11) = 1;
+force    `PIX_INJ_PATH_LEFT(368, 11) = 1;
+force    `PIX_INJ_PATH_RIGHT(167, 14) = 1;
+force    `PIX_INJ_PATH_LEFT(203, 15) = 1;
+force    `PIX_INJ_PATH_RIGHT(399, 16) = 1;
+force    `PIX_INJ_PATH_LEFT(200, 18) = 1;
+force    `PIX_INJ_PATH_LEFT(216, 38) = 1;
+force    `PIX_INJ_PATH_LEFT(217, 41) = 1;
+force    `PIX_INJ_PATH_RIGHT(304, 50) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_RIGHT(361, 0) = 0;
+force    `PIX_INJ_PATH_LEFT(383, 0) = 0;
+force    `PIX_INJ_PATH_RIGHT(434, 0) = 0;
+force    `PIX_INJ_PATH_LEFT(164, 1) = 0;
+force    `PIX_INJ_PATH_RIGHT(249, 2) = 0;
+force    `PIX_INJ_PATH_LEFT(340, 3) = 0;
+force    `PIX_INJ_PATH_RIGHT(394, 4) = 0;
+force    `PIX_INJ_PATH_RIGHT(143, 5) = 0;
+force    `PIX_INJ_PATH_LEFT(86, 6) = 0;
+force    `PIX_INJ_PATH_RIGHT(92, 6) = 0;
+force    `PIX_INJ_PATH_RIGHT(154, 9) = 0;
+force    `PIX_INJ_PATH_RIGHT(394, 10) = 0;
+force    `PIX_INJ_PATH_RIGHT(406, 10) = 0;
+force    `PIX_INJ_PATH_RIGHT(345, 11) = 0;
+force    `PIX_INJ_PATH_LEFT(368, 11) = 0;
+force    `PIX_INJ_PATH_RIGHT(167, 14) = 0;
+force    `PIX_INJ_PATH_LEFT(203, 15) = 0;
+force    `PIX_INJ_PATH_RIGHT(399, 16) = 0;
+force    `PIX_INJ_PATH_LEFT(200, 18) = 0;
+force    `PIX_INJ_PATH_LEFT(216, 38) = 0;
+force    `PIX_INJ_PATH_LEFT(217, 41) = 0;
+force    `PIX_INJ_PATH_RIGHT(304, 50) = 0;
+// integration id 71 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(1);
+num_pixel_hits[1].push_back(3);
+num_pixel_hits[2].push_back(3);
+num_pixel_hits[3].push_back(3);
+force    `PIX_INJ_PATH_LEFT(318, 11) = 1;
+force    `PIX_INJ_PATH_RIGHT(115, 25) = 1;
+force    `PIX_INJ_PATH_RIGHT(80, 27) = 1;
+force    `PIX_INJ_PATH_LEFT(73, 31) = 1;
+force    `PIX_INJ_PATH_RIGHT(309, 43) = 1;
+force    `PIX_INJ_PATH_LEFT(299, 44) = 1;
+force    `PIX_INJ_PATH_RIGHT(62, 47) = 1;
+force    `PIX_INJ_PATH_LEFT(200, 57) = 1;
+force    `PIX_INJ_PATH_LEFT(405, 58) = 1;
+force    `PIX_INJ_PATH_LEFT(153, 67) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(318, 11) = 0;
+force    `PIX_INJ_PATH_RIGHT(115, 25) = 0;
+force    `PIX_INJ_PATH_RIGHT(80, 27) = 0;
+force    `PIX_INJ_PATH_LEFT(73, 31) = 0;
+force    `PIX_INJ_PATH_RIGHT(309, 43) = 0;
+force    `PIX_INJ_PATH_LEFT(299, 44) = 0;
+force    `PIX_INJ_PATH_RIGHT(62, 47) = 0;
+force    `PIX_INJ_PATH_LEFT(200, 57) = 0;
+force    `PIX_INJ_PATH_LEFT(405, 58) = 0;
+force    `PIX_INJ_PATH_LEFT(153, 67) = 0;
+// integration id 72 pile-up: 1
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(0);
+num_pixel_hits[1].push_back(3);
+num_pixel_hits[2].push_back(3);
+num_pixel_hits[3].push_back(0);
+force    `PIX_INJ_PATH_RIGHT(439, 29) = 1;
+force    `PIX_INJ_PATH_RIGHT(434, 30) = 1;
+force    `PIX_INJ_PATH_LEFT(215, 37) = 1;
+force    `PIX_INJ_PATH_RIGHT(120, 42) = 1;
+force    `PIX_INJ_PATH_RIGHT(238, 52) = 1;
+force    `PIX_INJ_PATH_LEFT(101, 53) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_RIGHT(439, 29) = 0;
+force    `PIX_INJ_PATH_RIGHT(434, 30) = 0;
+force    `PIX_INJ_PATH_LEFT(215, 37) = 0;
+force    `PIX_INJ_PATH_RIGHT(120, 42) = 0;
+force    `PIX_INJ_PATH_RIGHT(238, 52) = 0;
+force    `PIX_INJ_PATH_LEFT(101, 53) = 0;
+// integration id 73 pile-up: 3
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(0);
+num_pixel_hits[1].push_back(6);
+num_pixel_hits[2].push_back(0);
+num_pixel_hits[3].push_back(3);
+force    `PIX_INJ_PATH_LEFT(273, 21) = 1;
+force    `PIX_INJ_PATH_RIGHT(430, 23) = 1;
+force    `PIX_INJ_PATH_RIGHT(390, 24) = 1;
+force    `PIX_INJ_PATH_RIGHT(127, 31) = 1;
+force    `PIX_INJ_PATH_RIGHT(270, 34) = 1;
+force    `PIX_INJ_PATH_RIGHT(51, 35) = 1;
+force    `PIX_INJ_PATH_LEFT(178, 67) = 1;
+force    `PIX_INJ_PATH_RIGHT(247, 67) = 1;
+force    `PIX_INJ_PATH_LEFT(51, 74) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(273, 21) = 0;
+force    `PIX_INJ_PATH_RIGHT(430, 23) = 0;
+force    `PIX_INJ_PATH_RIGHT(390, 24) = 0;
+force    `PIX_INJ_PATH_RIGHT(127, 31) = 0;
+force    `PIX_INJ_PATH_RIGHT(270, 34) = 0;
+force    `PIX_INJ_PATH_RIGHT(51, 35) = 0;
+force    `PIX_INJ_PATH_LEFT(178, 67) = 0;
+force    `PIX_INJ_PATH_RIGHT(247, 67) = 0;
+force    `PIX_INJ_PATH_LEFT(51, 74) = 0;
+// integration id 74 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(7);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(6);
+num_pixel_hits[3].push_back(3);
+force    `PIX_INJ_PATH_LEFT(115, 4) = 1;
+force    `PIX_INJ_PATH_RIGHT(354, 4) = 1;
+force    `PIX_INJ_PATH_LEFT(343, 5) = 1;
+force    `PIX_INJ_PATH_RIGHT(427, 7) = 1;
+force    `PIX_INJ_PATH_LEFT(58, 10) = 1;
+force    `PIX_INJ_PATH_RIGHT(150, 11) = 1;
+force    `PIX_INJ_PATH_RIGHT(240, 17) = 1;
+force    `PIX_INJ_PATH_LEFT(366, 38) = 1;
+force    `PIX_INJ_PATH_RIGHT(28, 40) = 1;
+force    `PIX_INJ_PATH_RIGHT(254, 44) = 1;
+force    `PIX_INJ_PATH_LEFT(181, 49) = 1;
+force    `PIX_INJ_PATH_LEFT(307, 49) = 1;
+force    `PIX_INJ_PATH_RIGHT(115, 55) = 1;
+force    `PIX_INJ_PATH_RIGHT(284, 62) = 1;
+force    `PIX_INJ_PATH_LEFT(274, 64) = 1;
+force    `PIX_INJ_PATH_RIGHT(177, 67) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(115, 4) = 0;
+force    `PIX_INJ_PATH_RIGHT(354, 4) = 0;
+force    `PIX_INJ_PATH_LEFT(343, 5) = 0;
+force    `PIX_INJ_PATH_RIGHT(427, 7) = 0;
+force    `PIX_INJ_PATH_LEFT(58, 10) = 0;
+force    `PIX_INJ_PATH_RIGHT(150, 11) = 0;
+force    `PIX_INJ_PATH_RIGHT(240, 17) = 0;
+force    `PIX_INJ_PATH_LEFT(366, 38) = 0;
+force    `PIX_INJ_PATH_RIGHT(28, 40) = 0;
+force    `PIX_INJ_PATH_RIGHT(254, 44) = 0;
+force    `PIX_INJ_PATH_LEFT(181, 49) = 0;
+force    `PIX_INJ_PATH_LEFT(307, 49) = 0;
+force    `PIX_INJ_PATH_RIGHT(115, 55) = 0;
+force    `PIX_INJ_PATH_RIGHT(284, 62) = 0;
+force    `PIX_INJ_PATH_LEFT(274, 64) = 0;
+force    `PIX_INJ_PATH_RIGHT(177, 67) = 0;
+// integration id 75 pile-up: 6
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(0);
+num_pixel_hits[1].push_back(3);
+num_pixel_hits[2].push_back(3);
+num_pixel_hits[3].push_back(0);
+force    `PIX_INJ_PATH_RIGHT(14, 29) = 1;
+force    `PIX_INJ_PATH_RIGHT(34, 29) = 1;
+force    `PIX_INJ_PATH_RIGHT(240, 36) = 1;
+force    `PIX_INJ_PATH_LEFT(276, 40) = 1;
+force    `PIX_INJ_PATH_LEFT(334, 43) = 1;
+force    `PIX_INJ_PATH_RIGHT(274, 52) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_RIGHT(14, 29) = 0;
+force    `PIX_INJ_PATH_RIGHT(34, 29) = 0;
+force    `PIX_INJ_PATH_RIGHT(240, 36) = 0;
+force    `PIX_INJ_PATH_LEFT(276, 40) = 0;
+force    `PIX_INJ_PATH_LEFT(334, 43) = 0;
+force    `PIX_INJ_PATH_RIGHT(274, 52) = 0;
+// integration id 76 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(0);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(0);
+num_pixel_hits[3].push_back(0);
+`FRAME_PULSE_NEGEDGE
+// integration id 77 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(4);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(0);
+num_pixel_hits[3].push_back(3);
+force    `PIX_INJ_PATH_RIGHT(413, 4) = 1;
+force    `PIX_INJ_PATH_LEFT(77, 8) = 1;
+force    `PIX_INJ_PATH_RIGHT(133, 16) = 1;
+force    `PIX_INJ_PATH_LEFT(419, 17) = 1;
+force    `PIX_INJ_PATH_RIGHT(12, 58) = 1;
+force    `PIX_INJ_PATH_LEFT(242, 66) = 1;
+force    `PIX_INJ_PATH_RIGHT(342, 73) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_RIGHT(413, 4) = 0;
+force    `PIX_INJ_PATH_LEFT(77, 8) = 0;
+force    `PIX_INJ_PATH_RIGHT(133, 16) = 0;
+force    `PIX_INJ_PATH_LEFT(419, 17) = 0;
+force    `PIX_INJ_PATH_RIGHT(12, 58) = 0;
+force    `PIX_INJ_PATH_LEFT(242, 66) = 0;
+force    `PIX_INJ_PATH_RIGHT(342, 73) = 0;
+// integration id 78 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(0);
+num_pixel_hits[1].push_back(1);
+num_pixel_hits[2].push_back(0);
+num_pixel_hits[3].push_back(3);
+force    `PIX_INJ_PATH_LEFT(209, 36) = 1;
+force    `PIX_INJ_PATH_LEFT(86, 57) = 1;
+force    `PIX_INJ_PATH_RIGHT(282, 58) = 1;
+force    `PIX_INJ_PATH_RIGHT(222, 67) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(209, 36) = 0;
+force    `PIX_INJ_PATH_LEFT(86, 57) = 0;
+force    `PIX_INJ_PATH_RIGHT(282, 58) = 0;
+force    `PIX_INJ_PATH_RIGHT(222, 67) = 0;
+// integration id 79 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(2);
+num_pixel_hits[1].push_back(6);
+num_pixel_hits[2].push_back(9);
+num_pixel_hits[3].push_back(6);
+force    `PIX_INJ_PATH_LEFT(173, 12) = 1;
+force    `PIX_INJ_PATH_LEFT(14, 17) = 1;
+force    `PIX_INJ_PATH_LEFT(349, 22) = 1;
+force    `PIX_INJ_PATH_LEFT(226, 26) = 1;
+force    `PIX_INJ_PATH_LEFT(315, 29) = 1;
+force    `PIX_INJ_PATH_RIGHT(113, 32) = 1;
+force    `PIX_INJ_PATH_LEFT(286, 36) = 1;
+force    `PIX_INJ_PATH_LEFT(297, 36) = 1;
+force    `PIX_INJ_PATH_LEFT(136, 41) = 1;
+force    `PIX_INJ_PATH_LEFT(17, 42) = 1;
+force    `PIX_INJ_PATH_RIGHT(3, 43) = 1;
+force    `PIX_INJ_PATH_RIGHT(243, 43) = 1;
+force    `PIX_INJ_PATH_RIGHT(191, 45) = 1;
+force    `PIX_INJ_PATH_LEFT(376, 47) = 1;
+force    `PIX_INJ_PATH_RIGHT(435, 51) = 1;
+force    `PIX_INJ_PATH_RIGHT(108, 52) = 1;
+force    `PIX_INJ_PATH_RIGHT(283, 52) = 1;
+force    `PIX_INJ_PATH_RIGHT(331, 58) = 1;
+force    `PIX_INJ_PATH_LEFT(421, 62) = 1;
+force    `PIX_INJ_PATH_RIGHT(426, 64) = 1;
+force    `PIX_INJ_PATH_RIGHT(3, 68) = 1;
+force    `PIX_INJ_PATH_RIGHT(404, 68) = 1;
+force    `PIX_INJ_PATH_LEFT(61, 75) = 1;
+`FRAME_PULSE_NEGEDGE
+force    `PIX_INJ_PATH_LEFT(173, 12) = 0;
+force    `PIX_INJ_PATH_LEFT(14, 17) = 0;
+force    `PIX_INJ_PATH_LEFT(349, 22) = 0;
+force    `PIX_INJ_PATH_LEFT(226, 26) = 0;
+force    `PIX_INJ_PATH_LEFT(315, 29) = 0;
+force    `PIX_INJ_PATH_RIGHT(113, 32) = 0;
+force    `PIX_INJ_PATH_LEFT(286, 36) = 0;
+force    `PIX_INJ_PATH_LEFT(297, 36) = 0;
+force    `PIX_INJ_PATH_LEFT(136, 41) = 0;
+force    `PIX_INJ_PATH_LEFT(17, 42) = 0;
+force    `PIX_INJ_PATH_RIGHT(3, 43) = 0;
+force    `PIX_INJ_PATH_RIGHT(243, 43) = 0;
+force    `PIX_INJ_PATH_RIGHT(191, 45) = 0;
+force    `PIX_INJ_PATH_LEFT(376, 47) = 0;
+force    `PIX_INJ_PATH_RIGHT(435, 51) = 0;
+force    `PIX_INJ_PATH_RIGHT(108, 52) = 0;
+force    `PIX_INJ_PATH_RIGHT(283, 52) = 0;
+force    `PIX_INJ_PATH_RIGHT(331, 58) = 0;
+force    `PIX_INJ_PATH_LEFT(421, 62) = 0;
+force    `PIX_INJ_PATH_RIGHT(426, 64) = 0;
+force    `PIX_INJ_PATH_RIGHT(3, 68) = 0;
+force    `PIX_INJ_PATH_RIGHT(404, 68) = 0;
+force    `PIX_INJ_PATH_LEFT(61, 75) = 0;
+// integration id 80 pile-up: 0
+`FRAME_PULSE_POSEDGE
+num_pixel_hits[0].push_back(0);
+num_pixel_hits[1].push_back(0);
+num_pixel_hits[2].push_back(0);
+num_pixel_hits[3].push_back(0);
+`FRAME_PULSE_NEGEDGE

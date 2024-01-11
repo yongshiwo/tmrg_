@@ -1,0 +1,2 @@
++incdir+$PIN_UVC_DIR/sv
+$PIN_UVC_DIR/sv/pin_uvc_pkg.sv

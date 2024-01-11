@@ -1,0 +1,93 @@
+"""
+periphery manifest
+"""
+
+import logging
+from tmake import use, target, env, test, load, lib, exceptions
+
+load("../tools/tmake_tpsco65isc_flowkit")         # load the flow external to tmake repo
+load("../tools/tpsco65isc_base/tmake_tpsco65isc") # load tpsco65isc library manifest
+load("../pixel_matrices/pixel_matrix_hl_model")   # Pixel matrix high level model
+load("../fifos_collection/scfifo_ff")             # flip-flop based fifo
+load("../fifos_collection/scfifo_lat")            # latched based fifo
+load("../slow_control")
+use("tpsco65isc_flowkit")                         # use the loaded flow
+use("tmrg")
+use("sim")
+
+# ####################################################################################
+# Periphery
+target(
+    name="periphery",
+    top="periphery",
+    rtl_files=[
+        "rtl/periphery.v",
+        "rtl/pdomain_periphery_interfaces_wrapper.v",
+        "rtl/clk_div.v",
+        "rtl/per_reset_sync.v",
+        "rtl/async_sync.v",
+        "rtl/async_counter.v",
+        "rtl/frame_pulse_generator.v",
+        "rtl/tru.v",
+        "rtl/rru.v",
+        "rtl/rru_sm.v",
+        "rtl/checksum_gen.v",
+        "rtl/frame_sm.v",
+        "rtl/tru_sm.v",
+        "rtl/rru_pixel_addr_encoding.v",
+        "rtl/fifo_wrapper.v",
+        "rtl/serializer.v",
+        "rtl/matrix_controller.v",
+        "rtl/sensor_tile_addr_decoder.v",
+    ],
+    includes=[
+        "scfifo_ff",
+        "sc_tile_endpoint",
+    ],
+    libs=[
+        "STD_13T_DFM_1P2V_LVT", #"TPS65ISC_STD_12T_1P2V_LVT",
+    ]
+)
+env(
+    name="periphery_base_env",
+    target="periphery",
+    vrf_files=[],
+    vrf_incdirs=["vrf/verilog"],
+)
+test(
+    name="compilation_test",
+    includes=["periphery_base_env"],
+    vrf_files=["vrf/verilog/compilation_test.v"],
+    default_sim="xcelium"
+)
+for rate_ in [".low" , ".medium", ".high"]:
+    test(
+        name="physics_data_test"+rate_,
+        includes=["periphery_base_env"],
+        vrf_files=["vrf/verilog/periphery_physics_data_test.v", "vrf/verilog/tb_tile_rx.v"],
+        vrf_libs=["pixel_matrix_hl_model"],
+        vrf_defines=["PHYSICS_DATA_FILENAME=physics_data_test"+rate_+".stimuli",],
+        default_sim="xcelium"
+    )
+
+try:
+    lib(
+        name="peripheryTMR",
+        v_files=[
+            "implementation/periphery/tmr-impl/output/peripheryTMR.v",
+        ],
+        lib_files={
+            "TYP":   "implementation/periphery/tmr-impl/output/peripheryTMR_typ.lib",
+            "MAX":   "implementation/periphery/tmr-impl/output/peripheryTMR_max.lib",
+            "MIN":   "implementation/periphery/tmr-impl/output/peripheryTMR_min.lib",
+            "SKEW1": "implementation/periphery/tmr-impl/output/peripheryTMR_skew1.lib",
+            "SKEW2": "implementation/periphery/tmr-impl/output/peripheryTMR_skew2.lib",
+        },
+        layout_info="implementation/periphery/impl/output/oa/peripheryTMR"
+    )
+except (
+        exceptions.TmakeFileError,
+        exceptions.TmakeManifestError,
+        FileNotFoundError,
+        ) as e_str:
+    logging.warning("Unable to create lib '%s' (%s)", "peripheryTMR" , str(e_str))

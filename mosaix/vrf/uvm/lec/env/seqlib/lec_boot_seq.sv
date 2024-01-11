@@ -2,8 +2,6 @@
 `define _LEC_BOOT_SEQ__SV
 class lec_boot_seq extends lec_base_seq;
 
-    int clk_period_ps = 3124;
-    int clk_jitter_ps = 50;
     int reset_propogation_time_ns = 1500;
 
     `uvm_object_utils(lec_boot_seq)
@@ -12,22 +10,23 @@ class lec_boot_seq extends lec_base_seq;
         super.new(name);
     endfunction
 
-    task clk_start();
-        clk_gen_uvc_sequence_start clk_seq;
-        clk_seq = clk_gen_uvc_sequence_start::type_id::create("clk_seq");
-        clk_seq.item.c_default.constraint_mode(0);
-        assert(clk_seq.randomize with {
-            item.period == clk_period_ps;
-            item.max_jitter == clk_jitter_ps;
-            item.phase == 0;
-        });
-        clk_seq.start(p_sequencer.clk_sqr);
+    task start_clk(clk_idx_e clk, int jitter, int phase);
+        clk_gen_sequence_start seq;
+
+        seq = clk_gen_sequence_start::type_id::create("seq");
+        seq.clk_name    = clk.name();
+        seq.clk_ratio   = mosaix_shared_pkg::lec_clk_ratio[clk];
+        seq.clk_jitter  = jitter;
+        seq.clk_phase   = phase;
+        seq.start(p_sequencer.clk_sqr);
     endtask
 
     task reset();
-        p_sequencer.gpio_if.rst_b = 1'b0;
-        #(reset_propogation_time_ns*1ns);
-        p_sequencer.gpio_if.rst_b = 1'b1;
+        pin_uvc_sequence_pulse rst_seq;
+        rst_seq = pin_uvc_sequence_pulse::type_id::create("rst_seq");
+        rst_seq.duration = 1us;
+        rst_seq.pulse_high = 1'b0;
+        rst_seq.start(p_sequencer.rst_sqr);
     endtask
 
     task slow_control_init();
@@ -37,11 +36,16 @@ class lec_boot_seq extends lec_base_seq;
 
     task body();
         fork
-            clk_start();
+            //TODO: enable jitter on GCLK, SC and PM
+            start_clk(.clk(CLK_GCLK), .jitter( 5), .phase(  0));
+            start_clk(.clk(  CLK_SC), .jitter( 0), .phase(  0));
+            start_clk(.clk(  CLK_PM), .jitter( 0), .phase(  0));
+            start_clk(.clk( CLK_10G), .jitter( 0), .phase(  0));
+            start_clk(.clk(CLK_160M), .jitter( 0), .phase(  0));
             reset();
         join
         slow_control_init();
-        `uvm_info("LEC_BOOT_SEQ", "LEC boot-up complete", UVM_LOW)
+        `uvm_info("LEC_BOOT_SEQ", "LEC boot-up complete (clocks are running, reset is done and slow control is initialized)", UVM_LOW)
     endtask
 
 endclass

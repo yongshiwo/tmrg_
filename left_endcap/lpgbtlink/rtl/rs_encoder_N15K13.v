@@ -26,8 +26,6 @@
  *
  **/
 
-`timescale 1ns / 1ps
-
 module rs_encoder_N15K13 #(
     parameter N = 15,
     parameter K = 13,
@@ -51,7 +49,7 @@ module rs_encoder_N15K13 #(
 
   // Connecting wires and regs
   wire [STG_BW-1:0] stageOut[K-1:0]; // verilog_lint: waive-start unpacked-dimensions-range-ordering
-  wire [STG_BW-1:0] multOut [K-1:0]; // verilog_lint: waive-start unpacked-dimensions-range-ordering
+  wire [STG_BW-1:0] multOut[K-1:0];  // verilog_lint: waive-start unpacked-dimensions-range-ordering
 
   // Generation Variables for automatic module instantiation
   genvar i, j;

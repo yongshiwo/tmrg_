@@ -20,22 +20,40 @@
 **                                                                             *
 ********************************************************************************/
 
+// LEC IOs. Need to understand how to include power aware RTL simulations
+// Power IOs:
+//   - PSUB
+//   - GAVDD
+//   - GAVSS
+//   - GDVDD
+//   - GDVSS
+//   - LAVDD
+//   - LAVSS
+//   - LDVDD
+//   - LDVSS
 
-module mosaix (
-    // LEC IOs. Need to understand how to include power aware RTL simulations
-    // Power IOs:
-    //   - PSUB
-    //   - GAVDD
-    //   - GAVSS
-    //   - GDVDD
-    //   - GDVSS
-    //   - LAVDD
-    //   - LAVSS
-    //   - LDVDD
-    //   - LDVSS
+// tile IOs. Need to understand how to include power aware RTL simulations
+// For the moment: only power
+// Power IOs:
+//   - PSUB
+//   - GAVDD
+//   - GAVSS
+//   - GDVDD
+//   - GDVSS
+//   - SVDD
+//   - SVSS
 
-    output wire [2:0] HSDATATOP_p_o,
-    output wire [2:0] HSDATATOP_n_o,
+// verilog_lint: waive-start module-filename
+
+// check 'mosaix/rtl/defines' for defines
+
+module `MOSAIX_MOD_NAME
+(
+
+    output wire [3:0] HSDATATOP_p_o,
+    output wire [3:0] HSDATATOP_n_o,
+    output wire [3:0] HSDATABOT_p_o,
+    output wire [3:0] HSDATABOT_n_o,
     input wire PMWR_p_i,
     input wire PMWR_n_i,
     output wire PMRD_p_o,
@@ -49,86 +67,49 @@ module mosaix (
     input wire SCWR_p_i,
     input wire SCWR_n_i,
     output wire SCRD_p_o,
-    output wire SCRD_n_o,
-    output wire [2:0] HSDATABOT_p_o,
-    output wire [2:0] HSDATABOT_n_o,
+    output wire SCRD_n_o
 
-    // tile IOs. Need to understand how to include power aware RTL simulations
-    // For the moment:
-    //  - We assume no functional pads on the long edge due to spacing constraints;
-    //  - Only analog pads will be placed to monitor the power grid IRdrop and the unit bias
-    // Power IOs:
-    //   - PSUB
-    //   - GAVDD
-    //   - GAVSS
-    //   - GDVDD
-    //   - GDVSS
-    //   - LAVDD
-    //   - LAVSS
-    //   - LDVDD
-    //   - LDVSS
-
-    inout wire [12*6-1:0] TOP_AUXPAD_IMON_io,
-    inout wire [12*6-1:0] TOP_AUXPAD_VMON_io,
-    inout wire [12*6-1:0] TOP_AUXPAD_VREF_io,
-    inout wire [12*6-1:0] BOT_AUXPAD_IMON_io,
-    inout wire [12*6-1:0] BOT_AUXPAD_VMON_io,
-    inout wire [12*6-1:0] BOT_AUXPAD_VREF_io
 );
 
   // wire definition
-  wire [13*5-1:0] t_sbb_addr_p;
-  wire [13*5-1:0] t_sbb_addr_n;
-  wire [12:0] t_sbb_clk_p;
-  wire [12:0] t_sbb_clk_n;
-  wire [12:0] t_sbb_rst_bar_p;
-  wire [12:0] t_sbb_rst_bar_n;
-  wire [12:0] t_sbb_sync_p;
-  wire [12:0] t_sbb_sync_n;
-  wire [12:0] t_sbb_scclk_p;
-  wire [12:0] t_sbb_scclk_n;
-  wire [12:0] t_sbb_scwr_p;
-  wire [12:0] t_sbb_scwr_n;
-  wire [12:0] t_sbb_scrd_p;
-  wire [12:0] t_sbb_scrd_n;
-  wire [13*72-1:0] t_sbb_tx_data_p;
-  wire [13*72-1:0] t_sbb_tx_data_n;
-  wire [12:0] t_sbb_pmclk_p;
-  wire [12:0] t_sbb_pmclk_n;
-  wire [12:0] t_sbb_pmrstb_p;
-  wire [12:0] t_sbb_pmrstb_n;
-  wire [12:0] t_sbb_pmwr_p;
-  wire [12:0] t_sbb_pmwr_n;
-  wire [12:0] t_sbb_pmrd_p;
-  wire [12:0] t_sbb_pmrd_n;
+  wire [`NR_RSU:0] t_sbb_clk_p;
+  wire [`NR_RSU:0] t_sbb_clk_n;
+  wire [`NR_RSU:0][71:0] t_sbb_tx_data_p;
+  wire [`NR_RSU:0][71:0] t_sbb_tx_data_n;
+  wire [`NR_RSU:0][4:0] t_sbb_addr;
+  wire [`NR_RSU:0] t_sc_rst;
+  wire [`NR_RSU:0] t_sc_sync;
+  wire [`NR_RSU:0] t_sc_wr;
+  wire [`NR_RSU:0] t_sc_rd;
+  wire [`NR_RSU:0] t_srv_sr_rst;
+  wire [`NR_RSU:0] t_srv_sr_clk;
+  wire [`NR_RSU:0] t_srv_sr_sel;
+  wire [`NR_RSU:0][1:0] t_srv_sr_ctr;
+  wire [`NR_RSU:0] t_srv_sr_data_from_lec;
+  wire [`NR_RSU:0] t_srv_sr_data_from_rec;
+  wire t_ubias_mon_volt_mon;
+  wire t_ubias_mon_curr_mon;
 
-  wire [13*5-1:0] b_sbb_addr_p;
-  wire [13*5-1:0] b_sbb_addr_n;
-  wire [12:0] b_sbb_clk_p;
-  wire [12:0] b_sbb_clk_n;
-  wire [12:0] b_sbb_rst_bar_p;
-  wire [12:0] b_sbb_rst_bar_n;
-  wire [12:0] b_sbb_sync_p;
-  wire [12:0] b_sbb_sync_n;
-  wire [12:0] b_sbb_scclk_p;
-  wire [12:0] b_sbb_scclk_n;
-  wire [12:0] b_sbb_scwr_p;
-  wire [12:0] b_sbb_scwr_n;
-  wire [12:0] b_sbb_scrd_p;
-  wire [12:0] b_sbb_scrd_n;
-  wire [13*72-1:0] b_sbb_tx_data_p;
-  wire [13*72-1:0] b_sbb_tx_data_n;
-  wire [12:0] b_sbb_pmclk_p;
-  wire [12:0] b_sbb_pmclk_n;
-  wire [12:0] b_sbb_pmrstb_p;
-  wire [12:0] b_sbb_pmrstb_n;
-  wire [12:0] b_sbb_pmwr_p;
-  wire [12:0] b_sbb_pmwr_n;
-  wire [12:0] b_sbb_pmrd_p;
-  wire [12:0] b_sbb_pmrd_n;
+  wire [`NR_RSU:0] b_sbb_clk_p;
+  wire [`NR_RSU:0] b_sbb_clk_n;
+  wire [`NR_RSU:0][71:0] b_sbb_tx_data_p;
+  wire [`NR_RSU:0][71:0] b_sbb_tx_data_n;
+  wire [`NR_RSU:0][4:0] b_sbb_addr;
+  wire [`NR_RSU:0] b_sc_rst;
+  wire [`NR_RSU:0] b_sc_sync;
+  wire [`NR_RSU:0] b_sc_wr;
+  wire [`NR_RSU:0] b_sc_rd;
+  wire [`NR_RSU:0] b_srv_sr_rst;
+  wire [`NR_RSU:0] b_srv_sr_clk;
+  wire [`NR_RSU:0] b_srv_sr_sel;
+  wire [`NR_RSU:0][1:0] b_srv_sr_ctr;
+  wire [`NR_RSU:0] b_srv_sr_data_from_lec;
+  wire [`NR_RSU:0] b_srv_sr_data_from_rec;
+  wire b_ubias_mon_volt_mon;
+  wire b_ubias_mon_curr_mon;
 
 
-  lec_wrapper lec_wrapper_inst (
+  `LEC_MOD_NAME lec_inst (
       // pad interface
       .HSDATATOP_p_o(HSDATATOP_p_o),
       .HSDATATOP_n_o(HSDATATOP_n_o),
@@ -149,224 +130,163 @@ module mosaix (
       .HSDATABOT_p_o(HSDATABOT_p_o),
       .HSDATABOT_n_o(HSDATABOT_n_o),
 
-      // top mosaix
-      .t_sbb_addr_p_o(t_sbb_addr_p[5*0+4:5*0]),
-      .t_sbb_addr_n_o(t_sbb_addr_n[5*0+4:5*0]),
       .t_sbb_clk_p_o(t_sbb_clk_p[0]),
       .t_sbb_clk_n_o(t_sbb_clk_n[0]),
-      .t_sbb_rst_bar_p_o(t_sbb_rst_bar_p[0]),
-      .t_sbb_rst_bar_n_o(t_sbb_rst_bar_n[0]),
-      .t_sbb_sync_p_o(t_sbb_sync_p[0]),
-      .t_sbb_sync_n_o(t_sbb_sync_n[0]),
-      .t_sbb_scclk_p_o(t_sbb_scclk_p[0]),
-      .t_sbb_scclk_n_o(t_sbb_scclk_n[0]),
-      .t_sbb_scwr_p_o(t_sbb_scwr_p[0]),
-      .t_sbb_scwr_n_o(t_sbb_scwr_n[0]),
-      .t_sbb_scrd_p_i(t_sbb_scrd_p[0]),
-      .t_sbb_scrd_n_i(t_sbb_scrd_n[0]),
-      .t_sbb_tx_data_p_i(t_sbb_tx_data_p[72-1:0]),
-      .t_sbb_tx_data_n_i(t_sbb_tx_data_n[72-1:0]),
-      .t_sbb_pmclk_p_o(t_sbb_pmclk_p[0]),
-      .t_sbb_pmclk_n_o(t_sbb_pmclk_n[0]),
-      .t_sbb_pmrstb_p_o(t_sbb_pmrstb_p[0]),
-      .t_sbb_pmrstb_n_o(t_sbb_pmrstb_n[0]),
-      .t_sbb_pmwr_p_o(t_sbb_pmwr_p[0]),
-      .t_sbb_pmwr_n_o(t_sbb_pmwr_n[0]),
-      .t_sbb_pmrd_p_i(t_sbb_pmrd_p[0]),
-      .t_sbb_pmrd_n_i(t_sbb_pmrd_n[0]),
+      .t_sbb_tx_data_p_i(t_sbb_tx_data_p[0]),
+      .t_sbb_tx_data_n_i(t_sbb_tx_data_n[0]),
+      .t_sbb_addr_o(t_sbb_addr[0]),
+      .t_sc_rst_o(t_sc_rst[0]),
+      .t_sc_sync_o(t_sc_sync[0]),
+      .t_sc_wr_o(t_sc_wr[0]),
+      .t_sc_rd_i(t_sc_rd[0]),
+      .t_srv_sr_rst_o(t_srv_sr_rst[0]),
+      .t_srv_sr_clk_o(t_srv_sr_clk[0]),
+      .t_srv_sr_sel_o(t_srv_sr_sel[0]),
+      .t_srv_sr_ctr_o(t_srv_sr_ctr[0]),
+      .t_srv_sr_data_from_lec_o(t_srv_sr_data_from_lec[0]),
+      .t_srv_sr_data_from_rec_i(t_srv_sr_data_from_rec[0]),
+      .t_ubias_mon_volt_mon_io(t_ubias_mon_volt_mon),
+      .t_ubias_mon_curr_mon_io(t_ubias_mon_curr_mon),
 
-      // bottom mosaix
-      .b_sbb_addr_p_o(b_sbb_addr_p[5*0+4:5*0]),
-      .b_sbb_addr_n_o(b_sbb_addr_n[5*0+4:5*0]),
       .b_sbb_clk_p_o(b_sbb_clk_p[0]),
       .b_sbb_clk_n_o(b_sbb_clk_n[0]),
-      .b_sbb_rst_bar_p_o(b_sbb_rst_bar_p[0]),
-      .b_sbb_rst_bar_n_o(b_sbb_rst_bar_n[0]),
-      .b_sbb_sync_p_o(b_sbb_sync_p[0]),
-      .b_sbb_sync_n_o(b_sbb_sync_n[0]),
-      .b_sbb_scclk_p_o(b_sbb_scclk_p[0]),
-      .b_sbb_scclk_n_o(b_sbb_scclk_n[0]),
-      .b_sbb_scwr_p_o(b_sbb_scwr_p[0]),
-      .b_sbb_scwr_n_o(b_sbb_scwr_n[0]),
-      .b_sbb_scrd_p_i(b_sbb_scrd_p[0]),
-      .b_sbb_scrd_n_i(b_sbb_scrd_n[0]),
-      .b_sbb_tx_data_p_i(b_sbb_tx_data_p[72-1:0]),
-      .b_sbb_tx_data_n_i(b_sbb_tx_data_n[72-1:0]),
-      .b_sbb_pmclk_p_o(b_sbb_pmclk_p[0]),
-      .b_sbb_pmclk_n_o(b_sbb_pmclk_n[0]),
-      .b_sbb_pmrstb_p_o(b_sbb_pmrstb_p[0]),
-      .b_sbb_pmrstb_n_o(b_sbb_pmrstb_n[0]),
-      .b_sbb_pmwr_p_o(b_sbb_pmwr_p[0]),
-      .b_sbb_pmwr_n_o(b_sbb_pmwr_n[0]),
-      .b_sbb_pmrd_p_i(b_sbb_pmrd_p[0]),
-      .b_sbb_pmrd_n_i(b_sbb_pmrd_n[0])
+      .b_sbb_tx_data_p_i(b_sbb_tx_data_p[0]),
+      .b_sbb_tx_data_n_i(b_sbb_tx_data_n[0]),
+      .b_sbb_addr_o(b_sbb_addr[0]),
+      .b_sc_rst_o(b_sc_rst[0]),
+      .b_sc_sync_o(b_sc_sync[0]),
+      .b_sc_wr_o(b_sc_wr[0]),
+      .b_sc_rd_i(b_sc_rd[0]),
+      .b_srv_sr_rst_o(b_srv_sr_rst[0]),
+      .b_srv_sr_clk_o(b_srv_sr_clk[0]),
+      .b_srv_sr_sel_o(b_srv_sr_sel[0]),
+      .b_srv_sr_ctr_o(b_srv_sr_ctr[0]),
+      .b_srv_sr_data_from_lec_o(b_srv_sr_data_from_lec[0]),
+      .b_srv_sr_data_from_rec_i(b_srv_sr_data_from_rec[0]),
+      .b_ubias_mon_volt_mon_io(b_ubias_mon_volt_mon),
+      .b_ubias_mon_curr_mon_io(b_ubias_mon_curr_mon)
+
   );
 
-  `define RSU(index) \
-    rsu rsu_inst_``index (\
-      .t_sbb_addr_p_i(t_sbb_addr_p[5*index+4:5*index]),\
-      .t_sbb_addr_n_i(t_sbb_addr_n[5*index+4:5*index]),\
-      .t_sbb_addr_p_o(t_sbb_addr_p[5*(index+1)+4:5*(index+1)]),\
-      .t_sbb_addr_n_o(t_sbb_addr_n[5*(index+1)+4:5*(index+1)]),\
+  `define RSU_MOD(mod_name, index) \
+      mod_name rsu_inst_``index (\
       .t_sbb_clk_p_i(t_sbb_clk_p[index]),\
       .t_sbb_clk_n_i(t_sbb_clk_n[index]),\
       .t_sbb_clk_p_o(t_sbb_clk_p[index+1]),\
       .t_sbb_clk_n_o(t_sbb_clk_n[index+1]),\
-      .t_sbb_rst_bar_p_i(t_sbb_rst_bar_p[index]),\
-      .t_sbb_rst_bar_n_i(t_sbb_rst_bar_n[index]),\
-      .t_sbb_rst_bar_p_o(t_sbb_rst_bar_p[index+1]),\
-      .t_sbb_rst_bar_n_o(t_sbb_rst_bar_n[index+1]),\
-      .t_sbb_sync_p_i(t_sbb_sync_p[index]),\
-      .t_sbb_sync_n_i(t_sbb_sync_n[index]),\
-      .t_sbb_sync_p_o(t_sbb_sync_p[index+1]),\
-      .t_sbb_sync_n_o(t_sbb_sync_n[index+1]),\
-      .t_sbb_scclk_p_i(t_sbb_scclk_p[index]),\
-      .t_sbb_scclk_n_i(t_sbb_scclk_n[index]),\
-      .t_sbb_scclk_p_o(t_sbb_scclk_p[index+1]),\
-      .t_sbb_scclk_n_o(t_sbb_scclk_n[index+1]),\
-      .t_sbb_scwr_p_i(t_sbb_scwr_p[index]),\
-      .t_sbb_scwr_n_i(t_sbb_scwr_n[index]),\
-      .t_sbb_scwr_p_o(t_sbb_scwr_p[index+1]),\
-      .t_sbb_scwr_n_o(t_sbb_scwr_n[index+1]),\
-      .t_sbb_scrd_p_o(t_sbb_scrd_p[index]),\
-      .t_sbb_scrd_n_o(t_sbb_scrd_n[index]),\
-      .t_sbb_scrd_p_i(t_sbb_scrd_p[index+1]),\
-      .t_sbb_scrd_n_i(t_sbb_scrd_n[index+1]),\
-      .t_sbb_tx_data_p_o(t_sbb_tx_data_p[72*(index+0)+71:72*(index+0)]),\
-      .t_sbb_tx_data_n_o(t_sbb_tx_data_n[72*(index+0)+71:72*(index+0)]),\
-      .t_sbb_tx_data_p_i(t_sbb_tx_data_p[72*(index+1)+71:72*(index+1)]),\
-      .t_sbb_tx_data_n_i(t_sbb_tx_data_n[72*(index+1)+71:72*(index+1)]),\
-      .t_sbb_pmclk_p_i(t_sbb_pmclk_p[index]),\
-      .t_sbb_pmclk_n_i(t_sbb_pmclk_n[index]),\
-      .t_sbb_pmclk_p_o(t_sbb_pmclk_p[index+1]),\
-      .t_sbb_pmclk_n_o(t_sbb_pmclk_n[index+1]),\
-      .t_sbb_pmrstb_p_i(t_sbb_pmrstb_p[index]),\
-      .t_sbb_pmrstb_n_i(t_sbb_pmrstb_n[index]),\
-      .t_sbb_pmrstb_p_o(t_sbb_pmrstb_p[index+1]),\
-      .t_sbb_pmrstb_n_o(t_sbb_pmrstb_n[index+1]),\
-      .t_sbb_pmwr_p_i(t_sbb_pmwr_p[index]),\
-      .t_sbb_pmwr_n_i(t_sbb_pmwr_n[index]),\
-      .t_sbb_pmwr_p_o(t_sbb_pmwr_p[index+1]),\
-      .t_sbb_pmwr_n_o(t_sbb_pmwr_n[index+1]),\
-      .t_sbb_pmrd_p_o(t_sbb_pmrd_p[index]),\
-      .t_sbb_pmrd_n_o(t_sbb_pmrd_n[index]),\
-      .t_sbb_pmrd_p_i(t_sbb_pmrd_p[index+1]),\
-      .t_sbb_pmrd_n_i(t_sbb_pmrd_n[index+1]),\
-      .b_sbb_addr_p_i(b_sbb_addr_p[5*index+4:5*index]),\
-      .b_sbb_addr_n_i(b_sbb_addr_n[5*index+4:5*index]),\
-      .b_sbb_addr_p_o(b_sbb_addr_p[5*(index+1)+4:5*(index+1)]),\
-      .b_sbb_addr_n_o(b_sbb_addr_n[5*(index+1)+4:5*(index+1)]),\
+      .t_sbb_tx_data_p_o(t_sbb_tx_data_p[index]),\
+      .t_sbb_tx_data_n_o(t_sbb_tx_data_n[index]),\
+      .t_sbb_tx_data_p_i(t_sbb_tx_data_p[index+1]),\
+      .t_sbb_tx_data_n_i(t_sbb_tx_data_n[index+1]),\
+      .t_sbb_addr_i(t_sbb_addr[index]),\
+      .t_sbb_addr_o(t_sbb_addr[index+1]),\
+      .t_sc_rst_i(t_sc_rst[index]),\
+      .t_sc_rst_o(t_sc_rst[index+1]),\
+      .t_sc_sync_i(t_sc_sync[index]),\
+      .t_sc_sync_o(t_sc_sync[index+1]),\
+      .t_sc_wr_i(t_sc_wr[index]),\
+      .t_sc_wr_o(t_sc_wr[index+1]),\
+      .t_sc_rd_o(t_sc_rd[index]),\
+      .t_sc_rd_i(t_sc_rd[index+1]),\
+      .t_srv_sr_rst_i(t_srv_sr_rst[index]),\
+      .t_srv_sr_rst_o(t_srv_sr_rst[index+1]),\
+      .t_srv_sr_clk_i(t_srv_sr_clk[index]),\
+      .t_srv_sr_clk_o(t_srv_sr_clk[index+1]),\
+      .t_srv_sr_sel_i(t_srv_sr_sel[index]),\
+      .t_srv_sr_sel_o(t_srv_sr_sel[index+1]),\
+      .t_srv_sr_ctr_i(t_srv_sr_ctr[index]),\
+      .t_srv_sr_ctr_o(t_srv_sr_ctr[index+1]),\
+      .t_srv_sr_data_from_lec_i(t_srv_sr_data_from_lec[index+1]),\
+      .t_srv_sr_data_from_lec_o(t_srv_sr_data_from_lec[index]),\
+      .t_srv_sr_data_from_rec_i(t_srv_sr_data_from_rec[index]),\
+      .t_srv_sr_data_from_rec_o(t_srv_sr_data_from_rec[index+1]),\
+      .t_ubias_mon_volt_mon_io(t_ubias_mon_volt_mon),\
+      .t_ubias_mon_curr_mon_io(t_ubias_mon_curr_mon),\
       .b_sbb_clk_p_i(b_sbb_clk_p[index]),\
       .b_sbb_clk_n_i(b_sbb_clk_n[index]),\
       .b_sbb_clk_p_o(b_sbb_clk_p[index+1]),\
       .b_sbb_clk_n_o(b_sbb_clk_n[index+1]),\
-      .b_sbb_rst_bar_p_i(b_sbb_rst_bar_p[index]),\
-      .b_sbb_rst_bar_n_i(b_sbb_rst_bar_n[index]),\
-      .b_sbb_rst_bar_p_o(b_sbb_rst_bar_p[index+1]),\
-      .b_sbb_rst_bar_n_o(b_sbb_rst_bar_n[index+1]),\
-      .b_sbb_sync_p_i(b_sbb_sync_p[index]),\
-      .b_sbb_sync_n_i(b_sbb_sync_n[index]),\
-      .b_sbb_sync_p_o(b_sbb_sync_p[index+1]),\
-      .b_sbb_sync_n_o(b_sbb_sync_n[index+1]),\
-      .b_sbb_scclk_p_i(b_sbb_scclk_p[index]),\
-      .b_sbb_scclk_n_i(b_sbb_scclk_n[index]),\
-      .b_sbb_scclk_p_o(b_sbb_scclk_p[index+1]),\
-      .b_sbb_scclk_n_o(b_sbb_scclk_n[index+1]),\
-      .b_sbb_scwr_p_i(b_sbb_scwr_p[index]),\
-      .b_sbb_scwr_n_i(b_sbb_scwr_n[index]),\
-      .b_sbb_scwr_p_o(b_sbb_scwr_p[index+1]),\
-      .b_sbb_scwr_n_o(b_sbb_scwr_n[index+1]),\
-      .b_sbb_scrd_p_o(b_sbb_scrd_p[index]),\
-      .b_sbb_scrd_n_o(b_sbb_scrd_n[index]),\
-      .b_sbb_scrd_p_i(b_sbb_scrd_p[index+1]),\
-      .b_sbb_scrd_n_i(b_sbb_scrd_n[index+1]),\
-      .b_sbb_tx_data_p_o(b_sbb_tx_data_p[72*(index+0)+71:72*(index+0)]),\
-      .b_sbb_tx_data_n_o(b_sbb_tx_data_n[72*(index+0)+71:72*(index+0)]),\
-      .b_sbb_tx_data_p_i(b_sbb_tx_data_p[72*(index+1)+71:72*(index+1)]),\
-      .b_sbb_tx_data_n_i(b_sbb_tx_data_n[72*(index+1)+71:72*(index+1)]),\
-      .b_sbb_pmclk_p_i(b_sbb_pmclk_p[index]),\
-      .b_sbb_pmclk_n_i(b_sbb_pmclk_n[index]),\
-      .b_sbb_pmclk_p_o(b_sbb_pmclk_p[index+1]),\
-      .b_sbb_pmclk_n_o(b_sbb_pmclk_n[index+1]),\
-      .b_sbb_pmrstb_p_i(b_sbb_pmrstb_p[index]),\
-      .b_sbb_pmrstb_n_i(b_sbb_pmrstb_n[index]),\
-      .b_sbb_pmrstb_p_o(b_sbb_pmrstb_p[index+1]),\
-      .b_sbb_pmrstb_n_o(b_sbb_pmrstb_n[index+1]),\
-      .b_sbb_pmwr_p_i(b_sbb_pmwr_p[index]),\
-      .b_sbb_pmwr_n_i(b_sbb_pmwr_n[index]),\
-      .b_sbb_pmwr_p_o(b_sbb_pmwr_p[index+1]),\
-      .b_sbb_pmwr_n_o(b_sbb_pmwr_n[index+1]),\
-      .b_sbb_pmrd_p_o(b_sbb_pmrd_p[index]),\
-      .b_sbb_pmrd_n_o(b_sbb_pmrd_n[index]),\
-      .b_sbb_pmrd_p_i(b_sbb_pmrd_p[index+1]),\
-      .b_sbb_pmrd_n_i(b_sbb_pmrd_n[index+1])\
+      .b_sbb_tx_data_p_o(b_sbb_tx_data_p[index]),\
+      .b_sbb_tx_data_n_o(b_sbb_tx_data_n[index]),\
+      .b_sbb_tx_data_p_i(b_sbb_tx_data_p[index+1]),\
+      .b_sbb_tx_data_n_i(b_sbb_tx_data_n[index+1]),\
+      .b_sbb_addr_i(b_sbb_addr[index]),\
+      .b_sbb_addr_o(b_sbb_addr[index+1]),\
+      .b_sc_rst_i(b_sc_rst[index]),\
+      .b_sc_rst_o(b_sc_rst[index+1]),\
+      .b_sc_sync_i(b_sc_sync[index]),\
+      .b_sc_sync_o(b_sc_sync[index+1]),\
+      .b_sc_wr_i(b_sc_wr[index]),\
+      .b_sc_wr_o(b_sc_wr[index+1]),\
+      .b_sc_rd_o(b_sc_rd[index]),\
+      .b_sc_rd_i(b_sc_rd[index+1]),\
+      .b_srv_sr_rst_i(b_srv_sr_rst[index]),\
+      .b_srv_sr_rst_o(b_srv_sr_rst[index+1]),\
+      .b_srv_sr_clk_i(b_srv_sr_clk[index]),\
+      .b_srv_sr_clk_o(b_srv_sr_clk[index+1]),\
+      .b_srv_sr_sel_i(b_srv_sr_sel[index]),\
+      .b_srv_sr_sel_o(b_srv_sr_sel[index+1]),\
+      .b_srv_sr_ctr_i(b_srv_sr_ctr[index]),\
+      .b_srv_sr_ctr_o(b_srv_sr_ctr[index+1]),\
+      .b_srv_sr_data_from_lec_i(b_srv_sr_data_from_lec[index+1]),\
+      .b_srv_sr_data_from_lec_o(b_srv_sr_data_from_lec[index]),\
+      .b_srv_sr_data_from_rec_i(b_srv_sr_data_from_rec[index]),\
+      .b_srv_sr_data_from_rec_o(b_srv_sr_data_from_rec[index+1]),\
+      .b_ubias_mon_volt_mon_io(b_ubias_mon_volt_mon),\
+      .b_ubias_mon_curr_mon_io(b_ubias_mon_curr_mon)\
     );
 
-  `RSU(0)
-  `RSU(1)
-  `RSU(2)
-  `RSU(3)
-  `RSU(4)
-  `RSU(5)
-  `RSU(6)
-  `RSU(7)
-  `RSU(8)
-  `RSU(9)
-  `RSU(10)
-  `RSU(11)
+  `RSU_MOD(`RSU_MOD_NAME,0)
+  `ifdef RSU12
+    `RSU_MOD(`RSU_MOD_NAME,1)
+    `RSU_MOD(`RSU_MOD_NAME,2)
+    `RSU_MOD(`RSU_MOD_NAME,3)
+    `RSU_MOD(`RSU_MOD_NAME,4)
+    `RSU_MOD(`RSU_MOD_NAME,5)
+    `RSU_MOD(`RSU_MOD_NAME,6)
+    `RSU_MOD(`RSU_MOD_NAME,7)
+    `RSU_MOD(`RSU_MOD_NAME,8)
+    `RSU_MOD(`RSU_MOD_NAME,9)
+    `RSU_MOD(`RSU_MOD_NAME,10)
+    `RSU_MOD(`RSU_MOD_NAME,11)
+  `endif
 
-  rec_wrapper rec_wrapper_inst (
-      // top mosaix
-      .t_sbb_addr_p_i(t_sbb_addr_p[5*12+4:5*12]),
-      .t_sbb_addr_n_i(t_sbb_addr_n[5*12+4:5*12]),
-      .t_sbb_clk_p_i(t_sbb_clk_p[12]),
-      .t_sbb_clk_n_i(t_sbb_clk_n[12]),
-      .t_sbb_rst_bar_p_i(t_sbb_rst_bar_p[12]),
-      .t_sbb_rst_bar_n_i(t_sbb_rst_bar_n[12]),
-      .t_sbb_sync_p_i(t_sbb_sync_p[12]),
-      .t_sbb_sync_n_i(t_sbb_sync_n[12]),
-      .t_sbb_scclk_p_i(t_sbb_scclk_p[12]),
-      .t_sbb_scclk_n_i(t_sbb_scclk_n[12]),
-      .t_sbb_scwr_p_i(t_sbb_scwr_p[12]),
-      .t_sbb_scwr_n_i(t_sbb_scwr_n[12]),
-      .t_sbb_scrd_p_o(t_sbb_scrd_p[12]),
-      .t_sbb_scrd_n_o(t_sbb_scrd_n[12]),
-      .t_sbb_tx_data_p_o(t_sbb_tx_data_p[72*(12+0)+71:72*(12+0)]),
-      .t_sbb_tx_data_n_o(t_sbb_tx_data_n[72*(12+0)+71:72*(12+0)]),
-      .t_sbb_pmclk_p_i(t_sbb_pmclk_p[12]),
-      .t_sbb_pmclk_n_i(t_sbb_pmclk_n[12]),
-      .t_sbb_pmrstb_p_i(t_sbb_pmrstb_p[12]),
-      .t_sbb_pmrstb_n_i(t_sbb_pmrstb_n[12]),
-      .t_sbb_pmwr_p_i(t_sbb_pmwr_p[12]),
-      .t_sbb_pmwr_n_i(t_sbb_pmwr_n[12]),
-      .t_sbb_pmrd_p_o(t_sbb_pmrd_p[12]),
-      .t_sbb_pmrd_n_o(t_sbb_pmrd_n[12]),
+  `REC_MOD_NAME rec_inst (
+    .t_sbb_clk_p_i(t_sbb_clk_p[`NR_RSU]),
+    .t_sbb_clk_n_i(t_sbb_clk_n[`NR_RSU]),
+    .t_sbb_tx_data_p_o(t_sbb_tx_data_p[`NR_RSU]),
+    .t_sbb_tx_data_n_o(t_sbb_tx_data_n[`NR_RSU]),
+    .t_sbb_addr_i(t_sbb_addr[`NR_RSU]),
+    .t_sc_rst_i(t_sc_rst[`NR_RSU]),
+    .t_sc_sync_i(t_sc_sync[`NR_RSU]),
+    .t_sc_wr_i(t_sc_wr[`NR_RSU]),
+    .t_sc_rd_o(t_sc_rd[`NR_RSU]),
+    .t_srv_sr_rst_i(t_srv_sr_rst[`NR_RSU]),
+    .t_srv_sr_clk_i(t_srv_sr_clk[`NR_RSU]),
+    .t_srv_sr_sel_i(t_srv_sr_sel[`NR_RSU]),
+    .t_srv_sr_ctr_i(t_srv_sr_ctr[`NR_RSU]),
+    .t_srv_sr_data_from_lec_i(t_srv_sr_data_from_lec[`NR_RSU]),
+    .t_srv_sr_data_from_rec_o(t_srv_sr_data_from_rec[`NR_RSU]),
+    .t_ubias_mon_volt_mon_io(t_ubias_mon_volt_mon),
+    .t_ubias_mon_curr_mon_io(t_ubias_mon_curr_mon),
 
-      // bottom mosaix
-      .b_sbb_addr_p_i(b_sbb_addr_p[5*12+4:5*12]),
-      .b_sbb_addr_n_i(b_sbb_addr_n[5*12+4:5*12]),
-      .b_sbb_clk_p_i(b_sbb_clk_p[12]),
-      .b_sbb_clk_n_i(b_sbb_clk_n[12]),
-      .b_sbb_rst_bar_p_i(b_sbb_rst_bar_p[12]),
-      .b_sbb_rst_bar_n_i(b_sbb_rst_bar_n[12]),
-      .b_sbb_sync_p_i(b_sbb_sync_p[12]),
-      .b_sbb_sync_n_i(b_sbb_sync_n[12]),
-      .b_sbb_scclk_p_i(b_sbb_scclk_p[12]),
-      .b_sbb_scclk_n_i(b_sbb_scclk_n[12]),
-      .b_sbb_scwr_p_i(b_sbb_scwr_p[12]),
-      .b_sbb_scwr_n_i(b_sbb_scwr_n[12]),
-      .b_sbb_scrd_p_o(b_sbb_scrd_p[12]),
-      .b_sbb_scrd_n_o(b_sbb_scrd_n[12]),
-      .b_sbb_tx_data_p_o(b_sbb_tx_data_p[72*(12+0)+71:72*(12+0)]),
-      .b_sbb_tx_data_n_o(b_sbb_tx_data_n[72*(12+0)+71:72*(12+0)]),
-      .b_sbb_pmclk_p_i(b_sbb_pmclk_p[12]),
-      .b_sbb_pmclk_n_i(b_sbb_pmclk_n[12]),
-      .b_sbb_pmrstb_p_i(b_sbb_pmrstb_p[12]),
-      .b_sbb_pmrstb_n_i(b_sbb_pmrstb_n[12]),
-      .b_sbb_pmwr_p_i(b_sbb_pmwr_p[12]),
-      .b_sbb_pmwr_n_i(b_sbb_pmwr_n[12]),
-      .b_sbb_pmrd_p_o(b_sbb_pmrd_p[12]),
-      .b_sbb_pmrd_n_o(b_sbb_pmrd_n[12])
+    .b_sbb_clk_p_i(t_sbb_clk_p[`NR_RSU]),
+    .b_sbb_clk_n_i(t_sbb_clk_n[`NR_RSU]),
+    .b_sbb_tx_data_p_o(t_sbb_tx_data_p[`NR_RSU]),
+    .b_sbb_tx_data_n_o(t_sbb_tx_data_n[`NR_RSU]),
+    .b_sbb_addr_i(t_sbb_addr[`NR_RSU]),
+    .b_sc_rst_i(t_sc_rst[`NR_RSU]),
+    .b_sc_sync_i(t_sc_sync[`NR_RSU]),
+    .b_sc_wr_i(t_sc_wr[`NR_RSU]),
+    .b_sc_rd_o(t_sc_rd[`NR_RSU]),
+    .b_srv_sr_rst_i(t_srv_sr_rst[`NR_RSU]),
+    .b_srv_sr_clk_i(t_srv_sr_clk[`NR_RSU]),
+    .b_srv_sr_sel_i(t_srv_sr_sel[`NR_RSU]),
+    .b_srv_sr_ctr_i(t_srv_sr_ctr[`NR_RSU]),
+    .b_srv_sr_data_from_lec_i(t_srv_sr_data_from_lec[`NR_RSU]),
+    .b_srv_sr_data_from_rec_o(t_srv_sr_data_from_rec[`NR_RSU]),
+    .b_ubias_mon_volt_mon_io(t_ubias_mon_volt_mon),
+    .b_ubias_mon_curr_mon_io(t_ubias_mon_curr_mon)
   );
 
 endmodule

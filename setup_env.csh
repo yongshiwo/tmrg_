@@ -53,6 +53,7 @@ set INIT_SOS=0
 set LOAD=0
 set CDSSYMLINK=0
 set CLUSTER=""
+set TOOLS_EUROP_VERSION=""
 
 set UPDATE_TMRG_GITSUBTREE=0
 set UPDATE_TMAKE_GITSUBTREE=0
@@ -61,6 +62,11 @@ set UPDATE_TMAKE_FLOWKIT_GITSUBTREE=0
 
 # **************************************************************************** #
 # Argument selection
+
+# Forces --nogui when argument list is bigger than 0
+if ($# > 0) then
+    set NO_GUI=1
+endif
 
 foreach i ( $* )
   if ("$i" == "--nogui" ) then
@@ -106,11 +112,13 @@ end
 if ($HOST =~ *.cern.ch) then
   echo Found CERN cluster: $HOST
   set CLUSTER="cern"
+  set TOOLS_EUROP_VERSION="2021-22"
 endif
 
 if ($HOST =~ *.in2p3.fr) then
   echo Found IPHC cluster: $HOST
   set CLUSTER="iphc"
+  set TOOLS_EUROP_VERSION="2021-22"
 endif
 
 if ( $NO_GUI == 0 ) then
@@ -182,17 +190,18 @@ if ( $INSTALL_VENV ) then
   venv/bin/pip install pylint
   venv/bin/pip install mako
   venv/bin/pip install systemrdl-compiler
+  venv/bin/pip install peakrdl-uvm
 
   # install verible
   rm -rf tools/verible
   mkdir -p tools/verible
   cd tools/verible
-  wget https://github.com/chipsalliance/verible/releases/download/v0.0-2884-g42c9491b/verible-v0.0-2884-g42c9491b-CentOS-7.9.2009-Core-x86_64.tar.gz
+  wget https://github.com/chipsalliance/verible/releases/download/v0.0-3428-gcfcbb82b/verible-v0.0-3428-gcfcbb82b-CentOS-7.9.2009-Core-x86_64.tar.gz
   tar xf verible*.tar.gz
   rm -rf verible*.tar.gz*
   cd $root_dir
-  echo "setenv PATH $root_dir/tools/verible/verible-v0.0-2884-g42c9491b/bin:"'$PATH' >> venv/bin/activate.csh
-  echo "export PATH=$root_dir/tools/verible/verible-v0.0-2884-g42c9491b/bin:"'$PATH' >> venv/bin/activate
+  echo "setenv PATH $root_dir/tools/verible/verible-v0.0-3428-gcfcbb82b/bin:"'$PATH' >> venv/bin/activate.csh
+  echo "export PATH=$root_dir/tools/verible/verible-v0.0-3428-gcfcbb82b/bin:"'$PATH' >> venv/bin/activate
 
   # inject project variables in venv script
   echo "setenv CERN_MIC_TJ65_PDK $root_dir/../CERN_MIC_TJ65_PDK"  >> venv/bin/activate.csh
@@ -222,11 +231,19 @@ if ( $INIT_SOS ) then
     echo "Populate SOS ..."
     deactivate || true
     source venv/bin/activate.csh
-    cd tools/tpsco65isc_base && source $CLUSTER.modules.europractice.csh
+    cd tools/tpsco65isc_base && source ${CLUSTER}.modules.europractice.${TOOLS_EUROP_VERSION}.csh
     cd $root_dir/..
     soscmd newworkarea CERNSRV05 CERN_MIC_MOSAIX . -LCACHED
     soscmd populate .
     touch workspace/cds.priv.lib
+    if ( -f workspace/cds.lib ) then
+      cp workspace/cds.lib workspace/cds.lib.bk.`date +"%Y%m%d_%H%M%S"`
+    endif
+    echo "# WAITING: Automatically generated." > workspace/cds.lib
+    echo "# WAITING: Move all personal libraries to 'cds.priv.lib'." >> workspace/cds.lib
+    echo "# WAITING: Move all project libraries to 'cds.proj.lib'." >> workspace/cds.lib
+    echo "SOFTINCLUDE cds.proj.lib" >> workspace/cds.lib
+    echo "SOFTINCLUDE cds.priv.lib" >> workspace/cds.lib
     cd $root_dir
 endif
 
@@ -234,14 +251,82 @@ if ( $LOAD ) then
     echo "[info] Loading tools ..."
     deactivate || true
     source venv/bin/activate.csh
-    cd tools/tpsco65isc_base && source $CLUSTER.modules.europractice.csh && source tpsco65isc.variables.csh
+    cd tools/tpsco65isc_base && source ${CLUSTER}.modules.europractice.${TOOLS_EUROP_VERSION}.csh && source tpsco65isc.variables.csh
     cd $root_dir
 endif
 
 if ( $CDSSYMLINK ) then
-  mkdir -p $root_dir/cdslibs/pixel_matrix
-  ln -sf $root_dir/../cdslibs/pixel_matrix/oa $root_dir/cdslibs/pixel_matrix/oa
-  ln -sf $root_dir/../cdslibs/stitched_backbone/oa $root_dir/stitched_backbone/oa
+
+  # NOTE:
+  # Uncomment as the OA views become available and useful!
+
+  # pixel matrix
+
+  ## stitched backbone
+  #mkdir -p $root_dir/stitched_backbone
+  #if ( -d $root_dir/stitched_backbone/oa ) then
+  #  echo "[ERROR] '$root_dir/stitched_backbone/oa' already exists."
+  #else
+  #  ln -s $root_dir/../cdslibs/stitched_backbone/oa $root_dir/stitched_backbone/oa
+  #endif
+
+  # lecfp
+  if ( -d $root_dir/lec/implementation/lecfp ) then
+    echo "[ERROR] '$root_dir/lec/implementation/lecfp' already exists."
+  else
+    ln -s $root_dir/../cdslibs/lecfp $root_dir/lec/implementation/lecfp
+  endif
+
+  # lec
+
+  # rsufp
+  if ( -d $root_dir/rsu/implementation/rsufp ) then
+    echo "[ERROR] '$root_dir/rsu/implementation/rsufp' already exists."
+  else
+    ln -s $root_dir/../cdslibs/rsufp $root_dir/rsu/implementation/rsufp
+  endif
+
+  # rsu
+
+  # recfp
+  if ( -d $root_dir/rec/implementation/recfp ) then
+    echo "[ERROR] '$root_dir/rec/implementation/recfp' already exists."
+  else
+    ln -s $root_dir/../cdslibs/recfp $root_dir/rec/implementation/recfp
+  endif
+
+  # rec
+
+  # smosaixfp
+  if ( -d $root_dir/mosaix/implementation/smosaixfp ) then
+    echo "[ERROR] '$root_dir/mosaix/implementation/smosaixfp' already exists."
+  else
+    ln -s $root_dir/../cdslibs/smosaixfp $root_dir/mosaix/implementation/smosaixfp
+  endif
+
+  # smosaix
+
+  # mosaixfp
+  if ( -d $root_dir/mosaix/implementation/mosaixfp ) then
+    echo "[ERROR] '$root_dir/mosaix/implementation/mosaixfp' already exists."
+  else
+    ln -s $root_dir/../cdslibs/mosaixfp $root_dir/mosaix/implementation/mosaixfp
+  endif
+
+  # mosaix
+
+  # peripheryTMR
+
+  # unit_bias
+  #mkdir -p $root_dir/unit_bias
+  #if ( -d $root_dir/unit_bias/oa ) then
+  #  echo "[ERROR] '$root_dir/unit_bias/oa' already exists."
+  #else
+  #  ln -s $root_dir/../cdslibs/MOSAIX_biasing/oa $root_dir/unit_bias/oa
+  #endif
+
+  # ...
+
 endif
 
 set UPDATE_TMRG=0

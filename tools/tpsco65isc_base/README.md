@@ -1,16 +1,15 @@
 # tpsco65isc_base repository
 
-This repository holds the scripts to
-- Keep track and load the necessary tools at CERN
-- Create and update SOS repositories, namely `common` and `pdk` at CERN
+This repository holds the base to setup the TPSCo65ISC technology
 
 This repo can be used in two ways:
-- as a git submodule on your project
 - as a standalone repo for tech setup and analog design
+- as a git submodule on your project
 
-## To close this repo
+## To clone this repo (example is in CERN cluster)
 ```tcsh
-cd /projects/TOWER65/devel65/V1.0Tests/workAreas/$USER
+mkdir -p /projects/TOWER65/devel65/V1.0Tests/workAreas/$USER/tpsco/tpsco65isc
+cd /projects/TOWER65/devel65/V1.0Tests/workAreas/$USER/tpsco/tpsco65isc
 git clone https://gitlab.cern.ch/tpsco/tpsco65isc/tpsco65isc_base.git
 ```
 
@@ -21,21 +20,54 @@ git submodule add ssh://git@gitlab.cern.ch:7999/tpsco/tpsco65isc/tpsco65isc_base
 
 ## Getting started
 
-This repository should be a submodule of your project or you can use as a starting point. It keeps tracks of the tool versions, PDK and COMMON repositories.
-A working example is provided in https://gitlab.cern.ch/tpsco/tpsco65isc/examples/counter
+It is recommended to use `csh`
 
-To run everything at once, from a CERN MIC cluster machine, run
-
-```tcsh
-source setup_base.csh cern install load
+To facilitate the bringup, a single entry point exists to setup the tool:
+```csh
+source setup_env.csh
 ```
 
-The options:
-```tcsh
-- cern    : loads the latest europractice tools, defined in `cern.modules.europractice2023.csh`
-- install : populates the ClioSoft SOS repositories, namely `CERN_MIC_TJ65_PDK` and `CERN_MIC_TJ65_COMMON`, and typically populates the latest release. A password prompt might appear.
-- update  : updates the ClioSoft SOS repositories. A password prompt might appear.
-- load    : loads the variables definitions from TPSCO65ISC technology. To be ran after `cern` and `install`
+This bring the GUI:
+
+![Alt text](images/setup_env_gui.png)
+
+The following options are available:
+- '4M' metal stack
+- '6M2Y' metal stack
+- install python virtual environment
+- initialize SOS
+- load tools and PDK/DDK
+
+`init_venv` will will create a python `venv` to keep track of the system variables.
+
+`init_sos` will populate two ClioSoft SOS repositories:
+- CERN_MIC_TJ65_COMMON
+- CERN_MIC_TJ65_PDK
+
+So your password will the prompt twice during setup.
+
+With `load_tools+pdk` the system variables, modulesa and PDK/DDK are loaded the PDK/DDK system variables are echoed.
+
+Example:
+```
+TPS_PDK_TECH=tps65isc
+TPS_PDK_VER=pdk_tps65isc_4.7.0
+TPS_DDK_VER=ddk_tps65isc_cds_2.0.1
+TPS_PDK_VARIANT=
+(...)
+```
+
+It is also possible to run the script without GUI
+```
+[venv] pevicent@lxmicp017 /projects/TOWER65/devel65/V1.0Tests/workAreas/pevicent/tpsco/tpsco65isc/tpsco65isc_base (8-add-pre-commit-hooks) > source setup_env.csh --help
+
+Available options:
+  [--help]                          : Prints this help dialog.
+  [--nogui]                         : Disables GUI.
+  [--6m2y,--4m]                     : Selects metal stack. default is 6m2y
+  [--install_venv]                  : Launches installation virtual environment.
+  [--init_sos]                      : Launches initialization of SOS workarea.
+  [--load]                          : Loads the design tools and PDK variables.
 ```
 
 ## Getting started with analog flow

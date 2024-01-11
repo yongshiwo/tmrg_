@@ -22,13 +22,14 @@
 %>
 //This is a generated file
 
-  logic [8:0] ${name}_address;
-  logic [8:0] ${name}_bcast_address;
-  logic ${name}_bcast_enable;
-  logic ${name}_clk;
-  logic ${name}_rst;
-  logic ${name}_wr;
-  logic ${name}_rd;
+  logic [7:0] ${name}_endpoint_address;
+  logic [7:0] ${name}_endpoint_bcast_address;
+  logic       ${name}_endpoint_bcast_enable;
+  logic [7:0] ${name}_endpoint_bcast_address_mask;
+  logic       ${name}_clk;
+  logic       ${name}_rst;
+  logic       ${name}_wr;
+  logic       ${name}_rd;
 %for p in pins:
   ${p};
 %endfor
@@ -37,11 +38,12 @@
 %for p in pin_names:
     .${p} (${p}),
 %endfor
-    .slow_control_address       (${name}_address),
-    .slow_control_bcast_address (${name}_bcast_address),
-    .slow_control_bcast_enable  (${name}_bcast_enable),
-    .slow_control_clk           (${name}_clk),
-    .slow_control_rst           (${name}_rst),
-    .slow_control_wr            (${name}_wr),
-    .slow_control_rd            (${name}_rd)
+    .slow_control_endpoint_address_i            (${name}_endpoint_address),
+    .slow_control_endpoint_bcast_address_i      (${name}_endpoint_bcast_address),
+    .slow_control_endpoint_bcast_enable_i       (${name}_endpoint_bcast_enable),
+    .slow_control_endpoint_bcast_address_mask_i (${name}_endpoint_bcast_address_mask),
+    .slow_control_clk_i                         (${name}_clk),
+    .slow_control_rst_i                         (${name}_rst),
+    .slow_control_wr_i                          (${name}_wr),
+    .slow_control_rd_o                          (${name}_rd)
   );

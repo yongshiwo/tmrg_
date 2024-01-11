@@ -2,14 +2,14 @@
 //This is a generated file
 module pm_lec_endpoint (
 
-  output logic cfg_rw_rw_1__f,
-  output logic cfg_rw_rw_2__f,
-  output logic cfg_rw_rw_3__f,
-  output logic cfg_rw_rw_4__f,
-  output logic cfg_rw_rw_5__f,
-  output logic cfg_rw_rw_6__f,
-  output logic cfg_rw_rw_7__f,
-  output logic cfg_rw_rw_8__f,
+  output logic [15:0] cfg_rw_dummy_rw_1__f,
+  output logic [15:0] cfg_rw_dummy_rw_2__f,
+  output logic [15:0] cfg_rw_dummy_rw_3__f,
+  output logic [15:0] cfg_rw_dummy_rw_4__f,
+  output logic [15:0] cfg_rw_dummy_rw_5__f,
+  output logic [15:0] cfg_rw_dummy_rw_6__f,
+  output logic [15:0] cfg_rw_dummy_rw_7__f,
+  output logic [15:0] cfg_rw_dummy_rw_8__f,
   input  logic [15:0] cfg_ro_ro_1__f,
   input  logic [15:0] cfg_ro_ro_2__f,
   input  logic [15:0] cfg_ro_ro_3__f,
@@ -19,51 +19,50 @@ module pm_lec_endpoint (
   input  logic [15:0] cfg_ro_ro_7__f,
   input  logic [15:0] cfg_ro_ro_8__f,
 
-  input  logic [8:0] slow_control_address, //{rsu(4b), top_bottom(1b), tile(3b), endpoint_id(1b)}
-  input  logic [8:0] slow_control_bcast_address,
-  input  logic slow_control_bcast_enable,  //If 0 then endpoint doesn't participate in broadcast
-  input  logic slow_control_clk,
-  input  logic slow_control_rst,
-  input  logic slow_control_wr,
-  output logic slow_control_rd
+  input  logic [7:0] slow_control_endpoint_address_i,
+  input  logic [7:0] slow_control_endpoint_bcast_address_i,
+  input  logic [7:0] slow_control_endpoint_bcast_address_mask_i,
+  input  logic       slow_control_endpoint_bcast_enable_i,  //If 0 then endpoint doesn't participate in broadcast
+  input  logic       slow_control_clk_i,
+  input  logic       slow_control_rst_i,
+  input  logic       slow_control_wr_i,
+  output logic       slow_control_rd_o
 );
 
 
   ////////////////////////////////////////////////////////////////////////////
   // slow_control_serdes
   logic rf_wen_i;
-  logic [6:0] rf_adr_i;
+  logic [7:0] rf_adr_i;
   logic [15:0] rf_dat_i;
   logic [15:0] rf_dat_o;
 
-  slow_control_serdes #(
-    .ADDR_W (7),
-    .DATA_W (16)
-  ) serdes (
-    .clk            (slow_control_clk),
-    .rst            (slow_control_rst),
-    .address        (slow_control_address),
-    .bcast_address  (slow_control_bcast_address),
-    .bcast_enable   (slow_control_bcast_enable),
-    .wr             (slow_control_wr),
-    .rd             (slow_control_rd),
-    .rf_wen         (rf_wen_i),
-    .rf_addr        (rf_adr_i),
-    .rf_wdata       (rf_dat_i),
-    .rf_rdata       (rf_dat_o)
+  slow_control_serdes serdes (
+    .clk_i                      (slow_control_clk_i),
+    .rst_i                      (slow_control_rst_i),
+    .ep_address_i               (slow_control_endpoint_address_i),
+    .ep_bcast_address_i         (slow_control_endpoint_bcast_address_i),
+    .ep_bcast_address_mask_i    (slow_control_endpoint_bcast_address_mask_i),
+    .ep_bcast_enable_i          (slow_control_endpoint_bcast_enable_i),
+    .wr_i                       (slow_control_wr_i),
+    .rd_o                       (slow_control_rd_o),
+    .rf_wen_o                   (rf_wen_i),
+    .rf_addr_o                  (rf_adr_i),
+    .rf_wdata_o                 (rf_dat_i),
+    .rf_rdata_i                 (rf_dat_o)
   );
 
   ////////////////////////////////////////////////////////////////////////////
   // register file
   pm_lec_regs register_file (
-    .cfg_rw_rw_1__f (cfg_rw_rw_1__f),
-    .cfg_rw_rw_2__f (cfg_rw_rw_2__f),
-    .cfg_rw_rw_3__f (cfg_rw_rw_3__f),
-    .cfg_rw_rw_4__f (cfg_rw_rw_4__f),
-    .cfg_rw_rw_5__f (cfg_rw_rw_5__f),
-    .cfg_rw_rw_6__f (cfg_rw_rw_6__f),
-    .cfg_rw_rw_7__f (cfg_rw_rw_7__f),
-    .cfg_rw_rw_8__f (cfg_rw_rw_8__f),
+    .cfg_rw_dummy_rw_1__f (cfg_rw_dummy_rw_1__f),
+    .cfg_rw_dummy_rw_2__f (cfg_rw_dummy_rw_2__f),
+    .cfg_rw_dummy_rw_3__f (cfg_rw_dummy_rw_3__f),
+    .cfg_rw_dummy_rw_4__f (cfg_rw_dummy_rw_4__f),
+    .cfg_rw_dummy_rw_5__f (cfg_rw_dummy_rw_5__f),
+    .cfg_rw_dummy_rw_6__f (cfg_rw_dummy_rw_6__f),
+    .cfg_rw_dummy_rw_7__f (cfg_rw_dummy_rw_7__f),
+    .cfg_rw_dummy_rw_8__f (cfg_rw_dummy_rw_8__f),
     .cfg_ro_ro_1__f (cfg_ro_ro_1__f),
     .cfg_ro_ro_2__f (cfg_ro_ro_2__f),
     .cfg_ro_ro_3__f (cfg_ro_ro_3__f),
@@ -72,12 +71,12 @@ module pm_lec_endpoint (
     .cfg_ro_ro_6__f (cfg_ro_ro_6__f),
     .cfg_ro_ro_7__f (cfg_ro_ro_7__f),
     .cfg_ro_ro_8__f (cfg_ro_ro_8__f),
-    .clk    (slow_control_clk),
-    .rst    (slow_control_rst),
-    .wen_i  (rf_wen_i),
-    .adr_i  (rf_adr_i),
-    .dat_i  (rf_dat_i),
-    .dat_o  (rf_dat_o)
+    .clk_i (slow_control_clk_i),
+    .rst_i (slow_control_rst_i),
+    .wen_i (rf_wen_i),
+    .adr_i (rf_adr_i),
+    .dat_i (rf_dat_i),
+    .dat_o (rf_dat_o)
   );
 
 

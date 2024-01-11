@@ -1,0 +1,32 @@
+"""
+unit bias manifest -- only the analog part
+"""
+
+import logging
+from tmake import use, load, lib, exceptions
+
+load("../tools/tmake_tpsco65isc_flowkit")         # load the flow external to tmake repo
+use("tpsco65isc_flowkit")                         # use the loaded flow
+load("../tools/tpsco65isc_base/tmake_tpsco65isc") # load tpsco65isc library manifest
+use("tmrg")
+use("sim")
+
+# library creation for top integration
+try:
+    v_files = ["model/unit_bias_analog.v"]
+    l_files = {
+        "MAX":   "liberty/unit_bias_max.lib",
+        "MIN":   "liberty/unit_bias_min.lib",
+        "TYP":   "liberty/unit_bias_typ.lib",
+        "SKEW1": "liberty/unit_bias_skew1.lib",
+        "SKEW2": "liberty/unit_bias_skew2.lib",
+    }
+
+    lib(
+        name= "unit_bias",
+        v_files=v_files,
+        lib_files=l_files,
+        layout_info="oa/MOSAIX_biasing"
+    )
+except (exceptions.TmakeFileError, exceptions.TmakeManifestError, FileNotFoundError) as e_str:
+    logging.warning("Unable to create lib '%s' (%s)", "unit_bias" , str(e_str))

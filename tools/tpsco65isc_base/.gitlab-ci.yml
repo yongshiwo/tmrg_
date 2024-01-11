@@ -1,0 +1,29 @@
+variables:
+  GIT_STRATEGY: clone
+
+# Print machine's information
+before_script:
+- - uname -v
+  - echo ${SHELL}
+  - pwd
+  - ls -ltr
+  - cat /etc/os-release
+  - env
+
+# CI stages
+stages:
+    - lint
+
+# linting / pre-commit hooks
+lint:
+  image: registry.cern.ch/docker.io/library/python:3.6-slim-bullseye
+  stage: lint
+  script:
+  - - export DEBIAN_FRONTEND=noninteractive
+    - apt-get update -y
+    - apt-get --no-install-recommends install -y git subversion tcsh wget make
+    - "sed -i 's|https://gitlab.cern.ch/tmake/tmake.git|https://'\"${TMAKE_TOKEN_USERNAME}\"':'\"${TMAKE_TOKEN}\"'@gitlab.cern.ch/tmake/tmake.git|g' setup_env.csh"
+    - cat setup_env.csh
+    - ./setup_env.csh --nogui --install_venv
+    - source venv/bin/activate
+    - pre-commit run --all-files --show-diff-on-failure
