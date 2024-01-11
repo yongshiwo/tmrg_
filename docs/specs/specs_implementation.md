@@ -25,7 +25,7 @@ These are the analog corners:
 The documenting pdf is on cernbox: [https://cernbox.cern.ch/files/spaces/eos/project/m/moss-proto/02-TECHNOLOGY-KNOWLEDGE/Corners%20definition%20for%20analog%20simulations.pdf](https://cernbox.cern.ch/files/spaces/eos/project/m/moss-proto/02-TECHNOLOGY-KNOWLEDGE/Corners%20definition%20for%20analog%20simulations.pdf)
 and in the repo:
 ```
-[venv] lxmicp022.cern.ch_gaglieri > ls "../CERN_MIC_TJ65_COMMON/PDK/cad/Corners definition for analog simulations.pdf"
+[venv] lxmicp022.cern.ch_gaglieri > ls "${CERN_MIC_TJ65_COMMON}/PDK/cad/Corners definition for analog simulations.pdf"
 ../CERN_MIC_TJ65_COMMON/PDK/cad/Corners definition for analog simulations.pdf@
 ```
 
