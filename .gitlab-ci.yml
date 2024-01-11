@@ -1,7 +1,4 @@
 variables:
-  MKDOCS_VERSION: 1.3.1
-  MATERIAL_VERSION: 8.5.3
-  I18NSTATIC_VERSION: '0.47'
   EOS_PATH: /eos/project/m/mosaix-doc/www-2
   SSH_OPTIONS: -o StrictHostKeyChecking=no -o GSSAPIAuthentication=yes -o GSSAPITrustDNS=yes -o GSSAPIDelegateCredentials=yes
   LXPLUS_HOST: lxplus
@@ -19,12 +16,12 @@ before_script:
 
 # CI stages
 stages:
-    - lint
-    - build_doc
+    - pre-test
     - test
 
 # linting / pre-commit hooks
 lint:
+  stage: pre-test
   image: gitlab-registry.cern.ch/mosaix/mosaix_rtl/lint
   stage: lint
   script:
@@ -32,6 +29,29 @@ lint:
     - source venv/bin/activate
     - pre-commit run --all-files --show-diff-on-failure
     - make -C $MOSAIX_GIT_ROOT/slow_control/scripts/ clean all check_latest
+
+# build documentation
+build_doc:
+  stage: pre-test
+  image: gitlab-registry.cern.ch/mosaix/mosaix_rtl/build_doc
+  stage: build_doc
+  script:
+  - # Build documentation
+    - mkdir -p build_doc/${BRANCH_NAME}
+    - "sed -i 's@site_url: https://mosaixdocs.docs.cern.ch@site_url: https://mosaixdocs.docs.cern.ch/'\"${BRANCH_NAME}\"'@' mkdocs.yml"
+    - mkdocs build -d build_doc/${BRANCH_NAME}
+    # kinit
+    - echo "${MOSAIX_SERVICE_ACCOUNT_PASSWORD}" | kinit -f mosaix@CERN.CH
+    - klist
+    # copy htaccess for access control
+    - cp docs/htaccess.frontpage build_doc/${BRANCH_NAME}/.htaccess
+    - cp docs/htaccess.design_specs build_doc/${BRANCH_NAME}/specs/.htaccess
+    # upload to eos
+    - rsync -av -e "ssh -K ${SSH_OPTIONS}" build_doc/${BRANCH_NAME} mosaix@${LXPLUS_HOST}:${EOS_PATH}/.
+  artifacts:
+    paths:
+    - build_doc
+    expire_in: 1 hour
 
 #2023-08-17 PedroLeitao : we have dropped support for questa, sticking only with xcelium
 #regression-questa:
@@ -81,25 +101,3 @@ regression-uvm:
     when: always
     paths:
       - logs/
-
-# build documentation
-build_doc:
-  image: gitlab-registry.cern.ch/mosaix/mosaix_rtl/build_doc
-  stage: build_doc
-  script:
-  - # Build documentation
-    - mkdir -p build_doc/${BRANCH_NAME}
-    - "sed -i 's@site_url: https://mosaixdocs.docs.cern.ch@site_url: https://mosaixdocs.docs.cern.ch/'\"${BRANCH_NAME}\"'@' mkdocs.yml"
-    - mkdocs build -d build_doc/${BRANCH_NAME}
-    # kinit
-    - echo "${MOSAIX_SERVICE_ACCOUNT_PASSWORD}" | kinit -f mosaix@CERN.CH
-    - klist
-    # copy htaccess for access control
-    - cp docs/htaccess.frontpage build_doc/${BRANCH_NAME}/.htaccess
-    - cp docs/htaccess.design_specs build_doc/${BRANCH_NAME}/specs/.htaccess
-    # upload to eos
-    - rsync -av -e "ssh -K ${SSH_OPTIONS}" build_doc/${BRANCH_NAME} mosaix@${LXPLUS_HOST}:${EOS_PATH}/.
-  artifacts:
-    paths:
-    - build_doc
-    expire_in: 1 hour
