@@ -39,9 +39,17 @@ def test_tmrg_stats(tmrg, capfd):
     assert not tmrg([file_in_test_dir("verilog/fsm01.v"), "--stats"])
     assert_output_streams(capfd, expect_stdout_empty=False, expect_in_stdout=["Total number of files parsed:", "Total number of lines parsed"])
 
-def test_tmrg_warning_left_hand_side_concatenation(tmrg, capfd):
-    assert not tmrg([file_in_test_dir("verilog/leftSideConcatenation.v")])
-    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Unsupported syntax : concatenation on left hand side of the assignment", "Output may be incorrect."])
+class TestTmrgWarningOnSingleVerilogFile():
+    @pytest.mark.parametrize(
+        'verilog_file',[
+            "verilog/leftSideConcatenation.v",
+            "verilog/leftSideConcatenationAssign.v",
+        ]
+    )
+    def test_tmrg_warning_left_hand_side_concatenation_on_file(self, tmrg, capfd, verilog_file):
+        syntax_check(file_in_test_dir(verilog_file), cmds=["iverilog","verible-verilog-syntax"])
+        assert not tmrg([file_in_test_dir(verilog_file)])
+        assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Unsupported syntax : concatenation on left hand side of the assignment", "Output may be incorrect."])
 
 def test_tmrg_hierahical(tmrg, capfd):
     assert not tmrg([file_in_test_dir("verilog/hier/m1.v"), file_in_test_dir("verilog/hier/m2.v"), file_in_test_dir("verilog/hier/m3.v"), file_in_test_dir("verilog/hier/m4.v"), file_in_test_dir("verilog/hier/m5.v"), file_in_test_dir("verilog/hier/top.v")])
