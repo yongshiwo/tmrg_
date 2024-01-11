@@ -1,6 +1,6 @@
 
 //This is a generated file
-module sc_tile_periphery_regs (
+module sc_tile_regs (
 
   output logic cfg_rw_readout_config__rru_mode,
   output logic cfg_rw_integration_window_config__intg_window_mode,
@@ -24,18 +24,18 @@ module sc_tile_periphery_regs (
   input  logic clk_i,
   input  logic rst_i,
   input  logic wen_i,
-  input  logic [6:0] adr_i,
+  input  logic [7:0] adr_i,
   input  logic [15:0] dat_i,
   output logic [15:0] dat_o
 );
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: readout_config address:7'h0
+  // Register: readout_config address:8'h0
   logic reg_readout_config_wen;
   logic [0:0] reg_readout_config_q;
   logic [0:0] reg_readout_config_rst;
 
-  assign reg_readout_config_wen = wen_i & (adr_i == 7'h0);
+  assign reg_readout_config_wen = wen_i & (adr_i == 8'h0);
 
   assign reg_readout_config_rst[0:0] = 1'h0;
 
@@ -51,12 +51,12 @@ module sc_tile_periphery_regs (
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: integration_window_config address:7'h1
+  // Register: integration_window_config address:8'h1
   logic reg_integration_window_config_wen;
   logic [15:0] reg_integration_window_config_q;
   logic [15:0] reg_integration_window_config_rst;
 
-  assign reg_integration_window_config_wen = wen_i & (adr_i == 7'h1);
+  assign reg_integration_window_config_wen = wen_i & (adr_i == 8'h1);
 
   assign reg_integration_window_config_rst[0:0] = 1'h0;
   assign reg_integration_window_config_rst[15:1] = 15'h7f00;
@@ -74,12 +74,12 @@ module sc_tile_periphery_regs (
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: bgr_set address:7'h3
+  // Register: bgr_set address:8'h3
   logic reg_bgr_set_wen;
   logic [9:0] reg_bgr_set_q;
   logic [9:0] reg_bgr_set_rst;
 
-  assign reg_bgr_set_wen = wen_i & (adr_i == 7'h3);
+  assign reg_bgr_set_wen = wen_i & (adr_i == 8'h3);
 
   assign reg_bgr_set_rst[9:0] = 10'h0;
 
@@ -95,12 +95,12 @@ module sc_tile_periphery_regs (
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: bgr_dac address:7'h4
+  // Register: bgr_dac address:8'h4
   logic reg_bgr_dac_wen;
   logic [7:0] reg_bgr_dac_q;
   logic [7:0] reg_bgr_dac_rst;
 
-  assign reg_bgr_dac_wen = wen_i & (adr_i == 7'h4);
+  assign reg_bgr_dac_wen = wen_i & (adr_i == 8'h4);
 
   assign reg_bgr_dac_rst[3:0] = 4'h0;
   assign reg_bgr_dac_rst[7:4] = 4'h0;
@@ -118,12 +118,12 @@ module sc_tile_periphery_regs (
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: ndac_ibias address:7'h5
+  // Register: ndac_ibias address:8'h5
   logic reg_ndac_ibias_wen;
   logic [6:0] reg_ndac_ibias_q;
   logic [6:0] reg_ndac_ibias_rst;
 
-  assign reg_ndac_ibias_wen = wen_i & (adr_i == 7'h5);
+  assign reg_ndac_ibias_wen = wen_i & (adr_i == 8'h5);
 
   assign reg_ndac_ibias_rst[6:0] = 7'h0;
 
@@ -139,12 +139,12 @@ module sc_tile_periphery_regs (
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: ndac_ireset address:7'h6
+  // Register: ndac_ireset address:8'h6
   logic reg_ndac_ireset_wen;
   logic [6:0] reg_ndac_ireset_q;
   logic [6:0] reg_ndac_ireset_rst;
 
-  assign reg_ndac_ireset_wen = wen_i & (adr_i == 7'h6);
+  assign reg_ndac_ireset_wen = wen_i & (adr_i == 8'h6);
 
   assign reg_ndac_ireset_rst[6:0] = 7'h0;
 
@@ -160,12 +160,12 @@ module sc_tile_periphery_regs (
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: en_hr_ireset address:7'h7
+  // Register: en_hr_ireset address:8'h7
   logic reg_en_hr_ireset_wen;
   logic [0:0] reg_en_hr_ireset_q;
   logic [0:0] reg_en_hr_ireset_rst;
 
-  assign reg_en_hr_ireset_wen = wen_i & (adr_i == 7'h7);
+  assign reg_en_hr_ireset_wen = wen_i & (adr_i == 8'h7);
 
   assign reg_en_hr_ireset_rst[0:0] = 1'h0;
 
@@ -181,12 +181,12 @@ module sc_tile_periphery_regs (
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: ndac_idb address:7'h8
+  // Register: ndac_idb address:8'h8
   logic reg_ndac_idb_wen;
   logic [6:0] reg_ndac_idb_q;
   logic [6:0] reg_ndac_idb_rst;
 
-  assign reg_ndac_idb_wen = wen_i & (adr_i == 7'h8);
+  assign reg_ndac_idb_wen = wen_i & (adr_i == 8'h8);
 
   assign reg_ndac_idb_rst[6:0] = 7'h0;
 
@@ -202,12 +202,12 @@ module sc_tile_periphery_regs (
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: ndac_vs address:7'h9
+  // Register: ndac_vs address:8'h9
   logic reg_ndac_vs_wen;
   logic [6:0] reg_ndac_vs_q;
   logic [6:0] reg_ndac_vs_rst;
 
-  assign reg_ndac_vs_wen = wen_i & (adr_i == 7'h9);
+  assign reg_ndac_vs_wen = wen_i & (adr_i == 8'h9);
 
   assign reg_ndac_vs_rst[6:0] = 7'h0;
 
@@ -223,12 +223,12 @@ module sc_tile_periphery_regs (
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: ndac_vcasb address:7'ha
+  // Register: ndac_vcasb address:8'ha
   logic reg_ndac_vcasb_wen;
   logic [8:0] reg_ndac_vcasb_q;
   logic [8:0] reg_ndac_vcasb_rst;
 
-  assign reg_ndac_vcasb_wen = wen_i & (adr_i == 7'ha);
+  assign reg_ndac_vcasb_wen = wen_i & (adr_i == 8'ha);
 
   assign reg_ndac_vcasb_rst[8:0] = 9'h0;
 
@@ -244,12 +244,12 @@ module sc_tile_periphery_regs (
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: ndac_vpulseh address:7'hb
+  // Register: ndac_vpulseh address:8'hb
   logic reg_ndac_vpulseh_wen;
   logic [8:0] reg_ndac_vpulseh_q;
   logic [8:0] reg_ndac_vpulseh_rst;
 
-  assign reg_ndac_vpulseh_wen = wen_i & (adr_i == 7'hb);
+  assign reg_ndac_vpulseh_wen = wen_i & (adr_i == 8'hb);
 
   assign reg_ndac_vpulseh_rst[8:0] = 9'h0;
 
@@ -265,12 +265,12 @@ module sc_tile_periphery_regs (
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: en_amp_pwr_boost address:7'hc
+  // Register: en_amp_pwr_boost address:8'hc
   logic reg_en_amp_pwr_boost_wen;
   logic [0:0] reg_en_amp_pwr_boost_q;
   logic [0:0] reg_en_amp_pwr_boost_rst;
 
-  assign reg_en_amp_pwr_boost_wen = wen_i & (adr_i == 7'hc);
+  assign reg_en_amp_pwr_boost_wen = wen_i & (adr_i == 8'hc);
 
   assign reg_en_amp_pwr_boost_rst[0:0] = 1'h0;
 
@@ -286,12 +286,12 @@ module sc_tile_periphery_regs (
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: mon_tile_sel address:7'hd
+  // Register: mon_tile_sel address:8'hd
   logic reg_mon_tile_sel_wen;
   logic [0:0] reg_mon_tile_sel_q;
   logic [0:0] reg_mon_tile_sel_rst;
 
-  assign reg_mon_tile_sel_wen = wen_i & (adr_i == 7'hd);
+  assign reg_mon_tile_sel_wen = wen_i & (adr_i == 8'hd);
 
   assign reg_mon_tile_sel_rst[0:0] = 1'h0;
 
@@ -307,12 +307,12 @@ module sc_tile_periphery_regs (
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: mon_curr_sel address:7'he
+  // Register: mon_curr_sel address:8'he
   logic reg_mon_curr_sel_wen;
   logic [4:0] reg_mon_curr_sel_q;
   logic [4:0] reg_mon_curr_sel_rst;
 
-  assign reg_mon_curr_sel_wen = wen_i & (adr_i == 7'he);
+  assign reg_mon_curr_sel_wen = wen_i & (adr_i == 8'he);
 
   assign reg_mon_curr_sel_rst[4:0] = 5'h0;
 
@@ -328,12 +328,12 @@ module sc_tile_periphery_regs (
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: mon_volt_sel address:7'hf
+  // Register: mon_volt_sel address:8'hf
   logic reg_mon_volt_sel_wen;
   logic [8:0] reg_mon_volt_sel_q;
   logic [8:0] reg_mon_volt_sel_rst;
 
-  assign reg_mon_volt_sel_wen = wen_i & (adr_i == 7'hf);
+  assign reg_mon_volt_sel_wen = wen_i & (adr_i == 8'hf);
 
   assign reg_mon_volt_sel_rst[8:0] = 9'h0;
 
@@ -350,7 +350,7 @@ module sc_tile_periphery_regs (
 
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: integration_window_readout address:7'h2
+  // Register: integration_window_readout address:8'h2
   logic [15:0] reg_integration_window_readout_q;
   assign reg_integration_window_readout_q[15:0] = cfg_ro_integration_window_readout__intg_window_counter;
   ////////////////////////////////////////////////////////////////////////////
@@ -360,22 +360,22 @@ module sc_tile_periphery_regs (
   logic [15:0] data_read_mux;
   always @(*)
     case (adr_i)
-      7'h0: data_read_mux = {15'h0, reg_readout_config_q};
-      7'h1: data_read_mux = reg_integration_window_config_q;
-      7'h2: data_read_mux = reg_integration_window_readout_q;
-      7'h3: data_read_mux = {6'h0, reg_bgr_set_q};
-      7'h4: data_read_mux = {8'h0, reg_bgr_dac_q};
-      7'h5: data_read_mux = {9'h0, reg_ndac_ibias_q};
-      7'h6: data_read_mux = {9'h0, reg_ndac_ireset_q};
-      7'h7: data_read_mux = {15'h0, reg_en_hr_ireset_q};
-      7'h8: data_read_mux = {9'h0, reg_ndac_idb_q};
-      7'h9: data_read_mux = {9'h0, reg_ndac_vs_q};
-      7'ha: data_read_mux = {7'h0, reg_ndac_vcasb_q};
-      7'hb: data_read_mux = {7'h0, reg_ndac_vpulseh_q};
-      7'hc: data_read_mux = {15'h0, reg_en_amp_pwr_boost_q};
-      7'hd: data_read_mux = {15'h0, reg_mon_tile_sel_q};
-      7'he: data_read_mux = {11'h0, reg_mon_curr_sel_q};
-      7'hf: data_read_mux = {7'h0, reg_mon_volt_sel_q};
+      8'h0: data_read_mux = {15'h0, reg_readout_config_q};
+      8'h1: data_read_mux = reg_integration_window_config_q;
+      8'h2: data_read_mux = reg_integration_window_readout_q;
+      8'h3: data_read_mux = {6'h0, reg_bgr_set_q};
+      8'h4: data_read_mux = {8'h0, reg_bgr_dac_q};
+      8'h5: data_read_mux = {9'h0, reg_ndac_ibias_q};
+      8'h6: data_read_mux = {9'h0, reg_ndac_ireset_q};
+      8'h7: data_read_mux = {15'h0, reg_en_hr_ireset_q};
+      8'h8: data_read_mux = {9'h0, reg_ndac_idb_q};
+      8'h9: data_read_mux = {9'h0, reg_ndac_vs_q};
+      8'ha: data_read_mux = {7'h0, reg_ndac_vcasb_q};
+      8'hb: data_read_mux = {7'h0, reg_ndac_vpulseh_q};
+      8'hc: data_read_mux = {15'h0, reg_en_amp_pwr_boost_q};
+      8'hd: data_read_mux = {15'h0, reg_mon_tile_sel_q};
+      8'he: data_read_mux = {11'h0, reg_mon_curr_sel_q};
+      8'hf: data_read_mux = {7'h0, reg_mon_volt_sel_q};
       default: data_read_mux = 16'hDEAD;
     endcase
   assign dat_o = data_read_mux;
