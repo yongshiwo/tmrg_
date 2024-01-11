@@ -21,39 +21,35 @@
  ******************************************************************************/
 
 module sc_wrapper (
-    input GRSTB_i,
-    input clk_i,
-    input SCWR_i,
-    output SCRD_o,
-    output t_sc_sync_o,
-    output b_sc_sync_o,
-    input t_sc_rd_i,
-    input b_sc_rd_i,
-    input [5:0] sc_dagg_rd_i,
-    input [7:0] sc_hsch_rd_i,
-    input sc_lec_rd_i,
-    output wr_o
+    input sc_rstb_i,
+    input sc_clk_i,
+    input sc_wr_i,
+    output sc_rd_o,
+    output sc_clk_o,
+    output sc_wr_o,
+    input sbb_t_sc_rd_i,
+    input sbb_b_sc_rd_i,
+    input [5:0] lec_dagg_sc_rd_i,
+    input [7:0] lec_hsch_sc_rd_i,
+    input lec_sc_rd_i
 );
 
   wire or_of_scrd;
   wire or_of_dagg_scrd, or_of_hsch_scrd;
-  assign or_of_dagg_scrd = |sc_dagg_rd_i;
-  assign or_of_hsch_scrd = |sc_hsch_rd_i;
-  assign or_of_scrd = t_sc_rd_i || b_sc_rd_i || or_of_dagg_scrd || or_of_hsch_scrd || sc_lec_rd_i;
+  assign or_of_dagg_scrd = |lec_dagg_sc_rd_i;
+  assign or_of_hsch_scrd = |lec_hsch_sc_rd_i;
+  assign or_of_scrd = sbb_t_sc_rd_i || sbb_b_sc_rd_i || or_of_dagg_scrd || or_of_hsch_scrd || lec_sc_rd_i;
 
   slow_control_phy #(
       .IDLE_SIZE(8)
   ) sc_phy (
-      .rst_n(!GRSTB_i), // signal polarity or the description has to be changed (as of now reset is active high!)
-      .clk_i(clk_i),
-      .wr_i(SCWR_i),
-      .rd_o(SCRD_o),
-      .clk_o(),
-      .wr_o(wr_o),
+      .rst_n(!sc_rstb_i), // signal polarity or the description has to be changed (as of now reset is active high!)
+      .clk_i(sc_clk_i),
+      .wr_i(sc_wr_i),
+      .rd_o(sc_rd_o),
+      .clk_o(sc_clk_o),
+      .wr_o(sc_wr_o),
       .rd_i(or_of_scrd)
   );
-
-  assign t_sc_sync_o = 0;
-  assign b_sc_sync_o = 0;
 
 endmodule

@@ -197,10 +197,10 @@ module lec_core (
   // services controller wrapper
 
   srv_wrapper srv_wrapper (
-      .GRSTB_i(GRSTB),
-      .clk_i(clk160),
-      .PMWR_i(PMWR),
-      .PMRD_o(PMRD),
+      .srv_rstb_i(GRSTB),
+      .srv_clk_i(clk160),
+      .srv_wr_i(PMWR),
+      .srv_rd_o(PMRD),
       .t_srv_sr_rst_o(t_srv_sr_rst_o),
       .t_srv_sr_clk_o(t_srv_sr_clk_o),
       .t_srv_sr_sel_o(t_srv_sr_sel_o),
@@ -219,6 +219,7 @@ module lec_core (
   // slow control definitions
   wire [5:0] sc_dagg_rd;
   wire [7:0] sc_hsch_rd;
+  wire sc_clk;
 
   // ////////////////////////////////////////////////////////////////
   // sc_endpoint - carbon copy from mosaix_rtl/slow_control/rtl/gen/sc_lec_endpoint_inst.svh
@@ -227,6 +228,7 @@ module lec_core (
   assign sc_lec_address = {4'd13, 1'b1, 3'b000, 1'b1};
   assign sc_lec_bcast_address = {4'd13, 1'b0, 3'b000, 1'b1};
   assign sc_lec_bcast_enable = 1'b0;
+  assign sc_lec_clk = sc_clk;
   assign sc_lec_rst = rst_d[0];
   assign sc_lec_wr = lec_sc_wr;
 
@@ -234,18 +236,17 @@ module lec_core (
   // slow control wrapper
 
   sc_wrapper sc_wrapper (
-      .GRSTB_i(GRSTB),
-      .clk_i(clk160),
-      .SCWR_i(SCWR),  // manchester encoded input to the ASIC
-      .SCRD_o(SCRD),  // manchester encoded output of the ASIC
-      .t_sc_sync_o(t_sc_sync_o),
-      .t_sc_rd_i(t_sc_rd_i),
-      .b_sc_sync_o(b_sc_sync_o),
-      .b_sc_rd_i(b_sc_rd_i),
-      .wr_o(lec_sc_wr),
-      .sc_dagg_rd_i(dagg_scrd),
-      .sc_hsch_rd_i(hsch_scrd),
-      .sc_lec_rd_i(sc_lec_rd)
+      .sc_rstb_i(GRSTB),
+      .sc_clk_i(clk160),
+      .sc_wr_i(SCWR),
+      .sc_rd_o(SCRD),
+      .sc_clk_o(sc_clk),
+      .sc_wr_o(lec_sc_wr),
+      .sbb_t_sc_rd_i(t_sc_rd_i),
+      .sbb_b_sc_rd_i(b_sc_rd_i),
+      .lec_dagg_sc_rd_i(dagg_scrd),
+      .lec_hsch_sc_rd_i(hsch_scrd),
+      .lec_sc_rd_i(sc_lec_rd)
   );
 
   assign t_sc_wr_o   = lec_sc_wr;
@@ -349,6 +350,7 @@ module lec_core (
           .clk_40_i(clk40_array[i]),
           .clk_80_i(clk80_array[i]),
           .clk_160_i(clk160_array[i]),
+          .sc_clk_i(sc_clk),
           .sc_rst_i(rst_d[0]),
           .sc_wr_i(lec_sc_wr),
           .sc_rd_o(sc_dagg_rd[i]),
@@ -414,6 +416,7 @@ module lec_core (
           .data_aligned_i(data_group_routed[i]),
           .data_o(hi_speed_data_p[i]),
           .data_bar_o(hi_speed_data_n[i]),
+          .sc_clk_i(sc_clk),
           .sc_rst_i(rst_d[0]),
           .sc_wr_i(lec_sc_wr),
           .sc_rd_o(sc_hsch_rd[i]),

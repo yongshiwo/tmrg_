@@ -28,6 +28,7 @@ module data_aggregator (
     input clk_160_i,
 
     // Slow control:
+    input sc_clk_i,
     input sc_rst_i,
     input sc_wr_i,
     output sc_rd_o,
@@ -61,6 +62,7 @@ module data_aggregator (
   assign sc_data_aggregator_address = sc_addr_i;
   assign sc_data_aggregator_bcast_address = sc_addr_i;
   assign sc_data_aggregator_bcast_enable = 1'b1;
+  assign sc_data_aggregator_clk = sc_clk_i;
   assign sc_data_aggregator_rst = sc_rst_i;
   assign sc_data_aggregator_wr = sc_wr_i;
   assign sc_rd_o = sc_data_aggregator_rd;

@@ -21,10 +21,10 @@
  ******************************************************************************/
 
 module srv_wrapper (
-    input GRSTB_i,
-    input clk_i,
-    input PMWR_i,
-    output PMRD_o,
+    input srv_rstb_i,
+    input srv_clk_i,
+    input srv_wr_i,
+    output srv_rd_o,
     output t_srv_sr_rst_o,
     output t_srv_sr_clk_o,
     output t_srv_sr_sel_o,
@@ -42,10 +42,10 @@ module srv_wrapper (
   slow_control_phy #(
       .IDLE_SIZE(8)
   ) pm_phy (
-      .rst_n(!GRSTB_i),
-      .clk_i(clk_i),
-      .wr_i (PMWR_i),
-      .rd_o (PMRD_o),
+      .rst_n(!srv_rstb_i),
+      .clk_i(srv_clk_i),
+      .wr_i (srv_wr_i),
+      .rd_o (srv_rd_o),
       .clk_o(),
       .wr_o (),
       .rd_i ()
