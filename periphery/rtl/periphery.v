@@ -147,11 +147,15 @@ module periphery #(
 
   // ////////////////////////////////////////////////////////////////
   wire [7:0] tile_addr;
+  wire [7:0] tile_bcast_addr;
+  wire [7:0] tile_bcast_addr_mask;
   sensor_tile_addr_decoder sensor_tile_addr_decoder_inst (
       .top1_bottom0_i(top1_bottom0_i),
       .tile_addr_i(tile_addr_i),
       .sbb_addr_i(sbb_addr),
-      .tile_addr_o(tile_addr)
+      .tile_addr_o(tile_addr),
+      .tile_bcast_addr_o(tile_bcast_addr),
+      .tile_bcast_addr_mask_o(tile_bcast_addr_mask)
   );
 
   // ////////////////////////////////////////////////////////////////
@@ -179,14 +183,15 @@ module periphery #(
 
   // ////////////////////////////////////////////////////////////////
   // tile sc_endpoint
-  `include "sc_tile_periphery_endpoint_inst.svh"
-  assign sc_tile_periphery_address = tile_addr;
-  assign sc_tile_periphery_bcast_address = tile_addr;
-  assign sc_tile_periphery_bcast_enable = 1'b1;
-  assign sc_tile_periphery_clk = clk_40Mbase;
-  assign sc_tile_periphery_rst = rst;
-  assign sc_tile_periphery_wr = sc_wr;
-  assign sc_rd = sc_tile_periphery_rd;
+  `include "sc_tile_endpoint_inst.svh"
+  assign sc_tile_endpoint_address = tile_addr;
+  assign sc_tile_endpoint_bcast_address = tile_bcast_addr;
+  assign sc_tile_endpoint_bcast_address_mask = tile_bcast_addr_mask;
+  assign sc_tile_endpoint_bcast_enable = 1'b1;
+  assign sc_tile_clk = clk_40Mbase;
+  assign sc_tile_rst = rst;
+  assign sc_tile_wr = sc_wr;
+  assign sc_rd = sc_tile_rd;
 
   // ////////////////////////////////////////////////////////////////
   // sync synchronizer
