@@ -54,8 +54,7 @@ module rru #(
     output wire [NumberOfDoubleCols-1:0] perip_frame_o,  // frame pulse
     output wire [NumberOfDoubleCols-1:0] perip_pix_rst_o,  // gated clear pixel per submatrix
     output wire [NumberOfDoubleCols-1:0] perip_clr_int_o, // gated integration FF clear, level sensitive
-    output wire [NumberOfDoubleCols-1:0] perip_clr_ro_o   // gated readout FF clear, level sensitive
-
+    output wire [NumberOfDoubleCols-1:0] perip_clr_ro_o  // gated readout FF clear, level sensitive
 );
 
 
