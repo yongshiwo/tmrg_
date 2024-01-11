@@ -42,7 +42,7 @@ target(
     ],
     includes=[
         "scfifo_ff",
-        "sc_tile_periphery_endpoint",
+        "sc_tile_endpoint",
     ],
     libs=[
         "STD_13T_DFM_1P2V_LVT", #"TPS65ISC_STD_12T_1P2V_LVT",

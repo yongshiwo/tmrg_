@@ -6,8 +6,8 @@ analyze -sv09 \
     -v $env(CERN_MIC_TJ65_COMMON)/cdslibs/TPS65ISC_STD_12T_1P2V_LVT/real_TPS65ISC_STD_12T_1P2V_LVT/verilog_see/sc_12T_LVT_udp.v \
     -v $env(CERN_MIC_TJ65_COMMON)/cdslibs/TPS65ISC_STD_12T_1P2V_LVT/real_TPS65ISC_STD_12T_1P2V_LVT/verilog_see/sc_12T_LVT.v \
     $env(MOSAIX_GIT_ROOT)/mosaix/implementation/periphery/tmr/output/stitched_backboneTMR.v \
-    $env(MOSAIX_GIT_ROOT)/mosaix/implementation/periphery/tmr/output/sc_tile_periphery_regsTMR.sv \
-    $env(MOSAIX_GIT_ROOT)/mosaix/implementation/periphery/tmr/output/sc_tile_periphery_endpointTMR.sv \
+    $env(MOSAIX_GIT_ROOT)/mosaix/implementation/periphery/tmr/output/sc_tile_regsTMR.sv \
+    $env(MOSAIX_GIT_ROOT)/mosaix/implementation/periphery/tmr/output/sc_tile_endpointTMR.sv \
     $env(MOSAIX_GIT_ROOT)/mosaix/implementation/periphery/tmr/output/slow_control_serdesTMR.sv \
     $env(MOSAIX_GIT_ROOT)/mosaix/implementation/periphery/tmr/output/counterTMR.sv \
     $env(MOSAIX_GIT_ROOT)/mosaix/implementation/periphery/tmr/output/ffbased_ramTMR.sv \

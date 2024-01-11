@@ -59,11 +59,11 @@ for e in endpoints:
             "rtl/slow_control_phy.sv", #This is a hack to avoid creating testbench for each target
         ],
     )
-test(                                  #This is a test for the pm_sbb_enpoint
-    name="pm_sbb_endpoint_test",
-    target="pm_sbb_endpoint",
+test(
+    name="endpoint_sanity_test",
+    target="pm_lec_endpoint",
     default_sim="xcelium",
     vrf_files=[
-       "vrf/verilog/tb_pm_sbb_endpoint.sv",
+       "vrf/verilog/tb_endpoint.sv",
     ],
 )

@@ -1,6 +1,6 @@
 
 //This is a generated file
-module sc_hsch_endpoint (
+module sc_lec_hs_channel_endpoint (
 
   output logic cfg_rw_uplink_cfg__scrambler_bypass,
   output logic cfg_rw_uplink_cfg__scrambler_rst,
@@ -31,43 +31,42 @@ module sc_hsch_endpoint (
   output logic [7:0] cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_pll_cfg,
   output logic [7:0] cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_dll_cfg,
 
-  input  logic [8:0] slow_control_address_i, //{rsu(4b), top_bottom(1b), tile(3b), endpoint_id(1b)}
-  input  logic [8:0] slow_control_bcast_address_i,
-  input  logic slow_control_bcast_enable_i,  //If 0 then endpoint doesn't participate in broadcast
-  input  logic slow_control_clk_i,
-  input  logic slow_control_rst_i,
-  input  logic slow_control_wr_i,
-  output logic slow_control_rd_o
+  input  logic [7:0] slow_control_endpoint_address_i,
+  input  logic [7:0] slow_control_endpoint_bcast_address_i,
+  input  logic [7:0] slow_control_endpoint_bcast_address_mask_i,
+  input  logic       slow_control_endpoint_bcast_enable_i,  //If 0 then endpoint doesn't participate in broadcast
+  input  logic       slow_control_clk_i,
+  input  logic       slow_control_rst_i,
+  input  logic       slow_control_wr_i,
+  output logic       slow_control_rd_o
 );
 
 
   ////////////////////////////////////////////////////////////////////////////
   // slow_control_serdes
   logic rf_wen_i;
-  logic [6:0] rf_adr_i;
+  logic [7:0] rf_adr_i;
   logic [15:0] rf_dat_i;
   logic [15:0] rf_dat_o;
 
-  slow_control_serdes #(
-    .ADDR_W (7),
-    .DATA_W (16)
-  ) serdes (
-    .clk_i            (slow_control_clk_i),
-    .rst_i            (slow_control_rst_i),
-    .address_i        (slow_control_address_i),
-    .bcast_address_i  (slow_control_bcast_address_i),
-    .bcast_enable_i   (slow_control_bcast_enable_i),
-    .wr_i             (slow_control_wr_i),
-    .rd_o             (slow_control_rd_o),
-    .rf_wen_o         (rf_wen_i),
-    .rf_addr_o        (rf_adr_i),
-    .rf_wdata_o       (rf_dat_i),
-    .rf_rdata_i       (rf_dat_o)
+  slow_control_serdes serdes (
+    .clk_i                      (slow_control_clk_i),
+    .rst_i                      (slow_control_rst_i),
+    .ep_address_i               (slow_control_endpoint_address_i),
+    .ep_bcast_address_i         (slow_control_endpoint_bcast_address_i),
+    .ep_bcast_address_mask_i    (slow_control_endpoint_bcast_address_mask_i),
+    .ep_bcast_enable_i          (slow_control_endpoint_bcast_enable_i),
+    .wr_i                       (slow_control_wr_i),
+    .rd_o                       (slow_control_rd_o),
+    .rf_wen_o                   (rf_wen_i),
+    .rf_addr_o                  (rf_adr_i),
+    .rf_wdata_o                 (rf_dat_i),
+    .rf_rdata_i                 (rf_dat_o)
   );
 
   ////////////////////////////////////////////////////////////////////////////
   // register file
-  sc_hsch_regs register_file (
+  sc_lec_hs_channel_regs register_file (
     .cfg_rw_uplink_cfg__scrambler_bypass (cfg_rw_uplink_cfg__scrambler_bypass),
     .cfg_rw_uplink_cfg__scrambler_rst (cfg_rw_uplink_cfg__scrambler_rst),
     .cfg_rw_uplink_cfg__fec_bypass (cfg_rw_uplink_cfg__fec_bypass),
@@ -96,12 +95,12 @@ module sc_hsch_endpoint (
     .cfg_rw_gwt_psi_fsm_part1__cnt_rst_start_pll_cfg (cfg_rw_gwt_psi_fsm_part1__cnt_rst_start_pll_cfg),
     .cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_pll_cfg (cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_pll_cfg),
     .cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_dll_cfg (cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_dll_cfg),
-    .clk_i    (slow_control_clk_i),
-    .rst_i    (slow_control_rst_i),
-    .wen_i  (rf_wen_i),
-    .adr_i  (rf_adr_i),
-    .dat_i  (rf_dat_i),
-    .dat_o  (rf_dat_o)
+    .clk_i (slow_control_clk_i),
+    .rst_i (slow_control_rst_i),
+    .wen_i (rf_wen_i),
+    .adr_i (rf_adr_i),
+    .dat_i (rf_dat_i),
+    .dat_o (rf_dat_o)
   );
 
 
