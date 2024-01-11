@@ -16,12 +16,12 @@ before_script:
 
 # CI stages
 stages:
-    - pre-test
+    - pretest
     - test
 
 # linting / pre-commit hooks
 lint:
-  stage: pre-test
+  stage: pretest
   image: gitlab-registry.cern.ch/mosaix/mosaix_rtl/lint
   stage: lint
   script:
@@ -32,7 +32,7 @@ lint:
 
 # build documentation
 build_doc:
-  stage: pre-test
+  stage: pretest
   image: gitlab-registry.cern.ch/mosaix/mosaix_rtl/build_doc
   stage: build_doc
   script:
