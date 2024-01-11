@@ -21,9 +21,8 @@ stages:
 
 # linting / pre-commit hooks
 lint:
-  stage: pretest
   image: gitlab-registry.cern.ch/mosaix/mosaix_rtl/lint
-  stage: lint
+  stage: pretest
   script:
   - - ./setup_env.csh --nogui --install_venv
     - source venv/bin/activate
@@ -32,9 +31,8 @@ lint:
 
 # build documentation
 build_doc:
-  stage: pretest
   image: gitlab-registry.cern.ch/mosaix/mosaix_rtl/build_doc
-  stage: build_doc
+  stage: pretest
   script:
   - # Build documentation
     - mkdir -p build_doc/${BRANCH_NAME}
