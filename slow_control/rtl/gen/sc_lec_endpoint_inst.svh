@@ -1,13 +1,14 @@
 
 //This is a generated file
 
-  logic [8:0] sc_lec_address;
-  logic [8:0] sc_lec_bcast_address;
-  logic sc_lec_bcast_enable;
-  logic sc_lec_clk;
-  logic sc_lec_rst;
-  logic sc_lec_wr;
-  logic sc_lec_rd;
+  logic [7:0] sc_lec_endpoint_address;
+  logic [7:0] sc_lec_endpoint_bcast_address;
+  logic       sc_lec_endpoint_bcast_enable;
+  logic [7:0] sc_lec_endpoint_bcast_address_mask;
+  logic       sc_lec_clk;
+  logic       sc_lec_rst;
+  logic       sc_lec_wr;
+  logic       sc_lec_rd;
   logic [1:0] cfg_rw_data_router_10G_mode_mux_cfg__uplink0;
   logic [1:0] cfg_rw_data_router_10G_mode_mux_cfg__uplink1;
   logic [1:0] cfg_rw_data_router_10G_mode_mux_cfg__uplink2;
@@ -60,11 +61,12 @@
     .cfg_rw_timeout_wdg_cfg__timeout_cnt_lock_gwt (cfg_rw_timeout_wdg_cfg__timeout_cnt_lock_gwt),
     .cfg_rw_timeout_wdg_cfg__timeout_cnt_lock_dagg (cfg_rw_timeout_wdg_cfg__timeout_cnt_lock_dagg),
     .cfg_rw_pum_cfg__cnt_rst_serializer_cfg (cfg_rw_pum_cfg__cnt_rst_serializer_cfg),
-    .slow_control_address_i       (sc_lec_address),
-    .slow_control_bcast_address_i (sc_lec_bcast_address),
-    .slow_control_bcast_enable_i  (sc_lec_bcast_enable),
-    .slow_control_clk_i           (sc_lec_clk),
-    .slow_control_rst_i           (sc_lec_rst),
-    .slow_control_wr_i            (sc_lec_wr),
-    .slow_control_rd_o            (sc_lec_rd)
+    .slow_control_endpoint_address_i            (sc_lec_endpoint_address),
+    .slow_control_endpoint_bcast_address_i      (sc_lec_endpoint_bcast_address),
+    .slow_control_endpoint_bcast_enable_i       (sc_lec_endpoint_bcast_enable),
+    .slow_control_endpoint_bcast_address_mask_i (sc_lec_endpoint_bcast_address_mask),
+    .slow_control_clk_i                         (sc_lec_clk),
+    .slow_control_rst_i                         (sc_lec_rst),
+    .slow_control_wr_i                          (sc_lec_wr),
+    .slow_control_rd_o                          (sc_lec_rd)
   );

@@ -1,0 +1,8 @@
++incdir+$PIN_UVC_DIR/sv
++incdir+$PIN_UVC_DIR/tb
+$PIN_UVC_DIR/tb/pin_uvc_tb_dut.sv
+$PIN_UVC_DIR/tb/pin_uvc_tb_hdl.sv
+$PIN_UVC_DIR/tb/pin_uvc_tb_hvl.sv
+$PIN_UVC_DIR/tb/pin_uvc_tb_interface.sv
+$PIN_UVC_DIR/tb/pin_uvc_tb_top.sv
+

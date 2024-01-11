@@ -5,7 +5,7 @@ This chapter is dedicated to the matrix readout block, located in the periphery 
 
 ## Readout protocol
 
-Depending if the tile address is required or not, the protocol can have the following words:
+Proposed protocol:
 
 ![](./figures/matrix_readout/Protocol_proposed.png)
 
@@ -111,14 +111,9 @@ Table of error flags:
 Table of status flags:
     ![](./figures/matrix_readout/Protocol_status_flags.png)
 
-### DataExtension word allocated in protocol. Usage to be defined
+### DataExtension word allocated in protocol.
 
 Data extension word allocated in the protocol to extend a Data word for consecutive hits in the priority encoder. When and how to send it to be defined.
-
-### Bandwidth and FIFO depth consequences of sending a tile header for all packets
-
-Tile header was requested to allocate the tile address. The impact on performance robustness can be seen in the following table:
-    ![](./figures/matrix_readout/Protocol_comparison_tile_header.png)
 
 ## Periodically send a ReadoutStatus
 
@@ -188,7 +183,7 @@ A waveform showing the digital pixel together with the *sync_pulse_generator* an
 
 ### Sync pulse acknowledgment when dropping packets
 
-The time required to read out a complete packet can be longer than multiple integration windows. As we need to acknowledge all integration windows (as a consequence of the [system level requirement](../../req/req_intro.md) to acknowledge all sync pulses), it is mandatory to keep track of the number of integration windows dropped during the readout of a packet. To do this, a sync pulse FIFO must be added at the top level.
+The time required to read out a complete packet can be longer than multiple integration windows. As all integration windows must be acknowledge ([system level requirement](../../req/req_intro.md)), it is mandatory to keep track of the number of integration windows dropped during the readout of a packet. To do this, a sync pulse FIFO is placed at the top level.
 
 ### Ordering of the regions readout:
 
@@ -207,11 +202,7 @@ As seen, the FIFO in the last region got higher average occupancy, which leads t
 ## Clock and throughtput specifications
 
 ### Tile Backbone Serializer
-The tile backbone serializer must work with frequencies 160 Mbit/s or 80 Mbit/s. This means that:
-
--   System not capable of coping with base cluster size and interaction rate (2.1 average cluster size and 100 kHz interaction rate).
--   If the interaction rate is reduced to 50 kHz, the system will be able to work.
--   The system can cope with a 75 kHz interaction rate only if the average cluster size also reduces to 1.6 in z=0 and for integration periods 5 us and 10 us.
+The tile backbone serializer must work with frequencies 160 Mbit/s or 80 Mbit/s.
 
 ### Matrix readout clock frequencies:
 
@@ -232,24 +223,4 @@ To fix this problem, a pipeline state between matrix and region FIFO will be add
 
 ### Region FIFO depth and number of regions:
 
-In the following plot, we show the performance of the readout in terms of fraction with collision information dropped over memory depth for 3 and 4 regions at 1 segment for an integration period of 2 us. The area and power numbers are extracted from draft implementations without clock gating:
-
-![](./figures/matrix_readout/Fraction_collisions_lost_area_and_power.png)
-
-For the 3 selected options, we can show the performance in terms of fraction of collisions dropped for various integration rates and cluster sizes:
-
-![](./figures/matrix_readout/Fraction_collisions_various_cluster_rates.png)
-
-Note that option 3 achieves the best performance in the case of cluster size 2.6 and interaction rate x0.75.
-
-It is considered that with 11% more area and 6% more power consumption still possible to fit everything under the specified reticle. For this reason, the **region FIFO depth 160 with 4 regions** seems the best option possible.
-
-## Others
-
-### Definition of readout performance indicator:
-
-The current performance indicator used is the **fraction of collisions dropped**. The selection of this performance indicator comes from the "crop" mode of operation. On it, the integration windows with no hits at all were always correctly read, while the integration windows with a high number of pile-up collisions were not. This caused that the number of integration windows with losses and the number of collisions with losses to be different.
-
-However, in the drop operation mode this is no longer the case. Regardless of the number of hits in a integration window, it will always be read fully. The next integration window will be the one dropped regardless of its number of hits. Following this, the **fraction of collisions dropped and the fraction of integration windows dropped is the same**.
-
-For simplicity, it is recommended to talk in terms of **integration windows dropped** instead of collisions dropped as a readout performance indicator.
+Current baseline is to subdivided the matrix in 4 regions which are read to 4 FIFOs of depth 160 words.

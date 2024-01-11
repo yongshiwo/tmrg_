@@ -40,7 +40,6 @@
  *  2023/06/20 Piotr Dorosz    : Adapted for MOSAIX
  **/
 
-`timescale 1ps / 1ps
 module ePortRxPhaseSelectionStateMachine (
     input clk_40_i,
 
@@ -147,7 +146,7 @@ module ePortRxPhaseSelectionStateMachine (
 
 
   // we do not care about voting here as the signal has non triplicated source anyway
-  always @(posedge clk_40_i) bit_edge_chn <= #1 bit_edge_mux_out;
+  always @(posedge clk_40_i) bit_edge_chn <= bit_edge_mux_out;
 
   // demultiplexing for the output ports
   wire [ChTotalWidth-1:0] ch0phase_select_filter = phase_select_filter[ChTotalWidth-1:0];
@@ -294,12 +293,12 @@ module ePortRxPhaseSelectionStateMachine (
 
   // Next channel logic
   always @(channel or reset_channel_i) begin
-    if (reset_channel_i) channel_next = #1 2'b0;
-    else channel_next = #1 channel + 2'b01;
+    if (reset_channel_i) channel_next = 2'b0;
+    else channel_next = channel + 2'b01;
   end
 
   always @(posedge clk_40_i) begin
-    channel <= #1 channel_next_voted;
+    channel <= channel_next_voted;
   end
 
   integer i, j;

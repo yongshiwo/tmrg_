@@ -70,7 +70,7 @@ module ePortRxReg #(
     else mem_next = mem_voted;
   end
 
-  always @(posedge clk_gated) mem <= #1 mem_next_voted;
+  always @(posedge clk_gated) mem <= mem_next_voted;
 
   assign out = mem_voted;
 endmodule

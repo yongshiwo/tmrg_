@@ -22,7 +22,6 @@
 **                                                                             *
 ********************************************************************************/
 // timeout: if any lock does not assert for a longer period of time it restarts the power-up procedure from that point
-`timescale 1ps / 1ps
 
 module timeout_manager (
     input clk_i,
@@ -51,19 +50,19 @@ module timeout_manager (
     for (i = 0; i < 8; i = i + 1) begin : gen_to_gwt
       always @(posedge clk_i) begin
         if (!enable_i || rst_i) begin
-          counter_gwt_psi[i] <= #1 0;
-          rst_gwt_psi[i] <= #1 0;
+          counter_gwt_psi[i] <= 0;
+          rst_gwt_psi[i] <= 0;
         end else if ((gwt_psi_ready_i[i] != 1) && enable_gwt_psi_i[i]) begin
           if (counter_gwt_psi[i] == count_gwt_psi_i) begin
-            rst_gwt_psi[i] <= #1 1;
-            counter_gwt_psi[i] <= #1 0;
+            rst_gwt_psi[i] <= 1;
+            counter_gwt_psi[i] <= 0;
           end else begin
-            rst_gwt_psi[i] <= #1 0;
-            counter_gwt_psi[i] <= #1 counter_gwt_psi[i] + 1;
+            rst_gwt_psi[i] <= 0;
+            counter_gwt_psi[i] <= counter_gwt_psi[i] + 1;
           end
         end else begin
-          counter_gwt_psi[i] <= #1 0;
-          rst_gwt_psi[i] <= #1 0;
+          counter_gwt_psi[i] <= 0;
+          rst_gwt_psi[i] <= 0;
         end
       end
     end
@@ -73,19 +72,19 @@ module timeout_manager (
     for (i = 0; i < 36; i = i + 1) begin : gen_to_dagg
       always @(posedge clk_i) begin
         if (!enable_i || rst_i) begin
-          counter_dagg_4channels[i] <= #1 0;
-          rst_dagg_4channels[i] <= #1 0;
+          counter_dagg_4channels[i] <= 0;
+          rst_dagg_4channels[i] <= 0;
         end else if ((!lock_dagg_i[4*i] && enable_channel_dagg_i[4*i]) || (!lock_dagg_i[4*i+1] && enable_channel_dagg_i[4*i+1]) || (!lock_dagg_i[4*i+2] && enable_channel_dagg_i[4*i+2]) || (!lock_dagg_i[4*i+3] && enable_channel_dagg_i[4*i+3])) begin
           if (counter_dagg_4channels[i] == count_dagg_i) begin
-            rst_dagg_4channels[i] <= #1 1;
-            counter_dagg_4channels[i] <= #1 0;
+            rst_dagg_4channels[i] <= 1;
+            counter_dagg_4channels[i] <= 0;
           end else begin
-            rst_dagg_4channels[i] <= #1 0;
-            counter_dagg_4channels[i] <= #1 counter_dagg_4channels[i] + 1;
+            rst_dagg_4channels[i] <= 0;
+            counter_dagg_4channels[i] <= counter_dagg_4channels[i] + 1;
           end
         end else begin
-          counter_dagg_4channels[i] <= #1 0;
-          rst_dagg_4channels[i] <= #1 0;
+          counter_dagg_4channels[i] <= 0;
+          rst_dagg_4channels[i] <= 0;
         end
       end
     end

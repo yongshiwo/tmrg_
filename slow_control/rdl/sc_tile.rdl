@@ -1,0 +1,103 @@
+addrmap sc_tile {
+    name = "Periphery endpoint registers in tile (SC bus)";
+    default sw = rw;
+    default hw = r;
+    default regwidth = 16;
+
+    reg {
+        field {
+            desc = "Sets the mode that the matrix hits are readout. 1'b0: frame crop; 1'b1: frame drop.";
+        } rru_mode[1] = 1'b0;
+    } readout_config;
+
+    reg {
+        field {
+            desc = "Sets the integration window mode. 0'b0: Generates a frame pulse on SYNC's rising edge; 1'b1: Generates a self-timed frame pulse when `frame_pulse_threshold` value is reached.";
+        } intg_window_mode[1] = 1'b0;
+        field {
+            desc = "Sets the `frame_pulse_threshold` value.";
+        } intg_window_gen_counter_threshold[15] = 15'h7F00;
+    } integration_window_config;
+
+    reg {
+        field {
+            sw = r;
+            hw = rw;
+            desc = "Integration window counter (16 bits); resettable via slow control command XX";
+        } intg_window_counter[16];
+    } integration_window_readout;
+
+    reg {
+        field {
+            desc = "Bandgap set. *TODO* to explain.";
+        } bgr_set[10] = 10'h0;
+    } bgr_set;
+
+    reg {
+        field {
+            desc = "Bandgap set. *TODO* to explain.";
+        } tune_curr[4] = 4'h0;
+        field {
+            desc = "Bandgap set. *TODO* to explain.";
+        } tune_volt[4] = 4'h0;
+    } bgr_dac;
+
+    reg {
+        field {
+            desc = "ndac_ibias. *TODO* to explain.";
+        } ndac_ibias[7] = 7'h00;
+    } ndac_ibias;
+
+    reg {
+        field {
+            desc = "ndac_ireset. *TODO* to explain.";
+        } ndac_ireset[7] = 7'h00;
+    } ndac_ireset;
+
+    reg {
+        field {
+            desc = "en_hr_ireset. *TODO* to explain.";
+        } en_hr_ireset[1] = 1'b0;
+    } en_hr_ireset;
+
+    reg {
+        field {
+            desc = "ndac_idb. *TODO* to explain.";
+        } ndac_idb[7] = 7'h00;
+    } ndac_idb;
+    reg {
+        field {
+            desc = "ndac_vs. *TODO* to explain.";
+        } ndac_vs[7] = 7'h00;
+    } ndac_vs;
+    reg {
+        field {
+            desc = "ndac_vcasb. *TODO* to explain.";
+        } ndac_vcasb[9] = 9'h000;
+    } ndac_vcasb;
+    reg {
+        field {
+            desc = "ndac_vpulseh. *TODO* to explain.";
+        } ndac_vpulseh[9] = 9'h000;
+    } ndac_vpulseh;
+    reg {
+        field {
+            desc = "en_amp_pwr_boost. *TODO* to explain.";
+        } en_amp_pwr_boost[1] = 1'b0;
+    } en_amp_pwr_boost;
+    reg {
+        field {
+            desc = "mon_tile_sel. *TODO* to explain. Move to PM_SC.";
+        } mon_tile_sel[1] = 1'b0;
+    } mon_tile_sel;
+    reg {
+        field {
+            desc = "mon_curr_sel. *TODO* to explain. Move to PM_SC.";
+        } mon_curr_sel[5] = 5'h00;
+    } mon_curr_sel;
+    reg {
+        field {
+            desc = "mon_volt_sel. *TODO* to explain. Move to PM_SC.";
+        } mon_volt_sel[9] = 9'h000;
+    } mon_volt_sel;
+};

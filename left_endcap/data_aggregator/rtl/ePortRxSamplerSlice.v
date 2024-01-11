@@ -58,12 +58,12 @@ module ePortRxSamplerSlice (
   reg [14:0] bit_edge_ff;
   integer j;
   always @(posedge sampling_clock) begin
-    serial_data_phases_ff[14:0] = #1 serial_data_phases;
-    serial_data_phases_ff[15]   = #1 serial_data_phases[14];
+    serial_data_phases_ff[14:0] = serial_data_phases;
+    serial_data_phases_ff[15]   = serial_data_phases[14];
   end
 
   always @(posedge edge_clock) begin
-    bit_edge_ff = #1 serial_data_phases_ff[14:0];
+    bit_edge_ff = serial_data_phases_ff[14:0];
   end
 
   wire [15:0] data_grey = {
@@ -178,7 +178,7 @@ module ff_cell (
   reg q_tmp;
 
   always @(posedge clk_i) begin
-    q_tmp = #1 d_i;
+    q_tmp = d_i;
   end
   assign q_o = q_tmp;
 

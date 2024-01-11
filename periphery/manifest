@@ -22,7 +22,7 @@ target(
     top="periphery",
     rtl_files=[
         "rtl/periphery.v",
-        "rtl/sbb_periphery_interfaces_wrapper.v",
+        "rtl/pdomain_periphery_interfaces_wrapper.v",
         "rtl/clk_div.v",
         "rtl/per_reset_sync.v",
         "rtl/async_sync.v",
@@ -42,11 +42,10 @@ target(
     ],
     includes=[
         "scfifo_ff",
-        "sc_tile_periphery_endpoint",
+        "sc_tile_endpoint",
     ],
     libs=[
         "STD_13T_DFM_1P2V_LVT", #"TPS65ISC_STD_12T_1P2V_LVT",
-        #"stitched_backbone",   # to be enabled when sbb modules are ready
     ]
 )
 env(
