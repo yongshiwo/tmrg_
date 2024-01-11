@@ -31,7 +31,7 @@ and in the repo:
 
 The analog corners file  is in the repository:
 ```
-[venv] lxmicp022.cern.ch_gaglieri > ls "../CERN_MIC_TJ65_COMMON/PDK/cad/Corners_pw0.sdb"
+[venv] lxmicp022.cern.ch_gaglieri > ls "${CERN_MIC_TJ65_COMMON}/PDK/cad/Corners_pw0.sdb"
 ../CERN_MIC_TJ65_COMMON/PDK/cad/Corners_pw0.sdb@
 ```
 
