@@ -25,13 +25,10 @@ stages:
 
 # linting / pre-commit hooks
 lint:
-  image: registry.cern.ch/docker.io/library/python:3.6-slim-bullseye
+  image: gitlab-registry.cern.ch/mosaix/mosaix_rtl/lint
   stage: lint
   script:
-  - - export DEBIAN_FRONTEND=noninteractive
-    - apt-get update -y
-    - apt-get --no-install-recommends install -y git subversion tcsh wget make
-    - ./setup_env.csh --nogui --install_venv
+  - - ./setup_env.csh --nogui --install_venv
     - source venv/bin/activate
     - pre-commit run --all-files --show-diff-on-failure
     - make -C $MOSAIX_GIT_ROOT/slow_control/scripts/ clean all check_latest
