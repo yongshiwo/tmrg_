@@ -130,11 +130,11 @@ The TRU diagram is:
 ## FSM specifications
 
 In the TRU, 3 FSM types are used. These FSM are:
-    - RRU_sm (Region Readout Unit FSM): In charge of reading the matrix and writing to the region FIFO.
+  - RRU_sm (Region Readout Unit FSM): In charge of reading the matrix and writing to the region FIFO.
        ![](./figures/matrix_readout/RRU_SM.png)
-    - Integration_sm: In charge of coordinating the 3 RRU_sm. It receives the sync pulses, counts the integration windows dropped, and sends the frame signal to the pixel matrix...
+  - Integration_sm: In charge of coordinating the 3 RRU_sm. It receives the sync pulses, counts the integration windows dropped, and sends the frame signal to the pixel matrix...
        ![](./figures/matrix_readout/frame_SM.png)
-    - TRU_sm (Top Readout Unit): In charge of reading the different region FIFOs and building the words that are sent to the left endcap.
+  - TRU_sm (Top Readout Unit): In charge of reading the different region FIFOs and building the words that are sent to the left endcap.
       ![](./figures/matrix_readout/TRU_SM.png)
 
 (note that these diagrams are not clock accurate, further implementations to be done in RTL)
@@ -183,21 +183,11 @@ A waveform showing the digital pixel together with the *sync_pulse_generator* an
 
 ### Sync pulse acknowledgment when dropping packets
 
-The time required to read out a complete packet can be longer than multiple integration windows. As all integration windows must be acknowledge ([system level requirement](../../req/req_intro.md)), it is mandatory to keep track of the number of integration windows dropped during the readout of a packet. To do this, a sync pulse FIFO is placed at the top level.
+The time required to read out a complete packet can be longer than multiple integration windows. As all integration windows must be acknowledge ([system level requirement](../../req/req_intro.md)), it is mandatory to keep track of the number of integration windows dropped during the readout of a packet. To do this, a sync pulse FIFO is placed.
 
 ### Ordering of the regions readout:
 
 - The region information is sent in order |1-2-3-4|1-2-3-4|1-2-3-4|...
-
-<!---
-FOR 2 us INTEGRATION PERIOD, I AM NOT SURE YET IF THE FOLLOWING TEXT IS CORRECT FOR THE READOUT PERFORMANCE. FOR BIGGER INTEGRATION PERIODS, IT IS RELEVANT.
-
-- Following this new paradigma, it can be interesting to explore the usage of different FIFO depths for the regions in a tile. Similarly to the case of the regions accumulating more hits, with the frame drop it usually happens that the dropped frames are caused by **the FIFO of the last region getting full**.
-
-- The following image shows the readout periphery simplified for 4 regions with the occupancies of the links in yellow, the average usage of the links and the FIFOs in blue and the maximum capacities in red:
-
-As seen, the FIFO in the last region got higher average occupancy, which leads to higher chances of being blocked, causing more frames dropped. Extending the FIFO in the last region and decreasing the first one read is a solution which
---->
 
 ## Clock and throughtput specifications
 
