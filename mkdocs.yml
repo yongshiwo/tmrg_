@@ -81,7 +81,7 @@ nav:
         - pm_endpoint: specs/specs_slow_control_pm_endpoint.md
         - pm_mc: specs/specs_slow_control_pm_mc.md
         - pm_sc: specs/specs_slow_control_pm_sc.md
-    - Design-for-manufacturing: specs/specs_dfm.md
+    - Implementation: specs/specs_implementation.md
     - Radiation hardness: specs/specs_radhard.md
     - Testability: specs/specs_testability.md
     - Functional verification: specs/specs_functional_verification.md
