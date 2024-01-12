@@ -57,7 +57,7 @@ module frame_sm (
   localparam bit [1:0] DropFrame = 2'b10;
 
   // ///////////////////////////////////////////
-  // combination MOORE FSM
+  // combinational MOORE FSM
   always @* begin
     case (sm_frame_count_state)
 
