@@ -59,6 +59,12 @@ module frame_sm (
   // ///////////////////////////////////////////
   // combinational MOORE FSM
   always @* begin
+
+    // Default outputs values
+    trigger_fifo_push = 1'b0;
+    frame_pulse = 1'b0;
+    drop_frame_pulse = 1'b0;
+
     case (sm_frame_count_state)
 
       Idle: begin

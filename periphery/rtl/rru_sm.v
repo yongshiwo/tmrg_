@@ -103,8 +103,13 @@ module rru_sm #(
 
 
   // ///////////////////////////////////////////
-  // combination MOORE FSM
+  // combinational MOORE FSM
   always @* begin
+
+    // Default outputs values
+    fifo_push = 1'b0;
+    pe_pixel_reset = 1'b0;
+    fifo_data_in = {17{1'b0}};
 
     case (sm_state)
       Idle: begin
