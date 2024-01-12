@@ -92,26 +92,17 @@ module lec_core (
   // tmrg do_not_triplicate b_sbb_addr_o b_sbb_clk_p_o b_sbb_clk_n_o b_sbb_tx_data_p_i b_sbb_tx_data_n_i
   // tmrg do_not_triplicate b_sc_rst_o b_sc_sync_o b_sc_wr_o b_sc_rd_i b_srv_sr_data_from_lec_o b_srv_sr_data_from_rec_i
   // tmrg do_not_triplicate b_srv_sr_rst_o b_srv_sr_clk_o b_srv_sr_sel_o b_srv_sr_ctr_o b_ubias_mon_volt_mon_io b_ubias_mon_curr_mon_io
-  // tmrg do_not_triplicate pm_phy sc_phy
   // -------------------------------------------------------------------------- //
 
-  assign t_sbb_addr_o   = 5'b0_0000;
-  assign t_srv_sr_rst_o = 0;  // to be assigned
-  assign t_srv_sr_clk_o = 0;  // to be assigned
-  assign t_srv_sr_sel_o = 0;  // to be assigned
-  assign t_srv_sr_ctr_o = 0;  // to be assigned
-  assign b_sbb_addr_o   = 5'b0_0000;
-  assign b_srv_sr_rst_o = 0;  // to be assigned
-  assign b_srv_sr_clk_o = 0;  // to be assigned
-  assign b_srv_sr_sel_o = 0;  // to be assigned
-  assign b_srv_sr_ctr_o = 0;  // to be assigned
+  assign t_sbb_addr_o = 5'b0_0000;
+  assign b_sbb_addr_o = 5'b0_0000;
 
   // ////////////////////////////////////////////////////////////////
   // LEC interfaces, diff2se and se2diff
   wire PMWR;
   wire PMRD;
   wire GCLK;
-  wire GRSTB;
+  wire GRST;
   wire SYNC;
   wire SCWR;
   wire SCRD;
@@ -119,11 +110,6 @@ module lec_core (
   wire sbb_clk;
   wire [71:0] t_sbb_tx_data;
   wire [71:0] b_sbb_tx_data;
-
-  assign t_sc_sync_o = SYNC;
-  assign t_sc_wr_o   = lec_sc_wr;
-  assign b_sc_sync_o = SYNC;
-  assign b_sc_wr_o   = lec_sc_wr;
 
   lec_pads_interfaces_wrapper lec_pads_interfaces_wrapper (
       //DIFF global pins
@@ -143,13 +129,13 @@ module lec_core (
       .SCRD_n_o (SCRD_n_o),
 
       //SE global pins
-      .PMWR_o (PMWR),
-      .PMRD_i (PMRD),
-      .GCLK_o (GCLK),
-      .GRSTB_o(GRSTB),
-      .SYNC_o (SYNC),
-      .SCWR_o (SCWR),
-      .SCRD_i (SCRD)
+      .PMWR_o(PMWR),
+      .PMRD_i(PMRD),
+      .GCLK_o(GCLK),
+      .GRST_o(GRST),
+      .SYNC_o(SYNC),
+      .SCWR_o(SCWR),
+      .SCRD_i(SCRD)
   );
 
   lec_sbb_interfaces_wrapper lec_sbb_interfaces_wrapper (
@@ -187,12 +173,10 @@ module lec_core (
   //////////////////////////////////////////////////////////////////
   // reset control
   wire rst;
-  assign t_sc_rst_o = rst;
-  assign b_sc_rst_o = rst;
 
   reset_sync reset_sync (  //async reset sync release
       .clk_i(GCLK),
-      .async_reset_b_i(GRSTB),
+      .async_reset_i(GRST),
       .sync_reset_o(rst)
   );
 
@@ -207,28 +191,10 @@ module lec_core (
   end
 
   //////////////////////////////////////////////////////////////////
-  // power management control
-  slow_control_phy #(
-      .IDLE_SIZE(8)
-  ) pm_phy (
-      .rst_n(!GRSTB), // signal polarity or the description has to be changed (as of now reset is active high!)
-      .clk_i(clk160),
-      .wr_i(PMWR),  // manchester encoded input to the ASIC
-      .rd_o(PMRD),  // manchester encoded output of the ASIC
-      .clk_o(),  // clock recovered from manchester input data
-      .wr_o(),  // recovered NRZ data
-      .rd_i()  // NRZ response data from endpoint. this must be manchester encoded
-  );
-
-  //////////////////////////////////////////////////////////////////
   // slow control definitions
-  wire lec_scclk;
-  wire lec_sc_rd;
-  wire [5:0] dagg_scrd;
-  wire [7:0] hsch_scrd;
-  wire or_of_dagg_scrd, or_of_hsch_scrd;
-  assign or_of_dagg_scrd = |dagg_scrd;
-  assign or_of_hsch_scrd = |hsch_scrd;
+  wire [5:0] sc_dagg_rd;
+  wire [7:0] sc_hsch_rd;
+  wire sc_clk;
 
   // ////////////////////////////////////////////////////////////////
   // sc_endpoint - carbon copy from mosaix_rtl/slow_control/rtl/gen/sc_lec_endpoint_inst.svh
@@ -238,23 +204,47 @@ module lec_core (
   assign sc_lec_endpoint_bcast_address = 8'h0;  //ignored since sc_lec_endpoint_bcast_enable == 0
   assign sc_lec_endpoint_bcast_address_mask = 8'h0; //ignored since sc_lec_endpoint_bcast_enable == 0
   assign sc_lec_endpoint_bcast_enable = 1'b0;
-  assign sc_lec_clk = lec_scclk;
+  assign sc_lec_clk = sc_clk;
   assign sc_lec_rst = rst_d[0];
   assign sc_lec_wr = lec_sc_wr;
 
-  slow_control_phy #(
-      .IDLE_SIZE(8)
-  ) sc_phy (
-      .rst_n(!GRSTB), // signal polarity or the description has to be changed (as of now reset is active high!)
-      .clk_i(clk160),
-      .wr_i(SCWR),  // manchester encoded input to the ASIC
-      .rd_o(SCRD),  // manchester encoded output of the ASIC
-      .clk_o(lec_scclk),  // clock recovered from manchester input data
-      .wr_o(lec_sc_wr),  // recovered NRZ data
-      .rd_i(lec_sc_rd)  // NRZ response data from endpoint. this must be manchester encoded
-  );
+  //////////////////////////////////////////////////////////////////
+  // services controller and core slow control wrapper
 
-  assign lec_sc_rd = t_sc_rd_i || b_sc_rd_i || or_of_dagg_scrd || or_of_hsch_scrd || sc_lec_rd;
+  sc_srv_wrapper sc_srv_wrapper (
+      .sc_srv_rst_i(GRST),
+      .sc_srv_clk_i(clk160),
+      .sc_srv_sync_i(SYNC),
+      .sc_wr_i(SCWR),
+      .sc_rd_o(SCRD),
+      .srv_wr_i(PMWR),
+      .srv_rd_o(PMRD),
+      .sc_clk_o(sc_clk),
+      .sc_wr_o(lec_sc_wr),
+      .lec_dagg_sc_rd_i(sc_dagg_rd),
+      .lec_hsch_sc_rd_i(sc_hsch_rd),
+      .lec_sc_rd_i(sc_lec_rd),
+      .t_sc_rst_o(t_sc_rst_o),
+      .t_sc_sync_o(t_sc_sync_o),
+      .t_sc_wr_o(t_sc_wr_o),
+      .t_sc_rd_i(t_sc_rd_i),
+      .t_srv_sr_rst_o(t_srv_sr_rst_o),
+      .t_srv_sr_clk_o(t_srv_sr_clk_o),
+      .t_srv_sr_sel_o(t_srv_sr_sel_o),
+      .t_srv_sr_ctr_o(t_srv_sr_ctr_o),
+      .t_srv_sr_data_from_lec_o(t_srv_sr_data_from_lec_o),
+      .t_srv_sr_data_from_rec_i(t_srv_sr_data_from_rec_i),
+      .b_sc_rst_o(b_sc_rst_o),
+      .b_sc_sync_o(b_sc_sync_o),
+      .b_sc_wr_o(b_sc_wr_o),
+      .b_sc_rd_i(b_sc_rd_i),
+      .b_srv_sr_rst_o(b_srv_sr_rst_o),
+      .b_srv_sr_clk_o(b_srv_sr_clk_o),
+      .b_srv_sr_sel_o(b_srv_sr_sel_o),
+      .b_srv_sr_ctr_o(b_srv_sr_ctr_o),
+      .b_srv_sr_data_from_lec_o(b_srv_sr_data_from_lec_o),
+      .b_srv_sr_data_from_rec_i(b_srv_sr_data_from_rec_i)
+  );
 
   // ////////////////////////////////////////////////////////////////
   // data signal definitions
@@ -352,10 +342,10 @@ module lec_core (
           .clk_40_i(clk40_array[i]),
           .clk_80_i(clk80_array[i]),
           .clk_160_i(clk160_array[i]),
-          .sc_clk_i(lec_scclk),
+          .sc_clk_i(sc_clk),
           .sc_rst_i(rst_d[0]),
           .sc_wr_i(lec_sc_wr),
-          .sc_rd_o(dagg_scrd[i]),
+          .sc_rd_o(sc_dagg_rd[i]),
           .sc_addr_i(dagg_addr[i]),
           .data_i(data_from_tiles[i]),
           .data_aligned_o(data_group[i]),
@@ -418,10 +408,10 @@ module lec_core (
           .data_aligned_i(data_group_routed[i]),
           .data_o(hi_speed_data_p[i]),
           .data_bar_o(hi_speed_data_n[i]),
-          .sc_clk_i(lec_scclk),
+          .sc_clk_i(sc_clk),
           .sc_rst_i(rst_d[0]),
           .sc_wr_i(lec_sc_wr),
-          .sc_rd_o(hsch_scrd[i]),
+          .sc_rd_o(sc_hsch_rd[i]),
           .sc_addr_i(hsch_addr[i]),
           .gwt_psi_ready_o(gwt_psi_ready[i]),
           .gwt_psi_enabled_o(enable_gwt_psi[i])
