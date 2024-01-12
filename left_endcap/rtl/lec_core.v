@@ -92,7 +92,6 @@ module lec_core (
   // tmrg do_not_triplicate b_sbb_addr_o b_sbb_clk_p_o b_sbb_clk_n_o b_sbb_tx_data_p_i b_sbb_tx_data_n_i
   // tmrg do_not_triplicate b_sc_rst_o b_sc_sync_o b_sc_wr_o b_sc_rd_i b_srv_sr_data_from_lec_o b_srv_sr_data_from_rec_i
   // tmrg do_not_triplicate b_srv_sr_rst_o b_srv_sr_clk_o b_srv_sr_sel_o b_srv_sr_ctr_o b_ubias_mon_volt_mon_io b_ubias_mon_curr_mon_io
-  // tmrg do_not_triplicate pm_phy sc_phy
   // -------------------------------------------------------------------------- //
 
   assign t_sbb_addr_o = 5'b0_0000;
@@ -103,7 +102,7 @@ module lec_core (
   wire PMWR;
   wire PMRD;
   wire GCLK;
-  wire GRSTB;
+  wire GRST;
   wire SYNC;
   wire SCWR;
   wire SCRD;
@@ -130,13 +129,13 @@ module lec_core (
       .SCRD_n_o (SCRD_n_o),
 
       //SE global pins
-      .PMWR_o (PMWR),
-      .PMRD_i (PMRD),
-      .GCLK_o (GCLK),
-      .GRSTB_o(GRSTB),
-      .SYNC_o (SYNC),
-      .SCWR_o (SCWR),
-      .SCRD_i (SCRD)
+      .PMWR_o(PMWR),
+      .PMRD_i(PMRD),
+      .GCLK_o(GCLK),
+      .GRST_o(GRST),
+      .SYNC_o(SYNC),
+      .SCWR_o(SCWR),
+      .SCRD_i(SCRD)
   );
 
   lec_sbb_interfaces_wrapper lec_sbb_interfaces_wrapper (
@@ -174,12 +173,10 @@ module lec_core (
   //////////////////////////////////////////////////////////////////
   // reset control
   wire rst;
-  assign t_sc_rst_o = rst;
-  assign b_sc_rst_o = rst;
 
   reset_sync reset_sync (  //async reset sync release
       .clk_i(GCLK),
-      .async_reset_b_i(GRSTB),
+      .async_reset_i(GRST),
       .sync_reset_o(rst)
   );
 
@@ -192,28 +189,6 @@ module lec_core (
       rst_d[j] <= rst_d[j+1];
     end
   end
-
-  //////////////////////////////////////////////////////////////////
-  // services controller wrapper
-
-  srv_wrapper srv_wrapper (
-      .srv_rstb_i(GRSTB),
-      .srv_clk_i(clk160),
-      .srv_wr_i(PMWR),
-      .srv_rd_o(PMRD),
-      .t_srv_sr_rst_o(t_srv_sr_rst_o),
-      .t_srv_sr_clk_o(t_srv_sr_clk_o),
-      .t_srv_sr_sel_o(t_srv_sr_sel_o),
-      .t_srv_sr_ctr_o(t_srv_sr_ctr_o),
-      .t_srv_sr_data_from_lec_o(t_srv_sr_data_from_lec_o),
-      .t_srv_sr_data_from_rec_i(t_srv_sr_data_from_rec_i),
-      .b_srv_sr_rst_o(b_srv_sr_rst_o),
-      .b_srv_sr_clk_o(b_srv_sr_clk_o),
-      .b_srv_sr_sel_o(b_srv_sr_sel_o),
-      .b_srv_sr_ctr_o(b_srv_sr_ctr_o),
-      .b_srv_sr_data_from_lec_o(b_srv_sr_data_from_lec_o),
-      .b_srv_sr_data_from_rec_i(b_srv_sr_data_from_rec_i)
-  );
 
   //////////////////////////////////////////////////////////////////
   // slow control definitions
@@ -234,27 +209,42 @@ module lec_core (
   assign sc_lec_wr = lec_sc_wr;
 
   //////////////////////////////////////////////////////////////////
-  // slow control wrapper
+  // services controller and core slow control wrapper
 
-  sc_wrapper sc_wrapper (
-      .sc_rstb_i(GRSTB),
-      .sc_clk_i(clk160),
+  sc_srv_wrapper sc_srv_wrapper (
+      .sc_srv_rst_i(GRST),
+      .sc_srv_clk_i(clk160),
+      .sc_srv_sync_i(SYNC),
       .sc_wr_i(SCWR),
       .sc_rd_o(SCRD),
-      .sc_sync_i(SYNC),
+      .srv_wr_i(PMWR),
+      .srv_rd_o(PMRD),
       .sc_clk_o(sc_clk),
       .sc_wr_o(lec_sc_wr),
-      .sbb_t_sc_rd_i(t_sc_rd_i),
-      .sbb_b_sc_rd_i(b_sc_rd_i),
       .lec_dagg_sc_rd_i(dagg_scrd),
       .lec_hsch_sc_rd_i(hsch_scrd),
       .lec_sc_rd_i(sc_lec_rd),
-      .sbb_t_sc_sync_o(t_sc_sync_o),
-      .sbb_b_sc_sync_o(b_sc_sync_o)
+      .t_sc_rst_o(t_sc_rst_o),
+      .t_sc_sync_o(t_sc_sync_o),
+      .t_sc_wr_o(t_sc_wr_o),
+      .t_sc_rd_i(t_sc_rd_i),
+      .t_srv_sr_rst_o(t_srv_sr_rst_o),
+      .t_srv_sr_clk_o(t_srv_sr_clk_o),
+      .t_srv_sr_sel_o(t_srv_sr_sel_o),
+      .t_srv_sr_ctr_o(t_srv_sr_ctr_o),
+      .t_srv_sr_data_from_lec_o(t_srv_sr_data_from_lec_o),
+      .t_srv_sr_data_from_rec_i(t_srv_sr_data_from_rec_i),
+      .b_sc_rst_o(b_sc_rst_o),
+      .b_sc_sync_o(b_sc_sync_o),
+      .b_sc_wr_o(b_sc_wr_o),
+      .b_sc_rd_i(b_sc_rd_i),
+      .b_srv_sr_rst_o(b_srv_sr_rst_o),
+      .b_srv_sr_clk_o(b_srv_sr_clk_o),
+      .b_srv_sr_sel_o(b_srv_sr_sel_o),
+      .b_srv_sr_ctr_o(b_srv_sr_ctr_o),
+      .b_srv_sr_data_from_lec_o(b_srv_sr_data_from_lec_o),
+      .b_srv_sr_data_from_rec_i(b_srv_sr_data_from_rec_i)
   );
-
-  assign t_sc_wr_o = lec_sc_wr;
-  assign b_sc_wr_o = lec_sc_wr;
 
   // ////////////////////////////////////////////////////////////////
   // data signal definitions

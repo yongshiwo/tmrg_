@@ -17,6 +17,7 @@
 **                                                                             *
 **  History:                                                                   *
 **  2023/05/15 Pedro Leitao    : Created                                       *
+**  2024/01/12 Piotr Dorosz    : Input async reset is active high              *
 **                                                                             *
 ********************************************************************************/
 
@@ -24,11 +25,11 @@
 
 module reset_sync (  //async reset sync release
     input  wire clk_i,
-    input  wire async_reset_b_i,
+    input  wire async_reset_i,
     output wire sync_reset_o
 );
 
-  wire async_reset_bVoted = async_reset_b_i;  // extra protection level
+  wire async_resetVoted = async_reset_i;  // extra protection level
 
   reg [2:0] sreg, next_sreg;
   wire [2:0] next_sregVoted = next_sreg;
@@ -36,8 +37,8 @@ module reset_sync (  //async reset sync release
     next_sreg = {sreg[1:0], 1'b0};
   end
 
-  always @(posedge clk_i or negedge async_reset_bVoted) begin
-    if (async_reset_bVoted == 1'b0) begin
+  always @(posedge clk_i or negedge async_resetVoted) begin
+    if (async_resetVoted == 1'b1) begin
       sreg <= 3'b111;
     end else begin
       sreg <= next_sregVoted;
