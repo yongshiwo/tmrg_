@@ -29,9 +29,9 @@
 
 module tru #(
     parameter NrOfRrus = 4,
-    parameter NumberOfDoubleCols = 32,
-    parameter NumberOfRows = 512,
-    parameter FifoDepth = 100,
+    parameter NumberOfDoubleCols = 78,
+    parameter NumberOfRows = 444,
+    parameter FifoDepth = 160,
     parameter AddrBitWidth = $clog2(NumberOfRows) + 1
 ) (
     // inouts
@@ -121,67 +121,46 @@ module tru #(
 
   generate
     for (genvar i = 0; i < NrOfRrus; i = i + 1) begin : gen_rru_inst
-      // NumberOfDoubleColsPerRRU
-      // NumberOfDoubleColsInLastRRU
-      if (i < NrOfRrus - 1) begin : gen_rru
-        assign any_valid_hit_region[i] = |perip_hit_valid_i[(i*NumberOfDoubleColsPerRRU)+:NumberOfDoubleColsPerRRU];  // aka fast-or
-        rru #(
-            .RRUAddr(i),
-            .NumberOfDoubleCols(NumberOfDoubleColsPerRRU),
-            .NumberOfRows(NumberOfRows),
-            .FifoDepth(FifoDepth)
-        ) rru_inst (
-            .clk_i(clk_40Mbase_i),
-            .clk_base_fifo_i(clk_40Mbase_fifo_i),
-            .rst_i(rst_i),
-            .any_valid_hit_region_i(any_valid_hit_region[i]),
-            .commited_frame_i(commited_frame),
-            .frame_counter_i(frame_counter_selection),
-            .frame_counter_overflow_i(frame_counter_overflow_selection),
-            .pe_frame_pulse_global_i(pe_frame_pulse_global),
-            .pe_clear_intg_global_i(pe_clear_intg_global),
-            .pe_clear_ro_global_i(pe_clear_ro_global),
-            .perip_frame_o(perip_frame_o[(i*(NumberOfDoubleColsPerRRU))+:(NumberOfDoubleColsPerRRU)]),
-            .perip_pix_rst_o(perip_pix_rst_o[(i*(NumberOfDoubleColsPerRRU))+:(NumberOfDoubleColsPerRRU)]),
-            .perip_clr_int_o(perip_clr_int_o[(i*(NumberOfDoubleColsPerRRU))+:(NumberOfDoubleColsPerRRU)]),
-            .perip_clr_ro_o(perip_clr_ro_o[(i*(NumberOfDoubleColsPerRRU))+:(NumberOfDoubleColsPerRRU)]),
-            .perip_hit_row_addr_i(perip_hit_row_addr_i[(i*(NumberOfDoubleColsPerRRU)*AddrBitWidth)+:(NumberOfDoubleColsPerRRU)*AddrBitWidth]),
-            .perip_hit_valid_i(perip_hit_valid_i[(i*(NumberOfDoubleColsPerRRU))+:(NumberOfDoubleColsPerRRU)]),
-            .tx_data_load_word_i(rru_tx_data_load[i]),
-            .tx_data_valid_o(rru_tx_data_valid[i]),
-            .tx_data_17b_o(rru_tx_data_17b[i*17+:17]),
-            .cfg_rru_mode_i(cfg_rru_mode_i)
-        );
-      end else begin : gen_rru
-        assign any_valid_hit_region[i] = |perip_hit_valid_i[(i*NumberOfDoubleColsPerRRU)+:NumberOfDoubleColsInLastRRU];  // aka fast-or
-        rru #(
-            .RRUAddr(i),
-            .NumberOfDoubleCols(NumberOfDoubleColsInLastRRU),
-            .NumberOfRows(NumberOfRows),
-            .FifoDepth(FifoDepth)
-        ) rru_inst (
-            .clk_i(clk_40Mbase_i),
-            .clk_base_fifo_i(clk_40Mbase_fifo_i),
-            .rst_i(rst_i),
-            .any_valid_hit_region_i(any_valid_hit_region[i]),
-            .commited_frame_i(commited_frame),
-            .frame_counter_i(frame_counter_selection),
-            .frame_counter_overflow_i(frame_counter_overflow_selection),
-            .pe_frame_pulse_global_i(pe_frame_pulse_global),
-            .pe_clear_intg_global_i(pe_clear_intg_global),
-            .pe_clear_ro_global_i(pe_clear_ro_global),
-            .perip_frame_o(perip_frame_o[(i*(NumberOfDoubleColsPerRRU))+:(NumberOfDoubleColsInLastRRU)]),
-            .perip_pix_rst_o(perip_pix_rst_o[(i*(NumberOfDoubleColsPerRRU))+:(NumberOfDoubleColsInLastRRU)]),
-            .perip_clr_int_o(perip_clr_int_o[(i*(NumberOfDoubleColsPerRRU))+:(NumberOfDoubleColsInLastRRU)]),
-            .perip_clr_ro_o(perip_clr_ro_o[(i*(NumberOfDoubleColsPerRRU))+:(NumberOfDoubleColsInLastRRU)]),
-            .perip_hit_row_addr_i(perip_hit_row_addr_i[(i*(NumberOfDoubleColsPerRRU)*AddrBitWidth)+:(NumberOfDoubleColsInLastRRU)*AddrBitWidth]),
-            .perip_hit_valid_i(perip_hit_valid_i[(i*(NumberOfDoubleColsPerRRU))+:(NumberOfDoubleColsInLastRRU)]),
-            .tx_data_load_word_i(rru_tx_data_load[i]),
-            .tx_data_valid_o(rru_tx_data_valid[i]),
-            .tx_data_17b_o(rru_tx_data_17b[i*17+:17]),
-            .cfg_rru_mode_i(cfg_rru_mode_i)
-        );
-      end
+
+      localparam NumberOfDoubleColsInThisRRU = i == 0 ? 19 :
+                                               i == 1 ? 19 :
+                                               i == 2 ? 20 :
+                                               i == 3 ? 20 :
+                                               0 ;
+      localparam NumberOfDoubleColsToTheLeft = i == 0 ? 0 :
+                                               i == 1 ? 19 :
+                                               i == 2 ? 19 + 19 :
+                                               i == 3 ? 19 + 19 + 20 :
+                                               0 ;
+
+      assign any_valid_hit_region[i] = |perip_hit_valid_i[NumberOfDoubleColsToTheLeft+:NumberOfDoubleColsInThisRRU];  // aka fast-or
+      rru #(
+          .RRUAddr(i),
+          .NumberOfDoubleCols(NumberOfDoubleColsInThisRRU),
+          .NumberOfRows(NumberOfRows),
+          .FifoDepth(FifoDepth)
+      ) rru_inst (
+          .clk_i(clk_40Mbase_i),
+          .clk_base_fifo_i(clk_40Mbase_fifo_i),
+          .rst_i(rst_i),
+          .any_valid_hit_region_i(any_valid_hit_region[i]),
+          .commited_frame_i(commited_frame),
+          .frame_counter_i(frame_counter_selection),
+          .frame_counter_overflow_i(frame_counter_overflow_selection),
+          .pe_frame_pulse_global_i(pe_frame_pulse_global),
+          .pe_clear_intg_global_i(pe_clear_intg_global),
+          .pe_clear_ro_global_i(pe_clear_ro_global),
+          .perip_frame_o(perip_frame_o[NumberOfDoubleColsToTheLeft+:(NumberOfDoubleColsInThisRRU)]),
+          .perip_pix_rst_o(perip_pix_rst_o[NumberOfDoubleColsToTheLeft+:(NumberOfDoubleColsInThisRRU)]),
+          .perip_clr_int_o(perip_clr_int_o[NumberOfDoubleColsToTheLeft+:(NumberOfDoubleColsInThisRRU)]),
+          .perip_clr_ro_o(perip_clr_ro_o[NumberOfDoubleColsToTheLeft+:(NumberOfDoubleColsInThisRRU)]),
+          .perip_hit_row_addr_i(perip_hit_row_addr_i[(NumberOfDoubleColsToTheLeft*AddrBitWidth)+:(NumberOfDoubleColsInThisRRU)*AddrBitWidth]),
+          .perip_hit_valid_i(perip_hit_valid_i[NumberOfDoubleColsToTheLeft+:(NumberOfDoubleColsInThisRRU)]),
+          .tx_data_load_word_i(rru_tx_data_load[i]),
+          .tx_data_valid_o(rru_tx_data_valid[i]),
+          .tx_data_17b_o(rru_tx_data_17b[i*17+:17]),
+          .cfg_rru_mode_i(cfg_rru_mode_i)
+      );
     end
   endgenerate
 
