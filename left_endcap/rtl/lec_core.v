@@ -239,7 +239,7 @@ module lec_core (
   assign sc_lec_endpoint_bcast_address_mask = 8'h0; //ignored since sc_lec_endpoint_bcast_enable == 0
   assign sc_lec_endpoint_bcast_enable = 1'b0;
   assign sc_lec_clk = lec_scclk;
-  assign sc_lec_rst = rst_d[0];
+  assign sc_lec_rst = rst;
   assign sc_lec_wr = lec_sc_wr;
 
   slow_control_phy #(
@@ -277,53 +277,12 @@ module lec_core (
   wire [191:0] data_group_routed[8];
 
   // ////////////////////////////////////////////////////////////////
-  // lock signal definitions
-  wire [7:0] gwt_psi_ready;
-  wire [23:0] dagg_channel_locked[6];
-  wire [143:0] dagg_lock;
-  assign dagg_lock[23:0] = dagg_channel_locked[0];
-  assign dagg_lock[47:24] = dagg_channel_locked[1];
-  assign dagg_lock[71:48] = dagg_channel_locked[2];
-  assign dagg_lock[95:72] = dagg_channel_locked[3];
-  assign dagg_lock[119:96] = dagg_channel_locked[4];
-  assign dagg_lock[143:120] = dagg_channel_locked[5];
-
-  // ////////////////////////////////////////////////////////////////
-  // reset signal definitions
-  wire [7:0] rst_gwt_psi_from_timeout;
-  wire [7:0] rst_gwt_psi_from_watchdog;
-  wire [35:0] rst_dagg_from_timeout;
-  wire [35:0] rst_dagg_from_watchdog;
-  wire [7:0] n_rst_gwt_psi;
-  wire [35:0] rst_dagg_4channels;
-
-  // ////////////////////////////////////////////////////////////////
   // enable signal definitions
-  wire enable_watchdog_from_powerup;
-  wire enable_watchdog;
-  assign enable_watchdog = enable_watchdog_from_powerup && cfg_rw_timeout_wdg_cfg__watchdog_en;
-
-  wire [23:0] enable_ch_dagg[6];
-  wire [143:0] enable_ch_dagg_flat;
-  assign enable_ch_dagg_flat[143:120] = enable_ch_dagg[5];
-  assign enable_ch_dagg_flat[119:96] = enable_ch_dagg[4];
-  assign enable_ch_dagg_flat[95:72] = enable_ch_dagg[3];
-  assign enable_ch_dagg_flat[71:48] = enable_ch_dagg[2];
-  assign enable_ch_dagg_flat[47:24] = enable_ch_dagg[1];
-  assign enable_ch_dagg_flat[23:0] = enable_ch_dagg[0];
-
-  wire [7:0] enable_gwt_psi;
-  wire [23:0] dagg_prbs_valid[6];
-
-  // ////////////////////////////////////////////////////////////////
-  // data aggregator sc_endpoint address
-  wire [7:0] dagg_addr[6];
-  assign dagg_addr[5] = {5'b11101, 3'd6};
-  assign dagg_addr[4] = {5'b11101, 3'd5};
-  assign dagg_addr[3] = {5'b11101, 3'd4};
-  assign dagg_addr[2] = {5'b11101, 3'd3};
-  assign dagg_addr[1] = {5'b11101, 3'd2};
-  assign dagg_addr[0] = {5'b11101, 3'd1};
+  wire [5:0] dagg_prbs_rst = {6{rst}};  // need to be assigned to sc
+  wire [5:0] dagg_prbs_on;  // need to be assigned to sc
+  wire [3:0] dagg_prbs_cnt;  // need to be assigned to sc
+  wire [23:0] dagg_prbs_error[6];  // need to be assigned to sc
+  wire [23:0] dagg_prbs_valid[6];  // need to be assigned to sc
 
   // ////////////////////////////////////////////////////////////////
   // high speed channel sc_endpoint address
@@ -348,21 +307,16 @@ module lec_core (
   generate
     for (i = 0; i < 6; i = i + 1) begin : gen_daggr
       data_aggregator daggr (
-          .clk_40fsm_i(clk40fsm_array[i]),
           .clk_40_i(clk40_array[i]),
           .clk_80_i(clk80_array[i]),
           .clk_160_i(clk160_array[i]),
-          .sc_clk_i(lec_scclk),
-          .sc_rst_i(rst_d[0]),
-          .sc_wr_i(lec_sc_wr),
-          .sc_rd_o(dagg_scrd[i]),
-          .sc_addr_i(dagg_addr[i]),
           .data_i(data_from_tiles[i]),
-          .data_aligned_o(data_group[i]),
-          .reset_channels_i(rst_dagg_4channels[i*6+:6]),
-          .enable_channel_o(enable_ch_dagg[i]),
-          .channel_locked_o(dagg_channel_locked[i]),
-          .prbs_valid_o(dagg_prbs_valid[i])  // need to be assigned
+          .data_o(data_group[i]),
+          .prbs_rst_i(dagg_prbs_rst[i]),
+          .prbs_cnt_i(dagg_prbs_cnt),
+          .prbs_on_i(dagg_prbs_on[i]),
+          .prbs_error_o(dagg_prbs_error[i]),
+          .prbs_valid_o(dagg_prbs_valid[i])
       );
     end
   endgenerate
@@ -414,62 +368,16 @@ module lec_core (
           .clk_80_i(clk80_array[i]),
           .clk_160_i(clk160_array[i]),
           .clk_320_i(clk320_array[i]),
-          .n_rst_gwt_psi_i(n_rst_gwt_psi[i]),
-          .data_aligned_i(data_group_routed[i]),
+          .rst_i(rst),
+          .data_i(data_group_routed[i]),
           .data_o(hi_speed_data_p[i]),
           .data_bar_o(hi_speed_data_n[i]),
           .sc_clk_i(lec_scclk),
-          .sc_rst_i(rst_d[0]),
           .sc_wr_i(lec_sc_wr),
           .sc_rd_o(hsch_scrd[i]),
-          .sc_addr_i(hsch_addr[i]),
-          .gwt_psi_ready_o(gwt_psi_ready[i]),
-          .gwt_psi_enabled_o(enable_gwt_psi[i])
+          .sc_addr_i(hsch_addr[i])
       );
     end
   endgenerate
-
-  timeout_manager timeout_manager (
-      .clk_i(clk20),
-      .rst_i(rst_d[0]),
-      .enable_i(cfg_rw_timeout_wdg_cfg__timeout_en),
-      .gwt_psi_ready_i(gwt_psi_ready),
-      .enable_gwt_psi_i(enable_gwt_psi),
-      .lock_dagg_i(dagg_lock),
-      .enable_channel_dagg_i(enable_ch_dagg_flat),
-      .count_gwt_psi_i(cfg_rw_timeout_wdg_cfg__timeout_cnt_lock_gwt),
-      .count_dagg_i(cfg_rw_timeout_wdg_cfg__timeout_cnt_lock_dagg),
-      .rst_gwt_psi_o(rst_gwt_psi_from_timeout),
-      .rst_dagg_4channels_o(rst_dagg_from_timeout)
-  );
-
-  watchdog watchdog (
-      .clk_i(clk40fsm),
-      .rst_i(rst_d[0]),
-      .enable_i(enable_watchdog),
-      .gwt_psi_ready_i(gwt_psi_ready),
-      .enable_gwt_psi_i(enable_gwt_psi),
-      .lock_dagg_i(dagg_lock),
-      .enable_channel_dagg_i(enable_ch_dagg_flat),
-      .rst_gwt_psi_o(rst_gwt_psi_from_watchdog),
-      .rst_dagg_4channels_o(rst_dagg_from_watchdog)
-  );
-
-  powerup_manager powerup_manager (
-      .clk_i(clk40fsm),
-      .rst_i(rst),
-      .gwt_psi_ready_i(gwt_psi_ready),
-      .enable_gwt_psi_i(enable_gwt_psi),
-      .lock_dagg_i(dagg_lock),
-      .enable_channel_dagg_i(enable_ch_dagg_flat),
-      .enable_watchdog_o(enable_watchdog_from_powerup),
-      .wdg_rst_gwt_psi_i(rst_gwt_psi_from_watchdog),
-      .wdg_rst_dagg_4channels_i(rst_dagg_from_watchdog),
-      .tio_rst_gwt_psi_i(rst_gwt_psi_from_timeout),
-      .tio_rst_dagg_4channels_i(rst_dagg_from_timeout),
-      .fsm_cnt_rst_serializer_cfg_i(cfg_rw_pum_cfg__cnt_rst_serializer_cfg),
-      .n_rst_gwt_psi_o(n_rst_gwt_psi),
-      .rst_dagg_4channels_o(rst_dagg_4channels)
-  );
 
 endmodule

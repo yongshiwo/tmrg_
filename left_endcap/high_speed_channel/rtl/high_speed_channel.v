@@ -28,21 +28,15 @@ module high_speed_channel (
     input clk_80_i,
     input clk_160_i,
     input clk_320_i,
-
-    output gwt_psi_ready_o,
-    output gwt_psi_enabled_o,
-
-    // resets
-    input n_rst_gwt_psi_i,
+    input rst_i,
 
     // data flow
-    input [191:0] data_aligned_i,
+    input [191:0] data_i,
     output data_o,
     output data_bar_o,
 
     // slow control
     input sc_clk_i,
-    input sc_rst_i,
     input sc_wr_i,
     output sc_rd_o,
     input [7:0] sc_addr_i
@@ -64,16 +58,13 @@ module high_speed_channel (
   assign sc_lec_hs_channel_endpoint_bcast_address_mask = 8'hFF;
   assign sc_lec_hs_channel_endpoint_bcast_enable = 1'b1;
   assign sc_lec_hs_channel_clk = sc_clk_i;
-  assign sc_lec_hs_channel_rst = sc_rst_i;
+  assign sc_lec_hs_channel_rst = rst_i;
   assign sc_lec_hs_channel_wr = sc_wr_i;
   assign sc_rd_o = sc_lec_hs_channel_rd;
 
   // ////////////////////////////////////////////////////////////////
   // Control logic for GWT-PSI
   // Resets need to be deasserted in a specific order
-  assign gwt_psi_ready_o = cfg_ro_gwt_psi_status__lock_dll && cfg_ro_gwt_psi_status__lock_pll;
-  assign gwt_psi_enabled_o = cfg_rw_gwt_psi_cfg_part1__en;
-
   assign n_rst_gwt_psi_from_sc = cfg_rw_gwt_psi_cfg_part1__rst || cfg_rw_gwt_psi_cfg_part1__rst_pll_ref || cfg_rw_gwt_psi_cfg_part1__rst_dll || cfg_rw_gwt_psi_cfg_part1__rst_bgr;
 
   parameter SEND_BGR_PULSE = 3'b000;
@@ -90,7 +81,7 @@ module high_speed_channel (
 
   // Power-up state machine
   always @(posedge clk_40fsm_i) begin
-    if (!n_rst_gwt_psi_i || !n_rst_gwt_psi_from_sc) begin
+    if (rst_i || !n_rst_gwt_psi_from_sc) begin
       state <= SEND_BGR_PULSE;
       n_rst_gwt_psi_logic <= 1'b0;
       n_rst_gwt_psi_ref <= 1'b0;
@@ -176,19 +167,18 @@ module high_speed_channel (
     end
   end
 
-
   lpgbtlink_tx lpgbtlink_tx (
       .clk_40M_i(clk_40fsm_i),
       .clk_40M_ser_i(clk_40_i),
       .clk_80M_ser_i(clk_80_i),
       .clk_160M_ser_i(clk_160_i),
       .clk_320M_ser_i(clk_320_i),
-      .uplink_data_0_i(data_aligned_i[31:0]),
-      .uplink_data_1_i(data_aligned_i[63:32]),
-      .uplink_data_2_i(data_aligned_i[95:64]),
-      .uplink_data_3_i(data_aligned_i[127:96]),
-      .uplink_data_4_i(data_aligned_i[159:128]),
-      .uplink_data_5_i(data_aligned_i[191:160]),
+      .uplink_data_0_i(data_i[31:0]),
+      .uplink_data_1_i(data_i[63:32]),
+      .uplink_data_2_i(data_i[95:64]),
+      .uplink_data_3_i(data_i[127:96]),
+      .uplink_data_4_i(data_i[159:128]),
+      .uplink_data_5_i(data_i[191:160]),
       .uplink_scrambler_bypass_i(cfg_rw_uplink_cfg__scrambler_bypass),
       .uplink_scrambler_reset_i(cfg_rw_uplink_cfg__scrambler_rst),
       .uplink_fec_bypass_i(cfg_rw_uplink_cfg__fec_bypass),
@@ -224,6 +214,5 @@ module high_speed_channel (
       .cfg_ldo_i(cfg_rw_gwt_psi_cfg_part1__cfg_ldo),
       .cfg_bgr_i(cfg_rw_gwt_psi_cfg_part3__cfg_bgr)
   );
-
 
 endmodule
