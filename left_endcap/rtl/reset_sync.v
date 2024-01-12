@@ -37,7 +37,7 @@ module reset_sync (  //async reset sync release
     next_sreg = {sreg[1:0], 1'b0};
   end
 
-  always @(posedge clk_i or negedge async_resetVoted) begin
+  always @(posedge clk_i or posedge async_resetVoted) begin
     if (async_resetVoted == 1'b1) begin
       sreg <= 3'b111;
     end else begin
