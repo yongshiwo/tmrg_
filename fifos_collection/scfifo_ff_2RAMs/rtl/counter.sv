@@ -52,7 +52,7 @@ assign counter_out = reg_out;
 
 always_comb begin
   if (up && !down && (!(&reg_out) || CYCLIC!=0))
-    if (init_reg || (reg_out >= (FIFO_DEPTH-1)))  // Reset the counter when you have read or written #(FIFO_DEPTH) elements
+    if (init_reg && (reg_out >= (FIFO_DEPTH-1)))  // Reset the counter when you have read or written #(FIFO_DEPTH) elements
         reg_in = set_value;
     else
         reg_in = reg_out + 1'd1;
