@@ -53,9 +53,6 @@ module tru #(
     input wire cfg_rru_mode_i  // 0 -> frame crop, 1 -> frame drop
 );
 
-  parameter NumberOfDoubleColsPerRRU = NumberOfDoubleCols / NrOfRrus;
-  parameter NumberOfDoubleColsInLastRRU = NumberOfDoubleCols - NumberOfDoubleColsPerRRU * (NrOfRrus-1);
-
   // ///////////////////////////////////////////////////////////////////////////////////////////////
   // tmrg default triplicate
   // tmrg do_not_triplicate clk_40Mbase_fifo_i
