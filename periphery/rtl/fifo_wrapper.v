@@ -49,8 +49,6 @@ module fifo_wrapper #(
   // tmrg default triplicate
   // tmrg do_not_triplicate clk_b_i
 
-  wire rst_n = ~rst_i;
-
   scfifo #(
       .FIFO_DEPTH(depth),
       //    .BIT_WIDTH (width-width_ctr),
@@ -60,7 +58,7 @@ module fifo_wrapper #(
   ) scfifo_inst (
       .clk_t   (clk_t_i),
       .clk_b   (clk_b_i),
-      .rst_n   (rst_n),
+      .rst_i   (rst_i),
       .data_in (data_in),
       // .wr_data_loc_in (data_in[width-1:2]),
       // .wr_data_ctr_in (data_in[1:0]),
