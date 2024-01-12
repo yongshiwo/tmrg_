@@ -158,7 +158,6 @@ module lec_core (
   //////////////////////////////////////////////////////////////////
   // clock divider
   wire clk20, clk40fsm, clk40, clk80, clk160, clk320;
-  assign sbb_clk = clk160;
 
   clock_manager clock_manager (
       .clk_i(GCLK),
@@ -169,6 +168,8 @@ module lec_core (
       .clk160_o(clk160),
       .clk320_o(clk320)
   );
+
+  assign sbb_clk = clk160;
 
   //////////////////////////////////////////////////////////////////
   // reset control
@@ -361,6 +362,7 @@ module lec_core (
           .data_o(hi_speed_data_p[i]),
           .data_bar_o(hi_speed_data_n[i]),
           .sc_clk_i(sc_clk),
+          .sc_rst_i(rst),
           .sc_wr_i(lec_sc_wr),
           .sc_rd_o(sc_hsch_rd[i]),
           .sc_addr_i(hsch_addr[i])
