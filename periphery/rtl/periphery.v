@@ -23,8 +23,8 @@
 
 module periphery #(
     parameter NrOfRrus           = 4,
-    parameter FifoDepth          = 160,
-    parameter NumberOfCols       = 32,
+    parameter FifoDepth          = 128,
+    parameter NumberOfCols       = 152,
     parameter NumberOfRows       = 427,
     parameter NumberOfDoubleCols = NumberOfCols / 2,
     parameter DColRowAddrBitW    = $clog2(NumberOfRows) + 1,
