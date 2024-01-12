@@ -18,7 +18,7 @@ module counter#(
 (
   // Inputs
   input clk,
-  input rst_n,
+  input rst,
   input sclr,
   input sset,
   input down,
@@ -75,7 +75,7 @@ register #(
 counter_reg (
   // Inputs
   .clk(clk),
-  .rst_n(rst_n),
+  .rst(rst),
   .sclr(sclr),
   .sload(sload),
   .data_in(reg_in),

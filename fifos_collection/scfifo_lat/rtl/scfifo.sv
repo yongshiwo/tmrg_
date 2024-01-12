@@ -1,11 +1,11 @@
 //=============================================================================
-// Title         : Single Clock Fifo 4x18
+// Title         : Single Clock Fifo
 // Project       :
 //=============================================================================
 // File          : scfifo.sv
 // Author        :
 // Created       :
-// Last modified : 30.08.2023
+// Last modified : 12.01.2024
 //=============================================================================
 //=============================================================================
 
@@ -16,7 +16,7 @@ module scfifo #(
 (
   // Inputs
   input                    clk,
-  input                    rst_n,
+  input                    rst_i,
   input                    sclr,
   input [BIT_WIDTH-1:0]    data_in,
   input                    read_en,
@@ -66,7 +66,7 @@ counter #(
 read_ptr(
   // Inputs
   .clk(clk),
-  .rst_n(rst_n),
+  .rst(rst_i),
   .sclr(sclr),
   .sset(1'b0),
   .down(1'b0),
@@ -86,7 +86,7 @@ counter #(
 write_ptr(
   // Inputs
   .clk(clk),
-  .rst_n(rst_n),
+  .rst(rst_i),
   .sclr(sclr),
   .sset(1'b0),
   .down(1'b0),
@@ -107,7 +107,7 @@ counter #(
 fifo_statuscnt(
   // Inputs
   .clk(clk),
-  .rst_n(rst_n),
+  .rst(rst_i),
   .sclr(sclr),
   .sset(1'b0),
   .down(read_en && !error),
@@ -126,7 +126,7 @@ labased_ram  #(
 )
 SPRAM(
   // Inputs
-  .rst_n(rst_n),
+  .rst(rst_i),
   .sclr(sclr),
   .A1(wr_pointer),
   .A2(rd_pointer),
