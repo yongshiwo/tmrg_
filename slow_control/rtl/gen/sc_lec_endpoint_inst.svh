@@ -29,11 +29,27 @@
   logic [1:0] cfg_rw_data_router_cfg__mux_40Mbs_1bit;
   logic [1:0] cfg_rw_data_router_cfg__sbb_data_rate;
   logic cfg_rw_data_router_cfg__uplink_mode_10G;
-  logic cfg_rw_timeout_wdg_cfg__watchdog_en;
-  logic cfg_rw_timeout_wdg_cfg__timeout_en;
-  logic [4:0] cfg_rw_timeout_wdg_cfg__timeout_cnt_lock_gwt;
-  logic [8:0] cfg_rw_timeout_wdg_cfg__timeout_cnt_lock_dagg;
-  logic [7:0] cfg_rw_pum_cfg__cnt_rst_serializer_cfg;
+  logic [5:0] cfg_rw_prbs_cfg__prbs_rst;
+  logic [5:0] cfg_rw_prbs_cfg__prbs_on;
+  logic [3:0] cfg_rw_prbs_cfg__prbs_cnt;
+  logic [15:0] cfg_ro_prbs_error_144_129_status__ch16;
+  logic [15:0] cfg_ro_prbs_error_128_113_status__ch16;
+  logic [15:0] cfg_ro_prbs_error_112_97_status__ch16;
+  logic [15:0] cfg_ro_prbs_error_96_81_status__ch16;
+  logic [15:0] cfg_ro_prbs_error_80_65_status__ch16;
+  logic [15:0] cfg_ro_prbs_error_64_49_status__ch16;
+  logic [15:0] cfg_ro_prbs_error_48_33_status__ch16;
+  logic [15:0] cfg_ro_prbs_error_32_17_status__ch16;
+  logic [15:0] cfg_ro_prbs_error_16_1_status__ch16;
+  logic [15:0] cfg_ro_prbs_valid_144_129_status__ch16;
+  logic [15:0] cfg_ro_prbs_valid_128_113_status__ch16;
+  logic [15:0] cfg_ro_prbs_valid_112_97_status__ch16;
+  logic [15:0] cfg_ro_prbs_valid_96_81_status__ch16;
+  logic [15:0] cfg_ro_prbs_valid_80_65_status__ch16;
+  logic [15:0] cfg_ro_prbs_valid_64_49_status__ch16;
+  logic [15:0] cfg_ro_prbs_valid_48_33_status__ch16;
+  logic [15:0] cfg_ro_prbs_valid_32_17_status__ch16;
+  logic [15:0] cfg_ro_prbs_valid_16_1_status__ch16;
 
   sc_lec_endpoint sc_lec_endpoint (
     .cfg_rw_data_router_10G_mode_mux_cfg__uplink0 (cfg_rw_data_router_10G_mode_mux_cfg__uplink0),
@@ -56,11 +72,27 @@
     .cfg_rw_data_router_cfg__mux_40Mbs_1bit (cfg_rw_data_router_cfg__mux_40Mbs_1bit),
     .cfg_rw_data_router_cfg__sbb_data_rate (cfg_rw_data_router_cfg__sbb_data_rate),
     .cfg_rw_data_router_cfg__uplink_mode_10G (cfg_rw_data_router_cfg__uplink_mode_10G),
-    .cfg_rw_timeout_wdg_cfg__watchdog_en (cfg_rw_timeout_wdg_cfg__watchdog_en),
-    .cfg_rw_timeout_wdg_cfg__timeout_en (cfg_rw_timeout_wdg_cfg__timeout_en),
-    .cfg_rw_timeout_wdg_cfg__timeout_cnt_lock_gwt (cfg_rw_timeout_wdg_cfg__timeout_cnt_lock_gwt),
-    .cfg_rw_timeout_wdg_cfg__timeout_cnt_lock_dagg (cfg_rw_timeout_wdg_cfg__timeout_cnt_lock_dagg),
-    .cfg_rw_pum_cfg__cnt_rst_serializer_cfg (cfg_rw_pum_cfg__cnt_rst_serializer_cfg),
+    .cfg_rw_prbs_cfg__prbs_rst (cfg_rw_prbs_cfg__prbs_rst),
+    .cfg_rw_prbs_cfg__prbs_on (cfg_rw_prbs_cfg__prbs_on),
+    .cfg_rw_prbs_cfg__prbs_cnt (cfg_rw_prbs_cfg__prbs_cnt),
+    .cfg_ro_prbs_error_144_129_status__ch16 (cfg_ro_prbs_error_144_129_status__ch16),
+    .cfg_ro_prbs_error_128_113_status__ch16 (cfg_ro_prbs_error_128_113_status__ch16),
+    .cfg_ro_prbs_error_112_97_status__ch16 (cfg_ro_prbs_error_112_97_status__ch16),
+    .cfg_ro_prbs_error_96_81_status__ch16 (cfg_ro_prbs_error_96_81_status__ch16),
+    .cfg_ro_prbs_error_80_65_status__ch16 (cfg_ro_prbs_error_80_65_status__ch16),
+    .cfg_ro_prbs_error_64_49_status__ch16 (cfg_ro_prbs_error_64_49_status__ch16),
+    .cfg_ro_prbs_error_48_33_status__ch16 (cfg_ro_prbs_error_48_33_status__ch16),
+    .cfg_ro_prbs_error_32_17_status__ch16 (cfg_ro_prbs_error_32_17_status__ch16),
+    .cfg_ro_prbs_error_16_1_status__ch16 (cfg_ro_prbs_error_16_1_status__ch16),
+    .cfg_ro_prbs_valid_144_129_status__ch16 (cfg_ro_prbs_valid_144_129_status__ch16),
+    .cfg_ro_prbs_valid_128_113_status__ch16 (cfg_ro_prbs_valid_128_113_status__ch16),
+    .cfg_ro_prbs_valid_112_97_status__ch16 (cfg_ro_prbs_valid_112_97_status__ch16),
+    .cfg_ro_prbs_valid_96_81_status__ch16 (cfg_ro_prbs_valid_96_81_status__ch16),
+    .cfg_ro_prbs_valid_80_65_status__ch16 (cfg_ro_prbs_valid_80_65_status__ch16),
+    .cfg_ro_prbs_valid_64_49_status__ch16 (cfg_ro_prbs_valid_64_49_status__ch16),
+    .cfg_ro_prbs_valid_48_33_status__ch16 (cfg_ro_prbs_valid_48_33_status__ch16),
+    .cfg_ro_prbs_valid_32_17_status__ch16 (cfg_ro_prbs_valid_32_17_status__ch16),
+    .cfg_ro_prbs_valid_16_1_status__ch16 (cfg_ro_prbs_valid_16_1_status__ch16),
     .slow_control_endpoint_address_i            (sc_lec_endpoint_address),
     .slow_control_endpoint_bcast_address_i      (sc_lec_endpoint_bcast_address),
     .slow_control_endpoint_bcast_enable_i       (sc_lec_endpoint_bcast_enable),

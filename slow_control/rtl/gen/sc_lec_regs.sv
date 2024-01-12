@@ -22,11 +22,27 @@ module sc_lec_regs (
   output logic [1:0] cfg_rw_data_router_cfg__mux_40Mbs_1bit,
   output logic [1:0] cfg_rw_data_router_cfg__sbb_data_rate,
   output logic cfg_rw_data_router_cfg__uplink_mode_10G,
-  output logic cfg_rw_timeout_wdg_cfg__watchdog_en,
-  output logic cfg_rw_timeout_wdg_cfg__timeout_en,
-  output logic [4:0] cfg_rw_timeout_wdg_cfg__timeout_cnt_lock_gwt,
-  output logic [8:0] cfg_rw_timeout_wdg_cfg__timeout_cnt_lock_dagg,
-  output logic [7:0] cfg_rw_pum_cfg__cnt_rst_serializer_cfg,
+  output logic [5:0] cfg_rw_prbs_cfg__prbs_rst,
+  output logic [5:0] cfg_rw_prbs_cfg__prbs_on,
+  output logic [3:0] cfg_rw_prbs_cfg__prbs_cnt,
+  input  logic [15:0] cfg_ro_prbs_error_144_129_status__ch16,
+  input  logic [15:0] cfg_ro_prbs_error_128_113_status__ch16,
+  input  logic [15:0] cfg_ro_prbs_error_112_97_status__ch16,
+  input  logic [15:0] cfg_ro_prbs_error_96_81_status__ch16,
+  input  logic [15:0] cfg_ro_prbs_error_80_65_status__ch16,
+  input  logic [15:0] cfg_ro_prbs_error_64_49_status__ch16,
+  input  logic [15:0] cfg_ro_prbs_error_48_33_status__ch16,
+  input  logic [15:0] cfg_ro_prbs_error_32_17_status__ch16,
+  input  logic [15:0] cfg_ro_prbs_error_16_1_status__ch16,
+  input  logic [15:0] cfg_ro_prbs_valid_144_129_status__ch16,
+  input  logic [15:0] cfg_ro_prbs_valid_128_113_status__ch16,
+  input  logic [15:0] cfg_ro_prbs_valid_112_97_status__ch16,
+  input  logic [15:0] cfg_ro_prbs_valid_96_81_status__ch16,
+  input  logic [15:0] cfg_ro_prbs_valid_80_65_status__ch16,
+  input  logic [15:0] cfg_ro_prbs_valid_64_49_status__ch16,
+  input  logic [15:0] cfg_ro_prbs_valid_48_33_status__ch16,
+  input  logic [15:0] cfg_ro_prbs_valid_32_17_status__ch16,
+  input  logic [15:0] cfg_ro_prbs_valid_16_1_status__ch16,
 
   input  logic clk_i,
   input  logic rst_i,
@@ -153,53 +169,138 @@ module sc_lec_regs (
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: timeout_wdg_cfg address:8'h4
-  logic reg_timeout_wdg_cfg_wen;
-  logic [15:0] reg_timeout_wdg_cfg_q;
-  logic [15:0] reg_timeout_wdg_cfg_rst;
+  // Register: prbs_cfg address:8'h4
+  logic reg_prbs_cfg_wen;
+  logic [15:0] reg_prbs_cfg_q;
+  logic [15:0] reg_prbs_cfg_rst;
 
-  assign reg_timeout_wdg_cfg_wen = wen_i & (adr_i == 8'h4);
+  assign reg_prbs_cfg_wen = wen_i & (adr_i == 8'h4);
 
-  assign reg_timeout_wdg_cfg_rst[0:0] = 1'h1;
-  assign reg_timeout_wdg_cfg_rst[1:1] = 1'h1;
-  assign reg_timeout_wdg_cfg_rst[6:2] = 5'h1e;
-  assign reg_timeout_wdg_cfg_rst[15:7] = 9'h1fe;
+  assign reg_prbs_cfg_rst[5:0] = 6'h0;
+  assign reg_prbs_cfg_rst[11:6] = 6'h0;
+  assign reg_prbs_cfg_rst[15:12] = 4'hf;
 
-  assign cfg_rw_timeout_wdg_cfg__watchdog_en = reg_timeout_wdg_cfg_q[0:0];
-  assign cfg_rw_timeout_wdg_cfg__timeout_en = reg_timeout_wdg_cfg_q[1:1];
-  assign cfg_rw_timeout_wdg_cfg__timeout_cnt_lock_gwt = reg_timeout_wdg_cfg_q[6:2];
-  assign cfg_rw_timeout_wdg_cfg__timeout_cnt_lock_dagg = reg_timeout_wdg_cfg_q[15:7];
+  assign cfg_rw_prbs_cfg__prbs_rst = reg_prbs_cfg_q[5:0];
+  assign cfg_rw_prbs_cfg__prbs_on = reg_prbs_cfg_q[11:6];
+  assign cfg_rw_prbs_cfg__prbs_cnt = reg_prbs_cfg_q[15:12];
 
   always @(posedge clk_i or posedge rst_i) begin
     if (rst_i) begin
-      reg_timeout_wdg_cfg_q <= reg_timeout_wdg_cfg_rst;
+      reg_prbs_cfg_q <= reg_prbs_cfg_rst;
     end else begin
-      reg_timeout_wdg_cfg_q <= reg_timeout_wdg_cfg_wen ? dat_i[15:0] : reg_timeout_wdg_cfg_q;
+      reg_prbs_cfg_q <= reg_prbs_cfg_wen ? dat_i[15:0] : reg_prbs_cfg_q;
     end
   end
   ////////////////////////////////////////////////////////////////////////////
 
+
   ////////////////////////////////////////////////////////////////////////////
-  // Register: pum_cfg address:8'h5
-  logic reg_pum_cfg_wen;
-  logic [7:0] reg_pum_cfg_q;
-  logic [7:0] reg_pum_cfg_rst;
-
-  assign reg_pum_cfg_wen = wen_i & (adr_i == 8'h5);
-
-  assign reg_pum_cfg_rst[7:0] = 8'ha;
-
-  assign cfg_rw_pum_cfg__cnt_rst_serializer_cfg = reg_pum_cfg_q[7:0];
-
-  always @(posedge clk_i or posedge rst_i) begin
-    if (rst_i) begin
-      reg_pum_cfg_q <= reg_pum_cfg_rst;
-    end else begin
-      reg_pum_cfg_q <= reg_pum_cfg_wen ? dat_i[7:0] : reg_pum_cfg_q;
-    end
-  end
+  // Register: prbs_error_144_129_status address:8'h5
+  logic [15:0] reg_prbs_error_144_129_status_q;
+  assign reg_prbs_error_144_129_status_q[15:0] = cfg_ro_prbs_error_144_129_status__ch16;
   ////////////////////////////////////////////////////////////////////////////
 
+  ////////////////////////////////////////////////////////////////////////////
+  // Register: prbs_error_128_113_status address:8'h6
+  logic [15:0] reg_prbs_error_128_113_status_q;
+  assign reg_prbs_error_128_113_status_q[15:0] = cfg_ro_prbs_error_128_113_status__ch16;
+  ////////////////////////////////////////////////////////////////////////////
+
+  ////////////////////////////////////////////////////////////////////////////
+  // Register: prbs_error_112_97_status address:8'h7
+  logic [15:0] reg_prbs_error_112_97_status_q;
+  assign reg_prbs_error_112_97_status_q[15:0] = cfg_ro_prbs_error_112_97_status__ch16;
+  ////////////////////////////////////////////////////////////////////////////
+
+  ////////////////////////////////////////////////////////////////////////////
+  // Register: prbs_error_96_81_status address:8'h8
+  logic [15:0] reg_prbs_error_96_81_status_q;
+  assign reg_prbs_error_96_81_status_q[15:0] = cfg_ro_prbs_error_96_81_status__ch16;
+  ////////////////////////////////////////////////////////////////////////////
+
+  ////////////////////////////////////////////////////////////////////////////
+  // Register: prbs_error_80_65_status address:8'h9
+  logic [15:0] reg_prbs_error_80_65_status_q;
+  assign reg_prbs_error_80_65_status_q[15:0] = cfg_ro_prbs_error_80_65_status__ch16;
+  ////////////////////////////////////////////////////////////////////////////
+
+  ////////////////////////////////////////////////////////////////////////////
+  // Register: prbs_error_64_49_status address:8'ha
+  logic [15:0] reg_prbs_error_64_49_status_q;
+  assign reg_prbs_error_64_49_status_q[15:0] = cfg_ro_prbs_error_64_49_status__ch16;
+  ////////////////////////////////////////////////////////////////////////////
+
+  ////////////////////////////////////////////////////////////////////////////
+  // Register: prbs_error_48_33_status address:8'hb
+  logic [15:0] reg_prbs_error_48_33_status_q;
+  assign reg_prbs_error_48_33_status_q[15:0] = cfg_ro_prbs_error_48_33_status__ch16;
+  ////////////////////////////////////////////////////////////////////////////
+
+  ////////////////////////////////////////////////////////////////////////////
+  // Register: prbs_error_32_17_status address:8'hc
+  logic [15:0] reg_prbs_error_32_17_status_q;
+  assign reg_prbs_error_32_17_status_q[15:0] = cfg_ro_prbs_error_32_17_status__ch16;
+  ////////////////////////////////////////////////////////////////////////////
+
+  ////////////////////////////////////////////////////////////////////////////
+  // Register: prbs_error_16_1_status address:8'hd
+  logic [15:0] reg_prbs_error_16_1_status_q;
+  assign reg_prbs_error_16_1_status_q[15:0] = cfg_ro_prbs_error_16_1_status__ch16;
+  ////////////////////////////////////////////////////////////////////////////
+
+  ////////////////////////////////////////////////////////////////////////////
+  // Register: prbs_valid_144_129_status address:8'he
+  logic [15:0] reg_prbs_valid_144_129_status_q;
+  assign reg_prbs_valid_144_129_status_q[15:0] = cfg_ro_prbs_valid_144_129_status__ch16;
+  ////////////////////////////////////////////////////////////////////////////
+
+  ////////////////////////////////////////////////////////////////////////////
+  // Register: prbs_valid_128_113_status address:8'hf
+  logic [15:0] reg_prbs_valid_128_113_status_q;
+  assign reg_prbs_valid_128_113_status_q[15:0] = cfg_ro_prbs_valid_128_113_status__ch16;
+  ////////////////////////////////////////////////////////////////////////////
+
+  ////////////////////////////////////////////////////////////////////////////
+  // Register: prbs_valid_112_97_status address:8'h10
+  logic [15:0] reg_prbs_valid_112_97_status_q;
+  assign reg_prbs_valid_112_97_status_q[15:0] = cfg_ro_prbs_valid_112_97_status__ch16;
+  ////////////////////////////////////////////////////////////////////////////
+
+  ////////////////////////////////////////////////////////////////////////////
+  // Register: prbs_valid_96_81_status address:8'h11
+  logic [15:0] reg_prbs_valid_96_81_status_q;
+  assign reg_prbs_valid_96_81_status_q[15:0] = cfg_ro_prbs_valid_96_81_status__ch16;
+  ////////////////////////////////////////////////////////////////////////////
+
+  ////////////////////////////////////////////////////////////////////////////
+  // Register: prbs_valid_80_65_status address:8'h12
+  logic [15:0] reg_prbs_valid_80_65_status_q;
+  assign reg_prbs_valid_80_65_status_q[15:0] = cfg_ro_prbs_valid_80_65_status__ch16;
+  ////////////////////////////////////////////////////////////////////////////
+
+  ////////////////////////////////////////////////////////////////////////////
+  // Register: prbs_valid_64_49_status address:8'h13
+  logic [15:0] reg_prbs_valid_64_49_status_q;
+  assign reg_prbs_valid_64_49_status_q[15:0] = cfg_ro_prbs_valid_64_49_status__ch16;
+  ////////////////////////////////////////////////////////////////////////////
+
+  ////////////////////////////////////////////////////////////////////////////
+  // Register: prbs_valid_48_33_status address:8'h14
+  logic [15:0] reg_prbs_valid_48_33_status_q;
+  assign reg_prbs_valid_48_33_status_q[15:0] = cfg_ro_prbs_valid_48_33_status__ch16;
+  ////////////////////////////////////////////////////////////////////////////
+
+  ////////////////////////////////////////////////////////////////////////////
+  // Register: prbs_valid_32_17_status address:8'h15
+  logic [15:0] reg_prbs_valid_32_17_status_q;
+  assign reg_prbs_valid_32_17_status_q[15:0] = cfg_ro_prbs_valid_32_17_status__ch16;
+  ////////////////////////////////////////////////////////////////////////////
+
+  ////////////////////////////////////////////////////////////////////////////
+  // Register: prbs_valid_16_1_status address:8'h16
+  logic [15:0] reg_prbs_valid_16_1_status_q;
+  assign reg_prbs_valid_16_1_status_q[15:0] = cfg_ro_prbs_valid_16_1_status__ch16;
+  ////////////////////////////////////////////////////////////////////////////
 
 
   // Readout multiplexer
@@ -210,8 +311,25 @@ module sc_lec_regs (
       8'h1: data_read_mux = {1'h0, reg_data_router_5G_mode_mux_4_0_cfg_q};
       8'h2: data_read_mux = {7'h0, reg_data_router_5G_mode_mux_7_5_cfg_q};
       8'h3: data_read_mux = {10'h0, reg_data_router_cfg_q};
-      8'h4: data_read_mux = reg_timeout_wdg_cfg_q;
-      8'h5: data_read_mux = {8'h0, reg_pum_cfg_q};
+      8'h4: data_read_mux = reg_prbs_cfg_q;
+      8'h5: data_read_mux = reg_prbs_error_144_129_status_q;
+      8'h6: data_read_mux = reg_prbs_error_128_113_status_q;
+      8'h7: data_read_mux = reg_prbs_error_112_97_status_q;
+      8'h8: data_read_mux = reg_prbs_error_96_81_status_q;
+      8'h9: data_read_mux = reg_prbs_error_80_65_status_q;
+      8'ha: data_read_mux = reg_prbs_error_64_49_status_q;
+      8'hb: data_read_mux = reg_prbs_error_48_33_status_q;
+      8'hc: data_read_mux = reg_prbs_error_32_17_status_q;
+      8'hd: data_read_mux = reg_prbs_error_16_1_status_q;
+      8'he: data_read_mux = reg_prbs_valid_144_129_status_q;
+      8'hf: data_read_mux = reg_prbs_valid_128_113_status_q;
+      8'h10: data_read_mux = reg_prbs_valid_112_97_status_q;
+      8'h11: data_read_mux = reg_prbs_valid_96_81_status_q;
+      8'h12: data_read_mux = reg_prbs_valid_80_65_status_q;
+      8'h13: data_read_mux = reg_prbs_valid_64_49_status_q;
+      8'h14: data_read_mux = reg_prbs_valid_48_33_status_q;
+      8'h15: data_read_mux = reg_prbs_valid_32_17_status_q;
+      8'h16: data_read_mux = reg_prbs_valid_16_1_status_q;
       default: data_read_mux = 16'hDEAD;
     endcase
   assign dat_o = data_read_mux;

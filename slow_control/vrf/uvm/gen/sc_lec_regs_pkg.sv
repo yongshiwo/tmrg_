@@ -112,44 +112,296 @@ package sc_lec_regs_pkg;
         endfunction : build
     endclass : sc_lec__data_router_cfg
 
-    // Reg - sc_lec::timeout_wdg_cfg
-    class sc_lec__timeout_wdg_cfg extends uvm_reg;
-        `uvm_object_utils(sc_lec__timeout_wdg_cfg)
-        rand uvm_reg_field watchdog_en;
-        rand uvm_reg_field timeout_en;
-        rand uvm_reg_field timeout_cnt_lock_gwt;
-        rand uvm_reg_field timeout_cnt_lock_dagg;
+    // Reg - sc_lec::prbs_cfg
+    class sc_lec__prbs_cfg extends uvm_reg;
+        `uvm_object_utils(sc_lec__prbs_cfg)
+        rand uvm_reg_field prbs_rst;
+        rand uvm_reg_field prbs_on;
+        rand uvm_reg_field prbs_cnt;
 
-        function new(string name = "sc_lec__timeout_wdg_cfg");
+        function new(string name = "sc_lec__prbs_cfg");
             super.new(name, 16, UVM_NO_COVERAGE);
         endfunction : new
 
         virtual function void build();
-            this.watchdog_en = uvm_reg_field::type_id::create("watchdog_en");
-            this.watchdog_en.configure(this, 1, 0, "RW", 0, 'h1, 1, 1, 0);
-            this.timeout_en = uvm_reg_field::type_id::create("timeout_en");
-            this.timeout_en.configure(this, 1, 1, "RW", 0, 'h1, 1, 1, 0);
-            this.timeout_cnt_lock_gwt = uvm_reg_field::type_id::create("timeout_cnt_lock_gwt");
-            this.timeout_cnt_lock_gwt.configure(this, 5, 2, "RW", 0, 'h1e, 1, 1, 0);
-            this.timeout_cnt_lock_dagg = uvm_reg_field::type_id::create("timeout_cnt_lock_dagg");
-            this.timeout_cnt_lock_dagg.configure(this, 9, 7, "RW", 0, 'h1fe, 1, 1, 0);
+            this.prbs_rst = uvm_reg_field::type_id::create("prbs_rst");
+            this.prbs_rst.configure(this, 6, 0, "RW", 0, 'h0, 1, 1, 0);
+            this.prbs_on = uvm_reg_field::type_id::create("prbs_on");
+            this.prbs_on.configure(this, 6, 6, "RW", 0, 'h0, 1, 1, 0);
+            this.prbs_cnt = uvm_reg_field::type_id::create("prbs_cnt");
+            this.prbs_cnt.configure(this, 4, 12, "RW", 0, 'hf, 1, 1, 0);
         endfunction : build
-    endclass : sc_lec__timeout_wdg_cfg
+    endclass : sc_lec__prbs_cfg
 
-    // Reg - sc_lec::pum_cfg
-    class sc_lec__pum_cfg extends uvm_reg;
-        `uvm_object_utils(sc_lec__pum_cfg)
-        rand uvm_reg_field cnt_rst_serializer_cfg;
+    // Reg - sc_lec::prbs_error_144_129_status
+    class sc_lec__prbs_error_144_129_status extends uvm_reg;
+        `uvm_object_utils(sc_lec__prbs_error_144_129_status)
+        rand uvm_reg_field ch16;
 
-        function new(string name = "sc_lec__pum_cfg");
+        function new(string name = "sc_lec__prbs_error_144_129_status");
             super.new(name, 16, UVM_NO_COVERAGE);
         endfunction : new
 
         virtual function void build();
-            this.cnt_rst_serializer_cfg = uvm_reg_field::type_id::create("cnt_rst_serializer_cfg");
-            this.cnt_rst_serializer_cfg.configure(this, 8, 0, "RW", 0, 'ha, 1, 1, 0);
+            this.ch16 = uvm_reg_field::type_id::create("ch16");
+            this.ch16.configure(this, 16, 0, "RO", 1, 'h0, 0, 1, 0);
         endfunction : build
-    endclass : sc_lec__pum_cfg
+    endclass : sc_lec__prbs_error_144_129_status
+
+    // Reg - sc_lec::prbs_error_128_113_status
+    class sc_lec__prbs_error_128_113_status extends uvm_reg;
+        `uvm_object_utils(sc_lec__prbs_error_128_113_status)
+        rand uvm_reg_field ch16;
+
+        function new(string name = "sc_lec__prbs_error_128_113_status");
+            super.new(name, 16, UVM_NO_COVERAGE);
+        endfunction : new
+
+        virtual function void build();
+            this.ch16 = uvm_reg_field::type_id::create("ch16");
+            this.ch16.configure(this, 16, 0, "RO", 1, 'h0, 0, 1, 0);
+        endfunction : build
+    endclass : sc_lec__prbs_error_128_113_status
+
+    // Reg - sc_lec::prbs_error_112_97_status
+    class sc_lec__prbs_error_112_97_status extends uvm_reg;
+        `uvm_object_utils(sc_lec__prbs_error_112_97_status)
+        rand uvm_reg_field ch16;
+
+        function new(string name = "sc_lec__prbs_error_112_97_status");
+            super.new(name, 16, UVM_NO_COVERAGE);
+        endfunction : new
+
+        virtual function void build();
+            this.ch16 = uvm_reg_field::type_id::create("ch16");
+            this.ch16.configure(this, 16, 0, "RO", 1, 'h0, 0, 1, 0);
+        endfunction : build
+    endclass : sc_lec__prbs_error_112_97_status
+
+    // Reg - sc_lec::prbs_error_96_81_status
+    class sc_lec__prbs_error_96_81_status extends uvm_reg;
+        `uvm_object_utils(sc_lec__prbs_error_96_81_status)
+        rand uvm_reg_field ch16;
+
+        function new(string name = "sc_lec__prbs_error_96_81_status");
+            super.new(name, 16, UVM_NO_COVERAGE);
+        endfunction : new
+
+        virtual function void build();
+            this.ch16 = uvm_reg_field::type_id::create("ch16");
+            this.ch16.configure(this, 16, 0, "RO", 1, 'h0, 0, 1, 0);
+        endfunction : build
+    endclass : sc_lec__prbs_error_96_81_status
+
+    // Reg - sc_lec::prbs_error_80_65_status
+    class sc_lec__prbs_error_80_65_status extends uvm_reg;
+        `uvm_object_utils(sc_lec__prbs_error_80_65_status)
+        rand uvm_reg_field ch16;
+
+        function new(string name = "sc_lec__prbs_error_80_65_status");
+            super.new(name, 16, UVM_NO_COVERAGE);
+        endfunction : new
+
+        virtual function void build();
+            this.ch16 = uvm_reg_field::type_id::create("ch16");
+            this.ch16.configure(this, 16, 0, "RO", 1, 'h0, 0, 1, 0);
+        endfunction : build
+    endclass : sc_lec__prbs_error_80_65_status
+
+    // Reg - sc_lec::prbs_error_64_49_status
+    class sc_lec__prbs_error_64_49_status extends uvm_reg;
+        `uvm_object_utils(sc_lec__prbs_error_64_49_status)
+        rand uvm_reg_field ch16;
+
+        function new(string name = "sc_lec__prbs_error_64_49_status");
+            super.new(name, 16, UVM_NO_COVERAGE);
+        endfunction : new
+
+        virtual function void build();
+            this.ch16 = uvm_reg_field::type_id::create("ch16");
+            this.ch16.configure(this, 16, 0, "RO", 1, 'h0, 0, 1, 0);
+        endfunction : build
+    endclass : sc_lec__prbs_error_64_49_status
+
+    // Reg - sc_lec::prbs_error_48_33_status
+    class sc_lec__prbs_error_48_33_status extends uvm_reg;
+        `uvm_object_utils(sc_lec__prbs_error_48_33_status)
+        rand uvm_reg_field ch16;
+
+        function new(string name = "sc_lec__prbs_error_48_33_status");
+            super.new(name, 16, UVM_NO_COVERAGE);
+        endfunction : new
+
+        virtual function void build();
+            this.ch16 = uvm_reg_field::type_id::create("ch16");
+            this.ch16.configure(this, 16, 0, "RO", 1, 'h0, 0, 1, 0);
+        endfunction : build
+    endclass : sc_lec__prbs_error_48_33_status
+
+    // Reg - sc_lec::prbs_error_32_17_status
+    class sc_lec__prbs_error_32_17_status extends uvm_reg;
+        `uvm_object_utils(sc_lec__prbs_error_32_17_status)
+        rand uvm_reg_field ch16;
+
+        function new(string name = "sc_lec__prbs_error_32_17_status");
+            super.new(name, 16, UVM_NO_COVERAGE);
+        endfunction : new
+
+        virtual function void build();
+            this.ch16 = uvm_reg_field::type_id::create("ch16");
+            this.ch16.configure(this, 16, 0, "RO", 1, 'h0, 0, 1, 0);
+        endfunction : build
+    endclass : sc_lec__prbs_error_32_17_status
+
+    // Reg - sc_lec::prbs_error_16_1_status
+    class sc_lec__prbs_error_16_1_status extends uvm_reg;
+        `uvm_object_utils(sc_lec__prbs_error_16_1_status)
+        rand uvm_reg_field ch16;
+
+        function new(string name = "sc_lec__prbs_error_16_1_status");
+            super.new(name, 16, UVM_NO_COVERAGE);
+        endfunction : new
+
+        virtual function void build();
+            this.ch16 = uvm_reg_field::type_id::create("ch16");
+            this.ch16.configure(this, 16, 0, "RO", 1, 'h0, 0, 1, 0);
+        endfunction : build
+    endclass : sc_lec__prbs_error_16_1_status
+
+    // Reg - sc_lec::prbs_valid_144_129_status
+    class sc_lec__prbs_valid_144_129_status extends uvm_reg;
+        `uvm_object_utils(sc_lec__prbs_valid_144_129_status)
+        rand uvm_reg_field ch16;
+
+        function new(string name = "sc_lec__prbs_valid_144_129_status");
+            super.new(name, 16, UVM_NO_COVERAGE);
+        endfunction : new
+
+        virtual function void build();
+            this.ch16 = uvm_reg_field::type_id::create("ch16");
+            this.ch16.configure(this, 16, 0, "RO", 1, 'h0, 0, 1, 0);
+        endfunction : build
+    endclass : sc_lec__prbs_valid_144_129_status
+
+    // Reg - sc_lec::prbs_valid_128_113_status
+    class sc_lec__prbs_valid_128_113_status extends uvm_reg;
+        `uvm_object_utils(sc_lec__prbs_valid_128_113_status)
+        rand uvm_reg_field ch16;
+
+        function new(string name = "sc_lec__prbs_valid_128_113_status");
+            super.new(name, 16, UVM_NO_COVERAGE);
+        endfunction : new
+
+        virtual function void build();
+            this.ch16 = uvm_reg_field::type_id::create("ch16");
+            this.ch16.configure(this, 16, 0, "RO", 1, 'h0, 0, 1, 0);
+        endfunction : build
+    endclass : sc_lec__prbs_valid_128_113_status
+
+    // Reg - sc_lec::prbs_valid_112_97_status
+    class sc_lec__prbs_valid_112_97_status extends uvm_reg;
+        `uvm_object_utils(sc_lec__prbs_valid_112_97_status)
+        rand uvm_reg_field ch16;
+
+        function new(string name = "sc_lec__prbs_valid_112_97_status");
+            super.new(name, 16, UVM_NO_COVERAGE);
+        endfunction : new
+
+        virtual function void build();
+            this.ch16 = uvm_reg_field::type_id::create("ch16");
+            this.ch16.configure(this, 16, 0, "RO", 1, 'h0, 0, 1, 0);
+        endfunction : build
+    endclass : sc_lec__prbs_valid_112_97_status
+
+    // Reg - sc_lec::prbs_valid_96_81_status
+    class sc_lec__prbs_valid_96_81_status extends uvm_reg;
+        `uvm_object_utils(sc_lec__prbs_valid_96_81_status)
+        rand uvm_reg_field ch16;
+
+        function new(string name = "sc_lec__prbs_valid_96_81_status");
+            super.new(name, 16, UVM_NO_COVERAGE);
+        endfunction : new
+
+        virtual function void build();
+            this.ch16 = uvm_reg_field::type_id::create("ch16");
+            this.ch16.configure(this, 16, 0, "RO", 1, 'h0, 0, 1, 0);
+        endfunction : build
+    endclass : sc_lec__prbs_valid_96_81_status
+
+    // Reg - sc_lec::prbs_valid_80_65_status
+    class sc_lec__prbs_valid_80_65_status extends uvm_reg;
+        `uvm_object_utils(sc_lec__prbs_valid_80_65_status)
+        rand uvm_reg_field ch16;
+
+        function new(string name = "sc_lec__prbs_valid_80_65_status");
+            super.new(name, 16, UVM_NO_COVERAGE);
+        endfunction : new
+
+        virtual function void build();
+            this.ch16 = uvm_reg_field::type_id::create("ch16");
+            this.ch16.configure(this, 16, 0, "RO", 1, 'h0, 0, 1, 0);
+        endfunction : build
+    endclass : sc_lec__prbs_valid_80_65_status
+
+    // Reg - sc_lec::prbs_valid_64_49_status
+    class sc_lec__prbs_valid_64_49_status extends uvm_reg;
+        `uvm_object_utils(sc_lec__prbs_valid_64_49_status)
+        rand uvm_reg_field ch16;
+
+        function new(string name = "sc_lec__prbs_valid_64_49_status");
+            super.new(name, 16, UVM_NO_COVERAGE);
+        endfunction : new
+
+        virtual function void build();
+            this.ch16 = uvm_reg_field::type_id::create("ch16");
+            this.ch16.configure(this, 16, 0, "RO", 1, 'h0, 0, 1, 0);
+        endfunction : build
+    endclass : sc_lec__prbs_valid_64_49_status
+
+    // Reg - sc_lec::prbs_valid_48_33_status
+    class sc_lec__prbs_valid_48_33_status extends uvm_reg;
+        `uvm_object_utils(sc_lec__prbs_valid_48_33_status)
+        rand uvm_reg_field ch16;
+
+        function new(string name = "sc_lec__prbs_valid_48_33_status");
+            super.new(name, 16, UVM_NO_COVERAGE);
+        endfunction : new
+
+        virtual function void build();
+            this.ch16 = uvm_reg_field::type_id::create("ch16");
+            this.ch16.configure(this, 16, 0, "RO", 1, 'h0, 0, 1, 0);
+        endfunction : build
+    endclass : sc_lec__prbs_valid_48_33_status
+
+    // Reg - sc_lec::prbs_valid_32_17_status
+    class sc_lec__prbs_valid_32_17_status extends uvm_reg;
+        `uvm_object_utils(sc_lec__prbs_valid_32_17_status)
+        rand uvm_reg_field ch16;
+
+        function new(string name = "sc_lec__prbs_valid_32_17_status");
+            super.new(name, 16, UVM_NO_COVERAGE);
+        endfunction : new
+
+        virtual function void build();
+            this.ch16 = uvm_reg_field::type_id::create("ch16");
+            this.ch16.configure(this, 16, 0, "RO", 1, 'h0, 0, 1, 0);
+        endfunction : build
+    endclass : sc_lec__prbs_valid_32_17_status
+
+    // Reg - sc_lec::prbs_valid_16_1_status
+    class sc_lec__prbs_valid_16_1_status extends uvm_reg;
+        `uvm_object_utils(sc_lec__prbs_valid_16_1_status)
+        rand uvm_reg_field ch16;
+
+        function new(string name = "sc_lec__prbs_valid_16_1_status");
+            super.new(name, 16, UVM_NO_COVERAGE);
+        endfunction : new
+
+        virtual function void build();
+            this.ch16 = uvm_reg_field::type_id::create("ch16");
+            this.ch16.configure(this, 16, 0, "RO", 1, 'h0, 0, 1, 0);
+        endfunction : build
+    endclass : sc_lec__prbs_valid_16_1_status
 
     // Addrmap - sc_lec
     class sc_lec extends uvm_reg_block;
@@ -158,8 +410,25 @@ package sc_lec_regs_pkg;
         rand sc_lec__data_router_5G_mode_mux_4_0_cfg data_router_5G_mode_mux_4_0_cfg;
         rand sc_lec__data_router_5G_mode_mux_7_5_cfg data_router_5G_mode_mux_7_5_cfg;
         rand sc_lec__data_router_cfg data_router_cfg;
-        rand sc_lec__timeout_wdg_cfg timeout_wdg_cfg;
-        rand sc_lec__pum_cfg pum_cfg;
+        rand sc_lec__prbs_cfg prbs_cfg;
+        rand sc_lec__prbs_error_144_129_status prbs_error_144_129_status;
+        rand sc_lec__prbs_error_128_113_status prbs_error_128_113_status;
+        rand sc_lec__prbs_error_112_97_status prbs_error_112_97_status;
+        rand sc_lec__prbs_error_96_81_status prbs_error_96_81_status;
+        rand sc_lec__prbs_error_80_65_status prbs_error_80_65_status;
+        rand sc_lec__prbs_error_64_49_status prbs_error_64_49_status;
+        rand sc_lec__prbs_error_48_33_status prbs_error_48_33_status;
+        rand sc_lec__prbs_error_32_17_status prbs_error_32_17_status;
+        rand sc_lec__prbs_error_16_1_status prbs_error_16_1_status;
+        rand sc_lec__prbs_valid_144_129_status prbs_valid_144_129_status;
+        rand sc_lec__prbs_valid_128_113_status prbs_valid_128_113_status;
+        rand sc_lec__prbs_valid_112_97_status prbs_valid_112_97_status;
+        rand sc_lec__prbs_valid_96_81_status prbs_valid_96_81_status;
+        rand sc_lec__prbs_valid_80_65_status prbs_valid_80_65_status;
+        rand sc_lec__prbs_valid_64_49_status prbs_valid_64_49_status;
+        rand sc_lec__prbs_valid_48_33_status prbs_valid_48_33_status;
+        rand sc_lec__prbs_valid_32_17_status prbs_valid_32_17_status;
+        rand sc_lec__prbs_valid_16_1_status prbs_valid_16_1_status;
 
         function new(string name = "sc_lec");
             super.new(name);
@@ -187,16 +456,101 @@ package sc_lec_regs_pkg;
 
             this.data_router_cfg.build();
             this.default_map.add_reg(this.data_router_cfg, ('h6>>1));
-            this.timeout_wdg_cfg = sc_lec__timeout_wdg_cfg::type_id::create("timeout_wdg_cfg");
-            this.timeout_wdg_cfg.configure(this);
+            this.prbs_cfg = sc_lec__prbs_cfg::type_id::create("prbs_cfg");
+            this.prbs_cfg.configure(this);
 
-            this.timeout_wdg_cfg.build();
-            this.default_map.add_reg(this.timeout_wdg_cfg, ('h8>>1));
-            this.pum_cfg = sc_lec__pum_cfg::type_id::create("pum_cfg");
-            this.pum_cfg.configure(this);
+            this.prbs_cfg.build();
+            this.default_map.add_reg(this.prbs_cfg, ('h8>>1));
+            this.prbs_error_144_129_status = sc_lec__prbs_error_144_129_status::type_id::create("prbs_error_144_129_status");
+            this.prbs_error_144_129_status.configure(this);
 
-            this.pum_cfg.build();
-            this.default_map.add_reg(this.pum_cfg, ('ha>>1));
+            this.prbs_error_144_129_status.build();
+            this.default_map.add_reg(this.prbs_error_144_129_status, ('ha>>1));
+            this.prbs_error_128_113_status = sc_lec__prbs_error_128_113_status::type_id::create("prbs_error_128_113_status");
+            this.prbs_error_128_113_status.configure(this);
+
+            this.prbs_error_128_113_status.build();
+            this.default_map.add_reg(this.prbs_error_128_113_status, ('hc>>1));
+            this.prbs_error_112_97_status = sc_lec__prbs_error_112_97_status::type_id::create("prbs_error_112_97_status");
+            this.prbs_error_112_97_status.configure(this);
+
+            this.prbs_error_112_97_status.build();
+            this.default_map.add_reg(this.prbs_error_112_97_status, ('he>>1));
+            this.prbs_error_96_81_status = sc_lec__prbs_error_96_81_status::type_id::create("prbs_error_96_81_status");
+            this.prbs_error_96_81_status.configure(this);
+
+            this.prbs_error_96_81_status.build();
+            this.default_map.add_reg(this.prbs_error_96_81_status, ('h10>>1));
+            this.prbs_error_80_65_status = sc_lec__prbs_error_80_65_status::type_id::create("prbs_error_80_65_status");
+            this.prbs_error_80_65_status.configure(this);
+
+            this.prbs_error_80_65_status.build();
+            this.default_map.add_reg(this.prbs_error_80_65_status, ('h12>>1));
+            this.prbs_error_64_49_status = sc_lec__prbs_error_64_49_status::type_id::create("prbs_error_64_49_status");
+            this.prbs_error_64_49_status.configure(this);
+
+            this.prbs_error_64_49_status.build();
+            this.default_map.add_reg(this.prbs_error_64_49_status, ('h14>>1));
+            this.prbs_error_48_33_status = sc_lec__prbs_error_48_33_status::type_id::create("prbs_error_48_33_status");
+            this.prbs_error_48_33_status.configure(this);
+
+            this.prbs_error_48_33_status.build();
+            this.default_map.add_reg(this.prbs_error_48_33_status, ('h16>>1));
+            this.prbs_error_32_17_status = sc_lec__prbs_error_32_17_status::type_id::create("prbs_error_32_17_status");
+            this.prbs_error_32_17_status.configure(this);
+
+            this.prbs_error_32_17_status.build();
+            this.default_map.add_reg(this.prbs_error_32_17_status, ('h18>>1));
+            this.prbs_error_16_1_status = sc_lec__prbs_error_16_1_status::type_id::create("prbs_error_16_1_status");
+            this.prbs_error_16_1_status.configure(this);
+
+            this.prbs_error_16_1_status.build();
+            this.default_map.add_reg(this.prbs_error_16_1_status, ('h1a>>1));
+            this.prbs_valid_144_129_status = sc_lec__prbs_valid_144_129_status::type_id::create("prbs_valid_144_129_status");
+            this.prbs_valid_144_129_status.configure(this);
+
+            this.prbs_valid_144_129_status.build();
+            this.default_map.add_reg(this.prbs_valid_144_129_status, ('h1c>>1));
+            this.prbs_valid_128_113_status = sc_lec__prbs_valid_128_113_status::type_id::create("prbs_valid_128_113_status");
+            this.prbs_valid_128_113_status.configure(this);
+
+            this.prbs_valid_128_113_status.build();
+            this.default_map.add_reg(this.prbs_valid_128_113_status, ('h1e>>1));
+            this.prbs_valid_112_97_status = sc_lec__prbs_valid_112_97_status::type_id::create("prbs_valid_112_97_status");
+            this.prbs_valid_112_97_status.configure(this);
+
+            this.prbs_valid_112_97_status.build();
+            this.default_map.add_reg(this.prbs_valid_112_97_status, ('h20>>1));
+            this.prbs_valid_96_81_status = sc_lec__prbs_valid_96_81_status::type_id::create("prbs_valid_96_81_status");
+            this.prbs_valid_96_81_status.configure(this);
+
+            this.prbs_valid_96_81_status.build();
+            this.default_map.add_reg(this.prbs_valid_96_81_status, ('h22>>1));
+            this.prbs_valid_80_65_status = sc_lec__prbs_valid_80_65_status::type_id::create("prbs_valid_80_65_status");
+            this.prbs_valid_80_65_status.configure(this);
+
+            this.prbs_valid_80_65_status.build();
+            this.default_map.add_reg(this.prbs_valid_80_65_status, ('h24>>1));
+            this.prbs_valid_64_49_status = sc_lec__prbs_valid_64_49_status::type_id::create("prbs_valid_64_49_status");
+            this.prbs_valid_64_49_status.configure(this);
+
+            this.prbs_valid_64_49_status.build();
+            this.default_map.add_reg(this.prbs_valid_64_49_status, ('h26>>1));
+            this.prbs_valid_48_33_status = sc_lec__prbs_valid_48_33_status::type_id::create("prbs_valid_48_33_status");
+            this.prbs_valid_48_33_status.configure(this);
+
+            this.prbs_valid_48_33_status.build();
+            this.default_map.add_reg(this.prbs_valid_48_33_status, ('h28>>1));
+            this.prbs_valid_32_17_status = sc_lec__prbs_valid_32_17_status::type_id::create("prbs_valid_32_17_status");
+            this.prbs_valid_32_17_status.configure(this);
+
+            this.prbs_valid_32_17_status.build();
+            this.default_map.add_reg(this.prbs_valid_32_17_status, ('h2a>>1));
+            this.prbs_valid_16_1_status = sc_lec__prbs_valid_16_1_status::type_id::create("prbs_valid_16_1_status");
+            this.prbs_valid_16_1_status.configure(this);
+
+            this.prbs_valid_16_1_status.build();
+            this.default_map.add_reg(this.prbs_valid_16_1_status, ('h2c>>1));
         endfunction : build
     endclass : sc_lec
 

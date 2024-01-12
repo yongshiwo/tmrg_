@@ -54,7 +54,6 @@ target(
     includes=[
             "slow_control_phy",
             "sc_lec_endpoint",
-            "sc_lec_data_aggregator_endpoint",
             "hsch_rtl",
             "data_aggregator",
             ],
@@ -71,7 +70,6 @@ try:
         includes=[
                 "slow_control_phy",
                 "sc_lec_endpoint",
-                "sc_lec_data_aggregator_endpoint",
                 ],
         libs=[
             "STD_13T_DFM_1P2V_LVT",

@@ -210,7 +210,6 @@ module lec_core (
 
   //////////////////////////////////////////////////////////////////
   // services controller and core slow control wrapper
-
   sc_srv_wrapper sc_srv_wrapper (
       .sc_srv_rst_i(GRST),
       .sc_srv_clk_i(clk160),
@@ -267,11 +266,46 @@ module lec_core (
 
   // ////////////////////////////////////////////////////////////////
   // enable signal definitions
-  wire [5:0] dagg_prbs_rst = {6{rst}};  // need to be assigned to sc
-  wire [5:0] dagg_prbs_on;  // need to be assigned to sc
-  wire [3:0] dagg_prbs_cnt;  // need to be assigned to sc
-  wire [23:0] dagg_prbs_error[6];  // need to be assigned to sc
-  wire [23:0] dagg_prbs_valid[6];  // need to be assigned to sc
+  wire [5:0] dagg_prbs_rst = {6{rst}} || cfg_rw_prbs_cfg__prbs_rst;
+  wire [23:0] dagg_prbs_error[6];
+  assign dagg_prbs_error[5] = {
+    cfg_ro_prbs_error_144_129_status__ch16, cfg_ro_prbs_error_128_113_status__ch16[15:8]
+  };
+  assign dagg_prbs_error[4] = {
+    cfg_ro_prbs_error_128_113_status__ch16[7:0], cfg_ro_prbs_error_112_97_status__ch16
+  };
+  assign dagg_prbs_error[3] = {
+    cfg_ro_prbs_error_96_81_status__ch16, cfg_ro_prbs_error_80_65_status__ch16[15:8]
+  };
+  assign dagg_prbs_error[2] = {
+    cfg_ro_prbs_error_80_65_status__ch16[7:0], cfg_ro_prbs_error_64_49_status__ch16
+  };
+  assign dagg_prbs_error[1] = {
+    cfg_ro_prbs_error_48_33_status__ch16, cfg_ro_prbs_error_32_17_status__ch16[15:8]
+  };
+  assign dagg_prbs_error[0] = {
+    cfg_ro_prbs_error_32_17_status__ch16[7:0], cfg_ro_prbs_error_16_1_status__ch16
+  };
+
+  wire [23:0] dagg_prbs_valid[6];
+  assign dagg_prbs_valid[5] = {
+    cfg_ro_prbs_valid_144_129_status__ch16, cfg_ro_prbs_valid_128_113_status__ch16[15:8]
+  };
+  assign dagg_prbs_valid[4] = {
+    cfg_ro_prbs_valid_128_113_status__ch16[7:0], cfg_ro_prbs_valid_112_97_status__ch16
+  };
+  assign dagg_prbs_valid[3] = {
+    cfg_ro_prbs_valid_96_81_status__ch16, cfg_ro_prbs_valid_80_65_status__ch16[15:8]
+  };
+  assign dagg_prbs_valid[2] = {
+    cfg_ro_prbs_valid_80_65_status__ch16[7:0], cfg_ro_prbs_valid_64_49_status__ch16
+  };
+  assign dagg_prbs_valid[1] = {
+    cfg_ro_prbs_valid_48_33_status__ch16, cfg_ro_prbs_valid_32_17_status__ch16[15:8]
+  };
+  assign dagg_prbs_valid[0] = {
+    cfg_ro_prbs_valid_32_17_status__ch16[7:0], cfg_ro_prbs_valid_16_1_status__ch16
+  };
 
   // ////////////////////////////////////////////////////////////////
   // high speed channel sc_endpoint address
@@ -302,8 +336,8 @@ module lec_core (
           .data_i(data_from_tiles[i]),
           .data_o(data_group[i]),
           .prbs_rst_i(dagg_prbs_rst[i]),
-          .prbs_cnt_i(dagg_prbs_cnt),
-          .prbs_on_i(dagg_prbs_on[i]),
+          .prbs_cnt_i(cfg_rw_prbs_cfg__prbs_cnt),
+          .prbs_on_i(cfg_rw_prbs_cfg__prbs_on[i]),
           .prbs_error_o(dagg_prbs_error[i]),
           .prbs_valid_o(dagg_prbs_valid[i])
       );
