@@ -181,16 +181,6 @@ module lec_core (
       .sync_reset_o(rst)
   );
 
-  reg [3:0] rst_d;
-  integer j;
-  // this is to keep the reset of control a bit longer than other circuits
-  always @(posedge clk40fsm) begin
-    rst_d[3] <= rst;
-    for (j = 0; j < 3; j = j + 1) begin
-      rst_d[j] <= rst_d[j+1];
-    end
-  end
-
   //////////////////////////////////////////////////////////////////
   // slow control definitions
   wire [7:0] sc_hsch_rd;
