@@ -22,8 +22,8 @@ TOTAL_NR_DOUBLE_COLUMNS = (
 NR_DOUBLE_COLUMNS_PER_RRUS = [
     19,
     19,
-    19,
-    21,
+    20,
+    20,
 ]  # Number of columns per region, 20240109 from https://mosaixdoc.docs.cern.ch/master/specs/specs_pixel_matrix/
 INTEGRATION_PERIOD = 10  # Integration period in us
 NR_ROWS = (
