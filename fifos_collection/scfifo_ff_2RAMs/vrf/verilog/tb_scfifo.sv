@@ -22,7 +22,7 @@ localparam bitwidth_ctrl = 2;
 
 // Inputs
 logic                     clk;
-logic                     rst_n;
+logic                     rst_i;
 logic [bitwidth-1:0]      wr_data_loc_in;
 logic [bitwidth_ctrl-1:0] wr_data_ctr_in;
 logic                     read_en;
@@ -49,9 +49,9 @@ logic                     errorA,errorB,errorC;
   .clk_tB (clk),
   .clk_tC (clk),
   .clk_b (clk),
-  .rst_nA (rst_n),
-  .rst_nB (rst_n),
-  .rst_nC (rst_n),
+  .rst_iA (rst_i),
+  .rst_iB (rst_i),
+  .rst_iC (rst_i),
   .wr_data_loc_inA (wr_data_loc_in),
   .wr_data_loc_inB (wr_data_loc_in),
   .wr_data_loc_inC (wr_data_loc_in),
@@ -91,7 +91,7 @@ logic                     errorA,errorB,errorC;
   dut(
   .clk_t (clk),
   .clk_b (clk),
-  .rst_n (rst_n),
+  .rst_i (rst_i),
   .wr_data_loc_in (wr_data_loc_in),
   .wr_data_ctr_in (wr_data_ctr_in),
   .read_en (read_en),
@@ -181,8 +181,8 @@ for (i=0; i<depth; i=i+1) begin
   data_ctr[i] = $urandom%262143;
 end
  clk = 0;
- rst_n = 0;
- #102 rst_n = 1;
+ rst_i = 1;
+ #102 rst_i = 0;
  #150000 $finish;
 end
 
@@ -191,7 +191,7 @@ integer write_cnt,read_cnt;
 
 //enable and disable write and read enable signals
 always @(posedge clk) begin
- if (!rst_n) begin
+ if (rst_i) begin
    read_en = 0;
    write_en = 0;
  end
@@ -213,7 +213,7 @@ end
 
 //write data to the FIFO
 always @(posedge clk) begin
- if (!rst_n) begin
+ if (rst_i) begin
    wr_data_loc_in = '0;
    wr_data_ctr_in = '0;
    write_cnt = 0;
@@ -236,7 +236,7 @@ end
 
 //store the output data to an array for verification reasons
 always @(posedge clk) begin
-  if(!rst_n) begin
+  if(rst_i) begin
     read_cnt = -2;
   end
   else begin
@@ -258,21 +258,21 @@ end
 //=============================================================================
 //write ebable signal should be low when full flag is high
 property wr_full;
-   @(posedge clk) disable iff (!rst_n)
+   @(posedge clk) disable iff (rst_i)
    fullA |=> ##1 !write_en;
 endproperty
 wr_full_1: assert property(wr_full) else $error("Assertion failed - FIFO is full; cannot be written");
 
 //write ebable signal should be low when full flag is high
 property rd_empty;
-   @(negedge clk) disable iff (!rst_n)
+   @(negedge clk) disable iff (rst_i)
    emptyA |=> ##1 !read_en;
 endproperty
 rd_empty_1: assert property(rd_empty) else $error("Assertion failed - FIFO is empty; cannot be read");
 
 //check output
 property data_out_ver;
-   @(posedge clk) disable iff (!rst_n || emptyA || !read_en || (read_cnt<=0) || (read_cnt >= (depth)))
+   @(posedge clk) disable iff (rst_i || emptyA || !read_en || (read_cnt<=0) || (read_cnt >= (depth)))
    not(data_OUT[read_cnt] !== data[read_cnt]);
 endproperty
 data_out_ver_1: assert property(data_out_ver) else $error("Assertion failed - Output data at position %d do not match the input ones data OUT = %h while data = %h",read_cnt,data_OUT[read_cnt],data[read_cnt]);
@@ -315,7 +315,7 @@ wr_pointer_ver_2: assert property(wr_pointer_ver2) else $error("Assertion failed
 
 // check output of ctr RAM
 property data_ctr_out_ver;
-   @(posedge clk) disable iff (!rst_n || read_cnt == '0 ||(read_cnt<=0) || (read_cnt >= (depth)) || emptyA || !read_en)
+   @(posedge clk) disable iff (rst_i || read_cnt == '0 ||(read_cnt<=0) || (read_cnt >= (depth)) || emptyA || !read_en)
    not(data_ctr_OUT[read_cnt] != data_ctr[read_cnt]);
 endproperty
 data_ctr_out_ver_1: assert property(data_ctr_out_ver) else $error("Assertion failed - Control output data at position %d do not match the input ones: ctr data OUT = %h while ctr data = %h",read_cnt,data_ctr_OUT[read_cnt],data_ctr[read_cnt]);

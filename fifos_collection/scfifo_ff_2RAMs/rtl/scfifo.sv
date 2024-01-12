@@ -5,7 +5,7 @@
 // File          : scfifo.sv
 // Author        :
 // Created       :
-// Last modified : 05.09.2023
+// Last modified : 12.01.2024
 //=============================================================================
 // History       : This is an attempt to triplicate FIFO.
 //                 Approach 2: 2 RAMS (1 big non-tmr and 1 smaller triplicated)
@@ -22,7 +22,7 @@ module scfifo #(
   // Inputs
   input                            clk_t,
   input                            clk_b,          //non-triplicated clock
-  input                            rst_n,
+  input                            rst_i,
   input  logic [BIT_WIDTH-1:0]     wr_data_loc_in, // write input data to the MEM where the location data will be stored
   input  logic [BIT_WIDTH_CTR-1:0] wr_data_ctr_in, // write input data to the MEM where the control data will be stored
   input  logic                     read_en,
@@ -73,7 +73,7 @@ counter #(
 read_ptr(
   // Inputs
   .clk(clk_t),
-  .rst_n(rst_n),
+  .rst(rst_i),
   .down(1'b0),
   .up(read_en && !error),
   .init_reg(!error && full),
@@ -91,7 +91,7 @@ counter #(
 write_ptr(
   // Inputs
   .clk(clk_t),
-  .rst_n(rst_n),
+  .rst(rst_i),
   .down(1'b0),
   .up(write_en && !error),
   .init_reg(empty && !error),
@@ -110,7 +110,7 @@ counter #(
 fifo_statuscnt(
   // Inputs
   .clk(clk_t),
-  .rst_n(rst_n),
+  .rst(rst_i),
   .down(read_en && !error),
   .up(write_en && !error),
   .init_reg(1'b0),
