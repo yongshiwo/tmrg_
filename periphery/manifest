@@ -37,7 +37,6 @@ target(
         "rtl/rru_pixel_addr_encoding.v",
         "rtl/fifo_wrapper.v",
         "rtl/serializer.v",
-        "rtl/matrix_controller.v",
         "rtl/sensor_tile_addr_decoder.v",
     ],
     includes=[

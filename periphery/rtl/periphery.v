@@ -251,15 +251,8 @@ module periphery #(
   );
 
   // ////////////////////////////////////////////////////////////////
-  // matrix controller block
-  // it controls the PULSE_EN, MASK, etc
-  matrix_controller #(
-      .NumberOfDoubleCols(NumberOfDoubleCols),
-      .NumberOfRows(NumberOfRows)
-  ) matrix_controller_inst (
-      .clk(clk_40Mbase),
-      .rst(rst)
-  );
+  // double column configuration connections
+  // to be done with https://gitlab.cern.ch/mosaix/mosaix_rtl/-/issues/124
 
   // ////////////////////////////////////////////////////////////////
   // ubias from endpoint
