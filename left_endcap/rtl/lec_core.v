@@ -192,7 +192,6 @@ module lec_core (
 
   //////////////////////////////////////////////////////////////////
   // slow control definitions
-  wire [5:0] sc_dagg_rd;
   wire [7:0] sc_hsch_rd;
   wire sc_clk;
 
@@ -221,7 +220,6 @@ module lec_core (
       .srv_rd_o(PMRD),
       .sc_clk_o(sc_clk),
       .sc_wr_o(lec_sc_wr),
-      .lec_dagg_sc_rd_i(sc_dagg_rd),
       .lec_hsch_sc_rd_i(sc_hsch_rd),
       .lec_sc_rd_i(sc_lec_rd),
       .t_sc_rst_o(t_sc_rst_o),
