@@ -5,7 +5,7 @@
 // File          : counter.v
 // Author        :
 // Created       :
-// Last modified : 30.08.2023
+// Last modified : 12.01.2024
 //=============================================================================
 
 module counter#(
@@ -18,7 +18,7 @@ module counter#(
 (
   // Inputs
   input clk,
-  input rst_n,
+  input rst,
   input logic down,
   input logic up,
   input logic init_reg,
@@ -67,7 +67,7 @@ end
 //                              Sequential Logic
 //=============================================================================
 always_ff @ (negedge clk) begin
-      if (!rst_n)
+      if (rst)
         reg_out <= RESET_VALUE;
       else begin
         if (sload)
