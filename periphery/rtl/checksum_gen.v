@@ -50,15 +50,15 @@ module checksum_gen (
   generate
     for (genvar i = 0; i < 8; i = i + 1) begin : gen_clkg_frame_pulser
       assign checksum_xor_new[i] = tx_data_16b_i[(i*2)+1] ^ tx_data_16b_i[i*2];
-      assign checksum_next[i] = checksum[i] ^ checksum_xor_new[i];
+      assign checksum_next[i] = !enable_checksum_i ? 8'b00000000 : (load_xor_i ? (checksum[i] ^ checksum_xor_new[i]) : checksum[i]);
     end
   endgenerate
 
   always @(posedge clk_i) begin
     if (rst_i) checksum <= 8'b00000000;
-    else if (enable_checksum_i && load_xor_i) checksum <= checksum_nextVoted;
-    else if (!enable_checksum_i) checksum <= 8'b00000000;
+    else checksum <= checksum_nextVoted;
   end
+
 
   assign checksum_o = checksum;
 
