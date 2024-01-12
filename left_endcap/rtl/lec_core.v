@@ -266,46 +266,31 @@ module lec_core (
 
   // ////////////////////////////////////////////////////////////////
   // enable signal definitions
-  wire [5:0] dagg_prbs_rst = {6{rst}} || cfg_rw_prbs_cfg__prbs_rst;
   wire [23:0] dagg_prbs_error[6];
-  assign dagg_prbs_error[5] = {
-    cfg_ro_prbs_error_144_129_status__ch16, cfg_ro_prbs_error_128_113_status__ch16[15:8]
-  };
-  assign dagg_prbs_error[4] = {
-    cfg_ro_prbs_error_128_113_status__ch16[7:0], cfg_ro_prbs_error_112_97_status__ch16
-  };
-  assign dagg_prbs_error[3] = {
-    cfg_ro_prbs_error_96_81_status__ch16, cfg_ro_prbs_error_80_65_status__ch16[15:8]
-  };
-  assign dagg_prbs_error[2] = {
-    cfg_ro_prbs_error_80_65_status__ch16[7:0], cfg_ro_prbs_error_64_49_status__ch16
-  };
-  assign dagg_prbs_error[1] = {
-    cfg_ro_prbs_error_48_33_status__ch16, cfg_ro_prbs_error_32_17_status__ch16[15:8]
-  };
-  assign dagg_prbs_error[0] = {
-    cfg_ro_prbs_error_32_17_status__ch16[7:0], cfg_ro_prbs_error_16_1_status__ch16
-  };
+  assign {cfg_ro_prbs_error_144_129_status__ch16, cfg_ro_prbs_error_128_113_status__ch16[15:8]} = dagg_prbs_error[5];
+  assign {cfg_ro_prbs_error_128_113_status__ch16[7:0], cfg_ro_prbs_error_112_97_status__ch16} = dagg_prbs_error[4];
+  assign {cfg_ro_prbs_error_96_81_status__ch16, cfg_ro_prbs_error_80_65_status__ch16[15:8]} = dagg_prbs_error[3];
+  assign {cfg_ro_prbs_error_80_65_status__ch16[7:0], cfg_ro_prbs_error_64_49_status__ch16} = dagg_prbs_error[2];
+  assign {cfg_ro_prbs_error_48_33_status__ch16, cfg_ro_prbs_error_32_17_status__ch16[15:8]} = dagg_prbs_error[1];
+  assign {cfg_ro_prbs_error_32_17_status__ch16[7:0], cfg_ro_prbs_error_16_1_status__ch16} = dagg_prbs_error[0];
 
   wire [23:0] dagg_prbs_valid[6];
-  assign dagg_prbs_valid[5] = {
-    cfg_ro_prbs_valid_144_129_status__ch16, cfg_ro_prbs_valid_128_113_status__ch16[15:8]
+  assign {cfg_ro_prbs_valid_144_129_status__ch16, cfg_ro_prbs_valid_128_113_status__ch16[15:8]} = dagg_prbs_valid[5];
+  assign {cfg_ro_prbs_valid_128_113_status__ch16[7:0], cfg_ro_prbs_valid_112_97_status__ch16} = dagg_prbs_valid[4];
+  assign {cfg_ro_prbs_valid_96_81_status__ch16, cfg_ro_prbs_valid_80_65_status__ch16[15:8]} = dagg_prbs_valid[3];
+  assign {cfg_ro_prbs_valid_80_65_status__ch16[7:0], cfg_ro_prbs_valid_64_49_status__ch16} = dagg_prbs_valid[2];
+  assign {cfg_ro_prbs_valid_48_33_status__ch16, cfg_ro_prbs_valid_32_17_status__ch16[15:8]} = dagg_prbs_valid[1];
+  assign {cfg_ro_prbs_valid_32_17_status__ch16[7:0], cfg_ro_prbs_valid_16_1_status__ch16} = dagg_prbs_valid[0];
+
+  wire [23:0] dagg_prbs_on[6];
+  assign dagg_prbs_on[5] = {
+    cfg_rw_prbs_144_129_cfg__prbs_on, cfg_rw_prbs_128_113_cfg__prbs_on[15:8]
   };
-  assign dagg_prbs_valid[4] = {
-    cfg_ro_prbs_valid_128_113_status__ch16[7:0], cfg_ro_prbs_valid_112_97_status__ch16
-  };
-  assign dagg_prbs_valid[3] = {
-    cfg_ro_prbs_valid_96_81_status__ch16, cfg_ro_prbs_valid_80_65_status__ch16[15:8]
-  };
-  assign dagg_prbs_valid[2] = {
-    cfg_ro_prbs_valid_80_65_status__ch16[7:0], cfg_ro_prbs_valid_64_49_status__ch16
-  };
-  assign dagg_prbs_valid[1] = {
-    cfg_ro_prbs_valid_48_33_status__ch16, cfg_ro_prbs_valid_32_17_status__ch16[15:8]
-  };
-  assign dagg_prbs_valid[0] = {
-    cfg_ro_prbs_valid_32_17_status__ch16[7:0], cfg_ro_prbs_valid_16_1_status__ch16
-  };
+  assign dagg_prbs_on[4] = {cfg_rw_prbs_128_113_cfg__prbs_on[7:0], cfg_rw_prbs_112_97_cfg__prbs_on};
+  assign dagg_prbs_on[3] = {cfg_rw_prbs_96_81_cfg__prbs_on, cfg_rw_prbs_80_65_cfg__prbs_on[15:8]};
+  assign dagg_prbs_on[2] = {cfg_rw_prbs_80_65_cfg__prbs_on[7:0], cfg_rw_prbs_64_49_cfg__prbs_on};
+  assign dagg_prbs_on[1] = {cfg_rw_prbs_48_33_cfg__prbs_on, cfg_rw_prbs_32_17_cfg__prbs_on[15:8]};
+  assign dagg_prbs_on[0] = {cfg_rw_prbs_32_17_cfg__prbs_on[7:0], cfg_rw_prbs_16_1_cfg__prbs_on};
 
   // ////////////////////////////////////////////////////////////////
   // high speed channel sc_endpoint address
@@ -335,9 +320,9 @@ module lec_core (
           .clk_160_i(clk160_array[i]),
           .data_i(data_from_tiles[i]),
           .data_o(data_group[i]),
-          .prbs_rst_i(dagg_prbs_rst[i]),
+          .prbs_rst_i(rst),
           .prbs_cnt_i(cfg_rw_prbs_cfg__prbs_cnt),
-          .prbs_on_i(cfg_rw_prbs_cfg__prbs_on[i]),
+          .prbs_on_i(dagg_prbs_on[i]),
           .prbs_error_o(dagg_prbs_error[i]),
           .prbs_valid_o(dagg_prbs_valid[i])
       );

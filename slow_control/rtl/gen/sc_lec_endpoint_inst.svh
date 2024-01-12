@@ -29,9 +29,16 @@
   logic [1:0] cfg_rw_data_router_cfg__mux_40Mbs_1bit;
   logic [1:0] cfg_rw_data_router_cfg__sbb_data_rate;
   logic cfg_rw_data_router_cfg__uplink_mode_10G;
-  logic [5:0] cfg_rw_prbs_cfg__prbs_rst;
-  logic [5:0] cfg_rw_prbs_cfg__prbs_on;
   logic [3:0] cfg_rw_prbs_cfg__prbs_cnt;
+  logic [15:0] cfg_rw_prbs_144_129_cfg__prbs_on;
+  logic [15:0] cfg_rw_prbs_128_113_cfg__prbs_on;
+  logic [15:0] cfg_rw_prbs_112_97_cfg__prbs_on;
+  logic [15:0] cfg_rw_prbs_96_81_cfg__prbs_on;
+  logic [15:0] cfg_rw_prbs_80_65_cfg__prbs_on;
+  logic [15:0] cfg_rw_prbs_64_49_cfg__prbs_on;
+  logic [15:0] cfg_rw_prbs_48_33_cfg__prbs_on;
+  logic [15:0] cfg_rw_prbs_32_17_cfg__prbs_on;
+  logic [15:0] cfg_rw_prbs_16_1_cfg__prbs_on;
   logic [15:0] cfg_ro_prbs_error_144_129_status__ch16;
   logic [15:0] cfg_ro_prbs_error_128_113_status__ch16;
   logic [15:0] cfg_ro_prbs_error_112_97_status__ch16;
@@ -72,9 +79,16 @@
     .cfg_rw_data_router_cfg__mux_40Mbs_1bit (cfg_rw_data_router_cfg__mux_40Mbs_1bit),
     .cfg_rw_data_router_cfg__sbb_data_rate (cfg_rw_data_router_cfg__sbb_data_rate),
     .cfg_rw_data_router_cfg__uplink_mode_10G (cfg_rw_data_router_cfg__uplink_mode_10G),
-    .cfg_rw_prbs_cfg__prbs_rst (cfg_rw_prbs_cfg__prbs_rst),
-    .cfg_rw_prbs_cfg__prbs_on (cfg_rw_prbs_cfg__prbs_on),
     .cfg_rw_prbs_cfg__prbs_cnt (cfg_rw_prbs_cfg__prbs_cnt),
+    .cfg_rw_prbs_144_129_cfg__prbs_on (cfg_rw_prbs_144_129_cfg__prbs_on),
+    .cfg_rw_prbs_128_113_cfg__prbs_on (cfg_rw_prbs_128_113_cfg__prbs_on),
+    .cfg_rw_prbs_112_97_cfg__prbs_on (cfg_rw_prbs_112_97_cfg__prbs_on),
+    .cfg_rw_prbs_96_81_cfg__prbs_on (cfg_rw_prbs_96_81_cfg__prbs_on),
+    .cfg_rw_prbs_80_65_cfg__prbs_on (cfg_rw_prbs_80_65_cfg__prbs_on),
+    .cfg_rw_prbs_64_49_cfg__prbs_on (cfg_rw_prbs_64_49_cfg__prbs_on),
+    .cfg_rw_prbs_48_33_cfg__prbs_on (cfg_rw_prbs_48_33_cfg__prbs_on),
+    .cfg_rw_prbs_32_17_cfg__prbs_on (cfg_rw_prbs_32_17_cfg__prbs_on),
+    .cfg_rw_prbs_16_1_cfg__prbs_on (cfg_rw_prbs_16_1_cfg__prbs_on),
     .cfg_ro_prbs_error_144_129_status__ch16 (cfg_ro_prbs_error_144_129_status__ch16),
     .cfg_ro_prbs_error_128_113_status__ch16 (cfg_ro_prbs_error_128_113_status__ch16),
     .cfg_ro_prbs_error_112_97_status__ch16 (cfg_ro_prbs_error_112_97_status__ch16),

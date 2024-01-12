@@ -33,27 +33,34 @@
   <tr><td>mux_40Mbs_1bit</td><td>[2:1]</td><td>0x0</td><td>When data arrives at the rate of 40Mb/s it selects 1 bit from the nibble that is produced by the data aggregator @ 40MHz: 0 - LSB; 1-2 - middle bits; 3 - MSB</td></tr>
   <tr><td>sbb_data_rate</td><td>[4:3]</td><td>0x2</td><td>Adapts the data router to a predefined data rate of on-chip links: 0 - 40Mb/s; 1 - 80 Mb/s; 2 - 160Mb/s; 3 - no data</td></tr>
   <tr><td>uplink_mode_10G</td><td>5</td><td>0x0</td><td>Adapts the data router to a predefined data rate of GWT-PSI serailizer: 0 - 5.12 Gb/s mode; 1 - 10.24 Gb/s mode</td></tr>
-  <tr><td rowspan="3">prbs_cfg</td><td rowspan="3">rw</td><td rowspan="3">0x4</td><td>prbs_rst</td><td>[5:0]</td><td>0x0</td><td>Selects a bundle of two data groups (24 input links per group) that is sent to a high speed channel: 0 - groups 1,0; 1 - groups 3,2; 2 - groups 5,4; 3 - no data</td></tr>
-  <tr><td>prbs_on</td><td>[11:6]</td><td>0x0</td><td>Selects a bundle of two data groups (24 input links per group) that is sent to a high speed channel: 0 - groups 1,0; 1 - groups 3,2; 2 - groups 5,4; 3 - no data</td></tr>
-  <tr><td>prbs_cnt</td><td>[15:12]</td><td>0xf</td><td>Selects a bundle of two data groups (24 input links per group) that is sent to a high speed channel: 0 - groups 1,0; 1 - groups 3,2; 2 - groups 5,4; 3 - no data</td></tr>
-  <tr><td rowspan="1">prbs_error_144_129_status</td><td rowspan="1">r</td><td rowspan="1">0x5</td><td>ch16</td><td>[15:0]</td><td></td><td>PRBS checker error status</td></tr>
-  <tr><td rowspan="1">prbs_error_128_113_status</td><td rowspan="1">r</td><td rowspan="1">0x6</td><td>ch16</td><td>[15:0]</td><td></td><td>PRBS checker error status</td></tr>
-  <tr><td rowspan="1">prbs_error_112_97_status</td><td rowspan="1">r</td><td rowspan="1">0x7</td><td>ch16</td><td>[15:0]</td><td></td><td>PRBS checker error status</td></tr>
-  <tr><td rowspan="1">prbs_error_96_81_status</td><td rowspan="1">r</td><td rowspan="1">0x8</td><td>ch16</td><td>[15:0]</td><td></td><td>PRBS checker error status</td></tr>
-  <tr><td rowspan="1">prbs_error_80_65_status</td><td rowspan="1">r</td><td rowspan="1">0x9</td><td>ch16</td><td>[15:0]</td><td></td><td>PRBS checker error status</td></tr>
-  <tr><td rowspan="1">prbs_error_64_49_status</td><td rowspan="1">r</td><td rowspan="1">0xa</td><td>ch16</td><td>[15:0]</td><td></td><td>PRBS checker error status</td></tr>
-  <tr><td rowspan="1">prbs_error_48_33_status</td><td rowspan="1">r</td><td rowspan="1">0xb</td><td>ch16</td><td>[15:0]</td><td></td><td>PRBS checker error status</td></tr>
-  <tr><td rowspan="1">prbs_error_32_17_status</td><td rowspan="1">r</td><td rowspan="1">0xc</td><td>ch16</td><td>[15:0]</td><td></td><td>PRBS checker error status</td></tr>
-  <tr><td rowspan="1">prbs_error_16_1_status</td><td rowspan="1">r</td><td rowspan="1">0xd</td><td>ch16</td><td>[15:0]</td><td></td><td>PRBS checker error status</td></tr>
-  <tr><td rowspan="1">prbs_valid_144_129_status</td><td rowspan="1">r</td><td rowspan="1">0xe</td><td>ch16</td><td>[15:0]</td><td></td><td>PRBS checker valid status</td></tr>
-  <tr><td rowspan="1">prbs_valid_128_113_status</td><td rowspan="1">r</td><td rowspan="1">0xf</td><td>ch16</td><td>[15:0]</td><td></td><td>PRBS checker valid status</td></tr>
-  <tr><td rowspan="1">prbs_valid_112_97_status</td><td rowspan="1">r</td><td rowspan="1">0x10</td><td>ch16</td><td>[15:0]</td><td></td><td>PRBS checker valid status</td></tr>
-  <tr><td rowspan="1">prbs_valid_96_81_status</td><td rowspan="1">r</td><td rowspan="1">0x11</td><td>ch16</td><td>[15:0]</td><td></td><td>PRBS checker valid status</td></tr>
-  <tr><td rowspan="1">prbs_valid_80_65_status</td><td rowspan="1">r</td><td rowspan="1">0x12</td><td>ch16</td><td>[15:0]</td><td></td><td>PRBS checker valid status</td></tr>
-  <tr><td rowspan="1">prbs_valid_64_49_status</td><td rowspan="1">r</td><td rowspan="1">0x13</td><td>ch16</td><td>[15:0]</td><td></td><td>PRBS checker valid status</td></tr>
-  <tr><td rowspan="1">prbs_valid_48_33_status</td><td rowspan="1">r</td><td rowspan="1">0x14</td><td>ch16</td><td>[15:0]</td><td></td><td>PRBS checker valid status</td></tr>
-  <tr><td rowspan="1">prbs_valid_32_17_status</td><td rowspan="1">r</td><td rowspan="1">0x15</td><td>ch16</td><td>[15:0]</td><td></td><td>PRBS checker valid status</td></tr>
-  <tr><td rowspan="1">prbs_valid_16_1_status</td><td rowspan="1">r</td><td rowspan="1">0x16</td><td>ch16</td><td>[15:0]</td><td></td><td>PRBS checker valid status</td></tr>
+  <tr><td rowspan="1">prbs_cfg</td><td rowspan="1">rw</td><td rowspan="1">0x4</td><td>prbs_cnt</td><td>[3:0]</td><td>0xf</td><td>The binary value of the prbs_cnt defines how many sequences are registered to specify if the prbs check was successful</td></tr>
+  <tr><td rowspan="1">prbs_144_129_cfg</td><td rowspan="1">rw</td><td rowspan="1">0x5</td><td>prbs_on</td><td>[15:0]</td><td>0x0</td><td>Turns on prbs check in corresponding channels</td></tr>
+  <tr><td rowspan="1">prbs_128_113_cfg</td><td rowspan="1">rw</td><td rowspan="1">0x6</td><td>prbs_on</td><td>[15:0]</td><td>0x0</td><td>Turns on prbs check in corresponding channels</td></tr>
+  <tr><td rowspan="1">prbs_112_97_cfg</td><td rowspan="1">rw</td><td rowspan="1">0x7</td><td>prbs_on</td><td>[15:0]</td><td>0x0</td><td>Turns on prbs check in corresponding channels</td></tr>
+  <tr><td rowspan="1">prbs_96_81_cfg</td><td rowspan="1">rw</td><td rowspan="1">0x8</td><td>prbs_on</td><td>[15:0]</td><td>0x0</td><td>Turns on prbs check in corresponding channels</td></tr>
+  <tr><td rowspan="1">prbs_80_65_cfg</td><td rowspan="1">rw</td><td rowspan="1">0x9</td><td>prbs_on</td><td>[15:0]</td><td>0x0</td><td>Turns on prbs check in corresponding channels</td></tr>
+  <tr><td rowspan="1">prbs_64_49_cfg</td><td rowspan="1">rw</td><td rowspan="1">0xa</td><td>prbs_on</td><td>[15:0]</td><td>0x0</td><td>Turns on prbs check in corresponding channels</td></tr>
+  <tr><td rowspan="1">prbs_48_33_cfg</td><td rowspan="1">rw</td><td rowspan="1">0xb</td><td>prbs_on</td><td>[15:0]</td><td>0x0</td><td>Turns on prbs check in corresponding channels</td></tr>
+  <tr><td rowspan="1">prbs_32_17_cfg</td><td rowspan="1">rw</td><td rowspan="1">0xc</td><td>prbs_on</td><td>[15:0]</td><td>0x0</td><td>Turns on prbs check in corresponding channels</td></tr>
+  <tr><td rowspan="1">prbs_16_1_cfg</td><td rowspan="1">rw</td><td rowspan="1">0xd</td><td>prbs_on</td><td>[15:0]</td><td>0x0</td><td>Turns on prbs check in corresponding channels</td></tr>
+  <tr><td rowspan="1">prbs_error_144_129_status</td><td rowspan="1">r</td><td rowspan="1">0xe</td><td>ch16</td><td>[15:0]</td><td></td><td>PRBS checker error status</td></tr>
+  <tr><td rowspan="1">prbs_error_128_113_status</td><td rowspan="1">r</td><td rowspan="1">0xf</td><td>ch16</td><td>[15:0]</td><td></td><td>PRBS checker error status</td></tr>
+  <tr><td rowspan="1">prbs_error_112_97_status</td><td rowspan="1">r</td><td rowspan="1">0x10</td><td>ch16</td><td>[15:0]</td><td></td><td>PRBS checker error status</td></tr>
+  <tr><td rowspan="1">prbs_error_96_81_status</td><td rowspan="1">r</td><td rowspan="1">0x11</td><td>ch16</td><td>[15:0]</td><td></td><td>PRBS checker error status</td></tr>
+  <tr><td rowspan="1">prbs_error_80_65_status</td><td rowspan="1">r</td><td rowspan="1">0x12</td><td>ch16</td><td>[15:0]</td><td></td><td>PRBS checker error status</td></tr>
+  <tr><td rowspan="1">prbs_error_64_49_status</td><td rowspan="1">r</td><td rowspan="1">0x13</td><td>ch16</td><td>[15:0]</td><td></td><td>PRBS checker error status</td></tr>
+  <tr><td rowspan="1">prbs_error_48_33_status</td><td rowspan="1">r</td><td rowspan="1">0x14</td><td>ch16</td><td>[15:0]</td><td></td><td>PRBS checker error status</td></tr>
+  <tr><td rowspan="1">prbs_error_32_17_status</td><td rowspan="1">r</td><td rowspan="1">0x15</td><td>ch16</td><td>[15:0]</td><td></td><td>PRBS checker error status</td></tr>
+  <tr><td rowspan="1">prbs_error_16_1_status</td><td rowspan="1">r</td><td rowspan="1">0x16</td><td>ch16</td><td>[15:0]</td><td></td><td>PRBS checker error status</td></tr>
+  <tr><td rowspan="1">prbs_valid_144_129_status</td><td rowspan="1">r</td><td rowspan="1">0x17</td><td>ch16</td><td>[15:0]</td><td></td><td>PRBS checker valid status</td></tr>
+  <tr><td rowspan="1">prbs_valid_128_113_status</td><td rowspan="1">r</td><td rowspan="1">0x18</td><td>ch16</td><td>[15:0]</td><td></td><td>PRBS checker valid status</td></tr>
+  <tr><td rowspan="1">prbs_valid_112_97_status</td><td rowspan="1">r</td><td rowspan="1">0x19</td><td>ch16</td><td>[15:0]</td><td></td><td>PRBS checker valid status</td></tr>
+  <tr><td rowspan="1">prbs_valid_96_81_status</td><td rowspan="1">r</td><td rowspan="1">0x1a</td><td>ch16</td><td>[15:0]</td><td></td><td>PRBS checker valid status</td></tr>
+  <tr><td rowspan="1">prbs_valid_80_65_status</td><td rowspan="1">r</td><td rowspan="1">0x1b</td><td>ch16</td><td>[15:0]</td><td></td><td>PRBS checker valid status</td></tr>
+  <tr><td rowspan="1">prbs_valid_64_49_status</td><td rowspan="1">r</td><td rowspan="1">0x1c</td><td>ch16</td><td>[15:0]</td><td></td><td>PRBS checker valid status</td></tr>
+  <tr><td rowspan="1">prbs_valid_48_33_status</td><td rowspan="1">r</td><td rowspan="1">0x1d</td><td>ch16</td><td>[15:0]</td><td></td><td>PRBS checker valid status</td></tr>
+  <tr><td rowspan="1">prbs_valid_32_17_status</td><td rowspan="1">r</td><td rowspan="1">0x1e</td><td>ch16</td><td>[15:0]</td><td></td><td>PRBS checker valid status</td></tr>
+  <tr><td rowspan="1">prbs_valid_16_1_status</td><td rowspan="1">r</td><td rowspan="1">0x1f</td><td>ch16</td><td>[15:0]</td><td></td><td>PRBS checker valid status</td></tr>
 
 </tbody>
 </table>

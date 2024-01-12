@@ -29,9 +29,9 @@ module data_aggregator (
     input  [23:0] data_i,
     output [95:0] data_o,
 
-    input  [ 5:0] prbs_rst_i,
+    input         prbs_rst_i,
     input  [ 3:0] prbs_cnt_i,
-    input  [ 5:0] prbs_on_i,
+    input  [23:0] prbs_on_i,
     output [23:0] prbs_error_o,
     output [23:0] prbs_valid_o
 );
@@ -88,6 +88,14 @@ module data_aggregator (
   assign prbs_valid_o[7:4]   = prbs_valid[1];
   assign prbs_valid_o[3:0]   = prbs_valid[0];
 
+  wire [3:0] prbs_on[5:0];
+  assign prbs_on[5] = prbs_on_i[23:20];
+  assign prbs_on[4] = prbs_on_i[19:16];
+  assign prbs_on[3] = prbs_on_i[15:12];
+  assign prbs_on[2] = prbs_on_i[11:8];
+  assign prbs_on[1] = prbs_on_i[7:4];
+  assign prbs_on[0] = prbs_on_i[3:0];
+
   genvar i;
   generate
     for (i = 0; i < 6; i = i + 1) begin : gen_lr
@@ -97,9 +105,9 @@ module data_aggregator (
           .clk_160_i(clk160[i]),
           .data_i(data_lr_in[i]),
           .data_o(data_lr_out[i]),
-          .prbs_rst_i(prbs_rst_i[i]),
+          .prbs_rst_i(prbs_rst_i),
           .prbs_cnt_i(prbs_cnt_i),
-          .prbs_on_i(prbs_on_i[i]),
+          .prbs_on_i(prbs_on[i]),
           .prbs_error_o(prbs_error[i]),
           .prbs_valid_o(prbs_valid[i])
       );

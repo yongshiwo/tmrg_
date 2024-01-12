@@ -78,15 +78,63 @@ addrmap sc_lec {
 
     reg {
         field {
-            desc = "Selects a bundle of two data groups (24 input links per group) that is sent to a high speed channel: 0 - groups 1,0; 1 - groups 3,2; 2 - groups 5,4; 3 - no data";
-        } prbs_rst[6] = 6'd0;
-        field {
-            desc = "Selects a bundle of two data groups (24 input links per group) that is sent to a high speed channel: 0 - groups 1,0; 1 - groups 3,2; 2 - groups 5,4; 3 - no data";
-        } prbs_on[6] = 6'd0;
-        field {
-            desc = "Selects a bundle of two data groups (24 input links per group) that is sent to a high speed channel: 0 - groups 1,0; 1 - groups 3,2; 2 - groups 5,4; 3 - no data";
+            desc = "The binary value of the prbs_cnt defines how many sequences are registered to specify if the prbs check was successful";
         } prbs_cnt[4] = 4'hF;
     } prbs_cfg;
+
+    reg {
+        field {
+            desc = "Turns on prbs check in corresponding channels";
+        } prbs_on[16] = 16'd0;
+    } prbs_144_129_cfg;
+
+    reg {
+        field {
+            desc = "Turns on prbs check in corresponding channels";
+        } prbs_on[16] = 16'd0;
+    } prbs_128_113_cfg;
+
+    reg {
+        field {
+            desc = "Turns on prbs check in corresponding channels";
+        } prbs_on[16] = 16'd0;
+    } prbs_112_97_cfg;
+
+    reg {
+        field {
+            desc = "Turns on prbs check in corresponding channels";
+        } prbs_on[16] = 16'd0;
+    } prbs_96_81_cfg;
+
+    reg {
+        field {
+            desc = "Turns on prbs check in corresponding channels";
+        } prbs_on[16] = 16'd0;
+    } prbs_80_65_cfg;
+
+    reg {
+        field {
+            desc = "Turns on prbs check in corresponding channels";
+        } prbs_on[16] = 16'd0;
+    } prbs_64_49_cfg;
+
+    reg {
+        field {
+            desc = "Turns on prbs check in corresponding channels";
+        } prbs_on[16] = 16'd0;
+    } prbs_48_33_cfg;
+
+    reg {
+        field {
+            desc = "Turns on prbs check in corresponding channels";
+        } prbs_on[16] = 16'd0;
+    } prbs_32_17_cfg;
+
+    reg {
+        field {
+            desc = "Turns on prbs check in corresponding channels";
+        } prbs_on[16] = 16'd0;
+    } prbs_16_1_cfg;
 
     reg {
         field {

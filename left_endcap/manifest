@@ -26,9 +26,6 @@ rtl_files = [
     "rtl/data_router.v",
     "rtl/data_router_sbb_rate.v",
     "rtl/data_router_serializer_rate.v",
-    "rtl/powerup_manager.v",
-    "rtl/timeout_manager.v",
-    "rtl/watchdog.v",
     "rtl/clock_manager.v",
     "rtl/sc_srv_wrapper.v",
 ]
