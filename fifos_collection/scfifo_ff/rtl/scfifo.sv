@@ -5,7 +5,7 @@
 // File          : scfifo.sv
 // Author        :
 // Created       :
-// Last modified : 12.01.2024
+// Last modified : 14.01.2024
 //=============================================================================
 // History       : This is an attempt to triplicate FIFO
 //=============================================================================
@@ -45,6 +45,7 @@ module scfifo #(
 logic [$clog2(FIFO_DEPTH):0] status_cnt;
 logic [$clog2(FIFO_DEPTH)-1:0] rd_pointer;
 logic [$clog2(FIFO_DEPTH)-1:0] wr_pointer;
+logic init_wr,init_rd;
 
 //=============================================================================
 //                              Combinational logic
@@ -52,8 +53,10 @@ logic [$clog2(FIFO_DEPTH)-1:0] wr_pointer;
 
 assign empty = &(~status_cnt);
 assign afull = (status_cnt >= AFULL_CNT);
-assign full = (status_cnt == FIFO_DEPTH);
-assign error = (read_en && (status_cnt == {($clog2(FIFO_DEPTH)+1){1'b0}})) || (write_en && (status_cnt == FIFO_DEPTH));
+assign full = (status_cnt == (FIFO_DEPTH));
+assign error = (read_en && (status_cnt == {($clog2(FIFO_DEPTH)+1){1'b0}})) || (write_en && (status_cnt == (FIFO_DEPTH)));
+assign init_wr = (!error && (wr_pointer == (FIFO_DEPTH-1))?1'b1:1'b0);
+assign init_rd = (!error && (rd_pointer == (FIFO_DEPTH-1))?1'b1:1'b0);
 
 //=============================================================================
 //                              Internal Modules
@@ -70,7 +73,7 @@ read_ptr(
   .rst(rst_i),
   .down(1'b0),
   .up(read_en && !error),
-  .init_reg(!error && full),
+  .init_reg(init_rd),
   .set_value('0),
 
   // Outputs
@@ -88,7 +91,7 @@ write_ptr(
   .rst(rst_i),
   .down(1'b0),
   .up(write_en && !error),
-  .init_reg(empty && !error),
+  .init_reg(init_wr),
   .set_value('0),
 
   // Outputs

@@ -184,15 +184,15 @@ always @(posedge clk) begin
  end
  else begin
   if (write_cnt < (depth)) begin
-    write_en = 1;
-    read_en = 0;
+     write_en = 1;
+     read_en = 0;
   end
   else begin
-    write_en = 0;
-    read_en  = 1;
+     write_en = 0;
+     read_en  = 1;
     if (emptyA) begin
-    read_en = 0;
-    write_en = 1;
+     read_en = 0;
+     write_en = 1;
     end
   end
  end
@@ -201,7 +201,8 @@ end
 //write data to the FIFO
 always @(posedge clk) begin
  if (rst_i) begin
-   data_in = {bitwidth{1'b0}};
+   //data_in = {bitwidth{1'b0}};
+   data_in = data[0];
    write_cnt = 0;
  end
  else begin
@@ -225,7 +226,7 @@ always @(posedge clk) begin
   end
   else begin
     if (read_en && !emptyA && !write_en) begin
-      if (read_cnt < (depth -1)) begin
+      if (read_cnt < (depth-1)) begin
         read_cnt = read_cnt + 1;
         data_OUT[read_cnt] = data_outA;
       end
@@ -243,23 +244,21 @@ end
 //write ebable signal should be low when full flag is high
 property wr_full;
    @(posedge clk) disable iff (rst_i || errorA)
-   //not(full && write_en);
    fullA |=> ##1 !write_en;
 endproperty
 wr_full_1: assert property(wr_full) else $error("Assertion failed - FIFO is full; cannot be written");
 
-//write ebable signal should be low when full flag is high
+//read ebable signal should be low when empty flag is high
 property rd_empty;
    @(negedge clk) disable iff (rst_i)
-   //not(read_en && empty);
    emptyA |=> ##1 !read_en;
 endproperty
 rd_empty_1: assert property(rd_empty) else $error("Assertion failed - FIFO is empty; cannot be read");
 
 //check output
 property data_out_ver;
-   @(posedge clk) disable iff (rst_i || emptyA || !read_en || (read_cnt<=1) || (read_cnt >= (depth -1)))
-   not(data_OUT[read_cnt] !== data[read_cnt]);
+   @(posedge clk) disable iff (rst_i || emptyA || !read_en || (read_cnt >= (depth)))
+   not(data_OUT[read_cnt] != data[read_cnt]);
 endproperty
 data_out_ver_1: assert property(data_out_ver) else $error("Assertion failed - Output data at position %d do not match the input ones data OUT = %h while data = %h",read_cnt,data_OUT[read_cnt],data[read_cnt]);
 
@@ -267,7 +266,7 @@ data_out_ver_1: assert property(data_out_ver) else $error("Assertion failed - Ou
 `ifdef TMR
 property rd_pointer_ver;
    @(negedge clk)
-    not(tb_scfifo.dut.rd_pointerA > depth);
+    not(tb_scfifo.dut.rd_pointerA > (depth));
 
 endproperty
 rd_pointer_ver_1: assert property(rd_pointer_ver) else $error("Assertion failed - Read pointer %d exceeds the FIFO depth %d",tb_scfifo.dut.rd_pointerA,depth);
@@ -275,7 +274,7 @@ rd_pointer_ver_1: assert property(rd_pointer_ver) else $error("Assertion failed 
 `else
 property rd_pointer_ver2;
    @(negedge clk)
-    not(tb_scfifo.dut.rd_pointer > depth);
+    not(tb_scfifo.dut.rd_pointer > (depth));
 
 endproperty
 rd_pointer_ver_2: assert property(rd_pointer_ver2) else $error("Assertion failed - Read pointer %d exceeds the FIFO depth %d",tb_scfifo.dut.rd_pointer,depth);
@@ -285,7 +284,7 @@ rd_pointer_ver_2: assert property(rd_pointer_ver2) else $error("Assertion failed
 `ifdef TMR
 property wr_pointer_ver;
    @(negedge clk)
-    not(tb_scfifo.dut.wr_pointerA > depth);
+    not(tb_scfifo.dut.wr_pointerA > (depth));
 
 endproperty
 wr_pointer_ver_1: assert property(wr_pointer_ver) else $error("Assertion failed - Write pointer (%d) exceeds the FIFO depth %d",tb_scfifo.dut.wr_pointerA,depth);
@@ -293,7 +292,7 @@ wr_pointer_ver_1: assert property(wr_pointer_ver) else $error("Assertion failed 
 `else
 property wr_pointer_ver2;
    @(negedge clk)
-    not(tb_scfifo.dut.wr_pointer > depth);
+    not(tb_scfifo.dut.wr_pointer > (depth));
 
 endproperty
 wr_pointer_ver_2: assert property(wr_pointer_ver2) else $error("Assertion failed - Write pointer (%d) exceeds the FIFO depth %d",tb_scfifo.dut.wr_pointer,depth);
