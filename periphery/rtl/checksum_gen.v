@@ -56,11 +56,11 @@ module checksum_gen (
   // Combinatorial logic to either reset, add new checksum or keep the previous
   always @* begin
     if (!clear_checksum_i) begin
-      assign checksum_next = 8'b00000000;
+      checksum_next = 8'b00000000;
     end else if (load_xor_i) begin
-      assign checksum_next = checksum ^ checksum_xor_new;
+      checksum_next = checksum ^ checksum_xor_new;
     end else begin
-      assign checksum_next = checksum;
+      checksum_next = checksum;
     end
   end
 
