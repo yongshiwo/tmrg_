@@ -12,14 +12,7 @@ use("tmrg")
 use("sim")
 
 for lib_name, lib_suffix in [
-    ["STD_13T_DFM_1P2V_LVT", ""], # default lib
-    ["CERN_STD_8T_1P2V_LVT", "_8T"],
-    ["TPS65ISC_STD_12T_1P2V_LVT", "_LVT_12T"],
-    ["TPS65ISC_STD_12T_1P2V_SLVT", "_SLVT_12T"],
-    ["tps65isc_std_13t_lvt", "_LVT_13T"],
-    ["tps65isc_std_13t_slvt", "_SLVT_13T"],
-    ["STD_13T_DFM_1P2V_LVT", "_DFM_13T"],
-    ["tps65fs390isc", "_22T_33V"]
+    ["STD_13T_DFM_1P2V_LVT", ""] # default lib
 ]:
     target(
         name="scfifo_ff" + lib_suffix,
