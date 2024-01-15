@@ -16,7 +16,6 @@ state1_t miaoVoted = miao;
 
 state2_t ciao;
 cane_t ciao2;
-//state2_t ciaoVoted = ciao;
 
 state1_t viao = miaoVoted;
 
