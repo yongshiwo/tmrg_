@@ -54,6 +54,7 @@ set LOAD=0
 set CDSSYMLINK=0
 set CLUSTER=""
 set TOOLS_EUROP_VERSION=""
+set METAL_STACK="6M2Y"
 
 set UPDATE_TMRG_GITSUBTREE=0
 set UPDATE_TMAKE_GITSUBTREE=0
@@ -251,7 +252,7 @@ if ( $LOAD ) then
     echo "[info] Loading tools ..."
     deactivate || true
     source venv/bin/activate.csh
-    cd tools/tpsco65isc_base && source ${CLUSTER}.modules.europractice.${TOOLS_EUROP_VERSION}.csh && source tpsco65isc.variables.csh
+    cd tools/tpsco65isc_base && source ${CLUSTER}.modules.europractice.${TOOLS_EUROP_VERSION}.csh && source tpsco65isc.variables.csh ${METAL_STACK}
     cd $root_dir
 endif
 
