@@ -24,8 +24,8 @@
 module periphery #(
     parameter NrOfRrus           = 4,
     parameter FifoDepth          = 160,
-    parameter NumberOfCols       = 32,
-    parameter NumberOfRows       = 427,
+    parameter NumberOfCols       = 156,
+    parameter NumberOfRows       = 444,
     parameter NumberOfDoubleCols = NumberOfCols / 2,
     parameter DColRowAddrBitW    = $clog2(NumberOfRows) + 1,
     parameter SColRowAddrBitW    = $clog2(NumberOfRows)
@@ -251,15 +251,8 @@ module periphery #(
   );
 
   // ////////////////////////////////////////////////////////////////
-  // matrix controller block
-  // it controls the PULSE_EN, MASK, etc
-  matrix_controller #(
-      .NumberOfDoubleCols(NumberOfDoubleCols),
-      .NumberOfRows(NumberOfRows)
-  ) matrix_controller_inst (
-      .clk(clk_40Mbase),
-      .rst(rst)
-  );
+  // double column configuration connections
+  // to be done with https://gitlab.cern.ch/mosaix/mosaix_rtl/-/issues/124
 
   // ////////////////////////////////////////////////////////////////
   // ubias from endpoint
