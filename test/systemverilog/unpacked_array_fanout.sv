@@ -31,7 +31,7 @@ module mymod #(parameter M=2)(
   end
 
 /*
-  // System verilog not complient assignments of unpacked wires
+  // System verilog not compliant assignments of unpacked wires
   // this code is commented by default as both tools used for tmrg CI
   // (iverilog/veriable) do not like this syntax
 
