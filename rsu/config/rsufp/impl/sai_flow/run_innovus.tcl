@@ -57,6 +57,10 @@ set per_bot_h $pads_h
 set per_top_h 102.8
 set per_h [expr $per_top_h + $per_bot_h]
 
+set dpads_w [expr 2*$pads_w + $power_switches_w]
+set dpads_h $pads_h
+
+
 set iso_mat_per_h 15
 set iso_ubi_mat_h 5
 
@@ -94,124 +98,115 @@ create_floorplan -core_margins_by die -site $floorplan_site -die_size \
 
 # Delete all rows
 split_row -area "0 0 $rsu_w $mosaix_h"
-return
+
+# ####################################################################################
+# 1st Phase: add everything as black boxes
 
 # Create black boxes
-create_blackbox -cell unit_bias_wrapper         -size $unit_bias_w      $unit_bias_h      -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 }
-create_blackbox -cell pixel_matrix_wrapper      -size $pixel_matrix_w   $pixel_matrix_h   -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 }
-create_blackbox -cell power_switches_wrapper    -size $power_switches_w $power_switches_h -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 }
-create_blackbox -cell peripheryTMR              -size $per_w            $per_h            -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 }
-create_blackbox -cell tile_aux_pads_psub        -size $pads_w           $pads_h           -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 4 5 6 7}
-create_blackbox -cell tile_aux_pads_gsrv        -size [expr 2*$pads_w]  $pads_h           -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 4 5 6 7}
-create_blackbox -cell tile_aux_pads_gdmn        -size $pads_w           $pads_h           -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 4 5 6 7}
-create_blackbox -cell services_nodeTMR          -size $services_node_w  $services_node_w  -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 }
-#create_blackbox -cell iso_ubias_matrix          -size $iso_ubi_mat_w    $iso_ubi_mat_h    -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 }
-#create_blackbox -cell iso_matrix_periphery      -size $iso_mat_per_w    $iso_mat_per_h    -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 }
-
-# Add real instances
-# /eda/cadence/2021-22/RHELx86/INNOVUS_21.11.000/doc/TCRcom/create_inst.html
-create_inst -name sbb_buffer_wrapper_inst_0 -parent ${design_name} -base_cell stiched_backbone -location "0               [expr ${mosaix_h}/2]"           -orient {mx}
-create_inst -name sbb_buffer_wrapper_inst_1 -parent ${design_name} -base_cell stiched_backbone -location "[expr $rsu_w/2] [expr ${mosaix_h}/2]"           -orient {mx}
-create_inst -name sbb_buffer_wrapper_inst_2 -parent ${design_name} -base_cell stiched_backbone -location "0               [expr $per_h + $iso_mat_per_h]" -orient {r0}
-create_inst -name sbb_buffer_wrapper_inst_3 -parent ${design_name} -base_cell stiched_backbone -location "[expr $rsu_w/2] [expr $per_h + $iso_mat_per_h]" -orient {r0}
-
-create_inst -name mosaix_ubias_matrix_iso_inst -parent ${design_name}/sensor_tile_inst_0 -base_cell mosaix_ubias_matrix_iso -location "0  [expr ${mosaix_h}/2]" -orient {mx}
-create_inst -name mosaix_ubias_matrix_iso_inst -parent ${design_name}/sensor_tile_inst_1 -base_cell mosaix_ubias_matrix_iso -location "0  [expr ${mosaix_h}/2]" -orient {mx}
-create_inst -name mosaix_ubias_matrix_iso_inst -parent ${design_name}/sensor_tile_inst_2 -base_cell mosaix_ubias_matrix_iso -location "0  [expr ${mosaix_h}/2]" -orient {r0}
-create_inst -name mosaix_ubias_matrix_iso_inst -parent ${design_name}/sensor_tile_inst_3 -base_cell mosaix_ubias_matrix_iso -location "0  [expr ${mosaix_h}/2]" -orient {r0}
-
-create_inst -name mosaix_ubias_matrix_iso_inst -parent ${design_name}/sensor_tile_inst_0 -base_cell mosaix_matrix_per_iso -location "0  [expr ${mosaix_h}/2]" -orient {mx}
-create_inst -name mosaix_ubias_matrix_iso_inst -parent ${design_name}/sensor_tile_inst_1 -base_cell mosaix_matrix_per_iso -location "0  [expr ${mosaix_h}/2]" -orient {mx}
-create_inst -name mosaix_ubias_matrix_iso_inst -parent ${design_name}/sensor_tile_inst_2 -base_cell mosaix_matrix_per_iso -location "0  [expr ${mosaix_h}/2]" -orient {r0}
-create_inst -name mosaix_ubias_matrix_iso_inst -parent ${design_name}/sensor_tile_inst_3 -base_cell mosaix_matrix_per_iso -location "0  [expr ${mosaix_h}/2]" -orient {r0}
+create_blackbox -cell sbb_buffer_wrapper      -size $sbb_wrapper_w    $sbb_wrapper_h    -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 }
+create_blackbox -cell services_nodeTMR        -size $services_node_w  $services_node_w  -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 }
+create_blackbox -cell tile_aux_pads_psub      -size $pads_w           $pads_h           -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 4 5 6 7}
+create_blackbox -cell tile_aux_pads_srvd      -size $pads_w           $pads_h           -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 4 5 6 7}
+create_blackbox -cell tile_aux_pads_glod      -size $dpads_w          $dpads_h          -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 4 5 6 7}
+create_blackbox -cell unit_bias_wrapper       -size $unit_bias_w      $unit_bias_h      -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 }
+create_blackbox -cell pixel_matrix_wrapper    -size $pixel_matrix_w   $pixel_matrix_h   -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 }
+create_blackbox -cell power_switches_wrapper  -size $power_switches_w $power_switches_h -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 }
+create_blackbox -cell peripheryTMR            -size $per_w            $per_h            -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 2 3 }
+create_blackbox -cell mosaix_ubias_matrix_iso -size $iso_ubi_mat_w    $iso_ubi_mat_h    -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 }
+create_blackbox -cell mosaix_matrix_per_iso   -size $iso_mat_per_w    $iso_mat_per_h    -core_spacing 0.0 0.0 0.0 0.0 -reserved_layer { 1 }
 
 # Place created blackboxes
 # /eda/cadence/2021-22/RHELx86/INNOVUS_21.11.000/doc/TCRcom/place_inst.html
 
+place_inst inst:${design_name}/sbb_buffer_wrapper_inst_0 "0               [expr ${mosaix_h}/2]" mx
+place_inst inst:${design_name}/sbb_buffer_wrapper_inst_1 "[expr $rsu_w/2] [expr ${mosaix_h}/2]" mx
+place_inst inst:${design_name}/sbb_buffer_wrapper_inst_2 "0               [expr $per_h + $iso_mat_per_h]" r0
+place_inst inst:${design_name}/sbb_buffer_wrapper_inst_3 "[expr $rsu_w/2] [expr $per_h + $iso_mat_per_h]" r0
+
+place_inst inst:${design_name}/services_node_inst_0 "0               [expr ${mosaix_h}/2 + $sbb_wrapper_h]" mx
+place_inst inst:${design_name}/services_node_inst_1 "[expr $rsu_w/2] [expr ${mosaix_h}/2 + $sbb_wrapper_h]" mx
+place_inst inst:${design_name}/services_node_inst_2 "0               [expr $per_h + $iso_mat_per_h]" r0
+place_inst inst:${design_name}/services_node_inst_3 "[expr $rsu_w/2] [expr $per_h + $iso_mat_per_h]" r0
 
 ## tiles 0 - 2
 for {set i 0} {$i<3} {incr i} {
     set sensor_tile_offset [expr $sbb_wrapper_w + ${i}*${tile_w}]
     set tile_id [expr 0+$i]
-    place_inst inst:${design_name}/tile_${tile_id}/power_switches_wrapper_inst "[expr $sensor_tile_offset + $pixel_matrix_w] [expr $mosaix_h/2 + $unit_bias_h + $iso_ubi_mat_h]" mx
-    place_inst inst:${design_name}/tile_${tile_id}/pixel_matrix_wrapper_inst   "[expr $sensor_tile_offset] [expr $mosaix_h/2 + $unit_bias_h + $iso_ubi_mat_h]" mx
-    place_inst inst:${design_name}/tile_${tile_id}/unit_bias_wrapper_inst      "[expr $sensor_tile_offset] [expr $mosaix_h/2]" mx
-    place_inst inst:${design_name}/tile_${tile_id}/iso_ubias_matrix_inst       "[expr $sensor_tile_offset] [expr $mosaix_h/2 + $unit_bias_h]" mx
-    place_inst inst:${design_name}/tile_${tile_id}/iso_matrix_periphery_inst   "[expr $sensor_tile_offset] [expr $mosaix_h/2 + $unit_bias_h + $iso_ubi_mat_h + $pixel_matrix_h]" mx
-    place_inst inst:${design_name}/tile_${tile_id}/periphery_inst              "[expr $sensor_tile_offset] [expr $mosaix_h/2 + $unit_bias_h + $iso_ubi_mat_h + $pixel_matrix_h + $iso_mat_per_h]" mx
-}
-
-
-# Place all macros accordingly
-
-# tiles
-for {set i 0} {$i<6} {incr i} {
-    set_db inst:${design_name}/tile_${i}/power_switches_wrapper_inst .orient mx
-    set_db inst:${design_name}/tile_${i}/pixel_matrix_wrapper_inst   .orient mx
-    set_db inst:${design_name}/tile_${i}/periphery_inst              .orient mx
-    set_db inst:${design_name}/tile_${i}/unit_bias_wrapper_inst      .orient mx
-    set_db inst:${design_name}/tile_${i}/iso_ubias_matrix_inst       .orient mx
-    set_db inst:${design_name}/tile_${i}/iso_matrix_periphery_inst   .orient mx
-}
-
-## tiles 0 - 2
-for {set i 0} {$i<3} {incr i} {
-    set sensor_tile_offset [expr $sbb_wrapper_w + ${i}*${tile_w}]
-    set tile_id [expr 0+$i]
-    set_db inst:${design_name}/tile_${tile_id}/power_switches_wrapper_inst .location "[expr $sensor_tile_offset + $pixel_matrix_w] [expr $mosaix_h/2 + $unit_bias_h + $iso_ubi_mat_h]"
-    set_db inst:${design_name}/tile_${tile_id}/pixel_matrix_wrapper_inst   .location "[expr $sensor_tile_offset] [expr $mosaix_h/2 + $unit_bias_h + $iso_ubi_mat_h]"
-    set_db inst:${design_name}/tile_${tile_id}/unit_bias_wrapper_inst      .location "[expr $sensor_tile_offset] [expr $mosaix_h/2]"
-    set_db inst:${design_name}/tile_${tile_id}/iso_ubias_matrix_inst       .location "[expr $sensor_tile_offset] [expr $mosaix_h/2 + $unit_bias_h]"
-    set_db inst:${design_name}/tile_${tile_id}/iso_matrix_periphery_inst   .location "[expr $sensor_tile_offset] [expr $mosaix_h/2 + $unit_bias_h + $iso_ubi_mat_h + $pixel_matrix_h]"
-    set_db inst:${design_name}/tile_${tile_id}/periphery_inst              .location "[expr $sensor_tile_offset] [expr $mosaix_h/2 + $unit_bias_h + $iso_ubi_mat_h + $pixel_matrix_h + $iso_mat_per_h]"
+    place_inst inst:${design_name}/sensor_tile_inst_${tile_id}/power_switches_wrapper_inst  "[expr $sensor_tile_offset + $pixel_matrix_w] [expr $mosaix_h/2 + $unit_bias_h + $iso_ubi_mat_h]" mx
+    place_inst inst:${design_name}/sensor_tile_inst_${tile_id}/pixel_matrix_wrapper_inst    "[expr $sensor_tile_offset] [expr $mosaix_h/2 + $unit_bias_h + $iso_ubi_mat_h]" mx
+    place_inst inst:${design_name}/sensor_tile_inst_${tile_id}/unit_bias_wrapper_inst       "[expr $sensor_tile_offset] [expr $mosaix_h/2]" mx
+    place_inst inst:${design_name}/sensor_tile_inst_${tile_id}/mosaix_ubias_matrix_iso_inst "[expr $sensor_tile_offset] [expr $mosaix_h/2 + $unit_bias_h]" mx
+    place_inst inst:${design_name}/sensor_tile_inst_${tile_id}/mosaix_matrix_per_iso_inst   "[expr $sensor_tile_offset] [expr $mosaix_h/2 + $unit_bias_h + $iso_ubi_mat_h + $pixel_matrix_h]" mx
+    place_inst inst:${design_name}/sensor_tile_inst_${tile_id}/periphery_inst               "[expr $sensor_tile_offset] [expr $mosaix_h/2 + $unit_bias_h + $iso_ubi_mat_h + $pixel_matrix_h + $iso_mat_per_h]" mx
 }
 
 ## tiles 3 - 5
 for {set i 0} {$i<3} {incr i} {
     set sensor_tile_offset [expr $rsu_w/2 + $sbb_wrapper_w + ${i}*${tile_w}]
     set tile_id [expr 3+$i]
-    set_db inst:${design_name}/tile_${tile_id}/power_switches_wrapper_inst .location "[expr $sensor_tile_offset + $pixel_matrix_w] [expr $mosaix_h/2 + $unit_bias_h + $iso_ubi_mat_h]"
-    set_db inst:${design_name}/tile_${tile_id}/pixel_matrix_wrapper_inst   .location "[expr $sensor_tile_offset] [expr $mosaix_h/2 + $unit_bias_h + $iso_ubi_mat_h]"
-    set_db inst:${design_name}/tile_${tile_id}/unit_bias_wrapper_inst      .location "[expr $sensor_tile_offset] [expr $mosaix_h/2]"
-    set_db inst:${design_name}/tile_${tile_id}/iso_ubias_matrix_inst       .location "[expr $sensor_tile_offset] [expr $mosaix_h/2 + $unit_bias_h]"
-    set_db inst:${design_name}/tile_${tile_id}/iso_matrix_periphery_inst   .location "[expr $sensor_tile_offset] [expr $mosaix_h/2 + $unit_bias_h + $iso_ubi_mat_h + $pixel_matrix_h]"
-    set_db inst:${design_name}/tile_${tile_id}/periphery_inst              .location "[expr $sensor_tile_offset] [expr $mosaix_h/2 + $unit_bias_h + $iso_ubi_mat_h + $pixel_matrix_h + $iso_mat_per_h]"
+    place_inst inst:${design_name}/sensor_tile_inst_${tile_id}/power_switches_wrapper_inst  "[expr $sensor_tile_offset + $pixel_matrix_w] [expr $mosaix_h/2 + $unit_bias_h + $iso_ubi_mat_h]" mx
+    place_inst inst:${design_name}/sensor_tile_inst_${tile_id}/pixel_matrix_wrapper_inst    "[expr $sensor_tile_offset] [expr $mosaix_h/2 + $unit_bias_h + $iso_ubi_mat_h]" mx
+    place_inst inst:${design_name}/sensor_tile_inst_${tile_id}/unit_bias_wrapper_inst       "[expr $sensor_tile_offset] [expr $mosaix_h/2]" mx
+    place_inst inst:${design_name}/sensor_tile_inst_${tile_id}/mosaix_ubias_matrix_iso_inst "[expr $sensor_tile_offset] [expr $mosaix_h/2 + $unit_bias_h]" mx
+    place_inst inst:${design_name}/sensor_tile_inst_${tile_id}/mosaix_matrix_per_iso_inst   "[expr $sensor_tile_offset] [expr $mosaix_h/2 + $unit_bias_h + $iso_ubi_mat_h + $pixel_matrix_h]" mx
+    place_inst inst:${design_name}/sensor_tile_inst_${tile_id}/periphery_inst               "[expr $sensor_tile_offset] [expr $mosaix_h/2 + $unit_bias_h + $iso_ubi_mat_h + $pixel_matrix_h + $iso_mat_per_h]" mx
 }
 
 ## tiles 6 - 8
 for {set i 0} {$i<3} {incr i} {
     set sensor_tile_offset [expr $sbb_wrapper_w + ${i}*${tile_w}]
     set tile_id [expr 6+$i]
-    set_db inst:${design_name}/tile_${tile_id}/power_switches_wrapper_inst .location "[expr $sensor_tile_offset + $pixel_matrix_w] [expr $per_h + $iso_mat_per_h]"
-    set_db inst:${design_name}/tile_${tile_id}/pixel_matrix_wrapper_inst   .location "[expr $sensor_tile_offset] [expr $per_h + $iso_mat_per_h]"
-    set_db inst:${design_name}/tile_${tile_id}/unit_bias_wrapper_inst      .location "[expr $sensor_tile_offset] [expr $mosaix_h/2 - $unit_bias_h]"
-    set_db inst:${design_name}/tile_${tile_id}/iso_ubias_matrix_inst       .location "[expr $sensor_tile_offset] [expr $mosaix_h/2 - $unit_bias_h - $iso_ubi_mat_h]"
-    set_db inst:${design_name}/tile_${tile_id}/iso_matrix_periphery_inst   .location "[expr $sensor_tile_offset] [expr $per_h]"
-    set_db inst:${design_name}/tile_${tile_id}/periphery_inst              .location "[expr $sensor_tile_offset] 0"
+    place_inst inst:${design_name}/sensor_tile_inst_${tile_id}/power_switches_wrapper_inst  "[expr $sensor_tile_offset + $pixel_matrix_w] [expr $per_h + $iso_mat_per_h]" r0
+    place_inst inst:${design_name}/sensor_tile_inst_${tile_id}/pixel_matrix_wrapper_inst    "[expr $sensor_tile_offset] [expr $per_h + $iso_mat_per_h]" r0
+    place_inst inst:${design_name}/sensor_tile_inst_${tile_id}/unit_bias_wrapper_inst       "[expr $sensor_tile_offset] [expr $mosaix_h/2 - $unit_bias_h]" r0
+    place_inst inst:${design_name}/sensor_tile_inst_${tile_id}/mosaix_ubias_matrix_iso_inst "[expr $sensor_tile_offset] [expr $mosaix_h/2 - $unit_bias_h - $iso_ubi_mat_h]" r0
+    place_inst inst:${design_name}/sensor_tile_inst_${tile_id}/mosaix_matrix_per_iso_inst   "[expr $sensor_tile_offset] [expr $per_h]" r0
+    place_inst inst:${design_name}/sensor_tile_inst_${tile_id}/periphery_inst               "[expr $sensor_tile_offset] 0" r0
 }
 
 ## tiles 9 - 11
 for {set i 0} {$i<3} {incr i} {
     set sensor_tile_offset [expr $rsu_w/2 + $sbb_wrapper_w + ${i}*${tile_w}]
     set tile_id [expr 9+$i]
-    set_db inst:${design_name}/tile_${tile_id}/power_switches_wrapper_inst .location "[expr $sensor_tile_offset + $pixel_matrix_w] [expr $per_h + $iso_mat_per_h]"
-    set_db inst:${design_name}/tile_${tile_id}/pixel_matrix_wrapper_inst   .location "[expr $sensor_tile_offset] [expr $per_h + $iso_mat_per_h]"
-    set_db inst:${design_name}/tile_${tile_id}/unit_bias_wrapper_inst      .location "[expr $sensor_tile_offset] [expr $mosaix_h/2 - $unit_bias_h]"
-    set_db inst:${design_name}/tile_${tile_id}/iso_ubias_matrix_inst       .location "[expr $sensor_tile_offset] [expr $mosaix_h/2 - $unit_bias_h - $iso_ubi_mat_h]"
-    set_db inst:${design_name}/tile_${tile_id}/iso_matrix_periphery_inst   .location "[expr $sensor_tile_offset] [expr $per_h]"
-    set_db inst:${design_name}/tile_${tile_id}/periphery_inst              .location "[expr $sensor_tile_offset] 0"
+    place_inst inst:${design_name}/sensor_tile_inst_${tile_id}/power_switches_wrapper_inst  "[expr $sensor_tile_offset + $pixel_matrix_w] [expr $per_h + $iso_mat_per_h]" r0
+    place_inst inst:${design_name}/sensor_tile_inst_${tile_id}/pixel_matrix_wrapper_inst    "[expr $sensor_tile_offset] [expr $per_h + $iso_mat_per_h]" r0
+    place_inst inst:${design_name}/sensor_tile_inst_${tile_id}/unit_bias_wrapper_inst       "[expr $sensor_tile_offset] [expr $mosaix_h/2 - $unit_bias_h]" r0
+    place_inst inst:${design_name}/sensor_tile_inst_${tile_id}/mosaix_ubias_matrix_iso_inst "[expr $sensor_tile_offset] [expr $mosaix_h/2 - $unit_bias_h - $iso_ubi_mat_h]" r0
+    place_inst inst:${design_name}/sensor_tile_inst_${tile_id}/mosaix_matrix_per_iso_inst   "[expr $sensor_tile_offset] [expr $per_h]" r0
+    place_inst inst:${design_name}/sensor_tile_inst_${tile_id}/periphery_inst               "[expr $sensor_tile_offset] 0" r0
 }
 
+return
+
 # tile pad placement
-for {set i 0} {$i<3} {incr i} {
-    set_db inst:${design_name}/sensor_tile_aux_pads_gsrvdomain_inst_${i} .orient mx
-    set_db inst:${design_name}/sensor_tile_aux_pads_ganadomain_inst_${i} .orient mx
-    set_db inst:${design_name}/sensor_tile_aux_pads_gdigdomain_inst_${i} .orient mx
-    set_db inst:${design_name}/sensor_tile_aux_pads_psubdomain_inst_${i} .orient mx
-}
-for {set i 0} {$i<3} {incr i} {
+#psub domain
+place_inst inst:${design_name}/tile_aux_pads_psub_inst_0 "[get_db inst:${design_name}/sensor_tile_inst_0/periphery_inst .location.x] [expr $mosaix_h - $pads_h]" mx
+place_inst inst:${design_name}/tile_aux_pads_psub_inst_1 "[get_db inst:${design_name}/sensor_tile_inst_3/periphery_inst .location.x] [expr $mosaix_h - $pads_h]" mx
+place_inst inst:${design_name}/tile_aux_pads_psub_inst_2 "[get_db inst:${design_name}/sensor_tile_inst_6/periphery_inst .location.x] 0" r0
+place_inst inst:${design_name}/tile_aux_pads_psub_inst_3 "[get_db inst:${design_name}/sensor_tile_inst_9/periphery_inst .location.x] 0" r0
+
+#srv domain
+place_inst inst:${design_name}/tile_aux_pads_srvd_inst_0 "[expr [get_db inst:${design_name}/sensor_tile_inst_2/periphery_inst .location.x] + $per_w - $pads_w] [expr $mosaix_h - $pads_h]" mx
+place_inst inst:${design_name}/tile_aux_pads_srvd_inst_1 "[expr [get_db inst:${design_name}/sensor_tile_inst_5/periphery_inst .location.x] + $per_w - $pads_w] [expr $mosaix_h - $pads_h]" mx
+place_inst inst:${design_name}/tile_aux_pads_srvd_inst_2 "[expr [get_db inst:${design_name}/sensor_tile_inst_8/periphery_inst .location.x] + $per_w - $pads_w] 0" r0
+place_inst inst:${design_name}/tile_aux_pads_srvd_inst_3 "[expr [get_db inst:${design_name}/sensor_tile_inst_11/periphery_inst .location.x] + $per_w - $pads_w] 0" r0
+
+#global domain
+place_inst inst:${design_name}/tile_aux_pads_glod_inst_0 "[expr [get_db inst:${design_name}/sensor_tile_inst_1/periphery_inst .location.x] - $pads_w - $power_switches_w/2] [expr $mosaix_h - $pads_h]" mx
+place_inst inst:${design_name}/tile_aux_pads_glod_inst_1 "[expr [get_db inst:${design_name}/sensor_tile_inst_2/periphery_inst .location.x] - $pads_w - $power_switches_w/2] [expr $mosaix_h - $pads_h]" mx
+place_inst inst:${design_name}/tile_aux_pads_glod_inst_2 "[expr [get_db inst:${design_name}/sensor_tile_inst_4/periphery_inst .location.x] - $pads_w - $power_switches_w/2] [expr $mosaix_h - $pads_h]" mx
+place_inst inst:${design_name}/tile_aux_pads_glod_inst_3 "[expr [get_db inst:${design_name}/sensor_tile_inst_5/periphery_inst .location.x] - $pads_w - $power_switches_w/2] [expr $mosaix_h - $pads_h]" mx
+place_inst inst:${design_name}/tile_aux_pads_glod_inst_4 "[expr [get_db inst:${design_name}/sensor_tile_inst_7/periphery_inst .location.x] - $pads_w - $power_switches_w/2] 0" r0
+place_inst inst:${design_name}/tile_aux_pads_glod_inst_5 "[expr [get_db inst:${design_name}/sensor_tile_inst_8/periphery_inst .location.x] - $pads_w - $power_switches_w/2] 0" r0
+place_inst inst:${design_name}/tile_aux_pads_glod_inst_6 "[expr [get_db inst:${design_name}/sensor_tile_inst_10/periphery_inst .location.x] - $pads_w - $power_switches_w/2] 0" r0
+place_inst inst:${design_name}/tile_aux_pads_glod_inst_7 "[expr [get_db inst:${design_name}/sensor_tile_inst_11/periphery_inst .location.x] - $pads_w - $power_switches_w/2] 0" r0
+
+
+
+for {set i 0} {$i<2} {incr i} {
     set tile_id [expr 2*$i]
-    set ix [get_db inst:${design_name}/tile_${tile_id}/periphery_inst .location.x]
+
+
     set_db inst:${design_name}/sensor_tile_aux_pads_gsrvdomain_inst_${i} .location "$ix [expr ${mosaix_h} - $pads_h]"
 }
 for {set i 3} {$i<6} {incr i} {
@@ -248,6 +243,26 @@ for {set i 3} {$i<6} {incr i} {
     set tile_id [expr 2*$i + 1]
     set ix [get_db inst:${design_name}/tile_${tile_id}/periphery_inst .location.x]
     set_db inst:${design_name}/sensor_tile_aux_pads_psubdomain_inst_${i} .location "[expr $ix + $tile_w - $pads_w - $power_switches_w]  0"
+}
+
+
+if {0} {
+    # Swap blackboxes with the real instances : Add real instances
+    # /eda/cadence/2021-22/RHELx86/INNOVUS_21.11.000/doc/TCRcom/create_inst.html
+    create_inst -name sbb_buffer_wrapper_inst_0 -parent ${design_name} -base_cell stiched_backbone -location "0               [expr ${mosaix_h}/2]"           -orient {mx}
+    create_inst -name sbb_buffer_wrapper_inst_1 -parent ${design_name} -base_cell stiched_backbone -location "[expr $rsu_w/2] [expr ${mosaix_h}/2]"           -orient {mx}
+    create_inst -name sbb_buffer_wrapper_inst_2 -parent ${design_name} -base_cell stiched_backbone -location "0               [expr $per_h + $iso_mat_per_h]" -orient {r0}
+    create_inst -name sbb_buffer_wrapper_inst_3 -parent ${design_name} -base_cell stiched_backbone -location "[expr $rsu_w/2] [expr $per_h + $iso_mat_per_h]" -orient {r0}
+
+    create_inst -name mosaix_ubias_matrix_iso_inst -parent ${design_name}/sensor_tile_inst_0 -base_cell mosaix_ubias_matrix_iso -location "0  [expr ${mosaix_h}/2]" -orient {mx}
+    create_inst -name mosaix_ubias_matrix_iso_inst -parent ${design_name}/sensor_tile_inst_1 -base_cell mosaix_ubias_matrix_iso -location "0  [expr ${mosaix_h}/2]" -orient {mx}
+    create_inst -name mosaix_ubias_matrix_iso_inst -parent ${design_name}/sensor_tile_inst_2 -base_cell mosaix_ubias_matrix_iso -location "0  [expr ${mosaix_h}/2]" -orient {r0}
+    create_inst -name mosaix_ubias_matrix_iso_inst -parent ${design_name}/sensor_tile_inst_3 -base_cell mosaix_ubias_matrix_iso -location "0  [expr ${mosaix_h}/2]" -orient {r0}
+
+    create_inst -name mosaix_ubias_matrix_iso_inst -parent ${design_name}/sensor_tile_inst_0 -base_cell mosaix_matrix_per_iso -location "0  [expr ${mosaix_h}/2]" -orient {mx}
+    create_inst -name mosaix_ubias_matrix_iso_inst -parent ${design_name}/sensor_tile_inst_1 -base_cell mosaix_matrix_per_iso -location "0  [expr ${mosaix_h}/2]" -orient {mx}
+    create_inst -name mosaix_ubias_matrix_iso_inst -parent ${design_name}/sensor_tile_inst_2 -base_cell mosaix_matrix_per_iso -location "0  [expr ${mosaix_h}/2]" -orient {r0}
+    create_inst -name mosaix_ubias_matrix_iso_inst -parent ${design_name}/sensor_tile_inst_3 -base_cell mosaix_matrix_per_iso -location "0  [expr ${mosaix_h}/2]" -orient {r0}
 }
 
 if {0} {

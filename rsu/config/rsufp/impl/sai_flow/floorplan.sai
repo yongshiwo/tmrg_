@@ -1,6 +1,28 @@
-set_sai_version 1.0
+# /*******************************************************************************
+# **  MOSAIX                                                                     *
+# **  Copyright (C) 2023 MOSAIX design team, CERN                                *
+# **  www.cern.ch/mosaix                                                         *
+# **                                                                             *
+# **  This IP block is free for HEP experiments and other scientific research    *
+# **  purposes. Commercial exploitation of a chip containing the IP is not       *
+# **  permitted.  You can not redistribute the IP without written permission     *
+# **  from the authors. Any modifications of the IP have to be communicated back *
+# **  to the authors. The use of the IP should be acknowledged in publications,  *
+# **  public presentations, user manual, and other documents.                    *
+# **                                                                             *
+# **  This IP is distributed in the hope that it will be useful, but WITHOUT ANY *
+# **  WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS  *
+# **  FOR A PARTICULAR PURPOSE.                                                  *
+# **                                                                             *
+# **                                                                             *
+# **  History:                                                                   *
+# **  2023/12/08 Pedro Leitao    : Created                                       *
+# **                                                                             *
+# **  all RSU instances added as blackboxes                                      *
+# **                                                                             *
+# ********************************************************************************/
 
-# What already exists, will be added via "add_instance" in the run_innovus.tcl script
+set_sai_version 1.0
 
 for {set i 0} {$i<4} {incr i} {
     create_module sbb_buffer_wrapper_inst_${i}   -cell sbb_buffer_wrapper
@@ -14,15 +36,15 @@ for {set i 0} {$i<12} {incr i} {
     create_module sensor_tile_inst_${i}/pixel_matrix_wrapper_inst    -cell pixel_matrix_wrapper
     create_module sensor_tile_inst_${i}/power_switches_wrapper_inst  -cell power_switches_wrapper
     create_module sensor_tile_inst_${i}/periphery_inst               -cell peripheryTMR
-    create_module sensor_tile_inst_${i}/mosaix_ubias_matrix_iso_inst -cell mosaix_ubias_matrix_iso  ;# physical only
-    create_module sensor_tile_inst_${i}/mosaix_matrix_per_iso_inst   -cell mosaix_matrix_per_iso    ;# physical only
+    create_module sensor_tile_inst_${i}/mosaix_ubias_matrix_iso_inst -cell mosaix_ubias_matrix_iso
+    create_module sensor_tile_inst_${i}/mosaix_matrix_per_iso_inst   -cell mosaix_matrix_per_iso
 }
 
 for {set i 0} {$i<4} {incr i} {
     create_module tile_aux_pads_psub_inst_${i} -cell tile_aux_pads_psub
-    create_module tile_aux_pads_gsrv_inst_${i} -cell tile_aux_pads_gsrv
+    create_module tile_aux_pads_srvd_inst_${i} -cell tile_aux_pads_srvd
 }
 
 for {set i 0} {$i<8} {incr i} {
-    create_module tile_aux_pads_gdmn_inst_${i} -cell tile_aux_pads_gdmn
+    create_module tile_aux_pads_glod_inst_${i} -cell tile_aux_pads_glod
 }

@@ -261,33 +261,21 @@ module `RSU_MOD_NAME
   `SRV_NODE(3)
 
   // aux pads ; only power pads
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_psubdomain_inst_0();
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_psubdomain_inst_1();
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_psubdomain_inst_3();
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_psubdomain_inst_4();
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_psubdomain_inst_5();
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_psubdomain_inst_6();
+  tile_aux_pads_psub tile_aux_pads_psub_inst_0();
+  tile_aux_pads_psub tile_aux_pads_psub_inst_1();
+  tile_aux_pads_psub tile_aux_pads_psub_inst_3();
 
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_ganadomain_inst_0();
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_ganadomain_inst_1();
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_ganadomain_inst_3();
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_ganadomain_inst_4();
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_ganadomain_inst_5();
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_ganadomain_inst_6();
+  tile_aux_pads_gsrv tile_aux_pads_gsrv_inst_0();
+  tile_aux_pads_gsrv tile_aux_pads_gsrv_inst_1();
+  tile_aux_pads_gsrv tile_aux_pads_gsrv_inst_3();
 
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_gdigdomain_inst_0();
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_gdigdomain_inst_1();
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_gdigdomain_inst_3();
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_gdigdomain_inst_4();
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_gdigdomain_inst_5();
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_gdigdomain_inst_6();
-
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_gsrvdomain_inst_0();
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_gsrvdomain_inst_1();
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_gsrvdomain_inst_3();
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_gsrvdomain_inst_4();
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_gsrvdomain_inst_5();
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_gsrvdomain_inst_6();
+  tile_aux_pads_glod tile_aux_pads_glod_inst_0();
+  tile_aux_pads_glod tile_aux_pads_glod_inst_1();
+  tile_aux_pads_glod tile_aux_pads_glod_inst_3();
+  tile_aux_pads_glod tile_aux_pads_glod_inst_4();
+  tile_aux_pads_glod tile_aux_pads_glod_inst_5();
+  tile_aux_pads_glod tile_aux_pads_glod_inst_6();
+  tile_aux_pads_glod tile_aux_pads_glod_inst_7();
 
   // wire assignments - sbb 0, inputs
   assign sbb_clk_i_p[0]         = t_sbb_clk_p_i;          // comes from block input
