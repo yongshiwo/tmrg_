@@ -58,8 +58,8 @@ module tru_sm #(
   reg [15:0] tx_data_16b, tx_data_16b_next;  // word to be send through the serializer
   wire [15:0] tx_data_16b_nextVoted = tx_data_16b_next;
 
-  reg [1:0] region_beign_read, region_beign_read_next;  // Regional FIFO currently being read
-  wire [1:0] region_beign_read_nextVoted = region_beign_read_next;
+  reg [1:0] region_being_read, region_being_read_next;  // Regional FIFO currently being read
+  wire [1:0] region_being_read_nextVoted = region_being_read_next;
 
   reg [31:0] sending_integration_window, sending_integration_window_next;
   wire [31:0] sending_integration_window_nextVoted = sending_integration_window_next;
@@ -78,7 +78,7 @@ module tru_sm #(
   reg [NrOfRrus-1:0] fifo_pop;
   reg trigger_fifo_pop;
 
-  wire [1:0] control_bits = rru_fifo_data_17b_i[16+region_beign_read*17-:2];
+  wire [1:0] control_bits = rru_fifo_data_17b_i[16+region_being_read*17-:2];
 
 
   // ///////////////////////////////////////////////////////////////////////////////////////////////
@@ -127,7 +127,7 @@ module tru_sm #(
     fifo_pop = {NrOfRrus{1'b0}};
     tx_data_16b_next = IdleWord;
     region_complete_next = region_complete;
-    region_beign_read_next = region_beign_read;
+    region_being_read_next = region_being_read;
 
     case (sm_state)
       Idle: begin
@@ -165,7 +165,7 @@ module tru_sm #(
               // If not all regions are empty, send a ftile header and move to the first region FIFO
             end else begin
               tx_data_16b_next = {MSBTileHeader, 3'b000, tile_addr_i};  //Reserved bits to be added
-              region_beign_read_next = following_region_to_read;
+              region_being_read_next = following_region_to_read;
               sm_state_next = RegionHeader;
             end
 
@@ -184,14 +184,14 @@ module tru_sm #(
         };
         clear_checksum = 1'b1;
         region_complete_next[following_region_to_read] = 1'b1;
-        region_beign_read_next = following_region_to_read;  // Select the following region to read
+        region_being_read_next = following_region_to_read;  // Select the following region to read
         sm_state_next = Data;
 
       end
 
       Data: begin
         clear_checksum = 1'b1;
-        fifo_pop = {{(NrOfRrus - 1) {1'b0}}, 1'b1} << region_beign_read;
+        fifo_pop = {{(NrOfRrus - 1) {1'b0}}, 1'b1} << region_being_read;
 
         // If we reach the end of the frame information in the region FIFO by reading a '1' in FIFO position [15] of the FIFO
         if (control_bits == 2'b01) begin
@@ -206,14 +206,14 @@ module tru_sm #(
             tx_data_16b_next = {
               MSBRegionHeader, following_region_to_read, sending_integration_window[10:0]
             };
-            region_beign_read_next = following_region_to_read;
+            region_being_read_next = following_region_to_read;
             region_complete_next[following_region_to_read] = 1'b1;
             sm_state_next = Data;
           end
 
           // if the regional FIFO still have pixel hits to be read, read it
         end else begin
-          tx_data_16b_next = {3'd0, rru_fifo_data_17b_i[region_beign_read*17+:15]};
+          tx_data_16b_next = {3'd0, rru_fifo_data_17b_i[region_being_read*17+:15]};
           sm_state_next = Data;
         end
       end
@@ -240,7 +240,7 @@ module tru_sm #(
   always @(posedge clk_i) begin
     if (rst_i) begin
       tx_data_16b <= {16{1'b0}};
-      region_beign_read <= 2'b10;
+      region_being_read <= 2'b10;
       sending_integration_window <= {32{1'b0}};
       region_complete <= {NrOfRrus{1'b0}};
       sm_state <= Idle;
@@ -250,7 +250,7 @@ module tru_sm #(
       //  Load the values of the FSM only when the serializer request a new word
       if (tx_data_load_word_i) begin
         region_complete <= region_complete_nextVoted;
-        region_beign_read <= region_beign_read_nextVoted;
+        region_being_read <= region_being_read_nextVoted;
         sending_integration_window <= sending_integration_window_nextVoted;
         tx_data_16b <= tx_data_16b_nextVoted;
         sm_state <= sm_state_nextVoted;
