@@ -45,7 +45,7 @@ module scfifo #(
 logic [$clog2(FIFO_DEPTH):0] status_cnt;
 logic [$clog2(FIFO_DEPTH)-1:0] rd_pointer;
 logic [$clog2(FIFO_DEPTH)-1:0] wr_pointer;
-logic init_wr,init_rd;
+logic init_wr, init_rd;
 
 //=============================================================================
 //                              Combinational logic
