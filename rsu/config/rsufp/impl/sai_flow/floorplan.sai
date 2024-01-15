@@ -3,8 +3,8 @@ set_sai_version 1.0
 # What already exists, will be added via "add_instance" in the run_innovus.tcl script
 
 for {set i 0} {$i<4} {incr i} {
-    #create_module sbb_buffer_wrapper_inst_${i}  -cell sbb_buffer_wrapper ;# already exists.
-    create_module services_node_inst_${i}       -cell services_nodeTMR
+    create_module sbb_buffer_wrapper_inst_${i}   -cell sbb_buffer_wrapper
+    create_module services_node_inst_${i}        -cell services_nodeTMR
 }
 
 for {set i 0} {$i<12} {incr i} {
@@ -14,12 +14,15 @@ for {set i 0} {$i<12} {incr i} {
     create_module sensor_tile_inst_${i}/pixel_matrix_wrapper_inst    -cell pixel_matrix_wrapper
     create_module sensor_tile_inst_${i}/power_switches_wrapper_inst  -cell power_switches_wrapper
     create_module sensor_tile_inst_${i}/periphery_inst               -cell peripheryTMR
-    #create_module sensor_tile_inst_${i}/mosaix_ubias_matrix_iso_inst -cell mosaix_ubias_matrix_iso ;# already exists.
-    #create_module sensor_tile_inst_${i}/mosaix_matrix_per_iso_inst   -cell mosaix_matrix_per_iso   ;# already exists.
+    create_module sensor_tile_inst_${i}/mosaix_ubias_matrix_iso_inst -cell mosaix_ubias_matrix_iso  ;# physical only
+    create_module sensor_tile_inst_${i}/mosaix_matrix_per_iso_inst   -cell mosaix_matrix_per_iso    ;# physical only
 }
 
-for {set i 0} {$i<6} {incr i} {
+for {set i 0} {$i<4} {incr i} {
     create_module tile_aux_pads_psub_inst_${i} -cell tile_aux_pads_psub
     create_module tile_aux_pads_gsrv_inst_${i} -cell tile_aux_pads_gsrv
+}
+
+for {set i 0} {$i<8} {incr i} {
     create_module tile_aux_pads_gdmn_inst_${i} -cell tile_aux_pads_gdmn
 }
