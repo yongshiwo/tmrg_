@@ -1,13 +1,14 @@
 
 //This is a generated file
 
-  logic [8:0] sc_hsch_address;
-  logic [8:0] sc_hsch_bcast_address;
-  logic sc_hsch_bcast_enable;
-  logic sc_hsch_clk;
-  logic sc_hsch_rst;
-  logic sc_hsch_wr;
-  logic sc_hsch_rd;
+  logic [7:0] sc_lec_hs_channel_endpoint_address;
+  logic [7:0] sc_lec_hs_channel_endpoint_bcast_address;
+  logic       sc_lec_hs_channel_endpoint_bcast_enable;
+  logic [7:0] sc_lec_hs_channel_endpoint_bcast_address_mask;
+  logic       sc_lec_hs_channel_clk;
+  logic       sc_lec_hs_channel_rst;
+  logic       sc_lec_hs_channel_wr;
+  logic       sc_lec_hs_channel_rd;
   logic cfg_rw_uplink_cfg__scrambler_bypass;
   logic cfg_rw_uplink_cfg__scrambler_rst;
   logic cfg_rw_uplink_cfg__fec_bypass;
@@ -37,7 +38,7 @@
   logic [7:0] cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_pll_cfg;
   logic [7:0] cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_dll_cfg;
 
-  sc_hsch_endpoint sc_hsch_endpoint (
+  sc_lec_hs_channel_endpoint sc_lec_hs_channel_endpoint (
     .cfg_rw_uplink_cfg__scrambler_bypass (cfg_rw_uplink_cfg__scrambler_bypass),
     .cfg_rw_uplink_cfg__scrambler_rst (cfg_rw_uplink_cfg__scrambler_rst),
     .cfg_rw_uplink_cfg__fec_bypass (cfg_rw_uplink_cfg__fec_bypass),
@@ -66,11 +67,12 @@
     .cfg_rw_gwt_psi_fsm_part1__cnt_rst_start_pll_cfg (cfg_rw_gwt_psi_fsm_part1__cnt_rst_start_pll_cfg),
     .cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_pll_cfg (cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_pll_cfg),
     .cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_dll_cfg (cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_dll_cfg),
-    .slow_control_address_i       (sc_hsch_address),
-    .slow_control_bcast_address_i (sc_hsch_bcast_address),
-    .slow_control_bcast_enable_i  (sc_hsch_bcast_enable),
-    .slow_control_clk_i           (sc_hsch_clk),
-    .slow_control_rst_i           (sc_hsch_rst),
-    .slow_control_wr_i            (sc_hsch_wr),
-    .slow_control_rd_o            (sc_hsch_rd)
+    .slow_control_endpoint_address_i            (sc_lec_hs_channel_endpoint_address),
+    .slow_control_endpoint_bcast_address_i      (sc_lec_hs_channel_endpoint_bcast_address),
+    .slow_control_endpoint_bcast_enable_i       (sc_lec_hs_channel_endpoint_bcast_enable),
+    .slow_control_endpoint_bcast_address_mask_i (sc_lec_hs_channel_endpoint_bcast_address_mask),
+    .slow_control_clk_i                         (sc_lec_hs_channel_clk),
+    .slow_control_rst_i                         (sc_lec_hs_channel_rst),
+    .slow_control_wr_i                          (sc_lec_hs_channel_wr),
+    .slow_control_rd_o                          (sc_lec_hs_channel_rd)
   );

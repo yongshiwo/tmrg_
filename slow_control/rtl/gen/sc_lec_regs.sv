@@ -31,18 +31,18 @@ module sc_lec_regs (
   input  logic clk_i,
   input  logic rst_i,
   input  logic wen_i,
-  input  logic [6:0] adr_i,
+  input  logic [7:0] adr_i,
   input  logic [15:0] dat_i,
   output logic [15:0] dat_o
 );
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: data_router_10G_mode_mux_cfg address:7'h0
+  // Register: data_router_10G_mode_mux_cfg address:8'h0
   logic reg_data_router_10G_mode_mux_cfg_wen;
   logic [15:0] reg_data_router_10G_mode_mux_cfg_q;
   logic [15:0] reg_data_router_10G_mode_mux_cfg_rst;
 
-  assign reg_data_router_10G_mode_mux_cfg_wen = wen_i & (adr_i == 7'h0);
+  assign reg_data_router_10G_mode_mux_cfg_wen = wen_i & (adr_i == 8'h0);
 
   assign reg_data_router_10G_mode_mux_cfg_rst[1:0] = 2'h0;
   assign reg_data_router_10G_mode_mux_cfg_rst[3:2] = 2'h1;
@@ -72,12 +72,12 @@ module sc_lec_regs (
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: data_router_5G_mode_mux_4_0_cfg address:7'h1
+  // Register: data_router_5G_mode_mux_4_0_cfg address:8'h1
   logic reg_data_router_5G_mode_mux_4_0_cfg_wen;
   logic [14:0] reg_data_router_5G_mode_mux_4_0_cfg_q;
   logic [14:0] reg_data_router_5G_mode_mux_4_0_cfg_rst;
 
-  assign reg_data_router_5G_mode_mux_4_0_cfg_wen = wen_i & (adr_i == 7'h1);
+  assign reg_data_router_5G_mode_mux_4_0_cfg_wen = wen_i & (adr_i == 8'h1);
 
   assign reg_data_router_5G_mode_mux_4_0_cfg_rst[2:0] = 3'h0;
   assign reg_data_router_5G_mode_mux_4_0_cfg_rst[5:3] = 3'h1;
@@ -101,12 +101,12 @@ module sc_lec_regs (
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: data_router_5G_mode_mux_7_5_cfg address:7'h2
+  // Register: data_router_5G_mode_mux_7_5_cfg address:8'h2
   logic reg_data_router_5G_mode_mux_7_5_cfg_wen;
   logic [8:0] reg_data_router_5G_mode_mux_7_5_cfg_q;
   logic [8:0] reg_data_router_5G_mode_mux_7_5_cfg_rst;
 
-  assign reg_data_router_5G_mode_mux_7_5_cfg_wen = wen_i & (adr_i == 7'h2);
+  assign reg_data_router_5G_mode_mux_7_5_cfg_wen = wen_i & (adr_i == 8'h2);
 
   assign reg_data_router_5G_mode_mux_7_5_cfg_rst[2:0] = 3'h5;
   assign reg_data_router_5G_mode_mux_7_5_cfg_rst[5:3] = 3'h7;
@@ -126,12 +126,12 @@ module sc_lec_regs (
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: data_router_cfg address:7'h3
+  // Register: data_router_cfg address:8'h3
   logic reg_data_router_cfg_wen;
   logic [5:0] reg_data_router_cfg_q;
   logic [5:0] reg_data_router_cfg_rst;
 
-  assign reg_data_router_cfg_wen = wen_i & (adr_i == 7'h3);
+  assign reg_data_router_cfg_wen = wen_i & (adr_i == 8'h3);
 
   assign reg_data_router_cfg_rst[0:0] = 1'h0;
   assign reg_data_router_cfg_rst[2:1] = 2'h0;
@@ -153,12 +153,12 @@ module sc_lec_regs (
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: timeout_wdg_cfg address:7'h4
+  // Register: timeout_wdg_cfg address:8'h4
   logic reg_timeout_wdg_cfg_wen;
   logic [15:0] reg_timeout_wdg_cfg_q;
   logic [15:0] reg_timeout_wdg_cfg_rst;
 
-  assign reg_timeout_wdg_cfg_wen = wen_i & (adr_i == 7'h4);
+  assign reg_timeout_wdg_cfg_wen = wen_i & (adr_i == 8'h4);
 
   assign reg_timeout_wdg_cfg_rst[0:0] = 1'h1;
   assign reg_timeout_wdg_cfg_rst[1:1] = 1'h1;
@@ -180,12 +180,12 @@ module sc_lec_regs (
   ////////////////////////////////////////////////////////////////////////////
 
   ////////////////////////////////////////////////////////////////////////////
-  // Register: pum_cfg address:7'h5
+  // Register: pum_cfg address:8'h5
   logic reg_pum_cfg_wen;
   logic [7:0] reg_pum_cfg_q;
   logic [7:0] reg_pum_cfg_rst;
 
-  assign reg_pum_cfg_wen = wen_i & (adr_i == 7'h5);
+  assign reg_pum_cfg_wen = wen_i & (adr_i == 8'h5);
 
   assign reg_pum_cfg_rst[7:0] = 8'ha;
 
@@ -206,12 +206,12 @@ module sc_lec_regs (
   logic [15:0] data_read_mux;
   always @(*)
     case (adr_i)
-      7'h0: data_read_mux = reg_data_router_10G_mode_mux_cfg_q;
-      7'h1: data_read_mux = {1'h0, reg_data_router_5G_mode_mux_4_0_cfg_q};
-      7'h2: data_read_mux = {7'h0, reg_data_router_5G_mode_mux_7_5_cfg_q};
-      7'h3: data_read_mux = {10'h0, reg_data_router_cfg_q};
-      7'h4: data_read_mux = reg_timeout_wdg_cfg_q;
-      7'h5: data_read_mux = {8'h0, reg_pum_cfg_q};
+      8'h0: data_read_mux = reg_data_router_10G_mode_mux_cfg_q;
+      8'h1: data_read_mux = {1'h0, reg_data_router_5G_mode_mux_4_0_cfg_q};
+      8'h2: data_read_mux = {7'h0, reg_data_router_5G_mode_mux_7_5_cfg_q};
+      8'h3: data_read_mux = {10'h0, reg_data_router_cfg_q};
+      8'h4: data_read_mux = reg_timeout_wdg_cfg_q;
+      8'h5: data_read_mux = {8'h0, reg_pum_cfg_q};
       default: data_read_mux = 16'hDEAD;
     endcase
   assign dat_o = data_read_mux;

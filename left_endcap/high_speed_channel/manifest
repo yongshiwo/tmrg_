@@ -22,7 +22,7 @@ target(
              "rtl/high_speed_channel.v",
               ],
     includes=[
-            "sc_hsch_endpoint",
+            "sc_lec_hs_channel_endpoint",
             "lpgbtlink_tx",
             "gwt_psi",
             ],
@@ -39,7 +39,7 @@ try:
                 "rtl/high_speed_channel.v",
                 ],
         includes=[
-                "sc_hsch_endpoint",
+                "sc_lec_hs_channel_endpoint",
                 "lpgbtlink_tx",
                 ],
         libs=[

@@ -1,4 +1,4 @@
-addrmap sc_hsch {
+addrmap sc_lec_hs_channel {
     name = "High speed channel registers on SC bus";
     default sw = rw;
     default hw = r;

@@ -1,4 +1,4 @@
-addrmap sc_data_aggregator {
+addrmap sc_lec_data_aggregator {
     name = "Data aggregator endpoint registers on SC bus";
     default sw = rw;
     default hw = r;
