@@ -76,8 +76,8 @@ module tru #(
 
   // ///////////////////////////////////////////////////////////////////////////////////////////////
   // Trigger fifo wrapper
-  wire trigger_fifo_push_n;
-  wire trigger_fifo_pop_n;
+  wire trigger_fifo_push;
+  wire trigger_fifo_pop;
   wire trigger_fifo_empty;
   wire [31:0] intg_window_read;
 
@@ -88,8 +88,8 @@ module tru #(
       .clk_t_i(clk_base_i),
       .clk_b_i(clk_base_fifo_i),
       .rst_i(rst_i),
-      .push_req_n(trigger_fifo_push_n),
-      .pop_req_n(trigger_fifo_pop_n),
+      .push_req(trigger_fifo_push),
+      .pop_req(trigger_fifo_pop),
       .data_in(cfg_ro_intg_window_counter_i),
       .empty(trigger_fifo_empty),
       .almost_empty(),
@@ -111,7 +111,7 @@ module tru #(
       .rst_i(rst_i),
       .frame_pulse_i(frame_pulse_i),
       .all_rru_available_i(all_rru_available),
-      .trigger_fifo_push_n_o(trigger_fifo_push_n),
+      .trigger_fifo_push_o(trigger_fifo_push),
       .frame_pulse_o(frame_pulse),
       .drop_frame_pulse_o(drop_frame_pulse)
 
@@ -189,7 +189,7 @@ module tru #(
       .trigger_fifo_empty_i(trigger_fifo_empty),
       .intg_window_from_fifo_i(intg_window_read),
       .clear_checksum_o(clear_checksum),
-      .trigger_fifo_pop_n_o(trigger_fifo_pop_n),
+      .trigger_fifo_pop_o(trigger_fifo_pop),
       .fifo_pop_o(fifo_pop),
       .tx_data_16b_o(tx_data_16b)
   );

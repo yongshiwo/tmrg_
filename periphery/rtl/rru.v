@@ -83,8 +83,6 @@ module rru #(
   // regional fifo wrapper
   wire fifo_push;
   wire [16:0] fifo_data_input;
-  assign fifo_pop_n  = ~fifo_pop_i;
-  assign fifo_push_n = ~fifo_push;
 
   fifo_wrapper #(
       .width(17),
@@ -93,8 +91,8 @@ module rru #(
       .clk_t_i(clk_i),
       .clk_b_i(clk_base_fifo_i),
       .rst_i(rst_i),
-      .push_req_n(fifo_push_n),
-      .pop_req_n(fifo_pop_n),
+      .push_req(fifo_push),
+      .pop_req(fifo_pop_i),
       .data_in(fifo_data_input),
       .empty(fifo_empty_o),
       .almost_empty(),

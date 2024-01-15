@@ -43,7 +43,7 @@ module tru_sm #(
     input wire trigger_fifo_empty_i,  // trigger FIFO empty
     input wire [31:0] intg_window_from_fifo_i,  // output data from trigger FIFO to tru_sm
 
-    output wire trigger_fifo_pop_n_o,  // request to pop word from regional FIFO
+    output wire trigger_fifo_pop_o,  // request to pop word from regional FIFO
     output wire [NrOfRrus-1:0] fifo_pop_o,  // request to pop word from trigger FIFO
     output wire clear_checksum_o,  // enable the checksum flip-flops
     output wire [15:0] tx_data_16b_o  // 16 bits data send to serializer
@@ -263,7 +263,7 @@ module tru_sm #(
   // assignation of outputs
   assign clear_checksum_o = clear_checksum;
   assign tx_data_16b_o = tx_data_16b;
-  assign trigger_fifo_pop_n_o = !(trigger_fifo_pop && tx_data_load_word_i);
+  assign trigger_fifo_pop_o = (trigger_fifo_pop && tx_data_load_word_i);
   assign fifo_pop_o = fifo_pop & {NrOfRrus{tx_data_load_word_i}};
 
 endmodule

@@ -32,7 +32,7 @@ module frame_sm (
     input wire rst_i,  // reset
     input wire frame_pulse_i,  // frame pulse
     input wire all_rru_available_i,  // active high, all rrus are available (FIFOs are not full and rru_sm in IDLE state)
-    output wire trigger_fifo_push_n_o,  // push integration counter value in trigger fifo
+    output wire trigger_fifo_push_o,  // push integration counter value in trigger fifo
     output wire frame_pulse_o,  // gated frame pulse to the PE
     output wire drop_frame_pulse_o  // gated general intg clear (drop frame in integration registers)
 
@@ -121,7 +121,7 @@ module frame_sm (
 
   // ///////////////////////////////////////////
   // assignation of outputs
-  assign trigger_fifo_push_n_o = !trigger_fifo_push;
+  assign trigger_fifo_push_o = trigger_fifo_push;
   assign frame_pulse_o = frame_pulse;
   assign drop_frame_pulse_o = drop_frame_pulse;
 
