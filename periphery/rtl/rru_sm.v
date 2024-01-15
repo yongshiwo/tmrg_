@@ -224,16 +224,6 @@ module rru_sm #(
     end
   end
 
-  ////Adding negedge fliplops for ensuring there are not timing violations at the input of the FIFO
-  //always @(negedge clk_i) begin
-  //  if (rst_i) begin
-  //    fifo_data_in_negedge <= {17{1'b0}};
-  //  end else begin
-  //    fifo_data_in_negedge <= fifo_data_in;
-  //  end
-  //end
-
-
   // fifo wrapper
   fifo_wrapper #(
       .width(17),
