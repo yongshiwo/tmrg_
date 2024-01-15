@@ -19,7 +19,7 @@ localparam bitwidth = 22;
 
 // Inputs
 logic clk;
-logic rst_n;
+logic rst_i;
 logic sclr;
 logic [bitwidth-1:0] data_in;
 logic read_en;
@@ -38,7 +38,7 @@ logic error;
 scfifo #(.FIFO_DEPTH (depth), .BIT_WIDTH(bitwidth)) dut(
 // scfifo(
 .clk (clk),
-.rst_n (rst_n),
+.rst_i (rst_i),
 .sclr (sclr),
 .data_in (data_in),
 .read_en (read_en),
@@ -62,10 +62,10 @@ for (i=0; i<depth; i=i+1) begin
   data[i] = $urandom%262143;
 end
  clk = 0;
- rst_n = 0;
+ rst_i = 1;
  sclr  = 1;
  #102 sclr = 0;
-  rst_n = 1;
+  rst_i = 0;
  #150000 $finish;
 end
 
@@ -74,7 +74,7 @@ integer write_cnt,read_cnt;
 
 //enable and disable write and read enable signals
 always @(negedge clk) begin
- if (!rst_n) begin
+ if (rst_i) begin
    read_en = 0;
    write_en = 0;
  end
@@ -96,7 +96,7 @@ end
 
 //write data to the FIFO
 always @(posedge clk) begin
- if (!rst_n) begin
+ if (rst_i) begin
    data_in = 18'b0;
    write_cnt = 0;
  end
@@ -115,7 +115,7 @@ end
 
 //store the output data to an array for verification reasons
 always @(negedge clk) begin
-  if(!rst_n) begin
+  if(rst_i) begin
     read_cnt = 0;
   end
   else begin
@@ -137,7 +137,7 @@ end
 
 //write ebable signal should be low when full flag is high
 property wr_full;
-   @(posedge clk) disable iff (!rst_n)
+   @(posedge clk) disable iff (rst_i)
    //not(full && write_en);
    full |=> ##1 !write_en;
 endproperty
@@ -145,7 +145,7 @@ wr_full_1: assert property(wr_full) else $error("Assertion failed - FIFO is full
 
 //write ebable signal should be low when full flag is high
 property rd_empty;
-   @(negedge clk) disable iff (!rst_n)
+   @(negedge clk) disable iff (rst_i)
    //not(read_en && empty);
    empty |=> ##1 !read_en;
 endproperty
@@ -153,14 +153,14 @@ rd_empty_1: assert property(rd_empty) else $error("Assertion failed - FIFO is em
 
 //check output
 property data_out_ver;
-   @(negedge clk) disable iff (!rst_n || empty || !read_en)
+   @(negedge clk) disable iff (rst_i || empty || !read_en)
    not(data_OUT[read_cnt] == data[read_cnt]);
 endproperty
 data_out_ver_1: assert property(data_out_ver) else $error("Assertion failed - Output data at p[osition %d do not match the input ones data OUT = %h while data = %h",read_cnt,data_OUT[read_cnt],data[read_cnt]);
 
 //check output
 property data_in_ver;
-   @(negedge clk) disable iff (!rst_n && !full)
+   @(negedge clk) disable iff (rst_i && !full)
    not(data_in[write_cnt] == data[write_cnt]);
 endproperty
 data_in_ver_1: assert property(data_in_ver) else $error("Assertion failed - FIFO Input data do not match the randomly generated inputs");
