@@ -234,7 +234,7 @@ module rru_sm #(
       .rst_i(rst_i),
       .push_req_n(fifo_push_n),
       .pop_req_n(fifo_pop_n),
-      .data_in(fifo_data_in),
+      .data_in(fifo_data_in),  // ToDO: check whether or not retiming is needed at the FIFO inputs
       .empty(fifo_empty),
       .almost_full(fifo_almost_full),
       .full(fifo_full),
