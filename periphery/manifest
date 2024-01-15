@@ -37,12 +37,11 @@ target(
         "rtl/rru_pixel_addr_encoding.v",
         "rtl/fifo_wrapper.v",
         "rtl/serializer.v",
-        "rtl/matrix_controller.v",
         "rtl/sensor_tile_addr_decoder.v",
     ],
     includes=[
         "scfifo_ff",
-        "sc_tile_periphery_endpoint",
+        "sc_tile_endpoint",
     ],
     libs=[
         "STD_13T_DFM_1P2V_LVT", #"TPS65ISC_STD_12T_1P2V_LVT",

@@ -81,7 +81,7 @@ nav:
         - pm_endpoint: specs/specs_slow_control_pm_endpoint.md
         - pm_mc: specs/specs_slow_control_pm_mc.md
         - pm_sc: specs/specs_slow_control_pm_sc.md
-    - Design-for-manufacturing: specs/specs_dfm.md
+    - Implementation: specs/specs_implementation.md
     - Radiation hardness: specs/specs_radhard.md
     - Testability: specs/specs_testability.md
     - Functional verification: specs/specs_functional_verification.md
@@ -89,11 +89,8 @@ nav:
   - Endpoints Register Map:
     - Chip Control:
       - LEC: gen/sc_lec_regs.md
-      - LEC data aggregators: gen/sc_data_aggregator_regs.md
-      - LEC high speed channel: gen/sc_hsch_regs.md
-      - Tile Bias: gen/sc_tile_bias_regs.md
-      - Tile Periphery: gen/sc_tile_periphery_regs.md
+      - LEC data aggregators: gen/sc_lec_data_aggregator_regs.md
+      - LEC high speed channel: gen/sc_lec_hs_channel_regs.md
+      - Tile: gen/sc_tile_regs.md
     - Power Management:
       - LEC: gen/pm_lec_regs.md
-      - Tile: gen/pm_tile_regs.md
-      - SBB: gen/pm_sbb_regs.md

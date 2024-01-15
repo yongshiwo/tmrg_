@@ -22,50 +22,33 @@
 module lec_sbb_interfaces_wrapper (
     output wire        t_sbb_clk_p_o,      // 160 MHz clock, differential
     output wire        t_sbb_clk_n_o,      // 160 MHz clock, differential
-    output wire        t_sbb_scwr_p_o,     // slow control write, 2.5 Mbps
-    output wire        t_sbb_scwr_n_o,     // slow control write, 2.5 Mbps
-    input  wire        t_sbb_scrd_p_i,     // slow control write
-    input  wire        t_sbb_scrd_n_i,     // slow control write
     input  wire [71:0] t_sbb_tx_data_p_i,  // 72 160Mbps link
     input  wire [71:0] t_sbb_tx_data_n_i,  // 72 160Mbps link
 
     output wire        b_sbb_clk_p_o,      // 160 MHz clock, differential
     output wire        b_sbb_clk_n_o,      // 160 MHz clock, differential
-    output wire        b_sbb_scwr_p_o,     // slow control write, 2.5 Mbps
-    output wire        b_sbb_scwr_n_o,     // slow control write, 2.5 Mbps
-    input  wire        b_sbb_scrd_p_i,     // slow control write
-    input  wire        b_sbb_scrd_n_i,     // slow control write
     input  wire [71:0] b_sbb_tx_data_p_i,  // 72 160Mbps link
     input  wire [71:0] b_sbb_tx_data_n_i,  // 72 160Mbps link
 
+    input  wire        sbb_clk_i,
     output wire [71:0] t_sbb_tx_data_o,
-    output wire [71:0] b_sbb_tx_data_o,
-    input wire sbb_clk_i,
-    input wire sbb_scwr_i,
-    output wire t_sbb_scrd_o,
-    output wire b_sbb_scrd_o
+    output wire [71:0] b_sbb_tx_data_o
 );
 
   //*** TX ***//
   // TOP
-  assign #(1: 2: 3) t_sbb_clk_p_o = sbb_clk_i;
-  assign #(1: 2: 3) t_sbb_clk_n_o = ~sbb_clk_i;
-  assign #(1: 2: 3) t_sbb_scwr_p_o = sbb_scwr_i;
-  assign #(1: 2: 3) t_sbb_scwr_n_o = ~sbb_scwr_i;
+  assign t_sbb_clk_p_o = sbb_clk_i;
+  assign t_sbb_clk_n_o = ~sbb_clk_i;
 
   // BOTTOM
-  assign #(1: 2: 3) b_sbb_clk_p_o = sbb_clk_i;
-  assign #(1: 2: 3) b_sbb_clk_n_o = ~sbb_clk_i;
-  assign #(1: 2: 3) b_sbb_scwr_p_o = sbb_scwr_i;
-  assign #(1: 2: 3) b_sbb_scwr_n_o = ~sbb_scwr_i;
+  assign b_sbb_clk_p_o = sbb_clk_i;
+  assign b_sbb_clk_n_o = ~sbb_clk_i;
 
   //*** RX ***//
   // TOP
-  assign #(1: 2: 3) t_sbb_scrd_o = t_sbb_scrd_p_i == ~t_sbb_scrd_n_i ? t_sbb_scrd_p_i : 1'bx;
-  assign #(1: 2: 3) t_sbb_tx_data_o = t_sbb_tx_data_p_i == ~t_sbb_tx_data_n_i ? t_sbb_tx_data_p_i : 72'hxx_xxxx_xxxx_xxxx_xxxx;
+  assign t_sbb_tx_data_o = t_sbb_tx_data_p_i == ~t_sbb_tx_data_n_i ? t_sbb_tx_data_p_i : 72'hxx_xxxx_xxxx_xxxx_xxxx;
   // BOTTOM
-  assign #(1: 2: 3) b_sbb_scrd_o = b_sbb_scrd_p_i == ~b_sbb_scrd_n_i ? b_sbb_scrd_p_i : 1'bx;
-  assign #(1: 2: 3) b_sbb_tx_data_o = b_sbb_tx_data_p_i == ~b_sbb_tx_data_n_i ? b_sbb_tx_data_p_i : 72'hxx_xxxx_xxxx_xxxx_xxxx;
+  assign b_sbb_tx_data_o = b_sbb_tx_data_p_i == ~b_sbb_tx_data_n_i ? b_sbb_tx_data_p_i : 72'hxx_xxxx_xxxx_xxxx_xxxx;
 
 
 endmodule

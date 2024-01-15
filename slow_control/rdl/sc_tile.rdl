@@ -1,4 +1,4 @@
-addrmap sc_tile_periphery {
+addrmap sc_tile {
     name = "Periphery endpoint registers in tile (SC bus)";
     default sw = rw;
     default hw = r;

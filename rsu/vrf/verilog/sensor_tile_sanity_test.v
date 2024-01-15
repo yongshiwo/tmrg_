@@ -48,7 +48,7 @@ module sensor_tile_sanity_test;
       .Top1Bottom0(SensorTileIndex < 6),
       .SensorTileIndex(SensorTileIndex),
       .FifoDepth(FifoDepth),
-      .NumberOfCols(NumberOfDoubleCols / 2),
+      .NumberOfCols(NumberOfDoubleCols * 2),
       .NumberOfRows(NumberOfRows)
   ) dut (
       .sbb_addr_i(sbb_addr),
