@@ -40,11 +40,11 @@ module tru_sm #(
     input wire tx_data_load_word_i,  // serializer request next 16b word to send
     input wire [7:0] checksum_i,  // 8 bits checksum to be send with tile trailer
     input wire [7:0] tile_addr_i,  // tile address
-    input wire integration_window_fifo_empty_i,  // trigger FIFO empty
-    input wire [31:0] intg_window_from_fifo_i,  // output data from trigger FIFO to tru_sm
+    input wire integration_window_fifo_empty_i,  // integration window FIFO empty
+    input wire [31:0] intg_window_from_fifo_i,  // output data from integration window FIFO to tru_sm
 
     output wire integration_window_fifo_pop_o,  // request to pop word from regional FIFO
-    output wire [NrOfRrus-1:0] fifo_pop_o,  // request to pop word from trigger FIFO
+    output wire [NrOfRrus-1:0] fifo_pop_o,  // request to pop word from integration window FIFO
     output wire clear_checksum_o,  // enable the checksum flip-flops
     output wire [15:0] tx_data_16b_o  // 16 bits data send to serializer
 );
@@ -138,7 +138,7 @@ module tru_sm #(
         if (!fifo_empty_i[0] && !integration_window_fifo_empty_i) begin
 
           // If there is no jump and there is data in the regional FIFO
-          if (intg_window_from_fifo_i == (current_integration_window + 1)) begin // Check if there is a jump after simple increment
+          if (intg_window_from_fifo_i == (current_integration_window + 1)) begin
             //analyze which regions are empty to skip them
             for (int i = 0; i < NrOfRrus; i++) begin
               if (rru_fifo_data_17b_i[16+i*17-:2] == 2'b11) begin
@@ -161,7 +161,7 @@ module tru_sm #(
               sm_state_next = RegionHeader;
             end
 
-            // If the trigger FIFO output value (i.e. the id of the received sync pulses) is
+            // If the integration window FIFO output value (i.e. the id of the received sync pulses) is
             // larger than (the ID of the last integration window transmitted + 1),
             // it means that there was a jump (some integration window was not processed)
             // so a status word must be sent to acknowledge the lost integration window

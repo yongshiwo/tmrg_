@@ -75,7 +75,7 @@ module tru #(
 
 
   // ///////////////////////////////////////////////////////////////////////////////////////////////
-  // Trigger fifo wrapper
+  // Integration window fifo wrapper
   wire integration_window_fifo_push;
   wire integration_window_fifo_pop;
   wire integration_window_fifo_empty;
