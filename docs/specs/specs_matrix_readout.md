@@ -104,16 +104,18 @@ packetdiag {
 ### Protocol ErrorFlags
 
 Table of error flags:
+
     ![](./figures/matrix_readout/Protocol_error_flags.png)
 
 ### Protocol StatusFlags
 
 Table of status flags:
+
     ![](./figures/matrix_readout/Protocol_status_flags.png)
 
 ### DataExtension word allocated in protocol.
 
-Data extension word allocated in the protocol to extend a Data word for consecutive hits in the priority encoder. When and how to send it to be defined.
+A "data extension word" is allocated in the protocol. This will allow to send clustered data, specifically suppressing information when hits are back-to-back. For the moment this is only a placeholder and the implementation details are yet to be discussed within the team.```
 
 ## Periodically send a ReadoutStatus
 
