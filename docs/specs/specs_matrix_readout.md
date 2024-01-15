@@ -84,7 +84,7 @@ packetdiag {
 
 ### Errors
 
-In the eventuality of an error (overflow in sync pulse FIFO...), a Readout_Status will be sent after the Tile_Trailer.
+In the eventuality of an error (overflow in integration window FIFO...), a Readout_Status will be sent after the Tile_Trailer.
 
 
 ```packetdiag
@@ -105,13 +105,13 @@ packetdiag {
 
 Table of error flags:
 
-    ![](./figures/matrix_readout/Protocol_error_flags.png)
+![](./figures/matrix_readout/Protocol_error_flags.png)
 
 ### Protocol StatusFlags
 
 Table of status flags:
 
-    ![](./figures/matrix_readout/Protocol_status_flags.png)
+![](./figures/matrix_readout/Protocol_status_flags.png)
 
 ### DataExtension word allocated in protocol.
 
@@ -185,7 +185,7 @@ A waveform showing the digital pixel together with the *sync_pulse_generator* an
 
 ### Sync pulse acknowledgment when dropping packets
 
-The time required to read out a complete packet can be longer than multiple integration windows. As all integration windows must be acknowledge ([system level requirement](../../req/req_intro.md)), it is mandatory to keep track of the number of integration windows dropped during the readout of a packet. To do this, a sync pulse FIFO is placed.
+The time required to read out a complete packet can be longer than multiple integration windows. As all integration windows must be acknowledge ([system level requirement](../../req/req_intro.md)), it is mandatory to keep track of the number of integration windows dropped during the readout of a packet. To do this, an integration window FIFO is placed.
 
 ### Ordering of the regions readout:
 
