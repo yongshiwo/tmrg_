@@ -32,7 +32,7 @@ module frame_sm (
     input wire rst_i,  // reset
     input wire frame_pulse_i,  // frame pulse
     input wire all_rru_available_i,  // active high, all rrus are available (FIFOs are not full and rru_sm in IDLE state)
-    output wire trigger_fifo_push_o,  // push integration counter value in trigger fifo
+    output wire integration_window_fifo_push_o,  // push integration counter value in trigger fifo
     output wire frame_pulse_o,  // gated frame pulse to the PE
     output wire drop_frame_pulse_o  // gated general intg clear (drop frame in integration registers)
 
@@ -43,7 +43,7 @@ module frame_sm (
 
   // ///////////////////////////////////////////////////////////////////////////////////////////////
   // signals
-  reg trigger_fifo_push;
+  reg integration_window_fifo_push;
   reg frame_pulse;
   reg drop_frame_pulse;
 
@@ -61,7 +61,7 @@ module frame_sm (
   always @* begin
 
     // Default outputs values
-    trigger_fifo_push = 1'b0;
+    integration_window_fifo_push = 1'b0;
     frame_pulse = 1'b0;
     drop_frame_pulse = 1'b0;
 
@@ -69,7 +69,7 @@ module frame_sm (
 
       Idle: begin
         // Outputs values
-        trigger_fifo_push = 1'b0;
+        integration_window_fifo_push = 1'b0;
         frame_pulse = 1'b0;
         drop_frame_pulse = 1'b0;
 
@@ -84,7 +84,7 @@ module frame_sm (
       //send frame pulse to matrix and push integration window in trigger FIFO
       Frame: begin
         // Outputs values
-        trigger_fifo_push = 1'b1;
+        integration_window_fifo_push = 1'b1;
         frame_pulse = 1'b1;
         drop_frame_pulse = 1'b0;
 
@@ -95,7 +95,7 @@ module frame_sm (
       //send drop frame pulse to matrix
       DropFrame: begin
         // Outputs values
-        trigger_fifo_push = 1'b0;
+        integration_window_fifo_push = 1'b0;
         frame_pulse = 1'b0;
         drop_frame_pulse = 1'b1;
 
@@ -111,17 +111,12 @@ module frame_sm (
   // ///////////////////////////////////////////
   // sequential FSM
   always @(posedge clk_i) begin
-    if (rst_i) begin
-      sm_frame_count_state <= Idle;
-    end else begin
-      sm_frame_count_state <= sm_frame_count_state_nextVoted;
-    end
+    sm_frame_count_state <= sm_frame_count_state_nextVoted;
   end
-
 
   // ///////////////////////////////////////////
   // assignation of outputs
-  assign trigger_fifo_push_o = trigger_fifo_push;
+  assign integration_window_fifo_push_o = integration_window_fifo_push;
   assign frame_pulse_o = frame_pulse;
   assign drop_frame_pulse_o = drop_frame_pulse;
 

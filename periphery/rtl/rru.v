@@ -125,21 +125,10 @@ module rru #(
       .fifo_data_input_o(fifo_data_input)
   );
 
-
-  reg [NumberOfDoubleCols-1:0] pe_column_reset_pipeline;
-
-  always @(posedge clk_i) begin
-    if (rst_i) begin
-      pe_column_reset_pipeline <= 1'b0;
-    end else begin
-      pe_column_reset_pipeline <= pe_column_reset;
-    end
-  end
-
   // ///////////////////////////////////////////////////////////////////////////////////////////////
   // connections with pixel matrix
   assign perip_frame_o = {NumberOfDoubleCols{frame_pulse_i}};
-  assign perip_pix_rst_o = (clk_i && pe_pixel_reset) ? pe_column_reset_pipeline : {NumberOfDoubleCols{1'b0}};
+  assign perip_pix_rst_o = (clk_i && pe_pixel_reset) ? pe_column_reset : {NumberOfDoubleCols{1'b0}};
   assign perip_clr_int_o = {NumberOfDoubleCols{drop_frame_pulse_i}};
   assign perip_clr_ro_o = {NumberOfDoubleCols{1'b0}};  // clear registers not needed to clear anymore. (To be reviewed)
 

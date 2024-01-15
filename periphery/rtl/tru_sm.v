@@ -40,10 +40,10 @@ module tru_sm #(
     input wire tx_data_load_word_i,  // serializer request next 16b word to send
     input wire [7:0] checksum_i,  // 8 bits checksum to be send with tile trailer
     input wire [7:0] tile_addr_i,  // tile address
-    input wire trigger_fifo_empty_i,  // trigger FIFO empty
+    input wire integration_window_fifo_empty_i,  // trigger FIFO empty
     input wire [31:0] intg_window_from_fifo_i,  // output data from trigger FIFO to tru_sm
 
-    output wire trigger_fifo_pop_o,  // request to pop word from regional FIFO
+    output wire integration_window_fifo_pop_o,  // request to pop word from regional FIFO
     output wire [NrOfRrus-1:0] fifo_pop_o,  // request to pop word from trigger FIFO
     output wire clear_checksum_o,  // enable the checksum flip-flops
     output wire [15:0] tx_data_16b_o  // 16 bits data send to serializer
@@ -61,8 +61,8 @@ module tru_sm #(
   reg [1:0] region_being_read, region_being_read_next;  // Regional FIFO currently being read
   wire [1:0] region_being_read_nextVoted = region_being_read_next;
 
-  reg [31:0] sending_integration_window, sending_integration_window_next;
-  wire [31:0] sending_integration_window_nextVoted = sending_integration_window_next;
+  reg [31:0] current_integration_window, current_integration_window_next;
+  wire [31:0] current_integration_window_nextVoted = current_integration_window_next;
 
   reg [NrOfRrus-1:0] region_complete, region_complete_next;
   wire [NrOfRrus-1:0] region_complete_nextVoted = region_complete_next;
@@ -76,7 +76,7 @@ module tru_sm #(
   reg [1:0] following_region_to_read;  // The region FIFO (RRU) to be transmitted after the next region trailer
   reg clear_checksum;
   reg [NrOfRrus-1:0] fifo_pop;
-  reg trigger_fifo_pop;
+  reg integration_window_fifo_pop;
 
   wire [1:0] control_bits = rru_fifo_data_17b_i[16+region_being_read*17-:2];
 
@@ -121,8 +121,8 @@ module tru_sm #(
 
 
     //Default output and signal values:
-    trigger_fifo_pop = 1'b0;
-    sending_integration_window_next = sending_integration_window;
+    integration_window_fifo_pop = 1'b0;
+    current_integration_window_next = current_integration_window;
     clear_checksum = 1'b0;
     fifo_pop = {NrOfRrus{1'b0}};
     tx_data_16b_next = IdleWord;
@@ -135,18 +135,10 @@ module tru_sm #(
         region_complete_next = {NrOfRrus{1'b0}};
 
         // If any of the regional FIFOs are not empty, it means we have data to send
-        if (fifo_empty_i[0] == 0) begin
+        if (!fifo_empty_i[0] && !integration_window_fifo_empty_i) begin
 
-          // If the trigger FIFO output more than 1 position higher higher than the last sending integratio window, it means that there was a jump so an status word must be send
-          if (!trigger_fifo_empty_i && !((intg_window_from_fifo_i == (sending_integration_window + 1)) || (intg_window_from_fifo_i == (sending_integration_window )))) begin
-            tx_data_16b_next = {
-              MSBReadoutStatus_1, 5'b00000, intg_window_from_fifo_i[31:24]
-            };  //Status bits to be added
-            sending_integration_window_next = intg_window_from_fifo_i - 1;
-            sm_state_next = ReadoutStatus_1;
-
-            // If there is no jump and there is data in the regional FIFO
-          end else begin
+          // If there is no jump and there is data in the regional FIFO
+          if (intg_window_from_fifo_i == (current_integration_window + 1)) begin // Check if there is a jump after simple increment
             //analyze which regions are empty to skip them
             for (int i = 0; i < NrOfRrus; i++) begin
               if (rru_fifo_data_17b_i[16+i*17-:2] == 2'b11) begin
@@ -154,8 +146,8 @@ module tru_sm #(
               end
             end
             fifo_pop = region_complete_next;
-            trigger_fifo_pop = 1'b1;
-            sending_integration_window_next = intg_window_from_fifo_i;
+            integration_window_fifo_pop = 1'b1;
+            current_integration_window_next = intg_window_from_fifo_i;
 
             // If all regions are empty, the system will send a EmptyFrame word
             if (&region_complete_next) begin
@@ -169,6 +161,19 @@ module tru_sm #(
               sm_state_next = RegionHeader;
             end
 
+            // If the trigger FIFO output value (i.e. the id of the received sync pulses) is
+            // larger than (the ID of the last integration window transmitted + 1),
+            // it means that there was a jump (some integration window was not processed)
+            // so a status word must be sent to acknowledge the lost integration window
+          end else begin
+
+            tx_data_16b_next = {
+              MSBReadoutStatus_1, 5'b00000, intg_window_from_fifo_i[31:24]
+            };  //Status bits to be added
+            current_integration_window_next = intg_window_from_fifo_i - 1;
+            sm_state_next = ReadoutStatus_1;
+
+
           end
 
         end else begin
@@ -180,7 +185,7 @@ module tru_sm #(
 
       RegionHeader: begin
         tx_data_16b_next = {
-          MSBRegionHeader, following_region_to_read, sending_integration_window[10:0]
+          MSBRegionHeader, following_region_to_read, current_integration_window[10:0]
         };
         clear_checksum = 1'b1;
         region_complete_next[following_region_to_read] = 1'b1;
@@ -204,7 +209,7 @@ module tru_sm #(
             // if there are regions still to be read, read those ones
           end else begin
             tx_data_16b_next = {
-              MSBRegionHeader, following_region_to_read, sending_integration_window[10:0]
+              MSBRegionHeader, following_region_to_read, current_integration_window[10:0]
             };
             region_being_read_next = following_region_to_read;
             region_complete_next[following_region_to_read] = 1'b1;
@@ -241,7 +246,7 @@ module tru_sm #(
     if (rst_i) begin
       tx_data_16b <= {16{1'b0}};
       region_being_read <= 2'b10;
-      sending_integration_window <= {32{1'b0}};
+      current_integration_window <= {32{1'b0}};
       region_complete <= {NrOfRrus{1'b0}};
       sm_state <= Idle;
 
@@ -251,7 +256,7 @@ module tru_sm #(
       if (tx_data_load_word_i) begin
         region_complete <= region_complete_nextVoted;
         region_being_read <= region_being_read_nextVoted;
-        sending_integration_window <= sending_integration_window_nextVoted;
+        current_integration_window <= current_integration_window_nextVoted;
         tx_data_16b <= tx_data_16b_nextVoted;
         sm_state <= sm_state_nextVoted;
 
@@ -263,7 +268,7 @@ module tru_sm #(
   // assignation of outputs
   assign clear_checksum_o = clear_checksum;
   assign tx_data_16b_o = tx_data_16b;
-  assign trigger_fifo_pop_o = (trigger_fifo_pop && tx_data_load_word_i);
+  assign integration_window_fifo_pop_o = (integration_window_fifo_pop && tx_data_load_word_i);
   assign fifo_pop_o = fifo_pop & {NrOfRrus{tx_data_load_word_i}};
 
 endmodule
