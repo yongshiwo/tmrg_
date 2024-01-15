@@ -73,7 +73,7 @@ module tru_sm #(
 
   // ///////////////////////////////////////////////////////////////////////////////////////////////
   // unregistered signals
-  reg [1:0] following_region_to_read;  // Next FIFO region to be send in order skipping the regions already read
+  reg [1:0] following_region_to_read;  // The region FIFO (RRU) to be transmitted after the next region trailer
   reg clear_checksum;
   reg [NrOfRrus-1:0] fifo_pop;
   reg trigger_fifo_pop;
@@ -162,7 +162,7 @@ module tru_sm #(
               tx_data_16b_next = {MSBEmptyFrame, intg_window_from_fifo_i[10:0]};
               sm_state_next = Idle;
 
-              // If not all regions are empty, send a ftile header and move to the first region FIFO
+              // If not all regions are empty, send a tile header and move to the first region FIFO
             end else begin
               tx_data_16b_next = {MSBTileHeader, 3'b000, tile_addr_i};  //Reserved bits to be added
               region_beign_read_next = following_region_to_read;
@@ -193,7 +193,7 @@ module tru_sm #(
         clear_checksum = 1'b1;
         fifo_pop = {{(NrOfRrus - 1) {1'b0}}, 1'b1} << region_beign_read;
 
-        // If we reach the end of the frame information in the region FIFO by reading a '1' in FIFO position [15] of the FIFO
+        // Check if end of integration window marker is detected
         if (control_bits == 2'b01) begin
 
           // check if all regions were read, so we can send the frame trailer
