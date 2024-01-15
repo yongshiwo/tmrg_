@@ -34,12 +34,17 @@ def create_cds_lib():
         cdslib.write(
             "DEFINE tps65isc_digital_tech ${TPS_DDK_ROOT}/Virtuoso/tps65isc_digital_tech\n"
         )
-        #        cdslib.write(
-        #            "DEFINE MOSAIX_isolations ${MOSAIX_GIT_ROOT}/../cdslibs/MOSAIX_isolations/oa/MOSAIX_isolations\n"
-        #        )
-        #        cdslib.write(
-        #            "DEFINE stitched_backbone ${MOSAIX_GIT_ROOT}/../cdslibs/stitched_backbone/oa/stitched_backbone\n"
-        #        )
+
+        # MOSAIX libs for instance replacement
+        cdslib.write(
+            "DEFINE MOSAIX_isolations ${MOSAIX_GIT_ROOT}/../cdslibs/MOSAIX_isolations/oa/MOSAIX_isolations\n"
+        )
+        cdslib.write(
+            "DEFINE MOSAIX_biasing ${MOSAIX_GIT_ROOT}/../cdslibs/MOSAIX_biasing/oa/MOSAIX_biasing\n"
+        )
+        cdslib.write(
+            "DEFINE stitched_backbone ${MOSAIX_GIT_ROOT}/../cdslibs/stitched_backbone/oa/stitched_backbone\n"
+        )
         for lib_physical in libs_physical:
             if os.path.isdir(lib_physical):
                 libdir = os.path.normpath(lib_physical)
