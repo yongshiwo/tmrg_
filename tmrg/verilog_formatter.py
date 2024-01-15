@@ -1,12 +1,6 @@
 #!/usr/bin/env python2
 # -*- coding: utf-8 -*-
 import sys
-"""
-if sys.version_info[0] >= 3:
-    from .pyparsing241 import *
-else:
-    from .pyparsing152 import *
-"""
 from pyparsing import *
 
 class VerilogFormatter:

@@ -27,7 +27,6 @@ import time
 import subprocess
 import getpass
 import socket
-import time
 import datetime
 import hashlib
 import zipfile
@@ -373,11 +372,6 @@ class TMR(VerilogElaborator):
             return tokens
         for i in self.EXT:
             cpy = tokens.deepcopy()
-            """
-            for name in list(ids["right"])+list(ids["left"]):
-                _to_name = self._append_tmr(name, i)
-                self.replace(cpy, name, _to_name)
-            """
             self.smartreplace(cpy, i)
             self.appendToBlockName(cpy, i)
             result.append(cpy)
@@ -464,11 +458,6 @@ class TMR(VerilogElaborator):
         result = []
         for i in self.EXT:
             cpy = tokens.deepcopy()
-            """
-            for name in list(ids["right"]) + list(ids["left"]):
-                _to_name = self._append_tmr(name, i)
-                self.replace(cpy, name, _to_name)
-            """
             self.smartreplace(cpy, i)
             result.append(cpy)
 
@@ -693,11 +682,6 @@ class TMR(VerilogElaborator):
 
         for i in self.EXT:
             cpy = tokens.deepcopy()
-            """
-            for name in list(ids["right"])+list(ids["left"]):
-                _to_name = self._append_tmr(name, i)
-                self.replace(cpy, name, _to_name)
-            """
             self.smartreplace(cpy, i)
             result.append(cpy)
         return result
@@ -731,11 +715,6 @@ class TMR(VerilogElaborator):
 
                         # Change signal references in connectivity
                         self.smartreplace(port[3], post, check=False)
-                        """
-                        ids = self.getLeftRightHandSide(port[3])
-                        for rid in ids["right"]:
-                            self.replace(port[3], rid, rid+post)
-                        """
                     new_instances.append(instCpy)
 
             # If the instance is not to be triplicated
@@ -1535,39 +1514,12 @@ class TMR(VerilogElaborator):
     def replace(self, tokens, _from, _to):
         def _replace(tokens, _from, _to):
             if isinstance(tokens, ParseResults):
-                """
-                for i, d in enumerate(tokens):
-                    if isinstance(d, ParseResults):
-                        _replace(d, _from, _to)
-                    else:
-                        check_and_replace(_from, tokens, i, _to)
-                """
-
                 for k, v in tokens.items():
                     if not isinstance(v, ParseResults):
                         #check_and_replace(_from, tokens, k, _to)
                         continue
 
                     if v.getName() == "name":
-                        """
-                        netname, netfield = self.split_name(v[0])
-                        print("DEADBEEF %s (%s) is %s -> %s" % (netname, v[0], _from, _to))
-                        if netname not in self.current_module["nets"]:
-                            continue
-
-                        if self.current_module["nets"][netname]["type"] in self.current_module["structs"]:
-                            if _from == netname:
-                                if netfield:
-                                    tokens[k][0] = _to + "." + netfield
-                                else:
-                                    tokens[k][0] = _to
-
-                        elif netfield:
-                            raise ValueError("Trying to access field %s of %s, which is not a struct" % (netfield, netname))
-
-                        elif _from == netname:
-                            tokens[k][0] = _to
-                        """
                         if _from == v[0]:
                             tokens[k][0] = _to
                     else:
@@ -1683,39 +1635,38 @@ class TMR(VerilogElaborator):
     def shouldTriplicate(self, ids):
         leftTMR = False
         leftNoTMR = False
-        logging.debug("SHOULDTRIPLICATE Will check nets: %s" % (ids["left"]))
+        logging.debug("SHOULDTRIPLICATE - Will check nets: %s" % (ids["left"]))
         for net in ids["left"]:
             # Check if struct
             netname, netfield = self.split_name(net)
 
             if netname not in self.current_module["nets"]:
                 if netname[0] == '`':
-                    logging.debug("SHOULDTRIPLICATE Found macro %s. Ignoring." % net)
+                    logging.debug("SHOULDTRIPLICATE - Found macro %s. Ignoring." % net)
 
                 elif net in self.current_module["params"]:
-                    logging.debug("SHOULDTRIPLICATE Found parameter %s. Ignoring." % net)
+                    logging.debug("SHOULDTRIPLICATE - Found parameter %s. Ignoring." % net)
 
                 elif self.__is_enum_element(net):
-                    logging.debug("SHOULDTRIPLICATE Found enum element %s. Ignoring." % net)
+                    logging.debug("SHOULDTRIPLICATE - Found enum element %s. Ignoring." % net)
 
                 elif netname in self.current_module["instances"]:
-                    # TODO: This could - in principle - be triplicateable.
-                    logging.debug("SHOULDTRIPLICATE Found instance name %s. Assuming %s is a hierarchical reference. Ignoring." % (netname, net))
+                    logging.debug("SHOULDTRIPLICATE - Found instance name %s. Assuming %s is a hierarchical reference. Ignoring." % (netname, net))
 
                 else:
                     logging.warning("%s cannot be recognized as neither macro, parameter, enumeration element, nor hierarchical reference. Leaving it untouched." % net)
 
             else:
                 if self.current_module["nets"][netname]["tmr"]:
-                    logging.debug("SHOULDTRIPLICATE Found net %s. Triplicate: %s" % (netname, "True"))
+                    logging.debug("SHOULDTRIPLICATE - Found net %s. Triplicate: %s" % (netname, "True"))
                     leftTMR = True
 
                 if not self.current_module["nets"][netname]["tmr"]:
-                    logging.debug("SHOULDTRIPLICATE Found net %s. Triplicate: %s" % (netname, "False"))
+                    logging.debug("SHOULDTRIPLICATE - Found net %s. Triplicate: %s" % (netname, "False"))
                     leftNoTMR = True
 
                 if not leftTMR and not leftNoTMR:
-                    logging.debug("SHOULDTRIPLICATE Found net %s. Triplicate: %s" % (netname, "Default"))
+                    logging.debug("SHOULDTRIPLICATE - Found net %s. Triplicate: %s" % (netname, "Default"))
 
         if leftTMR and leftNoTMR:
             logging.error("Block contains both type of elements (should and should not be triplicated!) in one expression.")
@@ -2392,6 +2343,7 @@ def main():
     tmrGroup.add_option("",  "--stats",              dest="stats",    action="store_true",   help="Print statistics")
     tmrGroup.add_option("",  "--include",            dest="include",    action="store_true",
                         default=False,   help="Include include files")
+    tmrGroup.add_option("",  "--profile",            dest="profile",    default="", help="Dump profiling info to file")
     dirGroup.add_option("",   "--top-module",        dest="top_module",
                         action="store", default="",  help="Specify top module name")
     dirGroup.add_option("",   "--simplify-verilog",   dest="simplify_verilog",
@@ -2432,6 +2384,9 @@ def main():
             logging.info("Creating debug report in location '%s'" % bugReportDir)
             logging.debug("Creating log file '%s'" % options.log)
             logging.debug("Run cmd '%s'" % " ".join(sys.argv))
+
+        if options.profile != "":
+            sys.setprofile(tracefunc)
 
         tmrg = TMR(options, args)
 
@@ -2483,57 +2438,55 @@ def main():
 
     rootLogger.handlers = []
 
-    with open("trace.log", "w") as f:
-        f.write(tracefunc.log)
-        f.write("\n\n")
+    if options.profile != "":
+        with open(options.profile, "w") as f:
+            times = dict(sorted(tracefunc.stats.items(), key= lambda item: item[1]))
 
-        s = dict(sorted(tracefunc.stats.items(), key= lambda item: item[1]))
-
-        for k in s:
-            f.write("%s : %s\n" % (datetime.timedelta(seconds=s[k]), k))
+            for function in times:
+                f.write("%s : %s\n" % (datetime.timedelta(seconds=times[function]), function))
 
     sys.exit(exit_code)
 
-import sys
-import time
-import datetime
 def tracefunc(frame, event, arg, indent=[0]):
     try:
-        elapsed = str(datetime.timedelta(seconds=(time.time() - tracefunc.starttime)))
+        current_time = time.time()
+        elapsed_time = current_time - tracefunc.last
 
+        try:
+            class_name = frame.f_locals['self'].__class__.__name__
+        except KeyError:
+            return
+
+        if class_name not in ["VerilogParser", "VerilogElaborator", "TMR", "VerilogFormatter"]:
+            return
+
+        function = class_name + "." + frame.f_code.co_name
+
+        # Calling a new function
         if event == "call":
-            #indent[0] += 2
-            #tracefunc.log += elapsed + " " + "-" * indent[0] + "> call function " + frame.f_code.co_name + "\n"
+            parent = tracefunc.stack[-1]
+            tracefunc.stats[parent] += elapsed_time
 
-            if frame.f_code.co_name in tracefunc.last:
-                return
+            tracefunc.stats[function] = 0
 
-            tracefunc.last[frame.f_code.co_name] = time.time()
+            tracefunc.stack.append(function)
 
+        # Closing a call
         elif event == "return":
-            #tracefunc.log += elapsed + " " + "<" + "-" * indent[0] + " exit function " + frame.f_code.co_name + "\n"
-            #indent[0] -= 2
-
-            if frame.f_code.co_name not in tracefunc.last:
+            if function not in tracefunc.stats:
                 return
 
-            if frame.f_code.co_name not in tracefunc.stats:
-                tracefunc.stats[frame.f_code.co_name] = 0
+            tracefunc.stats[function] += elapsed_time
 
-            tracefunc.stats[frame.f_code.co_name] += int(time.time() - tracefunc.last[frame.f_code.co_name])
-            del tracefunc.last[frame.f_code.co_name]
+            tracefunc.stack.delete(-1)
 
-        return tracefunc
+        tracefunc.last = current_time
     except:
         pass
 
-tracefunc.starttime = time.time()
-tracefunc.log = ""
-tracefunc.stats = {}
-tracefunc.last = {}
-
-#sys.setprofile(tracefunc)
+tracefunc.stack = ["main"]
+tracefunc.stats = {"main" : 0}
+tracefunc.last = time.time()
 
 if __name__ == "__main__":
-    tracefunc.starttime = time.time()
     main()

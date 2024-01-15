@@ -41,7 +41,6 @@ from .verilog_formatter import VerilogFormatter
 from .prettytable import PrettyTable
 
 def pickle_deepcopy(self):
-    import pickle
     return pickle.loads(pickle.dumps(self))
 
 ParseResults.deepcopy = pickle_deepcopy
@@ -418,7 +417,6 @@ class VerilogElaborator():
                             logging.debug("%s is an enumeration element. Leaving it untouched." % fullname)
 
                         elif netname in self.current_module["instances"]:
-                            # TODO: This could - in principle - be triplicateable.
                             logging.debug("%s is an instance name. Assuming %s is a hierarchical reference. Leaving it untouched." % (netname, fullname))
 
                         else:
@@ -514,11 +512,6 @@ class VerilogElaborator():
 
         for field in fields:
             res.fields.append(field.get("name")[0])
-
-            """ Field value is not needed
-            if "expr@rvalue" in field:
-                value = field.get("expr@rvalue")
-            """
 
         return res
 
