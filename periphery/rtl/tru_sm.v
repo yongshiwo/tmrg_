@@ -45,7 +45,7 @@ module tru_sm #(
 
     output wire trigger_fifo_pop_n_o,  // request to pop word from regional FIFO
     output wire [NrOfRrus-1:0] fifo_pop_o,  // request to pop word from trigger FIFO
-    output wire enable_checksum_o,  // enable the checksum flip-flops
+    output wire clear_checksum_o,  // enable the checksum flip-flops
     output wire [15:0] tx_data_16b_o  // 16 bits data send to serializer
 );
 
@@ -74,7 +74,7 @@ module tru_sm #(
   // ///////////////////////////////////////////////////////////////////////////////////////////////
   // unregistered signals
   reg [1:0] following_region_to_read;  // Next FIFO region to be send in order skipping the regions already read
-  reg enable_checksum;
+  reg clear_checksum;
   reg [NrOfRrus-1:0] fifo_pop;
   reg trigger_fifo_pop;
 
@@ -123,7 +123,7 @@ module tru_sm #(
     //Default output and signal values:
     trigger_fifo_pop = 1'b0;
     sending_integration_window_next = sending_integration_window;
-    enable_checksum = 1'b0;
+    clear_checksum = 1'b0;
     fifo_pop = {NrOfRrus{1'b0}};
     tx_data_16b_next = IdleWord;
     region_complete_next = region_complete;
@@ -182,7 +182,7 @@ module tru_sm #(
         tx_data_16b_next = {
           MSBRegionHeader, following_region_to_read, sending_integration_window[10:0]
         };
-        enable_checksum = 1'b1;
+        clear_checksum = 1'b1;
         region_complete_next[following_region_to_read] = 1'b1;
         region_beign_read_next = following_region_to_read;  // Select the following region to read
         sm_state_next = Data;
@@ -190,7 +190,7 @@ module tru_sm #(
       end
 
       Data: begin
-        enable_checksum = 1'b1;
+        clear_checksum = 1'b1;
         fifo_pop = {{(NrOfRrus - 1) {1'b0}}, 1'b1} << region_beign_read;
 
         // If we reach the end of the frame information in the region FIFO by reading a '1' in FIFO position [15] of the FIFO
@@ -261,7 +261,7 @@ module tru_sm #(
 
   // ///////////////////////////////////////////
   // assignation of outputs
-  assign enable_checksum_o = enable_checksum;
+  assign clear_checksum_o = clear_checksum;
   assign tx_data_16b_o = tx_data_16b;
   assign trigger_fifo_pop_n_o = !(trigger_fifo_pop && tx_data_load_word_i);
   assign fifo_pop_o = fifo_pop & {NrOfRrus{tx_data_load_word_i}};

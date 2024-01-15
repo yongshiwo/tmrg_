@@ -72,7 +72,6 @@ module tru #(
   // ///////////////////////////////////////////////////////////////////////////////////////////////
   // Calculation of configuration parameters
   parameter NumberOfDoubleColsPerRRU = NumberOfDoubleCols / NrOfRrus;
-  parameter NumberOfDoubleColsInLastRRU = NumberOfDoubleCols - NumberOfDoubleColsPerRRU * (NrOfRrus-1);
 
 
   // ///////////////////////////////////////////////////////////////////////////////////////////////
@@ -145,7 +144,7 @@ module tru #(
       assign any_valid_hit_region[i] = |perip_hit_valid_i[NumberOfDoubleColsToTheLeft+:NumberOfDoubleColsInThisRRU];  // aka fast-or
       rru #(
           .RRUAddr(i),
-          .NumberOfDoubleCols(NumberOfDoubleColsPerRRU),
+          .NumberOfDoubleCols(NumberOfDoubleColsInThisRRU),
           .NumberOfRows(NumberOfRows),
           .FifoDepth(FifoDepth)
       ) rru_inst (
@@ -174,7 +173,7 @@ module tru #(
   // Top readout FSM
   wire tx_data_load_word;
   wire [15:0] tx_data_16b;
-  wire enable_checksum;
+  wire clear_checksum;
   wire [7:0] checksum;
 
   tru_sm #(
@@ -189,7 +188,7 @@ module tru #(
       .tile_addr_i(tile_addr_i),
       .trigger_fifo_empty_i(trigger_fifo_empty),
       .intg_window_from_fifo_i(intg_window_read),
-      .enable_checksum_o(enable_checksum),
+      .clear_checksum_o(clear_checksum),
       .trigger_fifo_pop_n_o(trigger_fifo_pop_n),
       .fifo_pop_o(fifo_pop),
       .tx_data_16b_o(tx_data_16b)
@@ -201,7 +200,7 @@ module tru #(
   checksum_gen checksum_gen (
       .clk_i(clk_base_i),
       .rst_i(rst_i),
-      .enable_checksum_i(enable_checksum),
+      .clear_checksum_i(clear_checksum),
       .load_xor_i(tx_data_load_word),
       .tx_data_16b_i(tx_data_16b),
       .checksum_o(checksum)
