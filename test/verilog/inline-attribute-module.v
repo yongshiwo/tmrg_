@@ -16,3 +16,6 @@ endmodule : c
 
 (* Attribute = "" *) module d;
 endmodule
+
+(* Optimize *) module e;
+endmodule
