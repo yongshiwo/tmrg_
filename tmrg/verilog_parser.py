@@ -276,10 +276,12 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         attr_spec = Group(identifier + Optional("=" + self.expr)).setResultsName("attr_spec")
 
-        attribute_instance = Group( "(*" +
+        attribute = Group( "(*" +
                                     Group(delimitedList(attr_spec)) +
                                     "*)"
-                                  ).setResultsName("attribute_instance")
+                                  ).setResultsName("attribute")
+
+        attributes = OneOrMore(attribute).setResultsName("attributes")
 
         regIdentifier = Group( Group(identifier).setResultsName("name") + Group(ZeroOrMore(self.range | self.size)).setResultsName("unpacked_ranges")).setResultsName("identifier")
 
@@ -300,7 +302,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                                   ).setResultsName("localparamDecl")
 
         standard_typed_declaration_header = (
-            Optional(attribute_instance).setResultsName("attribute") +
+            Optional(attributes).setResultsName("attributes")+
             (
                 (
                     Optional(Group(self.net_types).setResultsName("net_type")) +
@@ -442,7 +444,6 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Group(Suppress("return") + Group(self.expr).setResultsName("expr") + self.semi).setResultsName("return") |\
             Group( Suppress(begin) + Suppress(Literal(":")) + blockName + ZeroOrMore( blockDecl ) + ZeroOrMore( self.stmt ) + Suppress(end) + Optional(Suppress(Literal(":") + blockName))).setResultsName("beginEndLabel") |\
             self.comp_directive |\
-            attribute_instance |
             Group( self.assignment + Suppress(self.semi) ).setResultsName("assignmentStm") |\
             Group( self.nbAssgnmt + Suppress(self.semi) ).setResultsName("nbassignmentStm") |\
             Group( Combine( Optional("$") + identifier ) + Group(Optional( Suppress("(") + delimitedList(self.expr|empty) + Suppress(")") )) + Suppress(self.semi) ).setResultsName("taskEnable") )
@@ -583,7 +584,8 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         moduleInstance = Group( Group ( identifier + Optional(self.range) ) + moduleArgs ).setResultsName("moduleInstance")
 
-        self.moduleInstantiation = Group( Group(identifier).setResultsName("moduleName") +
+        self.moduleInstantiation = Group( Group(Optional(attributes)).setResultsName("attributes") +
+                                          Group(identifier).setResultsName("moduleName") +
                                           Group(Optional( parameterValueAssignment )) +
                                           Group(delimitedList( moduleInstance )).setResultsName("moduleInstances") +
                                           Suppress(self.semi)
