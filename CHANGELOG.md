@@ -17,6 +17,7 @@ A [template](#[template]) is available at the end with the different sections.
 - Voted signals can be specified also via `assign` statements. This can be used to vote unpacked arrays.
 - Test cases for the features above
 - Test cases for reg initialization in declaration
+- Test case for left-hand side concatenation with assign
 
 ### Changed
 - Rely on `pyparsing` dependency
@@ -26,6 +27,8 @@ A [template](#[template]) is available at the end with the different sections.
 
 ### Fixed
 - [Issue 6](https://gitlab.cern.ch/tmrg/tmrg/-/issues/6): Reg with initial value is not supported
+
+### Deprecated
 
 ### Removed
 - Local copies of `pyparsing`.
