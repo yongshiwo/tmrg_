@@ -17,14 +17,9 @@ Control signals are provided and managed by a slow control architecture. This is
 ![](figures/lec_readout_principle.png)
 
 Features of incoming data:
-
-- Data coming from tiles has unknown phase.
-- Each of the transmission links (72 top and 72 bottom) has different phase.
-- Rebuffering stages (BUF) on the transmission links are introducing additional jitter (50 ps per each BUF)
-    - Worst case value for the longest link with 24 BUFs (2 per each RSU):
-        - 24 x 50 ps = 1200 ps, which is 20% of eye opening @ 160 Mbit/s
-        - This does not account with the accumulated jitter from the clock propagation (left to right)
-- We would like to sample the data in the middle of an eye opening to account for jitter and phase shift
+- The data rate is 160 Mb/s
+- Each of the transmission links (72 top and 72 bottom) has its own dedicated input.
+- Rebuffering stages (BUF) on the transmission links are ensuring correct sampling at 160 MHz of the data on the way to the left endcap
 
 ## Requirements
 
@@ -32,8 +27,6 @@ Features of incoming data:
 
 Requirements:
 
-- There are 144 independent transmission links in total, each one should have its own phase aligner
+- There are 144 independent transmission links in total
 - Each transmission link is toggling at 160 Mbit/s rate
-- The incoming data should be sampled in the middle of the eye opening
-- The phase alignment should not modify the data
-- After phase alignment the data is encoded, serialized and sent off-chip
+- The data is encoded, serialized and sent off-chip
