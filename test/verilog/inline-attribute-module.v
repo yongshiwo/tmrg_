@@ -9,10 +9,10 @@ endmodule
   assign e = 5'h10;
 endmodule
 
-(* AttribUte1 = "0" *) module c #(parameter A = 5);
+(* AttribUte1 = "0" *) module c #(parameter A = 5)
   (output [A-1:0] e);
   assign e = A;
-endmodule : c
+endmodule
 
 (* Attribute = "" *) module d;
 endmodule
