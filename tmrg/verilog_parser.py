@@ -894,7 +894,9 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         self.endmodule = Keyword("endmodule").setResultsName("endModule")
 
-        self.module = Group( moduleHdr +
+        self.module = Group( 
+                 Group(Optional(attributes)).setResultsName("attributes") +
+                 moduleHdr +
                  Group( ZeroOrMore( self.moduleItem ) ).setResultsName("moduleBody") +
                  self.endmodule +
                  Group(Optional(":" + identifier)) ).setName("module").setResultsName("module")

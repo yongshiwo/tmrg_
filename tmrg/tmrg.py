@@ -1272,7 +1272,7 @@ class TMR(VerilogElaborator):
         return resPre, resPost, resErr
 
     def __triplicate_module(self, tokens):
-        header = tokens[0]
+        header = tokens[1]
 
         moduleName = header[1]
         self.current_module = self.modules[moduleName]
@@ -1292,9 +1292,9 @@ class TMR(VerilogElaborator):
 
         logging.debug("- module body "+"- "*43)
 
-        moduleBody = tokens[1]
+        moduleBody = tokens[2]
         moduleBody = self.__triplicate(moduleBody)
-        tokens[1] = moduleBody
+        tokens[2] = moduleBody
 
         logging.debug("- module header "+"- "*42)
 
