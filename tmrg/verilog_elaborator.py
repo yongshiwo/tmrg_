@@ -444,7 +444,7 @@ class VerilogElaborator():
                 res["left"].add(lvalue.get("name")[0])
                 res["right"].update(_extractID(t.get("expr@rvalue")))
             else:
-                logging.error("Unsupported syntax : %s on left hand side of the assignment (%s). " % (lvalue.getName(), str(self.vf.format(t))))
+                logging.error("Unsupported syntax : %s on left hand side of the assignment." % lvalue.getName())
                 logging.error("Output may be incorrect.")
 
         # Register declaration

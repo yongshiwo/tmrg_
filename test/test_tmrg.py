@@ -53,7 +53,7 @@ class TestTmrgWarningOnSingleVerilogFile():
     def test_tmrg_warning_left_hand_side_concatenation_on_file(self, tmrg, capfd, verilog_file):
         syntax_check(file_in_test_dir(verilog_file), cmds=["iverilog","verible-verilog-syntax"])
         assert not tmrg([file_in_test_dir(verilog_file)])
-        assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Unsupported syntax : concat on left hand side of the assignment  ({r1,r2} = din).", "Output may be incorrect."])
+        assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Unsupported syntax : concat on left hand side of the assignment.", "Output may be incorrect."])
 
 def test_tmrg_error_unknown_type(tmrg, capfd):
     assert tmrg([file_in_test_dir("systemverilog/enums_02.sv")])
