@@ -43,7 +43,7 @@ def test_tmrg_warning_delay_reference(tmrg, capfd):
     assert not tmrg([file_in_test_dir("verilog/delay.v")])
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Variable del is in a delay expression. Marking it as do_not_triplicate.", "Variable del1 is in a delay expression. Marking it as do_not_triplicate."])
 
-class TestTmrgWarningOnSingleVerilogFile():
+class TestTmrgWarningLHSContactOnSingleVerilogFile():
     @pytest.mark.parametrize(
         'verilog_file',[
             "verilog/leftSideConcatenation.v",
