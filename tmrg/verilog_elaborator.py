@@ -991,7 +991,6 @@ class VerilogElaborator():
         offset = name.find("@")
         if offset != -1:
             name = name[0:offset]
-
         logging.debug("[%-20s] len:%2d  str:'%s' >" % (name, len(tokens), str(tokens)[:80]))
         if name in self.elaborator:
             self.elaborator[name](tokens)
@@ -1279,7 +1278,7 @@ class VerilogElaborator():
             for module in tokens:
                 if module.getName() != "module":
                     continue
-                moduleHdr = module[0]
+                moduleHdr = module[1]
                 moduleName = moduleHdr[1]
                 auto_inferred = False
 
