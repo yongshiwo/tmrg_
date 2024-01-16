@@ -59,6 +59,10 @@ def test_tmrg_error_unknown_type(tmrg, capfd):
     assert tmrg([file_in_test_dir("systemverilog/enums_02.sv")])
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Unknown net type `state2_t`. Available types: `state1_t, state3_t`. Cannot proceed!",])
 
+def test_tmrg_warning_unpacked_declaration_assignment(tmrg, capfd):
+    assert not tmrg([file_in_test_dir("systemverilog/unpacked_declaration_assignment.sv")])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Unpacked net declaration with assignment is not SV-compliant. TMR will still work but non-triplicated simulations may not."])
+
 def test_tmrg_hierahical(tmrg, capfd):
     assert not tmrg([file_in_test_dir("verilog/hier/m1.v"), file_in_test_dir("verilog/hier/m2.v"), file_in_test_dir("verilog/hier/m3.v"), file_in_test_dir("verilog/hier/m4.v"), file_in_test_dir("verilog/hier/m5.v"), file_in_test_dir("verilog/hier/top.v")])
     assert_output_streams(capfd)
