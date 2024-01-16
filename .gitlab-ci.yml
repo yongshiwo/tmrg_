@@ -79,10 +79,11 @@ regression-xcelium:
     - if [ -z "$LD_LIBRARY_PATH" ]; then export LD_LIBRARY_PATH=""; fi
     - ./scripts/regression.py -c 2 -s xcelium --zero-warnings -r lec -r rec -r periphery -r rsu -r mosaix -r fifo_collection -r slow_control
   artifacts:
-    expire_in: 1 week
+    expire_in: 1 day
     when: always
     paths:
       - logs/
+  timeout: 1h
 
 # verilog regression using xcelium-uvm
 regression-uvm:
@@ -95,7 +96,8 @@ regression-uvm:
     - source venv/bin/activate
     - ./scripts/regression.py -c 1 -s xcelium --zero-warnings -r uvm
   artifacts:
-    expire_in: 1 week
+    expire_in: 1 day
     when: always
     paths:
       - logs/
+  timeout: 1h

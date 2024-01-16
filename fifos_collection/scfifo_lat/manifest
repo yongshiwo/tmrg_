@@ -12,10 +12,7 @@ use("sim")
 use("tmrg")
 
 for lib_name, lib_suffix in [
-                                ["TPS65ISC_STD_12T_1P2V_LVT", ""],
-                                ["CERN_STD_8T_1P2V_LVT", "_8T"],
-                                ["TPS65ISC_STD_12T_1P2V_LVT", "_LVT_12T"],
-                                ["STD_13T_DFM_1P2V_LVT", "_DFM_13T"],
+    ["STD_13T_DFM_1P2V_LVT", ""]
                             ]:
 
     target(

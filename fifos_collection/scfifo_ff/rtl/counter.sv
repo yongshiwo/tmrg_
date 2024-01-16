@@ -5,34 +5,34 @@
 // File          : counter.v
 // Author        :
 // Created       :
-// Last modified : 30.08.2023
+// Last modified : 12.01.2024
 //=============================================================================
 
 module counter#(
   // Parameters
-  parameter CYCLIC = 1,
-  parameter DATAWIDTH = 16,
-  parameter FIFO_DEPTH = 64,
+  parameter  CYCLIC = 1,
+  parameter  FIFO_DEPTH = 64,
+  parameter  DATAWIDTH = 16,
   parameter [DATAWIDTH - 1:0] RESET_VALUE = {DATAWIDTH{1'b0}}
 )
 (
   // Inputs
   input clk,
-  input rst_n,
-  input sclr,
-  input sset,
-  input down,
-  input up,
-  input init_reg,
-  input [DATAWIDTH - 1:0] set_value,
+  input rst,
+  input logic down,
+  input logic up,
+  input logic init_reg,
+  input logic [DATAWIDTH - 1:0] set_value,
 
   // Outputs
-  output [DATAWIDTH - 1:0] counter_out
+  output logic [DATAWIDTH - 1:0] counter_out
 );
 
-// Triplication
-// add here tmrg tool command
-
+///============================================================================
+// Triplication commands
+//=============================================================================
+// tmrg default triplicate
+// In this scheme, the comb logic will be triplicated and voted before sampling
 //=============================================================================
 //                              Internal Signals
 //=============================================================================
@@ -41,21 +41,22 @@ logic sload;
 logic [DATAWIDTH-1:0] reg_in;
 logic [DATAWIDTH-1:0] reg_out;
 
+wire  [DATAWIDTH-1:0] reg_inVoted = reg_in;                  // creates voters for reg_in
+
 //=============================================================================
 //                               Combinatorial Logic
 //=============================================================================
 
-assign sload = sset || up || down;
+assign sload = up || down;
 assign counter_out = reg_out;
 
 always_comb begin
-  if (sset)
-    reg_in = set_value;
-  else if (up && !down && (!(&reg_out) || CYCLIC!=0))
-    if (init_reg && (reg_out == (FIFO_DEPTH-1)))  // Reset the counter when you have read or written #(FIFO_DEPTH) elements
+  if (up && !down && (!(&reg_out) || CYCLIC!=0)) begin
+    if (init_reg || (reg_out >= (FIFO_DEPTH-1)))  // Reset the counter when you have read or written #(FIFO_DEPTH) elements
         reg_in = set_value;
     else
         reg_in = reg_out + 1'd1;
+  end
   else if (down && !up && ((|reg_out) || CYCLIC!=0))
     reg_in = reg_out - 1'd1;
   else
@@ -63,25 +64,17 @@ always_comb begin
 end
 
 //=============================================================================
-//                               Internal Modules
+//                              Sequential Logic
 //=============================================================================
-
-// Internal Module (register)
-register #(
-  // Parameters
-  .DATAWIDTH(DATAWIDTH),
-  .RESET_VALUE(RESET_VALUE)
-)
-counter_reg (
-  // Inputs
-  .clk(clk),
-  .rst_n(rst_n),
-  .sclr(sclr),
-  .sload(sload),
-  .data_in(reg_in),
-
-  // Outputs
-  .data_out(reg_out)
-);
+always_ff @ (negedge clk) begin
+      if (rst)
+        reg_out <= RESET_VALUE;
+      else begin
+        if (sload)
+          reg_out <= reg_inVoted;
+        else
+          reg_out <= reg_out;
+      end
+end
 
 endmodule

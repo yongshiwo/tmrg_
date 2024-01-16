@@ -22,5 +22,5 @@
 
 // blank module on purpose
 
-module sensor_tile_aux_pads_psubdomain ();
+module tile_aux_pads_glod ();
 endmodule

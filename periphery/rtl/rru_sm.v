@@ -29,7 +29,7 @@ module rru_sm #(
     parameter NumberOfDoubleCols = 32
 ) (
     input wire clk_i,
-    input wire clk_base_fifo_i,
+    input wire clk_base_fifo_i,  //non-triplicated clock
     input wire rst_i,
     input wire cfg_rru_mode_i,  // 0 -> frame crop, 1 -> frame drop
     input wire [3:0] commited_frame_i,
@@ -82,8 +82,6 @@ module rru_sm #(
 
   //fifo connections
   wire fifo_empty;
-  wire fifo_almost_empty;
-  wire fifo_half_full;
   wire fifo_almost_full;
   wire fifo_full;
   wire fifo_error;
@@ -226,16 +224,6 @@ module rru_sm #(
     end
   end
 
-  //Adding negedge fliplops for ensuring there are not timing violations at the input of the FIFO
-  always @(negedge clk_i) begin
-    if (rst_i) begin
-      fifo_data_in_negedge <= {17{1'b0}};
-    end else begin
-      fifo_data_in_negedge <= fifo_data_in;
-    end
-  end
-
-
   // fifo wrapper
   fifo_wrapper #(
       .width(17),
@@ -246,10 +234,8 @@ module rru_sm #(
       .rst_i(rst_i),
       .push_req_n(fifo_push_n),
       .pop_req_n(fifo_pop_n),
-      .data_in(fifo_data_in_negedge),
+      .data_in(fifo_data_in),  // ToDO: check whether or not retiming is needed at the FIFO inputs
       .empty(fifo_empty),
-      .almost_empty(fifo_almost_empty),
-      .half_full(fifo_half_full),
       .almost_full(fifo_almost_full),
       .full(fifo_full),
       .error(fifo_error),
