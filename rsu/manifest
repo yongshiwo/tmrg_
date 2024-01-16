@@ -114,10 +114,9 @@ target(
         "rtl/defines/rsu.defines.v",
         "rtl/rsu.v",
         "rtl/sbb_buffer_wrapper.v",
-        "rtl/sensor_tile_aux_pads_ganadomain.v",
-        "rtl/sensor_tile_aux_pads_gdigdomain.v",
-        "rtl/sensor_tile_aux_pads_gsrvdomain.v",
-        "rtl/sensor_tile_aux_pads_psubdomain.v",
+        "rtl/tile_aux_pads_glod.v",
+        "rtl/tile_aux_pads_gsrv.v",
+        "rtl/tile_aux_pads_psub.v",
     ],
     includes=[
         "sensor_tile_rtl",

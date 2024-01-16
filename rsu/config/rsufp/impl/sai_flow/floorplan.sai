@@ -1,25 +1,50 @@
+# /*******************************************************************************
+# **  MOSAIX                                                                     *
+# **  Copyright (C) 2023 MOSAIX design team, CERN                                *
+# **  www.cern.ch/mosaix                                                         *
+# **                                                                             *
+# **  This IP block is free for HEP experiments and other scientific research    *
+# **  purposes. Commercial exploitation of a chip containing the IP is not       *
+# **  permitted.  You can not redistribute the IP without written permission     *
+# **  from the authors. Any modifications of the IP have to be communicated back *
+# **  to the authors. The use of the IP should be acknowledged in publications,  *
+# **  public presentations, user manual, and other documents.                    *
+# **                                                                             *
+# **  This IP is distributed in the hope that it will be useful, but WITHOUT ANY *
+# **  WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS  *
+# **  FOR A PARTICULAR PURPOSE.                                                  *
+# **                                                                             *
+# **                                                                             *
+# **  History:                                                                   *
+# **  2023/12/08 Pedro Leitao    : Created                                       *
+# **                                                                             *
+# **  all RSU instances added as blackboxes                                      *
+# **                                                                             *
+# ********************************************************************************/
+
 set_sai_version 1.0
 
 for {set i 0} {$i<4} {incr i} {
-    create_module sbb_buf_wrapper_inst_${i} -cell sbb_buf_wrapper
-    create_module pm_sc_sbb_inst_${i}
+    create_module sbb_buffer_wrapper_inst_${i}   -cell sbb_buffer_wrapper
+    create_module services_node_inst_${i}        -cell services_nodeTMR
 }
 
 for {set i 0} {$i<12} {incr i} {
-    create_module tile_${i}
-    create_module tile_${i}/unit_bias_wrapper_inst      -cell unit_bias_wrapper
-    create_module tile_${i}/pixel_matrix_wrapper_inst   -cell pixel_matrix_wrapper
-    create_module tile_${i}/power_switches_wrapper_inst -cell power_switches_wrapper
-    create_module tile_${i}/tile_addr_gen_inst
-    create_module tile_${i}/periphery_inst              -cell peripheryTMR
-    create_module tile_${i}/iso_ubias_matrix_inst       -cell iso_ubias_matrix
-    create_module tile_${i}/iso_matrix_periphery_inst   -cell iso_matrix_periphery
-    create_module tile_${i}/pm_sc_sw_inst_${i}
+    create_module sensor_tile_inst_${i}
+    create_module sensor_tile_inst_${i}/tile_addr_gen_inst
+    create_module sensor_tile_inst_${i}/unit_bias_wrapper_inst       -cell unit_bias_wrapper
+    create_module sensor_tile_inst_${i}/pixel_matrix_wrapper_inst    -cell pixel_matrix_wrapper
+    create_module sensor_tile_inst_${i}/power_switches_wrapper_inst  -cell power_switches_wrapper
+    create_module sensor_tile_inst_${i}/periphery_inst               -cell peripheryTMR
+    create_module sensor_tile_inst_${i}/mosaix_ubias_matrix_iso_inst -cell mosaix_ubias_matrix_iso
+    create_module sensor_tile_inst_${i}/mosaix_matrix_per_iso_inst   -cell mosaix_matrix_per_iso
 }
 
-for {set i 0} {$i<6} {incr i} {
-    create_module sensor_tile_aux_pads_psubdomain_inst_${i} -cell sensor_tile_aux_pads_psubdomain
-    create_module sensor_tile_aux_pads_gsrvdomain_inst_${i} -cell sensor_tile_aux_pads_gsrvdomain
-    create_module sensor_tile_aux_pads_ganadomain_inst_${i} -cell sensor_tile_aux_pads_ganadomain
-    create_module sensor_tile_aux_pads_gdigdomain_inst_${i} -cell sensor_tile_aux_pads_gdigdomain
+for {set i 0} {$i<4} {incr i} {
+    create_module tile_aux_pads_psub_inst_${i} -cell tile_aux_pads_psub
+    create_module tile_aux_pads_srvd_inst_${i} -cell tile_aux_pads_srvd
+}
+
+for {set i 0} {$i<8} {incr i} {
+    create_module tile_aux_pads_glod_inst_${i} -cell tile_aux_pads_glod
 }
