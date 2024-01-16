@@ -1029,41 +1029,10 @@ class VerilogElaborator():
         self.files[fname] = tokens
 
     def addLibFile(self, fname):
-        try:
-            f_raw = open(fname, "rb")
-        except Exception as e:
-            raise e
-
-        basename = os.path.basename(fname)
-        lib_hash = hashlib.md5(f_raw.read()).hexdigest()
-
-        if os.path.exists(fname+".x"):
-            f_cmp = open(fname+".x", "rb")
-
-            try:
-                tmp = pickle.load(f_cmp)
-            except: #pickle.UnpicklingError
-                f_cmp.close()
-                logging.info("Unable to unpickle from compiled library `%s`. Reading from source" % basename)
-            else:
-                try:
-                    key = list(tmp.keys())[0]
-                except:
-                    logging.info("Library `%s` is malformed. Reading from source" % basename)
-                else:
-                    if key != lib_hash:
-                        logging.info("Library checksum check failed for `%s`. Expected %s, got %s. Reading from source" % (basename, lib_hash, key))
-                    else:
-                        logging.info("Read pre-compiled library `%s`" % basename)
-                        self.libs[fname] = tmp[key]
-                        return
-        else:
-            logging.info("Library `%s` has not been compiled. Reading from source" % basename)
-
         if self.options.generateBugReport:
             bn = os.path.basename(fname)
             fcopy = os.path.join(self.options.bugReportDir, bn)
-            logging.debug("Copying library file from '%s' to '%s'" % (fname, fcopy))
+            logging.debug("Coping library file from '%s' to '%s'" % (fname, fcopy))
             shutil.copyfile(fname, fcopy)
         tokens = self.vp.parseFile(fname)
         if self.options.stats:
@@ -1072,14 +1041,6 @@ class VerilogElaborator():
             self.linesTotal += lines
             self.statsFilesParsed += 1
         self.libs[fname] = tokens
-
-        try:
-            f_cmp = open(fname+".x", "wb")
-        except:
-            logging.info("Cannot compile library %s. Cannot open file for writing" % basename)
-        else:
-            pickle.dump({lib_hash : tokens}, f_cmp)
-            f_cmp.close()
 
     def __getLenStr(self, toks):
         if not toks or len(toks) < 2:
