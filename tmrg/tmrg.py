@@ -1647,7 +1647,7 @@ class TMR(VerilogElaborator):
                 elif net in self.current_module["params"]:
                     logging.debug("SHOULDTRIPLICATE - Found parameter %s. Ignoring." % net)
 
-                elif self.__is_enum_element(net):
+                elif self._is_enum_element(net):
                     logging.debug("SHOULDTRIPLICATE - Found enum element %s. Ignoring." % net)
 
                 elif netname in self.current_module["instances"]:

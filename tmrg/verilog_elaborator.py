@@ -403,7 +403,7 @@ class VerilogElaborator():
                         elif fullname in self.current_module["params"]:
                             logging.debug("%s is a parameter. Leaving it untouched." % fullname)
 
-                        elif self.__is_enum_element(fullname):
+                        elif self._is_enum_element(fullname):
                             logging.debug("%s is an enumeration element. Leaving it untouched." % fullname)
 
                         elif netname in self.current_module["instances"]:
@@ -632,7 +632,7 @@ class VerilogElaborator():
                 logging.debug("Please note that TMRG doesn't distinguish redefinitions in `ifdef constructs, nor treats inline net assignments as different namespaces. Thus, this might be legal.")
                 continue
             else:
-                enum_name = self.__is_enum_element(name)
+                enum_name = self._is_enum_element(name)
 
                 if enum_name:
                     logging.error("Symbol %s is already an element of enumeration %s." % (name, enum_name))
@@ -847,7 +847,7 @@ class VerilogElaborator():
         [flattened.extend(i) for i in self.__get_types() if isinstance(i, Enumeration)]
         return flattened
 
-    def __is_enum_element(self, name):
+    def _is_enum_element(self, name):
         _types = self.__get_types()
 
         for t in _types:
@@ -875,24 +875,33 @@ class VerilogElaborator():
         packed_ranges = self.__elaborate_ranges(tokens.get("packed_ranges"))
 
         for assignment in tokens.get("assignments"):
-            name = self.vf.format(assignment.get("lvalue")[0])
+            unpacked_ranges = []
+            lvalue = assignment.get("lvalue")[0]
+
+            if lvalue.getName() == "reg_reference":
+                name = lvalue.get("name")[0]
+                range_or_field = lvalue.get("range_or_field")
+
+                if len(range_or_field):
+                    if range_or_field[0].getName() not in ["range", "size"]:
+                        raise ErrorMessage("Attempting to declare a net (%s) with a field reference (%s). This is not allowed.", name, range_or_field[0])
+
+                    logging.warning("Unpacked net declaration with assignment is not SV-compliant. TMR will still work but non-triplicated simulations may not.")
+                    unpacked_ranges = self.__elaborate_ranges(range_or_field)
+            else:
+                name = self.vf.format(lvalue)
 
             if name in self.current_module["nets"]:
                 logging.debug("Detected redefinition of net: %s" % name)
                 logging.debug("Please note that TMRG doesn't distinguish redefinitions in `ifdef constructs, nor treats inline net assignments as different namespaces. Thus, this might be legal.")
                 continue
             else:
-                enum_name = self.__is_enum_element(name)
+                enum_name = self._is_enum_element(name)
 
                 if enum_name:
                     logging.error("Symbol %s is already an element of enumeration %s." % (name, enum_name))
 
             ids = self.getLeftRightHandSide(assignment)
-            unpacked = []
-            if assignment.get("lvalue")[0].getName() == "reg_reference":
-                range_or_field = assignment.get("lvalue")[0].get("range_or_field")
-                if range_or_field:
-                    logging.warning("Unpacked net declaration with assignment is not supported. TMR may malfunction.")
 
             # Check if this is a fanin net.
             dnt = False
@@ -908,7 +917,7 @@ class VerilogElaborator():
                     "attributes": _atrs,
                     "packed_ranges" : packed_ranges,
                     "type": _type,
-                    "unpacked_ranges" : unpacked,
+                    "unpacked_ranges" : unpacked_ranges,
                     "is_custom_type"  : custom,
                     "dnt"             : dnt
                 }
