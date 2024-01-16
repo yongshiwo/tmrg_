@@ -44,6 +44,7 @@ module rsu_sanity_test;
   reg sr_data_from_rec;
   reg [4:0] sbb_addr;
 
+  wire sc_clk = clk2M5;
   wire t_sbb_clk_n_i = ~clk160M;
   wire t_sbb_clk_p_i = clk160M;
   wire t_sbb_clk_p_o;
@@ -55,6 +56,8 @@ module rsu_sanity_test;
   wire [4:0] t_sbb_addr_i = sbb_addr;
   wire [4:0] t_sbb_addr_o;
   wire t_sc_rst_i = sc_rst;
+  wire t_sc_clk_i = sc_clk;
+  wire t_sc_clk_o;
   wire t_sc_rst_o;
   wire t_sc_sync_i = clk_2u_clk;
   wire t_sc_sync_o;
@@ -87,6 +90,8 @@ module rsu_sanity_test;
   wire [4:0] b_sbb_addr_i = sbb_addr;
   wire [4:0] b_sbb_addr_o;
   wire b_sc_rst_i = sc_rst;
+  wire b_sc_clk_i = sc_clk;
+  wire b_sc_clk_o;
   wire b_sc_rst_o;
   wire b_sc_sync_i = ~clk_2u_clk;
   wire b_sc_sync_o;
@@ -122,6 +127,8 @@ module rsu_sanity_test;
       .t_sbb_tx_data_n_i(t_sbb_tx_data_n_i),
       .t_sbb_addr_i(t_sbb_addr_i),
       .t_sbb_addr_o(t_sbb_addr_o),
+      .t_sc_clk_i(t_sc_clk_i),
+      .t_sc_clk_o(t_sc_clk_o),
       .t_sc_rst_i(t_sc_rst_i),
       .t_sc_rst_o(t_sc_rst_o),
       .t_sc_sync_i(t_sc_sync_i),
@@ -154,6 +161,8 @@ module rsu_sanity_test;
       .b_sbb_tx_data_n_i(b_sbb_tx_data_n_i),
       .b_sbb_addr_i(b_sbb_addr_i),
       .b_sbb_addr_o(b_sbb_addr_o),
+      .b_sc_clk_i(b_sc_clk_i),
+      .b_sc_clk_o(b_sc_clk_o),
       .b_sc_rst_i(b_sc_rst_i),
       .b_sc_rst_o(b_sc_rst_o),
       .b_sc_sync_i(b_sc_sync_i),
@@ -279,8 +288,8 @@ module rsu_sanity_test;
   endgenerate
 
   // assertions to check signal propagation
-  property a_signal_propagation(a, b);
-    @(posedge clk160M) ($rose(
+  property a_signal_propagation(clk, a, b);
+    @(posedge clk) ($rose(
         a
     ) || $fell(
         a
@@ -288,8 +297,8 @@ module rsu_sanity_test;
         a
     )) |-> ##[0:5] (a === b);
   endproperty
-  property a_addr_incr(a, b);
-    @(posedge clk160M) ($rose(
+  property a_addr_incr(clk, a, b);
+    @(posedge clk) ($rose(
         a
     ) || $fell(
         a
@@ -297,42 +306,46 @@ module rsu_sanity_test;
         a
     )) |-> ##[0:5] (a + 2 === b);
   endproperty
-  assert property (a_addr_incr(t_sbb_addr_i, t_sbb_addr_o))
+  assert property (a_addr_incr(t_sc_clk_i, t_sbb_addr_i, t_sbb_addr_o))
   else $display("assertion failed: t_sbb_addr");
-  assert property (a_signal_propagation(t_sc_rst_i, t_sc_rst_o))
+  assert property (a_signal_propagation(t_sc_clk_i, t_sc_clk_i, t_sc_clk_o))
+  else $display("assertion failed: t_sc_clk");
+  assert property (a_signal_propagation(t_sc_clk_i, t_sc_rst_i, t_sc_rst_o))
   else $display("assertion failed: t_sc_rst");
-  assert property (a_signal_propagation(t_sc_sync_i, t_sc_sync_o))
+  assert property (a_signal_propagation(t_sc_clk_i, t_sc_sync_i, t_sc_sync_o))
   else $display("assertion failed: t_sc_sync");
-  assert property (a_signal_propagation(t_sc_wr_i, t_sc_wr_o))
+  assert property (a_signal_propagation(t_sc_clk_i, t_sc_wr_i, t_sc_wr_o))
   else $display("assertion failed: t_sc_wr");
-  assert property (a_signal_propagation(t_srv_sr_rst_i, t_srv_sr_rst_o))
+  assert property (a_signal_propagation(t_srv_sr_clk_i, t_srv_sr_rst_i, t_srv_sr_rst_o))
   else $display("assertion failed: t_srv_sr_rst");
-  assert property (a_signal_propagation(t_srv_sr_clk_i, t_srv_sr_clk_o))
+  assert property (a_signal_propagation(t_srv_sr_clk_i, t_srv_sr_clk_i, t_srv_sr_clk_o))
   else $display("assertion failed: t_srv_sr_clk");
-  assert property (a_signal_propagation(t_srv_sr_sel_i, t_srv_sr_sel_o))
+  assert property (a_signal_propagation(t_srv_sr_clk_i, t_srv_sr_sel_i, t_srv_sr_sel_o))
   else $display("assertion failed: t_srv_sr_sel");
-  assert property (a_signal_propagation(t_srv_sr_ctr_i, t_srv_sr_ctr_o))
+  assert property (a_signal_propagation(t_srv_sr_clk_i, t_srv_sr_ctr_i, t_srv_sr_ctr_o))
   else $display("assertion failed: t_srv_sr_ctr");
-  assert property (a_signal_propagation(t_srv_sr_ctr_i, t_srv_sr_ctr_o))
+  assert property (a_signal_propagation(t_srv_sr_clk_i, t_srv_sr_ctr_i, t_srv_sr_ctr_o))
   else $display("assertion failed: t_srv_sr_ctr");
 
-  assert property (a_addr_incr(b_sbb_addr_i, b_sbb_addr_o))
+  assert property (a_addr_incr(b_sc_clk_i, b_sbb_addr_i, b_sbb_addr_o))
   else $display("assertion failed: b_sbb_addr");
-  assert property (a_signal_propagation(b_sc_rst_i, b_sc_rst_o))
+  assert property (a_signal_propagation(b_sc_clk_i, b_sc_clk_i, b_sc_clk_o))
+  else $display("assertion failed: b_sc_clk");
+  assert property (a_signal_propagation(b_sc_clk_i, b_sc_rst_i, b_sc_rst_o))
   else $display("assertion failed: b_sc_rst");
-  assert property (a_signal_propagation(b_sc_sync_i, b_sc_sync_o))
+  assert property (a_signal_propagation(b_sc_clk_i, b_sc_sync_i, b_sc_sync_o))
   else $display("assertion failed: b_sc_sync");
-  assert property (a_signal_propagation(b_sc_wr_i, b_sc_wr_o))
+  assert property (a_signal_propagation(b_sc_clk_i, b_sc_wr_i, b_sc_wr_o))
   else $display("assertion failed: b_sc_wr");
-  assert property (a_signal_propagation(b_srv_sr_rst_i, b_srv_sr_rst_o))
+  assert property (a_signal_propagation(b_srv_sr_clk_i, b_srv_sr_rst_i, b_srv_sr_rst_o))
   else $display("assertion failed: b_srv_sr_rst");
-  assert property (a_signal_propagation(b_srv_sr_clk_i, b_srv_sr_clk_o))
+  assert property (a_signal_propagation(b_srv_sr_clk_i, b_srv_sr_clk_i, b_srv_sr_clk_o))
   else $display("assertion failed: b_srv_sr_clk");
-  assert property (a_signal_propagation(b_srv_sr_sel_i, b_srv_sr_sel_o))
+  assert property (a_signal_propagation(b_srv_sr_clk_i, b_srv_sr_sel_i, b_srv_sr_sel_o))
   else $display("assertion failed: b_srv_sr_sel");
-  assert property (a_signal_propagation(b_srv_sr_ctr_i, b_srv_sr_ctr_o))
+  assert property (a_signal_propagation(b_srv_sr_clk_i, b_srv_sr_ctr_i, b_srv_sr_ctr_o))
   else $display("assertion failed: b_srv_sr_ctr");
-  assert property (a_signal_propagation(b_srv_sr_ctr_i, b_srv_sr_ctr_o))
+  assert property (a_signal_propagation(b_srv_sr_clk_i, b_srv_sr_ctr_i, b_srv_sr_ctr_o))
   else $display("assertion failed: b_srv_sr_ctr");
 
 

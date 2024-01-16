@@ -46,6 +46,7 @@ module lec_core (
     output wire        t_sbb_clk_n_o,             // 160 MHz clock, differential
     input  wire [71:0] t_sbb_tx_data_p_i,         // 72 160Mbps link
     input  wire [71:0] t_sbb_tx_data_n_i,         // 72 160Mbps link
+    output wire        t_sc_clk_o,                // slow control clk
     output wire        t_sc_rst_o,                // quasi-static, reset
     output wire        t_sc_sync_o,               // very slow clock (>1us), async
     output wire        t_sc_wr_o,                 // slow control write, 2.5 Mbps
@@ -66,6 +67,7 @@ module lec_core (
     output wire        b_sbb_clk_n_o,             // 160 MHz clock, differential
     input  wire [71:0] b_sbb_tx_data_p_i,         // 72 160Mbps link
     input  wire [71:0] b_sbb_tx_data_n_i,         // 72 160Mbps link
+    output wire        b_sc_clk_o,                // slow control clk
     output wire        b_sc_rst_o,                // quasi-static, reset
     output wire        b_sc_sync_o,               // very slow clock (>1us), async
     output wire        b_sc_wr_o,                 // slow control write, 2.5 Mbps
@@ -87,10 +89,10 @@ module lec_core (
   // tmrg do_not_triplicate HSDATATOP_p_o HSDATATOP_n_o HSDATABOT_p_o HSDATABOT_n_o
   // tmrg do_not_triplicate PMWR_p_i PMWR_n_i PMRD_p_o PMRD_n_o GCLK_p_i GCLK_n_i GRSTB_p_i GRSTB_n_i SYNC_p_i SYNC_n_i SCWR_p_i SCWR_n_i SCRD_p_o SCRD_n_o
   // tmrg do_not_triplicate t_sbb_addr_o t_sbb_clk_p_o t_sbb_clk_n_o t_sbb_tx_data_p_i t_sbb_tx_data_n_i
-  // tmrg do_not_triplicate t_sc_rst_o t_sc_sync_o t_sc_wr_o t_sc_rd_i t_srv_sr_data_from_lec_o t_srv_sr_data_from_rec_i
+  // tmrg do_not_triplicate t_sc_clk_o t_sc_rst_o t_sc_sync_o t_sc_wr_o t_sc_rd_i t_srv_sr_data_from_lec_o t_srv_sr_data_from_rec_i
   // tmrg do_not_triplicate t_srv_sr_rst_o t_srv_sr_clk_o t_srv_sr_sel_o t_srv_sr_ctr_o t_ubias_mon_volt_mon_io t_ubias_mon_curr_mon_io
   // tmrg do_not_triplicate b_sbb_addr_o b_sbb_clk_p_o b_sbb_clk_n_o b_sbb_tx_data_p_i b_sbb_tx_data_n_i
-  // tmrg do_not_triplicate b_sc_rst_o b_sc_sync_o b_sc_wr_o b_sc_rd_i b_srv_sr_data_from_lec_o b_srv_sr_data_from_rec_i
+  // tmrg do_not_triplicate b_sc_clk_o b_sc_rst_o b_sc_sync_o b_sc_wr_o b_sc_rd_i b_srv_sr_data_from_lec_o b_srv_sr_data_from_rec_i
   // tmrg do_not_triplicate b_srv_sr_rst_o b_srv_sr_clk_o b_srv_sr_sel_o b_srv_sr_ctr_o b_ubias_mon_volt_mon_io b_ubias_mon_curr_mon_io
   // -------------------------------------------------------------------------- //
 
@@ -212,6 +214,7 @@ module lec_core (
       .sc_wr_o(lec_sc_wr),
       .lec_hsch_sc_rd_i(sc_hsch_rd),
       .lec_sc_rd_i(sc_lec_rd),
+      .t_sc_clk_o(t_sc_clk_o),
       .t_sc_rst_o(t_sc_rst_o),
       .t_sc_sync_o(t_sc_sync_o),
       .t_sc_wr_o(t_sc_wr_o),
@@ -222,6 +225,7 @@ module lec_core (
       .t_srv_sr_ctr_o(t_srv_sr_ctr_o),
       .t_srv_sr_data_from_lec_o(t_srv_sr_data_from_lec_o),
       .t_srv_sr_data_from_rec_i(t_srv_sr_data_from_rec_i),
+      .b_sc_clk_o(b_sc_clk_o),
       .b_sc_rst_o(b_sc_rst_o),
       .b_sc_sync_o(b_sc_sync_o),
       .b_sc_wr_o(b_sc_wr_o),

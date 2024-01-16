@@ -22,6 +22,7 @@
 
 module services_node (
     input wire [4:0] sbb_addr_i,
+    input wire sc_clk_i,
     input wire sc_rst_i,
     input wire sc_sync_i,
     input wire sc_wr_i,
@@ -34,6 +35,7 @@ module services_node (
     input wire sr_dat_from_rec_i,
 
     output wire [4:0] sbb_addr_o,
+    output wire sc_clk_o,
     output wire sc_rst_o,
     output wire sc_sync_o,
     output wire sc_wr_o,
@@ -56,6 +58,7 @@ module services_node (
   // tmr directives
   // tmrg default triplicate
   // tmrg do_not_triplicate sbb_addr_i sbb_addr_o
+  // tmrg do_not_triplicate sc_clk_i sc_clk_o
   // tmrg do_not_triplicate sc_wr_i sc_wr_o
   // tmrg do_not_triplicate sc_rd_i sc_rd_o
   // tmrg do_not_triplicate sr_clk_i sr_clk_o
@@ -141,8 +144,17 @@ module services_node (
 
   // //////////////////////////////////////////////////
   // slow control read
-  wire sc_rd;
-  assign sc_rd = |sc_rd_i;
+  reg sc_rd, next_sc_rd;
+  wire next_sc_rdVoted = next_sc_rd;
+  always @* next_sc_rd = |sc_rd_i;
+  always @(posedge sc_clk_i) sc_rd <= next_sc_rdVoted;
+
+  // //////////////////////////////////////////////////
+  // resampling stage for slow control write
+  reg sc_wr, next_sc_wr;
+  wire next_sc_wrVoted = next_sc_wr;
+  always @* next_sc_wr = sc_wr_i;
+  always @(posedge sc_clk_i) sc_wr <= next_sc_wrVoted;
 
   // //////////////////////////////////////////////////
   // rebuffering and driving stages
@@ -174,8 +186,12 @@ module services_node (
       .A(sc_sync_i),
       .Y(sc_sync_o)
   );
+  DFMCLKBUFD16A sc_clk_preserve (
+      .A(sc_clk_i),
+      .Y(sc_clk_o)
+  );
   DFMCLKBUFD16A sc_wr_preserve (
-      .A(sc_wr_i),
+      .A(sc_wr),
       .Y(sc_wr_o)
   );
   DFMCLKBUFD16A sc_rd_preserve (
