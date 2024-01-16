@@ -150,13 +150,15 @@ class VerilogFormatter:
         if label:
             label += " "
 
+        atribute = self.format(tokens.get("attribute")[0]) +" " if tokens.get("attribute")[0] else ""
+
         oStr = ""
         for port in tokens.get("identifiers"):
             unpacked = ""
             for r in port.get("unpacked_ranges"):
                 unpacked += " " + self.format(r)
 
-            oStr += i + "%s%s%s;\n" % (label, port.get("name")[0], unpacked)
+            oStr += i + "%s%s%s%s;\n" % (atribute, label, port.get("name")[0], unpacked)
         return oStr
 
     def _format_netdeclwassign(self, tokens, i="", ending=";\n"):
