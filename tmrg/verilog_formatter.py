@@ -150,7 +150,7 @@ class VerilogFormatter:
         if label:
             label += " "
 
-        atribute = self.format(tokens.get("attribute")[0]) +" " if tokens.get("attribute") else ""
+        atributes = self.format(tokens.get("attributes")) if tokens.get("attributes") else ""
 
         oStr = ""
         for port in tokens.get("identifiers"):
@@ -158,7 +158,7 @@ class VerilogFormatter:
             for r in port.get("unpacked_ranges"):
                 unpacked += " " + self.format(r)
 
-            oStr += "%s%s%s%s%s;\n" % (i, atribute, label, port.get("name")[0], unpacked)
+            oStr += "%s%s%s%s%s;\n" % (i, atributes, label, port.get("name")[0], unpacked)
         return oStr
 
     def _format_netdeclwassign(self, tokens, i="", ending=";\n"):
@@ -487,9 +487,11 @@ class VerilogFormatter:
 
     def _format_moduleInstantiation(self, tokens, i=""):
         ostr = ""
+        attributes = self.format(tokens.get("attributes")) if tokens.get("attributes") else ""
+
         identifier = tokens.get("moduleName")[0]
         if len(tokens) > 2:
-            parameterValueAssignment = self.format(tokens[1], i=i+"\t")
+            parameterValueAssignment = self.format(tokens[2], i=i+"\t")
         else:
             parameterValueAssignment = ""
 
@@ -497,7 +499,7 @@ class VerilogFormatter:
 
         for modIns in modulesList:
             modInsStr = self.format(modIns, i=i+"\t")
-            ostr += "\n%s%s %s%s;\n" % (i, identifier, parameterValueAssignment, modInsStr)
+            ostr += "\n%s%s%s %s%s;\n" % (i, attributes, identifier, parameterValueAssignment, modInsStr)
 
         return ostr
 
@@ -808,13 +810,20 @@ class VerilogFormatter:
     def _format_attr_spec(self, tokens, i=""):
         return " ".join(tokens)
 
-    def _format_attribute_instance(self, tokens, i=""):
+    def _format_attribute(self, tokens, i=""):
         oStr = tokens[0] + " "
         attr_list = []
         for attr in tokens[1]:
           attr_list.append(self.format(attr))
         oStr += ", ".join(attr_list)
         oStr += " " + tokens[2]
+        return oStr
+
+    def _format_attributes(self, tokens, i=""):
+        oStr = ""
+        for a in tokens:
+            oStr += self.format(a)
+        oStr += " "
         return oStr
 
     def _format_continuousAssign(self, tokens, i=""):
