@@ -17,6 +17,7 @@ Control signals are provided and managed by a slow control architecture. This is
 ![](figures/lec_readout_principle.png)
 
 Features of incoming data:
+
 - The data rate is 160 Mb/s
 - Each of the transmission links (72 top and 72 bottom) has its own dedicated input.
 - Rebuffering stages (BUF) on the transmission links are ensuring correct sampling at 160 MHz of the data on the way to the left endcap
