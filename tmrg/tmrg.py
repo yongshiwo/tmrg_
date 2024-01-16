@@ -928,19 +928,19 @@ class TMR(VerilogElaborator):
 
     def __slice_module(self, tokens):
         result = []
-        header = tokens[0]
+        header = tokens[1]
         moduleName = header[1]
 
         # generate slice
         slice = tokens.deepcopy()
-        slice[0][1] = str(moduleName)+"_slice"
+        slice[1][1] = str(moduleName)+"_slice"
         wrapperWires = []
         portsToAdd = []
         portsToAddVoted = []
 
         if len(self.voting_nets):
-            newModuleItems = ParseResults([], name=tokens[1].getName())
-            for moduleItem in slice[1]:
+            newModuleItems = ParseResults([], name=tokens[2].getName())
+            for moduleItem in slice[2]:
                 ids = self.getLeftRightHandSide(moduleItem)
                 vote = False
                 if moduleItem.getName() == "moduleInstantiation":
@@ -1051,21 +1051,21 @@ class TMR(VerilogElaborator):
 
                     self.__voterPresent = True
 
-            slice[1] = newModuleItems
-            if (len(portsToAdd) or len(portsToAddVoted)) and "ports" not in slice[0]:
-                slice[0]["ports"] = []
+            slice[2] = newModuleItems
+            if (len(portsToAdd) or len(portsToAddVoted)) and "ports" not in slice[1]:
+                slice[1]["ports"] = []
 
             for port in portsToAdd + portsToAddVoted:
-                slice[0]["ports"].append(self.vp.port.parseString(port)[0])
+                slice[1]["ports"].append(self.vp.port.parseString(port)[0])
 
         # generate wrapper
         wrapper = tokens.deepcopy()
 
         portList = []
         # triplicate module header | add tmr signals
-        if "ports" in wrapper[0]:
+        if "ports" in wrapper[1]:
             #print "w",wrapper
-            ports = wrapper[0].get("ports")
+            ports = wrapper[1].get("ports")
             #print ports
             newports = ParseResults([], name=ports.getName())
             for port in ports:
@@ -1130,10 +1130,10 @@ class TMR(VerilogElaborator):
                     newports.append(newport)
                     logging.debug("Port %s" % (newport))
 
-            wrapper[0]["ports"] = newports
+            wrapper[1]["ports"] = newports
 
-        newModuleItems = ParseResults([], name=tokens[1].getName())
-        for moduleItem in wrapper[1]:
+        newModuleItems = ParseResults([], name=tokens[2].getName())
+        for moduleItem in wrapper[2]:
             if moduleItem.getName() == "portBody":
                 newModuleItems.append(self.__triplicate(moduleItem))
 
@@ -1141,8 +1141,8 @@ class TMR(VerilogElaborator):
             newModuleItems.append(wire)
 
         for ext in self.EXT:
-            instName = wrapper[0][1]+ext
-            modName = slice[0][1]
+            instName = wrapper[1][1]+ext
+            modName = slice[1][1]
             portStr = ""
             sep = ""
             for port in portList + portsToAdd:
@@ -1153,8 +1153,8 @@ class TMR(VerilogElaborator):
             newModuleItems.append(self.vp.moduleInstantiation.parseString(
                 "%s %s(%s);" % (modName, instName, portStr))[0])
 
-        wrapper[0][1] = str(moduleName)+"TMR"
-        wrapper[1] = newModuleItems
+        wrapper[1][1] = str(moduleName)+"TMR"
+        wrapper[2] = newModuleItems
 
         result.append(slice)
         result.append(wrapper)
