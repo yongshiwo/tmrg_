@@ -7,4 +7,6 @@ module a (input [5:0] b);
   (* DONT_TOUCH = 10 *) wire y;
   (* DONT_TOUCH *) wire w [3];
   (* DONT_TOUCH = "yes" *) wire [5:0] bVoted = b;
+  (* DONT_TOUCH = "yes" *) wire [5:0] cVoted;
+  assign cVoted = b;
 endmodule
