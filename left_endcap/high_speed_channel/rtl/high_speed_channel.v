@@ -191,6 +191,10 @@ module high_speed_channel (
         cfg_rw_uplink_ctp_low_cfg__constant_test_pattern
       }),
       .uplink_enable_i(cfg_rw_uplink_cfg__enable),
+      .data_to_prbs_mux_i(cfg_rw_prbs_cfg__channel_mux),
+      .prbs_rst_i(rst_i || cfg_rw_prbs_cfg__rst),
+      .prbs_on_i(cfg_rw_prbs_cfg__prbs_on),
+      .prbs_error_counter_o(cfg_ro_prbs_error_counter__cnt_16bit),
       .uplink_tx_data_32b320M_o(data_fec_320)
   );
 

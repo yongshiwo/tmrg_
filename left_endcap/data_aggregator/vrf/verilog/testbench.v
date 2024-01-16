@@ -95,12 +95,7 @@ module testbench;
       .clk_80_i(clk80),
       .clk_160_i(clk160),
       .data_i(ser_data_out),
-      .data_o({data_out_lr5, data_out_lr4, data_out_lr3, data_out_lr2, data_out_lr1, data_out_lr0}),
-      .prbs_rst_i({6{rst}}),
-      .prbs_cnt_i(),
-      .prbs_on_i(),
-      .prbs_error_o(),
-      .prbs_valid_o()
+      .data_o({data_out_lr5, data_out_lr4, data_out_lr3, data_out_lr2, data_out_lr1, data_out_lr0})
   );
 
 `endif

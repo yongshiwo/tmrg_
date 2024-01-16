@@ -41,6 +41,10 @@
   <tr><td>cnt_rst_start_pll_cfg</td><td>[15:8]</td><td>0x4</td><td>Sets the duration of START_PLL state in high-speed channel fsm</td></tr>
   <tr><td rowspan="2">gwt_psi_fsm_part2</td><td rowspan="2">rw</td><td rowspan="2">0x8</td><td>cnt_rst_wait_pll_cfg</td><td>[7:0]</td><td>0x78</td><td>Sets the duration of WAIT_FOR_PLL state in high-speed channel fsm</td></tr>
   <tr><td>cnt_rst_wait_dll_cfg</td><td>[15:8]</td><td>0x78</td><td>Sets the duration of WAIT_FOR_DLL state in high-speed channel fsm</td></tr>
+  <tr><td rowspan="3">prbs_cfg</td><td rowspan="3">rw</td><td rowspan="3">0x9</td><td>rst</td><td>0</td><td>0x0</td><td>Active high prbs reset</td></tr>
+  <tr><td>prbs_on</td><td>1</td><td>0x0</td><td>When bit is set to 1 it turns on prbs check</td></tr>
+  <tr><td>channel_mux</td><td>[7:2]</td><td>0x0</td><td>Connects one of 48 channels for prbs check. Valid channel addresses: 6'd0 - 6'd47</td></tr>
+  <tr><td rowspan="1">prbs_error_counter</td><td rowspan="1">r</td><td rowspan="1">0xa</td><td>cnt_16bit</td><td>[15:0]</td><td></td><td>Error counter of the prbs check</td></tr>
 
 </tbody>
 </table>

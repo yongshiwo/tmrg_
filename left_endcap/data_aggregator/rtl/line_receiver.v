@@ -33,13 +33,7 @@ module line_receiver (
     input         clk_80_i,
     input         clk_160_i,
     input  [ 3:0] data_i,
-    output [15:0] data_o,
-
-    input        prbs_rst_i,
-    input  [3:0] prbs_cnt_i,
-    input  [3:0] prbs_on_i,
-    output [3:0] prbs_error_o,
-    output [3:0] prbs_valid_o
+    output [15:0] data_o
 );
 
   // -------------------------------------------------------------------------- //
@@ -61,23 +55,5 @@ module line_receiver (
       .data_i(data_i),
       .data_o(data_o)
   );
-
-  // -------------------------------------------------------------------------------------------------------------------------------------------------------- //
-  // PRBS Checker ------------------------------------------------------------------------------------------------------------------------------------------- //
-  // -------------------------------------------------------------------------------------------------------------------------------------------------------- //
-  genvar i;
-  generate
-    for (i = 0; i < 4; i = i + 1) begin : gen_prbs_check
-      prbs_check prbs_check (
-          .clk_i(clk_160_i),
-          .rst_i(prbs_rst_i),
-          .data_i(data_i[i]),
-          .prbs_cnt_i(prbs_cnt_i),
-          .prbs_on_i(prbs_on_i[i]),
-          .prbs_valid_o(prbs_valid_o[i]),
-          .prbs_error_o(prbs_error_o[i])
-      );
-    end
-  endgenerate
 
 endmodule

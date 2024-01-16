@@ -17,7 +17,6 @@ data_aggregator_rtl_files=[
         "rtl/data_aggregator.v",
         "rtl/ePortRxDeSerializer.v",
         "rtl/line_receiver.v",
-        "rtl/prbs_check.v",
     ]
 
 target(

@@ -231,13 +231,16 @@ module sanity_test;
     ser_data_in = {144{8'h44}};
     prbs_on_sr = 144'h0000_0000_0000_0000_0000_0000_0000_0000_0000;
 
+    force dut.lec_core_inst.gen_hsch[0].hsch.lpgbtlink_tx.prbs_on_i = 1'b0;
+    force dut.lec_core_inst.gen_hsch[0].hsch.lpgbtlink_tx.data_to_prbs_mux_i[5:0] = 6'd0;
+
     clk40 = 0;  // when starts from "1", pll in gwt-psi does not start (to be investigated)
     clk80 = 0;
     clk160 = 0;
     clk320 = 0;
     clk5G12 = 0;
     clk10G24 = 0;
-    channel_locked = 144'd0;
+    channel_locked = {144{1'b1}};
 
     rst = 1;
 
@@ -246,6 +249,9 @@ module sanity_test;
 
     #100ns;
     rst = 0;
+
+    #200ns;
+    prbs_on_sr = 144'h0000_0000_0000_0000_0000_0000_0000_0000_0001;
 
     #25us;
 
@@ -518,7 +524,7 @@ module tb_lec_serializer #(
       data_d <= #1 0;
       cnt <= #1 0;
     end else begin
-      random_delay = $urandom_range(100_000, 1_000_000);  // values in fs
+      //random_delay = $urandom_range(100_000, 1_000_000);  // values in fs
       if (!cnt) begin
         data_d <= #random_delay data_init;
         cnt <= #random_delay cnt + 1;

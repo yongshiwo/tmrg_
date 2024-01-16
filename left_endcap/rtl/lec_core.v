@@ -309,12 +309,7 @@ module lec_core (
           .clk_80_i(clk80_array[i]),
           .clk_160_i(clk160_array[i]),
           .data_i(data_from_tiles[i]),
-          .data_o(data_group[i]),
-          .prbs_rst_i(rst),
-          .prbs_cnt_i(cfg_rw_prbs_cfg__prbs_cnt),
-          .prbs_on_i(dagg_prbs_on[i]),
-          .prbs_error_o(dagg_prbs_error[i]),
-          .prbs_valid_o(dagg_prbs_valid[i])
+          .data_o(data_group[i])
       );
     end
   endgenerate
