@@ -21,9 +21,8 @@
 **                               operation. Send always region header and      *
 **                               trailer.                                      *
 **  2023/07/27 Manuel Viqueira Rodriguez    : New protocol implemented.        *
-**  2023/12/06 Manuel Viqueira Rodriguez    : Add trigger FIFO, remove "crop"  *
-**                               mode of operation and change functionality    *
-**                               according to readout topical 2023/11/24       *
+**  2024/01/16 Manuel Viqueira Rodriguez    : Remove "crop" mode of operation, *
+**                               move FIFO from rru_sm to rru                  *
 **                                                                             *
 ********************************************************************************/
 
@@ -95,8 +94,6 @@ module rru #(
       .pop_req(fifo_pop_i),
       .data_in(fifo_data_input),
       .empty(fifo_empty_o),
-      .almost_empty(),
-      .half_full(),
       .almost_full(fifo_almost_full),
       .full(),
       .error(),

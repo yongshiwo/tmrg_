@@ -27,9 +27,9 @@
 **  2023/08/24 Manuel Viqueira Rodriguez    : Replaced defines with generates  *
 **                               for tmr compatibility, substitute frame       *
 **                               counter with async_counter                    *
-**  2023/12/06 Manuel Viqueira Rodriguez    : Add trigger FIFO, remove "crop"  *
-**                               mode of operation and change functionality    *
-**                               according to readout topical 2023/11/24       *
+**  2024/01/16 Manuel Viqueira Rodriguez    : Adding integration window FIFO,  *
+**                               allowing different number of double columns   *
+**                               for each RRU.                                 *
 **                                                                             *
 ********************************************************************************/
 
@@ -92,8 +92,6 @@ module tru #(
       .pop_req(integration_window_fifo_pop),
       .data_in(cfg_ro_intg_window_counter_i),
       .empty(integration_window_fifo_empty),
-      .almost_empty(),
-      .half_full(),
       .almost_full(),
       .full(),
       .error(),

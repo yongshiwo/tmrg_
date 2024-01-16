@@ -22,9 +22,10 @@
 **                               trailer.                                      *
 **  2023/07/27 Manuel Viqueira Rodriguez    : New protocol implemented         *
 **  2023/08/30 Manuel Viqueira Rodriguez    : TMRG implemented                 *
-**  2023/12/06 Manuel Viqueira Rodriguez    : Add trigger FIFO, remove "crop"  *
-**                               mode of operation and change functionality    *
-**                               according to readout topical 2023/11/24       *
+**  2024/01/16 Manuel Viqueira Rodriguez    : Remove "crop" mode of operation, *
+**                               coordination between regions done through     *
+**                               integration window FIFO, implementing status  *
+**                               word when integration windows are dropped.    *
 **                                                                             *
 ********************************************************************************/
 

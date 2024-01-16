@@ -16,59 +16,54 @@
 **                                                                             *
 **                                                                             *
 **  History:                                                                   *
-**  2023/06/05 Pedro Leitao    : Created                                       *
+**  2023/06/05 Pedro Leitao      : Created                                     *
+**  2024/01/15 Ioannis Tsiokanos : Updates reflecting the latest specs         *
 **                                                                             *
 ********************************************************************************/
 
 // verilog_lint: waive-start parameter-name-style
 // verilog_lint: waive-start module-parameter
 
-
-
 module fifo_wrapper #(
-    parameter width = 16,
-    parameter depth = 128,
+    parameter width = 17,
+    parameter depth = 160,
     parameter ae_level = 1,
     parameter af_level = 1,
     parameter err_mode = 0,
     parameter rst_mode = 0
 ) (
     input wire clk_t_i,
-    input wire clk_b_i,
+    input wire clk_b_i,  // non-triplicated clock (will be used in the non-tmr RAM)
     input wire rst_i,
     input wire push_req,
     input wire pop_req,
     input wire [width-1 : 0] data_in,
     output wire empty,
-    output wire almost_empty,
-    output wire half_full,
     output wire almost_full,
     output wire full,
     output wire error,
     output wire [width-1 : 0] data_out
 );
+
   // tmrg default triplicate
   // tmrg do_not_triplicate clk_b_i
 
-  wire rst_n = ~rst_i;
-
   scfifo #(
       .FIFO_DEPTH(depth),
-      .BIT_WIDTH (width)
+      .BIT_WIDTH (width),
+      .AFULL_CNT (depth - 1)
   ) scfifo_inst (
-      .clk_t(clk_t_i),
-      .clk_b(clk_b_i),
-      .rst_n(rst_n),
-      .sclr(1'b0),
-      .data_in(data_in),
-      .read_en(pop_req),
-      .write_en(push_req),
+      .clk_t   (clk_t_i),
+      .clk_b   (clk_b_i),
+      .rst_i   (rst_i),
+      .data_in (data_in),
       .data_out(data_out),
-      .empty(empty),
-      .afull(almost_full),
-      .full(full),
-      .error(error)
+      .read_en (pop_req),
+      .write_en(push_req),
+      .empty   (empty),
+      .afull   (almost_full),
+      .full    (full),
+      .error   (error)
   );
-  assign almost_empty = empty;
 
 endmodule

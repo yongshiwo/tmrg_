@@ -18,9 +18,8 @@
 **  History:                                                                   *
 **  2023/06/22 Manuel Viqueira Rodriguez    : Created                          *
 **  2023/07/20 Manuel Viqueira Rodriguez    : Code simplified                  *
-**  2023/12/06 Manuel Viqueira Rodriguez    : Add trigger FIFO, remove "crop"  *
-**                               mode of operation and change functionality    *
-**                               according to readout topical 2023/11/24       *
+**  2024/01/16 Manuel Viqueira Rodriguez    : Renaming start_checksum_i to     *
+**                               clear_checksum_i and simplifying the code     *
 **                                                                             *
 ********************************************************************************/
 

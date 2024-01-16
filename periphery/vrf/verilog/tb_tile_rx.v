@@ -17,6 +17,8 @@
 **                                                                             *
 **  History:                                                                   *
 **  2023/09/21 Pedro Leitao    : Created                                       *
+**  2024/01/16 Manuel Viqueira Rodriguez    : Adding protocol receiver and     *
+**                               basic error detections.                       *
 **                                                                             *
 **                                                                             *
 **  To be used as part of testbench                                            *

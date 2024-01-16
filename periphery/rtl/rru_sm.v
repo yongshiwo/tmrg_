@@ -21,9 +21,9 @@
 **                               operation. Send always region header and      *
 **                               trailer.                                      *
 **  2023/07/27 Manuel Viqueira Rodriguez    : New protocol implemented.        *
-**  2023/12/06 Manuel Viqueira Rodriguez    : Add trigger FIFO, remove "crop"  *
-**                               mode of operation and change functionality    *
-**                               according to readout topical 2023/11/24       *
+**  2024/01/16 Manuel Viqueira Rodriguez    : Remove "crop" mode of operation, *
+**                               move FIFO from rru_sm to rru, rewrite FSM to  *
+**                               be MOORE machine                              *
 **                                                                             *
 ********************************************************************************/
 
@@ -45,7 +45,6 @@ module rru_sm #(
     input wire fifo_almost_full_i,
     output wire fifo_push_o,
     output wire [16:0] fifo_data_input_o
-
 );
 
   // ///////////////////////////////////////////////////////////////////////////////////////////////
@@ -94,11 +93,7 @@ module rru_sm #(
   reg [16:0] fifo_data_in_negedge;
 
   always @(negedge clk_i) begin
-    if (rst_i) begin
-      fifo_data_in_negedge <= {17{1'b0}};
-    end else begin
-      fifo_data_in_negedge <= fifo_data_in;
-    end
+    fifo_data_in_negedge <= fifo_data_in;
   end
 
 
@@ -199,9 +194,6 @@ module rru_sm #(
 
 
 
-
-
-
   // ///////////////////////////////////////////
   // assignation of outputs
   assign pe_pixel_reset_o = pe_pixel_reset;
@@ -210,6 +202,5 @@ module rru_sm #(
 
   assign rru_IDLE = !(|sm_state);  // fast OR to detect IDLE state
   assign rru_available_o = rru_IDLE && !fifo_almost_full_i;  // calculate availability of rru, FIFO available and rru_sm in IDLE state
-
 
 endmodule
