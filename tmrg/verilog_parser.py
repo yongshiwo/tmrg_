@@ -314,8 +314,8 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                                   ).setResultsName("localparamDecl")
 
         standard_typed_declaration_header = (
+            Optional(attribute_instance).setResultsName("attribute") +
             (
-                Optional(attribute_instance).setResultsName("attribute") +
                 (
                     Optional(Group(self.net_types).setResultsName("net_type")) +
                     Group(self.data_types).setResultsName("standard_type")
