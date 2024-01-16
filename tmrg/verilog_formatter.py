@@ -150,7 +150,7 @@ class VerilogFormatter:
         if label:
             label += " "
 
-        atribute = self.format(tokens.get("attribute")[0]) +" " if tokens.get("attribute")[0] else ""
+        atribute = self.format(tokens.get("attribute")[0]) +" " if tokens.get("attribute") else ""
 
         oStr = ""
         for port in tokens.get("identifiers"):
