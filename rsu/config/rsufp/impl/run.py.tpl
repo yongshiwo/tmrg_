@@ -40,10 +40,16 @@ def create_cds_lib():
             "DEFINE MOSAIX_isolations ${MOSAIX_GIT_ROOT}/../cdslibs/MOSAIX_isolations/oa/MOSAIX_isolations\n"
         )
         cdslib.write(
+            "DEFINE MOSAIX_pixel_analog ${MOSAIX_GIT_ROOT}/../cdslibs/MOSAIX_pixel_analog/oa/MOSAIX_pixel_analog\n"
+        )
+        cdslib.write(
             "DEFINE MOSAIX_biasing ${MOSAIX_GIT_ROOT}/../cdslibs/MOSAIX_biasing/oa/MOSAIX_biasing\n"
         )
         cdslib.write(
             "DEFINE stitched_backbone ${MOSAIX_GIT_ROOT}/../cdslibs/stitched_backbone/oa/stitched_backbone\n"
+        )
+        cdslib.write(
+            "DEFINE MOSAIX_pixel_matrix_test ${MOSAIX_GIT_ROOT}/../cdslibs/MOSAIX_pixel_matrix_test/oa/MOSAIX_pixel_matrix_test\n"
         )
         for lib_physical in libs_physical:
             if os.path.isdir(lib_physical):
@@ -67,8 +73,6 @@ def create_tmake_config():
     aspects, such as the core site in mixed track designs, or the appropriate core site width.
     """
     libs_physical = "$TMAKE_LIB_PHYSICAL".rstrip().split()
-    # libs_physical.append("MOSAIX_isolations")
-    # libs_physical.append("stitched_backbone")
 
     oa_libs = []
     lef_libs = []

@@ -303,5 +303,5 @@ write_oa_abstract -oa_lib $design_name -oa_view abstract -stripe_pin all -top_la
 write_netlist ../output/lvs.v -exclude_leaf_cells -include_pg_ports
 catch {exec env CDS_AUTO_CKIN=none ihdl +DUMB_SCH -PARAM ../hier_flow/ihdlParamFile ../output/lvs.v}
 
-# skil script to replace blocks with correct instance
-## TODO
+# skill script to replace blocks with correct instance
+catch {exec env CDS_AUTO_CKIN=none virtuoso -nograph -log remasterInstances.log -replay ../scripts/remasterInstances.il}
