@@ -16,12 +16,16 @@ A [template](#[template]) is available at the end with the different sections.
 - Support for `sync/async_set_reset` synthesis pragmas
 - Voted signals can be specified also via `assign` statements. This can be used to vote unpacked arrays.
 - Test cases for the features above
+- Test cases for reg initialization in declaration
 
 ### Changed
 - Rely on `pyparsing` dependency
 - Object deepcopy is now *Pickle*-based
 - Elaboration, Triplication and Formatting relies more heavily on named parsing results, instead of positional
 - Improved reusability and modularity by removing and unifying redundant code
+
+### Fixed
+- [Issue 6](https://gitlab.cern.ch/tmrg/tmrg/-/issues/6): Reg with initial value is not supported
 
 ### Removed
 - Local copies of `pyparsing`.
