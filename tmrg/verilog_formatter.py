@@ -140,8 +140,8 @@ class VerilogFormatter:
         elif "custom_type" in tokens:
             label.append(tokens.get("custom_type")[0])
 
-        if "attrs" in tokens:
-            label.append(tokens.get("attrs"))
+        if "modifiers" in tokens:
+            label.append(tokens.get("modifiers"))
 
         for r in tokens.get("packed_ranges"):
             label.append(self.format(r))
@@ -171,8 +171,8 @@ class VerilogFormatter:
         elif "custom_type" in tokens:
             label.append(tokens.get("custom_type")[0])
 
-        if "attrs" in tokens:
-            label.append(tokens.get("attrs"))
+        if "modifiers" in tokens:
+            label.append(tokens.get("modifiers"))
 
         for r in tokens.get("packed_ranges"):
             label.append(self.format(r))
@@ -538,8 +538,8 @@ class VerilogFormatter:
             defs = []
             for p in header.get("parameterList"):
                 label = []
-                if "attrs" in p:
-                    label.append(self.format(p.get("attrs")))
+                if "modifiers" in p:
+                    label.append(self.format(p.get("modifiers")))
 
                 if "type" in p:
                     label.append(self.format(p.get("type")))
@@ -640,8 +640,8 @@ class VerilogFormatter:
     def _format_paramdecl(self, tokens, i=""):
         oStr = ""
         pre = ""
-        if "attrs" in tokens:
-            pre += self.format(tokens.get("attrs")) + " "
+        if "modifiers" in tokens:
+            pre += self.format(tokens.get("modifiers")) + " "
         if "type" in tokens:
             pre += self.format(tokens.get("type")) + " "
         if "range" in tokens:
@@ -692,8 +692,8 @@ class VerilogFormatter:
         else:
             label.append(_type.get("custom_type")[0])
 
-        if "attrs" in _type:
-            label.append(_type.get("attrs"))
+        if "modifiers" in _type:
+            label.append(_type.get("modifiers"))
 
         for r in _type.get("packed_ranges"):
             label.append(self.format(r))
@@ -728,8 +728,8 @@ class VerilogFormatter:
             else:
                 label.append(field.get("custom_type")[0])
 
-            if "attrs" in field:
-                label.append(field.get("attrs"))
+            if "modifiers" in field:
+                label.append(field.get("modifiers"))
 
             for r in field.get("packed_ranges"):
                 label.append(self.format(r))
