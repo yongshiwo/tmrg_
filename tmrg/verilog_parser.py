@@ -340,6 +340,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         )
 
         standard_type_port = (
+            Optional(attributes).setResultsName("attributes")+
             directions.setResultsName("dir") + delimitedList(
             Group(
                 standard_typed_declaration
@@ -351,6 +352,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         ))
 
         custom_type_port = (
+            Optional(attributes).setResultsName("attributes")+
             directions.setResultsName("dir") + delimitedList(
             Group(
                 custom_typed_declaration

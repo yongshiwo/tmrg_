@@ -55,7 +55,7 @@ class VerilogFormatter:
         oStr = ""
         spec = []
         dir = str(tokens.get("dir"))
-
+        atributes = self.format(tokens.get("attributes")) if tokens.get("attributes") else ""
         key = "untyped"
         if "typed" in tokens:
             typed = tokens.get("typed")
@@ -89,7 +89,7 @@ class VerilogFormatter:
             for r in port.get("unpacked_ranges"):
                 array += " "+self.format(r)
 
-            oStr.append("%s %s%s%s" % (dir, spec, name, array))
+            oStr.append("%s%s %s%s%s" % (atributes, dir, spec, name, array))
 
         oStr = sep.join(oStr) + end
 
