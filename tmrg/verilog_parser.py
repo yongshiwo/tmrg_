@@ -363,6 +363,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         ).setResultsName("netDecl")
 
         self.standardTypeNetDeclWAssignInline = Group(
+                Optional(attributes).setResultsName("attributes")+
                 (
                     (
                         Optional(Group(self.net_types).setResultsName("net_type")) +
@@ -376,6 +377,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             ).setResultsName("netDeclWAssign")
 
         self.customTypeNetDeclWAssignInline = Group(
+                Optional(attributes).setResultsName("attributes")+
                 Optional(Group(self.net_types).setResultsName("net_type")) +
                 custom_type.setResultsName("custom_type") +
                 Optional(modifiers).setResultsName("modifiers") +
