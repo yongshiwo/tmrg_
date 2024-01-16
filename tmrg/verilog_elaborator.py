@@ -1032,7 +1032,7 @@ class VerilogElaborator():
         if self.options.generateBugReport:
             bn = os.path.basename(fname)
             fcopy = os.path.join(self.options.bugReportDir, bn)
-            logging.debug("Coping library file from '%s' to '%s'" % (fname, fcopy))
+            logging.debug("Copying library file from '%s' to '%s'" % (fname, fcopy))
             shutil.copyfile(fname, fcopy)
         tokens = self.vp.parseFile(fname)
         if self.options.stats:
