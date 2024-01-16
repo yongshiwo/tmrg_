@@ -33,7 +33,6 @@ module sc_srv_wrapper (
     // lec_core
     output sc_clk_o,
     output sc_wr_o,
-    input [5:0] lec_dagg_sc_rd_i,
     input [7:0] lec_hsch_sc_rd_i,
     input lec_sc_rd_i,
 
@@ -62,10 +61,9 @@ module sc_srv_wrapper (
 );
 
   wire or_of_scrd;
-  wire or_of_dagg_scrd, or_of_hsch_scrd;
-  assign or_of_dagg_scrd = |lec_dagg_sc_rd_i;
+  wire or_of_hsch_scrd;
   assign or_of_hsch_scrd = |lec_hsch_sc_rd_i;
-  assign or_of_scrd = t_sc_rd_i || b_sc_rd_i || or_of_dagg_scrd || or_of_hsch_scrd || lec_sc_rd_i;
+  assign or_of_scrd = t_sc_rd_i || b_sc_rd_i || or_of_hsch_scrd || lec_sc_rd_i;
 
   // core slow control logic
   slow_control_phy #(

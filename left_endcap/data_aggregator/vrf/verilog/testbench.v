@@ -8,10 +8,7 @@ module testbench;
 
   reg clk40, clk80, clk160, clk160sr;
   reg rst;
-  reg [1:0] track_mode;
   reg [23:0] enable_channel;
-  reg [3:0] train_channel;
-  reg [15:0] phase_select_in = 16'b0010_0010_0010_0010;
 
   reg [15:0] data_out_lr0;
   reg [15:0] data_out_lr1;
@@ -94,24 +91,13 @@ module testbench;
 `ifdef TMR
 `else
   data_aggregator data_aggregator (
-      .clk_40fsm_i(clk40),
       .clk_40_i(clk40),
       .clk_80_i(clk80),
       .clk_160_i(clk160),
-      .sc_clk_i(),
-      .sc_rst_i(rst),
-      .sc_wr_i(),
-      .sc_rd_o(),
-      .sc_addr_i(),
       .data_i(ser_data_out),
-      .data_aligned_o({
-        data_out_lr5, data_out_lr4, data_out_lr3, data_out_lr2, data_out_lr1, data_out_lr0
-      }),
-      .reset_channels_i({6{rst}}),
-      .enable_channel_o(),
-      .channel_locked_o(channel_locked),
-      .prbs_valid_o()
+      .data_o({data_out_lr5, data_out_lr4, data_out_lr3, data_out_lr2, data_out_lr1, data_out_lr0})
   );
+
 `endif
 
   always #(ClkPeriod40 / 2) clk40 = !clk40;
@@ -129,10 +115,9 @@ module testbench;
   initial begin
 
     // configurations
-    track_mode = 2'b01; //2'd0 - EportRxTrackingModeFixed; 2'd1 - EportRxTrackingModeAutoStartup; 2'd2 - EportRxTrackingModeContinous; 2'd3 - EportRxTrackingModeContinousInitialPhase
     //enable_channel = {$urandom} % (24'hFFFFFF);
     enable_channel = 24'hFFFFFF;
-    train_channel = 4'b0000;
+    channel_locked = {24{1'b1}};
 
     // data
     ser_data_in[0] = {$urandom} % (16'hFFFF);
@@ -278,22 +263,56 @@ module deserializer #(
     output wire data_avail_o
 );
 
-  reg [WordWidth-1:0] data_d = 0, data_d_next;
+  reg [WordWidth-1:0]
+      data_d = 0,
+      data_d1 = 0,
+      data_d2 = 0,
+      data_d3 = 0,
+      data_d_next,
+      data_d_next1,
+      data_d_next2,
+      data_d_next3;
   reg [5:0] cnt = 0;
   reg start_cnt;
   reg data_avail_d = 0;
+  reg [1:0] shift_by = 0;
 
-  assign data_o = data_d;
+  assign data_o =
+    shift_by == 1 ? data_d1 :
+    shift_by == 2 ? data_d2 :
+    shift_by == 3 ? data_d3 : data_d;
+
   assign data_avail_o = data_avail_d;
 
   always @(posedge clk_40_i) begin
     if (rst_i) data_d <= #1 16'b0;
-    else data_d <= #1 data_d_next;
+    else begin
+      data_d  <= #1 data_d_next;
+      data_d1 <= #1 data_d_next1;
+      data_d2 <= #1 data_d_next2;
+      data_d3 <= #1 data_d_next3;
+    end
   end
 
   always @(*) begin
-    data_d_next = {data_d[11:0], data_i};
-    if (data_d == data_word_i) start_cnt = 1;
+    data_d_next  = {data_d[11:0], data_i};
+    data_d_next1 = {data_d[12:0], data_i[3:1]};
+    data_d_next2 = {data_d[13:0], data_i[3:2]};
+    data_d_next3 = {data_d[14:0], data_i[3]};
+
+    if (data_d == data_word_i) begin
+      start_cnt = 1;
+      shift_by  = 0;
+    end else if (data_d1 == data_word_i) begin
+      start_cnt = 1;
+      shift_by  = 1;
+    end else if (data_d2 == data_word_i) begin
+      start_cnt = 1;
+      shift_by  = 2;
+    end else if (data_d3 == data_word_i) begin
+      start_cnt = 1;
+      shift_by  = 3;
+    end
   end
 
   always @(posedge clk_40_i) begin

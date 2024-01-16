@@ -28,7 +28,8 @@ rtl_files = [
     "rtl/upLinkPatternGenerator.v",
     "rtl/upLinkPrbsGenerator.v",
     "rtl/upLinkScrambler.v",
-    "../data_aggregator/rtl/clk_gate_cell.v",
+    "rtl/clk_gate_cell.v",
+    "rtl/prbs_check.v",
 ]
 
 target(

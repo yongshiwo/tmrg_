@@ -37,6 +37,10 @@
   logic [7:0] cfg_rw_gwt_psi_fsm_part1__cnt_rst_start_pll_cfg;
   logic [7:0] cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_pll_cfg;
   logic [7:0] cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_dll_cfg;
+  logic cfg_rw_prbs_cfg__rst;
+  logic cfg_rw_prbs_cfg__prbs_on;
+  logic [5:0] cfg_rw_prbs_cfg__channel_mux;
+  logic [15:0] cfg_ro_prbs_error_counter__cnt_16bit;
 
   sc_lec_hs_channel_endpoint sc_lec_hs_channel_endpoint (
     .cfg_rw_uplink_cfg__scrambler_bypass (cfg_rw_uplink_cfg__scrambler_bypass),
@@ -67,6 +71,10 @@
     .cfg_rw_gwt_psi_fsm_part1__cnt_rst_start_pll_cfg (cfg_rw_gwt_psi_fsm_part1__cnt_rst_start_pll_cfg),
     .cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_pll_cfg (cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_pll_cfg),
     .cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_dll_cfg (cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_dll_cfg),
+    .cfg_rw_prbs_cfg__rst (cfg_rw_prbs_cfg__rst),
+    .cfg_rw_prbs_cfg__prbs_on (cfg_rw_prbs_cfg__prbs_on),
+    .cfg_rw_prbs_cfg__channel_mux (cfg_rw_prbs_cfg__channel_mux),
+    .cfg_ro_prbs_error_counter__cnt_16bit (cfg_ro_prbs_error_counter__cnt_16bit),
     .slow_control_endpoint_address_i            (sc_lec_hs_channel_endpoint_address),
     .slow_control_endpoint_bcast_address_i      (sc_lec_hs_channel_endpoint_bcast_address),
     .slow_control_endpoint_bcast_enable_i       (sc_lec_hs_channel_endpoint_bcast_enable),
