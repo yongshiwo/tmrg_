@@ -1,28 +1,28 @@
 //=============================================================================
-// Title         : Single Clock Fifo 4x18
+// Title         : Single Clock Fifo
 // Project       :
 //=============================================================================
 // File          : scfifo.sv
 // Author        :
 // Created       :
-// Last modified : 30.08.2023
+// Last modified : 14.01.2024
 //=============================================================================
-//
+// History       : This is an attempt to triplicate FIFO
 //=============================================================================
 
 module scfifo #(
-  parameter FIFO_DEPTH = 128, // change here the FIFO's depth
-  parameter BIT_WIDTH  = 22   // change here the bit-width of each FIFO entry (word)
+  parameter  FIFO_DEPTH = 160,           // change here the FIFO's depth
+  parameter  BIT_WIDTH  = 17,            // change here the bit-width of each FIFO entry (word)
+  parameter  AFULL_CNT  = FIFO_DEPTH - 1 // change here the counter for afull assertion
   )
 (
   // Inputs
-  input                    clk_t,
-  input                    clk_b,
-  input                    rst_n,
-  input                    sclr,
-  input [BIT_WIDTH-1:0]    data_in,
-  input                    read_en,
-  input                    write_en,
+  input                        clk_t,
+  input                        clk_b, //non-triplicated clock
+  input                        rst_i,
+  input logic  [BIT_WIDTH-1:0] data_in,
+  input logic                  read_en,
+  input logic                  write_en,
 
   // Outputs
   output logic [BIT_WIDTH-1:0] data_out,
@@ -32,8 +32,9 @@ module scfifo #(
   output logic                 error
 );
 
-// Triplication
-// Add here tmrg command
+//=============================================================================
+// Triplication commands
+//=============================================================================
 // tmrg default triplicate
 // tmrg do_not_triplicate clk_b
 
@@ -44,11 +45,7 @@ module scfifo #(
 logic [$clog2(FIFO_DEPTH):0] status_cnt;
 logic [$clog2(FIFO_DEPTH)-1:0] rd_pointer;
 logic [$clog2(FIFO_DEPTH)-1:0] wr_pointer;
-
-localparam [$clog2(FIFO_DEPTH):0] FULL_CNT  = FIFO_DEPTH;
-localparam [$clog2(FIFO_DEPTH):0] AFULL_CNT = FIFO_DEPTH -2;
-
-localparam EMPTY_CNT = {($clog2(FIFO_DEPTH)+1){1'b0}};
+logic init_wr, init_rd;
 
 //=============================================================================
 //                              Combinational logic
@@ -56,8 +53,10 @@ localparam EMPTY_CNT = {($clog2(FIFO_DEPTH)+1){1'b0}};
 
 assign empty = &(~status_cnt);
 assign afull = (status_cnt >= AFULL_CNT);
-assign full = (status_cnt == FULL_CNT);
-assign error = (read_en && (status_cnt == EMPTY_CNT)) || (write_en && (status_cnt == FULL_CNT));
+assign full = (status_cnt == (FIFO_DEPTH));
+assign error = (read_en && (status_cnt == {($clog2(FIFO_DEPTH)+1){1'b0}})) || (write_en && (status_cnt == (FIFO_DEPTH)));
+assign init_wr = (!error && (wr_pointer == (FIFO_DEPTH-1))?1'b1:1'b0);
+assign init_rd = (!error && (rd_pointer == (FIFO_DEPTH-1))?1'b1:1'b0);
 
 //=============================================================================
 //                              Internal Modules
@@ -65,18 +64,16 @@ assign error = (read_en && (status_cnt == EMPTY_CNT)) || (write_en && (status_cn
 
 // Pointer to the memory address to be read
 counter #(
-  .DATAWIDTH($clog2(FIFO_DEPTH)),
-  .FIFO_DEPTH(FIFO_DEPTH)
+  .FIFO_DEPTH(FIFO_DEPTH),
+  .DATAWIDTH($clog2(FIFO_DEPTH))
 )
 read_ptr(
   // Inputs
   .clk(clk_t),
-  .rst_n(rst_n),
-  .sclr(sclr),
-  .sset(1'b0),
+  .rst(rst_i),
   .down(1'b0),
   .up(read_en && !error),
-  .init_reg(!error && full),
+  .init_reg(init_rd),
   .set_value('0),
 
   // Outputs
@@ -85,18 +82,16 @@ read_ptr(
 
 // Pointer to the memory address to be written
 counter #(
-  .DATAWIDTH($clog2(FIFO_DEPTH)),
-  .FIFO_DEPTH(FIFO_DEPTH)
+  .FIFO_DEPTH(FIFO_DEPTH),
+  .DATAWIDTH($clog2(FIFO_DEPTH))
 )
 write_ptr(
   // Inputs
   .clk(clk_t),
-  .rst_n(rst_n),
-  .sclr(sclr),
-  .sset(1'b0),
+  .rst(rst_i),
   .down(1'b0),
   .up(write_en && !error),
-  .init_reg(empty && !error),
+  .init_reg(init_wr),
   .set_value('0),
 
   // Outputs
@@ -106,15 +101,13 @@ write_ptr(
 // Counter of the number of words written into the FIFO and not read
 counter #(
   .CYCLIC(0),
-  .DATAWIDTH($clog2(FIFO_DEPTH)+1),
-  .FIFO_DEPTH(FIFO_DEPTH)
+  .FIFO_DEPTH(FIFO_DEPTH+1),
+  .DATAWIDTH($clog2(FIFO_DEPTH)+1)
 )
 fifo_statuscnt(
   // Inputs
   .clk(clk_t),
-  .rst_n(rst_n),
-  .sclr(sclr),
-  .sset(1'b0),
+  .rst(rst_i),
   .down(read_en && !error),
   .up(write_en && !error),
   .init_reg(1'b0),
@@ -131,13 +124,10 @@ ffbased_ram  #(
 )
 SPRAM(
   // Inputs
-  .rst_n(rst_n),
-  .sclr(sclr),
   .A1(wr_pointer),
   .A2(rd_pointer),
   .CEB1(clk_b),
-  .WEB1(!write_en),
-  .REB1(read_en),
+  .WEB1(write_en),
   .IO1(data_in),
 
   // Outputs

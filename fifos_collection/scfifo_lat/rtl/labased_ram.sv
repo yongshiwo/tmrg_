@@ -1,11 +1,11 @@
 //=============================================================================
-// Title         : flip-flop based_ram
+// Title         : latch based_ram
 // Project       :
 //=============================================================================
-// File          : ffbased_ram.sv
+// File          : labased_ram.sv
 // Author        :
 // Created       :
-// Last modified : 30.08.2023
+// Last modified : 12.01.2024
 //=============================================================================
 
 module labased_ram #(
@@ -14,7 +14,7 @@ module labased_ram #(
     parameter BIT_WIDTH = 3
 ) (
     // Inputs
-    input rst_n,
+    input rst,
     input sclr,
     input [$clog2(FIFO_DEPTH) - 1:0] A1,
     input [$clog2(FIFO_DEPTH) - 1:0] A2,
@@ -79,7 +79,7 @@ module labased_ram #(
   ) gating_ff (
       //inputs
       .clk(!CEB1),
-      .rst_n(rst_n),
+      .rst(rst),
       .sclr(sclr),
       .sload(1'b1),
       .data_in(wr_access),
@@ -93,7 +93,7 @@ module labased_ram #(
       .DATAWIDTH($clog2(FIFO_DEPTH))
   ) wraddr_reg (
       .clk(!CEB1),
-      .rst_n(rst_n),
+      .rst(rst),
       .sclr(sclr),
       .sload(1'b1),
       .data_in(A1),
