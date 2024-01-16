@@ -70,8 +70,8 @@ class VerilogFormatter:
 
             key = "typed"
 
-        if "attrs" in tokens.get(key):
-            spec.append(self.format(tokens.get(key).get("attrs")))
+        if "modifiers" in tokens.get(key):
+            spec.append(self.format(tokens.get(key).get("modifiers")))
 
         for r in tokens.get(key).get("packed_ranges"):
             spec.append(self.format(r))

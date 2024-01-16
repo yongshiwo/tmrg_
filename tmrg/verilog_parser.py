@@ -300,7 +300,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         regIdentifier = Group( Group(identifier).setResultsName("name") + Group(ZeroOrMore(self.range | self.size)).setResultsName("unpacked_ranges")).setResultsName("identifier")
 
         parameterDecl      = Group( "parameter" +
-                                    Optional(modifiers.setResultsName("attrs")) +
+                                    Optional(modifiers.setResultsName("modifiers")) +
                                     Optional(self.data_types.setResultsName("type")) +
                                     Optional(self.range) +
                                     Group(delimitedList( paramAssgnmt)).setResultsName("params") +
@@ -308,7 +308,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                                   ).setResultsName("paramDecl")
 
         localParameterDecl = Group("localparam" +
-                                    Optional(modifiers.setResultsName("attrs")) +
+                                    Optional(modifiers.setResultsName("modifiers")) +
                                     Optional(self.data_types.setResultsName("type")) +
                                     Optional(self.range) +
                                     Group(delimitedList(paramAssgnmt)).setResultsName("params") +
@@ -855,7 +855,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                 Group(delimitedList (
                     Group(
                         Optional(Suppress("parameter")) +
-                        Optional(modifiers.setResultsName("attrs")) +
+                        Optional(modifiers.setResultsName("modifiers")) +
                         Optional(self.data_types.setResultsName("type")) +
                         Optional(Group(self.size|self.range).setResultsName("range_or_size")) +
                         Group(delimitedList(paramAssgnmt)).setResultsName("params")
