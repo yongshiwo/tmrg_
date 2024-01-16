@@ -20,8 +20,6 @@ import coloredlogs
 def create_cds_lib():
     """Create cds_libs"""
     libs_physical = "$TMAKE_LIB_PHYSICAL".rstrip().split()
-    libs_physical.append("MOSAIX_isolations")
-    libs_physical.append("stitched_backbone")
 
     if os.path.exists("work/cds.lib"):
         return  # do not overwrite cds.lib because running flowtool might have added the implementation library
