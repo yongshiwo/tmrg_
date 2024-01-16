@@ -842,7 +842,9 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         portExpr = portRef | Group( "{" + delimitedList( portRef ) + "}" ).setResultsName("portNotAnsiList")
         self.port = Group(portExpr | Group( ( "." + identifier + "(" + portExpr + ")" ) ).setResultsName("explicitConn") ).setResultsName("port")
 
-        moduleHdr = Group ( oneOf("module macromodule") +
+        moduleHdr = Group (
+            Optional(attribute_instance) +
+            oneOf("module macromodule") +
             identifier.setResultsName("id@moduleName") +
             Optional(
                 Suppress("#") +

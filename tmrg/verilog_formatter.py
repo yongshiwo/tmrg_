@@ -532,9 +532,12 @@ class VerilogFormatter:
         return oStr
 
     def _format_Module(self, tokens, i=""):
-        header = tokens[0]
-        modname = header[1]
-        oStr = "module %s" % modname
+        header = tokens.get("moduleHdr")
+        modname = header.get("id@moduleName")[0]
+        oStr = ""
+        if "attribute_instance" in header:
+            oStr += f"{self._format_attribute_instance(header.get('attribute_instance'))} "
+        oStr += "module %s" % modname
         if "parameterList" in header:
             oStr += " #(\n"
             defs = []
