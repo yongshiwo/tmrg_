@@ -1238,7 +1238,7 @@ class VerilogElaborator():
                     continue
 
                 if item.getName() == "module":
-                    moduleHdr = item[0]
+                    moduleHdr = item[1]
                     moduleName = moduleHdr[1]
                     logging.debug("")
                     logging.debug("= "*50)
@@ -1260,7 +1260,7 @@ class VerilogElaborator():
                         for port in moduleHdr.get("ports"):
                             self._elaborate(port)
 
-                    for moduleItem in item[1]:
+                    for moduleItem in item[2]:
                         self._elaborate(moduleItem)
 
                     def pdict(d, i="", title=""):

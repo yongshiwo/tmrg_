@@ -529,10 +529,11 @@ class VerilogFormatter:
         oStr += i + "endfunction\n\n"
         return oStr
 
-    def _format_Module(self, tokens, i=""):
-        header = tokens[0]
+    def _format_module(self, tokens, i=""):
+        atributes = self.format(tokens.get("attributes")) if tokens.get("attributes") else ""
+        header = tokens[1]
         modname = header[1]
-        oStr = "module %s" % modname
+        oStr = atributes + "module %s" % modname
         if "parameterList" in header:
             oStr += " #(\n"
             defs = []
@@ -566,12 +567,12 @@ class VerilogFormatter:
             oStr += "\n)"
         oStr += ";\n"
 
-        moduleBody = tokens[1]
+        moduleBody = tokens[2]
         for moduleItem in moduleBody:
             oStr += self.format(moduleItem)
 
         endmodule_label = ""
-        if len(tokens[3]):
+        if len(tokens[4]):
             endmodule_label = " : %s" % modname
         oStr += "endmodule%s\n\n" % (endmodule_label)
         return oStr
