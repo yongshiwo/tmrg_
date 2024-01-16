@@ -135,6 +135,9 @@ class VerilogFormatter:
 
     def _format_netdecl(self, tokens, i=""):
         label = []
+        if "attribute_instance" in tokens:
+            label.append(self._format_attribute_instance(tokens.get("attribute_instance")))
+
         if "net_type" in tokens:
             label.append(tokens.get("net_type")[0])
 

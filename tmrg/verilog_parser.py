@@ -364,11 +364,13 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         self.customTypePortBody = Group(custom_type_port + Suppress(self.semi) ).setName("portBody").setResultsName("portBody")
 
         self.standardTypeNetDecl = Group(
+                Optional(attribute_instance) +
                 standard_typed_declaration +
                 Suppress(self.semi)
         ).setResultsName("netDecl")
 
         self.customTypeNetDecl = Group(
+                Optional(attribute_instance) +
                 custom_typed_declaration +
                 Suppress(self.semi)
         ).setResultsName("netDecl")
@@ -385,7 +387,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                 Group(Optional( delay )).setResultsName("delay") +
                 Group( delimitedList( self.assignment ) ).setResultsName("assignments")
             ).setResultsName("netDeclWAssign")
-        
+
         self.customTypeNetDeclWAssignInline = Group(
                 Optional(Group(self.net_types).setResultsName("net_type")) +
                 custom_type.setResultsName("custom_type") +
