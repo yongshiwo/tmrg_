@@ -1,4 +1,5 @@
 #!/usr/bin/env python2
+# -*- coding: utf-8 -*-
 
 # verilogParse.py
 #
@@ -60,6 +61,7 @@
 #   1.0.9 - Enhanced udpInstance to handle identifiers with leading '\' and subscripting
 #   1.0.10 - Fixed change added in 1.0.9 to work for all identifiers, not just those used
 #           for udpInstance.
+#   1.1.0 - Adding named results and support for a variety of SV constructs
 #
 #   Szymon Kulis, CERN, 2015-2020
 #   Renamed to verilog_parser.py, integreated to TMRG, adjusted to the TMRG needs
@@ -76,20 +78,13 @@ import functools
 import logging
 import textwrap
 import os
-
-if sys.version_info[0] >= 3:
-    from .pyparsing241 import *
-    from . import pyparsing241 as pyparsing
-else:
-    from .pyparsing152 import *
-    from . import pyparsing152 as pyparsing
-
-usePackrat = True
-usePsyco = False
-
 import glob
 import copy
 
+from pyparsing import *
+
+usePackrat = True
+usePsyco = False
 packratOn = False
 psycoOn = False
 
@@ -138,74 +133,6 @@ class VerilogParser:
                   "nounconnected_drive celldefine endcelldefine") + \
             restOfLine ).setName("compilerDirective")
 
-        # primitives
-        self.semi = Literal(";")
-        self.lpar = Literal("(")
-        self.rpar = Literal(")")
-        self.equals = Literal("=")
-        self.constraints = {"triplicate":set(),"do_not_triplicate":set(), "default":True, "tmr_error":True}
-
-        identLead = alphas+"$_"
-        identBody = alphanums+"$_"
-        identifier1 = Regex( r"\.?`?["+identLead+"]["+identBody+"]*(\.["+identLead+"]["+identBody+"]*)*").setName("baseIdent")
-        identifier2 = Regex(r"\\\S+").setParseAction(lambda t:t[0][1:]).setName("escapedIdent")
-        identifier = ( identifier1 | identifier2).setResultsName("id")
-
-        hexnums = nums + "abcdefABCDEF" + "_?"
-        base = Regex("[bBoOdDhH]{0,1}").setName("base")
-        signed = Regex("'[sS]?").setName("signed")
-        basedNumber = Combine( Optional( Word(nums + "_") ) + signed + base + Word(hexnums+"xXzZ"),
-                               joinString="", adjacent=False ).setResultsName("basedNumber")
-        number = ( basedNumber | \
-                   Regex(r"[+-]?[0-9]+(\.[0-9_]*)?([0-9_]*)?([Ee][+-]?[0-9_]+)?") \
-                  ).setName("numeric")
-        self.expr = Forward()
-
-        concat = Optional("'")+Group( Suppress("{") + delimitedList( Group(self.expr) ) + Suppress("}") ).setResultsName("concat")
-        multiConcat = Group("{" + self.expr + concat + "}").setName("multiConcat")
-        funcCall = Group(identifier + "(" + Group(Optional( Group(delimitedList( Group(self.expr) )) )) + ")").setResultsName("funcCall")
-
-        subscrRef = ( Suppress("[") +
-                      (delimitedList( Group(self.expr), ":" ) )  +
-                      Suppress("]")
-                    ).setResultsName("subscrRef")
-
-        subscrIndxRef =  ( Suppress("[") +
-                           (self.expr + oneOf("+ -") +  ":" + self.expr) +
-                           Suppress("]")
-                         ).setResultsName("subscrIndxRef")
-
-        subscrIdentifier = Group( identifier +
-                                  Group( Optional( Group(subscrIndxRef) | Group(subscrRef) ) + Optional( Group(subscrIndxRef) | Group(subscrRef) ) )
-                                ).setResultsName("subscrIdentifier")
-        scalarConst = Regex("0|1('[Bb][01xX])?")
-        mintypmaxExpr = Group( self.expr + ":" + self.expr + ":" + self.expr ).setName("mintypmax")
-        primary = ( number |
-                    ("(" + mintypmaxExpr + ")" ) |
-                    ( "(" + Group(self.expr) + ")" ).setName("nestedExpr") |
-                    (identifier + "::" + identifier) |
-                    multiConcat |
-                    concat |
-                    dblQuotedString |
-                    funcCall |
-                    subscrIdentifier
-                  ).setResultsName("primary")
-
-        unop  = oneOf( "+  -  !  ~  &  ~&  |  ^|  ^  ~^" ).setName("unop")
-        binop = oneOf( "+  -  *  /  %  ==  !=  ===  !==  &&  "
-                       "||  <  <=  >  >=  &  |  ^  ^~  ~^  >>  << ** <<< >>>" ).setName("binop")
-        inlineIfExpr= Group( Group(primary) + Suppress(Literal("?")) + Group(self.expr) + Suppress(Literal(":")) + Group(self.expr) ).setResultsName("inlineIfExpr")
-
-        cast = (identifier | "(" + self.expr + ")" | number) + "'" + "(" + self.expr + ")"
-        self.expr << (
-                      ( unop + self.expr ) |  # must be first!
-                      inlineIfExpr | cast |
-                      ( primary + Optional( binop + self.expr ) )
-                     )
-
-        self.expr=self.expr.setResultsName("expr")
-        lvalue = subscrIdentifier | concat
-
         # keywords
         if_        = Keyword("if")
         else_      = Keyword("else")
@@ -233,36 +160,133 @@ class VerilogParser:
         release    = Keyword("release")
         assign     = Keyword("assign").setResultsName("keyword")
         unique     = Keyword("unique")
+        wire       = Keyword("wire")
 
+        # Keywords
+        directions         = MatchFirst(map(Keyword, "input output inout".split()))
+        data_2states_types = MatchFirst(map(Keyword, "bit byte shortint int longint".split()))
+        data_4states_types = MatchFirst(map(Keyword, "reg logic integer".split()))
+        data_nonint_types  = MatchFirst(map(Keyword, "string time real shortreal realtime".split()))
+        self.data_types    = data_2states_types | data_4states_types | data_nonint_types
+        self.net_types     = MatchFirst(map(Keyword, "wire supply0 supply1 tri triand trior tri0 tri1 wand wor".split()))
+        self.gate_types    = MatchFirst(map(Keyword, "and nand or nor xor xnor buf bufif0 bufif1 not notif0 notif1 pulldown pullup nmos rnmos pmos rpmos cmos rcmos tran rtran tranif0 rtranif0 tranif1 rtranif1"))
+        modifiers          = MatchFirst(map(Keyword, "unsigned signed vectored scalared const".split()))
+        strength           = MatchFirst(map(Keyword, "supply0 supply1 strong strong0 strong1 pull0 pull1 weak weak0 weak1 highz0 highz1 small medium large".split()))
+        unsupported_log95  = MatchFirst(map(Keyword, "ifnone".split()))
+        unsupported_log21  = MatchFirst(map(Keyword, "incdir pulsestyle_ondetect cell pulsestyle_onevent config instance endconfig liblist showcancelled library use noshowcancelled".split()))
+        unsupported_svlog  = MatchFirst(map(Keyword, """
+accept_on export ref alias extends restrict extern final s_always first_match s_eventually assert foreach s_nexttime assume forkjoin s_until before globals_until_with bind iff sequence bins ignore_bins binsof illegal_bins implies solve break import inside chandle checker interface class intersect super clocking join_any sync_accept_on join_none sync_reject_on constraint let tagged context local this throughout cover timeprecision covergroup matches timeunit coverpoint modport type cross new dist nexttime union do null unique endchecker package unique0 endclass packed until endclocking priority until_with endgroup program untypted endinterface property var endpackage protected virtual endprogram pure void endproperty rand wait_order endsequence randc enum randcase wildcard eventually randsequence with expect reject_on within
+        """.split()))
+
+        self.forbidden_char = "¤"
+        reserved_tmrg = Keyword(self.forbidden_char+"__COMP_DIRECTIVE")
+
+        non_type = MatchFirst(map(Keyword, "return"))
+
+        valid_keywords = directions | self.data_types | self.net_types | modifiers | strength | unsupported_log95 | unsupported_log21 | unsupported_svlog | reserved_tmrg | non_type
+        custom_type = ~valid_keywords + Word(alphas + '_', alphanums + '_')
+
+        # primitives
+        self.semi = Literal(";")
+        self.lpar = Literal("(")
+        self.rpar = Literal(")")
+        self.equals = Literal("=")
+        self.constraints = {"triplicate":set(),"do_not_triplicate":set(), "default":True, "tmr_error":True}
+
+        identLead = alphas+"$_"
+        identBody = alphanums+"$_"
+        identifier1 = Regex( r"\.?`?["+identLead+"]["+identBody+"]*(\.["+identLead+"]["+identBody+"]*)*").setName("baseIdent")
+        identifier2 = Regex(r"\\\S+").setParseAction(lambda t:t[0][1:]).setName("escapedIdent")
+        identifier = ~(directions | self.data_types | self.net_types) + (identifier1 | identifier2)
+        identifier_unsafe = identifier1 | identifier2
+
+        hexnums = nums + "abcdefABCDEF" + "_?"
+        base = Regex("[bBoOdDhH]{0,1}").setName("base")
+        signed = Regex("'[sS]?").setName("signed")
+        basedNumber = Combine( Optional( Word(nums + "_") ) + signed + base + Word(hexnums+"xXzZ"),
+                               joinString="", adjacent=False ).setResultsName("basedNumber")
+        number = ( basedNumber | \
+                   Regex(r"[+-]?[0-9]+(\.[0-9_]*)?([0-9_]*)?([Ee][+-]?[0-9_]+)?") \
+                  ).setName("numeric")
+
+        # Time
+        timeDelay = Regex(r'[0-9]+(\.[0-9_]*)?([fpnum]?s)')
+
+        # Expressions
+        self.expr = Forward()
+
+        # References to registers or nets
+        self.range = Group( Suppress("[") + Group(self.expr).setResultsName("expr@from") + oneOf(": +: -:").setResultsName("dir") + Group(self.expr).setResultsName("expr@to") + Suppress("]")).setResultsName("range")
+        self.size = Group( Suppress("[") + Group(self.expr) + Suppress("]")).setResultsName("size")
+        self.field = Group(Suppress(".") + identifier).setResultsName("field_ref")
+        regReference  = Group( Group(identifier).setResultsName("name") + Group(ZeroOrMore(self.range | self.size | self.field)).setResultsName("range_or_field") ).setResultsName("reg_reference")
+
+        # Concatenations
+        concat = Optional("'")+Group( Suppress("{") + delimitedList( Group(self.expr) ) + Suppress("}") ).setResultsName("concat")
+        multiConcat = Group("{" + self.expr + concat + "}").setName("multiConcat")
+        funcCall = Group(identifier + "(" + Group(Optional( Group(delimitedList( Group(self.expr) )) )) + ")").setResultsName("funcCall")
+
+        mintypmaxExpr = Group( self.expr + ":" + self.expr + ":" + self.expr ).setName("mintypmax")
+        primary = ( timeDelay | number |
+                    ("(" + mintypmaxExpr + ")" ) |
+                    ( "(" + Group(self.expr) + ")" ).setName("nestedExpr") |
+                    (identifier + "::" + identifier) |
+                    multiConcat |
+                    concat |
+                    dblQuotedString |
+                    funcCall |
+                    regReference
+                  ).setResultsName("primary")
+
+        unop  = oneOf( "+  -  !  ~  &  ~&  |  ^|  ^  ~^" ).setName("unop")
+        binop = oneOf( "+  -  *  /  %  ==  !=  ===  !==  &&  "
+                       "||  <  <=  >  >=  &  |  ^  ^~  ~^  >>  << ** <<< >>>" ).setName("binop")
+        inlineIfExpr= Group( Group(primary) + Suppress(Literal("?")) + Group(self.expr) + Suppress(Literal(":")) + Group(self.expr) ).setResultsName("inlineIfExpr")
+
+        cast = (identifier_unsafe | "(" + self.expr + ")" | number) + "'" + "(" + self.expr + ")"
+        self.expr << (
+                      ( unop + self.expr ) |  # must be first!
+                      inlineIfExpr | cast |
+                      ( primary + Optional( binop + self.expr ) )
+                     )
+
+        self.expr=self.expr.setName("expr").setResultsName("expr")
+
+        # Events
         eventExpr = Forward()
-        eventTerm = Group ("*" | ( Optional (posedge | negedge) + ( subscrIdentifier|  "(" + subscrIdentifier + ")" ))  | ( "(" + eventExpr + ")" )).setResultsName("eventTerm")
+        eventTerm = Group ("*" | ( Optional (posedge | negedge) + ( regReference|  "(" + regReference + ")" ))  | ( "(" + eventExpr + ")" )).setResultsName("eventTerm")
         eventExpr << (
             Group( (delimitedList( eventTerm , (or_|",") )).setResultsName("delimitedOrList") )
             )
         eventControl = Group( "@" + eventExpr ).setName("eventCtrl").setResultsName("eventCtrl")
 
-        delayArg = ( number |
-                     Word(alphanums+"$_") | #identifier |
-                     ( "(" + Group( delimitedList( mintypmaxExpr | self.expr ) ) + ")" )
-                   ).setName("delayArg")
-        delay = Group( "#" + delayArg ).setName("delay").setResultsName("delay")
+        # Delays
+        delayArg = Group(
+                timeDelay |
+                number.setResultsName("number") |
+                Word(alphanums+"$_`").setResultsName("alphanum") |
+                ( "(" + Group( delimitedList( mintypmaxExpr | self.expr ) ).setResultsName("expr") + ")" )
+            ).setName("delayArg")
+
+        delay = Group( "#" + delayArg ).setName("delay").setResultsName("delaySpec")
         delayOrEventControl = delay | eventControl
 
-        self.assgnmt   = ( lvalue + (oneOf("= += -= |= ^= &= *= /= <<= >>= <<<= >>>= %=") + Group(Optional( delayOrEventControl )).setResultsName("delayOrEventControl") + Group(self.expr)) ).setResultsName( "assgnmt" )
+        standaloneDelay = ("#" + Group(
+                number.setResultsName("number") |
+                Word(alphanums+"$_`").setResultsName("alphanum")
+            ) + oneOf("fs ps ns us ms s"))
 
-        self.assgnmt_with_declaration   = (oneOf("int genvar integer") + self.assgnmt).setResultsName( "assgnmt_with_declaration" )
+        # Assignments
+        lvalue = Group(regReference | concat).setResultsName("lvalue")
+        self.assignment = Group( lvalue + oneOf("= += -= |= ^= &= *= /= <<= >>= <<<= >>>= %=").setResultsName("op") + Optional(Group(delayOrEventControl).setResultsName("delayOrEventControl")) + Group(self.expr).setResultsName("expr@rvalue") ).setResultsName( "assignment" )
 
-        self.incr_decr   = ( lvalue + oneOf("++ --")).setResultsName( "incr_decr" )
+        self.incr_decr   = Group( regReference + oneOf("++ --")).setResultsName( "incr_decr" )
 
-        self.nbAssgnmt = (( lvalue + Suppress("<=") + Group(Optional( delay)).setResultsName("delay")            + Group(self.expr) ) |
-                          ( lvalue + Suppress("<=") + Group(Optional( eventControl)).setResultsName("eventCtrl") + Group(self.expr) )
-                         ).setResultsName( "nbassgnmt" )
+        self.nbAssgnmt = Group(lvalue + Suppress("<=") + Optional(Group(delayOrEventControl).setResultsName("delayOrEventControl")) + Group(self.expr).setResultsName("expr@rvalue")).setResultsName("nbassignment")
 
-        self.range = ( Suppress("[") + Group(self.expr) + Suppress(":") + Group(self.expr) + Suppress("]")).setResultsName("range")
-        self.array_size  = ( Suppress("[") + Group(self.expr) + Suppress("]")).setResultsName("array_size")
-        paramAssgnmt = Group(  identifier + Group(Optional(self.array_size|self.range)) + Suppress("=") + Group(self.expr) ).setResultsName("paramAssgnmt")
+        paramAssgnmt = Group( Group(identifier).setResultsName("name") + Optional(Group(self.size|self.range).setResultsName("range_or_size")) + Suppress("=") + Group(self.expr).setResultsName("expr@value" )).setResultsName("paramAssgnmt")
 
-        self.comp_directive = Group(Suppress("__COMP_DIRECTIVE") + CharsNotIn(";") + Suppress(self.semi)).setResultsName("comp_directive")
+        self.comp_directive = Group(Suppress(self.forbidden_char+"__COMP_DIRECTIVE") + CharsNotIn(";") + Suppress(self.semi)).setResultsName("comp_directive")
 
         attr_spec = Group(identifier + Optional("=" + self.expr)).setResultsName("attr_spec")
 
@@ -270,80 +294,133 @@ class VerilogParser:
                                     Group(delimitedList(attr_spec)) +
                                     "*)"
                                   ).setResultsName("attribute_instance")
-        
+
+        regIdentifier = Group( Group(identifier).setResultsName("name") + Group(ZeroOrMore(self.range | self.size)).setResultsName("unpacked_ranges")).setResultsName("identifier")
+
         parameterDecl      = Group( "parameter" +
-                                    Group(Optional(oneOf("unsigned signed"))) +
-                                    Group(Optional(oneOf("byte shortint int longint bit logic reg integer"))) +
-                                    Group(Optional( self.range )) +
-                                    Group(delimitedList( Group(paramAssgnmt))) +
+                                    Optional(modifiers.setResultsName("attrs")) +
+                                    Optional(self.data_types.setResultsName("type")) +
+                                    Optional(self.range) +
+                                    Group(delimitedList( paramAssgnmt)).setResultsName("params") +
                                     Suppress(self.semi)
                                   ).setResultsName("paramDecl")
 
         localParameterDecl = Group("localparam" +
-                                   Group(Optional(oneOf("unsigned signed"))) +
-                                   Group(Optional(oneOf("byte shortint int longint bit logic reg integer"))) +
-                                   Group(Optional(self.range )) +
-                                   Group(delimitedList(Group(paramAssgnmt))) +
-                                   Suppress(self.semi)
+                                    Optional(modifiers.setResultsName("attrs")) +
+                                    Optional(self.data_types.setResultsName("type")) +
+                                    Optional(self.range) +
+                                    Group(delimitedList(paramAssgnmt)).setResultsName("params") +
+                                    Suppress(self.semi)
                                   ).setResultsName("localparamDecl")
 
-        self.inputDecl = Group( "input"  + 
-                                Group(Optional(oneOf("wire reg logic"))) + 
-                                Group(Optional(oneOf("signed real"))) + 
-                                Group(Optional( self.range )).setResultsName("range") + 
-                                Group(delimitedList( identifier )) + 
-                                Suppress(self.semi) ).setResultsName("input")
-        self.outputDecl = Group( "output" + Group(Optional(oneOf("wire reg logic"))) + 
-                          Group(Optional(oneOf("signed real"))) + 
-                          Group(Optional( self.range )).setResultsName("range") + 
-                          Group(delimitedList( identifier )) + 
-                          Suppress(self.semi) ).setResultsName("output")
-        self.inoutDecl  = Group( "inout"  + 
-                          Group(Optional(oneOf("wire reg logic"))) + 
-                          Group(Optional("signed")) + 
-                          Group(Optional( self.range )).setResultsName("range") + 
-                          Group(delimitedList( identifier )) + 
-                          Suppress(self.semi) ).setResultsName("inout")
+        standard_typed_declaration_header = (
+            (
+                (
+                    Optional(Group(self.net_types).setResultsName("net_type")) +
+                    Group(self.data_types).setResultsName("standard_type")
+                ) | Group(self.net_types).setResultsName("net_type")
+            ) + Optional(modifiers).setResultsName("attrs") +
+            Group(ZeroOrMore(self.range)).setResultsName("packed_ranges")
+        )
 
+        standard_typed_declaration = ( \
+            standard_typed_declaration_header +
+            Group( delimitedList( regIdentifier )).setResultsName("identifiers")
+        )
+
+        custom_typed_declaration = (
+            Optional(Group(self.net_types).setResultsName("net_type")) +
+            custom_type.setResultsName("custom_type") +
+            Optional(modifiers).setResultsName("attrs") +
+            Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
+            Group( delimitedList( regIdentifier )).setResultsName("identifiers")
+        )
+
+        standard_type_port = (
+            directions.setResultsName("dir") + delimitedList(
+            Group(
+                standard_typed_declaration
+            ).setResultsName("typed") | Group(
+                Optional(modifiers).setResultsName("attrs") +
+                Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
+                Group( delimitedList( regIdentifier )).setResultsName("identifiers")
+            ).setResultsName("untyped")
+        ))
+
+        custom_type_port = (
+            directions.setResultsName("dir") + delimitedList(
+            Group(
+                custom_typed_declaration
+            ).setResultsName("typed") | Group(
+                Optional(modifiers).setResultsName("attrs") +
+                Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
+                Group( delimitedList( regIdentifier )).setResultsName("identifiers")
+            ).setResultsName("untyped")
+        ))
+
+        self.standardTypePortHdr  = Group(standard_type_port).setName("portHdr").setResultsName("portHdr")
+        self.standardTypePortBody = Group(standard_type_port + Suppress(self.semi) ).setName("portBody").setResultsName("portBody")
+        self.customTypePortHdr  = Group(custom_type_port).setName("portHdr").setResultsName("portHdr")
+        self.customTypePortBody = Group(custom_type_port + Suppress(self.semi) ).setName("portBody").setResultsName("portBody")
+
+        self.standardTypeNetDecl = Group(
+                standard_typed_declaration +
+                Suppress(self.semi)
+        ).setResultsName("netDecl")
+
+        self.customTypeNetDecl = Group(
+                custom_typed_declaration +
+                Suppress(self.semi)
+        ).setResultsName("netDecl")
+
+        self.standardTypeNetDeclWAssignInline = Group(
+                (
+                    (
+                        Optional(Group(self.net_types).setResultsName("net_type")) +
+                        Group(self.data_types).setResultsName("standard_type")
+                    ) | Group(self.net_types).setResultsName("net_type")
+                ) +
+                Optional(modifiers).setResultsName("attrs") +
+                Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
+                Group(Optional( delay )).setResultsName("delay") +
+                Group( delimitedList( self.assignment ) ).setResultsName("assignments")
+            ).setResultsName("netDeclWAssign")
         
-        regIdentifier = Group( identifier + Group(Optional( "[" + Group(self.expr) + oneOf(": +:") + Group(self.expr) + "]" ) )
-                               + Group(Optional( "[" + Group(self.expr) + "]" ) ))
-        self.regDecl = Group( oneOf("reg logic")+
-                              Group(Optional("signed")) +
-                              Group(Optional( self.range)).setResultsName("range") +
-                              Group( delimitedList( regIdentifier )) +
-                              Suppress(self.semi)
-                            ).setName("regDecl").setResultsName("regDecl")
+        self.customTypeNetDeclWAssignInline = Group(
+                Optional(Group(self.net_types).setResultsName("net_type")) +
+                custom_type.setResultsName("custom_type") +
+                Optional(modifiers).setResultsName("attrs") +
+                Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
+                Group(Optional( delay )).setResultsName("delay") +
+                Group( delimitedList( self.assignment ) ).setResultsName("assignments")
+            ).setResultsName("netDeclWAssign")
+
+        self.standardTypeNetDeclWAssign = self.standardTypeNetDeclWAssignInline + Suppress(self.semi)
+        self.customTypeNetDeclWAssign = self.customTypeNetDeclWAssignInline + Suppress(self.semi)
 
         timeDecl = Group( "time" + delimitedList( regIdentifier ) + self.semi ).setResultsName("timeDecl")
-        integerDecl = Group( "integer" + Group(delimitedList( regIdentifier )) + Suppress(self.semi) ).setResultsName("integerDecl")
-        self.integerDeclAssgn = Group( "integer" + Group( delimitedList( Group(self.assgnmt) ) ) + Suppress(self.semi) ).setResultsName("integerDeclAssgn")
         strength0 = oneOf("supply0  strong0  pull0  weak0  highz0")
         strength1 = oneOf("supply1  strong1  pull1  weak1  highz1")
         driveStrength = Group( "(" + ( ( strength0 + "," + strength1 ) |
                                        ( strength1 + "," + strength0 ) ) + ")" ).setName("driveStrength").setResultsName("driveStrength")
-        nettype = oneOf("logic wire  tri  tri1  supply0  wand  triand  tri0  supply1  wor  trior  trireg")
-        expandRange = Group(Optional( oneOf("scalared vectored") )) + self.range
         realID = Group(identifier + Group(Optional( "[" + Group(self.expr) + oneOf(": +:") + Group(self.expr) + "]" ) ))
-        realDecl = Group( "real" + delimitedList( realID ) + Suppress(self.semi) ).setResultsName("realDecl")
 
         eventDecl = Group( "event" + delimitedList( identifier ) + self.semi )
 
         blockDecl = (
+            self.standardTypeNetDecl |
             parameterDecl |
             localParameterDecl |
-            self.regDecl |
-            integerDecl |
-            self.integerDeclAssgn |
-            realDecl |
             timeDecl |
-            eventDecl
+            eventDecl |
+            self.customTypeNetDecl
             )
 
-        synopsys=Keyword("synopsys")
-        self.directive_synopsys        = Group( synopsys + oneOf("translate_off translate_on") + Suppress(self.semi)).setResultsName("directive_synopsys")
+        synopsys=Keyword(self.forbidden_char+"synopsys")
+        self.directive_synopsys_translate = Group( synopsys + oneOf("translate_off translate_on") + Suppress(self.semi)).setResultsName("directive_synopsys_translate")
+        self.directive_synopsys_ff        = Group( synopsys + oneOf("async_set_reset async_set_reset_local async_set_reset_local_all sync_set_reset sync_set_reset_local sync_set_reset_local_all ") + ((Suppress('"') + Group(OneOrMore(identifier)).setResultsName("identifiers") + Suppress('"')) | (Group(OneOrMore(identifier)).setResultsName("identifiers"))) + Suppress(self.semi)).setResultsName("directive_synopsys_ff")
         self.directive_synopsys_case   = Group( synopsys + OneOrMore( Keyword("full_case") | Keyword("parallel_case") )  + Suppress(self.semi)).setResultsName("directive_synopsys_case")
-        self.synopsys_directives = self.directive_synopsys |  self.directive_synopsys_case
+        self.synopsys_directives = self.directive_synopsys_translate | self.directive_synopsys_ff | self.directive_synopsys_case
 
         self.stmt = Forward().setName("stmt").setResultsName("stmt")
         stmtOrNull = self.stmt | self.semi
@@ -351,31 +428,36 @@ class VerilogParser:
                    Group( default + Optional(":") + stmtOrNull ) | \
                    Group(self.directive_synopsys_case)
         condition=Group("(" + self.expr + ")").setResultsName("condition")
-        blockName=Group(identifier).setResultsName("blockName")
+        blockName=identifier.setResultsName("id@blockName")
         self.stmt <<  ( Group( begin  +  ZeroOrMore( self.stmt )  + end ).setName("beginend").setResultsName("beginend") | \
             Group( if_ + condition + stmtOrNull +  else_ + stmtOrNull ).setName("ifelse").setResultsName("ifelse") | \
             Group( if_ + condition + stmtOrNull  ).setName("if").setResultsName("if") |\
-            Group( delayOrEventControl + stmtOrNull ).setResultsName("delayStm") |\
+            ( \
+                Group(standaloneDelay + self.semi).setResultsName("standaloneDelay") ^\
+                Group( delayOrEventControl + stmtOrNull ).setResultsName("delayStm") \
+            ) |\
             Group( Group(Optional(unique)) + case + Suppress("(") + Group(self.expr) + Suppress(")") +  Group(OneOrMore( caseItem )) + endcase ).setResultsName("case") |\
             Group( forever + self.stmt ).setResultsName("forever") |\
             Group( repeat + "(" + self.expr + ")" + self.stmt ) |\
             Group( while_ + "(" + self.expr + ")" + self.stmt ) |\
-            Group( for_ + Suppress("(") + Group(self.assgnmt|self.assgnmt_with_declaration) + Suppress(self.semi) + Group( self.expr ) + Suppress(self.semi) + Group(self.assgnmt | self.incr_decr) + Suppress(")") + self.stmt ).setResultsName("forstmt") |\
+            Group( for_ + Suppress("(") + Group(self.assignment|self.standardTypeNetDeclWAssignInline|self.customTypeNetDeclWAssignInline).setResultsName("for1") + Suppress(self.semi) + Group( self.expr ).setResultsName("expr@for2") + Suppress(self.semi) + Group(self.assignment | self.incr_decr).setResultsName("for3") + Suppress(")") + Group(self.stmt).setResultsName("stmt") ).setResultsName("forstmt") |\
+            Group( self.incr_decr + self.semi ) |\
             Group( fork + ZeroOrMore( self.stmt ) + join ) |\
             Group( fork + ":" + identifier + ZeroOrMore( blockDecl ) + ZeroOrMore( self.stmt ) + end ) |\
             Group( wait + "(" + self.expr + ")" + stmtOrNull ) |\
             Group( "->" + identifier + self.semi ) |\
             Group( disable + identifier + self.semi ) |\
-            Group( assign + self.assgnmt + self.semi ).setResultsName("assign") |\
+            Group( assign + self.assignment + self.semi ).setResultsName("assign") |\
             Group( deassign + lvalue + self.semi ) |\
-            Group( force + Group(self.assgnmt) + self.semi ).setResultsName("force") |\
+            Group( force + self.assignment + self.semi ).setResultsName("force") |\
             Group( self.directive_synopsys_case )| \
             Group( release + lvalue + self.semi ).setResultsName("release") |\
+            Group(Suppress("return") + Group(self.expr).setResultsName("expr") + self.semi).setResultsName("return") |\
             Group( Suppress(begin) + Suppress(Literal(":")) + blockName + ZeroOrMore( blockDecl ) + ZeroOrMore( self.stmt ) + Suppress(end) + Optional(Suppress(Literal(":") + blockName))).setResultsName("beginEndLabel") |\
             self.comp_directive |\
             attribute_instance |
-            Group( Group(self.assgnmt) + Suppress(self.semi) ).setResultsName("assgnmtStm") |\
-            Group( self.nbAssgnmt + Suppress(self.semi) ).setResultsName("nbAssgnmt") |\
+            Group( self.assignment + Suppress(self.semi) ).setResultsName("assignmentStm") |\
+            Group( self.nbAssgnmt + Suppress(self.semi) ).setResultsName("nbassignmentStm") |\
             Group( Combine( Optional("$") + identifier ) + Group(Optional( Suppress("(") + delimitedList(self.expr|empty) + Suppress(")") )) + Suppress(self.semi) ).setResultsName("taskEnable") )
             # these  *have* to go at the end of the list!!!
 
@@ -405,7 +487,7 @@ class VerilogParser:
         x||= force <assignment> ;
         x||= release <lvalue> ;
         """
-        self.alwaysStmt = Group( oneOf("always always_ff always_comb always_latch") + Group(Optional(eventControl)) + self.stmt ).setName("alwaysStmt").setResultsName("always")
+        self.alwaysStmt = Group( oneOf("always always_ff always_comb always_latch").setResultsName("type") + Optional(eventControl) + self.stmt.setResultsName("statement") ).setName("alwaysStmt").setResultsName("always")
         initialStmt = Group( Keyword("initial") + self.stmt ).setName("initialStmt").setResultsName("initialStmt")
 
         chargeStrength = Group( "(" + oneOf( "small medium large" ) + ")" ).setName("chargeStrength")
@@ -413,65 +495,66 @@ class VerilogParser:
         self.continuousAssign = Group(  Suppress(assign)
               + Group(Optional( driveStrength )).setResultsName("driveStrength")
               + Group(Optional( delay )).setResultsName("delay")
-              + Group(delimitedList( Group(self.assgnmt) )) + Suppress(self.semi)
+              + Group(delimitedList( self.assignment )).setResultsName("assignments") + Suppress(self.semi)
             ).setResultsName("continuousAssign")
 
         tfDecl = (
+            self.standardTypePortBody |
+            self.standardTypeNetDecl |
             parameterDecl |
             localParameterDecl |
-            self.inputDecl |
-            self.outputDecl |
-            self.inoutDecl |
-            self.regDecl |
             timeDecl |
-            integerDecl |
-            realDecl
+            self.customTypeNetDecl |
+            self.customTypePortBody
             ).setResultsName("tfDecl")
 
-        lifetime = oneOf("static automatic")
         functionDecl = Group(
-            "function" + Group(Optional(lifetime)) + Group(Optional( self.range | "integer" | "real" )) + identifier + self.semi +
-            Group( OneOrMore( tfDecl ) ) +
-            Group( ZeroOrMore( self.stmt ) ) +
-            "endfunction"
+            Suppress("function") +
+            Optional(Group(oneOf("static automatic")).setResultsName("lifetime")) +
+            Optional(Group(self.data_types).setResultsName("return_type")) +
+            Optional(self.range.setResultsName("return_range")) +
+            Group(identifier).setResultsName("name") +
+            Optional(
+                Suppress("(") + Suppress(")")
+            ) +
+            self.semi +
+            Group( ZeroOrMore( tfDecl ) ).setResultsName("tfDecl") +
+            Group( ZeroOrMore( self.stmt ) ).setResultsName("statements") +
+            Suppress("endfunction")
             ).setResultsName("functionDecl")
 
-        inputOutput = oneOf("input output")
+        self.structDecl = Group(
+                "typedef struct packed" +
+                Suppress("{") +
+                Group(ZeroOrMore( self.standardTypeNetDecl | self.customTypeNetDecl)).setResultsName("fields") +
+                Suppress ("}") +
+                Group(identifier).setResultsName("id") +
+                Suppress(self.semi)
+        ).setName("structDecl").setResultsName("structDecl")
 
-        netIdentifier = Group( identifier + Optional(Group( "[" + Group(self.expr) + ":" + Group(self.expr) + "]" ) ))
+        enumElement = Group(
+            Group(identifier).setResultsName("name") + Optional(
+                Suppress("=") +
+                Group(self.expr).setResultsName("expr@rvalue")
+            )
+        )
 
-        self.netDecl1 = Group(nettype +
-                              Group(Optional("signed")) +
-                              Group(Optional( expandRange )).setResultsName("range") +
-                              Group(Optional( delay )) +
-                              Group( delimitedList( netIdentifier ) ) +
-                              Suppress(self.semi)
-                             ).setResultsName("netDecl1")
-
-
-        self.netDecl2 = Group("trireg" +
-                              Group(Optional("signed")) +
-                              Group(Optional( chargeStrength )) +
-                              Group(Optional( expandRange )) +
-                              Group(Optional( delay )) +
-                              Group( delimitedList(  identifier ) )+
-                              Suppress(self.semi)
-                              ).setResultsName("netDecl2")
-
-
-        self.netDecl3 = Group(nettype +
-                              Group(Optional("signed")) +
-                              Group(Optional( driveStrength )) +
-                              Group(Optional( expandRange )).setResultsName("range") +
-                              Group(Optional( delay )) +
-                              Group( delimitedList( Group(self.assgnmt) ) ) +
-                              Suppress(self.semi)
-                             ).setResultsName("netDecl3")
+        self.enumDecl = Group(
+                "typedef enum" + Group(standard_typed_declaration_header).setResultsName("type") +
+                Suppress("{") +
+                Group(delimitedList( enumElement )).setResultsName("fields") +
+                Suppress ("}") +
+                Group(identifier).setResultsName("id") +
+                Suppress(self.semi)
+        ).setName("enumDecl").setResultsName("enumDecl")
 
         self.genVarDecl = Group(Keyword("genvar") +
                                 Group(delimitedList(self.expr)) +
                                 Suppress(self.semi)
                                ).setResultsName("genVarDecl")
+
+        # Simple assignment with declaration (in for loops, for instance)
+        self.genVarDeclInline = Group(Keyword("genvar") + Group(identifier).setResultsName("name") + Optional(Suppress("=") + Group(self.expr).setResultsName("expr@rvalue"))).setResultsName( "genVarDeclInline" )
 
         gateType = oneOf("and  nand  or  nor xor  xnor buf  bufif0 bufif1 "
                          "not  notif0 notif1  pulldown pullup nmos  rnmos "
@@ -485,7 +568,7 @@ class VerilogParser:
             Group(delimitedList( gateInstance)) +
             Suppress(self.semi) ).setResultsName("gateDecl")
 
-        udpInstance = Group( Group( identifier + Optional(self.range | subscrRef) ) +
+        udpInstance = Group( Group( identifier + Optional(self.range | self.size) ) +
             "(" + Group( delimitedList( self.expr ) ) + ")" )
         udpInstantiation = Group( identifier -
             Optional( driveStrength ) +
@@ -504,15 +587,15 @@ class VerilogParser:
                                          ).setResultsName("parameterValueAssignment")
 
         moduleArgs = Group( Suppress("(") +
-                            Optional(delimitedList(self.namedPortConnection | Group(self.expr))) +
+                            Optional(delimitedList(self.namedPortConnection | Group(self.expr).setResultsName("expr@unnamedPortConnection"))) +
                             Suppress(")")
                           ).setResultsName("moduleArgs")
 
-        moduleInstance = Group( Group ( identifier + Group(Optional(self.range)).setResultsName("range") ) + moduleArgs ).setResultsName("moduleInstance")
+        moduleInstance = Group( Group ( identifier + Optional(self.range) ) + moduleArgs ).setResultsName("moduleInstance")
 
-        self.moduleInstantiation = Group( identifier +
+        self.moduleInstantiation = Group( Group(identifier).setResultsName("moduleName") +
                                           Group(Optional( parameterValueAssignment )) +
-                                          Group(delimitedList( moduleInstance )).setResultsName("moduleInstantiation") +
+                                          Group(delimitedList( moduleInstance )).setResultsName("moduleInstances") +
                                           Suppress(self.semi)
                                         ).setResultsName("moduleInstantiation")
 
@@ -524,29 +607,29 @@ class VerilogParser:
 
         specparamDecl = Group( "specparam" + delimitedList( paramAssgnmt ) + self.semi )
 
-        pathDescr1 = Group( "(" + subscrIdentifier + "=>" + subscrIdentifier + ")" )
-        pathDescr2 = Group( "(" + Group( delimitedList( subscrIdentifier ) ) + "*>" +
-                                  Group( delimitedList( subscrIdentifier ) ) + ")" )
-        pathDescr3 = Group( "(" + Group( delimitedList( subscrIdentifier ) ) + "=>" +
-                                  Group( delimitedList( subscrIdentifier ) ) + ")" )
+        pathDescr1 = Group( "(" + regReference + "=>" + regReference + ")" )
+        pathDescr2 = Group( "(" + Group( delimitedList( regReference ) ) + "*>" +
+                                  Group( delimitedList( regReference ) ) + ")" )
+        pathDescr3 = Group( "(" + Group( delimitedList( regReference ) ) + "=>" +
+                                  Group( delimitedList( regReference ) ) + ")" )
         pathDelayValue = Group( ( "(" + Group( delimitedList( mintypmaxExpr | self.expr ) ) + ")" ) |
                                  mintypmaxExpr |
                                  self.expr )
         pathDecl = Group( ( pathDescr1 | pathDescr2 | pathDescr3 ) + "=" + pathDelayValue + self.semi ).setName("pathDecl")
 
         portConditionExpr = Forward()
-        portConditionTerm = Optional(unop) + subscrIdentifier
+        portConditionTerm = Optional(unop) + regReference
         portConditionExpr << portConditionTerm + Optional( binop + portConditionExpr )
         polarityOp = oneOf("+ -")
         levelSensitivePathDecl1 = Group(
             if_ + Group("(" + portConditionExpr + ")") +
-            subscrIdentifier + Optional( polarityOp ) + "=>" + subscrIdentifier + "=" +
+            regReference + Optional( polarityOp ) + "=>" + regReference + "=" +
             pathDelayValue +
             self.semi )
         levelSensitivePathDecl2 = Group(
             if_ + Group("(" + portConditionExpr + ")") +
-            self.lpar + Group( delimitedList( subscrIdentifier ) ) + Optional( polarityOp ) + "*>" +
-                Group( delimitedList( subscrIdentifier ) ) + self.rpar + "=" +
+            self.lpar + Group( delimitedList( regReference ) ) + Optional( polarityOp ) + "*>" +
+                Group( delimitedList( regReference ) ) + self.rpar + "=" +
             pathDelayValue +
             self.semi )
         levelSensitivePathDecl = levelSensitivePathDecl1 | levelSensitivePathDecl2
@@ -555,16 +638,16 @@ class VerilogParser:
         edgeSensitivePathDecl1 = Group(
             Optional( if_ + Group("(" + self.expr + ")") ) +
             self.lpar + Optional( edgeIdentifier ) +
-            subscrIdentifier + "=>" +
-            self.lpar + subscrIdentifier + Optional( polarityOp ) + ":" + self.expr + self.rpar + self.rpar +
+            regReference + "=>" +
+            self.lpar + regReference + Optional( polarityOp ) + ":" + self.expr + self.rpar + self.rpar +
             "=" +
             pathDelayValue +
             self.semi )
         edgeSensitivePathDecl2 = Group(
             Optional( if_ + Group("(" + self.expr + ")") ) +
             self.lpar + Optional( edgeIdentifier ) +
-            subscrIdentifier + "*>" +
-            self.lpar + delimitedList( subscrIdentifier ) + Optional( polarityOp ) + ":" + self.expr + self.rpar + self.rpar +
+            regReference + "*>" +
+            self.lpar + delimitedList( regReference ) + Optional( polarityOp ) + ":" + self.expr + self.rpar + self.rpar +
             "=" +
             pathDelayValue +
             self.semi )
@@ -572,16 +655,17 @@ class VerilogParser:
 
         edgeDescr = oneOf("01 10 0x x1 1x x0").setName("edgeDescr")
 
+        scalarConst = Regex("0|1('[Bb][01xX])?")
         timCheckEventControl = Group( posedge | negedge | (edge + "[" + delimitedList( edgeDescr ) + "]" ))
         timCheckCond = Forward()
         timCondBinop = oneOf("== === != !==")
         timCheckCondTerm = ( self.expr + timCondBinop + scalarConst ) | ( Optional("~") + self.expr )
         timCheckCond << ( ( "(" + timCheckCond + ")" ) | timCheckCondTerm )
         timCheckEvent = Group( Optional( timCheckEventControl ) +
-                                subscrIdentifier +
+                                regReference +
                                 Optional( "&&&" + timCheckCond ) )
         timCheckLimit = self.expr
-        controlledTimingCheckEvent = Group( timCheckEventControl + subscrIdentifier +
+        controlledTimingCheckEvent = Group( timCheckEventControl + regReference +
                                             Optional( "&&&" + timCheckCond ) )
         notifyRegister = identifier
 
@@ -627,21 +711,21 @@ class VerilogParser:
             sdpd
             )
 
-        tmrg=Suppress("tmrg")
+        tmrg=Suppress(self.forbidden_char+"tmrg")
 
-        self.directive_doNotTriplicate  = Group( tmrg + Suppress("do_not_triplicate") + OneOrMore(identifier)                + Suppress(self.semi)).setResultsName("directive_do_not_triplicate")
+        self.directive_doNotTriplicate  = Group( tmrg + Suppress("do_not_triplicate") + OneOrMore(identifier_unsafe)         + Suppress(self.semi)).setResultsName("directive_do_not_triplicate")
         self.directive_triplicate       = Group( tmrg + Suppress("triplicate")        + OneOrMore(identifier)                + Suppress(self.semi)).setResultsName("directive_triplicate")
         self.directive_default          = Group( tmrg + Suppress("default")           + oneOf("triplicate do_not_triplicate")+ Suppress(self.semi)).setResultsName("directive_default")
         self.directive_tmr_error        = Group( tmrg + Suppress("tmr_error")         + oneOf("true false")                  + Suppress(self.semi)).setResultsName("directive_tmr_error")
-        self.directive_tmr_error_exclude= Group( tmrg + Suppress("tmr_error_exclude") + OneOrMore(identifier)                + Suppress(self.semi)).setResultsName("directive_tmr_error_exclude")
-        self.directive_do_not_touch     = Group( tmrg + ("do_not_touch") + ZeroOrMore(identifier) + Suppress(self.semi)).setResultsName("directive_do_not_touch")
+        self.directive_tmr_error_excl   = Group( tmrg + Suppress("tmr_error_exclude") + OneOrMore(identifier)                + Suppress(self.semi)).setResultsName("directive_tmr_error_exclude")
+        self.directive_do_not_touch     = Group( tmrg + Suppress("do_not_touch") + ZeroOrMore(identifier) + Suppress(self.semi)).setResultsName("directive_do_not_touch")
         self.directive_seu_set          = Group( tmrg + Suppress("seu_set") + identifier + Suppress(self.semi)).setResultsName("directive_seu_set")
         self.directive_seu_reset        = Group( tmrg + Suppress("seu_reset") + identifier +  Suppress(self.semi)).setResultsName("directive_seu_reset")
-        self.directive_slicing          = Group( tmrg + ("slicing") + Suppress(self.semi)).setResultsName("directive_slicing")
+        self.directive_slicing          = Group( tmrg + Suppress("slicing") + Suppress(self.semi)).setResultsName("directive_slicing")
         self.directive_translate        = Group( tmrg + Suppress("translate")       + oneOf("on off")+ Suppress(self.semi)).setResultsName("directive_translate")
-        self.directive_majority_voter_cell  = Group( tmrg + Suppress("majority_voter_cell")  + OneOrMore(identifier) + Suppress(self.semi)).setResultsName("directive_majority_voter_cell")
+        self.directive_maj_voter_cell   = Group( tmrg + Suppress("majority_voter_cell")  + OneOrMore(identifier) + Suppress(self.semi)).setResultsName("directive_majority_voter_cell")
         self.directive_fanout_cell      = Group( tmrg + Suppress("fanout_cell")  + OneOrMore(identifier) + Suppress(self.semi)).setResultsName("directive_fanout_cell")
-
+        self.directive_vote             = Group( tmrg + Suppress("vote") + OneOrMore(identifier) + Suppress(self.semi)).setResultsName("directive_vote")
 
         package_import_item = Group(identifier + "::" + (identifier | "*")).setResultsName("package_import_item")
         package_import_declaration = Group(Keyword("import") + Group(delimitedList(package_import_item)) + Suppress(self.semi)).setResultsName("package_import_declaration")
@@ -659,7 +743,7 @@ class VerilogParser:
         self.moduleOrGenerateItem = Forward()
         generate_module_named_block = Group(Suppress("begin") +
                                             Group(Optional(":" + identifier)) +
-                                            OneOrMore(self.moduleOrGenerateItem) +
+                                            ZeroOrMore(self.moduleOrGenerateItem) +
                                             Suppress("end") +
                                             Group(Optional(":" + identifier))
                                             ).setResultsName("generate_module_named_block")
@@ -670,66 +754,65 @@ class VerilogParser:
         generate_if_statement =     Group(Suppress(if_) + condition + self.moduleOrGenerateItemOrNamed).setResultsName("generate_if_statement")
 
         generate_module_loop_statement = Group( Suppress(for_) +
-                                                  Suppress("(")  +
-                                                    Group(self.assgnmt|self.assgnmt_with_declaration) +
-                                                  Suppress(self.semi) +
-                                                    Group(self.expr) +
-                                                  Suppress(self.semi) +
-                                                    Group(self.assgnmt | self.incr_decr) +
-                                                  Suppress(")") +
-                                                  generate_module_named_block
-                                               ).setResultsName("generate_module_loop_statement")
+            Suppress("(")  +
+            Group(Optional(self.assignment|self.genVarDeclInline|self.standardTypeNetDeclWAssignInline|self.customTypeNetDeclWAssignInline)).setResultsName("for1") +
+            Suppress(self.semi) +
+            Group(self.expr).setResultsName("expr@for2") +
+            Suppress(self.semi) +
+            Group(Optional(self.assignment | self.incr_decr)).setResultsName("for3") +
+            Suppress(")") +
+            Group(self.moduleOrGenerateItemOrNamed).setResultsName("generateStmt") #generate_module_named_block
+        ).setResultsName("generate_module_loop_statement")
 
         self.moduleOrGenerateItem << (
+            self.standardTypePortBody |
+            self.standardTypeNetDecl |
             parameterDecl |
             self.synopsys_directives |
             localParameterDecl |
-            self.inputDecl |
-            self.outputDecl |
-            self.inoutDecl |
-            self.regDecl |
-            self.netDecl3 |
-            self.netDecl1 |
-            self.netDecl2 |
+            self.continuousAssign |
             self.genVarDecl |
             package_import_declaration |
             timeDecl |
-            integerDecl |
-            self.integerDeclAssgn |
-            realDecl |
             eventDecl |
+            self.structDecl |
+            self.enumDecl |
             self.gateDecl |
             parameterOverride |
-            self.continuousAssign |
             specifyBlock |
             initialStmt |
             self.alwaysStmt |
             task |
             functionDecl |
+            self.standardTypeNetDeclWAssign |
+            self.customTypeNetDeclWAssign |
             self.directive_doNotTriplicate |
             self.directive_triplicate |
             self.directive_default |
             self.directive_tmr_error |
-            self.directive_tmr_error_exclude |
+            self.directive_tmr_error_excl |
             self.directive_do_not_touch |
             self.directive_seu_set |
             self.directive_seu_reset |
             self.comp_directive |
             self.directive_slicing |
             self.directive_translate |
-            self.directive_majority_voter_cell  |
+            self.directive_maj_voter_cell  |
             self.directive_fanout_cell  |
+            self.directive_vote  |
             self.moduleInstantiation |
             generate_module_loop_statement |
             generate_if_else_statement |
-            generate_if_statement
+            generate_if_statement |
+            self.customTypeNetDecl |
+            self.customTypePortBody
         )
 
         generate_body =  OneOrMore(self.moduleOrGenerateItem)# |generate_module_loop_statement
 
         self.generate = Group( Suppress(Keyword("generate")) + generate_body  + Suppress(Keyword("endgenerate"))).setResultsName("generate")
 
-        self.moduleItem= self.generate | self.moduleOrGenerateItem
+        self.moduleItem = self.generate | self.moduleOrGenerateItem
 
         """  All possible moduleItems, from Verilog grammar spec
         x::= <parameter_declaration>
@@ -753,59 +836,44 @@ class VerilogParser:
         x||= <task>
         x||= <function>
         """
-        portRef = subscrIdentifier
-        portExpr = portRef | Group( "{" + delimitedList( portRef ) + "}" )
-        self.port = Group(portExpr | Group( ( "." + identifier + "(" + portExpr + ")" ) ) ).setResultsName("port")
+        portRef = Group(Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") + regIdentifier).setResultsName("portNotAnsi")
+        portExpr = portRef | Group( "{" + delimitedList( portRef ) + "}" ).setResultsName("portNotAnsiList")
+        self.port = Group(portExpr | Group( ( "." + identifier + "(" + portExpr + ")" ) ).setResultsName("explicitConn") ).setResultsName("port")
 
-        inputOutput = oneOf("input output inout")
-        self.portIn = Group(
-                        Keyword("input") + 
-                        Group(Optional(oneOf("wire reg logic"))) + 
-                        Group(Optional(oneOf("signed real"))) +  
-                        Group(Optional( self.range )).setResultsName("range") + 
-                        Group(identifier).setResultsName("names") +
-                         Group(Optional( self.range )).setResultsName("range") +
-                         Group(Optional(self.array_size))
-                      ).setResultsName("inputHdr")
-        self.portOut = Group( 
-                         Keyword("output") + 
-                         Group(Optional(oneOf("wire reg logic"))) + 
-                         Group(Optional(oneOf("signed real"))) +  
-                         Group(Optional( self.range )).setResultsName("range") + 
-                         Group(identifier).setResultsName("names") +
-                         Group(Optional( self.range )).setResultsName("range") +
-                         Group(Optional(self.array_size))
-                       ).setResultsName("outputHdr")
-        self.portInOut= Group( 
-                          Keyword("inout")  + 
-                          Group(Optional(oneOf("wire reg logic"))) + 
-                          Group(Optional("signed")) + 
-                          Group(Optional( self.range )).setResultsName("range") + 
-                          Group(identifier).setResultsName("names") +
-                         Group(Optional( self.range )).setResultsName("range") +
-                         Group(Optional(self.array_size))
-                        ).setResultsName("inoutHdr")
+        moduleHdr = Group ( oneOf("module macromodule") +
+            identifier.setResultsName("id@moduleName") +
+            Optional(
+                Suppress("#") +
+                Suppress("(") +
+                Group(delimitedList (
+                    Group(
+                        Optional(Suppress("parameter")) +
+                        Optional(modifiers.setResultsName("attrs")) +
+                        Optional(self.data_types.setResultsName("type")) +
+                        Optional(Group(self.size|self.range).setResultsName("range_or_size")) +
+                        Group(delimitedList(paramAssgnmt)).setResultsName("params")
+                    )
+                )).setResultsName("parameterList") +
+                Suppress(")")
+            ) +
+            Optional(
+                Suppress("(") +
+                Optional(Group(
+                    delimitedList(self.standardTypePortHdr ^ self.customTypePortHdr) | # ANSI
+                    delimitedList(self.port)      # Non-ANSI
+                ).setResultsName("ports")) +
+                Suppress(")")
+            ) +
+            Suppress(self.semi) ).setName("moduleHdr").setResultsName("moduleHdr")
 
-        moduleHdr = Group ( oneOf("module macromodule") + 
-        identifier.setResultsName("moduleName") +
-                            Group(Optional( Suppress("#")+Suppress("(") +
-                                            delimitedList( Group(Optional(Suppress("parameter"))+ 
-                                            Group(Optional( self.range )) + paramAssgnmt) ) + 
-                                            Suppress(")") ))+
-                            Group(Optional( Suppress("(") +
-                                            Optional( delimitedList( self.portIn | self.portOut | self.portInOut | self.port ) )  +
-                                            Suppress(")") )).setResultsName("ports") +
-                            Suppress(self.semi) ).setName("moduleHdr").setResultsName("moduleHdr")
+        self.endmodule = Keyword("endmodule").setResultsName("endModule")
 
-        self.endmodule=Keyword("endmodule").setResultsName("endModule")
-
-        self.module = Group(  moduleHdr +
+        self.module = Group( moduleHdr +
                  Group( ZeroOrMore( self.moduleItem ) ).setResultsName("moduleBody") +
                  self.endmodule +
                  Group(Optional(":" + identifier)) ).setName("module").setResultsName("module")
 
-
-        udpDecl = self.outputDecl | self.inputDecl | self.regDecl
+        udpDecl = self.standardTypePortBody | self.standardTypeNetDecl | self.customTypeNetDecl | self.customTypePortBody
         udpInitVal = (Regex("1'[bB][01xX]") | Regex("[01xX]")).setName("udpInitVal")
         udpInitialStmt = Group( "initial" +
             identifier + "=" + udpInitVal + self.semi ).setName("udpInitialStmt")
@@ -839,22 +907,30 @@ class VerilogParser:
             udpTableDefn +
             "endprimitive" )
 
-        verilogbnf = (OneOrMore( self.module | udp | self.comp_directive ) + StringEnd()).setName("top").setResultsName("top")
+        verilogbnf = (OneOrMore( self.module | udp | self.comp_directive | self.structDecl | self.enumDecl ) + StringEnd()).setName("top").setResultsName("top")
 
         verilogbnf.ignore( cppStyleComment )
 
         self.verilogbnf=verilogbnf
-
-        self.tmrgDirective = (Suppress('//') + "tmrg" + restOfLine).setResultsName("directive")
+        self.tmrgDirective = (Suppress('//') + Suppress("tmrg") + restOfLine).setResultsName("directive")
         def tmrgDirectiveAction(toks):
-            toks=map(str.strip,toks)
-            return " ".join(toks)+ ";"
+            toks = toks[0].split()
+
+            if toks[0] not in [
+                    "do_not_triplicate", "triplicate", "default", "tmr_error",
+                    "tmr_error_exclude", "do_not_touch", "seu_set", "seu_reset",
+                    "slicing", "translate", "majority_voter_cell", "fanout_cell", "vote"
+                ]:
+                logging.warning("Unsupported tmrg directive: %s. Ignoring it." % toks[0])
+                return ""
+
+            return self.forbidden_char + "tmrg " + " ".join(toks) + ";"
         self.tmrgDirective.setParseAction(tmrgDirectiveAction)
 
         self.synopsysDirective = (Suppress('//') + "synopsys" + restOfLine).setResultsName("synopsysDirective")
         def synopsysDirectiveAction(toks):
             toks=map(str.strip,toks)
-            return " ".join(toks)+ ";"
+            return self.forbidden_char+" ".join(toks)+ ";"
         self.synopsysDirective.setParseAction(synopsysDirectiveAction)
 
         self.compDirective = (Suppress('`') + oneOf("define undef include elsif else endif timescale ifdef ifndef resetall celldefine endcelldefine default_nettype")+ restOfLine).setResultsName("compDirective")
@@ -880,7 +956,7 @@ class VerilogParser:
                             found=True
                     if not found:
                         logging.warning("File '%s' not found" % (fname))
-            return "__COMP_DIRECTIVE "+" ".join(toks)+ ";"
+            return self.forbidden_char+"__COMP_DIRECTIVE "+" ".join(toks)+ ";"
         self.compDirective.setParseAction(compDirectiveAction)
 
 

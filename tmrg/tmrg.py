@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# -*- coding: utf-8 -*-
 
 # Copyright (c) CERN and the TMRG authors.
 #
@@ -26,7 +27,6 @@ import time
 import subprocess
 import getpass
 import socket
-import time
 import datetime
 import hashlib
 import zipfile
@@ -35,6 +35,15 @@ from optparse import *
 from .verilog_elaborator import *
 from .toolset import *
 
+def mul(l):
+    if not l:
+        return 0
+
+    r = 1
+    for i in l:
+        r *= l
+
+    return r
 
 def tmr_reg_list(tokens):
     newtokens = ParseResults([], name=tokens.getName())
@@ -47,7 +56,6 @@ def tmr_reg_list(tokens):
         else:
             newtokens.append(element)
     return newtokens
-
 
 class CmdConstrainParser:
     def __init__(self):
@@ -87,7 +95,6 @@ class CmdConstrainParser:
             return self.directiveItem.parseString(s)
         except:
             raise ErrorMessage("Error during parsing command line provided constrains (%s)" % s)
-
 
 class TMR(VerilogElaborator):
     def __init__(self, options, args):
@@ -220,6 +227,35 @@ class TMR(VerilogElaborator):
     def __triplicate_directive_default(self, tokens):
         return []
 
+    def __triplicate_directive_synopsys_ff(self, tokens, i=""):
+        newtokens = ParseResults([], name="identifiers")
+
+        for original in tokens.get("identifiers").asList():
+            if original not in self.current_module["nets"]:
+                logging.warning("Synopsys directive %s references net %s, which doesn't exist. Leaving it as it is." % (tokens[0], original))
+                newtokens.append(original)
+                continue
+
+            if not self.current_module["nets"][original]["tmr"]:
+                newtokens.append(original)
+                continue
+
+            else:
+                for i in self.EXT:
+                    newtokens.append(original + i)
+
+        tokens['identifiers'] = newtokens
+
+        return tokens
+
+    def __triplicate_directive_vote(self, tokens):
+
+        ids = tokens[1:]
+        for i in ids:
+            self.voting_nets.append((False, i))
+
+        return []
+
     def __triplicate_directive_triplicate(self, tokens):
         return []
 
@@ -239,14 +275,18 @@ class TMR(VerilogElaborator):
         i += "    "
         if isinstance(tokens, ParseResults):
             name = str(tokens.getName()).lower()
+            offset = name.find("@")
+            if offset != -1:
+                name = name[0:offset]
             if len(tokens) == 0:
                 return tokens
             if name in self.triplicator:
+                logging.debug("Found triplicator for %s" % name)
                 if debug:
                     print(i, "_(2 tmr)_>", str(tokens)[:100])
                 tokens = self.triplicator[name](tokens)
             else:
-                logging.debug("No triplicator for %s" % name)
+                logging.debug("No triplicator for %s : %s" % (name, tokens))
                 newTokens = ParseResults([], name=tokens.getName())
                 if debug:
                     print(i, "_(3 lis)_ >", str(tokens)[:100])
@@ -255,16 +295,24 @@ class TMR(VerilogElaborator):
                     if isinstance(tokens[j], ParseResults):
                         tmrToks = self.__triplicate(tokens[j], i+"    ")
                         if isinstance(tmrToks, list):
-                            for otokens in tmrToks:
+                            for idx, otokens in enumerate(tmrToks):
                                 newTokens.append(otokens)
                                 if debug:
                                     print(i, "_(4 out)_>", str(otokens)[:100])
                         else:
                             newTokens.append(tmrToks)
+                            tid = id(tokens[j])
+                            for kname in tokens.keys():
+                                if id(tokens[kname]) == tid:
+                                    newTokens[kname] = tmrToks
                             if debug:
                                 print(i, "_(4 out)_>", str(tmrToks)[:100])
                     else:
                         newTokens.append(tokens[j])
+                        tid = id(tokens[j])
+                        for kname in tokens.keys():
+                            if id(tokens[kname]) == tid:
+                                newTokens[kname] = tokens[j]
                         if debug:
                             print(i, "_(4 out)_>", str(tokens[j])[:100])
                 if debug:
@@ -274,16 +322,24 @@ class TMR(VerilogElaborator):
             # we have a string!
             if debug:
                 print(i, "_(str2)_>", str(tokens[j])[:100])
-            pass
         if debug:
             print(i, "_(ret)_>", str(tokens)[:100])
         return tokens
 
+    @staticmethod
+    def _append_tmr(net, letter):
+        pointpos = net.find(".")
+
+        if pointpos == -1:
+            return net + letter
+
+        return net[0:pointpos] + letter + net[pointpos:]
+
     def __triplicate_Always(self, tokens):
         result = []
         # check if the module needs triplication
-        tmr = self.checkIfTmrNeeded(tokens)
         ids = self.getLeftRightHandSide(tokens)
+        tmr = self.shouldTriplicate(ids)
 
         logging.debug("[Always block]")
         logging.debug("      Left :"+" ".join(sorted(ids["left"])))
@@ -297,17 +353,15 @@ class TMR(VerilogElaborator):
 
         for i in self.EXT:
             cpy = tokens.deepcopy()
-            for name in list(ids["right"])+list(ids["left"]):
-                _to_name = name+i
-                self.replace(cpy, name, _to_name)
+            self.smartreplace(cpy, i)
             self.appendToBlockName(cpy, i)
             result.append(cpy)
         return result
 
     def __triplicate_initialStmt(self, tokens):
         result = []
-        tmr = self.checkIfTmrNeeded(tokens)
         ids = self.getLeftRightHandSide(tokens)
+        tmr = self.shouldTriplicate(ids)
 
         logging.debug("[Initial block]")
         logging.debug("      Left :"+" ".join(sorted(ids["left"])))
@@ -318,94 +372,284 @@ class TMR(VerilogElaborator):
             return tokens
         for i in self.EXT:
             cpy = tokens.deepcopy()
-            for name in list(ids["right"])+list(ids["left"]):
-                _to_name = name+i
-                self.replace(cpy, name, _to_name)
+            self.smartreplace(cpy, i)
             self.appendToBlockName(cpy, i)
             result.append(cpy)
         return result
 
+    def __special_continuousassign(self, tokens):
+        assigns = tokens.get("assignments")
+        if len(assigns) != 1:
+            logging.debug("More than 1 assigns")
+            return False
+
+        right = assigns[0].get("expr@rvalue")
+
+        if len(right) != 1 or not (isinstance(right[0], str) or isinstance(right[0], ParseResults) and right[0].getName() == "reg_reference"):
+            logging.debug("We have %d elements on the RHS. right[0] is of type: %s" % (len(right), str(type(right[0])) if not isinstance(right[0], ParseResults) else right[0].getName()))
+            return False
+
+        left  = self.vf.format(assigns[0].get("lvalue")[0])
+        right = self.vf.format(right)
+
+        if not len(self.voting_nets):
+            return False
+
+        if not (right, left) in self.voting_nets:
+            logging.debug("(%s, %s) not among the %d voting nets" % (right, left, len(self.voting_nets)))
+
+            if (False, left) in self.voting_nets:
+                logging.debug("Detected %s as the unvoted counterpart of voted net %s" % (right, left))
+                self.voting_nets.remove( (False, left) )
+                self.voting_nets.append( (right, left) )
+            else:
+                logging.debug("(False, %s) not among the %d voting nets" % (left, len(self.voting_nets)))
+                return False
+
+        bits = " ".join([str(i["len"]) for i in self.current_module["nets"][right]["packed_ranges"]])
+        logging.info("TMR voting %s -> %s (bits: %s)" % (right, left, bits))
+
+        a = right+self.EXT[0]
+        b = right+self.EXT[1]
+        c = right+self.EXT[2]
+        for ext in self.EXT:
+            voterInstName = "%sVoter%s" % (left, ext)
+            name_voted = "%s%s" % (left, ext)
+            netErrorName = "%sTmrError%s" % (left, ext)
+            self._addVoterExtended(voterInstName=voterInstName,
+                inA=a,
+                inB=b,
+                inC=c,
+                out=name_voted,
+                tmrError=netErrorName,
+                type=self.current_module["nets"][right]["type"],
+                is_custom_type=self.current_module["nets"][right]["is_custom_type"],
+                attributes=self.current_module["nets"][right]["attributes"],
+                packed_ranges=self.current_module["nets"][right]["packed_ranges"],
+                unpacked_ranges=self.current_module["nets"][right]["unpacked_ranges"],
+                group=ext,
+                addWires=""
+            )
+
+        return True
+
     def __triplicate_continuousassign(self, tokens):
         # check if the module needs triplication
-        tmr = self.checkIfTmrNeeded(tokens)
         ids = self.getLeftRightHandSide(tokens)
+        tmr = self.shouldTriplicate(ids)
 
         logging.debug("[Continuous Assign block]")
         logging.debug("      Left :"+" ".join(sorted(ids["left"])))
         logging.debug("      Right:"+" ".join(sorted(ids["right"])))
         logging.debug("      TMR  :"+str(tmr))
 
+        # Is special assignment to be translated to voted?
+        special = self.__special_continuousassign(tokens)
+        if special:
+            return []
+
         if not tmr:
+            logging.info("Adding voters, if needed, for signals: " + " ".join(ids["right"]))
             self._addVotersIfTmr(ids["right"], group="", addWires="output")
             return tokens
 
+        logging.info("Adding fanouts, if needed, for signals: " + " ".join(ids["right"]))
         self._addFanoutsIfTmr(ids["right"], addWires="output")
         result = []
         for i in self.EXT:
             cpy = tokens.deepcopy()
-            for name in list(ids["right"]) + list(ids["left"]):
-                _to_name = name+i
-                self.replace(cpy, name, _to_name)
+            self.smartreplace(cpy, i)
             result.append(cpy)
+
         return result
 
-    def __triplicate_NetDecl3(self, tokens):
-        def tmr_reg_list(tokens):
-            newtokens = ParseResults([], name=tokens.getName())
-            for element in tokens:
-                if self.hasAnythingToTMR(element):
-                    for post in self.EXT:
-                        element2 = element.deepcopy()
-                        for var in self.toTMR:
-                            self.replace(element2, var, var+post)
-                        newtokens.append(element2)
-                else:
-                    newtokens.append(element)
-            return newtokens
+    def __triplicate_NetDecl1(self, tokens):
         ids = self.getLeftRightHandSide(tokens)
-        vote = False
+        tmr = self.shouldTriplicate(ids)
 
-        tmr = self.checkIfTmrNeeded(tokens)
-        left = tokens[5][0][0][0]
-        right = self.vf.format(tokens[5][0][3][0])
+        logging.debug("[net1decl]")
+        logging.debug("      Left :"+" ".join(sorted(ids["left"])))
+        logging.debug("      Right:"+" ".join(sorted(ids["right"])))
+        logging.debug("      TMR  :"+str(tmr))
+        if not tmr:
+            return tokens
+
+        result = []
+        for i in self.EXT:
+            cpy = tokens.deepcopy()
+            for name in list(ids["right"])+list(ids["left"]):
+                _to_name = self._append_tmr(name, i)
+                self.replace(cpy, name, _to_name)
+            result.append(cpy)
+
+        return result
+
+    def __triplicate_integerDecl(self, tokens):
+        #        print tokens
+        logging.debug("[integer dec]")
+        logging.debug("      left : "+str(tokens[-1]))
+        toTMR = set()
+        for _id in tokens[-1]:
+            name = _id[0]
+            TMR = False
+            if name in self.current_module["nets"]:
+                if self.current_module["nets"][name]["tmr"]:
+                    TMR = True
+            else:
+                if len(name) and name[0] == '`':
+                    logging.warning("Define %s" % name)
+                else:
+                    logging.warning("Unknown net '%s' (TMR may malfunction)" % name)
+            if TMR:
+                toTMR.add(name)
+        result = []
+        if len(toTMR):
+            for i in self.EXT:
+                cpy = tokens.deepcopy()
+                for name in toTMR:
+                    _to_name = self._append_tmr(name, i)
+                    self.replace(cpy, name, _to_name)
+                result.append(cpy)
+            return result
+        else:
+            return tokens
+
+    def __triplicate_fields(self, tokens):
+        # Don't triplicate
+        # If not present, will try to triplicate members!
+        return tokens
+
+    def __triplicate_customDecl(self, tokens):
+        logging.debug("[custom decl]")
+        logging.debug("      left : "+str(tokens.get("identifiers")))
+
+        toTMR = set()
+        for name in tokens.get("identifiers"):
+            name = name[0]
+            TMR = False
+            if name in self.current_module["nets"]:
+                if self.current_module["nets"][name]["tmr"]:
+                    TMR = True
+            else:
+                if len(name) and name[0] == '`':
+                    logging.warning("Define %s" % name)
+                else:
+                    logging.warning("Unknown net '%s' (TMR may malfunction)" % name)
+            if TMR:
+                toTMR.add(name)
+        result = []
+        if len(toTMR):
+            for i in self.EXT:
+                cpy = tokens.deepcopy()
+                for name in toTMR:
+                    _to_name = self._append_tmr(name, i)
+                    self.replace(cpy, name, _to_name)
+                result.append(cpy)
+            return result
+        else:
+            return tokens
+
+    def __triplicate_netdecl(self, tokens):
+        logging.debug("[net decl]")
+        logging.debug("      left : "+str(tokens.get("identifiers")))
+
+        toTMR = set()
+        for identifier in tokens.get("identifiers"):
+            name = identifier.get("name")[0]
+            TMR = False
+            if name in self.current_module["nets"]:
+                if self.current_module["nets"][name]["tmr"]:
+                    TMR = True
+            else:
+                if len(name) and name[0] == '`':
+                    logging.warning("Define %s" % name)
+                else:
+                    logging.warning("Unknown net '%s' (TMR may malfunction)" % name)
+            if TMR:
+                toTMR.add(name)
+
+        result = []
+        if len(toTMR):
+            for i in self.EXT:
+                cpy = tokens.deepcopy()
+                self.smartreplace(cpy, i)
+                result.append(cpy)
+            return result
+        else:
+            return tokens
+
+    def __triplicate_netDeclWAssign(self, tokens):
+        ids = self.getLeftRightHandSide(tokens)
+        tmr = self.shouldTriplicate(ids)
 
         logging.debug("[net declaration with assigment]")
         logging.debug("      Left :"+" ".join(sorted(ids["left"])))
         logging.debug("      Right:"+" ".join(sorted(ids["right"])))
         logging.debug("      TMR  :"+str(tmr))
 
-        # check if this is explicit fanout
-        eFanout = False
-        for ext in self.EXT:
-            if left == right+ext:
-                eFanout = True
+        # A simple assignment is A = B
+        left = tokens.get("assignments")[0].get("lvalue")[0]
+        right = tokens.get("assignments")[0].get("expr@rvalue")
 
-        if eFanout:
-            logging.info("Removing declaration of '%s' (it comes from a fanout of %s)" % (left, right))
-            return ParseResults([], name=tokens.getName())
+        left_reg = False
+        right_reg = False
 
-        # check if this is part of explicit voter
-        eVoter = False
-        eGroup = ""
-        eNet = ""
-        for net in self.current_module["nets"]:
-            for ext in self.EXT:
-                if net+ext == left:
-                    eVoter = True
-                    eGroup = ext
-                    eNet = net
-        if eVoter:
-            logging.info("Explicit fanin '%s' part of '%s' (group %s)" % (left, eNet, eGroup))
-            for name in list(ids["right"]):
-                self._addVoter(name, "", addWires="output")
-            return tokens
-        eFanin = False
-        for ext in self.EXT:
-            if left+ext == right:
-                eFanin = True
-        if eFanin:
-            logging.info("Removing declaration of '%s' (it was declared for fanin)" % (left))
-            return ParseResults([], name=tokens.getName())
+        if left.getName() == "reg_reference":
+            left = left.get("name")[0]
+            left_reg = True
+
+            if len(right) == 1 and isinstance(right[0], ParseResults) and right[0].getName() == "reg_reference":
+                right = right[0].get("name")[0]
+
+                right_reg = True
+
+        # Process simple assignments to look for voters, fanins, fanouts
+        if left_reg and right_reg:
+            # check if this is explicit fanout
+            if left[-1] in self.EXT and left[:-1] == right:
+                logging.info("Removing declaration of '%s' (it comes from a fanout of %s)" % (left, right))
+                return ParseResults([], name=tokens.getName())
+
+            # check fanin
+            if right[-1] in self.EXT and right[:-1] == left:
+                logging.info("Removing declaration of '%s' (it was declared for fanin)" % (left))
+                return ParseResults([], name=tokens.getName())
+
+            if len(self.voting_nets) and (right, left) in self.voting_nets:
+                bits = " ".join([str(i["len"]) for i in self.current_module["nets"][right]["packed_ranges"]])
+                logging.info("TMR voting %s -> %s (bits: %s)" % (right, left, bits))
+                newtokens = ParseResults([], name=tokens.getName())
+
+                a = right+self.EXT[0]
+                b = right+self.EXT[1]
+                c = right+self.EXT[2]
+                for ext in self.EXT:
+                    voterInstName = "%sVoter%s" % (right, ext)
+                    name_voted = "%s%s" % (left, ext)
+                    netErrorName = "%sTmrError%s" % (right, ext)
+                    self._addVoterExtended(voterInstName=voterInstName,
+                                           inA=a,
+                                           inB=b,
+                                           inC=c,
+                                           out=name_voted,
+                                           tmrError=netErrorName,
+                                           type=self.current_module["nets"][right]["type"],
+                                           is_custom_type=self.current_module["nets"][right]["is_custom_type"],
+                                           attributes=self.current_module["nets"][right]["attributes"],
+                                           packed_ranges=self.current_module["nets"][right]["packed_ranges"],
+                                           unpacked_ranges=self.current_module["nets"][right]["unpacked_ranges"],
+                                           group=ext,
+                                           addWires="output")
+
+                return newtokens
+
+        if left_reg:
+            # check if this is part of explicit voter
+            if left[-1] in self.EXT and left[:-1] in self.current_module["nets"]:
+                logging.info("Explicit fanin '%s' part of '%s' (group %s)" % (left, left[:-1], left[-1]))
+                for name in list(ids["right"]):
+                    self._addVoter(name, "", addWires="output")
+                return tokens
 
         # FIX ME !!!!!!!!!! quick and dirty !!!!!!
         # commented to allow access to specific tmrerror signals ! # and "tmrError" in self.current_module["nets"]:
@@ -426,260 +670,224 @@ class TMR(VerilogElaborator):
                     logging.info("Removing declaration of %s" % (left))
                     return []
 
-        if len(self.voting_nets):
-            if (right, left) in self.voting_nets:
-                vote = True
-        if vote:
-            logging.info("TMR voting %s -> %s (bits:%s)" % (right, left, self.current_module["nets"][right]["len"]))
-            newtokens = ParseResults([], name=tokens.getName())
-
-            a = right+self.EXT[0]
-            b = right+self.EXT[1]
-            c = right+self.EXT[2]
-            for ext in self.EXT:
-                voterInstName = "%sVoter%s" % (right, ext)
-                name_voted = "%s%s" % (left, ext)
-                netErrorName = "%sTmrError%s" % (right, ext)
-                self._addVoterExtended(voterInstName=voterInstName,
-                                       inA=a,
-                                       inB=b,
-                                       inC=c,
-                                       out=name_voted,
-                                       tmrError=netErrorName,
-                                       attributes=self.current_module["nets"][right]["attributes"],
-                                       range=self.current_module["nets"][right]["range"],
-                                       len=self.current_module["nets"][right]["len"],
-                                       array_range=self.current_module["nets"][right]["array_range"],
-                                       array_len=self.current_module["nets"][right]["array_len"],
-                                       array_to=self.current_module["nets"][right]["array_to"],
-                                       array_from=self.current_module["nets"][right]["array_from"],
-                                       group=ext,
-                                       addWires="output")
-            tokens = newtokens
-            return tokens
         # in any other case, triplicate right hand side
         result = []
         if not tmr:
+            logging.info("Adding voters, if needed, for signals: " + " ".join(ids["right"]))
             self._addVotersIfTmr(ids["right"], group="", addWires="output")
             return tokens
+
+        logging.info("Adding fanouts, if needed, for signals: " + " ".join(ids["right"]))
         self._addFanoutsIfTmr(ids["right"], addWires="output")
 
         for i in self.EXT:
             cpy = tokens.deepcopy()
-            for name in list(ids["right"])+list(ids["left"]):
-                _to_name = name+i
-                self.replace(cpy, name, _to_name)
+            self.smartreplace(cpy, i)
             result.append(cpy)
         return result
 
-    def __triplicate_NetDecl1(self, tokens):
-        tmr = self.checkIfTmrNeeded(tokens)
-        ids = self.getLeftRightHandSide(tokens)
+    def ___triplicate_untouchable_module_instantiation(self, tokens):
+        identifier = tokens.get("moduleName")[0]
+        instances = tokens.get("moduleInstances")
 
-        logging.debug("[net1decl]")
-        logging.debug("      Left :"+" ".join(sorted(ids["left"])))
-        logging.debug("      Right:"+" ".join(sorted(ids["right"])))
-        logging.debug("      TMR  :"+str(tmr))
-        if not tmr:
-            return tokens
+        new_instances = ParseResults([], name=instances.getName())
 
-        result = []
-        for i in self.EXT:
-            cpy = tokens.deepcopy()
-            for name in list(ids["right"])+list(ids["left"]):
-                _to_name = name+i
-                self.replace(cpy, name, _to_name)
-            result.append(cpy)
+        for instance in instances:
+            iname = instance[0][0]
+            itmr = self.current_module["instances"][iname]["tmr"]
 
-        return result
+            # If the instance is to be triplicated, triplicate it as a whole
+            if itmr:
 
-    def __triplicate_RegDecl(self, tokens):
+                # Instantiate it 3 times with appropriate signal names in the connectivity
+                for post in self.EXT:
+                    instCpy = instance.deepcopy()
 
-        tmr = self.checkIfTmrNeeded(tokens)
-        ids = self.getLeftRightHandSide(tokens)
+                    instCpy[0][0] += post ;# Append suffix to instance name
+                    for port in instCpy[1]:
+                        # Can't support implicit connections
+                        if len(port) == 1:
+                            raise ErrorMessage("Implicit connections in module instantiation are not supported\nProblematic instance: `%s` (module: `%s`)" % (iname, identifier))
 
-        logging.debug("[reg block]")
-        logging.debug("      Left :"+" ".join(sorted(ids["left"])))
-        logging.debug("      Right:"+" ".join(sorted(ids["right"])))
-        logging.debug("      TMR  :"+str(tmr))
-        if not tmr:
-            return tokens
+                        # Disconnected port: nothing to be done
+                        if len(port[3]) == 0:
+                            continue
 
-        result = []
-        for i in self.EXT:
-            cpy = tokens.deepcopy()
-            for name in list(ids["right"])+list(ids["left"]):
-                _to_name = name+i
-                self.replace(cpy, name, _to_name)
-            result.append(cpy)
+                        # Change signal references in connectivity
+                        self.smartreplace(port[3], post, check=False)
+                    new_instances.append(instCpy)
 
-        return result
-
-    def __triplicate_integerDecl(self, tokens):
-        #        print tokens
-        logging.debug("[integer dec]")
-        logging.debug("      Left : "+str(tokens[-1]))
-        toTMR = set()
-        for _id in tokens[-1]:
-            name = _id[0]
-            TMR = False
-            if name in self.current_module["nets"]:
-                if self.current_module["nets"][name]["tmr"]:
-                    TMR = True
+            # If the instance is not to be triplicated
             else:
-                if len(name) and name[0] == '`':
-                    logging.warning("Define %s" % name)
-                else:
-                    logging.warning("Unknown net '%s' (TMR may malfunction)" % name)
-            if TMR:
-                toTMR.add(name)
-        result = []
-        if len(toTMR):
-            for i in self.EXT:
-                cpy = tokens.deepcopy()
-                for name in toTMR:
-                    _to_name = name+i
-                    self.replace(cpy, name, _to_name)
-                result.append(cpy)
-            return result
-        else:
-            return tokens
+                new_instances.append(instance)
+
+            # Add voters and/or fanouts for the signals in the connectivity
+            for port in instance[1]:
+                dname = port[1]
+
+                # Non-existent port for module
+                if not dname in self.modules[identifier]["io"]:
+                    raise ErrorMessage("Module '%s' does not have port '%s'" % (identifier, dname))
+
+                # Unconnected port: skip
+                if len(port[3]) == 0:
+                    continue
+
+                # Ahm don't know what this is for.
+                if isinstance(port[3][0], str):
+                    continue
+
+                dtype = self.modules[identifier]["io"][dname]['type']
+                ids = self.getLeftRightHandSide(port[3])
+                # Iterate over signals on the right hand side
+                for sname in ids["right"]:
+                    if sname not in self.current_module["nets"]:
+                        logging.debug("Wire '%s' does not exist in the net database" % sname)
+                        logging.debug("The connection will not be changed.")
+                        continue
+
+                    stmr = self.current_module["nets"][sname]["tmr"]
+                    logging.debug("      %s (%s) -> %s (tmr:%s)" % (dname, dtype, sname, str(stmr)))
+
+                    # Instance is triplicated but the signal is not.
+                    if itmr and not stmr:
+                        # If port is input, must fanout the non-triplicated signal to the triplicated port
+                        if dtype == "input":
+                            self._addFanout(sname, addWires="output")
+
+                        # If port is input, must vote the triplicated port to the non-triplicated signal
+                        else:
+                            self._addVoter(sname, addWires="input")
+
+                    # Instance is not triplicated but the signal is.
+                    elif not itmr and stmr:
+                        # If port is input, must vote the triplicated signal to the non-triplicated port
+                        if dtype == "input":
+                            self._addVoter(sname, addWires="output")
+
+                        # If port is output, must fanout the non-triplicated port to the triplicated signal
+                        else:
+                            self._addFanout(sname, addWires="input")
+
+        # Update instance list
+        tokens["moduleInstances"] = new_instances
+        return tokens
+
+    def ___triplicate_touchable_module_instantiation(self, tokens):
+        identifier = tokens.get("moduleName")[0]
+        instances = tokens.get("moduleInstances")
+
+        identifierTMR = identifier+"TMR"
+
+        # Update module name
+        tokens["moduleName"][0] = identifierTMR
+
+        # New instances
+        tokensIns = ParseResults([], name=instances.getName())
+
+        for instance in instances:
+            iname = instance[0][0]
+
+            # Can we touch the instance?
+            if "dntinst" in self.current_module["constraints"] and iname in self.current_module["constraints"]["dntinst"]:
+                logging.debug("Instance '%s' has property do_not_touch." % iname)
+                tokensIns.append(instance)
+                continue
+
+            ports = instance[1]
+            instCpy = instance.deepcopy()
+            newPorts = ParseResults([], name=ports.getName())
+
+            for port in ports:
+                if port.getName() != "namedPortConnection":
+                    raise ErrorMessage("Cannot support unnamed port connections in triplicated instance: %s." % iname)
+
+                dport = port[1]  # skip dot
+                sport = port[3]
+
+                if dport is not None and not dport in self.modules[identifier]["nets"]:
+                    raise ErrorMessage("Module '%s' does not have port '%s'" % (identifier, dport))
+
+                dportTmr = self.modules[identifier]["nets"][dport]["tmr"]
+                logging.debug("      %s (tmr:%s) -> %s" % (dport, dportTmr, self.vf.format(sport)))
+
+                # Port is NOT to be triplicated!
+                if not dportTmr:
+                    # Just copy it as it is
+                    newPorts.append(port)
+
+                # Port is to be triplicated
+                elif dportTmr:
+                    for post in self.EXT:
+                        portCpy = port.deepcopy()
+                        portCpy[1] = portCpy[1]+post
+                        self.smartreplace(portCpy[3], post, check=False)
+                        newPorts.append(portCpy)
+
+                # Add voters or fanouts
+                ids = self.getLeftRightHandSide(sport)
+                for sname in ids['right']:
+                    stmr = self.current_module["nets"][sname]["tmr"]
+                    dtype = self.modules[identifier]["io"][dport]["type"]
+
+                    # Instance is triplicated but the signal is not.
+                    if dportTmr and not stmr:
+                        # If port is input, must fanout the non-triplicated signal to the triplicated port
+                        if dtype == "input":
+                            self._addFanout(sname, addWires="output")
+
+                        # If port is input, must vote the triplicated port to the non-triplicated signal
+                        else:
+                            self._addVoter(sname, addWires="input")
+
+                    # Instance is not triplicated but the signal is.
+                    elif not dportTmr and stmr:
+                        # If port is input, must vote the triplicated signal to the non-triplicated port
+                        if dtype == "input":
+                            self._addVoter(sname, addWires="output")
+
+                        # If port is output, must fanout the non-triplicated port to the triplicated signal
+                        else:
+                            self._addFanout(sname, addWires="input")
+
+            # TODO ADD TMR ERROR !!!!!!!!!!!!
+            # "tmrError" in self.modules[identifier]["nets"]:
+            if self.modules[identifier]["constraints"]["tmrErrorOut"]:
+                for post in self.EXT:
+                    netName = "%stmrError%s" % (iname, post)
+                    logging.debug("Adding net '%s' for module '%s'" % (netName, identifier))
+                    tmrErrOut = self.vp.namedPortConnection.parseString(".tmrError%s(%s)" % (post, netName))[0]
+                    self._addTmrErrorWire(post, netName)
+                    newPorts.append(tmrErrOut)
+
+            instCpy[1] = newPorts
+            tokensIns.append(instCpy)
+
+        tokens["moduleInstances"] = tokensIns
+        return tokens
 
     def __triplicate_ModuleInstantiation(self, tokens):
-        identifier = tokens[0]
-        instance = tokens[2][0][0][0]
+        identifier = tokens.get("moduleName")[0]
+        instances = [i[0][0] for i in tokens.get("moduleInstances")]
         logging.debug("[module instances]")
-        logging.debug("      ID  :"+identifier)
-        logging.debug("      Ins :"+instance)
+        logging.debug("      Module name    :"+identifier)
+        logging.debug("      Instance names :" + ", ".join(instances))
 
-        # if we know the instance
+        # Do we know the module? If not, raise an error.
         if not identifier in self.modules:
             logging.error("")
             logging.error("      Module %s is unknown" % identifier)
             raise ErrorMessage("      Module %s is unknown" % identifier)
-        if "dntinst" in self.current_module["constraints"]:
-            if instance in self.current_module["constraints"]["dntinst"]:
-                logging.debug("Instance '%s' has property do_not_touch." % instance)
-                return tokens
+
+        # If we cannot touch the module...
         if "dnt" in self.modules[identifier]["constraints"] and self.modules[identifier]["constraints"]["dnt"]:
-            logging.debug("      Module '%s' will not be touched (id:%s)" % (identifier, instance))
-            tmr = self.current_module["instances"][instance]["tmr"]
-            if tmr:
-                ret = []
-                # triplicate istances
-                for post in self.EXT:
-                    instCpy = tokens.deepcopy()
-                    for inst in range(len(instCpy[2])):  # iterage over all instances
-                        instCpy[2][inst][0][0] = instCpy[2][inst][0][0]+post  # change instance name
-                        for port in instCpy[2][inst][1]:
-                            if len(port) == 1:
-                                raise ErrorMessage("Implicit connections in module instantiation are not supported\nProblematic instance: `%s` (module: `%s`)" % (instance, identifier))
-                            if len(port[3]):  # if the port is disconected, the lenght will be 0
-                                ids = self.getLeftRightHandSide(port[3])
-                                for rid in ids["right"]:
-                                    self.replace(port[3], rid, rid+post)
-                    ret.append(instCpy)
+            logging.debug("      Module '%s' will not be touched (id:%s)" % (identifier, instances))
 
-                for port in tokens[2][0][1]:
-                    dname = port[1]
-                    if not dname in self.modules[identifier]["io"]:
-                        raise ErrorMessage("Module '%s' does not have port '%s'" % (identifier, dname))
-                    dtype = self.modules[identifier]["io"][dname]['type']
-                    sname = port[3]
-                    ids = self.getLeftRightHandSide(sname)
-                    #print dname,dtype, ids
-                    for sname in ids["right"]:
-                        stmr = self.current_module["nets"][sname]["tmr"]
-                        logging.debug("      %s (%s) -> %s (tmr:%s)" % (dname, dtype, sname, str(stmr)))
-                        if not stmr:
-                            if dtype == "input":
-                                self._addFanout(sname, addWires="output")
-                            else:
-                                self._addVoter(sname, addWires="input")
+            return self.___triplicate_untouchable_module_instantiation(tokens)
 
-                return ret
-            else:
-                for port in tokens[2][0][1]:
-                    dname = port[1]
-                    dtype = self.modules[identifier]["io"][dname]['type']
-                    #print dname, dtype
-                    if len(port[3]):  # can be zero if the port is unconected
-                        sname = port[3][0][0]
-                        #print sname
-                        if type(port[3][0]) == type(""):
-                            continue
-                        if sname in self.current_module["nets"]:
-                            stmr = self.current_module["nets"][sname]["tmr"]
-                            logging.debug("      %s (%s) -> %s (tmr:%s)" % (dname, dtype, sname, str(stmr)))
-                            if stmr:
-                                if dtype == "input":
-                                    self._addVoter(sname, addWires="output")
-                                else:
-                                    self._addFanout(sname, addWires="input")
-                        else:
-                            logging.debug("Wire '%s' does not exist in the net database" % sname)
-                            logging.debug("The connection will not be changed.")
+        # If the instance can be touched
         else:
-            identifierTMR = identifier+"TMR"
-            tokens[0] = identifierTMR
-            tokensIns = ParseResults([], name=tokens[2].getName())
-
-            for instance in tokens[2]:
-                iname = instance[0][0]
-                instance2 = instance.deepcopy()
-                newPorts = ParseResults([], name=instance2[1].getName())
-
-                for port in instance2[1]:
-                    dport = port[1]  # skip dot
-                    sport = port[3]
-                    ids = self.getLeftRightHandSide(sport)
-                    if not dport in self.modules[identifier]["nets"]:
-                        raise ErrorMessage("Module '%s' does not have port '%s'" % (identifier, dport))
-                    dportTmr = self.modules[identifier]["nets"][dport]["tmr"]
-
-                    logging.debug("      %s (tmr:%s) -> %s" % (dport, dportTmr, self.vf.format(sport)))
-                    if not dportTmr:
-                        newPorts.append(port)
-                        for sport in ids['right']:
-                            sportTmr = self.current_module["nets"][sport]["tmr"]
-                            if sportTmr:
-                                if self.modules[identifier]["io"][dport]["type"] == "input":
-                                    self._addVoter(sport, group="", addWires="output")
-                                else:
-                                    self._addFanout(sport, addWires="input")
-                    elif dportTmr:
-                        for post in self.EXT:
-                            portCpy = port.deepcopy()
-                            portCpy[1] = dport+post
-                            for name in list(ids["right"]):
-                                _to_name = name+post
-                                self.replace(portCpy[3], name, _to_name)
-                            newPorts.append(portCpy)
-                        for sport in ids['right']:
-                            #print sport
-                            sportTmr = self.current_module["nets"][sport]["tmr"]
-                            if not sportTmr:
-                                if self.modules[identifier]["io"][dport]["type"] == "output":
-                                    self._addVoter(sport, addWires="input")
-                                else:
-                                    self._addFanout(sport, addWires="output")
-                # TODO ADD TMR ERROR !!!!!!!!!!!!
-                # "tmrError" in self.modules[identifier]["nets"]:
-                if self.modules[identifier]["constraints"]["tmrErrorOut"]:
-                    for post in self.EXT:
-                        netName = "%stmrError%s" % (iname, post)
-                        logging.debug("Adding net '%s' for module '%s'" % (netName, identifier))
-                        tmrErrOut = self.vp.namedPortConnection.parseString(".tmrError%s(%s)" % (post, netName))[0]
-                        self._addTmrErrorWire(post, netName)
-                        newPorts.append(tmrErrOut)
-
-                instance2[1] = newPorts
-                tokensIns.append(instance2)
-            tokens[2] = tokensIns
-            return tokens
-
-        return tokens
-
+            return self.___triplicate_touchable_module_instantiation(tokens)
 
     def __triplicate_gateDecl(self, tokens):
         logging.warning("Verilog gate level modeling is generally not supported.")
@@ -718,7 +926,7 @@ class TMR(VerilogElaborator):
 
                 return ret
         else:
-                ret = tokens
+            ret = tokens
         return tokens
 
     def __slice_module(self, tokens):
@@ -739,12 +947,12 @@ class TMR(VerilogElaborator):
                 ids = self.getLeftRightHandSide(moduleItem)
                 vote = False
                 if moduleItem.getName() == "moduleInstantiation":
-                    modName = moduleItem[0]
-                    if not "dnt" in self.modules[modName]["constraints"] and self.modules[modName]["constraints"]["dnt"]:
+                    modName = moduleItem.get("moduleName")[0]
+                    if not "dnt" in self.modules[modName]["constraints"] or not self.modules[modName]["constraints"]["dnt"]:
                         raise ErrorMessage(
                             "Error during slicing. Module '%s' should have directive 'do_not_touch'" % modName)
 
-                if moduleItem.getName() == "netDecl3":
+                if moduleItem.getName() == "netDeclWAssign":
                     if len(ids["right"]) == 1 and len(ids["left"]) == 1:
                         for net, netVoted in self.voting_nets:
                             if netVoted in ids["left"] and net in ids["right"]:
@@ -754,60 +962,124 @@ class TMR(VerilogElaborator):
                     newModuleItems.append(moduleItem)
                 else:
                     inst = voteNet+"Voter"
-                    logging.info("Instializaing voter %s" % inst)
+                    logging.info("Instantiating voter %s" % inst)
                     net = self.modules[moduleName]["nets"][voteNet]
-                    _range = net["range"]
 
-                    _len = net["len"]
-                    _out = voteNet+"Voted"
+                    _o = voteNet+"Voted"
                     _err = voteNet+"TmrError"
                     _a = voteNet+"A"
                     _b = voteNet+"B"
                     _c = voteNet+"C"
-                    newModuleItems.insert(0, self.vp.inputDecl.parseString("input %s %s;" % (_range, _a))[0])
-                    newModuleItems.insert(0, self.vp.inputDecl.parseString("input %s %s;" % (_range, _b))[0])
-                    newModuleItems.insert(0, self.vp.inputDecl.parseString("input %s %s;" % (_range, _c))[0])
-                    newModuleItems.insert(0, self.vp.outputDecl.parseString("output %s %s;" % (_range, voteNet))[0])
-                    newModuleItems.insert(0, self.vp.netDecl1.parseString("wire %s %s;" % (_range, _out))[0])
-                    wrapperWires.insert(0, self.vp.netDecl1.parseString("wire %s %s;" % (_range, _a))[0])
-                    wrapperWires.insert(0, self.vp.netDecl1.parseString("wire %s %s;" % (_range, _b))[0])
-                    wrapperWires.insert(0, self.vp.netDecl1.parseString("wire %s %s;" % (_range, _c))[0])
+                    _type = net["type"]
+
+                    _range = " ".join([i["range"] for i in net["packed_ranges"]])
+                    _arange = " ".join([i["range"] for i in net["unpacked_ranges"]])
+
+                    if _range:
+                        _range += " "
+
+                    if _arange:
+                        _arange = " "+_arange
+
+                    parser_element = self.vp.customTypeNetDecl if net["is_custom_type"] else self.vp.standardTypeNetDecl
+
+                    newModuleItems.insert(0, self.vp.standardTypePortBody.parseString("input  %s%s%s;" % (_range, _a, _arange))[0])
+                    newModuleItems.insert(0, self.vp.standardTypePortBody.parseString("input  %s%s%s;" % (_range, _b, _arange))[0])
+                    newModuleItems.insert(0, self.vp.standardTypePortBody.parseString("input  %s%s%s;" % (_range, _c, _arange))[0])
+                    newModuleItems.insert(0, self.vp.standardTypePortBody.parseString("output %s%s%s;" % (_range, voteNet, _arange))[0])
+                    newModuleItems.insert(0, parser_element.parseString("%s %s%s%s;" % (_type, _range, _o, _arange))[0])
+                    wrapperWires.insert  (0, parser_element.parseString("%s %s%s%s;" % (_type, _range, _a, _arange))[0])
+                    wrapperWires.insert  (0, parser_element.parseString("%s %s%s%s;" % (_type, _range, _b, _arange))[0])
+                    wrapperWires.insert  (0, parser_element.parseString("%s %s%s%s;" % (_type, _range, _c, _arange))[0])
 
                     portsToAddVoted.append(_a)
                     portsToAddVoted.append(_b)
                     portsToAddVoted.append(_c)
                     portsToAdd.append(voteNet)
+
+                    _len = LinearExpression(1)
+                    for i in net["packed_ranges"]:
+                        _len *= i["len"]
+
                     width = ""
-                    if _len != "1":
+                    if _len != 1:
                         width += "#(.WIDTH(%s)) " % _len
-                    majorityVoterCell = "majorityVoter"+self.options.common_cells_postfix
+
+                    cell = "majorityVoter"+self.options.common_cells_postfix
                     if "majority_voter_cell" in self.modules[moduleName]["constraints"]:
-                        majorityVoterCell = self.modules[moduleName]["constraints"]["majority_voter_cell"]
-                    newModuleItems.append(self.vp.moduleInstantiation.parseString(majorityVoterCell+" %s%s (.inA(%s), .inB(%s), .inC(%s), .out(%s));" %
-                                                                                  (width, inst, _a, _b, _c, _out))[0])
+                        cell = self.modules[moduleName]["constraints"]["majority_voter_cell"]
+
+                    genstr = ""
+                    index_str = ""
+
+                    if net["unpacked_ranges"]:
+                        genstr = "generate\n"
+                        indent = ""
+
+                        for i, unpacked_range in enumerate(net["unpacked_ranges"]):
+                            varname = "gen_%s%d" % (voteNet, i)
+                            genvar = "genvar %s;\n" % varname
+                            index_str += "["+varname+"]"
+
+                            resPost.append(self.vp.genVarDecl.parseString(genvar)[0])
+
+                            _start = "((%s>%s) ? %s : %s )" % (unpacked_range["from"], unpacked_range["to"], unpacked_range["to"], unpacked_range["from"])
+                            _stop  = "((%s>%s) ? %s : %s )" % (unpacked_range["from"], unpacked_range["to"], unpacked_range["from"], unpacked_range["to"])
+                            _for   = "%sfor(%s=%s; %s <= %s; %s=%s+1) begin : %s_fanout\n" % (indent, varname, _start, varname, _stop, varname, varname, varname)
+
+                            genstr += _for + "\n"
+                            indent += "  "
+
+                        genstr += indent + cell + " %s%s (\n" % (width, inst)
+                        genstr += indent + "  .inA(%s%s),\n" % (_a, index_str)
+                        genstr += indent + "  .inB(%s%s),\n" % (_b, index_str)
+                        genstr += indent + "  .inC(%s%s),\n" % (_c, index_str)
+                        genstr += indent + "  .out(%s%s),\n" % (_o, index_str)
+                        genstr += indent + "  .tmrErr(%s)\n"   % (_err)
+
+                        genstr += indent + ");\n"
+
+                        for i in range(len(net["unpacked_ranges"])):
+                            indent = indent[:-2]
+                            genstr += "%send\n" % indent
+
+                        genstr += "endgenerate"
+
+                        newModuleItems.append(self.vp.generate.parseString(genstr)[0])
+
+                    else:
+                        newModuleItems.append(self.vp.moduleInstantiation.parseString(
+                            cell + " %s%s (\n  .inA(%s),\n  .inB(%s),\n  .inC(%s),\n  .out(%s),\n  .tmrErr(%s)\n);" % (width, inst, _a, _b, _c, _o, _err)
+                        )[0])
+
                     self.__voterPresent = True
+
             slice[1] = newModuleItems
+            if (len(portsToAdd) or len(portsToAddVoted)) and "ports" not in slice[0]:
+                slice[0]["ports"] = []
+
             for port in portsToAdd + portsToAddVoted:
-                slice[0][3].append(self.vp.port.parseString(port)[0])
+                slice[0]["ports"].append(self.vp.port.parseString(port)[0])
 
         # generate wrapper
         wrapper = tokens.deepcopy()
 
         portList = []
         # triplicate module header | add tmr signals
-        if len(wrapper[0]) > 2:
+        if "ports" in wrapper[0]:
             #print "w",wrapper
-            ports = wrapper[0][3]
+            ports = wrapper[0].get("ports")
             #print ports
             newports = ParseResults([], name=ports.getName())
             for port in ports:
-                port = port[0]
-                if port.getName() == "subscrIdentifier":
-                    portName = port[0]
+                if port.getName() == "port":
+                    portName = port[0].get("identifier").get("name")[0]
                     portList.append(portName)
+
                     if not portName in self.current_module["nets"]:
                         logging.warning("Net '%s' unknown." % portName)
                         continue
+
                     doTmr = self.current_module["nets"][portName]["tmr"]
                     portstr = "Port %s -> " % (portName)
 
@@ -815,33 +1087,44 @@ class TMR(VerilogElaborator):
                         sep = ""
                         for post in self.EXT:
                             newport = portName+post
-                            newports.append(newport)
+                            portCpy = port.deepcopy()
+                            portCpy[0]["identifier"]["name"][0] = newport
+                            newports.append(portCpy)
+
                             portstr += sep+newport
                             sep = ", "
                     else:
-                        newports.append(port)
-                    logging.debug(portstr)
-                else:
-                    portName = port[4][0]
-                    portList.append(portName)
-                    if not portName in self.current_module["nets"]:
-                        logging.warning("Net '%s' unknown." % portName)
-                        continue
-                    doTmr = self.current_module["nets"][portName]["tmr"]
-                    portstr = "Port %s -> " % (portName)
-                    if doTmr:
-                        sep = ""
-                        for post in self.EXT:
-                            portCpy = port.deepcopy()
-                            newPortName = portName+post
-                            self.replace(portCpy, portName, newPortName)
-                            newports.append(portCpy)
-                            portstr += sep+newPortName
-                            sep = ", "
-                    else:
-                        newports.append(port)
+                        portCpy = port.deepcopy()
+                        newports.append(portCpy)
 
                     logging.debug(portstr)
+
+                else: # if port.getName() == "portHdr"
+                    ids = port.get("typed").get("identifiers") if "typed" in port else port.get("untyped").get("identifiers")
+                    for id in ids:
+                        portName = id.get("name")[0]
+                        portList.append(portName)
+
+                        if not portName in self.current_module["nets"]:
+                            logging.warning("Net '%s' unknown." % portName)
+                            continue
+
+                        doTmr = self.current_module["nets"][portName]["tmr"]
+                        portstr = "Port %s -> " % (portName)
+
+                        if doTmr:
+                            sep = ""
+                            for post in self.EXT:
+                                portCpy = port.deepcopy()
+                                newPortName = portName+post
+                                self.replace(portCpy, portName, newPortName)
+                                newports.append(portCpy)
+                                portstr += sep+newPortName
+                                sep = ", "
+                        else:
+                            newports.append(port)
+
+                        logging.debug(portstr)
 
             if "tmrError" in self.current_module["nets"]:
                 groups = set(self.current_module["voters"].keys()) | set(self.current_module["tmrErrNets"].keys())
@@ -849,15 +1132,17 @@ class TMR(VerilogElaborator):
                     newport = "tmrError%s" % group
                     newports.append(newport)
                     logging.debug("Port %s" % (newport))
-            wrapper[0][3] = newports
+
+            wrapper[0]["ports"] = newports
 
         newModuleItems = ParseResults([], name=tokens[1].getName())
         for moduleItem in wrapper[1]:
-            if moduleItem.getName() in ("input", "output"):
+            if moduleItem.getName() == "portBody":
                 newModuleItems.append(self.__triplicate(moduleItem))
-            pass
+
         for wire in wrapperWires:
             newModuleItems.append(wire)
+
         for ext in self.EXT:
             instName = wrapper[0][1]+ext
             modName = slice[0][1]
@@ -870,11 +1155,152 @@ class TMR(VerilogElaborator):
                 portStr += sep+".%s(%s)" % (port, port)
             newModuleItems.append(self.vp.moduleInstantiation.parseString(
                 "%s %s(%s);" % (modName, instName, portStr))[0])
+
+        wrapper[0][1] = str(moduleName)+"TMR"
         wrapper[1] = newModuleItems
 
         result.append(slice)
         result.append(wrapper)
         return result
+
+    def __addVoterOrFanout(self, voter_not_fanout, name, group=""):
+        cat = "voters" if voter_not_fanout else "fanouts"
+        item = self.current_module[cat][group][name] if voter_not_fanout else self.current_module[cat][name]
+        logging.info("Instantiating %s %s" % (cat[:-1], name))
+
+        resPre, resPost, resErr = ([], [], [])
+
+        _in, _o, _err, _a, _b, _c = (None, None, None, None, None, None)
+        if voter_not_fanout:
+            _o = item["out"]
+            _err = item["err"]
+            _a = item["inA"]
+            _b = item["inB"]
+            _c = item["inC"]
+        else:
+            _in = item["in"]
+            _a = item["outA"]
+            _b = item["outB"]
+            _c = item["outC"]
+
+        _type = "wire"
+        if item["is_custom_type"]:
+            _type += " " + item["type"]
+
+        if item["attributes"]:
+            _type += " " + item["attributes"]
+
+        _range = " ".join([i["range"] for i in item["packed_ranges"]])
+
+        _type_size = self.current_module["types"][item["type"]].size if item["is_custom_type"] else LinearExpression(1)
+
+        _size = _type_size
+        for i in item["packed_ranges"]:
+            _size *= LinearExpression(i["len"])
+
+        _arange = " ".join([i["range"] for i in item["unpacked_ranges"]])
+
+        if _range:
+            _range += " "
+
+        if _arange:
+            _arange = " "+_arange
+
+        addWires = item["addWires"]
+
+        parser_element = self.vp.customTypeNetDecl if item["is_custom_type"] else self.vp.standardTypeNetDecl
+
+        if voter_not_fanout:
+            if addWires == "output":
+                logging.debug("Adding output %s %s%s%s;" % (_type, _range, _o, _arange))
+                resPre.append(parser_element.parseString("%s %s%s%s;" % (_type, _range, _o, _arange))[0])
+
+            elif addWires == "input":
+                logging.debug("Adding input %s %s, %s, %s" % (_type, _a, _b, _c))
+                resPre.append(parser_element.parseString("%s %s%s%s;" % (_type, _range, _a, _arange))[0])
+                resPre.append(parser_element.parseString("%s %s%s%s;" % (_type, _range, _b, _arange))[0])
+                resPre.append(parser_element.parseString("%s %s%s%s;" % (_type, _range, _c, _arange))[0])
+
+            cell = "majorityVoter" + self.options.common_cells_postfix
+            if "majority_voter_cell" in self.current_module["constraints"]:
+                cell = self.current_module["constraints"]["majority_voter_cell"]
+
+            if "tmrError" in self.current_module["nets"]:
+                resErr.append(_err)
+            else:
+                resPre.append(self.vp.standardTypeNetDecl.parseString("wor %s;" % _err)[0])
+
+        else:
+            if addWires == "output":
+                logging.debug("Adding output %s %s, %s , %s" % (_type, _a, _b, _c))
+                resPre.append(parser_element.parseString("%s %s %s %s;" % (_type, _range, _a, _arange))[0])
+                resPre.append(parser_element.parseString("%s %s %s %s;" % (_type, _range, _b, _arange))[0])
+                resPre.append(parser_element.parseString("%s %s %s %s;" % (_type, _range, _c, _arange))[0])
+
+            elif addWires == "input":
+                logging.debug("Adding input %s %s" % (_type, _in))
+                resPre.append(parser_element.parseString("%s %s %s %s;" % (_type, _range, _in, _arange))[0])
+
+            cell = "fanout" + self.options.common_cells_postfix
+            if "fanout_cell" in self.current_module["constraints"]:
+                cell = self.current_module["constraints"]["fanout_cell"]
+
+        width = ""
+        if _size != 1:
+            width += "#(.WIDTH(%s)) " % _size
+
+        index_str = ""
+        if item["unpacked_ranges"]:
+            genstr = "generate\n"
+            indent = ""
+
+            for i, unpacked_range in enumerate(item["unpacked_ranges"]):
+                varname = "gen_%s%d" % (name, i)
+                genvar = "genvar %s;\n" % varname
+                index_str += "["+varname+"]"
+
+                resPost.append(self.vp.genVarDecl.parseString(genvar)[0])
+
+                _start = "((%s>%s) ? %s : %s )" % (unpacked_range["from"], unpacked_range["to"], unpacked_range["to"], unpacked_range["from"])
+                _stop  = "((%s>%s) ? %s : %s )" % (unpacked_range["from"], unpacked_range["to"], unpacked_range["from"], unpacked_range["to"])
+                _for   = "%sfor(%s=%s; %s <= %s; %s=%s+1) begin : %s_fanout\n" % (indent, varname, _start, varname, _stop, varname, varname, varname)
+
+                genstr += _for + "\n"
+                indent += "  "
+
+            genstr += indent + cell + " %s%s (\n" % (width, name)
+            if voter_not_fanout:
+                genstr += indent + "  .inA(%s%s),\n" % (_a, index_str)
+                genstr += indent + "  .inB(%s%s),\n" % (_b, index_str)
+                genstr += indent + "  .inC(%s%s),\n" % (_c, index_str)
+                genstr += indent + "  .out(%s%s),\n" % (_o, index_str)
+                genstr += indent + "  .tmrErr(%s)\n"   % (_err)
+            else:
+                genstr += indent + "  .in(%s%s),\n"   % (_in, index_str)
+                genstr += indent + "  .outA(%s%s),\n" % (_a, index_str)
+                genstr += indent + "  .outB(%s%s),\n" % (_b, index_str)
+                genstr += indent + "  .outC(%s%s)\n"  % (_c, index_str)
+
+            genstr += indent + ");\n"
+
+            for i in range(len(item["unpacked_ranges"])):
+                indent = indent[:-2]
+                genstr += "%send\n" % indent
+
+            genstr += "endgenerate"
+
+            resPost.append(self.vp.generate.parseString(genstr)[0])
+        else:  # normal item
+            if voter_not_fanout:
+                resPost.append(self.vp.moduleInstantiation.parseString(
+                    cell + " %s%s (\n  .inA(%s),\n  .inB(%s),\n  .inC(%s),\n  .out(%s),\n  .tmrErr(%s)\n);" % (width, name, _a, _b, _c, _o, _err)
+                )[0])
+            else:
+                resPost.append(self.vp.moduleInstantiation.parseString(
+                    cell + " %s%s (\n  .in(%s),\n  .outA(%s),\n  .outB(%s),\n  .outC(%s));" % (width, name, _in, _a, _b, _c)
+                )[0])
+
+        return resPre, resPost, resErr
 
     def __triplicate_module(self, tokens):
         header = tokens[0]
@@ -884,9 +1310,11 @@ class TMR(VerilogElaborator):
         if "dnt" in self.modules[moduleName]["constraints"] and self.modules[moduleName]["constraints"]["dnt"]:
             logging.info("Module '%s' is not to be touched" % moduleName)
             return tokens
+
         if "slicing" in self.modules[moduleName]["constraints"]:
             logging.info("Module '%s' is to be sliced" % moduleName)
             return self.__slice_module(tokens)
+
         header[1] = str(moduleName)+"TMR"
         logging.debug("")
         logging.debug("= "*50)
@@ -900,135 +1328,51 @@ class TMR(VerilogElaborator):
         tokens[1] = moduleBody
 
         logging.debug("- module header "+"- "*42)
+
         # triplicate module header | add tmr signals
-        if len(header) > 3:
-            ports = header[3]
-            newports = ParseResults([], name=ports.getName())
+        newports = ParseResults([], name="")
+        if "ports" in header:
+            ports = header.get("ports")
             for port in ports:
-                if port.getName() == "port":
-                    portName = port[0][0]
-                    if not portName in self.current_module["nets"]:
-                        logging.warning("Net '%s' unknown." % portName)
-                        continue
-                    doTmr = self.current_module["nets"][portName]["tmr"]
-                    portstr = "Port %s -> " % (portName)
+                newports.extend(self.__triplicate(port))
 
-                    if doTmr:
-                        sep = ""
-                        for post in self.EXT:
-                            newport = portName+post
-                            newports.append(newport)
-                            portstr += sep+newport
-                            sep = ", "
-                    else:
-                        newports.append(portName)
-                        portstr += portName
-                    logging.debug(portstr)
+        if self.current_module["constraints"]["tmrErrorOut"]:
+            groups = set(self.current_module["voters"].keys()) | set(self.current_module["tmrErrNets"].keys())
+            for group in sorted(groups):
+                newport = "tmrError%s" % group
+                if self.current_module["portMode"] == "ANSI":
+                    newport = self.vp.standardTypePortHdr.parseString("output %s" % newport)[0]
+                    newports.append(newport)
                 else:
-                    portName = port[4][0]
-                    if not portName in self.current_module["nets"]:
-                        logging.warning("Net '%s' unknown." % portName)
-                        continue
-                    doTmr = self.current_module["nets"][portName]["tmr"]
-                    portstr = "Port %s -> " % (portName)
-                    if doTmr:
-                        sep = ""
-                        for post in self.EXT:
-                            portCpy = port.deepcopy()
-                            newPortName = portName+post
-                            self.replace(portCpy, portName, newPortName)
-                            newports.append(portCpy)
-                            portstr += sep+newPortName
-                            sep = ", "
-                    else:
-                        newports.append(port)
-                        portstr += portName
+                    newports.append(newport)
+                logging.debug("Port %s" % (newport))
 
-                    logging.debug(portstr)
-
-            if self.current_module["constraints"]["tmrErrorOut"]:
-                groups = set(self.current_module["voters"].keys()) | set(self.current_module["tmrErrNets"].keys())
-                for group in sorted(groups):
-                    newport = "tmrError%s" % group
-                    if self.current_module["portMode"] == "ANSI":
-                        newport = self.vp.portOut.parseString("output %s" % newport)[0]
-                        newports.append(newport)
-                    else:
-                        newports.append(newport)
-                    logging.debug("Port %s" % (newport))
-            header[3] = newports
+        if len(newports):
+            header["ports"] = newports
 
         logging.debug("- voters & fanouts  "+"- "*40)
         groups = set(self.current_module["voters"].keys()) | set(self.current_module["tmrErrNets"].keys())
         for group in sorted(groups):
             errSignals = set()
             if group in sorted(self.current_module["voters"]):
-                for voter in sorted(self.current_module["voters"][group]):
-                    inst = voter
-                    voter = self.current_module["voters"][group][voter]
-                    _range = voter["range"]
-                    _array_range = voter["array_range"]
-                    _array_len = voter["array_len"]
-                    _array_from = voter["array_from"]
-                    _array_to = voter["array_to"]
-                    _len = voter["len"]
-                    _out = voter["out"]
-                    _err = voter["err"]
-                    _a = voter["inA"]
-                    _b = voter["inB"]
-                    _c = voter["inC"]
+                for voter_name in sorted(self.current_module["voters"][group]):
+                    resPre, resPost, resErr = self.__addVoterOrFanout(True, voter_name, group)
 
-                    attributes = voter["attributes"]
-                    addWires = voter["addWires"]
-                    logging.info("Instializaing voter %s (addWires:%s)" % (inst, addWires))
-                    if addWires == "output":
-                        logging.debug("Adding output wire %s" % (_out))
-                        moduleBody.insert(0, self.vp.netDecl1.parseString("wire  %s %s %s %s;" %
-                                                                          (attributes, _range, _out, _array_range))[0])
-                        #moduleBody.insert(0,self.vp.netDecl1.parseString("wire %s %s;"%(_range,_a))[0])
-                        #moduleBody.insert(0,self.vp.netDecl1.parseString("wire %s %s;"%(_range,_b))[0])
-                        #moduleBody.insert(0,self.vp.netDecl1.parseString("wire %s %s;"%(_range,_c))[0])
-                    elif addWires == "input":
-                        logging.debug("Adding input wires %s, %s , %s" % (_a, _b, _c))
-                        moduleBody.insert(0, self.vp.netDecl1.parseString("wire %s %s %s %s;" %
-                                                                          (attributes, _range, _a, _array_range))[0])
-                        moduleBody.insert(0, self.vp.netDecl1.parseString("wire %s %s %s %s;" %
-                                                                          (attributes, _range, _c, _array_range))[0])
-                        moduleBody.insert(0, self.vp.netDecl1.parseString("wire %s %s %s %s;" %
-                                                                          (attributes, _range, _b, _array_range))[0])
+                    for k in resPre:
+                        loc = 0
+                        if k.getName() == "netDecl" and "custom_type" in k:
+                            _type = k.get("custom_type")[0]
+                            for i,t in enumerate(moduleBody):
+                                if t.getName() in ["structDecl", "enumDecl"] and t.get("id")[0] == _type:
+                                    loc = i+1
 
-                    width = ""
-                    if _len != "1":
-                        width += "#(.WIDTH(%s)) " % _len
+                        moduleBody.insert(loc, k)
 
-                    majorityVoterCell = "majorityVoter"+self.options.common_cells_postfix
-                    if "majority_voter_cell" in self.current_module["constraints"]:
-                        majorityVoterCell = self.current_module["constraints"]["majority_voter_cell"]
+                    for k in resPost:
+                        moduleBody.append(k)
 
-                    if "tmrError" in self.current_module["nets"]:
-                        errSignals.add(_err)
-                    else:
-                        moduleBody.insert(0, self.vp.netDecl1.parseString("wor %s;" % _err)[0])
-
-                    if _array_range != "":
-                        varname = "gen_%s" % inst
-                        genstr = "genvar %s;" % varname
-                        moduleBody.append(self.vp.genVarDecl.parseString(genstr)[0])
-                        voterStr = majorityVoterCell + " %s%s (.inA(%s[%s]), .inB(%s[%s]), .inC(%s[%s]), .out(%s[%s]), .tmrErr(%s));" % \
-                            (width, inst, _a, varname, _b, varname, _c, varname, _out, varname, _err)
-                        _array_start = """((%s>%s) ? %s : %s )""" % (_array_from, _array_to, _array_to, _array_from)
-                        _array_stop = """((%s>%s) ? %s : %s )""" % (_array_from, _array_to, _array_from, _array_to)
-                        genstr = """generate
-                                      for(%s=%s;%s<=%s;%s=%s+1)
-                                        begin : %s_fanout
-                                          %s
-                                        end
-                                      endgenerate""" % (varname, _array_start, varname, _array_stop, varname, varname, varname, voterStr)
-                        moduleBody.append(self.vp.generate.parseString(genstr)[0])
-                    else:  # normal voter
-                        moduleBody.append(self.vp.moduleInstantiation.parseString(
-                            majorityVoterCell + " %s%s (.inA(%s), .inB(%s), .inC(%s), .out(%s), .tmrErr(%s));" %
-                            (width, inst, _a, _b, _c, _out, _err))[0])
+                    for k in resErr:
+                        errSignals.add(k)
 
             if group in sorted(self.current_module["tmrErrNets"]):
                 errSignals = errSignals | self.current_module["tmrErrNets"][group]
@@ -1036,26 +1380,29 @@ class TMR(VerilogElaborator):
             # add wires for all error signals
             if len(errSignals):
                 for signal in sorted(errSignals):
-                    moduleBody.insert(0, self.vp.netDecl1.parseString("wor %s;" % signal)[0])
+                    moduleBody.insert(0, self.vp.standardTypeNetDecl.parseString("wor %s;" % signal)[0])
 
             # after all voters are added, we can create an "OR" of all them
             if "tmrError" in self.current_module["nets"]:
-
                 if self.current_module["constraints"]["tmrErrorOut"]:
                     if self.current_module["portMode"] == "non-ANSI":
-                        moduleBody.insert(0, self.vp.outputDecl.parseString("output tmrError%s;" % group)[0])
+                        moduleBody.insert(0, self.vp.standardTypePortBody.parseString("output tmrError%s;" % group)[0])
                 else:
                     if not self.current_module["constraints"]["tmrErrorOut"]:
-                        moduleBody.insert(0, self.vp.netDecl1.parseString("wire tmrError%s;" % group)[0])
+                        moduleBody.insert(0, self.vp.standardTypeNetDecl.parseString("wire tmrError%s;" % group)[0])
                         logging.debug("Adding wire tmrError%s;" % group)
+
                 sep = ""
                 asgnStr = "assign tmrError%s=" % group
+
                 if len(errSignals):
                     for signal in sorted(errSignals):
                         signalRaw = signal[:-len("TmrError"+group)]
+
                         if "tmr_error_exclude" in self.current_module["constraints"] and signalRaw in self.current_module["constraints"]["tmr_error_exclude"]:
                             logging.debug("Removing signal '%s' from tmrError", signal)
                             continue
+
                         asgnStr += sep+signal
                         sep = "|"
                 else:
@@ -1063,64 +1410,14 @@ class TMR(VerilogElaborator):
                 asgnStr += ";"
                 moduleBody.append(self.vp.continuousAssign.parseString(asgnStr)[0])
 
+        for fanout_name in sorted(self.current_module["fanouts"]):
+            resPre, resPost, resErr = self.__addVoterOrFanout(False, fanout_name)
 
+            for k in resPre:
+                moduleBody.insert(0, k)
 
-        for fanout in sorted(self.current_module["fanouts"]):
-            inst = fanout
-            fanout = self.current_module["fanouts"][inst]
-            logging.info("Instializaing fanout %s" % inst)
-            _range = fanout["range"]
-            _array_range = fanout["array_range"]
-            _array_len = fanout["array_len"]
-            _array_from = fanout["array_from"]
-            _array_to = fanout["array_to"]
-            _len = fanout["len"]
-            _in = fanout["in"]
-            _a = fanout["outA"]
-            _b = fanout["outB"]
-            _c = fanout["outC"]
-            addWires = fanout["addWires"]
-            attributes = fanout["attributes"]
-            if addWires == "output":
-                logging.debug("Adding output wires %s, %s , %s" % (_a, _b, _c))
-                moduleBody.insert(0, self.vp.netDecl1.parseString("wire %s %s %s %s;" %
-                                                                  (attributes, _range, _a, _array_range))[0])
-                moduleBody.insert(0, self.vp.netDecl1.parseString("wire %s %s %s %s;" %
-                                                                  (attributes, _range, _b, _array_range))[0])
-                moduleBody.insert(0, self.vp.netDecl1.parseString("wire %s %s %s %s;" %
-                                                                  (attributes, _range, _c, _array_range))[0])
-            elif addWires == "input":
-                logging.debug("Adding input wire %s" % (_in))
-                moduleBody.insert(0, self.vp.netDecl1.parseString("wire %s %s %s %s;" %
-                                                                  (attributes, _range, _in, _array_range))[0])
-
-            width = ""
-            if _len != "1":
-                width += "#(.WIDTH(%s)) " % _len
-
-            fanoutCell = "fanout"+self.options.common_cells_postfix
-            if "fanout_cell" in self.current_module["constraints"]:
-                fanoutCell = self.current_module["constraints"]["fanout_cell"]
-
-            if _array_range != "":
-                varname = "gen_%s" % inst
-                genstr = "genvar %s;" % varname
-                moduleBody.append(self.vp.genVarDecl.parseString(genstr)[0])
-                fanoutStr = fanoutCell+" %s%s (.in(%s[%s]), .outA(%s[%s]), .outB(%s[%s]), .outC(%s[%s]));" % \
-                    (width, inst, _in, varname, _a, varname, _b, varname, _c, varname)
-                _array_start = """((%s>%s) ? %s : %s )""" % (_array_from, _array_to, _array_to, _array_from)
-                _array_stop = """((%s>%s) ? %s : %s )""" % (_array_from, _array_to, _array_from, _array_to)
-
-                genstr = """generate
-                                  for(%s=%s;%s<=%s;%s=%s+1)
-                                    begin : %s_fanout
-                                      %s
-                                    end
-                                  endgenerate""" % (varname, _array_start, varname, _array_stop, varname, varname, varname, fanoutStr)
-                moduleBody.append(self.vp.generate.parseString(genstr)[0])
-            else:  # normal fanout
-                moduleBody.append(self.vp.moduleInstantiation.parseString(fanoutCell+" %s%s (.in(%s), .outA(%s), .outB(%s), .outC(%s));" %
-                                                                          (width, inst, _in, _a, _b, _c))[0])
+            for k in resPost:
+                moduleBody.append(k)
 
         # detect if user created constrains which could generate invalid code
         vouter_outputs = []
@@ -1129,12 +1426,11 @@ class TMR(VerilogElaborator):
                 for voter in sorted(self.current_module["voters"][group]):
                     vouter_outputs.append(self.current_module["voters"][group][voter]["out"])
         for fanout in sorted(self.current_module["fanouts"]):
-            _in = self.current_module["fanouts"][inst]["in"]
+            _in = self.current_module["fanouts"][fanout]["in"]
             if _in in vouter_outputs:
                 logging.warning("Signal '%s' is connected to fanout input and voter output." % (_in))
                 logging.warning("Probably the resulting code does not reflect the design intent.")
                 logging.warning("Please consider upgrading tmrg directives.")
-
 
         paramPos = 0
         for i, item in enumerate(moduleBody):
@@ -1155,19 +1451,53 @@ class TMR(VerilogElaborator):
                 del moduleBody[i+1]
         return [tokens]
 
-    def __triplicate_output(self, tokens):
-        before = str(tokens[-1])
-        tokens[-1] = self._tmr_list(tokens[-1])
-        after = str(tokens[-1])
-        logging.debug("Output %s->%s" % (before, after))
+    def __triplicate_portbody(self, tokens):
+        key = "typed" if "typed" in tokens else "untyped"
+
+        ids = tokens.get(key).get("identifiers")
+
+        before = str(ids)
+
+        newtokens = ParseResults([], name=ids.getName())
+        for i in ids:
+            name = i.get("name")[0]
+            if name not in self.current_module["nets"] or not self.current_module["nets"][name]["tmr"]:
+                nt = i.deepcopy()
+                newtokens.append(nt)
+                continue
+
+            for e in self.EXT:
+                cpy = i.deepcopy()
+                self.smartreplace(cpy, e)
+                newtokens.append(cpy)
+
+        tokens[key]["identifiers"] = newtokens
+
+        after = str(tokens.get(key).get("identifiers"))
+        logging.debug("%s %s -> %s" % (tokens.get("dir"), before, after))
         return tokens
 
-    def __triplicate_input(self, tokens):
-        before = str(tokens[-1])
-        tokens[-1] = self._tmr_list(tokens[-1])
-        after = str(tokens[-1])
-        logging.debug("Input %s->%s" % (before, after))
-        return tokens
+    def __triplicate_porthdr(self, tokens):
+        return [self.__triplicate_portbody(tokens)]
+
+    def __triplicate_portnotansi(self, tokens):
+        before = str(tokens)
+
+        newtokens = []
+        name = tokens.get("identifier").get("name")[0]
+        if name not in self.current_module["nets"] or not self.current_module["nets"][name]["tmr"]:
+            nt = tokens.deepcopy()
+            newtokens.append(nt)
+        else:
+            for e in self.EXT:
+                cpy = tokens.deepcopy()
+                self.smartreplace(cpy, e)
+                newtokens.append(cpy)
+
+        after = str(newtokens)
+        logging.debug("(not-ANSI) %s -> %s" % (before, after))
+
+        return newtokens
 
     def checkIfContains(self, tokens, label):
         def _check(tokens, label):
@@ -1184,24 +1514,105 @@ class TMR(VerilogElaborator):
     def replace(self, tokens, _from, _to):
         def _replace(tokens, _from, _to):
             if isinstance(tokens, ParseResults):
-                for i in range(len(tokens)):
-                    if isinstance(tokens[i], ParseResults):
-                        res = _replace(tokens[i], _from, _to)
+                for k, v in tokens.items():
+                    if not isinstance(v, ParseResults):
+                        #check_and_replace(_from, tokens, k, _to)
+                        continue
+
+                    if v.getName() == "name":
+                        if _from == v[0]:
+                            tokens[k][0] = _to
                     else:
-                        if tokens[i] == _from:
-                            tokens[i] = _to
+                        _replace(v, _from, _to)
+
         return _replace(tokens, _from, _to)
 
-    def appendToBlockName(self, tokens, postfix):
-        def _appendToBlockName(tokens, postfix):
-            if isinstance(tokens, ParseResults):
-                for i in range(len(tokens)):
-                    if isinstance(tokens[i], ParseResults):
-                        if tokens[i].getName() == "blockName":
-                            tokens[i][0] += postfix
-                        else:
-                            res = _appendToBlockName(tokens[i], postfix)
-        return _appendToBlockName(tokens, postfix)
+    def smartreplace(self, tokens, ext, done=None, check=True):
+        # Not a ParseResults, probably text, just ignore
+        if not isinstance(tokens, ParseResults):
+            return
+
+        if done is None:
+            done = []
+
+        keys = list(tokens.keys())
+        keys.extend(list(range(len(tokens))))
+        for k in keys:
+            v = tokens[k]
+
+            if id(tokens[k]) in done:
+                continue
+            else:
+                done.append(id(tokens[k]))
+
+            # Not a ParseResults, probably text, just ignore
+            if not isinstance(v, ParseResults):
+                continue
+
+            # Only replace "name" results. Otherwise, probe.
+            if v.getName() != "name":
+                self.smartreplace(v, ext, done, check)
+                continue
+
+            netname, netfield = self.split_name(v[0])
+            #print("DEADBEEF %s (%s) is %s -> %s" % (netname, v[0], _from, _to))
+
+            # Net not known. Ignore.
+            if netname not in self.current_module["nets"]:
+                continue
+
+            # Net not to be triplicated. Ignore.
+            #if check and not self.current_module["nets"][netname]["tmr"]:
+            #    continue
+            # ... actually we have fanouts, and should triplicate these names as well!
+
+            # If accessing one of the copies of a triplicated net, just ignore
+            if netname[-1] in self.EXT and netname[0:-1] in self.current_module["nets"]:
+                continue
+
+            # If a struct, treat it accordingly.
+            _type = self.current_module["nets"][netname]["type"]
+            if _type in self.current_module["types"] and isinstance(self.current_module["types"][_type], Structure):
+                if netfield:
+                    tokens[k][0] = netname + ext + "." + netfield
+                else:
+                    tokens[k][0] = netname + ext
+
+                continue
+
+            # Looks like a struct, but it's not. Throw error.
+            elif netfield:
+                raise ValueError("Trying to access field %s of %s, which is not a struct" % (netfield, netname))
+
+            # Not a struct field reference.
+            tokens[k][0] = netname + ext
+
+    def appendToBlockName(self, tokens, postfix, done=None):
+        # Not a ParseResults, probably text, just ignore
+        if not isinstance(tokens, ParseResults):
+            return
+
+        if done is None:
+            done = []
+
+        keys = list(tokens.keys())
+        keys.extend(list(range(len(tokens))))
+        for k in keys:
+            v = tokens[k]
+
+            if id(tokens[k]) in done:
+                continue
+            else:
+                done.append(id(tokens[k]))
+
+            # Not a ParseResults, probably text, just ignore
+            if not isinstance(v, ParseResults):
+                continue
+
+            if tokens[k].getName() == "id@blockName":
+                tokens[k][0] += postfix
+            else:
+                self.appendToBlockName(tokens[k], postfix, done)
 
     def replaceDot(self, tokens, post):
         def _replace(tokens, post):
@@ -1221,27 +1632,48 @@ class TMR(VerilogElaborator):
             self.replaceDot(tokens, post)
         return tokens
 
-    def checkIfTmrNeeded(self, t):
-        res = self.getLeftRightHandSide(t)
+    def shouldTriplicate(self, ids):
         leftTMR = False
         leftNoTMR = False
-        for net in res["left"]:
-            if net in self.current_module["nets"]:
-                if self.current_module["nets"][net]["tmr"]:
-                    leftTMR = True
-                if not self.current_module["nets"][net]["tmr"]:
-                    leftNoTMR = True
-            else:
-                if len(net) and net[0] == '`':
-                    logging.warning("Define %s" % net)
+        logging.debug("SHOULDTRIPLICATE - Will check nets: %s" % (ids["left"]))
+        for net in ids["left"]:
+            # Check if struct
+            netname, netfield = self.split_name(net)
+
+            if netname not in self.current_module["nets"]:
+                if netname[0] == '`':
+                    logging.debug("SHOULDTRIPLICATE - Found macro %s. Ignoring." % net)
+
+                elif net in self.current_module["params"]:
+                    logging.debug("SHOULDTRIPLICATE - Found parameter %s. Ignoring." % net)
+
+                elif self.__is_enum_element(net):
+                    logging.debug("SHOULDTRIPLICATE - Found enum element %s. Ignoring." % net)
+
+                elif netname in self.current_module["instances"]:
+                    logging.debug("SHOULDTRIPLICATE - Found instance name %s. Assuming %s is a hierarchical reference. Ignoring." % (netname, net))
+
                 else:
-                    logging.warning("Unknown net '%s' (TMR may malfunction)" % net)
+                    logging.warning("%s cannot be recognized as neither macro, parameter, enumeration element, nor hierarchical reference. Leaving it untouched." % net)
+
+            else:
+                if self.current_module["nets"][netname]["tmr"]:
+                    logging.debug("SHOULDTRIPLICATE - Found net %s. Triplicate: %s" % (netname, "True"))
+                    leftTMR = True
+
+                if not self.current_module["nets"][netname]["tmr"]:
+                    logging.debug("SHOULDTRIPLICATE - Found net %s. Triplicate: %s" % (netname, "False"))
+                    leftNoTMR = True
+
+                if not leftTMR and not leftNoTMR:
+                    logging.debug("SHOULDTRIPLICATE - Found net %s. Triplicate: %s" % (netname, "Default"))
+
         if leftTMR and leftNoTMR:
-            logging.error(
-                "Block contains both type of elements (should and should not be triplicated!) in one expresion. ")
+            logging.error("Block contains both type of elements (should and should not be triplicated!) in one expression.")
             logging.error("This request will not be properly processed!")
-            logging.error("Elements: %s" % (" ".join(sorted(res["left"]))))
+            logging.error("Elements: %s" % (" ".join(sorted(ids["left"]))))
             return False
+
         return leftTMR
 
     def tmrNbAssgnmt(self, t):
@@ -1252,20 +1684,6 @@ class TMR(VerilogElaborator):
         #     self.replace(cpy,v,v+"A")
         return t
 
-    def _tmr_list(self, tokens):
-        newtokens = ParseResults([], name=tokens.getName())
-        for element in tokens:
-            if element in self.current_module["nets"]:
-                if self.current_module["nets"][element]["tmr"]:
-                    for post in self.EXT:
-                        newtokens.append(element+post)
-                else:
-                    newtokens.append(element)
-            else:
-                logging.warning("Net %s unknown!" % element)
-                newtokens.append(element)
-        return newtokens
-
     def hasAnythingToTMR(self, tokens):
         toTMR = 0
         for varToTMR in self.toTMR:
@@ -1274,7 +1692,7 @@ class TMR(VerilogElaborator):
                 break
         return toTMR
 
-    def _addVoterExtended(self, voterInstName, inA, inB, inC, out, tmrError, range, len, group, array_range, array_len, attributes, array_from, array_to, addWires=""):
+    def _addVoterExtended(self, voterInstName, inA, inB, inC, out, tmrError, type, is_custom_type, packed_ranges, unpacked_ranges, group, attributes, addWires=""):
         if not group in self.current_module["voters"]:
             self.current_module["voters"][group] = {}
             logging.info("Creating TMR error group %s" % group)
@@ -1288,18 +1706,15 @@ class TMR(VerilogElaborator):
                 "out": out,
                 "err": tmrError,
                 "attributes": attributes,
-                "range": range,
-                "len": len,
-                "array_range": array_range,
-                "array_from": array_from,
-                "array_to": array_to,
-                "array_len": array_len,
+                "type": type,
+                "is_custom_type": is_custom_type,
+                "packed_ranges": packed_ranges,
+                "unpacked_ranges": unpacked_ranges,
                 "group": group,
                 "addWires": addWires}
             self.__voterPresent = True
 
     def _addVoter(self, netID, group="", addWires=""):
-
         if not group in self.current_module["voters"]:
             self.current_module["voters"][group] = {}
             logging.info("Creating TMR error group %s" % group)
@@ -1315,34 +1730,34 @@ class TMR(VerilogElaborator):
             logging.debug("Adding voter '%s' to group '%s' (simple)" % (voterInstName, group))
             logging.debug("    %s %s %s -> %s & %s" % (inA, inB, inC, nameVoted, netErrorName))
 
-            range = self.current_module["nets"][netID]["range"]
-            len = self.current_module["nets"][netID]["len"]
-            array_range = self.current_module["nets"][netID]["array_range"]
-            array_len = self.current_module["nets"][netID]["array_len"]
-            array_from = self.current_module["nets"][netID]["array_from"]
-            array_to = self.current_module["nets"][netID]["array_to"]
+            packed_ranges = self.current_module["nets"][netID]["packed_ranges"]
+            unpacked_ranges = self.current_module["nets"][netID]["unpacked_ranges"]
             attributes = self.current_module["nets"][netID]["attributes"]
+            nettype = self.current_module["nets"][netID]["type"]
+            nettype_is_custom = self.current_module["nets"][netID]["is_custom_type"]
             self.current_module["voters"][group][voterInstName] = {
                 "inA": inA,
                 "inB": inB,
                 "inC": inC,
                 "out": nameVoted,
                 "err": netErrorName,
-                "range": range,
+                "packed_ranges": packed_ranges,
+                "unpacked_ranges": unpacked_ranges,
                 "attributes": attributes,
-                "array_range": array_range,
-                "array_len": array_len,
-                "array_from": array_from,
-                "array_to": array_to,
-                "len": len,
+                "type": nettype,
+                "is_custom_type": nettype_is_custom,
                 "group": group,
                 "addWires": addWires}
             self.__voterPresent = True
 
     def _addVotersIfTmr(self, idList, group="", addWires="output"):
-        for netID in idList:
-            if self.current_module["nets"][netID]["tmr"]:
-                self._addVoter(netID, group=group, addWires=addWires)
+        for netId in idList:
+            netname, netfields = self.split_name(netId)
+            if self.current_module["nets"][netname]["tmr"] and (not "dnt" in self.current_module["nets"][netname] or not self.current_module["nets"][netname]["dnt"]):
+                logging.debug("Net %s needs a Voter!" % netname)
+                self._addVoter(netname, group=group, addWires=addWires)
+            else:
+                logging.debug("Net %s doesn't need a Voter." % netname)
 
     def _addFanout(self, netID, addWires=""):
         inst = netID+"Fanout"
@@ -1355,48 +1770,40 @@ class TMR(VerilogElaborator):
             outA = netID+self.EXT[0]
             outB = netID+self.EXT[1]
             outC = netID+self.EXT[2]
-            range = self.current_module["nets"][netID]["range"]
-            array_range = self.current_module["nets"][netID]["array_range"]
-            array_len = self.current_module["nets"][netID]["array_len"]
-            array_from = self.current_module["nets"][netID]["array_from"]
-            array_to = self.current_module["nets"][netID]["array_to"]
-            len = self.current_module["nets"][netID]["len"]
+            packed_ranges = self.current_module["nets"][netID]["packed_ranges"]
+            unpacked_ranges = self.current_module["nets"][netID]["unpacked_ranges"]
             attributes = self.current_module["nets"][netID]["attributes"]
+            type = self.current_module["nets"][netID]["type"]
+            is_custom_type = self.current_module["nets"][netID]["is_custom_type"]
             logging.debug("Adding fanout %s" % inst)
-            logging.debug("    %s -> %s %s %s " % (_in, outA, outB, outC))
-            self.current_module["fanouts"][inst] = {"in": _in,
-                                                    "outA": outA,
-                                                    "outB": outB,
-                                                    "outC": outC,
-                                                    "range": range,
-                                                    "attributes": attributes,
-                                                    "array_range": array_range,
-                                                    "array_len": array_len,
-                                                    "array_from": array_from,
-                                                    "array_to": array_to,
-                                                    "len": len,
-                                                    "addWires": addWires}
+            logging.debug("    %s -> %s %s %s packed %s unpacked %s" % (_in, outA, outB, outC, packed_ranges, unpacked_ranges))
+            self.current_module["fanouts"][inst] = {
+                "in": _in,
+                "outA": outA,
+                "outB": outB,
+                "outC": outC,
+                "packed_ranges": packed_ranges,
+                "unpacked_ranges": unpacked_ranges,
+                "attributes": attributes,
+                "type": type,
+                "is_custom_type": is_custom_type,
+                "addWires": addWires
+            }
             self.__fanoutPresent = True
 
     def _addFanouts(self, idList, addWires=""):
         for netId in idList:
-            self._addFanout(netId, addWires=addWires)
+            netname, netfields = self.split_name(netId)
+            self._addFanout(netname, addWires=addWires)
 
     def _addFanoutsIfTmr(self, idList, addWires=""):
         for netId in idList:
-            if not self.current_module["nets"][netId]["tmr"]:
-                self._addFanout(netId, addWires=addWires)
-
-    def _appendToAllIds(self, t, post):
-        if isinstance(t, ParseResults):
-            name = str(t.getName()).lower()
-            if len(t) == 0:
-                return
-            elif name == "subscridentifier":
-                t[0] = t[0]+post
+            netname, netfields = self.split_name(netId)
+            if not self.current_module["nets"][netname]["tmr"] and (not "dnt" in self.current_module["nets"][netname] or not self.current_module["nets"][netname]["dnt"]):
+                logging.debug("Net %s needs a Fanout!" % netname)
+                self._addFanout(netname, addWires=addWires)
             else:
-                for i in range(len(t)):
-                    res = self._appendToAllIds(t[i], post=post)
+                logging.debug("Net %s doesn't need a Fanout." % netname)
 
     def _addTmrErrorWire(self, post, netName):
         if not post in self.current_module["tmrErrNets"]:
@@ -1457,10 +1864,14 @@ class TMR(VerilogElaborator):
                 s += " -> cmdModule:%s" % (str(tmrErrOut))
             logging.info(" | tmrErrOut : %s (%s)" % (str(tmrErrOut), s))
             if tmrErrOut:
-                self.modules[module]["nets"]["tmrError"] = {"range": "", "len": "1", "tmr": True,
-                                                            "from": "", "to": "", "attributes": "",
-                                                            "array_range": "", "array_len": "",
-                                                            "array_from": "", "array_to": ""}
+                self.modules[module]["nets"]["tmrError"] = {
+                    "tmr": True,
+                    "type" : "wire",
+                    "is_custom_type" : False,
+                    "attributes" : "",
+                    "packed_ranges": [],
+                    "unpacked_ranges": []
+                }
             self.modules[module]["constraints"]["tmrErrorOut"] = tmrErrOut
 
             s = "false"
@@ -1531,7 +1942,7 @@ class TMR(VerilogElaborator):
                     tmr = False
                     s += " -> do_not_touch:%s" % (str(tmr))
 
-                logging.info(" | net %s : %s (%s)" % (net, str(tmr), s))
+                logging.info(" | module %s net %s : %s (%s)" % (module, net, str(tmr), s))
                 self.modules[module]["nets"][net]["tmr"] = tmr
 
             for inst in self.modules[module]["instances"]:
@@ -1584,14 +1995,24 @@ class TMR(VerilogElaborator):
         self.voting_nets = []
         for module in sorted(self.modules):
             logging.info("Module %s" % module)
-            for net1 in self.modules[module]["nets"]:
-                for net2 in self.modules[module]["nets"]:
-                    if net1+"Voted" == net2:
-                        self.voting_nets.append((net1, net2))
-                        logging.info("Full voting detected for nets %s -> %s" % (net1, net2))
-                        if not self.modules[module]["nets"][net1]["tmr"] or not self.modules[module]["nets"][net2]["tmr"]:
-                            logging.warning("Nets for full voting should be triplicated! (%s:%s, %s:%s)" % (
-                                net1, self.modules[module]["nets"][net1]["tmr"], net2, self.modules[module]["nets"][net2]["tmr"]))
+            for net in self.modules[module]["nets"]:
+                # Look for voting nets...
+                netVoted = net+"Voted"
+                netUnvoted = net+"Unvoted"
+
+                if netVoted in self.modules[module]["nets"]:
+                    netUnvoted = net
+                elif netUnvoted in self.modules[module]["nets"]:
+                    netVoted = net
+                else:
+                    continue
+
+                self.voting_nets.append((netUnvoted, netVoted))
+                logging.info("Full voting detected for nets %s -> %s" % (netUnvoted, netVoted))
+                if not self.modules[module]["nets"][netUnvoted]["tmr"] or not self.modules[module]["nets"][netVoted]["tmr"]:
+                    logging.warning("Nets for full voting should be triplicated! (%s:%s, %s:%s)" % (
+                        netUnvoted, self.modules[module]["nets"][netUnvoted]["tmr"], netVoted, self.modules[module]["nets"][netVoted]["tmr"]))
+
         if len(self.voting_nets):
             logging.info("Voting present (%d nets)" % (len(self.voting_nets)))
 
@@ -1746,7 +2167,7 @@ class TMR(VerilogElaborator):
                     del design
             except ModuleNotFoundError:
                 raise ErrorMessage("Option '--simplify-verilog' requires pyosys.")
-                
+
         for fname in sorted(self.files):
             file, ext = os.path.splitext(os.path.basename(fname))
             fout = os.path.join(self.config.get("tmrg", "tmr_dir"), file+tmrSuffix+ext)
@@ -1789,7 +2210,7 @@ class TMR(VerilogElaborator):
             for fanoutInst in self.modules[module]["fanouts"]:
                 fanout = self.modules[module]["fanouts"][fanoutInst]
                 postfix = ""
-                if fanout["len"] != "1":
+                if len(fanout["unpacked_ranges"] + fanout["packed_ranges"]) > 0:
                     postfix = "[*]"
                 ret.append(i+fanout["outA"]+postfix)
                 ret.append(i+fanout["outB"]+postfix)
@@ -1800,7 +2221,7 @@ class TMR(VerilogElaborator):
                 for voterInst in self.modules[module]["voters"][group]:
                     voter = self.modules[module]["voters"][group][voterInst]
                     postfix = ""
-                    if voter["len"] != "1":
+                    if len(voter["unpacked_ranges"] + voter["packed_ranges"]) > 0:
                         postfix = "[*]"
                     ret.append(i+voter["inA"]+postfix)
                     ret.append(i+voter["inB"]+postfix)
@@ -1870,8 +2291,6 @@ proc constrainNet netName {
                 logging.debug("Coping output file from '%s' to '%s'" % (fsdc, fcopy))
                 shutil.copyfile(fsdc, fcopy)
 
-
-
 def main():
     OptionParser.format_epilog = lambda self, formatter: self.epilog
     parser = OptionParser(version="TMRG %s" % tmrg_version(),
@@ -1924,6 +2343,7 @@ def main():
     tmrGroup.add_option("",  "--stats",              dest="stats",    action="store_true",   help="Print statistics")
     tmrGroup.add_option("",  "--include",            dest="include",    action="store_true",
                         default=False,   help="Include include files")
+    tmrGroup.add_option("",  "--profile",            dest="profile",    default="", help="Dump profiling info to file")
     dirGroup.add_option("",   "--top-module",        dest="top_module",
                         action="store", default="",  help="Specify top module name")
     dirGroup.add_option("",   "--simplify-verilog",   dest="simplify_verilog",
@@ -1938,7 +2358,6 @@ def main():
     exit_code = 0
     try:
         (options, args) = parser.parse_args()
-
 
         if options.verbose == 0:
             consoleHandler.setLevel(logging.WARNING)
@@ -1965,6 +2384,9 @@ def main():
             logging.info("Creating debug report in location '%s'" % bugReportDir)
             logging.debug("Creating log file '%s'" % options.log)
             logging.debug("Run cmd '%s'" % " ".join(sys.argv))
+
+        if options.profile != "":
+            sys.setprofile(tracefunc)
 
         tmrg = TMR(options, args)
 
@@ -2013,9 +2435,58 @@ def main():
         logging.debug(ll)
         rootLogger.handlers = []
         exit_code = 1
+
     rootLogger.handlers = []
+
+    if options.profile != "":
+        with open(options.profile, "w") as f:
+            times = dict(sorted(tracefunc.stats.items(), key= lambda item: item[1]))
+
+            for function in times:
+                f.write("%s : %s\n" % (datetime.timedelta(seconds=times[function]), function))
+
     sys.exit(exit_code)
 
+def tracefunc(frame, event, arg, indent=[0]):
+    try:
+        current_time = time.time()
+        elapsed_time = current_time - tracefunc.last
+
+        try:
+            class_name = frame.f_locals['self'].__class__.__name__
+        except KeyError:
+            return
+
+        if class_name not in ["VerilogParser", "VerilogElaborator", "TMR", "VerilogFormatter"]:
+            return
+
+        function = class_name + "." + frame.f_code.co_name
+
+        # Calling a new function
+        if event == "call":
+            parent = tracefunc.stack[-1]
+            tracefunc.stats[parent] += elapsed_time
+
+            tracefunc.stats[function] = 0
+
+            tracefunc.stack.append(function)
+
+        # Closing a call
+        elif event == "return":
+            if function not in tracefunc.stats:
+                return
+
+            tracefunc.stats[function] += elapsed_time
+
+            tracefunc.stack.delete(-1)
+
+        tracefunc.last = current_time
+    except:
+        pass
+
+tracefunc.stack = ["main"]
+tracefunc.stats = {"main" : 0}
+tracefunc.last = time.time()
 
 if __name__ == "__main__":
     main()

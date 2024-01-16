@@ -20,10 +20,13 @@ import setuptools
 
 setuptools.setup(
     name='tmrg',
-    version="0.1alpha",
+    version="1.1.0",
     description='TMRG Triple Modular Redundancy Generator',
     author='EP-ESE-ME, CERN',
     packages=['tmrg'],
+    install_requires=[
+        'pyparsing',
+    ],
     entry_points={
         'console_scripts': ['tmrg = tmrg.tmrg:main',
                             'seeg = tmrg.seeg:main',

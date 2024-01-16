@@ -39,9 +39,17 @@ def test_tmrg_stats(tmrg, capfd):
     assert not tmrg([file_in_test_dir("verilog/fsm01.v"), "--stats"])
     assert_output_streams(capfd, expect_stdout_empty=False, expect_in_stdout=["Total number of files parsed:", "Total number of lines parsed"])
 
+def test_tmrg_warning_delay_reference(tmrg, capfd):
+    assert not tmrg([file_in_test_dir("verilog/delay.v")])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Variable del is in a delay expression. Marking it as do_not_triplicate.", "Variable del1 is in a delay expression. Marking it as do_not_triplicate."])
+
 def test_tmrg_warning_left_hand_side_concatenation(tmrg, capfd):
     assert not tmrg([file_in_test_dir("verilog/leftSideConcatenation.v")])
-    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Unsupported syntax : concatenation on left hand side of the assignment", "Output may be incorrect."])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Unsupported syntax : concat on left hand side of the assignment ({r1,r2} = din).", "Output may be incorrect."])
+
+def test_tmrg_error_unknown_type(tmrg, capfd):
+    assert tmrg([file_in_test_dir("systemverilog/enums_02.sv")])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Unknown net type `state2_t`. Available types: `state1_t, state3_t`. Cannot proceed!",])
 
 def test_tmrg_hierahical(tmrg, capfd):
     assert not tmrg([file_in_test_dir("verilog/hier/m1.v"), file_in_test_dir("verilog/hier/m2.v"), file_in_test_dir("verilog/hier/m3.v"), file_in_test_dir("verilog/hier/m4.v"), file_in_test_dir("verilog/hier/m5.v"), file_in_test_dir("verilog/hier/top.v")])
@@ -90,6 +98,7 @@ class TestTmrgOnSingleVerilogFile():
             "verilog/inlineif01.v",
             "verilog/mux.v",
             "verilog/params.v",
+            "verilog/delay2.v",
             "verilog/tmr1.v",
             "verilog/wire.v",
             "verilog/arrays.v",
@@ -116,6 +125,7 @@ class TestTmrgOnSingleVerilogFile():
             "verilog/begin.v",
             "verilog/complexInst.v",
             "verilog/function2.v",
+            "verilog/function3.v",
             "verilog/params2.v",
             "verilog/test02.v",
             "verilog/tmrError01.v",
@@ -143,6 +153,7 @@ class TestTmrgOnSingleVerilogFile():
             "verilog/parallel_case.v",
             "verilog/parallel_full_case.v",
             "verilog/case_item_expression.v",
+            "verilog/fanin.v",
             "../examples/slice.v",
             "../examples/clockGating01.v",
             "../examples/comb02.v",
@@ -234,9 +245,11 @@ class TestTmrgOnSingleSystemVerilogFile():
             "systemverilog/multidimentionalarray_port_sizes.sv",
             "systemverilog/localparam.sv",
             "systemverilog/parameter.sv",
+            "systemverilog/parameter1.sv",
             "systemverilog/package_import_width.sv",
             "systemverilog/rhs_trucation.sv",
             "systemverilog/issue_59.sv",
+            "systemverilog/unpacked_array_fanout.sv",
             "systemverilog/blocking_procedural_assignment_andequal.sv",
             "systemverilog/blocking_procedural_assignment_divideequal.sv",
             "systemverilog/blocking_procedural_assignment_equal.sv",
@@ -249,6 +262,9 @@ class TestTmrgOnSingleSystemVerilogFile():
             "systemverilog/blocking_procedural_assignment_shiftllequal.sv",
             "systemverilog/blocking_procedural_assignment_shiftrequal.sv",
             "systemverilog/blocking_procedural_assignment_shiftrrequal.sv",
+            "systemverilog/structs_01.sv",
+            "systemverilog/enums_01.sv",
+            "systemverilog/enums_03.sv",
         ]
     )
 

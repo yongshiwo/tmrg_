@@ -51,20 +51,21 @@ class SEE(VerilogElaborator):
             if len(self.modules[module]["instances"]) == 0:
                 for net in self.modules[module]["io"]:
                     _type = self.modules[module]["io"][net]["type"]
-                    if _type == "output":
-                        _len = self.modules[module]["io"][net]["len"]
-                        _range = self.modules[module]["io"][net]["range"]
-                        _ilen = int(_len)
-                        if _ilen == 1:
-                            res.append(prefix+net)
-                        else:
-                            # work around
-                            nn = _range[1:-1].split(":")
-                            i1 = int(nn[0])
-                            i2 = int(nn[1])
-                            mmin = min((i1, i2))
-                            mmax = max((i1, i2))
-                            for i in range(mmin, mmax+1):
+                    if _type != "output":
+                        continue
+
+                    depths = []
+                    for k in self.modules[module]["io"][net]["unpacked_ranges"]:
+                        depths.append( (k["from"], k["to"]) )
+
+                    for k in self.modules[module]["io"][net]["packed_ranges"]:
+                        depths.append( (k["from"], k["to"]) )
+
+                    if not depths:
+                        res.append(prefix+net)
+                    else:
+                        for k in depths:
+                            for i in range(int(k[0]), int(k[1]+1)):
                                 res.append(prefix+net+"[%d]" % i)
             else:
                 # in other case we loop over hierarchy

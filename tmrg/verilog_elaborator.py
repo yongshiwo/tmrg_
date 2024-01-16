@@ -1,4 +1,5 @@
 #!/usr/bin/env python2
+# -*- coding: utf-8 -*-
 
 # Copyright (c) CERN and the TMRG authors.
 #
@@ -28,6 +29,10 @@ import shutil
 import zipfile
 import mmap
 import time
+import hashlib
+import pickle
+import ast
+import operator as op
 try:
     import ConfigParser as cp
 except:
@@ -37,10 +42,270 @@ from .verilog_parser import *
 from .verilog_formatter import VerilogFormatter
 from .prettytable import PrettyTable
 
+def pickle_deepcopy(self):
+    return pickle.loads(pickle.dumps(self))
+
+ParseResults.deepcopy = pickle_deepcopy
+
+class LinearExpression:
+    def __init__(self, value):
+        self.to_add = 0
+        self.is_int = True
+
+        if value == "" or value is None:
+            self.value = 0
+            return
+
+        try:
+            value_int = int(value)
+        except (TypeError, ValueError):
+            try:
+                self.value = self.reduce(value)
+            except (TypeError, SyntaxError):
+                try:
+                    self.value = str(value)
+                except TypeError:
+                    raise TypeError("Unable to convert value of type `%s` to string")
+
+                self.is_int = False
+        else:
+            self.value = value_int
+
+    def __str__(self):
+        if self.is_int:
+            return str(self.value)
+
+        if self.to_add != 0:
+            return "(%s %s %d)" % (self.value, "+" if self.to_add > 0 else "-", abs(self.to_add))
+
+        # Only alpha, can safely return without parentheses
+        if self.value.isalpha():
+            return self.value
+
+        if self.value[0] == "(" and self.value[-1] == ")" and self.value.count("(", 1, -1) == self.value.count(")", 1, -1):
+            return self.value
+
+        return "(" + self.value + ")"
+
+    def __repr__(self):
+        return str(self)
+
+    def __int__(self):
+        if self.is_int:
+            return self.value
+        else:
+            raise TypeError("Unable to convert `%s` to int!" % self.value)
+
+    def reduce(self, value):
+        # supported operators
+        operators = {ast.Add: op.add, ast.Sub: op.sub, ast.Mult: op.mul,
+                ast.Div: op.truediv, ast.Pow: op.pow, ast.BitXor: op.xor,
+                ast.USub: op.neg}
+
+        def eval_(node):
+            if isinstance(node, ast.Num): # <number>
+                return node.n
+            elif isinstance(node, ast.BinOp): # <left> <operator> <right>
+                return operators[type(node.op)](eval_(node.left), eval_(node.right))
+            elif isinstance(node, ast.UnaryOp): # <operator> <operand> e.g., -1
+                return operators[type(node.op)](eval_(node.operand))
+            else:
+                raise TypeError(node)
+
+        return eval_(ast.parse(value, mode='eval').body)
+
+    def __iadd__(self, other):
+        if not isinstance(other, LinearExpression):
+            other = LinearExpression(other)
+
+        if self.is_int and other.is_int:
+            self.value += other.value
+            return self
+
+        if self.is_int:
+            self.to_add = other.to_add + self.value
+            self.value = other.value
+            self.is_int = False
+            return self
+
+        if other.is_int:
+            self.to_add += other.value
+            return self
+
+        self.value += " + " + other.value
+        self.to_add += other.to_add
+        return self
+
+    def __add__(self, other):
+        copy = LinearExpression(self.value)
+        copy.to_add = self.to_add
+        copy += other
+        return copy
+
+    def __radd__(self, other):
+        return self.__add__(other)
+
+    def __isub__(self, other):
+        if not isinstance(other, LinearExpression):
+            other = LinearExpression(other)
+
+        if self.is_int and other.is_int:
+            self.value -= other.value
+            return self
+
+        if self.is_int:
+            self.to_add = other.to_add - self.value
+            self.value = other.value
+            self.is_int = False
+            return self
+
+        if other.is_int:
+            self.to_add -= other.value
+            return self
+
+        self.value += " - " + other.value
+        self.to_add += other.to_add
+        return self
+
+    def __sub__(self, other):
+        copy = LinearExpression(self.value)
+        copy.to_add = self.to_add
+        copy -= other
+        return copy
+
+    def __rsub__(self, other):
+        return self.__sub__(other)
+
+    def __imul__(self, other):
+        if not isinstance(other, LinearExpression):
+            other = LinearExpression(other)
+
+        if self.is_int:
+            if other.is_int:
+                self.value *= other.value
+                return self
+
+            if self.value == 1:
+                self.value = other.value
+                self.to_add = other.to_add
+                self.is_int = other.is_int
+                return self
+
+        self.value = "( " + str(self) + " * " + str(other) + " )"
+        self.to_add = 0
+        self.is_int = False
+
+        return self
+
+    def __mul__(self, other):
+        copy = LinearExpression(self.value)
+        copy.to_add = self.to_add
+        copy *= other
+        return copy
+
+    def __rmul__(self, other):
+        return self.__mul__(other)
+
+    def __truediv__(self, other):
+        if not isinstance(other, LinearExpression):
+            other = LinearExpression(other)
+
+        if self.is_int and other.is_int:
+            return LinearExpression( self.value / other.value )
+
+        return LinearExpression( "( " + str(self) + " / " + str(other) + " )" )
+
+    def __floordiv__(self, other):
+        return self.__truediv__(other)
+
+    def __pow__(self, other):
+        if not isinstance(other, LinearExpression):
+            other = LinearExpression(other)
+
+        if self.is_int and other.is_int:
+            return LinearExpression( self.value ** other.value )
+
+        return LinearExpression( "( " + str(self) + " ** " + str(other) + " )" )
+
+    def __abs__(self):
+        if self.is_int:
+            return LinearExpression( abs(self.value) )
+
+        self_str = str(self)
+
+        return LinearExpression( "( (" + self_str + ">0) ? " + self_str + " : -" + self_str + " )" )
+
+    def __le__(self, other):
+        if not isinstance(other, LinearExpression):
+            other = LinearExpression(other)
+
+        if self.is_int and other.is_int:
+            return self.value <= other.value
+
+        raise ErrorMessage("Cannot compare non-integer types.")
+
+    def __lt__(self, other):
+        if not isinstance(other, LinearExpression):
+            other = LinearExpression(other)
+
+        if self.is_int and other.is_int:
+            return self.value < other.value
+
+        raise ErrorMessage("Cannot compare non-integer types.")
+
+    def __eq__(self, other):
+        if not isinstance(other, LinearExpression):
+            other = LinearExpression(other)
+
+        eq_value = self.value == other.value
+
+        if self.is_int and other.is_int:
+            return eq_value
+
+        return eq_value and (self.to_add == other.to_add)
+
+    def __ne__(self, other):
+        if not isinstance(other, LinearExpression):
+            other = LinearExpression(other)
+
+        ne_value = self.value != other.value
+
+        if self.is_int and other.is_int:
+            return ne_value
+
+        return ne_value or (self.to_add != other.to_add)
+
+    def __ge__(self, other):
+        if not isinstance(other, LinearExpression):
+            other = LinearExpression(other)
+
+        if self.is_int and other.is_int:
+            return self.value >= other.value
+
+        raise ErrorMessage("Cannot compare non-integer types.")
+
+    def __gt__(self, other):
+        if not isinstance(other, LinearExpression):
+            other = LinearExpression(other)
+
+        if self.is_int and other.is_int:
+            return self.value > other.value
+
+        raise ErrorMessage("Cannot compare non-integer types.")
+
+class Structure:
+    def __init__(self):
+        self.fields = []
+        self.size = 0
+
+class Enumeration:
+    def __init__(self):
+        self.fields = []
+        self.size = 32
+
 class ErrorMessage(BaseException):
     def __init__(self, s):
         BaseException.__init__(self, s)
-
 
 def readFile(fname):
     if os.path.isfile(fname):
@@ -52,7 +317,6 @@ def readFile(fname):
         logging.error("File '%s' does not exists" % fname)
         return ""
 
-
 def resultLine(tokens, sep=""):
     s = ""
     if isinstance(tokens, ParseResults):
@@ -61,7 +325,6 @@ def resultLine(tokens, sep=""):
     else:
         s += tokens
     return s
-
 
 class VerilogElaborator():
     def __init__(self, options, args, cnfgName):
@@ -81,6 +344,8 @@ class VerilogElaborator():
         self.__init_elaborate_callbacks()
 
         self.trace = True
+
+        self.types = {}
 
         self.config = cp.ConfigParser()
         self.scriptDir = os.path.abspath(os.path.dirname(__file__))
@@ -123,21 +388,34 @@ class VerilogElaborator():
                 logging.debug("Found elaborator for %s" % token)
 
     def getLeftRightHandSide(self, t, res=None):
-        if res == None:
-            res = {"left": set(), "right": set()}
-
         def _extractID(t, res=None):
             if res == None:
                 res = set()
             if isinstance(t, ParseResults):
-                name = str(t.getName()).lower()
-                if name == "subscridentifier":
-                    if not t[0] in self.current_module["nets"]:
-                        if not t[0] in self.current_module["params"] and t[0][0] != '`':
-                            pass
+                if t.getName() == "reg_reference":
+                    fullname = t.get("name")[0]
+                    netname, netfields = self.split_name(fullname)
+
+                    if not netname in self.current_module["nets"]:
+                        if netname[0] == '`':
+                            logging.debug("%s is a macro. Leaving it untouched." % fullname)
+
+                        elif fullname in self.current_module["params"]:
+                            logging.debug("%s is a parameter. Leaving it untouched." % fullname)
+
+                        elif self.__is_enum_element(fullname):
+                            logging.debug("%s is an enumeration element. Leaving it untouched." % fullname)
+
+                        elif netname in self.current_module["instances"]:
+                            logging.debug("%s is an instance name. Assuming %s is a hierarchical reference. Leaving it untouched." % (netname, fullname))
+
+                        else:
+                            logging.info("%s cannot be recognized as neither macro, parameter, enumeration element, nor hierarchical reference. Leaving it untouched." % fullname)
+
                         return res
-                    if not "dnt" in self.current_module["nets"][t[0]]:
-                        res.add(t[0])
+
+                    if not "dnt" in self.current_module["nets"][netname] or not self.current_module["nets"][netname]["dnt"]:
+                        res.add(netname)
                     _extractID(t[1], res=res)
 
                 else:
@@ -145,447 +423,495 @@ class VerilogElaborator():
                         res = _extractID(t[i], res=res)
             return res
 
-        if isinstance(t, ParseResults):
-            name = str(t.getName()).lower()
-            if len(t) == 0:
-                return res
-            if name in ("assgnmt", "nbassgnmt"):
-                if t[0].getName() == "subscrIdentifier":
-                    left_id = t[0][0]
-                    res["left"].add(left_id)
-                    res["right"].update(_extractID(t[0][1]))
-                else:
-                    logging.error("Unsupported syntax : concatenation on left hand side of the assignment (%s). " %
-                                  str(self.vf.format(t)))
-                    logging.error("Output may be incorrect.")
-                res["right"].update(_extractID(t[-1]))
-            elif name in ("regdecl"):
-                for tt in t[3]:
-                    left_id = tt[0]
-                    res["left"].add(left_id)
-            elif name in ("netdecl1"):
-                for tt in t[4]:
-                    left_id = tt[0]
-                    res["left"].add(left_id)
-            elif name == "subscridentifier":
-                if t[0] in self.current_module["nets"]:
-                    res["right"].add(t[0])
-                    res = self.getLeftRightHandSide(t[1], res=res)
-                else:
-                    pass
+        # Initialize if needed
+        if res == None:
+            res = {"left": set(), "right": set()}
+
+        # Return empty results if not a ParseResults instance
+        if not isinstance(t, ParseResults):
+            return res
+
+        # Return empty results if there are no tokens
+        if len(t) == 0:
+            return res
+
+        name = str(t.getName()).lower()
+
+        # Assignments
+        if name in ("assignment", "nbassignment"):
+            lvalue = t.get("lvalue")[0]
+            if lvalue.getName() == "reg_reference":
+                res["left"].add(lvalue.get("name")[0])
+                res["right"].update(_extractID(t.get("expr@rvalue")))
             else:
-                for i in range(len(t)):
-                    res = self.getLeftRightHandSide(t[i], res=res)
+                logging.error("Unsupported syntax : %s on left hand side of the assignment (%s). " % (lvalue.getName(), str(self.vf.format(t))))
+                logging.error("Output may be incorrect.")
+
+        # Register declaration
+        elif name in ("netdecl"):
+            for tt in t.get("identifiers"):
+                res["left"].add(tt.get("name")[0])
+
+        # Register declaration w/ assignment
+        elif name in ("netdeclwassign"):
+            for tt in t.get("assignments"):
+                lvalue = tt.get("lvalue")[0]
+                if lvalue.getName() == "reg_reference":
+                    res["left"].add(lvalue.get("name")[0])
+                    res["right"].update(_extractID(tt.get("expr@rvalue")))
+
+        # Register reference
+        elif name == "reg_reference":
+            if t.get("name")[0] in self.current_module["nets"]:
+                res["right"].add(t.get("name")[0])
+                res = self.getLeftRightHandSide(t.get("range_or_field"), res=res)
+            else:
+                pass
+
+        # All else
+        else:
+            for i in range(len(t)):
+                res = self.getLeftRightHandSide(t[i], res=res)
 
         return res
 
     def _elaborate_integerDecl(self, tokens):
         _atrs = ""
         _range = ""
-        _len = "1"
+        _len = LinearExpression(1)
 
         details = ""
 
         for reg in tokens[-1]:
             name = reg[0]
             if not name in self.current_module["nets"]:
-                self.current_module["nets"][name] = {"attributes": _atrs, "range": _range, "len": _len,  "type": "int"}
+                self.current_module["nets"][name] = {"attributes": _atrs, "packed_ranges": [], "unpacked_ranges": [],  "type": "int", "is_custom_type" : False, "dnt" : False}
+                logging.debug("integerDecl: Adding net: %s" % self.current_module["nets"][name])
 
-    def _elaborate_regdecl(self, tokens):
-        _atrs = self.vf.format(tokens[1])
-        _range = self.vf.format(tokens[2])
-        _len = self.__getLenStr(tokens[2])
-        _from = self.__getFromStr(tokens[2])
-        _to = self.__getToStr(tokens[2])
+    def __enumdecl(self, tokens):
+        fields = tokens.get("fields")
+        res = Enumeration()
 
-        if _len != "1":
-            details = "(range:%s len:%s)" % (_range, _len)
+        # Size
+        res.size = LinearExpression(1)
+        _type = tokens.get("type")
+
+        packed_ranges = self.__elaborate_ranges(_type.get("packed_ranges"))
+        for prange in packed_ranges:
+            res.size *= prange["len"]
+
+        for field in fields:
+            res.fields.append(field.get("name")[0])
+
+        return res
+
+    def __structdecl(self, tokens):
+        fields = tokens.get("fields")
+
+        res = Structure()
+
+        res.fields = {}
+        res.size = LinearExpression(0)
+        for field in fields:
+            _atrs = ""
+            if "attrs" in field:
+                _atrs = field.get("attrs")
+
+            packed_ranges = []
+            _type = None
+            if "standard_type" in field:
+                _type = field.get("standard_type")[0]
+                packed_ranges = self.__elaborate_ranges(field.get("packed_ranges"))
+            else:
+                _type = field.get("custom_type")[0]
+
+                _types = self.__get_types()
+                if _type not in _types:
+                    raise ErrorMessage("Unknown net type `%s`. Available types: `%s`. Cannot proceed!" % (_type, ", ".join(sorted(_types.keys()))))
+
+                _len = _types[_type].size
+                _from = _len - 1
+                _range = "[%s:0]" % _len
+
+                packed_ranges = [{
+                    "range" : _range,
+                    "len"   : _len,
+                    "from"  : _from,
+                    "to"    : LinearExpression(0)
+                }] + self.__elaborate_ranges(field.get("packed_ranges"))
+                custom = True
+
+            size = LinearExpression(1)
+            for prange in packed_ranges:
+                size *= prange["len"]
+
+            for reg in field.get("identifiers"):
+                res.fields[reg.get("name")[0]] = {
+                    "atrs": _atrs,
+                    "type": field[0],
+                    "packed_ranges" : packed_ranges,
+                    "unpacked_ranges" : self.__elaborate_ranges(reg.get("unpacked_ranges")),
+                    "size" : size
+                }
+
+                res.size += size
+
+        return res
+
+    def _elaborate_standalonedelay(self, tokens):
+        self._elaborate_delaySpec(tokens)
+
+    def _elaborate_delaySpec(self, tokens):
+        tocheck = []
+        if "alphanum" in tokens[1]:
+            if tokens[1].get("alphanum").startswith("`"):
+                return
+
+            tocheck.append(tokens[1].get("alphanum"))
+        elif "expr" in tokens[1]:
+            res = self.getLeftRightHandSide(tokens[1])
+            tocheck = res["right"]
         else:
-            details = ""
+            return
 
-        for reg in tokens[-1]:
-            name = reg[0]
-            _array_range = ""
-            _array_len = ""
-            _array_from = ""
-            _array_to = ""
-            if len(reg[1]):
-                # this part decodes declarations using range: name [N:M]
-                arrayDec = reg[1]
-                _array_range = self.vf.format(arrayDec)
-                _array_len = self.__getArrayLenStr(arrayDec)
-                _array_from = self.__getArrayFrom(arrayDec)
-                _array_to = self.__getArrayTo(arrayDec)
-            elif len(reg[2]):
-                # this part decodes declarations using size: name [M]
-                _array_len = self.vf.format(reg[2][1])
-                _array_from = 0
-                _array_to = "%s - 1" % (_array_len)
-                _array_range = "[ %s : %s ]" % (_array_from, _array_to)
-            if not name in self.current_module["nets"]:
-                self.current_module["nets"][name] = {"attributes": _atrs,
-                                                     "range": _range,
-                                                     "len": _len,
-                                                     "from": _from,
-                                                     "to": _to,
-                                                     "type": "reg",
-                                                     "array_range": _array_range,
-                                                     "array_len": _array_len,
-                                                     "array_from": _array_from,
-                                                     "array_to": _array_to
-                                                     }
+        for symbol in tocheck:
+            if symbol in self.current_module["params"]:
+                continue
+
+            if symbol in self.current_module["nets"]:
+                if not symbol in self.current_module["constraints"]:
+                    logging.warning("Variable %s is in a delay expression. Marking it as do_not_triplicate." % symbol)
+                    self.current_module["constraints"][symbol] = False
+                elif self.current_module["constraints"][symbol]:
+                    logging.warning("Variable %s is in a delay expression, but is to be triplicated! This is not supported." % symbol)
+            else:
+                logging.warning("Delay expression %s references unknown symbol %s." % (tokens[1], symbol))
+
+    def _elaborate_enumdecl(self, tokens):
+        self.current_module["types"][tokens.get("id")[0]] = self.__enumdecl(tokens)
+
+    def _elaborate_structdecl(self, tokens):
+        self.current_module["types"][tokens.get("id")[0]] = self.__structdecl(tokens)
+
+    def __get_types(self, name=None):
+        _types = None
+        if hasattr(self, "current_module"):
+            _types = self.current_module["types"]
+        else:
+            _types = self.types
+
+        return _types
+
+    def __is_custom_type(self, name):
+        return name in self.__get_types()
+
+    def _elaborate_netdecl(self, tokens):
+        _atrs = ""
+        if "attrs" in tokens:
+            _atrs = tokens.get("attrs")
+
+        _type = "wire"
+        custom = False
+        if "standard_type" in tokens:
+            _type = tokens.get("standard_type")[0]
+        elif "custom_type" in tokens:
+            _type = tokens.get("custom_type")[0]
+
+            if not self.__is_custom_type(_type):
+                raise ErrorMessage("Unknown net type `%s`. Available types: `%s`. Cannot proceed!" % (_type, ", ".join(sorted(list(self.current_module["types"].keys())))))
+
+            custom = True
+
+        packed_ranges = self.__elaborate_ranges(tokens.get("packed_ranges"))
+
+        for identifier in tokens.get("identifiers"):
+            name = identifier.get("name")[0]
+
+            if name in self.current_module["nets"]:
+                logging.debug("Detected redefinition of net: %s" % name)
+                logging.debug("Please note that TMRG doesn't distinguish redefinitions in `ifdef constructs, nor treats inline net assignments as different namespaces. Thus, this might be legal.")
+                continue
+            else:
+                enum_name = self.__is_enum_element(name)
+
+                if enum_name:
+                    logging.error("Symbol %s is already an element of enumeration %s." % (name, enum_name))
+
+            self.current_module["nets"][name] = {
+                "attributes": _atrs,
+                "type": str(_type),
+                "packed_ranges" : packed_ranges,
+                "unpacked_ranges" : self.__elaborate_ranges(identifier.get("unpacked_ranges")),
+                "is_custom_type" : custom,
+                "dnt" : False
+            }
 
     def _elaborate_moduleinstantiation(self, tokens):
-        identifier = tokens[0]
-        instance = tokens[2][0][0][0]
+        identifier = tokens.get("moduleName")[0]
+        instances = [i[0][0] for i in tokens.get("moduleInstances")]
         _range = ""
         _len = "1"
-        self.current_module["instances"][instance] = {"instance": identifier, "range": _range, "len": _len}
+
+        for inst in instances:
+            self.current_module["instances"][inst] = {"instance": identifier, "range": _range, "len": _len}
+
+    def _elaborate_reg_reference(self, tokens):
+        # Check for errors
+        netname = tokens.get("name")[0]
+        if netname not in self.current_module["nets"]:
+            return
+
+        field_parsed = False
+        for field in tokens.get("range_or_field"):
+            # We're only checking that fields exist here
+            if field.getName() != "field":
+                continue
+
+            if field_parsed:
+                raise ErrorMessage("Nested fields are not supported yet.")
+
+            field_parsed = True
+
+            _type = self.current_module["nets"][netname]["type"]
+            if _type not in self.current_module["types"] or not isinstance(self.current_module["types"][_types], Structure):
+                raise ErrorMessage("Trying to access field %s of %s, which is not a struct" % (field, netname))
+
+            fields = self.current_module["types"][_type].fields
+
+            if field not in fields:
+                raise ErrorMessage("Field %s is not a field of struct %s. Available fields are: %s" % (field, netname, fields))
 
     def _elaborate_always(self, tokens):
         for t in tokens[1:]:
             self._elaborate(t)
 
-    def _elaborate_input(self, tokens):
-        _dir = tokens[0]
-        _atrs = self.vf.format(tokens[2])
-        _range = self.vf.format(tokens[3])
-        _len = self.__getLenStr(tokens[3])
-        _array_range = ""
-        _array_len = ""
-        _array_from = ""
-        _array_to = ""
-        if len(tokens) == 7 and len(tokens[6]):
-            # this part decodes declarations using size: name [M]
-            _array_len = self.vf.format(tokens[6][0])
-            _array_from = 0
-            _array_to = "%s - 1" % (_array_len)
-            _array_range = "[ %s : %s ]" % (_array_from, _array_to)
-        elif len(tokens) >= 6 and len(tokens[5]):
-            # this part decodes declarations using range: name [N:M]
-            _array_from = self.vf.format(tokens[5][0])
-            _array_to = self.vf.format(tokens[5][1])
-            _array_len = self.__getLenStr(tokens[5])
-            _array_range = "[ %s : %s ]" % (_array_from, _array_to)
+    def __elaborate_ranges(self, tokens):
+        ranges = []
 
-        if _len != "1":
-            details = "(range:%s len:%s)" % (_range, _len)
-        else:
-            details = ""
+        if not tokens:
+            return []
 
-        for name in tokens[4]:
-            self.lastANSIPort = {}
-            self.lastANSIPort["io"] = {"attributes": _atrs,
-                                       "range": _range,
-                                       "len": _len,
-                                       "type": "input",
-                                       "array_len": _array_len,
-                                       "array_range": _array_range,
-                                       "array_from": _array_from,
-                                       "array_to": _array_to
-                                      }
-            self.lastANSIPort["net"] = {"attributes": _atrs,
-                                        "range": _range,
-                                        "len": _len,
-                                        "type": "wire",
-                                        "array_len": _array_len,
-                                        "array_range": _array_range,
-                                        "array_from": _array_from,
-                                        "array_to": _array_to}
+        for r in tokens:
+            if r.getName() == "range":
+                _dir  = r.get("dir")[0] ;# First character out of ": -: +:" is ": - +"
+                _from = LinearExpression(self.vf.format(r.get("expr@from")))
+                _to   = LinearExpression(self.vf.format(r.get("expr@to")))
 
-            if not name in self.current_module["nets"]:
-                self.current_module["io"][name] = {"attributes": _atrs,
-                                                   "range": _range,
-                                                   "len": _len,
-                                                   "type": "input",
-                                                   "array_len": _array_len,
-                                                   "array_range": _array_range,
-                                                   "array_from": _array_from,
-                                                   "array_to": _array_to
-                                                  }
-            if not name in self.current_module["nets"]:
-                self.current_module["nets"][name] = {"attributes": _atrs,
-                                                     "range": _range,
-                                                     "len": _len,
-                                                     "type": "wire",
-                                                     "array_len": _array_len,
-                                                     "array_range": _array_range,
-                                                     "array_from": _array_from,
-                                                     "array_to": _array_to}
+                if _dir != ":":
+                    _len = _to_int+1
+                    _range = "[%s %s %s]" % (_from, r.get("dir"), _to)
+                else:
+                    _len = abs(_from - _to) + 1
+                    _range = "[%s : %s]" % (_from, _to)
 
-    def _elaborate_inout(self, tokens):
-        # ! TODO ! Fixme ! quick fix, copied from _elaborate_input without rethinkign all the problems it created!
-        # tokens=tokens[0]
-        _dir = tokens[0]
-        _atrs = self.vf.format(tokens[2])
-        _range = self.vf.format(tokens[3])
-        _len = self.__getLenStr(tokens[3])
-        _array_range = ""
-        _array_len = ""
-        _array_from = ""
-        _array_to = ""
-        if len(tokens) == 7 and len(tokens[6]):
-            # this part decodes declarations using size: name [M]
-            _array_len = self.vf.format(tokens[6][0])
-            _array_from = 0
-            _array_to = "%s - 1" % (_array_len)
-            _array_range = "[ %s : %s ]" % (_array_from, _array_to)
-        elif len(tokens) >= 6 and len(tokens[5]):
-            # this part decodes declarations using range: name [N:M]
-            _array_from = self.vf.format(tokens[5][0])
-            _array_to = self.vf.format(tokens[5][1])
-            _array_len = self.__getLenStr(tokens[5])
-            _array_range = "[ %s : %s ]" % (_array_from, _array_to)
-        if _len != "1":
-            details = "(range:%s len:%s)" % (_range, _len)
-        else:
-            details = ""
+                ranges.append({
+                    "range" : _range,
+                    "len"   : _len,
+                    "from"  : _from,
+                    "to"    : _to
+                })
+            elif r.getName() == "size":
+                _len = LinearExpression(self.vf.format(r[0]))
+                _from = 0
+                _to = _len - 1
+                _range = "[%s : %s]" % (_from, _to)
 
-        for name in tokens[4]:
-            self.lastANSIPort = {}
-            self.lastANSIPort["io"] = {"attributes": _atrs,
-                                       "range": _range,
-                                       "len": _len,
-                                       "type": "input",
-                                       "array_len": _array_len,
-                                       "array_range": _array_range,
-                                       "array_from": _array_from,
-                                       "array_to": _array_to,
-                                      }
-            self.lastANSIPort["net"] = {"attributes": _atrs,
-                                        "range": _range,
-                                        "len": _len,
-                                        "type": "wire",
-                                        "array_len": _array_len,
-                                        "array_range": _array_range,
-                                        "array_from": _array_from,
-                                        "array_to": _array_to}
+                ranges.append({
+                    "range" : _range,
+                    "len"   : _len,
+                    "from"  : _from,
+                    "to"    : _to
+                })
 
-            if not name in self.current_module["nets"]:
-                self.current_module["io"][name] = {"attributes": _atrs,
-                                                   "range": _range,
-                                                   "len": _len,
-                                                   "type": "inout",
-                                                   "array_len": _array_len,
-                                                   "array_range": _array_range,
-                                                   "array_from": _array_from,
-                                                   "array_to": _array_to,
-                                                  }
-            if not name in self.current_module["nets"]:
-                self.current_module["nets"][name] = {"attributes": _atrs,
-                                                     "range": _range,
-                                                     "len": _len,
-                                                     "type": "wire",
-                                                     "array_len": _array_len,
-                                                     "array_range": _array_range,
-                                                     "array_from": _array_from,
-                                                     "array_to": _array_to}
-
-
-    def _elaborate_inputhdr(self, tokens):
-        if self.current_module["portMode"] == "non-ANSI":
-            self.current_module["portMode"] = "ANSI"
-            logging.info("Port mode : ANSI")
-        self._elaborate_input(tokens)
-
-    def _elaborate_inouthdr(self, tokens):
-        if self.current_module["portMode"] == "non-ANSI":
-            self.current_module["portMode"] = "ANSI"
-            logging.info("Port mode : ANSI")
-
-        self._elaborate_inout(tokens)
-
-    def _elaborate_port(self, tokens):
-        if self.current_module["portMode"] == "ANSI":
-            name = tokens[0][0]
-            if not name in self.current_module["nets"]:
-                self.current_module["io"][name] = copy.deepcopy(self.lastANSIPort["io"])
-            if not name in self.current_module["nets"]:
-                self.current_module["nets"][name] = copy.deepcopy(self.lastANSIPort["net"])
-
-    def _elaborate_output(self, tokens):
-        _dir = tokens[0]
-        _atrs = self.vf.format(tokens[2])
-        _array_range = ""
-        _array_len = ""
-        _array_from = ""
-        _array_to = ""
-        _range = self.vf.format(tokens[3])
-        _len = self.__getLenStr(tokens[3])
-        if len(tokens) == 7 and len(tokens[6]):
-            # this part decodes declarations using size: name [M]
-            _array_len = self.vf.format(tokens[6][0])
-            _array_from = 0
-            _array_to = "%s - 1" % (_array_len)
-            _array_range = "[ %s : %s ]" % (_array_from, _array_to)
-        elif len(tokens) >= 6 and len(tokens[5]):
-            # this part decodes declarations using range: name [N:M]
-            _array_from = self.vf.format(tokens[5][0])
-            _array_to = self.vf.format(tokens[5][1])
-            _array_len = self.__getLenStr(tokens[5])
-            _array_range = "[ %s : %s ]" % (_array_from, _array_to)
-        if _len != "1":
-            details = "(range:%s len:%s)" % (_range, _len)
-        else:
-            details = ""
-
-        for name in tokens[4]:
-            self.lastANSIPort = {}
-            self.lastANSIPort["io"] = {"attributes": _atrs,
-                                       "range": _range,
-                                       "len": _len,
-                                       "type": "output",
-                                       "array_len": _array_len,
-                                       "array_range": _array_range,
-                                       "array_from": _array_from,
-                                       "array_to": _array_to,
-                                      }
-            self.lastANSIPort["net"] = {"attributes": _atrs,
-                                        "range": _range,
-                                        "len": _len,
-                                        "type": "wire",
-                                        "array_len": _array_len,
-                                        "array_range": _array_range,
-                                        "array_from": _array_from,
-                                        "array_to": _array_to}
-
-            if not name in self.current_module["nets"]:
-                self.current_module["io"][name] = {"attributes": _atrs,
-                                                   "range": _range,
-                                                   "len": _len,
-                                                   "type": "output",
-                                                   "array_len": _array_len,
-                                                   "array_range": _array_range,
-                                                   "array_from": _array_from,
-                                                   "array_to": _array_to,
-                                                  }
-            if not name in self.current_module["nets"]:
-                self.current_module["nets"][name] = {"attributes": _atrs,
-                                                     "range": _range,
-                                                     "len": _len, "type": "wire",
-                                                     "array_len": _array_len,
-                                                     "array_range": _array_range,
-                                                     "array_from": _array_from,
-                                                     "array_to": _array_to}
-            # if not name in  self.current_module["nets"]:
-            #    self.current_module["nets"][name]={"attributes":_atrs,"range":_range, "len":_len,"type":"wire"}
-
-    def _elaborate_outputhdr(self, tokens):
-        if self.current_module["portMode"] == "non-ANSI":
-            self.current_module["portMode"] = "ANSI"
-            logging.info("Port mode : ANSI")
-
-        self._elaborate_output(tokens)
-
-    def _elaborate_netdecl1(self, tokens):
-        _atrs = self.vf.format(tokens[1])
-        _range = self.vf.format(tokens[2])
-        _len = self.__getLenStr(tokens[2])
-        _from = self.__getFromStr(tokens[2])
-        _to = self.__getToStr(tokens[2])
-        type = tokens[0]
-        for net in tokens[4]:
-            name = net[0]
-            _array_range = ""
-            _array_len = ""
-            _array_from = ""
-            _array_to = ""
-            if len(net) > 1:
-                arrayDec = net[1]
-                _array_range = self.vf.format(arrayDec)
-                _array_len = self.__getArrayLenStr(arrayDec)
-                _array_from = self.__getArrayFrom(arrayDec)
-                _array_to = self.__getArrayTo(arrayDec)
-            self.current_module["nets"][name] = {"attributes": _atrs,
-                                                 "range": _range,
-                                                 "len": _len,
-                                                 "from": _from,
-                                                 "to": _to,
-                                                 "type": type,
-                                                 "array_range": _array_range,
-                                                 "array_len": _array_len,
-                                                 "array_from": _array_from,
-                                                 "array_to": _array_to}
-            if _len != "1":
-                details = "(range:%s len:%s)" % (_range, _len)
             else:
-                details = ""
+                raise ErrorMessage("Unknown range type: %s" % r.getName())
 
-    def _elaborate_assgnmt_with_declaration(self, tokens):
-        type = tokens[0]
-        name = tokens[1][0]
+        return ranges
+
+    def __elaborate_generic_port(self, tokens):
+        _identifiers = None
         _atrs = ""
-        _range = ""
-        _from = ""
-        _array_range = ""
-        _array_len = ""
-        _array_from = ""
-        _array_to = ""
-        _len = ""
-        _to = ""
-        if type!="genvar":
-            self.current_module["nets"][name] = {"attributes": _atrs,
-                                                 "range": _range,
-                                                 "len": _len,
-                                                 "from": _from,
-                                                 "to": _to,
-                                                 "type": type,
-                                                 "array_range": _array_range,
-                                                 "array_len": _array_len,
-                                                 "array_from": _array_from,
-                                                 "array_to": _array_to}
+        _type = "wire"
+        is_custom = False
+        key = "untyped"
 
-    def _elaborate_localparamdecl(self, tokens):
-        _range = self.vf.format(tokens[1])
-        _len = self.__getLenStr(tokens[1])
-        _from = self.__getFromStr(tokens[1])
-        _to = self.__getToStr(tokens[1])
-        for param in tokens[4]:
-            pname = param[0][0]
-            pval = self.vf.format(param[0][1:])
+        if "typed" in tokens:
+            typed = tokens.get("typed")
+            if "standard_type" in typed:
+                _type = typed.get("standard_type")[0]
+            elif "custom_type" in typed:
+                _type = typed.get("custom_type")[0]
+                is_custom = True
+
+            key = "typed"
+
+        if "attrs" in tokens.get(key):
+            _atrs  = self.vf.format(tokens.get(key).get("attrs"))
+
+        _identifiers = tokens.get(key).get("identifiers")
+        packed_ranges = self.__elaborate_ranges(tokens.get(key).get("packed_ranges"))
+
+        details = ""
+
+        for identifier in _identifiers:
+            name = identifier.get("name")[0]
+
+            self.lastANSIPort = {
+                "io" : {
+                    "attributes": _atrs,
+                    "packed_ranges" : packed_ranges,
+                    "unpacked_ranges" : self.__elaborate_ranges(identifier.get("unpacked_ranges")),
+                    "type": tokens.get("dir")
+                },
+                "net" : {
+                    "attributes": _atrs,
+                    "type": _type,
+                    "is_custom_type": is_custom,
+                    "packed_ranges" : packed_ranges,
+                    "unpacked_ranges" : self.__elaborate_ranges(identifier.get("unpacked_ranges"))
+                }
+            }
+
+            if not name in self.current_module["io"]:
+                self.current_module["io"][name] = self.lastANSIPort["io"]
+
+            if not name in self.current_module["nets"]:
+                self.current_module["nets"][name] = self.lastANSIPort["net"]
+                logging.debug("generic_port: Adding net %s: %s" % (name, self.current_module["nets"][name]))
+
+    def _elaborate_porthdr(self, tokens):
+        if self.current_module["portMode"] == "non-ANSI":
+            self.current_module["portMode"] = "ANSI"
+            logging.info("Port mode : ANSI")
+
+        self.__elaborate_generic_port(tokens)
+
+    def _elaborate_portbody(self, tokens):
+        self.__elaborate_generic_port(tokens)
+
+    def _elaborate_portnotansi(self, tokens):
+        if not self.current_module["portMode"] == "ANSI":
+            return
+
+        # Net declaration is only performed when ports are in ANSI mode.
+        # Otherwise they are declared later in the module mody.
+
+        name = tokens.get("identifier").get("name")[0]
+
+        if not name in self.current_module["nets"]:
+            self.current_module["io"][name] = copy.deepcopy(self.lastANSIPort["io"])
+
+        if not name in self.current_module["nets"]:
+            self.current_module["nets"][name] = copy.deepcopy(self.lastANSIPort["net"])
+            logging.debug("port: Adding net: %s" % self.current_module["nets"][name])
+
+    def _elaborate_portnotansilist(self, tokens):
+        if not self.current_module["portMode"] == "ANSI":
+            return
+
+        for i in tokens:
+            self._elaborate(i)
+
+    def _elaborate_assignment_with_declaration(self, tokens):
+        type = tokens.get("type") if "type" in tokens.keys() else "wire"
+        if type != "genvar":
+            name = self.vf.format(tokens.get("name")[0])
+            self.current_module["nets"][name] = {
+                "attributes": "",
+                "type": type,
+                "packed_ranges": [],
+                "unpacked_ranges": [],
+                "dnt" : False
+            }
+            logging.debug("assignment_with_declaration: Adding net: %s" % self.current_module["nets"][name])
+
+    def _elaborate_localparamdecl(self, tokens, type="localparam"):
+        _range = ""
+        _len   = ""
+        if "range" in tokens:
+            _range = self.vf.format(tokens.get("range"))
+            _len = self.__getLenStr(tokens.get("range"))
+
+        for param in tokens.get("params"):
+            pname = param.get("name")[0]
+            pval = self.vf.format(param.get("expr@value"))
             logging.debug("Parameter %s = %s" % (pname, pval))
-            self.current_module["params"][pname] = {"value": pval, "range": _range, "len": _len, "type": "localparam"}
+            self.current_module["params"][pname] = {"value": pval, "range": _range, "len": _len, "type": type}
 
     def _elaborate_paramdecl(self, tokens):
-        _range = self.vf.format(tokens[1])
-        _len = self.__getLenStr(tokens[1])
-        for param in tokens[4]:
-            pname = param[0][0]
-            pval = self.vf.format(param[0][1:])
-            logging.debug("Parameter %s = %s" % (pname, pval))
-            self.current_module["params"][pname] = {"value": pval, "range": _range, "len": _len, "type": "param"}
+        self._elaborate_localparamdecl(tokens, type="param")
 
-    def _elaborate_netdecl3(self, tokens):
-        _atrs = self.vf.format(tokens[1])
-        _range = self.vf.format(tokens[3])
-        _len = self.__getLenStr(tokens[3])
-        _from = self.__getFromStr(tokens[3])
-        _to = self.__getToStr(tokens[3])
+    def __get_enum_elements(self):
+        flattened = []
 
-        for assgmng in tokens[5]:
-            ids = self.getLeftRightHandSide(assgmng)
-            name = assgmng[0][0]
+        [flattened.extend(i) for i in self.__get_types() if isinstance(i, Enumeration)]
+        return flattened
+
+    def __is_enum_element(self, name):
+        _types = self.__get_types()
+
+        for t in _types:
+            if not isinstance(_types[t], Enumeration):
+                continue
+
+            if name in _types[t].fields:
+                return t
+
+        return False
+
+    def _elaborate_netDeclWAssign(self, tokens):
+        _atrs = ""
+        if "attrs" in tokens:
+            _atrs = tokens.get("attrs")
+
+        _type = "wire"
+        custom = False
+        if "standard_type" in tokens:
+            _type = tokens.get("standard_type")[0]
+        elif "custom_type" in tokens:
+            _type = tokens.get("custom_type")[0]
+            custom = True
+
+        packed_ranges = self.__elaborate_ranges(tokens.get("packed_ranges"))
+
+        for assignment in tokens.get("assignments"):
+            name = self.vf.format(assignment.get("lvalue")[0])
+
+            if name in self.current_module["nets"]:
+                logging.debug("Detected redefinition of net: %s" % name)
+                logging.debug("Please note that TMRG doesn't distinguish redefinitions in `ifdef constructs, nor treats inline net assignments as different namespaces. Thus, this might be legal.")
+                continue
+            else:
+                enum_name = self.__is_enum_element(name)
+
+                if enum_name:
+                    logging.error("Symbol %s is already an element of enumeration %s." % (name, enum_name))
+
+            ids = self.getLeftRightHandSide(assignment)
+            unpacked = []
+            if assignment.get("lvalue")[0].getName() == "reg_reference":
+                range_or_field = assignment.get("lvalue")[0].get("range_or_field")
+                if range_or_field:
+                    logging.warning("Unpacked net declaration with assignment is not supported. TMR may malfunction.")
+
+            # Check if this is a fanin net.
             dnt = False
-            if len(ids["right"]) != 0:
+            if len(ids["right"]) == 1:
                 idRight = ids["right"].pop()
                 for ex in self.EXT:
                     if name == idRight+ex:
+                        logging.debug("Net %s is a fanin of %s. Marking it as don't touch." % (name, idRight))
                         dnt = True
-            if not name in self.current_module["nets"]:
-                self.current_module["nets"][name] = {"attributes": _atrs,
-                                                     "range": _range,
-                                                     "len": _len,
-                                                     "from": _from,
-                                                     "to": _to,
-                                                     'type': 'wire',
-                                                     "array_range": "",
-                                                     "array_len": "",
-                                                     "array_from": "",
-                                                     "array_to": ""
-                                                     }
-                if dnt:
-                    self.current_module["nets"][name]["dnt"] = True
-                    logging.debug("Net %s will not be touched!" % name)
+                        break
+
+            self.current_module["nets"][name] = {
+                    "attributes": _atrs,
+                    "packed_ranges" : packed_ranges,
+                    "type": _type,
+                    "unpacked_ranges" : unpacked,
+                    "is_custom_type"  : custom,
+                    "dnt"             : dnt
+                }
 
     def _elaborate_directive_default(self, tokens):
         tmr = False
@@ -602,10 +928,10 @@ class VerilogElaborator():
             self.current_module["constraints"][net] = True
 
     def _elaborate_directive_do_not_touch(self, tokens):
-        if len(tokens) == 1:
+        if len(tokens) == 0:
             self.current_module["constraints"]["dnt"] = True
         else:
-            self.current_module["constraints"]["dntinst"] = tokens[1:]
+            self.current_module["constraints"]["dntinst"] = tokens
 
     def _elaborate_directive_slicing(self, tokens):
         self.current_module["constraints"]["slicing"] = True
@@ -647,18 +973,24 @@ class VerilogElaborator():
         :param tokens: tokens to be parsed
         :return:
         """
-        if isinstance(tokens, ParseResults):
-            name = str(tokens.getName()).lower()
-            if len(tokens) == 0:
-                return
-            logging.debug("[%-20s] len:%2d  str:'%s' >" % (name, len(tokens), str(tokens)[:80]))
-            if name in self.elaborator:
-                self.elaborator[name](tokens)
-            else:
-                logging.debug("No elaborator for %s" % name)
-                if len(tokens):
-                    for t in tokens:
-                        self._elaborate(t)
+        if not isinstance(tokens, ParseResults):
+            if not isinstance(tokens, str):
+                logging.debug("Unable to elaborate tokens of type %s: %s" % (str(type(tokens)), tokens))
+            return
+
+        name = str(tokens.getName()).lower()
+        offset = name.find("@")
+        if offset != -1:
+            name = name[0:offset]
+
+        logging.debug("[%-20s] len:%2d  str:'%s' >" % (name, len(tokens), str(tokens)[:80]))
+        if name in self.elaborator:
+            self.elaborator[name](tokens)
+        else:
+            logging.debug("No elaborator for %s" % name)
+            if len(tokens):
+                for t in tokens:
+                    self._elaborate(t)
 
     def exc(self):
         exc_type, exc_value, exc_traceback = sys.exc_info()
@@ -686,7 +1018,7 @@ class VerilogElaborator():
         if self.options.generateBugReport:
             bn = os.path.basename(fname)
             fcopy = os.path.join(self.options.bugReportDir, bn)
-            logging.debug("Coping source file from '%s' to '%s'" % (fname, fcopy))
+            logging.debug("Copying source file from '%s' to '%s'" % (fname, fcopy))
             shutil.copyfile(fname, fcopy)
         tokens = self.vp.parseFile(fname)
         if self.options.stats:
@@ -697,10 +1029,41 @@ class VerilogElaborator():
         self.files[fname] = tokens
 
     def addLibFile(self, fname):
+        try:
+            f_raw = open(fname, "rb")
+        except Exception as e:
+            raise e
+
+        basename = os.path.basename(fname)
+        lib_hash = hashlib.md5(f_raw.read()).hexdigest()
+
+        if os.path.exists(fname+".x"):
+            f_cmp = open(fname+".x", "rb")
+
+            try:
+                tmp = pickle.load(f_cmp)
+            except: #pickle.UnpicklingError
+                f_cmp.close()
+                logging.info("Unable to unpickle from compiled library `%s`. Reading from source" % basename)
+            else:
+                try:
+                    key = list(tmp.keys())[0]
+                except:
+                    logging.info("Library `%s` is malformed. Reading from source" % basename)
+                else:
+                    if key != lib_hash:
+                        logging.info("Library checksum check failed for `%s`. Expected %s, got %s. Reading from source" % (basename, lib_hash, key))
+                    else:
+                        logging.info("Read pre-compiled library `%s`" % basename)
+                        self.libs[fname] = tmp[key]
+                        return
+        else:
+            logging.info("Library `%s` has not been compiled. Reading from source" % basename)
+
         if self.options.generateBugReport:
             bn = os.path.basename(fname)
             fcopy = os.path.join(self.options.bugReportDir, bn)
-            logging.debug("Coping library file from '%s' to '%s'" % (fname, fcopy))
+            logging.debug("Copying library file from '%s' to '%s'" % (fname, fcopy))
             shutil.copyfile(fname, fcopy)
         tokens = self.vp.parseFile(fname)
         if self.options.stats:
@@ -710,25 +1073,22 @@ class VerilogElaborator():
             self.statsFilesParsed += 1
         self.libs[fname] = tokens
 
+        try:
+            f_cmp = open(fname+".x", "wb")
+        except:
+            logging.info("Cannot compile library %s. Cannot open file for writing" % basename)
+        else:
+            pickle.dump({lib_hash : tokens}, f_cmp)
+            f_cmp.close()
+
     def __getLenStr(self, toks):
-        rangeLen = "1"
-        if len(toks) < 2:
-            return rangeLen
-        left = self.vf.format(toks[-2])
-        right = self.vf.format(toks[-1])
-        onlyInt = "abs((%s) - (%s))" % (left, right)
-        try:
-            onlyIntEval = eval(onlyInt)
-            return "%d" % (onlyIntEval+1)
-        except:
-            pass
-        rangeLen = "((%s) > (%s)) ? ((%s) - (%s) + 1) : ((%s) - (%s) + 1) " % (left, right, left, right, right, left)
-        try:
-            rangeInt = eval(rangeLen)
-            rangeLen = "%d" % rangeInt
-        except:
-            pass
-        return rangeLen
+        if not toks or len(toks) < 2:
+            return "1"
+
+        _from = LinearExpression(self.vf.format(toks[-2]))
+        _to   = LinearExpression(self.vf.format(toks[-1]))
+
+        return abs(_from - _to) + 1
 
     def __getFromStr(self, toks):
         fromStr = ""
@@ -774,38 +1134,45 @@ class VerilogElaborator():
             if len(d) == 0:
                 return
 
-            tab = PrettyTable([dname,  "tmr", "range", "attributes", "array"])
-            tab.min_width[dname] = 50
-            tab.min_width["range"] = 20
-            tab.min_width["array"] = 20
-            tab.min_width["attributes"] = 20
+            tab = PrettyTable([dname,  "type", "attributes", "packed range", "unpacked_range", "tmr"])
+            tab.min_width[dname] = 30
+            tab.min_width["type"] = 10
+            tab.min_width["packed range"] = 20
+            tab.min_width["unpacked range"] = 20
+            tab.min_width["attributes"] = 10
             tab.min_width["tmr"] = 10
             tab.align[dname] = "l"  # Left align city names
 
             for k in d:
                 item = d[k]
-                range = item["range"]
-                if "array_range" in item:
-                    array_range = item["array_range"]
-                else:
-                    array_range = ""
+
+                packed_ranges = " ".join([i["range"] for i in item["packed_ranges"]]) if "packed_ranges" in item else ""
+                unpacked_ranges = " ".join([i["range"] for i in item["unpacked_ranges"]]) if "unpacked_ranges" in item else ""
+                type = item["type"] if "type" in item else ""
+
                 if "attributes" in item:
                     attributes = item["attributes"]
                 else:
                     attributes = ""
+
                 if "tmr" in item:
                     tmr = item["tmr"]
                 else:
                     tmr = "-"
-                if "dnt" in item:
+
+                if "dnt" in item and item["dnt"]:
                     tmr = "DNT"
-                tab.add_row([k, tmr, range, attributes, array_range])
+
+                tab.add_row([k, type, attributes, packed_ranges, unpacked_ranges, tmr])
             tab.padding_width = 1  # One space between column edges and contents (default)
             for l in str(tab).split("\n"):
                 logging.info(l)
 
         logging.info("")
         logging.info("Module:%s (dnt:%s)" % (module["name"], module["constraints"]["dnt"]))
+        logging.info("Constraints:")
+        for k in module["constraints"]:
+            logging.info("    %s: %s" % (k, module["constraints"][k]))
         printDict(module["nets"],    "Nets")
         printDict(module["instances"], "Instantiations")
         if "params" in module:
@@ -889,41 +1256,51 @@ class VerilogElaborator():
             logging.info("")
             logging.info("Elaborating %s" % (fname))
             tokens = self.files[fname]
-            for module in tokens:
-                if module.getName() != "module":
+            for item in tokens:
+                if item.getName() == "structDecl":
+                    name = item.get("id")[0]
+                    self.types[name] = self.__structdecl(item)
                     continue
 
-                moduleHdr = module[0]
-                moduleName = moduleHdr[1]
-                moduleParams = moduleHdr[2]
-                modulePorts = moduleHdr[3]
-                logging.debug("")
-                logging.debug("= "*50)
-                logging.info("Module %s (%s)" % (moduleName, fname))
-                logging.debug("= "*50)
-                self.current_module = {"instances": {}, "nets": {}, "name": moduleName, "io": {}, "constraints": {"dnt": False},
-                                       "instantiated": 0, 'file': fname, "fanouts": {}, "voters": {}, "params": {}, "portMode": "non-ANSI",
-                                       "tmrErrNets": {}}
-                for param in moduleParams:
-                    pname = param[1][0]
-                    pval = self.vf.format(param[1][1])
-                    logging.debug("Parameter %s = %s" % (pname, pval))
-                    self.current_module["params"][pname] = {"value": pval, "range": "", "len": "", "type": "param"}
+                if item.getName() == "enumDecl":
+                    name = item.get("id")[0]
+                    self.types[name] = self.__enumdecl(item)
+                    continue
 
-                for port in modulePorts:
-                    self._elaborate(port)
+                if item.getName() == "module":
+                    moduleHdr = item[0]
+                    moduleName = moduleHdr[1]
+                    logging.debug("")
+                    logging.debug("= "*50)
+                    logging.info("Module %s (%s)" % (moduleName, fname))
+                    logging.debug("= "*50)
+                    self.current_module = {"instances": {}, "nets": {}, "name": moduleName, "io": {}, "constraints": {"dnt": False},
+                                           "instantiated": 0, "file": fname, "fanouts": {}, "voters": {}, "params": {}, "portMode": "non-ANSI",
+                                           "tmrErrNets": {}, "types" : self.types.copy()}
 
-                for moduleItem in module[1]:
-                    self._elaborate(moduleItem)
+                    if "parameterList" in moduleHdr:
+                        for param in moduleHdr.get("parameterList"):
+                            for single_param in param.get("params"):
+                                pname = single_param.get("name")[0]
+                                pval = self.vf.format(single_param.get("expr@value"))
+                                logging.debug("Parameter %s = %s" % (pname, pval))
+                                self.current_module["params"][pname] = {"value": pval, "range": "", "len": "", "type": "param"}
 
-                def pdict(d, i="", title=""):
-                    for e in d:
-                        if isinstance(d[e], dict):
-                            pdict(d[e], i+"  ", title=e)
-                        else:
-                            pass
+                    if "ports" in moduleHdr:
+                        for port in moduleHdr.get("ports"):
+                            self._elaborate(port)
 
-                self.modules[moduleName] = copy.deepcopy(self.current_module)
+                    for moduleItem in item[1]:
+                        self._elaborate(moduleItem)
+
+                    def pdict(d, i="", title=""):
+                        for e in d:
+                            if isinstance(d[e], dict):
+                                pdict(d[e], i+"  ", title=e)
+                            else:
+                                pass
+
+                    self.modules[moduleName] = copy.deepcopy(self.current_module)
 
         for fname in sorted(self.libs):
             logging.info("")
@@ -934,8 +1311,6 @@ class VerilogElaborator():
                     continue
                 moduleHdr = module[0]
                 moduleName = moduleHdr[1]
-                moduleParams = moduleHdr[2]
-                modulePorts = moduleHdr[3]
                 auto_inferred = False
 
                 if moduleName.endswith("TMR"):
@@ -948,17 +1323,18 @@ class VerilogElaborator():
                 logging.debug("= "*50)
                 logging.info("Module %s (%s)" % (moduleName, fname))
                 logging.debug("= "*50)
-                self.current_module = {"instances": {}, "nets": {}, "name": moduleName, "io": {}, "constraints": {}, "instantiated": 0,
-                                       'file': fname, "fanouts": {}, "voters": {}, "lib": fname, "portMode": "non-ANSI", "params": {}}
+                self.current_module = {"instances": {}, "nets": {}, "name": moduleName, "io": {}, "constraints": {}, "instantiated": 0, "file": fname, "fanouts": {}, "voters": {}, "lib": fname, "portMode": "non-ANSI", "params": {}, "types" : self.types}
 
-                for param in moduleParams:
-                    pname = param[0]
-                    pval = self.vf.format(param[1])
-                    logging.debug("Parameter %s = %s" % (pname, pval))
-                    self.current_module["params"][pname] = {"value": pval, "range": "", "len": "", "type": "param"}
+                if "parameterList" in moduleHdr:
+                    for param in moduleHdr.get("parameterList"):
+                        pname = param[0]
+                        pval = self.vf.format(param[1])
+                        logging.debug("Parameter %s = %s" % (pname, pval))
+                        self.current_module["params"][pname] = {"value": pval, "range": "", "len": "", "type": "param"}
 
-                for port in modulePorts:
-                    self._elaborate(port)
+                if "ports" in moduleHdr:
+                    for port in moduleHdr.get("ports"):
+                        self._elaborate(port)
 
                 for moduleItem in module[1]:
                     self._elaborate(moduleItem)
@@ -1060,7 +1436,7 @@ class VerilogElaborator():
             if "lib" in self.modules[module]:
                 continue
             if self.modules[module]["instantiated"] == 0:
-                self._printHierary(module)
+                self._printHierarchy(module)
                 self.topModule = module
                 self.topFile = self.modules[module]["file"]
                 tops += 1
@@ -1086,19 +1462,33 @@ class VerilogElaborator():
             print("Elaboration time : %.3f s " % elaborate_time)
             print("-"*80)
 
-    def _printHierary(self, topModule):
-        def _printH(module, i=""):
+    def _printHierarchy(self, topModule):
+        def _printH(module, i="", done=[]):
             i += "  |"
             for instName in self.modules[module]["instances"]:
                 inst = self.modules[module]["instances"][instName]["instance"]
                 if inst in self.modules:
                     logging.info(i+"- "+instName+":"+inst)
-                    _printH(inst, i)
+                    if id(inst) in done:
+                        continue
+                    else:
+                        done.append(id(inst))
+                        _printH(inst, i, done)
                 else:
                     logging.info(i+"- [!] "+instName+":"+inst)
 
         logging.info("[%s]" % topModule)
-        _printH(topModule)
+        done = []
+        _printH(topModule, "", done)
+
+    @staticmethod
+    def split_name(name):
+        if not isinstance(name, str):
+            raise ErrorMessage("%s is not a string!" % name)
+
+        splitted = name.split(".")
+
+        return (splitted[0], ".".join(splitted[1:]) if len(splitted) > 1 else None)
 
     def showSummary(self):
         for module in sorted(self.modules):
