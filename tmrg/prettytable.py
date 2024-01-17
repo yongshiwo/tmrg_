@@ -51,15 +51,16 @@ if py3k:
     uni_chr = chr
     from html.parser import HTMLParser
 else: 
-    itermap = itertools.imap
-    iterzip = itertools.izip
-    uni_chr = unichr
-    from HTMLParser import HTMLParser
+    # All pylint errors are waived for python2 as the CI works on python3
+    itermap = itertools.imap # pylint: disable=no-member
+    iterzip = itertools.izip  # pylint: disable=no-member
+    uni_chr = unichr # pylint: disable=undefined-variable
+    from HTMLParser import HTMLParser # pylint: disable=import-error
 
 if py3k and sys.version_info[1] >= 2:
     from html import escape
 else:
-    from cgi import escape
+    from cgi import escape  # pylint: disable=no-name-in-module
 
 # hrule styles
 FRAME = 0
@@ -259,7 +260,7 @@ class PrettyTable(object):
         def __str__(self):
             return self.__unicode__()
     else:
-        def __str__(self):
+        def __str__(self): # pylint: disable=invalid-str-returned
             return self.__unicode__().encode(self.encoding)
 
     def __unicode__(self):

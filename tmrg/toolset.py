@@ -66,6 +66,5 @@ def version():
 def makeSureDirExists(path):
     try:
         os.makedirs(path)
-    except OSError as exception:
-        if exception.errno != errno.EEXIST:
-            raise
+    except FileExistsError as exception:
+        pass
