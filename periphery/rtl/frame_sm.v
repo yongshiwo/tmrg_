@@ -21,6 +21,7 @@
 **  2023/08/30 Manuel Viqueira Rodriguez    : TMRG implemented                 *
 **  2024/01/16 Manuel Viqueira Rodriguez    : Remove "crop" mode of operation, *
 **                               rewrite FSM to be MOORE machine               *
+**  2024/01/17 Manuel Viqueira Rodriguez    : Registering all frame_sm outputs *
 **                                                                             *
 ********************************************************************************/
 
@@ -41,10 +42,15 @@ module frame_sm (
   // tmrg default triplicate
 
   // ///////////////////////////////////////////////////////////////////////////////////////////////
-  // signals
-  reg integration_window_fifo_push;
-  reg frame_pulse;
-  reg drop_frame_pulse;
+  // registered signals
+  reg integration_window_fifo_push, integration_window_fifo_push_next;
+  wire integration_window_fifo_push_nextVoted = integration_window_fifo_push_next;
+
+  reg frame_pulse, frame_pulse_next;
+  wire frame_pulse_nextVoted = frame_pulse_next;
+
+  reg drop_frame_pulse, drop_frame_pulse_next;
+  wire drop_frame_pulse_nextVoted = drop_frame_pulse_next;
 
   reg [1:0] sm_frame_count_state, sm_frame_count_state_next;
   wire [1:0] sm_frame_count_state_nextVoted = sm_frame_count_state_next;
@@ -56,23 +62,32 @@ module frame_sm (
   localparam bit [1:0] DropFrame = 2'b10;
 
   // ///////////////////////////////////////////
-  // combinational MOORE FSM
-  always @* begin
+  // sequential FSM
+  always @(posedge clk_i) begin
+    if (rst_i) begin
+      sm_frame_count_state <= Idle;
 
-    // Default outputs values
-    integration_window_fifo_push = 1'b0;
-    frame_pulse = 1'b0;
-    drop_frame_pulse = 1'b0;
+      integration_window_fifo_push <= '0;
+      frame_pulse <= '0;
+      drop_frame_pulse <= '0;
+    end else begin
+      sm_frame_count_state <= sm_frame_count_state_nextVoted;
+
+      integration_window_fifo_push <= integration_window_fifo_push_nextVoted;
+      frame_pulse <= frame_pulse_nextVoted;
+      drop_frame_pulse <= drop_frame_pulse_nextVoted;
+    end
+  end
+
+  // ///////////////////////////////////////////
+  // combinational MOORE FSM, define next state
+  always @* begin
+    // Default state
+    sm_frame_count_state_next = Idle;
 
     case (sm_frame_count_state)
 
       Idle: begin
-        // Outputs values
-        integration_window_fifo_push = 1'b0;
-        frame_pulse = 1'b0;
-        drop_frame_pulse = 1'b0;
-
-        // next state
         if (frame_pulse_i) begin
           if (all_rru_available_i) sm_frame_count_state_next = Frame;
           else sm_frame_count_state_next = DropFrame;
@@ -82,23 +97,11 @@ module frame_sm (
 
       //send frame pulse to matrix and push integration window in trigger FIFO
       Frame: begin
-        // Outputs values
-        integration_window_fifo_push = 1'b1;
-        frame_pulse = 1'b1;
-        drop_frame_pulse = 1'b0;
-
-        // next state
         sm_frame_count_state_next = Idle;
       end
 
       //send drop frame pulse to matrix
       DropFrame: begin
-        // Outputs values
-        integration_window_fifo_push = 1'b0;
-        frame_pulse = 1'b0;
-        drop_frame_pulse = 1'b1;
-
-        // next state
         sm_frame_count_state_next = Idle;
       end
       default: sm_frame_count_state_next = Idle;
@@ -108,9 +111,42 @@ module frame_sm (
 
 
   // ///////////////////////////////////////////
-  // sequential FSM
-  always @(posedge clk_i) begin
-    sm_frame_count_state <= sm_frame_count_state_nextVoted;
+  // combinational MOORE FSM, FSM output definition
+  always @* begin
+    // Default outputs values
+    integration_window_fifo_push_next = 1'b0;
+    frame_pulse_next = 1'b0;
+    drop_frame_pulse_next = 1'b0;
+
+    case (sm_frame_count_state_next)
+
+      Idle: begin
+        integration_window_fifo_push_next = 1'b0;
+        frame_pulse_next = 1'b0;
+        drop_frame_pulse_next = 1'b0;
+
+      end
+
+      //send frame pulse to matrix and push integration window in trigger FIFO
+      Frame: begin
+        integration_window_fifo_push_next = 1'b1;
+        frame_pulse_next = 1'b1;
+        drop_frame_pulse_next = 1'b0;
+      end
+
+      //send drop frame pulse to matrix
+      DropFrame: begin
+        integration_window_fifo_push_next = 1'b0;
+        frame_pulse_next = 1'b0;
+        drop_frame_pulse_next = 1'b1;
+      end
+      default: begin
+        integration_window_fifo_push_next = 1'b0;
+        frame_pulse_next = 1'b0;
+        drop_frame_pulse_next = 1'b0;
+      end
+
+    endcase
   end
 
   // ///////////////////////////////////////////

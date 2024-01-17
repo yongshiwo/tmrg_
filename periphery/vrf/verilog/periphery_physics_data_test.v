@@ -13,7 +13,7 @@
 module periphery_physics_data_test;
 
 
-    parameter FifoDepth          = 128;
+    parameter FifoDepth          = 160;
     parameter NumberOfCols       = 156;
     parameter NumberOfRows       = 444;
     parameter NumberOfDoubleCols = NumberOfCols / 2;

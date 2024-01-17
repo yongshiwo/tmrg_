@@ -24,6 +24,8 @@
 **  2024/01/16 Manuel Viqueira Rodriguez    : Remove "crop" mode of operation, *
 **                               move FIFO from rru_sm to rru, rewrite FSM to  *
 **                               be MOORE machine                              *
+**  2024/01/17 Manuel Viqueira Rodriguez    : Removing negedge flop, and       *
+**                               registering all rru_sm outputs                *
 **                                                                             *
 ********************************************************************************/
 
@@ -50,12 +52,17 @@ module rru_sm #(
   // ///////////////////////////////////////////////////////////////////////////////////////////////
   // tmrg default triplicate
 
-
   // ///////////////////////////////////////////////////////////////////////////////////////////////
-  // signals
-  reg [16:0] fifo_data_in;
-  reg fifo_push;
-  reg pe_pixel_reset;
+  // registered signals
+  reg [16:0] fifo_data_in, fifo_data_in_next;
+  wire [16:0] fifo_data_in_nextVoted = fifo_data_in_next;
+
+  reg fifo_push, fifo_push_next;
+  wire fifo_push_nextVoted = fifo_push_next;
+
+  reg pe_pixel_reset, pe_pixel_reset_next;
+  wire pe_pixel_reset_nextVoted = pe_pixel_reset_next;
+
 
   reg [2:0] sm_state, sm_state_next;
   wire [2:0] sm_state_nextVoted = sm_state_next;
@@ -72,89 +79,48 @@ module rru_sm #(
   // ///////////////////////////////////////////
   // sequential FSM
   always @(posedge clk_i) begin
-    if (rst_i) sm_state <= Idle;
-    else sm_state <= sm_state_nextVoted;
-  end
-
-  // ///////////////////////////////////////////////////////////////////////////////////////////////
-  //Adding pipeline pixel address
-  reg [14:0] pixel_address_pipeline;
-
-  always @(posedge clk_i) begin
     if (rst_i) begin
-      pixel_address_pipeline <= {17{1'b0}};
+      sm_state <= Idle;
+
+      fifo_push <= '0;
+      pe_pixel_reset <= '0;
+      fifo_data_in <= '0;
     end else begin
-      pixel_address_pipeline <= pixel_addr_16b_i[14:0];
+      sm_state <= sm_state_nextVoted;
+
+      fifo_push <= fifo_push_nextVoted;
+      pe_pixel_reset <= pe_pixel_reset_nextVoted;
+      fifo_data_in <= fifo_data_in_nextVoted;
     end
   end
 
-  // ///////////////////////////////////////////////////////////////////////////////////////////////
-  //Adding negedge fliplops for ensuring there are not timing violations at the input of the FIFO (TO BE REVIEWED!)
-  reg [16:0] fifo_data_in_negedge;
-
-  always @(negedge clk_i) begin
-    fifo_data_in_negedge <= fifo_data_in;
-  end
-
-
   // ///////////////////////////////////////////
-  // combinational MOORE FSM
+  // combinational MOORE FSM, define next state
   always @* begin
 
-    // Default outputs values
-    fifo_push = 1'b0;
-    pe_pixel_reset = 1'b0;
-    fifo_data_in = {17{1'b0}};
+    // Default state
+    sm_state_next = Idle;
 
     case (sm_state)
       Idle: begin
-        // Outputs values
-        fifo_push = 1'b0;
-        pe_pixel_reset = 1'b0;
-        fifo_data_in = {17{1'b0}};
-
-        // next state
         if (frame_pulse_i) begin
           if (any_valid_hit_region_i == 1'b0)
             sm_state_next = EmptyFrame;  // If frame pulse && not pixel hit address read
           else sm_state_next = StartFrame;  // If frame pulse && pixel hit address read
-
         end else sm_state_next = Idle;
       end
 
       EmptyFrame: begin
-        // Outputs values
-        fifo_push = 1'b1;
-        pe_pixel_reset = 1'b0;
-        fifo_data_in = {
-          2'b11, 15'b000000000000000
-        };  //all regions empty, write 11 in MSB to indicate empty one
-
-        // next state
         sm_state_next = Idle;
       end
 
       StartFrame: begin
-        // Outputs values
-        fifo_push = 1'b1;
-        pe_pixel_reset = 1'b1;
-        fifo_data_in = {
-          2'b10, pixel_address_pipeline
-        };  // Frame not empty, 10 written in MSB together with first hit address
-
-        // next state
         if (fifo_almost_full_i == 1'b1) sm_state_next = FIFOAlmostFull;
         else if (any_valid_hit_region_i == 1'b0) sm_state_next = EndFrame;
         else sm_state_next = Data;
       end
 
       Data: begin
-        // Outputs values
-        fifo_push = 1'b1;
-        pe_pixel_reset = 1'b1;
-        fifo_data_in = {2'b00, pixel_address_pipeline};  // input data to FIFO
-
-        // next state
         if (fifo_almost_full_i == 1'b1) sm_state_next = FIFOAlmostFull;
         else if (any_valid_hit_region_i == 1'b0) sm_state_next = EndFrame;
         else sm_state_next = Data;
@@ -162,13 +128,6 @@ module rru_sm #(
       end
 
       FIFOAlmostFull: begin
-        // Outputs values
-        fifo_push = 1'b0;
-        pe_pixel_reset = 1'b0;
-        fifo_data_in = {17{1'b0}};
-
-
-        // next state
         if (fifo_almost_full_i == 1'b1) sm_state_next = FIFOAlmostFull;
         else if (any_valid_hit_region_i == 1'b0) sm_state_next = EndFrame;
         else sm_state_next = Data;
@@ -176,14 +135,6 @@ module rru_sm #(
       end
 
       EndFrame: begin
-        // Outputs values
-        fifo_push = 1'b1;
-        pe_pixel_reset = 1'b0;
-        fifo_data_in = {
-          2'b01, 15'b000000000000000
-        };  // Frame not empty, 10 written in MSB together with first hit address
-
-        // next state
         sm_state_next = Idle;
       end
 
@@ -193,12 +144,74 @@ module rru_sm #(
   end
 
 
+  // ///////////////////////////////////////////
+  // combinational MOORE FSM, FSM output definition
+  always @* begin
+
+    // Default outputs values
+    fifo_push_next = 1'b0;
+    pe_pixel_reset_next = 1'b0;
+    fifo_data_in_next = {17{1'b0}};
+
+    case (sm_state_next)
+      Idle: begin
+        fifo_push_next = 1'b0;
+        pe_pixel_reset_next = 1'b0;
+        fifo_data_in_next = {17{1'b0}};
+      end
+
+      EmptyFrame: begin
+        fifo_push_next = 1'b1;
+        pe_pixel_reset_next = 1'b0;
+        fifo_data_in_next = {
+          2'b11, 15'b000000000000000
+        };  //all regions empty, write 11 in MSB to indicate empty one
+      end
+
+      StartFrame: begin
+        fifo_push_next = 1'b1;
+        pe_pixel_reset_next = 1'b1;
+        fifo_data_in_next = {
+          2'b10, pixel_addr_16b_i[14:0]
+        };  // Frame not empty, 10 written in MSB together with first hit address
+      end
+
+      Data: begin
+        fifo_push_next = 1'b1;
+        pe_pixel_reset_next = 1'b1;
+        fifo_data_in_next = {2'b00, pixel_addr_16b_i[14:0]};  // input data to FIFO
+      end
+
+      FIFOAlmostFull: begin
+        fifo_push_next = 1'b0;
+        pe_pixel_reset_next = 1'b0;
+        fifo_data_in_next = {17{1'b0}};
+
+      end
+
+      EndFrame: begin
+        fifo_push_next = 1'b1;
+        pe_pixel_reset_next = 1'b0;
+        fifo_data_in_next = {
+          2'b01, 15'b000000000000000
+        };  // Frame not empty, 10 written in MSB together with first hit address
+      end
+
+      default: begin
+        fifo_push_next = 1'b0;
+        pe_pixel_reset_next = 1'b0;
+        fifo_data_in_next = {17{1'b0}};
+      end
+
+    endcase
+  end
+
 
   // ///////////////////////////////////////////
   // assignation of outputs
   assign pe_pixel_reset_o = pe_pixel_reset;
   assign fifo_push_o = fifo_push;
-  assign fifo_data_input_o = fifo_data_in_negedge;
+  assign fifo_data_input_o = fifo_data_in;
 
   assign rru_IDLE = !(|sm_state);  // fast OR to detect IDLE state
   assign rru_available_o = rru_IDLE && !fifo_almost_full_i;  // calculate availability of rru, FIFO available and rru_sm in IDLE state
