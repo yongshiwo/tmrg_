@@ -26,7 +26,7 @@ import re
 from optparse import *
 from .verilog_elaborator import *
 from .tmrg import TMR, readFile
-from .toolset import tmrg_version, epilog
+from .toolset import tmrg_version, epilog, startDocumentation
 
 
 class TBG(TMR):
