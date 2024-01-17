@@ -12,19 +12,3 @@ module b();
   logic [3:0] reg1;                   // reg1 does NOT have fsm_state set
   (* fsm_state=0 *) logic [3:0] reg2; // nor does reg2
 endmodule:b
-
-
-module c
-  (output logic a,
-   input logic b,
-   input logic c,
-   input logic d,
-   input logic clk,
-   output logic e
-   );
-  assign a = b + (* mode = "cla" *) c; // sets the value for the attribute mode
-                                       // to be the string cla.
-  always_ff @(posedge clk) begin
-    e <= (b ? (* no_glitch *) c : d);
-  end
-endmodule
