@@ -416,7 +416,7 @@ class VerilogElaborator():
 
                     if not "dnt" in self.current_module["nets"][netname] or not self.current_module["nets"][netname]["dnt"]:
                         res.add(netname)
-                    _extractID(t[1], res=res)
+                    _extractID(t[2], res=res)
 
                 else:
                     for i in range(len(t)):
