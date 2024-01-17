@@ -61,7 +61,7 @@ module ffbased_ram_ctr_2 #(
   generate
     for (i = 0; i < FIFO_DEPTH; i = i + 1) begin:ram_gen_tmr
       //clock gating using rtl logic
-      assign clkmem_gated[i] = (wr_addr == i)?del_wraccess && CEB1:0;
+      assign clkmem_gated[i] = (wr_addr == i)?del_wraccess && !CEB1:0;
       assign clkmem_gatedInt[i] = clkmem_gated[i] | tmrError;
       //assign memNext = (tmrError)?mem_out[i]:IO1;
 
