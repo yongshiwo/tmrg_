@@ -304,7 +304,8 @@ class TestTmrgOnSingleSystemVerilogFile():
             "systemverilog/reg_initial_value2.sv",
             "systemverilog/reg_initial_value3.sv",
             "systemverilog/inline_attribute_signal.sv",
-            "systemverilog/inline_attribute_lrm.sv",
+            "systemverilog/inline_attribute_lrm_a.sv",
+            "systemverilog/inline_attribute_lrm_b.sv",
         ]
     )
 
