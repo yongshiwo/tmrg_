@@ -417,7 +417,7 @@ class TMR(VerilogElaborator):
             voter.b         = b
             voter.c         = c
             voter.u         = "%s%s" % (left, ext)
-            voter.error_net   = "%sTmrError%s" % (left, ext)
+            voter.error_net   = "%sTmrError%s" % (right, ext)
             voter.base_signal = self.current_module["nets"][right]
             voter.group       = ext
             voter.add_wires   = ""
@@ -693,23 +693,28 @@ class TMR(VerilogElaborator):
                 return tokens
 
         # FIX ME !!!!!!!!!! quick and dirty !!!!!!
-        # commented to allow access to specific tmrerror signals ! # and "tmrError" in self.current_module["nets"]:
-        if left.lower().find("tmrerror") >= 0:
-            if left == "tmrError":
-                logging.info("Removing declaration of '%s' (%s)" % (left, str(tokens)))
-                return []
+        # commented to allow access to specific tmrerror signals !
+        # and "tmrError" in self.current_module["nets"]:
+        if left == "tmrError":
+            logging.info("Found module-wide TMR Error signal (%s). Removing its declaration here, will be added later." % left)
+            return []
 
-            for net in self.current_module["nets"]:
-                netTmrErr = net+"TmrError"
-                if left == netTmrErr:
-                    logging.info("Removing declaration of %s" % (left))
+        if left.endswith("tmrError"):
+            base_name = left[0:-8]
+
+            for name in self.current_module["instances"]:
+                if base_name == name:
+                    logging.info("Found TMR Error signal for net `%s` (%s). Removing its declaration here, will be added later." % (name, left))
                     return []
 
-            for net in self.current_module["instances"]:
-                netTmrErr = net+"tmrError"
-                if left == netTmrErr:
-                    logging.info("Removing declaration of %s" % (left))
+        if left.endswith("TmrError"):
+            base_name = left[0:-8]
+
+            for name in self.current_module["nets"]:
+                if base_name == name:
+                    logging.info("Found TMR Error signal for net `%s` (%s). Removing its declaration here, will be added later." % (name, left))
                     return []
+
 
         # in any other case, triplicate right hand side
         result = []

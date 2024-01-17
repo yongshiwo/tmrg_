@@ -83,7 +83,7 @@ class LinearExpression:
             return self.value
 
         if self.value[0] == "(" and self.value[-1] == ")" and self.value.count("(", 1, -1) == self.value.count(")", 1, -1):
-            return self.value
+            return self.value[1:-1]
 
         return "(" + self.value + ")"
 
@@ -300,8 +300,8 @@ class Range:
     DIRECTIONS = [":", "-:", "+:"]
 
     def __init__(self):
-        self.val_from = 0
-        self.val_to = 0
+        self.val_from = LinearExpression(0)
+        self.val_to = LinearExpression(0)
         self.direction = ":"
 
     def size(self):

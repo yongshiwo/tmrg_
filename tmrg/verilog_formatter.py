@@ -595,7 +595,17 @@ class VerilogFormatter:
     def _format_Expr(self, tokens, i=""):
         oStr = ""
         for t in tokens:
-            oStr += self.format(t)
+            ft = self.format(t)
+
+            if ft == "(":
+                ft = " " + ft
+            elif ft == ")":
+                ft = ft + " "
+            elif ft in ["+", "-", "/", "*"]:
+                ft = " " + ft + " "
+
+            oStr += ft
+
         return oStr
 
     def _format_return(self, tokens, i=""):
