@@ -21,17 +21,16 @@
 **                                                                             *
 ********************************************************************************/
 
-
 module rru_pixel_addr_encoding #(
     parameter NumberOfDoubleCols = 32,
     parameter NumberOfRows = 512,
     parameter OuputBitWidth = 16,
     parameter AddrBitWidth = $clog2(NumberOfRows) + 1
 ) (
-    input wire [NumberOfDoubleCols-1:0] valid_hit_i,
-    input wire [NumberOfDoubleCols*AddrBitWidth-1:0] pixel_addr_i,
-    output wire [OuputBitWidth-1:0] pixel_addr_o,
-    output wire [NumberOfDoubleCols-1:0] pe_clear_o
+    input wire [NumberOfDoubleCols-1:0] valid_hit_i, // high if there is data available in the double column
+    input wire [NumberOfDoubleCols*AddrBitWidth-1:0] pixel_addr_i, // pixel addr per PE. `AddrBitWidth` addr with depth of 3*NumbersOfPePerPixelMatrix
+    output wire [OuputBitWidth-1:0] pixel_addr_o,  // first encoded pixel address in order (from 0 to NumberOfDoubleCols-1)
+    output wire [NumberOfDoubleCols-1:0] pe_clear_o  // address of PE to clear
 );
   //tmrg default triplicate
 

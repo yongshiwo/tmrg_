@@ -19,164 +19,140 @@
 **  2023/07/10 Manuel Viqueira Rodriguez    : Created                          *
 **  2023/07/27 Manuel Viqueira Rodriguez    : New protocol implemented         *
 **  2023/08/30 Manuel Viqueira Rodriguez    : TMRG implemented                 *
+**  2024/01/16 Manuel Viqueira Rodriguez    : Remove "crop" mode of operation, *
+**                               rewrite FSM to be MOORE machine               *
+**  2024/01/17 Manuel Viqueira Rodriguez    : Registering all frame_sm outputs *
 **                                                                             *
 ********************************************************************************/
 
 
-
 module frame_sm (
-    input wire clk_i,
-    input wire rst_i,
-    input wire frame_pulse_i,
-    input wire [3:0] frame_counter_i,
-    input wire cfg_rru_mode_i,  // 0 -> frame crop, 1 -> frame drop
-    input wire any_valid_hit_in_matrix_i,  // any valid hit in the matrix
-    output wire [3:0] commited_frame_o,
-    output wire pe_frame_pulse_global_o,  // gated frame pulse to the PE
-    output wire pe_clear_intg_global_o,  // gated general intg clear
-    output wire pe_clear_ro_global_o  // gated general to clear
+    // inouts
+    input wire clk_i,  // clk base, 40, 20 MHz
+    input wire rst_i,  // reset
+    input wire frame_pulse_i,  // frame pulse
+    input wire all_rru_available_i,  // active high, all rrus are available (FIFOs are not full and rru_sm in IDLE state)
+    output wire integration_window_fifo_push_o,  // push integration counter value in trigger fifo
+    output wire frame_pulse_o,  // gated frame pulse to the PE
+    output wire drop_frame_pulse_o  // gated general intg clear (drop frame in integration registers)
 
 );
+
+  // ///////////////////////////////////////////////////////////////////////////////////////////////
   // tmrg default triplicate
 
-  // signals
-  wire any_valid_hit_global;
+  // ///////////////////////////////////////////////////////////////////////////////////////////////
+  // registered signals
+  reg integration_window_fifo_push, integration_window_fifo_push_next;
+  wire integration_window_fifo_push_nextVoted = integration_window_fifo_push_next;
 
-  reg pe_clear_intg, pe_clear_intg_next;
-  wire pe_clear_intg_nextVoted = pe_clear_intg_next;
+  reg frame_pulse, frame_pulse_next;
+  wire frame_pulse_nextVoted = frame_pulse_next;
 
-  reg pe_clear_ro, pe_clear_ro_next;
-  wire pe_clear_ro_nextVoted = pe_clear_ro_next;
+  reg drop_frame_pulse, drop_frame_pulse_next;
+  wire drop_frame_pulse_nextVoted = drop_frame_pulse_next;
 
-  reg pe_frame_pulse, pe_frame_pulse_next;
-  wire pe_frame_pulse_nextVoted = pe_frame_pulse_next;
+  reg [1:0] sm_frame_count_state, sm_frame_count_state_next;
+  wire [1:0] sm_frame_count_state_nextVoted = sm_frame_count_state_next;
 
-  reg [2:0] sm_frame_count_state, sm_frame_count_state_next;
-  wire [2:0] sm_frame_count_state_nextVoted = sm_frame_count_state_next;
+  // ///////////////////////////////////////////////////////////////////////////////////////////////
+  // States FSM
+  localparam bit [1:0] Idle = 2'b00;
+  localparam bit [1:0] Frame = 2'b01;
+  localparam bit [1:0] DropFrame = 2'b10;
 
-  reg [3:0] commited_frame, commited_frame_next;
-  wire [15:0] commited_frame_nextVoted = commited_frame_next;
-
-
-  // States of frame statemachine, for controlling current status of frame
-  localparam bit [2:0] Idle = 3'b000;
-  localparam bit [2:0] Waiting = 3'b001;
-  localparam bit [2:0] FramePulse = 3'b010;
-  localparam bit [2:0] Reading = 3'b011;
-  localparam bit [2:0] ClearingReadReg = 3'b100;
-  localparam bit [2:0] ClearingIntgReg = 3'b101;
-
-  /////////////////////////////////////////////
-  //Management of frames. Keep account of how many frames were skipped when the RRU and control the pulses with the pixel matrix
-  always @* begin
-
-    pe_clear_intg_next = 1'b0;
-    pe_clear_ro_next = 1'b0;
-    pe_frame_pulse_next = 1'b0;
-
-    commited_frame_next = commited_frame;
-
-    case (sm_frame_count_state)
-      Idle: begin
-        //If a pulse come while nothing is being done, no waiting is needed if the mode is frame drop.
-        if (frame_pulse_i && cfg_rru_mode_i) begin
-          sm_frame_count_state_next = Reading;
-          pe_frame_pulse_next = 1'b1;
-
-          commited_frame_next = frame_counter_i + 1;
-        end
-        // If a pulse come while nothing is being done, two cycles need to be wait to keep coordination with the Register clear for READ registers.
-        else if (frame_pulse_i && !cfg_rru_mode_i) begin
-          sm_frame_count_state_next = Waiting;
-        end else begin
-          sm_frame_count_state_next = Idle;
-        end
-
-      end
-      Waiting: begin
-        // Skip 1 cycle.
-        sm_frame_count_state_next = FramePulse;
-
-
-      end
-
-      FramePulse: begin
-        //
-        sm_frame_count_state_next = Reading;
-        pe_frame_pulse_next = 1'b1;
-
-
-
-      end
-
-      Reading: begin
-        pe_frame_pulse_next = 1'b0;
-
-        //In case there was a strobe skipped, the state machine must write a Header and a Trailer in the FIFO to denote the missed strobe.
-        if (frame_pulse_i && cfg_rru_mode_i) begin
-          sm_frame_count_state_next = ClearingIntgReg;
-          pe_clear_intg_next = 1'b1;
-        end else if (frame_pulse_i && !cfg_rru_mode_i) begin
-          sm_frame_count_state_next = ClearingReadReg;
-          pe_clear_ro_next = 1'b1;
-
-        end else if ((any_valid_hit_global == 1'b0) && !cfg_rru_mode_i) begin
-          sm_frame_count_state_next = Idle;
-        end else if ((any_valid_hit_global == 1'b0) && cfg_rru_mode_i) begin
-          sm_frame_count_state_next = Idle;
-        end else sm_frame_count_state_next = Reading;
-
-      end
-      ClearingReadReg: begin
-        pe_clear_ro_next = 1'b0;
-        sm_frame_count_state_next = FramePulse;
-
-      end
-      ClearingIntgReg: begin
-        pe_clear_intg_next = 1'b0;
-        sm_frame_count_state_next = Reading;
-
-      end
-      default: sm_frame_count_state_next = Idle;
-    endcase
-
-
-  end
-
-
+  // ///////////////////////////////////////////
+  // sequential FSM
   always @(posedge clk_i) begin
     if (rst_i) begin
-
       sm_frame_count_state <= Idle;
 
-      commited_frame <= 4'b0000;
-
-      pe_clear_intg <= 1'b0;
-      pe_clear_ro <= 1'b0;
-      pe_frame_pulse <= 1'b0;
-
-
-
+      integration_window_fifo_push <= '0;
+      frame_pulse <= '0;
+      drop_frame_pulse <= '0;
     end else begin
-
       sm_frame_count_state <= sm_frame_count_state_nextVoted;
-      commited_frame <= commited_frame_nextVoted;
-      pe_clear_intg <= pe_clear_intg_nextVoted;
-      pe_clear_ro <= pe_clear_ro_nextVoted;
-      pe_frame_pulse <= pe_frame_pulse_nextVoted;
 
-
-
+      integration_window_fifo_push <= integration_window_fifo_push_nextVoted;
+      frame_pulse <= frame_pulse_nextVoted;
+      drop_frame_pulse <= drop_frame_pulse_nextVoted;
     end
   end
 
-  assign any_valid_hit_global = any_valid_hit_in_matrix_i;
+  // ///////////////////////////////////////////
+  // combinational MOORE FSM, define next state
+  always @* begin
+    // Default state
+    sm_frame_count_state_next = Idle;
 
-  assign commited_frame_o = commited_frame;
+    case (sm_frame_count_state)
 
-  assign pe_frame_pulse_global_o = pe_frame_pulse;
-  assign pe_clear_intg_global_o = pe_clear_intg;
-  assign pe_clear_ro_global_o = pe_clear_ro;
+      Idle: begin
+        if (frame_pulse_i) begin
+          if (all_rru_available_i) sm_frame_count_state_next = Frame;
+          else sm_frame_count_state_next = DropFrame;
+        end else sm_frame_count_state_next = Idle;
 
+      end
+
+      //send frame pulse to matrix and push integration window in trigger FIFO
+      Frame: begin
+        sm_frame_count_state_next = Idle;
+      end
+
+      //send drop frame pulse to matrix
+      DropFrame: begin
+        sm_frame_count_state_next = Idle;
+      end
+      default: sm_frame_count_state_next = Idle;
+
+    endcase
+  end
+
+
+  // ///////////////////////////////////////////
+  // combinational MOORE FSM, FSM output definition
+  always @* begin
+    // Default outputs values
+    integration_window_fifo_push_next = 1'b0;
+    frame_pulse_next = 1'b0;
+    drop_frame_pulse_next = 1'b0;
+
+    case (sm_frame_count_state_next)
+
+      Idle: begin
+        integration_window_fifo_push_next = 1'b0;
+        frame_pulse_next = 1'b0;
+        drop_frame_pulse_next = 1'b0;
+
+      end
+
+      //send frame pulse to matrix and push integration window in trigger FIFO
+      Frame: begin
+        integration_window_fifo_push_next = 1'b1;
+        frame_pulse_next = 1'b1;
+        drop_frame_pulse_next = 1'b0;
+      end
+
+      //send drop frame pulse to matrix
+      DropFrame: begin
+        integration_window_fifo_push_next = 1'b0;
+        frame_pulse_next = 1'b0;
+        drop_frame_pulse_next = 1'b1;
+      end
+      default: begin
+        integration_window_fifo_push_next = 1'b0;
+        frame_pulse_next = 1'b0;
+        drop_frame_pulse_next = 1'b0;
+      end
+
+    endcase
+  end
+
+  // ///////////////////////////////////////////
+  // assignation of outputs
+  assign integration_window_fifo_push_o = integration_window_fifo_push;
+  assign frame_pulse_o = frame_pulse;
+  assign drop_frame_pulse_o = drop_frame_pulse;
 
 endmodule

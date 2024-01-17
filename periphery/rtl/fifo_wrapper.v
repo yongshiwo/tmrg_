@@ -35,8 +35,8 @@ module fifo_wrapper #(
     input wire clk_t_i,
     input wire clk_b_i,  // non-triplicated clock (will be used in the non-tmr RAM)
     input wire rst_i,
-    input wire push_req_n,
-    input wire pop_req_n,
+    input wire push_req,
+    input wire pop_req,
     input wire [width-1 : 0] data_in,
     output wire empty,
     output wire almost_full,
@@ -44,6 +44,7 @@ module fifo_wrapper #(
     output wire error,
     output wire [width-1 : 0] data_out
 );
+
   // tmrg default triplicate
   // tmrg do_not_triplicate clk_b_i
 
@@ -57,8 +58,8 @@ module fifo_wrapper #(
       .rst_i   (rst_i),
       .data_in (data_in),
       .data_out(data_out),
-      .read_en (~pop_req_n),
-      .write_en(~push_req_n),
+      .read_en (pop_req),
+      .write_en(push_req),
       .empty   (empty),
       .afull   (almost_full),
       .full    (full),

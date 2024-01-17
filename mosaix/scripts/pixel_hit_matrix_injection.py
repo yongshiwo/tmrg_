@@ -32,7 +32,7 @@ NR_ROWS = (
 ADDR_BIT_WIDTH = 10
 
 STIMULI_NUM_PIXEL_HIT = Template(
-    """num_pixel_hits[${region}].push_back(${hits});
+    """tb_tile_rx_inst.num_pixel_hits[${region}].push_back(${hits});
 """
 )
 
@@ -76,6 +76,17 @@ for idx, hits_raw in it_all_pixel_hits_raw:
 with open(STIMULI_FILE, "w") as outfile_:
     outfile_.write("// Automatically generated. Edit at your own risk.\n")
 
+    # Write initial input all 0 to align with receiver
+    for region in range(NR_REGIONS):
+        outfile_.write(
+            STIMULI_NUM_PIXEL_HIT.substitute(
+                {
+                    "region": region,
+                    "hits": 0,
+                }
+            )
+        )
+
     for intg_counter, pixel_hit in enumerate(pixel_hits):
         hits = {}
         outfile_.write(
@@ -112,8 +123,8 @@ with open(STIMULI_FILE, "w") as outfile_:
         # Write stimuli
         # ###################################
 
-        # frame pulse edge
-        outfile_.write(STIMULI_FRAME_PULSE_POSEDGE)
+        # frame pulse neg edge
+        outfile_.write(STIMULI_FRAME_PULSE_NEGEDGE)
 
         # write data for checker
         for region, r_hits in enumerate(pixel_hit["r_hits"]):
@@ -141,8 +152,8 @@ with open(STIMULI_FILE, "w") as outfile_:
                         )
                     )
 
-        # frame pulse edge
-        outfile_.write(STIMULI_FRAME_PULSE_NEGEDGE)
+        # frame pulse pos edge
+        outfile_.write(STIMULI_FRAME_PULSE_POSEDGE)
 
         # release hits
         for dcol, row_lrb_lr in hits.items():

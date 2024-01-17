@@ -17,184 +17,125 @@
 **                                                                             *
 **  History:                                                                   *
 **  2023/06/05 Pedro Leitao    : Created                                       *
-**  2023/07/20 Manuel Viqueira Rodriguez    : rru working for both modes of operation. Send always region header and trailer.  *
+**  2023/07/20 Manuel Viqueira Rodriguez    : rru working for both modes of    *
+**                               operation. Send always region header and      *
+**                               trailer.                                      *
 **  2023/07/27 Manuel Viqueira Rodriguez    : New protocol implemented.        *
+**  2024/01/16 Manuel Viqueira Rodriguez    : Remove "crop" mode of operation, *
+**                               move FIFO from rru_sm to rru, rewrite FSM to  *
+**                               be MOORE machine                              *
+**  2024/01/17 Manuel Viqueira Rodriguez    : Removing negedge flop, and       *
+**                               registering all rru_sm outputs                *
 **                                                                             *
 ********************************************************************************/
 
 
 module rru_sm #(
     parameter RRUAddr = 0,
-    parameter FifoDepth = 72,
     parameter NumberOfDoubleCols = 32
 ) (
-    input wire clk_i,
-    input wire clk_base_fifo_i,  //non-triplicated clock
-    input wire rst_i,
-    input wire cfg_rru_mode_i,  // 0 -> frame crop, 1 -> frame drop
-    input wire [3:0] commited_frame_i,
-    input wire pe_frame_pulse_global_i,
-    input wire pe_clear_intg_global_i,
-    input wire pe_clear_ro_global_i,
-    input wire any_valid_hit_region_i,  // any valid hit inside the region
-    input wire [15:0] pixel_addr_16b_i,  // resolved pixel hit addr
-    input wire [NumberOfDoubleCols-1:0] pe_to_clear_i,  // which PE to clear
-    input wire [3:0] frame_counter_i,  //frame counter
-    input wire frame_counter_overflow_i,  //frame counter overflowing the counter size
-    input wire tx_data_load_word_i,
-    output wire tx_data_valid_o,
-    output wire [16:0] tx_data_17b_o,
-    output wire [NumberOfDoubleCols-1:0] perip_frame_o,  // gated frame pulse to the PE
-    output wire [NumberOfDoubleCols-1:0] perip_pix_rst_o,  // gated pixel_reset pulse to PE
-    output wire [NumberOfDoubleCols-1:0] perip_clr_int_o,  // gated general intg clear
-    output wire [NumberOfDoubleCols-1:0] perip_clr_ro_o  // gated general ro clear
+    // inouts
+    input wire clk_i,  // clk base, 40, 20 MHz
+    input wire rst_i,  // reset
+    input wire frame_pulse_i,  // frame pulse
+    input wire any_valid_hit_region_i,  // at least 1 pixel hit detected in the region matrix
+    input wire [15:0] pixel_addr_16b_i,  // first encoded pixel address in order (from 0 to NumberOfDoubleCols-1)
+    output wire rru_available_o,  // active high, Availability of rru (FIFO not full and rru_sm in IDLE state)
+    output wire pe_pixel_reset_o,  // active high to reset pixel hit in submatrix
 
-
+    //fifo inouts
+    input wire fifo_almost_full_i,
+    output wire fifo_push_o,
+    output wire [16:0] fifo_data_input_o
 );
 
+  // ///////////////////////////////////////////////////////////////////////////////////////////////
   // tmrg default triplicate
-  // tmrg do_not_triplicate clk_base_fifo_i
 
-
-  // signals
-  reg [1:0] sm_state, sm_state_next;
-  wire [1:0] sm_state_nextVoted = sm_state_next;
-
+  // ///////////////////////////////////////////////////////////////////////////////////////////////
+  // registered signals
   reg [16:0] fifo_data_in, fifo_data_in_next;
   wire [16:0] fifo_data_in_nextVoted = fifo_data_in_next;
-
-  reg  [16:0] fifo_data_in_negedge;
 
   reg fifo_push, fifo_push_next;
   wire fifo_push_nextVoted = fifo_push_next;
 
-  reg [NumberOfDoubleCols-1:0] pe_pixel_reset, pe_pixel_reset_next;
-  wire [NumberOfDoubleCols-1:0] pe_pixel_resetVoted = pe_pixel_reset_next;
-
-  reg [3:0] written_frame_counter, written_frame_counter_next;
-  wire [3:0] written_frame_counter_nextVoted = written_frame_counter_next;
-
-  reg  [4:0] written_frame_counter_current;
-
-  reg written_frame_counter_overflow, written_frame_counter_overflow_next;
-  wire written_frame_counter_overflow_nextVoted = written_frame_counter_overflow_next;
+  reg pe_pixel_reset, pe_pixel_reset_next;
+  wire pe_pixel_reset_nextVoted = pe_pixel_reset_next;
 
 
-  //fifo connections
-  wire fifo_empty;
-  wire fifo_almost_full;
-  wire fifo_full;
-  wire fifo_error;
-  wire fifo_pop_n;
-  assign fifo_pop_n = ~tx_data_load_word_i;
-  wire fifo_push_n;
-  assign fifo_push_n = ~fifo_push;
-  wire [1:0] rru_addr = RRUAddr;
+  reg [2:0] sm_state, sm_state_next;
+  wire [2:0] sm_state_nextVoted = sm_state_next;
 
-  //////////////////////////////
-  // States of sm statemachine for
-  localparam bit [1:0] Idle = 2'b00;
-  localparam bit [1:0] WriteData = 2'b01;
-  localparam bit [1:0] FIFOAlmostFull = 2'b10;
+  // ///////////////////////////////////////////////////////////////////////////////////////////////
+  // States FSM
+  localparam bit [2:0] Idle = 3'b000;
+  localparam bit [2:0] EmptyFrame = 2'b001;
+  localparam bit [2:0] StartFrame = 2'b010;
+  localparam bit [2:0] Data = 3'b011;
+  localparam bit [2:0] FIFOAlmostFull = 3'b100;
+  localparam bit [2:0] EndFrame = 3'b101;
 
+  // ///////////////////////////////////////////
+  // sequential FSM
+  always @(posedge clk_i) begin
+    if (rst_i) begin
+      sm_state <= Idle;
+
+      fifo_push <= '0;
+      pe_pixel_reset <= '0;
+      fifo_data_in <= '0;
+    end else begin
+      sm_state <= sm_state_nextVoted;
+
+      fifo_push <= fifo_push_nextVoted;
+      pe_pixel_reset <= pe_pixel_reset_nextVoted;
+      fifo_data_in <= fifo_data_in_nextVoted;
+    end
+  end
+
+  // ///////////////////////////////////////////
+  // combinational MOORE FSM, define next state
   always @* begin
-    fifo_push_next = 1'b0;
-    pe_pixel_reset_next = 1'b0;
-    fifo_data_in_next = {17{1'b0}};
 
-    written_frame_counter_next = written_frame_counter;
-    written_frame_counter_overflow_next = written_frame_counter_overflow;
+    // Default state
+    sm_state_next = Idle;
 
     case (sm_state)
       Idle: begin
-        //In case there was a strobe skipped, the state machine will store in the frame 11 in the MSB and a 1 in the LSB.
-        if ((fifo_almost_full == 1'b0) && ((written_frame_counter < frame_counter_i) || (written_frame_counter_overflow != frame_counter_overflow_i))) begin
-          written_frame_counter_current = (written_frame_counter + 1);
-
-          //If there is a new frame not skipped, read it
-          if ((( written_frame_counter_current[3:0] == frame_counter_i) && !cfg_rru_mode_i) || ((written_frame_counter_current[3:0] == commited_frame_i) && cfg_rru_mode_i)) begin
-
-            //region empty, write 11 in the MSB and 0 in the LSB to differentiate a skipped frame from an empty one
-            if (any_valid_hit_region_i == 1'b0) begin
-              sm_state_next = Idle;
-              fifo_data_in_next = {2'b11, 15'b000000000000000};
-            end
-
-        //The frame is the correct and a 10 is written in the MSB together with a hit address
-            else begin
-              sm_state_next = WriteData;
-              fifo_data_in_next = {2'b10, pixel_addr_16b_i[14:0]};
-              pe_pixel_reset_next = pe_to_clear_i;
-            end
-
-
-            //The frame was skipped
-          end else begin
-            fifo_data_in_next = {2'b11, 15'b000000000000001};
-            sm_state_next = Idle;
-          end
-
-          fifo_push_next = 1'b1;
-
-          written_frame_counter_next = written_frame_counter + 1;
-          if (written_frame_counter_next == 4'b0000)
-            written_frame_counter_overflow_next = !written_frame_counter_overflow;
-
-
+        if (frame_pulse_i) begin
+          if (any_valid_hit_region_i == 1'b0)
+            sm_state_next = EmptyFrame;  // If frame pulse && not pixel hit address read
+          else sm_state_next = StartFrame;  // If frame pulse && pixel hit address read
         end else sm_state_next = Idle;
+      end
 
+      EmptyFrame: begin
+        sm_state_next = Idle;
+      end
+
+      StartFrame: begin
+        if (fifo_almost_full_i == 1'b1) sm_state_next = FIFOAlmostFull;
+        else if (any_valid_hit_region_i == 1'b0) sm_state_next = EndFrame;
+        else sm_state_next = Data;
+      end
+
+      Data: begin
+        if (fifo_almost_full_i == 1'b1) sm_state_next = FIFOAlmostFull;
+        else if (any_valid_hit_region_i == 1'b0) sm_state_next = EndFrame;
+        else sm_state_next = Data;
 
       end
 
-      WriteData: begin
-
-
-        //Frame cropped
-        if ((((written_frame_counter < frame_counter_i) || (written_frame_counter_overflow != frame_counter_overflow_i)))  && !cfg_rru_mode_i) begin
-          sm_state_next = Idle;
-          fifo_data_in_next = {2'b01, 15'b000000000000001};
-          fifo_push_next = 1'b1;
-
-          //Frame finished
-        end else if (any_valid_hit_region_i == 1'b0) begin
-          sm_state_next = Idle;
-          fifo_data_in_next = {2'b01, 15'b000000000000000};
-          fifo_push_next = 1'b1;
-
-          //FIFO almost full
-        end else if (fifo_almost_full == 1'b1) begin
-          sm_state_next = FIFOAlmostFull;
-
-          //Continue reading frame
-        end else begin
-          sm_state_next = WriteData;
-          fifo_data_in_next = {2'b00, pixel_addr_16b_i[14:0]};
-          pe_pixel_reset_next = pe_to_clear_i;
-          fifo_push_next = 1'b1;
-
-        end
-
-      end
       FIFOAlmostFull: begin
+        if (fifo_almost_full_i == 1'b1) sm_state_next = FIFOAlmostFull;
+        else if (any_valid_hit_region_i == 1'b0) sm_state_next = EndFrame;
+        else sm_state_next = Data;
 
-        //Frame cropped
-        if ((((written_frame_counter < frame_counter_i) || (written_frame_counter_overflow != frame_counter_overflow_i)))  && !cfg_rru_mode_i) begin
-          sm_state_next = Idle;
-          fifo_data_in_next = {2'b01, 15'b000000000000001};
-          fifo_push_next = 1'b1;
+      end
 
-          //Continue reading frame
-        end else if (fifo_almost_full == 1'b0) begin
-          sm_state_next = WriteData;
-          fifo_data_in_next = {2'b00, pixel_addr_16b_i[14:0]};
-          pe_pixel_reset_next = pe_to_clear_i;
-          fifo_push_next = 1'b1;
-
-          //FIFO almost full
-        end else begin
-          sm_state_next = FIFOAlmostFull;
-        end
-
+      EndFrame: begin
+        sm_state_next = Idle;
       end
 
       default: sm_state_next = Idle;
@@ -202,54 +143,77 @@ module rru_sm #(
     endcase
   end
 
-  always @(posedge clk_i) begin
-    if (rst_i) begin
-      sm_state <= Idle;
-      fifo_data_in <= {17{1'b0}};
-      fifo_push <= 1'b0;
-      pe_pixel_reset <= {NumberOfDoubleCols{1'b0}};
 
-      written_frame_counter <= 4'b0000;
-      written_frame_counter_overflow <= 1'b0;
+  // ///////////////////////////////////////////
+  // combinational MOORE FSM, FSM output definition
+  always @* begin
 
-    end else begin
-      sm_state <= sm_state_nextVoted;
-      fifo_data_in <= fifo_data_in_nextVoted;
-      fifo_push <= fifo_push_nextVoted;
-      pe_pixel_reset <= pe_pixel_resetVoted;
+    // Default outputs values
+    fifo_push_next = 1'b0;
+    pe_pixel_reset_next = 1'b0;
+    fifo_data_in_next = {17{1'b0}};
 
-      written_frame_counter <= written_frame_counter_nextVoted;
-      written_frame_counter_overflow <= written_frame_counter_overflow_nextVoted;
+    case (sm_state_next)
+      Idle: begin
+        fifo_push_next = 1'b0;
+        pe_pixel_reset_next = 1'b0;
+        fifo_data_in_next = {17{1'b0}};
+      end
 
-    end
+      EmptyFrame: begin
+        fifo_push_next = 1'b1;
+        pe_pixel_reset_next = 1'b0;
+        fifo_data_in_next = {
+          2'b11, 15'b000000000000000
+        };  //all regions empty, write 11 in MSB to indicate empty one
+      end
+
+      StartFrame: begin
+        fifo_push_next = 1'b1;
+        pe_pixel_reset_next = 1'b1;
+        fifo_data_in_next = {
+          2'b10, pixel_addr_16b_i[14:0]
+        };  // Frame not empty, 10 written in MSB together with first hit address
+      end
+
+      Data: begin
+        fifo_push_next = 1'b1;
+        pe_pixel_reset_next = 1'b1;
+        fifo_data_in_next = {2'b00, pixel_addr_16b_i[14:0]};  // input data to FIFO
+      end
+
+      FIFOAlmostFull: begin
+        fifo_push_next = 1'b0;
+        pe_pixel_reset_next = 1'b0;
+        fifo_data_in_next = {17{1'b0}};
+
+      end
+
+      EndFrame: begin
+        fifo_push_next = 1'b1;
+        pe_pixel_reset_next = 1'b0;
+        fifo_data_in_next = {
+          2'b01, 15'b000000000000000
+        };  // Frame not empty, 10 written in MSB together with first hit address
+      end
+
+      default: begin
+        fifo_push_next = 1'b0;
+        pe_pixel_reset_next = 1'b0;
+        fifo_data_in_next = {17{1'b0}};
+      end
+
+    endcase
   end
 
-  // fifo wrapper
-  fifo_wrapper #(
-      .width(17),
-      .depth(FifoDepth)
-  ) fifo_wrapper (
-      .clk_t_i(clk_i),
-      .clk_b_i(clk_base_fifo_i),
-      .rst_i(rst_i),
-      .push_req_n(fifo_push_n),
-      .pop_req_n(fifo_pop_n),
-      .data_in(fifo_data_in),  // ToDO: check whether or not retiming is needed at the FIFO inputs
-      .empty(fifo_empty),
-      .almost_full(fifo_almost_full),
-      .full(fifo_full),
-      .error(fifo_error),
-      .data_out(tx_data_17b_o)
-  );
 
-  assign tx_data_valid_o = ~fifo_empty;
+  // ///////////////////////////////////////////
+  // assignation of outputs
+  assign pe_pixel_reset_o = pe_pixel_reset;
+  assign fifo_push_o = fifo_push;
+  assign fifo_data_input_o = fifo_data_in;
 
-  //!fifo_almost_full was included to avoid 1 second glitchs due to the  delay of the signal pe_pixel_reset
-  assign perip_pix_rst_o = (clk_i && !fifo_almost_full) ? pe_pixel_reset : {NumberOfDoubleCols{1'b0}};
-
-  assign perip_clr_int_o = {NumberOfDoubleCols{pe_clear_intg_global_i}};
-  assign perip_clr_ro_o = {NumberOfDoubleCols{pe_clear_ro_global_i}};
-
-  assign perip_frame_o = {NumberOfDoubleCols{pe_frame_pulse_global_i}};
+  assign rru_IDLE = !(|sm_state);  // fast OR to detect IDLE state
+  assign rru_available_o = rru_IDLE && !fifo_almost_full_i;  // calculate availability of rru, FIFO available and rru_sm in IDLE state
 
 endmodule

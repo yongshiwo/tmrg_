@@ -17,6 +17,7 @@
 **                                                                             *
 **  History:                                                                   *
 **  2023/05/15 Pedro Leitao    : Created                                       *
+**  2023/11/30 Manuel Viqueira Rodriguez    : Increase counter to 32 bits      *
 **                                                                             *
 ********************************************************************************/
 
@@ -27,8 +28,8 @@ module frame_pulse_generator (
     input wire rst_i,
     input wire sync_i,
     input wire frame_pulse_mode_i,
-    input wire [14:0] frame_pulse_threshold_i,
-    output wire [15:0] frame_pulse_counter_o,
+    input wire [30:0] frame_pulse_threshold_i,
+    output wire [31:0] frame_pulse_counter_o,
     output wire frame_pulse_o
 );
   // tmrg default triplicate
@@ -70,7 +71,7 @@ module frame_pulse_generator (
 
   // frame pulse counter
   async_counter #(
-      .CounterBitWidth  (16),
+      .CounterBitWidth  (32),
       .CountRisingEdges (1),
       .InsertClockGating(1)
   ) frame_pulser_counter (
@@ -118,23 +119,23 @@ module frame_pulse_generator_self_gen (
     input wire clk_i,
     input wire rst_i,
     input wire sync_i,
-    input wire [14:0] frame_pulse_threshold_i,
+    input wire [30:0] frame_pulse_threshold_i,
     output wire frame_pulse_o
 );
 
   // tmrg default triplicate
 
-  reg [14:0] counter, next_counter;
-  wire [14:0] next_counterVoted = next_counter;
+  reg [30:0] counter, next_counter;
+  wire [30:0] next_counterVoted = next_counter;
   reg frame_pulse, next_frame_pulse;
   wire next_frame_pulseVoted = next_frame_pulse;
 
   always @* begin
     if (counter >= frame_pulse_threshold_i) begin
-      next_counter = {15{1'b0}};
+      next_counter = {31{1'b0}};
       next_frame_pulse = 1'b1;
     end else if (sync_i) begin
-      next_counter = {15{1'b0}};
+      next_counter = {31{1'b0}};
       next_frame_pulse = 1'b0;
     end else begin
       next_counter = counter + 1;
@@ -144,7 +145,7 @@ module frame_pulse_generator_self_gen (
 
   always @(posedge clk_i or posedge rst_i) begin
     if (rst_i) begin
-      counter <= {15{1'b0}};
+      counter <= {31{1'b0}};
       frame_pulse <= 1'b0;
     end else begin
       counter <= next_counterVoted;
