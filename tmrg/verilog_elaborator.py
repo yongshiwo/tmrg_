@@ -1278,7 +1278,7 @@ class VerilogElaborator():
             for module in tokens:
                 if module.getName() != "module":
                     continue
-                moduleHdr = module[1]
+                moduleHdr = module[0]
                 moduleName = moduleHdr[1]
                 auto_inferred = False
 
