@@ -23,6 +23,7 @@ A [template](#[template]) is available at the end with the different sections.
 - Test case for [Issue 86](https://gitlab.cern.ch/tmrg/tmrg/-/issues/86)
 - Test case class with comparison vs golden reference
 - [Issue 83](https://gitlab.cern.ch/tmrg/tmrg/-/issues/83): pylint checks in CI
+- [MR 175](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/175): extras definition for developers
 
 ### Changed
 - Rely on `pyparsing` dependency
