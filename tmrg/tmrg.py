@@ -878,7 +878,7 @@ class TMR(VerilogElaborator):
             return self.___triplicate_touchable_module_instantiation(tokens)
 
     def __triplicate_gateDecl(self, tokens):
-        logging.warning("Verilog gate level modeling is generally not supported.")
+        logging.warning("Found verilog gate level instantiation in module `%s`. This is generally NOT supported.", self.current_module["name"])
         logging.warning("Please carefully review the generated code.")
         gate = tokens[0]
         instances = tokens.get("instances")

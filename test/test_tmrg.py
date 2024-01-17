@@ -66,11 +66,11 @@ def test_tmrg_warning_unpacked_declaration_assignment(tmrg, capfd):
 def test_tmrg_warning_unnamed_gates(tmrg, capfd):
     assert not tmrg([file_in_test_dir("systemverilog/unnamed_gates.sv")])
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
-        "Verilog gate level modeling is generally not supported.",
+        "Found verilog gate level instantiation in module `a`. This is generally NOT supported.",
         "Please carefully review the generated code.",
-        "Verilog gate level modeling is generally not supported.",
+        "Found verilog gate level instantiation in module `a`. This is generally NOT supported.",
         "Please carefully review the generated code.",
-        "Verilog gate level modeling is generally not supported.",
+        "Found verilog gate level instantiation in module `a`. This is generally NOT supported.",
         "Please carefully review the generated code.",
     ])
 
