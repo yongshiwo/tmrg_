@@ -201,19 +201,19 @@ end
 //write data to the FIFO
 always @(posedge clk) begin
  if (rst_i) begin
-   //data_in = {bitwidth{1'b0}};
-   data_in = data[0];
+   data_in = {bitwidth{1'b0}};
+   //data_in = data[0];
    write_cnt = 0;
  end
  else begin
   if (write_en && !fullA && !read_en) begin
     if (write_cnt < (depth)) begin
-      #2 data_in = data[write_cnt];
-      #2 write_cnt = write_cnt +1;
+       data_in = data[write_cnt];
+       write_cnt = write_cnt +1;
     end
     else begin
-      #2 write_cnt = 1;
-      #2 data_in = data[0];
+       write_cnt = 1;
+       data_in = data[0];
     end
   end
  end
@@ -231,12 +231,11 @@ always @(posedge clk) begin
         data_OUT[read_cnt] = data_outA;
       end
       else begin
-        read_cnt = 0;
+        read_cnt = -1;
       end
     end
   end
 end
-
 //=============================================================================
 //                            Assertions
 //=============================================================================
