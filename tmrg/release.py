@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 import logging
-from .toolset import tmrg_version
+from toolset import tmrg_version
 import os
 
 def replaceStrInFile(fname,fromStr,toStr):
