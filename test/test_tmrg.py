@@ -63,6 +63,17 @@ def test_tmrg_warning_unpacked_declaration_assignment(tmrg, capfd):
     assert not tmrg([file_in_test_dir("systemverilog/unpacked_declaration_assignment.sv")])
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Unpacked net declaration with assignment is not SV-compliant. TMR will still work but non-triplicated simulations may not."])
 
+def test_tmrg_warning_unnamed_gates(tmrg, capfd):
+    assert not tmrg([file_in_test_dir("systemverilog/unnamed_gates.sv")])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
+        "Verilog gate level modeling is generally not supported.",
+        "Please carefully review the generated code.",
+        "Verilog gate level modeling is generally not supported.",
+        "Please carefully review the generated code.",
+        "Verilog gate level modeling is generally not supported.",
+        "Please carefully review the generated code.",
+    ])
+
 def test_tmrg_hierahical(tmrg, capfd):
     assert not tmrg([file_in_test_dir("verilog/hier/m1.v"), file_in_test_dir("verilog/hier/m2.v"), file_in_test_dir("verilog/hier/m3.v"), file_in_test_dir("verilog/hier/m4.v"), file_in_test_dir("verilog/hier/m5.v"), file_in_test_dir("verilog/hier/top.v")])
     assert_output_streams(capfd)
