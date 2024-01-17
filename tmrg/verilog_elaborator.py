@@ -534,7 +534,7 @@ class VerilogElaborator():
 
                     if not self.current_module["nets"][netname].dont_touch:
                         res.add(netname)
-                    _extractID(t[1], res=res)
+                    _extractID(t[2], res=res)
 
                 else:
                     for i in range(len(t)):
