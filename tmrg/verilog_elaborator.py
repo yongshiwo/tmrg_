@@ -1278,7 +1278,7 @@ class VerilogElaborator():
             for module in tokens:
                 if module.getName() != "module":
                     continue
-                moduleHdr = module[0]
+                moduleHdr = module[1]
                 moduleName = moduleHdr[1]
                 auto_inferred = False
 
@@ -1305,7 +1305,7 @@ class VerilogElaborator():
                     for port in moduleHdr.get("ports"):
                         self._elaborate(port)
 
-                for moduleItem in module[1]:
+                for moduleItem in module[2]:
                     self._elaborate(moduleItem)
 
                 if auto_inferred:
