@@ -196,6 +196,42 @@ package sc_lec_hs_channel_regs_pkg;
         endfunction : build
     endclass : sc_lec_hs_channel__gwt_psi_fsm_part2
 
+    // Reg - sc_lec_hs_channel::prbs_cfg
+    class sc_lec_hs_channel__prbs_cfg extends uvm_reg;
+        `uvm_object_utils(sc_lec_hs_channel__prbs_cfg)
+        rand uvm_reg_field rst;
+        rand uvm_reg_field prbs_on;
+        rand uvm_reg_field channel_mux;
+
+        function new(string name = "sc_lec_hs_channel__prbs_cfg");
+            super.new(name, 16, UVM_NO_COVERAGE);
+        endfunction : new
+
+        virtual function void build();
+            this.rst = uvm_reg_field::type_id::create("rst");
+            this.rst.configure(this, 1, 0, "RW", 0, 'h0, 1, 1, 0);
+            this.prbs_on = uvm_reg_field::type_id::create("prbs_on");
+            this.prbs_on.configure(this, 1, 1, "RW", 0, 'h0, 1, 1, 0);
+            this.channel_mux = uvm_reg_field::type_id::create("channel_mux");
+            this.channel_mux.configure(this, 6, 2, "RW", 0, 'h0, 1, 1, 0);
+        endfunction : build
+    endclass : sc_lec_hs_channel__prbs_cfg
+
+    // Reg - sc_lec_hs_channel::prbs_error_counter
+    class sc_lec_hs_channel__prbs_error_counter extends uvm_reg;
+        `uvm_object_utils(sc_lec_hs_channel__prbs_error_counter)
+        rand uvm_reg_field cnt_16bit;
+
+        function new(string name = "sc_lec_hs_channel__prbs_error_counter");
+            super.new(name, 16, UVM_NO_COVERAGE);
+        endfunction : new
+
+        virtual function void build();
+            this.cnt_16bit = uvm_reg_field::type_id::create("cnt_16bit");
+            this.cnt_16bit.configure(this, 16, 0, "RO", 1, 'h0, 0, 1, 0);
+        endfunction : build
+    endclass : sc_lec_hs_channel__prbs_error_counter
+
     // Addrmap - sc_lec_hs_channel
     class sc_lec_hs_channel extends uvm_reg_block;
         `uvm_object_utils(sc_lec_hs_channel)
@@ -208,6 +244,8 @@ package sc_lec_hs_channel_regs_pkg;
         rand sc_lec_hs_channel__gwt_psi_status gwt_psi_status;
         rand sc_lec_hs_channel__gwt_psi_fsm_part1 gwt_psi_fsm_part1;
         rand sc_lec_hs_channel__gwt_psi_fsm_part2 gwt_psi_fsm_part2;
+        rand sc_lec_hs_channel__prbs_cfg prbs_cfg;
+        rand sc_lec_hs_channel__prbs_error_counter prbs_error_counter;
 
         function new(string name = "sc_lec_hs_channel");
             super.new(name);
@@ -260,6 +298,16 @@ package sc_lec_hs_channel_regs_pkg;
 
             this.gwt_psi_fsm_part2.build();
             this.default_map.add_reg(this.gwt_psi_fsm_part2, ('h10>>1));
+            this.prbs_cfg = sc_lec_hs_channel__prbs_cfg::type_id::create("prbs_cfg");
+            this.prbs_cfg.configure(this);
+
+            this.prbs_cfg.build();
+            this.default_map.add_reg(this.prbs_cfg, ('h12>>1));
+            this.prbs_error_counter = sc_lec_hs_channel__prbs_error_counter::type_id::create("prbs_error_counter");
+            this.prbs_error_counter.configure(this);
+
+            this.prbs_error_counter.build();
+            this.default_map.add_reg(this.prbs_error_counter, ('h14>>1));
         endfunction : build
     endclass : sc_lec_hs_channel
 

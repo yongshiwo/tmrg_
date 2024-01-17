@@ -214,7 +214,7 @@ end
 //write data to the FIFO
 always @(posedge clk) begin
  if (rst_i) begin
-   wr_data_loc_in = data[0];
+   wr_data_loc_in = '0;
    wr_data_ctr_in = data_ctr[write_cnt];
    write_cnt = 0;
  end
@@ -247,7 +247,7 @@ always @(posedge clk) begin
         data_ctr_OUT[read_cnt] = rd_data_ctr_outA;
       end
       else begin
-        read_cnt = 0;
+        read_cnt = -1;
       end
     end
   end

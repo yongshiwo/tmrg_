@@ -66,7 +66,7 @@ module ffbased_ram #(
       //  .GCK(clkmem_gated[i])
       //);
       //clock gating using rtl logic
-      assign clkmem_gated[i] = (A1 == i)?WEB1 && CEB1:0;
+      assign clkmem_gated[i] = (A1 == i)?WEB1 && !CEB1:0;
       always @(posedge clkmem_gated[i]) begin
         mem_out[i] <= IO1;
       end

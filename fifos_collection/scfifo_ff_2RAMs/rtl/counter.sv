@@ -66,7 +66,7 @@ end
 //=============================================================================
 //                              Sequential Logic
 //=============================================================================
-always_ff @ (negedge clk) begin
+always_ff @ (posedge clk) begin
       if (rst)
         reg_out <= RESET_VALUE;
       else begin

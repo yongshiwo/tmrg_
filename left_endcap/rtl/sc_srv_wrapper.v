@@ -33,11 +33,11 @@ module sc_srv_wrapper (
     // lec_core
     output sc_clk_o,
     output sc_wr_o,
-    input [5:0] lec_dagg_sc_rd_i,
     input [7:0] lec_hsch_sc_rd_i,
     input lec_sc_rd_i,
 
     // sbb
+    output wire       t_sc_clk_o,                // slow control clk
     output wire       t_sc_rst_o,                // quasi-static, reset
     output wire       t_sc_sync_o,               // very slow clock (>1us), async
     output wire       t_sc_wr_o,                 // slow control write, 2.5 Mbps
@@ -49,6 +49,7 @@ module sc_srv_wrapper (
     output wire       t_srv_sr_data_from_lec_o,  // services controller shift register
     input  wire       t_srv_sr_data_from_rec_i,  // services controller shift register
 
+    output wire       b_sc_clk_o,                // slow control clk
     output wire       b_sc_rst_o,                // quasi-static, reset
     output wire       b_sc_sync_o,               // very slow clock (>1us), async
     output wire       b_sc_wr_o,                 // slow control write, 2.5 Mbps
@@ -62,10 +63,9 @@ module sc_srv_wrapper (
 );
 
   wire or_of_scrd;
-  wire or_of_dagg_scrd, or_of_hsch_scrd;
-  assign or_of_dagg_scrd = |lec_dagg_sc_rd_i;
+  wire or_of_hsch_scrd;
   assign or_of_hsch_scrd = |lec_hsch_sc_rd_i;
-  assign or_of_scrd = t_sc_rd_i || b_sc_rd_i || or_of_dagg_scrd || or_of_hsch_scrd || lec_sc_rd_i;
+  assign or_of_scrd = t_sc_rd_i || b_sc_rd_i || or_of_hsch_scrd || lec_sc_rd_i;
 
   // core slow control logic
   slow_control_phy #(
@@ -101,6 +101,7 @@ module sc_srv_wrapper (
   assign t_srv_sr_sel_o = 0;
   assign t_srv_sr_ctr_o = 0;
   assign t_srv_sr_data_from_lec_o = 0;
+  assign t_sc_clk_o = sc_clk_o;
 
   assign b_sc_rst_o = sc_srv_rst_i;
   assign b_sc_sync_o = sc_srv_sync_i;
@@ -110,5 +111,6 @@ module sc_srv_wrapper (
   assign b_srv_sr_sel_o = 0;
   assign b_srv_sr_ctr_o = 0;
   assign b_srv_sr_data_from_lec_o = 0;
+  assign b_sc_clk_o = sc_clk_o;
 
 endmodule
