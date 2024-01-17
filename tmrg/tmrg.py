@@ -45,18 +45,6 @@ def mul(l):
 
     return r
 
-def tmr_reg_list(tokens):
-    newtokens = ParseResults([], name=tokens.getName())
-    for element in tokens:
-        if element[0] in self.toTMR:
-            for post in self.EXT:
-                newtokens2 = element.deepcopy()
-                newtokens2[0] = element[0]+post
-                newtokens.append(newtokens2)
-        else:
-            newtokens.append(element)
-    return newtokens
-
 class CmdConstrainParser:
     def __init__(self):
         self.semi = Literal(";")
@@ -890,43 +878,52 @@ class TMR(VerilogElaborator):
             return self.___triplicate_touchable_module_instantiation(tokens)
 
     def __triplicate_gateDecl(self, tokens):
-        logging.warning("Verilog gate level modeling is generally not supported.")
+        logging.warning("Found verilog gate level instantiation in module `%s`. This is generally NOT supported.", self.current_module["name"])
         logging.warning("Please carefully review the generated code.")
         gate = tokens[0]
-        instance = tokens[3][0][0][0]
+        instances = tokens.get("instances")
         logging.debug("[gate instances]")
         logging.debug("      gate: %s", gate)
-        logging.debug("      ins : %s", instance)
-
-        logging.debug("      Gate '%s' will not be touched (%s)" % (gate, instance))
+        logging.debug("      instances: %s", ", ".join([i.get("name_and_range")[0][0] if "name_and_range" in i else "(unnamed)" for i in instances]))
+        logging.debug("      Will NOT be touched")
 
         nets_tmr = set()
-        for port in tokens[3][0][1]:
-            ids = self.getLeftRightHandSide(port)
-            for rid in ids["right"]:
-                net_tmr = self.current_module["nets"][rid]["tmr"]
-                nets_tmr.add(net_tmr)
+        newInstances = ParseResults([], name=instances.getName())
 
-        if len(nets_tmr)!=1:
-            raise ErrorMessage("Gate '%s' connects to triplicated and not triplicated wires!" % (instance))
-        tmr = next(iter(nets_tmr))
-        if tmr:
-                ret = []
-                # triplicate instances
-                for post in self.EXT:
-                    instCpy = tokens.deepcopy()
-                    for inst in range(len(instCpy[3])):  # iterate over all instances
-                        instCpy[3][inst][0][0] = instCpy[3][inst][0][0]+post  # change instance name
-                        for port in instCpy[3][inst][1]:
-                            ids = self.getLeftRightHandSide(port)
-                            for rid in ids["right"]:
-                                net_tmr = self.current_module["nets"][rid]["tmr"]
-                                self.replace(port, rid, rid+post)
-                    ret.append(instCpy)
+        for instance in instances:
+            for port in instance.get("ports"):
+                ids = self.getLeftRightHandSide(port)
+                for rid in ids["right"]:
+                    net_tmr = self.current_module["nets"][rid]["tmr"]
+                    nets_tmr.add(net_tmr)
 
-                return ret
-        else:
-            ret = tokens
+            if len(nets_tmr) != 1:
+                raise ErrorMessage("Gate named '%s' connects to triplicated and not triplicated wires!" % (instance))
+
+            tmr = next(iter(nets_tmr))
+            if not tmr:
+                instanceCpy = instance.deepcopy()
+                newInstances.append(instanceCpy)
+                continue
+
+            # Triplicate instances
+            for post in self.EXT:
+                instanceCpy = instance.deepcopy()
+
+                # Change instance name
+                if "name_and_range" in instanceCpy:
+                    instanceCpy["name_and_range"][0] = instanceCpy["name_and_range"][0] + post
+
+                for port in instanceCpy.get("ports"):
+                    ids = self.getLeftRightHandSide(port)
+
+                    for rid in ids["right"]:
+                        net_tmr = self.current_module["nets"][rid]["tmr"]
+                        self.replace(port, rid, rid+post)
+
+                newInstances.append(instanceCpy)
+
+        tokens["instances"] = newInstances
         return tokens
 
     def __slice_module(self, tokens):
@@ -1619,18 +1616,12 @@ class TMR(VerilogElaborator):
             if isinstance(tokens, ParseResults):
                 for i in range(len(tokens)):
                     if isinstance(tokens[i], ParseResults):
-                        res = _replace(tokens[i], post)
+                        _replace(tokens[i], post)
                     else:
                         if tokens[i][0] == '.':
                             tokens[i] += post
-        return _replace(tokens, post)
 
-    def replaceAll(self, tokens, post, dot=1):
-        for var in self.toTMR:
-            self.replace(tokens, var, var+post)
-        if dot:
-            self.replaceDot(tokens, post)
-        return tokens
+        return _replace(tokens, post)
 
     def shouldTriplicate(self, ids):
         leftTMR = False
@@ -1647,7 +1638,7 @@ class TMR(VerilogElaborator):
                 elif net in self.current_module["params"]:
                     logging.debug("SHOULDTRIPLICATE - Found parameter %s. Ignoring." % net)
 
-                elif self.__is_enum_element(net):
+                elif self._is_enum_element(net):
                     logging.debug("SHOULDTRIPLICATE - Found enum element %s. Ignoring." % net)
 
                 elif netname in self.current_module["instances"]:
@@ -1675,22 +1666,6 @@ class TMR(VerilogElaborator):
             return False
 
         return leftTMR
-
-    def tmrNbAssgnmt(self, t):
-        # cpy=t.deepcopy()
-        # for v in self.toTMR:
-        # #if self.checkIfContains(cpy,"rst"):
-        #     print "shot!"
-        #     self.replace(cpy,v,v+"A")
-        return t
-
-    def hasAnythingToTMR(self, tokens):
-        toTMR = 0
-        for varToTMR in self.toTMR:
-            if self.checkIfContains(tokens, varToTMR):
-                toTMR = 1
-                break
-        return toTMR
 
     def _addVoterExtended(self, voterInstName, inA, inB, inC, out, tmrError, type, is_custom_type, packed_ranges, unpacked_ranges, group, attributes, addWires=""):
         if not group in self.current_module["voters"]:
@@ -2478,7 +2453,7 @@ def tracefunc(frame, event, arg, indent=[0]):
 
             tracefunc.stats[function] += elapsed_time
 
-            tracefunc.stack.delete(-1)
+            tracefunc.stack.pop()
 
         tracefunc.last = current_time
     except:

@@ -14,6 +14,7 @@ A [template](#[template]) is available at the end with the different sections.
 - Support for multiple dimensions in packed vectors and unpacked arrays
 - Support for time precision specification in delays
 - Support for `sync/async_set_reset` synthesis pragmas
+- Support for unnamed gate instantiations
 - Voted signals can be specified also via `assign` statements. This can be used to vote unpacked arrays.
 - Test cases for the features above
 - Test cases for reg initialization in declaration
@@ -27,6 +28,7 @@ A [template](#[template]) is available at the end with the different sections.
 
 ### Fixed
 - [Issue 6](https://gitlab.cern.ch/tmrg/tmrg/-/issues/6): Reg with initial value is not supported
+- [Issue 82](https://gitlab.cern.ch/tmrg/tmrg/-/issues/82): prevented crash on _is_enum_element
 - [MR 175](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/175): various errors reported by pylint
 
 ### Deprecated

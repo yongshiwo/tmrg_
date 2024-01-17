@@ -42,9 +42,6 @@ class VerilogFormatter:
     def _format_array_size(self, tokens, i=""):
         return "[%s]" % self.format(tokens[0])
 
-    def _formatIo(self, tokens, i=""):
-        return str(tokens[0]) + self._format_RegDecl(tokens)
-
     def _format_Input(self, tokens, i=""):
         return self._formatIo(tokens)
 
@@ -882,12 +879,27 @@ class VerilogFormatter:
 
     def _format_gateDecl(self, tokens, i=""):
         ostr = ""
-        gate = self.format(tokens[0])
-        for gate_inst, ports in tokens[3]:
-            gate_inst_str = self.format(gate_inst)
-            ports_str = self.format(ports)
-            ostr += "\n%s%s %s (%s);\n" % (i, gate, gate_inst_str, ports_str)
-        return ostr
+        base_str = self.format(tokens[0]) + " "
+
+        if "driveStrength" in tokens:
+            base_str += self.format(tokens.get("driveStrength")) + " "
+
+        if "delay" in tokens:
+            base_str += self._format_delaySpec(tokens.get("delay")[0]) + " "
+
+        for instance in tokens.get("instances"):
+            gate_inst_str = base_str
+            if "name_and_range" in instance:
+                name_and_range = instance.get("name_and_range")
+                gate_inst_str += name_and_range[0] + " "
+
+                if len(name_and_range) == 2:
+                    gate_inst_str += self.format(name_and_range[1]) + " "
+
+            ports_str = ", ".join([self.format(p) for p in instance.get("ports")])
+
+            ostr += "%s%s(%s);\n" % (i, gate_inst_str, ports_str)
+        return ostr + "\n"
 
     def _format_package_import_item(self, tokens, i=""):
         return "".join(tokens)
