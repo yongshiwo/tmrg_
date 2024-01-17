@@ -215,11 +215,15 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         # Expressions
         self.expr = Forward()
 
+        attr_spec = Group(identifier + Optional("=" + self.expr)).setResultsName("attr_spec")
+        attribute = Group( "(*" + Group(delimitedList(attr_spec)) + "*)").setResultsName("attribute")
+        attributes = OneOrMore(attribute).setResultsName("attributes")
+        
         # References to registers or nets
         self.range = Group( Suppress("[") + Group(self.expr).setResultsName("expr@from") + oneOf(": +: -:").setResultsName("dir") + Group(self.expr).setResultsName("expr@to") + Suppress("]")).setResultsName("range")
         self.size = Group( Suppress("[") + Group(self.expr) + Suppress("]")).setResultsName("size")
         self.field = Group(Suppress(".") + identifier).setResultsName("field_ref")
-        regReference  = Group( Group(identifier).setResultsName("name") + Group(ZeroOrMore(self.range | self.size | self.field)).setResultsName("range_or_field") ).setResultsName("reg_reference")
+        regReference  = Group( Group(Optional(attributes)).setResultsName("attributes") + Group(identifier).setResultsName("name") + Group(ZeroOrMore(self.range | self.size | self.field)).setResultsName("range_or_field") ).setResultsName("reg_reference")
 
         # Concatenations
         concat = Optional("'")+Group( Suppress("{") + delimitedList( Group(self.expr) ) + Suppress("}") ).setResultsName("concat")
@@ -287,15 +291,6 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         paramAssgnmt = Group( Group(identifier).setResultsName("name") + Optional(Group(self.size|self.range).setResultsName("range_or_size")) + Suppress("=") + Group(self.expr).setResultsName("expr@value" )).setResultsName("paramAssgnmt")
 
         self.comp_directive = Group(Suppress(self.forbidden_char+"__COMP_DIRECTIVE") + CharsNotIn(";") + Suppress(self.semi)).setResultsName("comp_directive")
-
-        attr_spec = Group(identifier + Optional("=" + self.expr)).setResultsName("attr_spec")
-
-        attribute = Group( "(*" +
-                                    Group(delimitedList(attr_spec)) +
-                                    "*)"
-                                  ).setResultsName("attribute")
-
-        attributes = OneOrMore(attribute).setResultsName("attributes")
 
         regIdentifier = Group( Group(identifier).setResultsName("name") + Group(ZeroOrMore(self.range | self.size)).setResultsName("unpacked_ranges")).setResultsName("identifier")
 
