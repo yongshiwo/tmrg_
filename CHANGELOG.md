@@ -22,6 +22,7 @@ A [template](#[template]) is available at the end with the different sections.
 - [Issue 80](https://gitlab.cern.ch/tmrg/tmrg/-/issues/80): Basic support for inline attributes
 - Test case for [Issue 86](https://gitlab.cern.ch/tmrg/tmrg/-/issues/86)
 - Test case class with comparison vs golden reference
+- [Issue 83](https://gitlab.cern.ch/tmrg/tmrg/-/issues/83): pylint checks in CI
 
 ### Changed
 - Rely on `pyparsing` dependency
