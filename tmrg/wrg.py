@@ -23,9 +23,9 @@ import pprint
 import traceback
 import random
 import re
-from optparse import *
-from .verilog_elaborator import *
-from .tmrg import TMR, readFile
+from optparse import OptionParser, OptParseError
+from .tmrg import TMR
+from .verilog_elaborator import readFile, ErrorMessage
 from .toolset import tmrg_version, epilog, startDocumentation
 
 

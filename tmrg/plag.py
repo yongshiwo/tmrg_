@@ -30,7 +30,7 @@ import time
 import datetime
 import hashlib
 import zipfile
-from optparse import *
+from optparse import OptionGroup
 from string import Template
 from .verilog_elaborator import *
 from .toolset import *

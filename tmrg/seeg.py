@@ -16,9 +16,6 @@
 # along with this program; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-from .tmrg import readFile, resultLine, TMR, makeSureDirExists
-from .verilog_elaborator import *
-from .toolset import *
 import logging
 import traceback
 import pprint
@@ -35,7 +32,10 @@ import time
 import datetime
 import hashlib
 import zipfile
-from optparse import *
+from optparse import OptionGroup
+from .tmrg import readFile, resultLine, TMR, makeSureDirExists
+from .verilog_elaborator import *
+from .toolset import *
 
 
 class SEE(VerilogElaborator):
