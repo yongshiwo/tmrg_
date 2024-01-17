@@ -42,9 +42,6 @@ class VerilogFormatter:
     def _format_array_size(self, tokens, i=""):
         return "[%s]" % self.format(tokens[0])
 
-    def _formatIo(self, tokens, i=""):
-        return str(tokens[0]) + self._format_RegDecl(tokens)
-
     def _format_Input(self, tokens, i=""):
         return self._formatIo(tokens)
 

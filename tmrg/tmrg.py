@@ -45,18 +45,6 @@ def mul(l):
 
     return r
 
-def tmr_reg_list(tokens):
-    newtokens = ParseResults([], name=tokens.getName())
-    for element in tokens:
-        if element[0] in self.toTMR:
-            for post in self.EXT:
-                newtokens2 = element.deepcopy()
-                newtokens2[0] = element[0]+post
-                newtokens.append(newtokens2)
-        else:
-            newtokens.append(element)
-    return newtokens
-
 class CmdConstrainParser:
     def __init__(self):
         self.semi = Literal(";")
@@ -1619,18 +1607,12 @@ class TMR(VerilogElaborator):
             if isinstance(tokens, ParseResults):
                 for i in range(len(tokens)):
                     if isinstance(tokens[i], ParseResults):
-                        res = _replace(tokens[i], post)
+                        _replace(tokens[i], post)
                     else:
                         if tokens[i][0] == '.':
                             tokens[i] += post
-        return _replace(tokens, post)
 
-    def replaceAll(self, tokens, post, dot=1):
-        for var in self.toTMR:
-            self.replace(tokens, var, var+post)
-        if dot:
-            self.replaceDot(tokens, post)
-        return tokens
+        return _replace(tokens, post)
 
     def shouldTriplicate(self, ids):
         leftTMR = False
@@ -1675,22 +1657,6 @@ class TMR(VerilogElaborator):
             return False
 
         return leftTMR
-
-    def tmrNbAssgnmt(self, t):
-        # cpy=t.deepcopy()
-        # for v in self.toTMR:
-        # #if self.checkIfContains(cpy,"rst"):
-        #     print "shot!"
-        #     self.replace(cpy,v,v+"A")
-        return t
-
-    def hasAnythingToTMR(self, tokens):
-        toTMR = 0
-        for varToTMR in self.toTMR:
-            if self.checkIfContains(tokens, varToTMR):
-                toTMR = 1
-                break
-        return toTMR
 
     def _addVoterExtended(self, voterInstName, inA, inB, inC, out, tmrError, type, is_custom_type, packed_ranges, unpacked_ranges, group, attributes, addWires=""):
         if not group in self.current_module["voters"]:
@@ -2478,7 +2444,7 @@ def tracefunc(frame, event, arg, indent=[0]):
 
             tracefunc.stats[function] += elapsed_time
 
-            tracefunc.stack.delete(-1)
+            tracefunc.stack.pop()
 
         tracefunc.last = current_time
     except:

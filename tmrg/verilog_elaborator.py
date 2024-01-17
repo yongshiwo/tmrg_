@@ -673,7 +673,7 @@ class VerilogElaborator():
             field_parsed = True
 
             _type = self.current_module["nets"][netname]["type"]
-            if _type not in self.current_module["types"] or not isinstance(self.current_module["types"][_types], Structure):
+            if _type not in self.current_module["types"] or not isinstance(self.current_module["types"][_type], Structure):
                 raise ErrorMessage("Trying to access field %s of %s, which is not a struct" % (field, netname))
 
             fields = self.current_module["types"][_type].fields
@@ -698,7 +698,7 @@ class VerilogElaborator():
                 _to   = LinearExpression(self.vf.format(r.get("expr@to")))
 
                 if _dir != ":":
-                    _len = _to_int+1
+                    _len = _to + 1
                     _range = "[%s %s %s]" % (_from, r.get("dir"), _to)
                 else:
                     _len = abs(_from - _to) + 1
