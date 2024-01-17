@@ -355,18 +355,16 @@ class Signal:
         if not self.data_type:
             return False
 
-        return self.data_type not in ["logic", "reg", "bit", "byte", "shortint", "int", "longint", "reg", "logic", "integer", "string", "time", "real", "shortreal", "realtime"]
+        return self.data_type not in ["logic", "reg", "bit", "byte", "shortint", "int", "longint", "integer", "string", "time", "real", "shortreal", "realtime"]
         #return name in self.__get_types()
 
     def full_type(self):
         if self.net_type:
-            if self.data_type:
-                data_type = "logic" if self.data_type == "reg" else self.data_type
-
+            if self.data_type and self.data_type not in ["reg", "logic"]:
                 if self.attributes:
-                    return self.net_type + " " + data_type + " " + self.attributes
+                    return self.net_type + " " + self.data_type + " " + self.attributes
                 else:
-                    return self.net_type + " " + data_type
+                    return self.net_type + " " + self.data_type
             else:
                 if self.attributes:
                     return self.net_type + " " + self.attributes
