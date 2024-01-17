@@ -80,8 +80,32 @@ import textwrap
 import os
 import glob
 import copy
-
-from pyparsing import *
+from pyparsing import (
+    CharsNotIn,
+    Combine,
+    FollowedBy,
+    Forward,
+    Group,
+    Keyword,
+    Literal,
+    MatchFirst,
+    OneOrMore,
+    Optional,
+    ParseResults,
+    Regex,
+    StringEnd,
+    Suppress,
+    Word,
+    ZeroOrMore,
+    alphanums,
+    alphas,
+    cppStyleComment,
+    dblQuotedString,
+    empty,
+    nums,
+    oneOf,
+    restOfLine,
+)
 
 def delimitedList( expr, delim=","):
     """Helper to define a delimited list of expressions - the delimiter defaults to ','.

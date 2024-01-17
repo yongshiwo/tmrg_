@@ -31,9 +31,10 @@ import datetime
 import hashlib
 import zipfile
 import logging
-from optparse import *
-from .verilog_elaborator import *
-from .toolset import *
+import sys
+from optparse import OptionParser, OptionGroup
+from .verilog_elaborator import ParseResults, VerilogElaborator, Literal, alphas, alphanums, Regex, Suppress, OneOrMore, oneOf, Group, Optional, textwrap, ErrorMessage
+from .toolset import tmrg_version, epilog, runCommand
 
 def mul(l):
     if not l:

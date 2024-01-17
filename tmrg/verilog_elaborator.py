@@ -32,13 +32,13 @@ import time
 import hashlib
 import pickle
 import ast
+import sys
 import operator as op
 try:
     import ConfigParser as cp
 except:
     import configparser as cp
-from optparse import *
-from .verilog_parser import *
+from .verilog_parser import ParseResults, VerilogParser, Literal, alphas, alphanums, Regex, Suppress, OneOrMore, oneOf, Group, Optional, textwrap
 from .verilog_formatter import VerilogFormatter
 from .prettytable import PrettyTable
 
