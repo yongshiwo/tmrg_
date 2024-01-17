@@ -32,7 +32,7 @@ pylint:
   script:
     - source test/create_venv.sh
     - source venv/bin/activate
-    - pylint -E tmrg
+    - pylint -E tmrg test
 
 doc_build_not_master:
    stage: doc_build
