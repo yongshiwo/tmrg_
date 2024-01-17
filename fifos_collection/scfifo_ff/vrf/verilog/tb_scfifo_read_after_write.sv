@@ -214,7 +214,7 @@ always @(posedge clk) begin
         data_OUT[read_cnt] = data_outA;
       end
       else begin
-        read_cnt = 0;
+        read_cnt = -1;
       end
     end
   end
