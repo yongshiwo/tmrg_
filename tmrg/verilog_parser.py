@@ -561,14 +561,14 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                          "pmos rpmos cmos rcmos   tran rtran  tranif0  "
                          "rtranif0  tranif1 rtranif1"  )
         gateInstance = Group(
-                Optional( Group( identifier + Optional( self.range ) ) ).setResultsName("name_and_range") + \
+                Optional( Group( identifier + Optional( self.range ) ).setResultsName("name_and_range") ) + \
                 Suppress("(") + Group( delimitedList( self.expr ) ).setResultsName("ports") + Suppress(")")
         )
 
         self.gateDecl = Group( gateType +
-            Group(Optional(driveStrength)) +
-            Group(Optional( delay)) +
-            Group(delimitedList( gateInstance)) +
+            Optional( driveStrength ).setResultsName("driveStrength") +
+            Optional( delay ).setResultsName("delay") +
+            Group(delimitedList( gateInstance )).setResultsName("instances") +
             Suppress(self.semi) ).setResultsName("gateDecl")
 
         udpInstance = Group( Group( identifier + Optional(self.range | self.size) ) +

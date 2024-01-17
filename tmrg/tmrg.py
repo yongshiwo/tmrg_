@@ -881,40 +881,49 @@ class TMR(VerilogElaborator):
         logging.warning("Verilog gate level modeling is generally not supported.")
         logging.warning("Please carefully review the generated code.")
         gate = tokens[0]
-        instance = tokens[3][0][0][0]
+        instances = tokens.get("instances")
         logging.debug("[gate instances]")
         logging.debug("      gate: %s", gate)
-        logging.debug("      ins : %s", instance)
-
-        logging.debug("      Gate '%s' will not be touched (%s)" % (gate, instance))
+        logging.debug("      instances: %s", ", ".join([i.get("name_and_range")[0][0] if "name_and_range" in i else "(unnamed)" for i in instances]))
+        logging.debug("      Will NOT be touched")
 
         nets_tmr = set()
-        for port in tokens[3][0][1]:
-            ids = self.getLeftRightHandSide(port)
-            for rid in ids["right"]:
-                net_tmr = self.current_module["nets"][rid]["tmr"]
-                nets_tmr.add(net_tmr)
+        newInstances = ParseResults([], name=instances.getName())
 
-        if len(nets_tmr)!=1:
-            raise ErrorMessage("Gate '%s' connects to triplicated and not triplicated wires!" % (instance))
-        tmr = next(iter(nets_tmr))
-        if tmr:
-                ret = []
-                # triplicate instances
-                for post in self.EXT:
-                    instCpy = tokens.deepcopy()
-                    for inst in range(len(instCpy[3])):  # iterate over all instances
-                        instCpy[3][inst][0][0] = instCpy[3][inst][0][0]+post  # change instance name
-                        for port in instCpy[3][inst][1]:
-                            ids = self.getLeftRightHandSide(port)
-                            for rid in ids["right"]:
-                                net_tmr = self.current_module["nets"][rid]["tmr"]
-                                self.replace(port, rid, rid+post)
-                    ret.append(instCpy)
+        for instance in instances:
+            for port in instance.get("ports"):
+                ids = self.getLeftRightHandSide(port)
+                for rid in ids["right"]:
+                    net_tmr = self.current_module["nets"][rid]["tmr"]
+                    nets_tmr.add(net_tmr)
 
-                return ret
-        else:
-            ret = tokens
+            if len(nets_tmr) != 1:
+                raise ErrorMessage("Gate named '%s' connects to triplicated and not triplicated wires!" % (instance))
+
+            tmr = next(iter(nets_tmr))
+            if not tmr:
+                instanceCpy = instance.deepcopy()
+                newInstances.append(instanceCpy)
+                continue
+
+            # Triplicate instances
+            for post in self.EXT:
+                instanceCpy = instance.deepcopy()
+
+                # Change instance name
+                if "name_and_range" in instanceCpy:
+                    instanceCpy["name_and_range"][0] = instanceCpy["name_and_range"][0] + post
+
+                for port in instanceCpy.get("ports"):
+                    ids = self.getLeftRightHandSide(port)
+
+                    for rid in ids["right"]:
+                        net_tmr = self.current_module["nets"][rid]["tmr"]
+                        self.replace(port, rid, rid+post)
+
+                newInstances.append(instanceCpy)
+
+        tokens["instances"] = newInstances
         return tokens
 
     def __slice_module(self, tokens):

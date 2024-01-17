@@ -879,16 +879,27 @@ class VerilogFormatter:
 
     def _format_gateDecl(self, tokens, i=""):
         ostr = ""
-        gate = self.format(tokens[0])
-        for instance in tokens[3]:
-            gate_inst_str = ""
+        base_str = self.format(tokens[0]) + " "
+
+        if "driveStrength" in tokens:
+            base_str += self.format(tokens.get("driveStrength")) + " "
+
+        if "delay" in tokens:
+            base_str += self._format_delaySpec(tokens.get("delay")[0]) + " "
+
+        for instance in tokens.get("instances"):
+            gate_inst_str = base_str
             if "name_and_range" in instance:
-                gate_inst_str = self.format(instance.get("name_and_range")) + " "
+                name_and_range = instance.get("name_and_range")
+                gate_inst_str += name_and_range[0] + " "
 
-            ports_str = self.format(instance.get("ports"))
+                if len(name_and_range) == 2:
+                    gate_inst_str += self.format(name_and_range[1]) + " "
 
-            ostr += "\n%s%s %s(%s);\n" % (i, gate, gate_inst_str, ports_str)
-        return ostr
+            ports_str = ", ".join([self.format(p) for p in instance.get("ports")])
+
+            ostr += "%s%s(%s);\n" % (i, gate_inst_str, ports_str)
+        return ostr + "\n"
 
     def _format_package_import_item(self, tokens, i=""):
         return "".join(tokens)
