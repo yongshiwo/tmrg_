@@ -25,6 +25,14 @@ regression_ubuntu20_python3:
   image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_ubuntu20
   <<: *regression
 
+pylint:
+  image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_ubuntu20
+  stage: test
+  script:
+    - source test/create_venv.sh
+    - source venv/bin/activate
+    - pylint -E tmrg
+
 doc_build_not_master:
    stage: doc_build
    image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_doc

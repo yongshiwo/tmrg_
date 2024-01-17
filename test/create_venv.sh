@@ -8,5 +8,5 @@ else
 fi
 . venv/bin/activate
 pip install --upgrade pip
-pip install pytest pytest-cov
+pip install pytest pytest-cov pylint
 pip install -e .  # install tmrg
