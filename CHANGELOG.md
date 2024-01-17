@@ -27,6 +27,7 @@ A [template](#[template]) is available at the end with the different sections.
 
 ### Fixed
 - [Issue 6](https://gitlab.cern.ch/tmrg/tmrg/-/issues/6): Reg with initial value is not supported
+- [MR 175](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/175): various errors reported by pylint
 
 ### Deprecated
 
