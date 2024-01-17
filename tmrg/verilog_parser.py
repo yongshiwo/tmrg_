@@ -560,8 +560,11 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                          "not  notif0 notif1  pulldown pullup nmos  rnmos "
                          "pmos rpmos cmos rcmos   tran rtran  tranif0  "
                          "rtranif0  tranif1 rtranif1"  )
-        gateInstance = Group( Optional( Group( identifier + Optional( self.range ) ) ) + \
-                        Suppress("(") + Group( delimitedList( self.expr ) ) + Suppress(")"))
+        gateInstance = Group(
+                Optional( Group( identifier + Optional( self.range ) ) ).setResultsName("name_and_range") + \
+                Suppress("(") + Group( delimitedList( self.expr ) ).setResultsName("ports") + Suppress(")")
+        )
+
         self.gateDecl = Group( gateType +
             Group(Optional(driveStrength)) +
             Group(Optional( delay)) +

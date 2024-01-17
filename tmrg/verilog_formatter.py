@@ -880,10 +880,14 @@ class VerilogFormatter:
     def _format_gateDecl(self, tokens, i=""):
         ostr = ""
         gate = self.format(tokens[0])
-        for gate_inst, ports in tokens[3]:
-            gate_inst_str = self.format(gate_inst)
-            ports_str = self.format(ports)
-            ostr += "\n%s%s %s (%s);\n" % (i, gate, gate_inst_str, ports_str)
+        for instance in tokens[3]:
+            gate_inst_str = ""
+            if "name_and_range" in instance:
+                gate_inst_str = self.format(instance.get("name_and_range")) + " "
+
+            ports_str = self.format(instance.get("ports"))
+
+            ostr += "\n%s%s %s(%s);\n" % (i, gate, gate_inst_str, ports_str)
         return ostr
 
     def _format_package_import_item(self, tokens, i=""):
