@@ -333,6 +333,20 @@ class Parameter:
             self.data_type = None
             self.packed = []
 class Signal:
+    """Class holding properties for a signal
+
+    Attributes:
+        packed     : Packed array information. List of `Range` objects.
+        unpacked   : Unpacked array information. List of `Range` objects.
+        data_type  : Data type (i.e. int, logic, time, etc or custom defined types). String.
+        net_type   : Net type (i.e. wire, wor, tri0, etc). String.
+        attributes : Modifier keywords (i.e. signed, scalared, vectored, etc.). String.
+        dont_touch : `True` if the signal is not to be touched, `None` if attribute is to be inherited. Boolean.
+        triplicate : `True` if the signal is to be triplicated, `None` if attribute is to be inherited. Boolean.
+        direction  : Port direction if the signal is in the module interface (i.e. input, output, inout). String.
+        type_size  : Size of the Data Type of this signal. LinearExpression.
+    """
+
     def __init__(self):
         self.packed = []
         self.unpacked = []
@@ -342,8 +356,7 @@ class Signal:
         self.dont_touch = False
         self.triplicate = None
         self.direction = ""
-        self.size = 1
-        self.type_size = 1
+        self.type_size = LinearExpression(1)
 
     def packed_size(self):
         res = LinearExpression(1)
@@ -660,10 +673,6 @@ class VerilogElaborator():
                 raise ErrorMessage("Unknown net type `%s`. Available types: `%s`. Cannot proceed!" % (sig.data_type, ", ".join(sorted(list(_types.keys())))))
 
             sig.type_size = _types[sig.data_type].size
-
-        sig.size = LinearExpression(1)
-        for prange in sig.packed:
-            sig.size *= prange.size()
 
         return sig
 
