@@ -292,7 +292,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         regIdentifier = Group( Group(identifier).setResultsName("name") + Group(ZeroOrMore(self.range | self.size)).setResultsName("unpacked_ranges")).setResultsName("identifier")
 
         parameterDecl      = Group( "parameter" +
-                                    Optional(modifiers.setResultsName("attrs")) +
+                                    Optional(modifiers.setResultsName("modifiers")) +
                                     Optional(self.data_types.setResultsName("standard_type")) +
                                     Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
                                     Group(delimitedList( paramAssgnmt)).setResultsName("params") +
@@ -300,7 +300,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                                   ).setResultsName("paramDecl")
 
         localParameterDecl = Group("localparam" +
-                                    Optional(modifiers.setResultsName("attrs")) +
+                                    Optional(modifiers.setResultsName("modifiers")) +
                                     Optional(self.data_types.setResultsName("standard_type")) +
                                     Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
                                     Group(delimitedList(paramAssgnmt)).setResultsName("params") +
@@ -313,7 +313,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                     Optional(Group(self.net_types).setResultsName("net_type")) +
                     Group(self.data_types).setResultsName("standard_type")
                 ) | Group(self.net_types).setResultsName("net_type")
-            ) + Optional(modifiers).setResultsName("attrs") +
+            ) + Optional(modifiers).setResultsName("modifiers") +
             Group(ZeroOrMore(self.range)).setResultsName("packed_ranges")
         )
 
@@ -325,7 +325,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         custom_typed_declaration = (
             Optional(Group(self.net_types).setResultsName("net_type")) +
             custom_type.setResultsName("custom_type") +
-            Optional(modifiers).setResultsName("attrs") +
+            Optional(modifiers).setResultsName("modifiers") +
             Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
             Group( delimitedList( regIdentifier )).setResultsName("identifiers")
         )
@@ -335,7 +335,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Group(
                 standard_typed_declaration
             ).setResultsName("typed") | Group(
-                Optional(modifiers).setResultsName("attrs") +
+                Optional(modifiers).setResultsName("modifiers") +
                 Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
                 Group( delimitedList( regIdentifier )).setResultsName("identifiers")
             ).setResultsName("untyped")
@@ -346,7 +346,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Group(
                 custom_typed_declaration
             ).setResultsName("typed") | Group(
-                Optional(modifiers).setResultsName("attrs") +
+                Optional(modifiers).setResultsName("modifiers") +
                 Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
                 Group( delimitedList( regIdentifier )).setResultsName("identifiers")
             ).setResultsName("untyped")
@@ -374,7 +374,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                         Group(self.data_types).setResultsName("standard_type")
                     ) | Group(self.net_types).setResultsName("net_type")
                 ) +
-                Optional(modifiers).setResultsName("attrs") +
+                Optional(modifiers).setResultsName("modifiers") +
                 Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
                 Group(Optional( delay )).setResultsName("delay") +
                 Group( delimitedList( self.assignment ) ).setResultsName("assignments")
@@ -383,7 +383,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         self.customTypeNetDeclWAssignInline = Group(
                 Optional(Group(self.net_types).setResultsName("net_type")) +
                 custom_type.setResultsName("custom_type") +
-                Optional(modifiers).setResultsName("attrs") +
+                Optional(modifiers).setResultsName("modifiers") +
                 Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
                 Group(Optional( delay )).setResultsName("delay") +
                 Group( delimitedList( self.assignment ) ).setResultsName("assignments")
@@ -876,7 +876,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                 Group(delimitedList (
                     Group(
                         Optional(Suppress("parameter")) +
-                        Optional(modifiers.setResultsName("attrs")) +
+                        Optional(modifiers.setResultsName("modifiers")) +
                         Optional(self.data_types.setResultsName("type")) +
                         Optional(Group(self.size|self.range).setResultsName("range_or_size")) +
                         Group(delimitedList(paramAssgnmt)).setResultsName("params")

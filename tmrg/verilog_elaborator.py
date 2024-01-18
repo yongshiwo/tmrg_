@@ -300,21 +300,21 @@ class Range:
     OPERATORS = [":", "-:", "+:"]
 
     def __init__(self):
-        self.val_from = LinearExpression(0)
-        self.val_to = LinearExpression(0)
+        self.left = LinearExpression(0)
+        self.right = LinearExpression(0)
         self.operator = ":"
 
     def size(self):
         if self.operator != ":":
-            return self.val_to + 1
+            return self.right + 1
 
-        return abs(self.val_from - self.val_to) + 1
+        return abs(self.left - self.right) + 1
 
     def __str__(self):
-        if self.val_from == 0 and self.val_to == 0:
+        if self.left == 0 and self.right == 0:
             return ""
 
-        return "[" + str(self.val_from) + " " + self.operator + " " + str(self.val_to) + "]"
+        return "[" + str(self.left) + " " + self.operator + " " + str(self.right) + "]"
 
 class Parameter:
     def __init__(self, base_signal=None):
@@ -325,11 +325,11 @@ class Parameter:
             if not isinstance(base_signal, Signal):
                 raise Exception("Base signal provided is not of `Signal` type!")
 
-            self.attributes = base_signal.attributes
+            self.modifiers = base_signal.modifiers
             self.data_type = base_signal.data_type
             self.packed = base_signal.packed
         else:
-            self.attributes = ""
+            self.modifiers = ""
             self.data_type = None
             self.packed = []
 class Signal:
@@ -340,7 +340,7 @@ class Signal:
         unpacked   : Unpacked array information. List of `Range` objects.
         data_type  : Data type (i.e. int, logic, time, etc or custom defined types). String.
         net_type   : Net type (i.e. wire, wor, tri0, etc). String.
-        attributes : Modifier keywords (i.e. signed, scalared, vectored, etc.). String.
+        modifiers : Modifier keywords (i.e. signed, scalared, vectored, etc.). String.
         dont_touch : `True` if the signal is not to be touched, `None` if attribute is to be inherited. Boolean.
         triplicate : `True` if the signal is to be triplicated, `None` if attribute is to be inherited. Boolean.
         direction  : Port direction if the signal is in the module interface (i.e. input, output, inout). String.
@@ -352,7 +352,7 @@ class Signal:
         self.unpacked = []
         self.data_type = None
         self.net_type = None
-        self.attributes = None
+        self.modifiers = None
         self.dont_touch = False
         self.triplicate = None
         self.direction = ""
@@ -377,24 +377,24 @@ class Signal:
     def full_type(self):
         if self.net_type:
             if self.data_type and self.data_type not in ["reg", "logic"]:
-                if self.attributes:
-                    return self.net_type + " " + self.data_type + " " + self.attributes
+                if self.modifiers:
+                    return self.net_type + " " + self.data_type + " " + self.modifiers
                 else:
                     return self.net_type + " " + self.data_type
             else:
-                if self.attributes:
-                    return self.net_type + " " + self.attributes
+                if self.modifiers:
+                    return self.net_type + " " + self.modifiers
                 else:
                     return self.net_type
         else:
             if self.data_type:
-                if self.attributes:
-                    return self.data_type + " " + self.attributes
+                if self.modifiers:
+                    return self.data_type + " " + self.modifiers
                 else:
                     return self.data_type
             else:
-                if self.attributes:
-                    return "wire " + self.attributes
+                if self.modifiers:
+                    return "wire " + self.modifiers
                 else:
                     return "wire"
 
@@ -657,7 +657,7 @@ class VerilogElaborator():
     def __elaborate_signal_declaration(self, tokens):
         sig = Signal()
 
-        sig.attributes = tokens.get("attrs") or None
+        sig.modifiers = tokens.get("modifiers") or None
         sig.packed = self.__elaborate_ranges(tokens.get("packed_ranges"))
 
         if "net_type" in tokens:
@@ -816,16 +816,16 @@ class VerilogElaborator():
             if r.getName() == "range":
                 range = Range()
                 range.operator  = r.get("dir")[0] ;# First character out of ": -: +:" is ": - +"
-                range.val_from = LinearExpression(self.vf.format(r.get("expr@from")))
-                range.val_to   = LinearExpression(self.vf.format(r.get("expr@to")))
+                range.left = LinearExpression(self.vf.format(r.get("expr@from")))
+                range.right   = LinearExpression(self.vf.format(r.get("expr@to")))
 
                 ranges.append(range)
             elif r.getName() == "size":
                 _len = LinearExpression(self.vf.format(r[0]))
 
                 range = Range()
-                range.val_from = 0
-                range.val_to = _len - 1
+                range.left = 0
+                range.right = _len - 1
                 range.operator = ":"
 
                 ranges.append(range)
@@ -889,19 +889,6 @@ class VerilogElaborator():
 
         for i in tokens:
             self._elaborate(i)
-
-    def _elaborate_assignment_with_declaration(self, tokens):
-        type = tokens.get("type") if "type" in tokens.keys() else "wire"
-        if type != "genvar":
-            name = self.vf.format(tokens.get("name")[0])
-            self.current_module["nets"][name] = {
-                "attributes": "",
-                "type": type,
-                "packed_ranges": [],
-                "unpacked_ranges": [],
-                "dnt" : False
-            }
-            logging.debug("assignment_with_declaration: Adding net: %s" % self.current_module["nets"][name])
 
     def _elaborate_localparamdecl(self, tokens, param_type="localparam"):
         base_sig = self.__elaborate_signal_declaration(tokens)
@@ -1160,7 +1147,7 @@ class VerilogElaborator():
             tab.min_width["type"] = 10
             tab.min_width["packed range"] = 20
             tab.min_width["unpacked range"] = 20
-            tab.min_width["attributes"] = 10
+            tab.min_width["modifiers"] = 10
             tab.min_width["tmr"] = 10
             tab.align[dname] = "l"  # Left align city names
 

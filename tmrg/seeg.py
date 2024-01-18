@@ -56,10 +56,10 @@ class SEE(VerilogElaborator):
 
                     depths = []
                     for k in self.modules[module]["io"][net].unpacked:
-                        depths.append( (k.val_from, k.val_to) )
+                        depths.append( (k.left, k.right) )
 
                     for k in self.modules[module]["io"][net].packed:
-                        depths.append( (k.val_from, k.val_to) )
+                        depths.append( (k.left, k.right) )
 
                     if not depths:
                         res.append(prefix+net)

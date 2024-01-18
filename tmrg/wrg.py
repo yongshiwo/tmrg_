@@ -87,7 +87,7 @@ class TBG(TMR):
                             oStr += "  wire %s %s%s;\n" % ("".join(str(i) for i in io.packed), ioName, ext)
                         oStr += "  wire %stmrErr;\n" % (ioName)
 
-                        _len = self.modules[module]["nets"][ioName].size
+                        _len = self.modules[module]["nets"][ioName].packed_size() * self.modules[module]["nets"][ioName].type_size
                         width = ""
                         if _len != "1":
                             width += "#(.WIDTH(%s)) " % _len
