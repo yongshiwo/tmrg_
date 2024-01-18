@@ -5,7 +5,5 @@ module test
 
   wire [7:0] rwmemVoted = rwmem;
   wire   rwmemTmrError = 1'b0;
-  wire  Clk_gated_enable;
-  always @(*)
-    Clk_gated_enable = reset || rwmemTmrError;
+  wire  Clk_gated_enable = reset || rwmemTmrError;
 endmodule
