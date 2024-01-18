@@ -347,3 +347,24 @@ class TestTmrgOnSingleSystemVerilogFileOnlyIverilog():
       assert_output_streams(capfd)
       assert os.path.isfile(expected_tmr_file)
       syntax_check(expected_tmr_file, cmds=["iverilog -g2012"])
+
+
+class TestTmrgOnSingleVerilogFileVsGolden():
+    @pytest.mark.parametrize(
+        'verilog_file', [
+            "systemverilog/tmrerr.sv",
+            "systemverilog/tmrerr_inline.sv",
+        ]
+    )
+
+    def test_tmrg_on_file(self, tmrg, capfd, verilog_file):
+        syntax_check(file_in_test_dir(verilog_file), cmds=["iverilog -g2012","verible-verilog-syntax"])
+        assert not tmrg([file_in_test_dir(verilog_file),"--no-header","--no-common-definitions"])
+        basename = os.path.basename(verilog_file)
+        expected_tmr_file = basename.replace(".sv", "TMR.sv")
+        assert_output_streams(capfd)
+        assert os.path.isfile(expected_tmr_file)
+        #syntax_check(expected_tmr_file, cmds=["iverilog -g2012"])
+        golden_file = expected_tmr_file.replace("verilog/","verilog/golden/")
+        assert os.path.isfile(golden_file)
+        assert [row for row in open(expected_tmr_file)] == [row for row in open(golden_file)]
