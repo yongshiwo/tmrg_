@@ -180,6 +180,7 @@ class TestTmrgOnSingleVerilogFile():
             "verilog/reg_initial_value1.v",
             "verilog/reg_initial_value2.v",
             "verilog/reg_initial_value3.v",
+            "verilog/tmrerr.v",
             "../examples/slice.v",
             "../examples/clockGating01.v",
             "../examples/comb02.v",
@@ -294,6 +295,7 @@ class TestTmrgOnSingleSystemVerilogFile():
             "systemverilog/reg_initial_value1.sv",
             "systemverilog/reg_initial_value2.sv",
             "systemverilog/reg_initial_value3.sv",
+            "systemverilog/tmrerr.sv",
         ]
     )
 
