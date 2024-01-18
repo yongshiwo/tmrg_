@@ -181,11 +181,13 @@ class VerilogFormatter:
         if label:
             label += " "
 
+        atributes = self.format(tokens.get("attributes")) if tokens.get("attributes") else ""
+
         oStr = ""
 
         for assignment in tokens.get("assignments"):
             assignment_str = self._format_assignment(assignment)
-            oStr += "%s%s%s" % (label, assignment_str, ending)
+            oStr += "%s%s%s%s%s" % (i, atributes, label, assignment_str, ending)
         return oStr
 
     def _format_realDecl(self, tokens, i=""):
