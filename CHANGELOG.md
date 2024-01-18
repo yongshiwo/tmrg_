@@ -25,11 +25,14 @@ A [template](#[template]) is available at the end with the different sections.
 - Object deepcopy is now *Pickle*-based
 - Elaboration, Triplication and Formatting relies more heavily on named parsing results, instead of positional
 - Improved reusability and modularity by removing and unifying redundant code
+- Using objects instead of lists to ease code maintanability, readibility and reusability
+- Improved expressions readability
 
 ### Fixed
 - [Issue 6](https://gitlab.cern.ch/tmrg/tmrg/-/issues/6): Reg with initial value is not supported
 - [Issue 82](https://gitlab.cern.ch/tmrg/tmrg/-/issues/82): prevented crash on _is_enum_element
 - [MR 175](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/175): various errors reported by pylint
+- [Issue 86](https://gitlab.cern.ch/tmrg/tmrg/-/issues/86): wrong tmr error signal naming
 
 ### Deprecated
 

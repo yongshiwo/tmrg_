@@ -67,10 +67,10 @@ class TBG(TMR):
             # initial declaration
             for ioName in sorted(self.modules[module]["io"]):
                 io = self.modules[module]["io"][ioName]
-                packed_ranges_str   = " ".join([k["range"] for k in io["packed_ranges"]])
-                unpacked_ranges_str = " ".join([k["range"] for k in io["unpacked_ranges"]])
+                packed_ranges_str   = " ".join([str(k) for k in io.packed])
+                unpacked_ranges_str = " ".join([str(k) for k in io.unpacked])
 
-                if io["type"] == "input":
+                if io.direction == "input":
                     oStr += "  reg %s %s %s;\n" % (packed_ranges_str, ioName, unpacked_ranges_str)
 
                     if ioName.lower().find("clk") >= 0 or ioName.lower().find("clock") >= 0:
@@ -78,28 +78,28 @@ class TBG(TMR):
                     if ioName.lower().find("rst") >= 0 or ioName.lower().find("reset") >= 0:
                         resets.append(ioName)
 
-                elif io["type"] == "output":
+                elif io.direction == "output":
                     oStr += "  wire %s %s %s;\n" % (packed_ranges_str, ioName, unpacked_ranges_str)
 
                 else:
-                    logging.warning("Unsupported IO type: %s" % io["type"])
+                    logging.warning("Unsupported IO type: %s" % io.direction)
 
             oStr += "\n// - - - - - - - - - - - - - Device Under Test section - - - - - - - - - - - -\n"
             oStr += "\n`ifdef TMR\n"
             # initial declaration
             for ioName in sorted(self.modules[module]["io"]):
-                if not self.modules[module]["nets"][ioName]["tmr"]:
+                if not self.modules[module]["nets"][ioName].tmr:
                     continue
 
                 io = self.modules[module]["io"][ioName]
-                packed_ranges_str   = " ".join([k["range"] for k in io["packed_ranges"]])
-                unpacked_ranges_str = " ".join([k["range"] for k in io["unpacked_ranges"]])
+                packed_ranges_str   = " ".join([str(k) for k in io.packed])
+                unpacked_ranges_str = " ".join([str(k) for k in io.unpacked])
 
-                if io["type"] == "input":
+                if io.direction == "input":
                     oStr += "  // fanout for %s\n" % (ioName)
                     for ext in self.EXT:
                         oStr += "  wire %s %s%s %s=%s;\n" % (packed_ranges_str, ioName, ext, unpacked_ranges_str, ioName)
-                elif io["type"] == "output":
+                elif io.direction == "output":
                     oStr += "  // voter for %s\n" % (ioName)
                     for ext in self.EXT:
                         oStr += "  wire %s %s%s %s;\n" % (packed_ranges_str, ioName, ext, unpacked_ranges_str)
@@ -107,19 +107,19 @@ class TBG(TMR):
                     
                     width = ""
                     _len = LinearExpression(1)
-                    for i in self.modules[module]["nets"][ioName]["packed_ranges"]:
-                        _len *= i["len"]
+                    for i in self.modules[module]["nets"][ioName].packed:
+                        _len *= i.size
 
                     if _len != "1":
                         width += "#(.WIDTH(%s)) " % _len
 
                     indent = "  "
-                    for i, unpacked_range in enumerate(io["unpacked_ranges"]):
+                    for i, unpacked_range in enumerate(io.unpacked):
                         varname = "gen_%s%d" % (ioName, i)
                         oStr += indent + "genvar %s;\n" % varname
 
-                        _start = "((%s>%s) ? %s : %s )" % (unpacked_range["from"], unpacked_range["to"], unpacked_range["to"], unpacked_range["from"])
-                        _stop  = "((%s>%s) ? %s : %s )" % (unpacked_range["from"], unpacked_range["to"], unpacked_range["from"], unpacked_range["to"])
+                        _start = "((%s>%s) ? %s : %s )" % (unpacked_range.left, unpacked_range.right, unpacked_range.right, unpacked_range.left)
+                        _stop  = "((%s>%s) ? %s : %s )" % (unpacked_range.left, unpacked_range.right, unpacked_range.left, unpacked_range.right)
                         _for   = "%sfor(%s=%s; %s <= %s; %s=%s+1) begin : %s_fanout\n" % (indent, varname, _start, varname, _stop, varname, varname, varname)
 
                         oStr += _for + "\n"
@@ -133,18 +133,18 @@ class TBG(TMR):
                     oStr += indent+"  .tmrErr(%stmrErr)\n" % (ioName)
                     oStr += indent+");\n"
 
-                    for i in range(len(io["unpacked_ranges"])):
+                    for i in range(len(io.unpacked)):
                         indent = indent[:-2]
                         oStr += "%send\n" % indent
 
                 else:
-                    logging.warning("Unsupported IO type: %s" % io["type"])
+                    logging.warning("Unsupported IO type: %s" % io.direction)
 
             # dut tmr instantiation
             oStr += "  %sTMR%s DUT (\n" % (module, parameters)
             sep = "    "
             for ioName in sorted(self.modules[module]["io"]):
-                if self.modules[module]["nets"][ioName]["tmr"]:
+                if self.modules[module]["nets"][ioName].tmr:
                     for ext in self.EXT:
                         oStr += "%s.%s%s(%s%s)" % (sep, ioName, ext, ioName, ext)
                         sep = ",\n    "
@@ -233,7 +233,7 @@ class TBG(TMR):
             resetsRelease = ""
             for ioName in sorted(self.modules[module]["io"]):
                 io = self.modules[module]["io"][ioName]
-                if io["type"] == "input":
+                if io.direction == "input":
                     if ioName in resets:
                         if ioName.find("n") >= 0 or ioName.find("b") >= 0:
                             oStr += "      %s=0;\n" % (ioName)
@@ -242,7 +242,7 @@ class TBG(TMR):
                             oStr += "      %s=1;\n" % (ioName)
                             resetsRelease = "      %s=0;\n" % (ioName)
                     else:
-                        if not io["unpacked_ranges"]:
+                        if not io.unpacked:
                             oStr += "      %s=0;\n" % (ioName)
             if len(resetsRelease):
                 oStr += "      #10_000\n"+resetsRelease

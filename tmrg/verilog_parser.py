@@ -109,16 +109,10 @@ if usePsyco:
         psycoOn = True
 
 
-def delimitedList( expr, delim=",",name="" ):
+def delimitedList( expr, delim=","):
     """Helper to define a delimited list of expressions - the delimiter defaults to ','.
-       By default, the list elements and delimiters can have intervening whitespace, and
-       comments, but this can be overridden by passing 'combine=True' in the constructor.
-       If combine is set to True, the matching tokens are returned as a single token
-       string, with the delimiters included; otherwise, the matching tokens are returned
-       as a list of tokens, with the delimiters suppressed.
     """
-    return ( (expr) + ZeroOrMore( Suppress(delim) + (expr) ) ).setResultsName("delimitedList")
-
+    return ( (expr) + ZeroOrMore( Suppress(delim) + (expr)) ).setResultsName("delimitedList")
 
 class VerilogParser:
 
@@ -298,17 +292,17 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         regIdentifier = Group( Group(identifier).setResultsName("name") + Group(ZeroOrMore(self.range | self.size)).setResultsName("unpacked_ranges")).setResultsName("identifier")
 
         parameterDecl      = Group( "parameter" +
-                                    Optional(modifiers.setResultsName("attrs")) +
-                                    Optional(self.data_types.setResultsName("type")) +
-                                    Optional(self.range) +
+                                    Optional(modifiers.setResultsName("modifiers")) +
+                                    Optional(self.data_types.setResultsName("standard_type")) +
+                                    Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
                                     Group(delimitedList( paramAssgnmt)).setResultsName("params") +
                                     Suppress(self.semi)
                                   ).setResultsName("paramDecl")
 
         localParameterDecl = Group("localparam" +
-                                    Optional(modifiers.setResultsName("attrs")) +
-                                    Optional(self.data_types.setResultsName("type")) +
-                                    Optional(self.range) +
+                                    Optional(modifiers.setResultsName("modifiers")) +
+                                    Optional(self.data_types.setResultsName("standard_type")) +
+                                    Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
                                     Group(delimitedList(paramAssgnmt)).setResultsName("params") +
                                     Suppress(self.semi)
                                   ).setResultsName("localparamDecl")
@@ -319,7 +313,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                     Optional(Group(self.net_types).setResultsName("net_type")) +
                     Group(self.data_types).setResultsName("standard_type")
                 ) | Group(self.net_types).setResultsName("net_type")
-            ) + Optional(modifiers).setResultsName("attrs") +
+            ) + Optional(modifiers).setResultsName("modifiers") +
             Group(ZeroOrMore(self.range)).setResultsName("packed_ranges")
         )
 
@@ -331,7 +325,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         custom_typed_declaration = (
             Optional(Group(self.net_types).setResultsName("net_type")) +
             custom_type.setResultsName("custom_type") +
-            Optional(modifiers).setResultsName("attrs") +
+            Optional(modifiers).setResultsName("modifiers") +
             Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
             Group( delimitedList( regIdentifier )).setResultsName("identifiers")
         )
@@ -341,7 +335,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Group(
                 standard_typed_declaration
             ).setResultsName("typed") | Group(
-                Optional(modifiers).setResultsName("attrs") +
+                Optional(modifiers).setResultsName("modifiers") +
                 Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
                 Group( delimitedList( regIdentifier )).setResultsName("identifiers")
             ).setResultsName("untyped")
@@ -352,7 +346,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Group(
                 custom_typed_declaration
             ).setResultsName("typed") | Group(
-                Optional(modifiers).setResultsName("attrs") +
+                Optional(modifiers).setResultsName("modifiers") +
                 Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
                 Group( delimitedList( regIdentifier )).setResultsName("identifiers")
             ).setResultsName("untyped")
@@ -380,16 +374,16 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                         Group(self.data_types).setResultsName("standard_type")
                     ) | Group(self.net_types).setResultsName("net_type")
                 ) +
-                Optional(modifiers).setResultsName("attrs") +
+                Optional(modifiers).setResultsName("modifiers") +
                 Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
                 Group(Optional( delay )).setResultsName("delay") +
                 Group( delimitedList( self.assignment ) ).setResultsName("assignments")
             ).setResultsName("netDeclWAssign")
-        
+
         self.customTypeNetDeclWAssignInline = Group(
                 Optional(Group(self.net_types).setResultsName("net_type")) +
                 custom_type.setResultsName("custom_type") +
-                Optional(modifiers).setResultsName("attrs") +
+                Optional(modifiers).setResultsName("modifiers") +
                 Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
                 Group(Optional( delay )).setResultsName("delay") +
                 Group( delimitedList( self.assignment ) ).setResultsName("assignments")
@@ -733,6 +727,37 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         package_import_item = Group(identifier + "::" + (identifier | "*")).setResultsName("package_import_item")
         package_import_declaration = Group(Keyword("import") + Group(delimitedList(package_import_item)) + Suppress(self.semi)).setResultsName("package_import_declaration")
 
+        modport_decl = Group(
+            Keyword("modport") +
+            Group(identifier).setResultsName("name") +
+            Suppress("(") +
+            Group(delimitedList(
+                Group(
+                    directions.setResultsName("dir") +
+                    Group(delimitedList(
+                        Group(identifier).setResultsName("id")
+                    )).setResultsName("signals")
+                )
+            )).setResultsName("ports") +
+            Suppress(")") + Suppress(self.semi)
+        ).setResultsName("modport")
+
+        interface_statement = (
+            Group( self.standardTypeNetDecl | self.customTypeNetDecl ).setResultsName("signal") |
+            modport_decl |
+            self.directive_default |
+            self.directive_triplicate |
+            self.directive_doNotTriplicate
+        )
+
+        self.interfaceDecl = Group(
+            Keyword("interface") +
+            Group(identifier).setResultsName("id") +
+            Suppress(self.semi) +
+            Group(ZeroOrMore(interface_statement)).setResultsName("elems") +
+            Keyword("endinterface")
+        ).setResultsName("interfaceDecl")
+
         """
         x::= <specparam_declaration>
         x||= <path_declaration>
@@ -851,7 +876,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                 Group(delimitedList (
                     Group(
                         Optional(Suppress("parameter")) +
-                        Optional(modifiers.setResultsName("attrs")) +
+                        Optional(modifiers.setResultsName("modifiers")) +
                         Optional(self.data_types.setResultsName("type")) +
                         Optional(Group(self.size|self.range).setResultsName("range_or_size")) +
                         Group(delimitedList(paramAssgnmt)).setResultsName("params")
@@ -910,7 +935,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             udpTableDefn +
             "endprimitive" )
 
-        verilogbnf = (OneOrMore( self.module | udp | self.comp_directive | self.structDecl | self.enumDecl ) + StringEnd()).setName("top").setResultsName("top")
+        verilogbnf = (OneOrMore( self.module | udp | self.comp_directive | self.structDecl | self.enumDecl | self.interfaceDecl) + StringEnd()).setName("top").setResultsName("top")
 
         verilogbnf.ignore( cppStyleComment )
 

@@ -83,7 +83,7 @@ class LinearExpression:
             return self.value
 
         if self.value[0] == "(" and self.value[-1] == ")" and self.value.count("(", 1, -1) == self.value.count(")", 1, -1):
-            return self.value
+            return self.value[1:-1]
 
         return "(" + self.value + ")"
 
@@ -191,6 +191,9 @@ class LinearExpression:
                 self.is_int = other.is_int
                 return self
 
+        elif other.is_int and other.value == 1:
+            return self
+
         self.value = "( " + str(self) + " * " + str(other) + " )"
         self.to_add = 0
         self.is_int = False
@@ -293,6 +296,122 @@ class LinearExpression:
 
         raise ErrorMessage("Cannot compare non-integer types.")
 
+class Range:
+    OPERATORS = [":", "-:", "+:"]
+
+    def __init__(self):
+        self.left = LinearExpression(0)
+        self.right = LinearExpression(0)
+        self.operator = ":"
+
+    def size(self):
+        if self.operator != ":":
+            return self.right + 1
+
+        return abs(self.left - self.right) + 1
+
+    def __str__(self):
+        if self.left == 0 and self.right == 0:
+            return ""
+
+        return "[" + str(self.left) + " " + self.operator + " " + str(self.right) + "]"
+
+class Parameter:
+    def __init__(self, base_signal=None):
+        self.param_type = None
+        self.value = None
+
+        if base_signal:
+            if not isinstance(base_signal, Signal):
+                raise Exception("Base signal provided is not of `Signal` type!")
+
+            self.modifiers = base_signal.modifiers
+            self.data_type = base_signal.data_type
+            self.packed = base_signal.packed
+        else:
+            self.modifiers = ""
+            self.data_type = None
+            self.packed = []
+class Signal:
+    """Class holding properties for a signal
+
+    Attributes:
+        packed     : Packed array information. List of `Range` objects.
+        unpacked   : Unpacked array information. List of `Range` objects.
+        data_type  : Data type (i.e. int, logic, time, etc or custom defined types). String.
+        net_type   : Net type (i.e. wire, wor, tri0, etc). String.
+        modifiers : Modifier keywords (i.e. signed, scalared, vectored, etc.). String.
+        dont_touch : `True` if the signal is not to be touched, `None` if attribute is to be inherited. Boolean.
+        triplicate : `True` if the signal is to be triplicated, `None` if attribute is to be inherited. Boolean.
+        direction  : Port direction if the signal is in the module interface (i.e. input, output, inout). String.
+        type_size  : Size of the Data Type of this signal. LinearExpression.
+    """
+
+    def __init__(self):
+        self.packed = []
+        self.unpacked = []
+        self.data_type = None
+        self.net_type = None
+        self.modifiers = None
+        self.dont_touch = False
+        self.triplicate = None
+        self.direction = ""
+        self.type_size = LinearExpression(1)
+
+    def packed_size(self):
+        res = LinearExpression(1)
+        for i in self.packed:
+            res *= i.size()
+        return res
+
+    def voter_size(self):
+        return self.type_size * self.packed_size()
+
+    def is_custom_type(self):
+        if not self.data_type:
+            return False
+
+        return self.data_type not in ["logic", "reg", "bit", "byte", "shortint", "int", "longint", "integer", "string", "time", "real", "shortreal", "realtime"]
+        #return name in self.__get_types()
+
+    def full_type(self):
+        if self.net_type:
+            if self.data_type and self.data_type not in ["reg", "logic"]:
+                if self.modifiers:
+                    return self.net_type + " " + self.data_type + " " + self.modifiers
+                else:
+                    return self.net_type + " " + self.data_type
+            else:
+                if self.modifiers:
+                    return self.net_type + " " + self.modifiers
+                else:
+                    return self.net_type
+        else:
+            if self.data_type:
+                if self.modifiers:
+                    return self.data_type + " " + self.modifiers
+                else:
+                    return self.data_type
+            else:
+                if self.modifiers:
+                    return "wire " + self.modifiers
+                else:
+                    return "wire"
+
+class Instance:
+    def __init__(self):
+        self.module_name = ""
+        self.packed = []
+        self.size = 0
+        self.tmr = None
+        self.dont_touch = None
+
+class Interface:
+    def __init__(self):
+        self.modports = []
+        self.signals = {}
+        self.default_tmr = False
+
 class Structure:
     def __init__(self):
         self.fields = []
@@ -327,6 +446,9 @@ def resultLine(tokens, sep=""):
     return s
 
 class VerilogElaborator():
+    NET_TYPES = ["wire", "tri", "tri0", "tri1", "supply0", "supply1", "wand", "wor", "triand", "trior", "trireg"]
+    DATA_TYPES = ["bit", "byte", "shortint", "int", "longint", "reg", "logic", "integer", "time", "shortreal", "real", "realtime"]
+
     def __init__(self, options, args, cnfgName):
         self.options = options
         self.args = args
@@ -339,13 +461,13 @@ class VerilogElaborator():
         self.vf = VerilogFormatter()
         self.libFiles = []
 
+        self.EXT = ('A', 'B', 'C')
+
         self.files = {}
         self.libs = {}
         self.__init_elaborate_callbacks()
 
         self.trace = True
-
-        self.types = {}
 
         self.config = cp.ConfigParser()
         self.scriptDir = os.path.abspath(os.path.dirname(__file__))
@@ -414,7 +536,7 @@ class VerilogElaborator():
 
                         return res
 
-                    if not "dnt" in self.current_module["nets"][netname] or not self.current_module["nets"][netname]["dnt"]:
+                    if not self.current_module["nets"][netname].dont_touch:
                         res.add(netname)
                     _extractID(t[1], res=res)
 
@@ -475,19 +597,6 @@ class VerilogElaborator():
 
         return res
 
-    def _elaborate_integerDecl(self, tokens):
-        _atrs = ""
-        _range = ""
-        _len = LinearExpression(1)
-
-        details = ""
-
-        for reg in tokens[-1]:
-            name = reg[0]
-            if not name in self.current_module["nets"]:
-                self.current_module["nets"][name] = {"attributes": _atrs, "packed_ranges": [], "unpacked_ranges": [],  "type": "int", "is_custom_type" : False, "dnt" : False}
-                logging.debug("integerDecl: Adding net: %s" % self.current_module["nets"][name])
-
     def __enumdecl(self, tokens):
         fields = tokens.get("fields")
         res = Enumeration()
@@ -498,12 +607,74 @@ class VerilogElaborator():
 
         packed_ranges = self.__elaborate_ranges(_type.get("packed_ranges"))
         for prange in packed_ranges:
-            res.size *= prange["len"]
+            res.size *= prange.size()
 
         for field in fields:
             res.fields.append(field.get("name")[0])
 
         return res
+
+    def __interfacedecl(self, tokens):
+        elems = tokens.get("elems")
+
+        res = Interface()
+        for elem in elems:
+            if elem.getName() == "signal":
+                elem = elem.get("netDecl")
+                base_sig = self.__elaborate_signal_declaration(elem)
+
+                for reg in elem.get("identifiers"):
+                    sig = copy.deepcopy(base_sig)
+                    sig.unpacked = self.__elaborate_ranges(reg.get("unpacked_ranges"))
+
+                    res.signals[reg.get("name")[0]] = sig
+
+            elif elem.getName() == "modport":
+                res.modports.append(elem.get("name")[0])
+
+            elif elem.getName() == "directive_default":
+                res.default_tmr = elem[0].lower() == 'triplicate'
+
+            elif elem.getName() == "directive_triplicate":
+                for net in elem:
+                    if net not in res.signals:
+                        continue
+
+                    res.signals[net].triplicate = True
+
+            elif elem.getName() == "directive_do_not_triplicate":
+                for net in elem:
+                    if net not in res.signals:
+                        continue
+
+                    res.signals[net].triplicate = False
+
+            else:
+                raise ErrorMessage("Found unsupported `%s` in interface declaration." % elem.getName())
+
+        return res
+
+    def __elaborate_signal_declaration(self, tokens):
+        sig = Signal()
+
+        sig.modifiers = tokens.get("modifiers") or None
+        sig.packed = self.__elaborate_ranges(tokens.get("packed_ranges"))
+
+        if "net_type" in tokens:
+            sig.net_type = tokens.get("net_type")[0]
+
+        if "standard_type" in tokens:
+            sig.data_type = tokens.get("standard_type")[0]
+        elif "custom_type" in tokens:
+            sig.data_type = tokens.get("custom_type")[0]
+
+            _types = self.__get_types()
+            if sig.data_type not in _types:
+                raise ErrorMessage("Unknown net type `%s`. Available types: `%s`. Cannot proceed!" % (sig.data_type, ", ".join(sorted(list(_types.keys())))))
+
+            sig.type_size = _types[sig.data_type].size
+
+        return sig
 
     def __structdecl(self, tokens):
         fields = tokens.get("fields")
@@ -513,48 +684,14 @@ class VerilogElaborator():
         res.fields = {}
         res.size = LinearExpression(0)
         for field in fields:
-            _atrs = ""
-            if "attrs" in field:
-                _atrs = field.get("attrs")
-
-            packed_ranges = []
-            _type = None
-            if "standard_type" in field:
-                _type = field.get("standard_type")[0]
-                packed_ranges = self.__elaborate_ranges(field.get("packed_ranges"))
-            else:
-                _type = field.get("custom_type")[0]
-
-                _types = self.__get_types()
-                if _type not in _types:
-                    raise ErrorMessage("Unknown net type `%s`. Available types: `%s`. Cannot proceed!" % (_type, ", ".join(sorted(_types.keys()))))
-
-                _len = _types[_type].size
-                _from = _len - 1
-                _range = "[%s:0]" % _len
-
-                packed_ranges = [{
-                    "range" : _range,
-                    "len"   : _len,
-                    "from"  : _from,
-                    "to"    : LinearExpression(0)
-                }] + self.__elaborate_ranges(field.get("packed_ranges"))
-                custom = True
-
-            size = LinearExpression(1)
-            for prange in packed_ranges:
-                size *= prange["len"]
+            sig = self.__elaborate_signal_declaration(field)
 
             for reg in field.get("identifiers"):
-                res.fields[reg.get("name")[0]] = {
-                    "atrs": _atrs,
-                    "type": field[0],
-                    "packed_ranges" : packed_ranges,
-                    "unpacked_ranges" : self.__elaborate_ranges(reg.get("unpacked_ranges")),
-                    "size" : size
-                }
+                name = reg.get("name")[0]
+                sig.unpacked = self.__elaborate_ranges(reg.get("unpacked_ranges"))
 
-                res.size += size
+                res.fields[name] = sig
+                res.size += sig.voter_size()
 
         return res
 
@@ -606,45 +743,26 @@ class VerilogElaborator():
         return name in self.__get_types()
 
     def _elaborate_netdecl(self, tokens):
-        _atrs = ""
-        if "attrs" in tokens:
-            _atrs = tokens.get("attrs")
-
-        _type = "wire"
-        custom = False
-        if "standard_type" in tokens:
-            _type = tokens.get("standard_type")[0]
-        elif "custom_type" in tokens:
-            _type = tokens.get("custom_type")[0]
-
-            if not self.__is_custom_type(_type):
-                raise ErrorMessage("Unknown net type `%s`. Available types: `%s`. Cannot proceed!" % (_type, ", ".join(sorted(list(self.current_module["types"].keys())))))
-
-            custom = True
-
-        packed_ranges = self.__elaborate_ranges(tokens.get("packed_ranges"))
+        sig = self.__elaborate_signal_declaration(tokens)
 
         for identifier in tokens.get("identifiers"):
             name = identifier.get("name")[0]
+            sig.unpacked = self.__elaborate_ranges(identifier.get("unpacked_ranges"))
+            sig.dont_touch = False
 
+            # Is redefinition?
             if name in self.current_module["nets"]:
                 logging.debug("Detected redefinition of net: %s" % name)
                 logging.debug("Please note that TMRG doesn't distinguish redefinitions in `ifdef constructs, nor treats inline net assignments as different namespaces. Thus, this might be legal.")
                 continue
-            else:
-                enum_name = self._is_enum_element(name)
 
-                if enum_name:
-                    logging.error("Symbol %s is already an element of enumeration %s." % (name, enum_name))
+            # Is enum element?
+            enum_name = self._is_enum_element(name)
+            if enum_name:
+                logging.error("Symbol %s is already an element of enumeration %s." % (name, enum_name))
 
-            self.current_module["nets"][name] = {
-                "attributes": _atrs,
-                "type": str(_type),
-                "packed_ranges" : packed_ranges,
-                "unpacked_ranges" : self.__elaborate_ranges(identifier.get("unpacked_ranges")),
-                "is_custom_type" : custom,
-                "dnt" : False
-            }
+            # Phew! We can add it safely to the list of nets
+            self.current_module["nets"][name] = sig
 
     def _elaborate_moduleinstantiation(self, tokens):
         identifier = tokens.get("moduleName")[0]
@@ -653,7 +771,10 @@ class VerilogElaborator():
         _len = "1"
 
         for inst in instances:
-            self.current_module["instances"][inst] = {"instance": identifier, "range": _range, "len": _len}
+            i = Instance()
+            i.module_name = identifier
+            i.packed = _range
+            self.current_module["instances"][inst] = i
 
     def _elaborate_reg_reference(self, tokens):
         # Check for errors
@@ -693,35 +814,21 @@ class VerilogElaborator():
 
         for r in tokens:
             if r.getName() == "range":
-                _dir  = r.get("dir")[0] ;# First character out of ": -: +:" is ": - +"
-                _from = LinearExpression(self.vf.format(r.get("expr@from")))
-                _to   = LinearExpression(self.vf.format(r.get("expr@to")))
+                range = Range()
+                range.operator  = r.get("dir")[0] ;# First character out of ": -: +:" is ": - +"
+                range.left = LinearExpression(self.vf.format(r.get("expr@from")))
+                range.right   = LinearExpression(self.vf.format(r.get("expr@to")))
 
-                if _dir != ":":
-                    _len = _to + 1
-                    _range = "[%s %s %s]" % (_from, r.get("dir"), _to)
-                else:
-                    _len = abs(_from - _to) + 1
-                    _range = "[%s : %s]" % (_from, _to)
-
-                ranges.append({
-                    "range" : _range,
-                    "len"   : _len,
-                    "from"  : _from,
-                    "to"    : _to
-                })
+                ranges.append(range)
             elif r.getName() == "size":
                 _len = LinearExpression(self.vf.format(r[0]))
-                _from = 0
-                _to = _len - 1
-                _range = "[%s : %s]" % (_from, _to)
 
-                ranges.append({
-                    "range" : _range,
-                    "len"   : _len,
-                    "from"  : _from,
-                    "to"    : _to
-                })
+                range = Range()
+                range.left = 0
+                range.right = _len - 1
+                range.operator = ":"
+
+                ranges.append(range)
 
             else:
                 raise ErrorMessage("Unknown range type: %s" % r.getName())
@@ -729,54 +836,25 @@ class VerilogElaborator():
         return ranges
 
     def __elaborate_generic_port(self, tokens):
-        _identifiers = None
-        _atrs = ""
-        _type = "wire"
-        is_custom = False
-        key = "untyped"
+        key = "typed" if "typed" in tokens else "untyped"
 
-        if "typed" in tokens:
-            typed = tokens.get("typed")
-            if "standard_type" in typed:
-                _type = typed.get("standard_type")[0]
-            elif "custom_type" in typed:
-                _type = typed.get("custom_type")[0]
-                is_custom = True
+        sig_base = self.__elaborate_signal_declaration(tokens.get(key))
+        sig_base.direction = tokens.get("dir") or None
 
-            key = "typed"
+        identifiers = tokens.get(key).get("identifiers")
 
-        if "attrs" in tokens.get(key):
-            _atrs  = self.vf.format(tokens.get(key).get("attrs"))
-
-        _identifiers = tokens.get(key).get("identifiers")
-        packed_ranges = self.__elaborate_ranges(tokens.get(key).get("packed_ranges"))
-
-        details = ""
-
-        for identifier in _identifiers:
+        for identifier in identifiers:
             name = identifier.get("name")[0]
+            sig = copy.deepcopy(sig_base)
+            sig.unpacked = self.__elaborate_ranges(identifier.get("unpacked_ranges"))
 
-            self.lastANSIPort = {
-                "io" : {
-                    "attributes": _atrs,
-                    "packed_ranges" : packed_ranges,
-                    "unpacked_ranges" : self.__elaborate_ranges(identifier.get("unpacked_ranges")),
-                    "type": tokens.get("dir")
-                },
-                "net" : {
-                    "attributes": _atrs,
-                    "type": _type,
-                    "is_custom_type": is_custom,
-                    "packed_ranges" : packed_ranges,
-                    "unpacked_ranges" : self.__elaborate_ranges(identifier.get("unpacked_ranges"))
-                }
-            }
+            self.lastANSIPort = sig
 
             if not name in self.current_module["io"]:
-                self.current_module["io"][name] = self.lastANSIPort["io"]
+                self.current_module["io"][name] = sig
 
             if not name in self.current_module["nets"]:
-                self.current_module["nets"][name] = self.lastANSIPort["net"]
+                self.current_module["nets"][name] = sig
                 logging.debug("generic_port: Adding net %s: %s" % (name, self.current_module["nets"][name]))
 
     def _elaborate_porthdr(self, tokens):
@@ -812,34 +890,18 @@ class VerilogElaborator():
         for i in tokens:
             self._elaborate(i)
 
-    def _elaborate_assignment_with_declaration(self, tokens):
-        type = tokens.get("type") if "type" in tokens.keys() else "wire"
-        if type != "genvar":
-            name = self.vf.format(tokens.get("name")[0])
-            self.current_module["nets"][name] = {
-                "attributes": "",
-                "type": type,
-                "packed_ranges": [],
-                "unpacked_ranges": [],
-                "dnt" : False
-            }
-            logging.debug("assignment_with_declaration: Adding net: %s" % self.current_module["nets"][name])
-
-    def _elaborate_localparamdecl(self, tokens, type="localparam"):
-        _range = ""
-        _len   = ""
-        if "range" in tokens:
-            _range = self.vf.format(tokens.get("range"))
-            _len = self.__getLenStr(tokens.get("range"))
+    def _elaborate_localparamdecl(self, tokens, param_type="localparam"):
+        base_sig = self.__elaborate_signal_declaration(tokens)
 
         for param in tokens.get("params"):
-            pname = param.get("name")[0]
-            pval = self.vf.format(param.get("expr@value"))
-            logging.debug("Parameter %s = %s" % (pname, pval))
-            self.current_module["params"][pname] = {"value": pval, "range": _range, "len": _len, "type": type}
+            p = Parameter(base_sig)
+            p.param_type = param_type
+            p.value = self.vf.format(param.get("expr@value"))
+
+            self.current_module["params"][param.get("name")[0]] = p
 
     def _elaborate_paramdecl(self, tokens):
-        self._elaborate_localparamdecl(tokens, type="param")
+        self._elaborate_localparamdecl(tokens, "param")
 
     def __get_enum_elements(self):
         flattened = []
@@ -860,67 +922,43 @@ class VerilogElaborator():
         return False
 
     def _elaborate_netDeclWAssign(self, tokens):
-        _atrs = ""
-        if "attrs" in tokens:
-            _atrs = tokens.get("attrs")
-
-        _type = "wire"
-        custom = False
-        if "standard_type" in tokens:
-            _type = tokens.get("standard_type")[0]
-        elif "custom_type" in tokens:
-            _type = tokens.get("custom_type")[0]
-            custom = True
-
-        packed_ranges = self.__elaborate_ranges(tokens.get("packed_ranges"))
+        sig_base = self.__elaborate_signal_declaration(tokens)
 
         for assignment in tokens.get("assignments"):
-            unpacked_ranges = []
-            lvalue = assignment.get("lvalue")[0]
+            name = self.vf.format(assignment.get("lvalue")[0])
+            sig = copy.deepcopy(sig_base)
 
-            if lvalue.getName() == "reg_reference":
-                name = lvalue.get("name")[0]
-                range_or_field = lvalue.get("range_or_field")
-
-                if len(range_or_field):
-                    if range_or_field[0].getName() not in ["range", "size"]:
-                        raise ErrorMessage("Attempting to declare a net (%s) with a field reference (%s). This is not allowed.", name, range_or_field[0])
-
-                    logging.warning("Unpacked net declaration with assignment is not SV-compliant. TMR will still work but non-triplicated simulations may not.")
-                    unpacked_ranges = self.__elaborate_ranges(range_or_field)
-            else:
-                name = self.vf.format(lvalue)
-
+            # Is redefinition?
             if name in self.current_module["nets"]:
                 logging.debug("Detected redefinition of net: %s" % name)
                 logging.debug("Please note that TMRG doesn't distinguish redefinitions in `ifdef constructs, nor treats inline net assignments as different namespaces. Thus, this might be legal.")
                 continue
-            else:
-                enum_name = self._is_enum_element(name)
 
-                if enum_name:
-                    logging.error("Symbol %s is already an element of enumeration %s." % (name, enum_name))
+            # Is enum element?
+            enum_name = self._is_enum_element(name)
+            if enum_name:
+                logging.error("Symbol %s is already an element of enumeration %s." % (name, enum_name))
 
+            # Are we doing an illegal unpacked array assignment?
+            unpacked = []
+            if assignment.get("lvalue")[0].getName() == "reg_reference":
+                range_or_field = assignment.get("lvalue")[0].get("range_or_field")
+                if range_or_field:
+                    logging.warning("Unpacked net declaration with assignment is not SV-compliant. TMR will still work but non-triplicated simulations may not.")
+
+            # Is this a fanin net?
+            sig.dont_touch = False
             ids = self.getLeftRightHandSide(assignment)
-
-            # Check if this is a fanin net.
-            dnt = False
             if len(ids["right"]) == 1:
                 idRight = ids["right"].pop()
                 for ex in self.EXT:
                     if name == idRight+ex:
                         logging.debug("Net %s is a fanin of %s. Marking it as don't touch." % (name, idRight))
-                        dnt = True
+                        sig.dont_touch = True
                         break
 
-            self.current_module["nets"][name] = {
-                    "attributes": _atrs,
-                    "packed_ranges" : packed_ranges,
-                    "type": _type,
-                    "unpacked_ranges" : unpacked_ranges,
-                    "is_custom_type"  : custom,
-                    "dnt"             : dnt
-                }
+            # Phew! All is well. Continue!
+            self.current_module["nets"][name] = sig
 
     def _elaborate_directive_default(self, tokens):
         tmr = False
@@ -1104,36 +1142,33 @@ class VerilogElaborator():
             if len(d) == 0:
                 return
 
-            tab = PrettyTable([dname,  "type", "attributes", "packed range", "unpacked_range", "tmr"])
+            tab = PrettyTable([dname,  "type", "packed range", "unpacked_range", "tmr"])
             tab.min_width[dname] = 30
             tab.min_width["type"] = 10
             tab.min_width["packed range"] = 20
             tab.min_width["unpacked range"] = 20
-            tab.min_width["attributes"] = 10
+            tab.min_width["modifiers"] = 10
             tab.min_width["tmr"] = 10
             tab.align[dname] = "l"  # Left align city names
 
             for k in d:
                 item = d[k]
 
-                packed_ranges = " ".join([i["range"] for i in item["packed_ranges"]]) if "packed_ranges" in item else ""
-                unpacked_ranges = " ".join([i["range"] for i in item["unpacked_ranges"]]) if "unpacked_ranges" in item else ""
-                type = item["type"] if "type" in item else ""
+                packed_ranges = "N/A"
+                unpacked_ranges = "N/A"
+                type = "N/A"
+                tmr = "N/A"
 
-                if "attributes" in item:
-                    attributes = item["attributes"]
-                else:
-                    attributes = ""
+                if isinstance(d, Signal):
+                    packed_ranges = " ".join([str(i) for i in item.packed])
+                    unpacked_ranges = " ".join([str(i) for i in item.unpacked])
+                    type = item.full_type()
+                    tmr = (str(item.tmr) if item.tmr else "-") + (" (DNT)" if item.dont_touch else "")
+                elif isinstance(d, Instance):
+                    type = item.module_name
+                    tmr = (str(item.tmr) if item.tmr else "-") + (" (DNT)" if item.dont_touch else "")
 
-                if "tmr" in item:
-                    tmr = item["tmr"]
-                else:
-                    tmr = "-"
-
-                if "dnt" in item and item["dnt"]:
-                    tmr = "DNT"
-
-                tab.add_row([k, type, attributes, packed_ranges, unpacked_ranges, tmr])
+                tab.add_row([k, type, packed_ranges, unpacked_ranges, tmr])
             tab.padding_width = 1  # One space between column edges and contents (default)
             for l in str(tab).split("\n"):
                 logging.info(l)
@@ -1221,12 +1256,20 @@ class VerilogElaborator():
         elaborate_start_time = time.time()
 
         self.modules = {}
+        self.interfaces = {}
+        self.types = {}
+
         # elaborate all modules
         for fname in sorted(self.files):
             logging.info("")
             logging.info("Elaborating %s" % (fname))
             tokens = self.files[fname]
             for item in tokens:
+                if item.getName() == "interfaceDecl":
+                    name = item.get("id")[0]
+                    self.interfaces[name] = self.__interfacedecl(item)
+                    continue
+
                 if item.getName() == "structDecl":
                     name = item.get("id")[0]
                     self.types[name] = self.__structdecl(item)
@@ -1250,11 +1293,17 @@ class VerilogElaborator():
 
                     if "parameterList" in moduleHdr:
                         for param in moduleHdr.get("parameterList"):
+                            base_sig = self.__elaborate_signal_declaration(param)
+
                             for single_param in param.get("params"):
                                 pname = single_param.get("name")[0]
                                 pval = self.vf.format(single_param.get("expr@value"))
                                 logging.debug("Parameter %s = %s" % (pname, pval))
-                                self.current_module["params"][pname] = {"value": pval, "range": "", "len": "", "type": "param"}
+
+                                p = Parameter(base_sig)
+                                p.value = pval
+                                p.param_type = "param"
+                                self.current_module["params"][pname] = p
 
                     if "ports" in moduleHdr:
                         for port in moduleHdr.get("ports"):
@@ -1297,10 +1346,17 @@ class VerilogElaborator():
 
                 if "parameterList" in moduleHdr:
                     for param in moduleHdr.get("parameterList"):
-                        pname = param[0]
-                        pval = self.vf.format(param[1])
-                        logging.debug("Parameter %s = %s" % (pname, pval))
-                        self.current_module["params"][pname] = {"value": pval, "range": "", "len": "", "type": "param"}
+                        base_sig = self.__elaborate_signal_declaration(param)
+
+                        for single_param in param.get("params"):
+                            pname = single_param.get("name")[0]
+                            pval = self.vf.format(single_param.get("expr@value"))
+                            logging.debug("Parameter %s = %s" % (pname, pval))
+
+                            p = Parameter(base_sig)
+                            p.value = pval
+                            p.param_type = "param"
+                            self.current_module["params"][pname] = p
 
                 if "ports" in moduleHdr:
                     for port in moduleHdr.get("ports"):
@@ -1383,7 +1439,7 @@ class VerilogElaborator():
         elaborationError = False
         for module in self.modules:
             for instName in self.modules[module]["instances"]:
-                instance = self.modules[module]["instances"][instName]["instance"]
+                instance = self.modules[module]["instances"][instName].module_name
                 if instance in self.modules:
                     self.modules[instance]["instantiated"] += 1
                 else:
@@ -1436,7 +1492,7 @@ class VerilogElaborator():
         def _printH(module, i="", done=[]):
             i += "  |"
             for instName in self.modules[module]["instances"]:
-                inst = self.modules[module]["instances"][instName]["instance"]
+                inst = self.modules[module]["instances"][instName].module_name
                 if inst in self.modules:
                     logging.info(i+"- "+instName+":"+inst)
                     if id(inst) in done:
@@ -1464,7 +1520,7 @@ class VerilogElaborator():
         for module in sorted(self.modules):
             self.moduleSummary(self.modules[module])
 
-    def getAllInsttances(self, module, prefix=""):
+    def getAllInstances(self, module, prefix=""):
         res = []
         # we want store instances from the bottom of the hierarhy
         if len(self.modules[module]["instances"]) == 0:
@@ -1472,9 +1528,9 @@ class VerilogElaborator():
         else:
             # in other case we loop over hierarchy
             for instId in self.modules[module]["instances"]:
-                inst = self.modules[module]["instances"][instId]['instance']
+                inst = self.modules[module]["instances"][instId].module_name
                 if "[" in instId:
                     instId = "\\"+instId+" "
                 if inst in self.modules:
-                    res += self.getAllInsttances(inst, prefix=prefix+"/"+instId)
+                    res += self.getAllInstances(inst, prefix=prefix+"/"+instId)
         return res

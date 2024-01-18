@@ -84,6 +84,17 @@ class CmdConstrainParser:
         except:
             raise ErrorMessage("Error during parsing command line provided constrains (%s)" % s)
 
+class VoterOrFanout:
+    def __init__(self):
+        self.a = ""
+        self.b = ""
+        self.c = ""
+        self.u = ""
+        self.error_net = ""
+        self.base_signal = None
+        self.group = ""
+        self.add_wires = ""
+
 class TMR(VerilogElaborator):
     def __init__(self, options, args):
         VerilogElaborator.__init__(self, options, args, cnfgName="tmrg")
@@ -394,30 +405,25 @@ class TMR(VerilogElaborator):
                 logging.debug("(False, %s) not among the %d voting nets" % (left, len(self.voting_nets)))
                 return False
 
-        bits = " ".join([str(i["len"]) for i in self.current_module["nets"][right]["packed_ranges"]])
+        bits = " ".join([str(i) for i in self.current_module["nets"][right].packed])
         logging.info("TMR voting %s -> %s (bits: %s)" % (right, left, bits))
 
         a = right+self.EXT[0]
         b = right+self.EXT[1]
         c = right+self.EXT[2]
         for ext in self.EXT:
-            voterInstName = "%sVoter%s" % (left, ext)
-            name_voted = "%s%s" % (left, ext)
-            netErrorName = "%sTmrError%s" % (left, ext)
-            self._addVoterExtended(voterInstName=voterInstName,
-                inA=a,
-                inB=b,
-                inC=c,
-                out=name_voted,
-                tmrError=netErrorName,
-                type=self.current_module["nets"][right]["type"],
-                is_custom_type=self.current_module["nets"][right]["is_custom_type"],
-                attributes=self.current_module["nets"][right]["attributes"],
-                packed_ranges=self.current_module["nets"][right]["packed_ranges"],
-                unpacked_ranges=self.current_module["nets"][right]["unpacked_ranges"],
-                group=ext,
-                addWires=""
-            )
+            voter = VoterOrFanout()
+            voter.a         = a
+            voter.b         = b
+            voter.c         = c
+            voter.u         = "%s%s" % (left, ext)
+            voter.error_net   = "%sTmrError%s" % (right, ext)
+            voter.base_signal = self.current_module["nets"][right]
+            voter.group       = ext
+            voter.add_wires   = ""
+
+            inst_name = "%sVoter%s" % (right, ext)
+            self._registerVoter(inst_name, voter)
 
         return True
 
@@ -537,6 +543,57 @@ class TMR(VerilogElaborator):
         else:
             return tokens
 
+    def __triplicate_interfacedecl(self, tokens):
+        if_name = tokens.get("id")[0]
+        tokens["id"][0] = if_name + "TMR"
+
+        res = []
+        for outer_elem in tokens.get("elems"):
+            if outer_elem.getName() == "signal":
+                elem = outer_elem.get("netDecl")
+
+                do_tmr = None
+                names = []
+                for reg in elem.get("identifiers"):
+                    reg_name = reg.get("name")[0]
+                    this_tmr = self.interfaces[if_name].signals[reg_name].triplicate
+                    print("Reg %s tmr %s" % (reg_name, this_tmr))
+                    print("default %s" % self.interfaces[if_name].default_tmr)
+
+                    if this_tmr is None:
+                        this_tmr = self.interfaces[if_name].default_tmr
+                        print("Setting to default %s" % this_tmr)
+
+                    if this_tmr is not None:
+                        if do_tmr is None:
+                            do_tmr = this_tmr
+                            print("Setting do_tmr to %s" % do_tmr)
+
+                        elif this_tmr != do_tmr:
+                            raise ErrorMessage("Mixing signals to be triplicated and not to be triplicated in a single declaration, in interface %s. This is not supported." % name)
+
+                    names.append(reg_name)
+
+
+                print(outer_elem)
+                print(do_tmr)
+                if do_tmr:
+                    for i in self.EXT:
+                        cpy = outer_elem.deepcopy()
+
+                        for name in names:
+                            self.replace(cpy, name, name + i)
+
+                        res.append(cpy)
+                else:
+                    res.append(outer_elem)
+
+            elif elem.getName() == "modport":
+                pass
+
+        tokens["elems"] = res
+        return tokens
+
     def __triplicate_netdecl(self, tokens):
         logging.debug("[net decl]")
         logging.debug("      left : "+str(tokens.get("identifiers")))
@@ -546,7 +603,7 @@ class TMR(VerilogElaborator):
             name = identifier.get("name")[0]
             TMR = False
             if name in self.current_module["nets"]:
-                if self.current_module["nets"][name]["tmr"]:
+                if self.current_module["nets"][name].tmr:
                     TMR = True
             else:
                 if len(name) and name[0] == '`':
@@ -604,7 +661,7 @@ class TMR(VerilogElaborator):
                 return ParseResults([], name=tokens.getName())
 
             if len(self.voting_nets) and (right, left) in self.voting_nets:
-                bits = " ".join([str(i["len"]) for i in self.current_module["nets"][right]["packed_ranges"]])
+                bits = " ".join([str(i.size) for i in self.current_module["nets"][right].packed])
                 logging.info("TMR voting %s -> %s (bits: %s)" % (right, left, bits))
                 newtokens = ParseResults([], name=tokens.getName())
 
@@ -612,22 +669,18 @@ class TMR(VerilogElaborator):
                 b = right+self.EXT[1]
                 c = right+self.EXT[2]
                 for ext in self.EXT:
-                    voterInstName = "%sVoter%s" % (right, ext)
-                    name_voted = "%s%s" % (left, ext)
-                    netErrorName = "%sTmrError%s" % (right, ext)
-                    self._addVoterExtended(voterInstName=voterInstName,
-                                           inA=a,
-                                           inB=b,
-                                           inC=c,
-                                           out=name_voted,
-                                           tmrError=netErrorName,
-                                           type=self.current_module["nets"][right]["type"],
-                                           is_custom_type=self.current_module["nets"][right]["is_custom_type"],
-                                           attributes=self.current_module["nets"][right]["attributes"],
-                                           packed_ranges=self.current_module["nets"][right]["packed_ranges"],
-                                           unpacked_ranges=self.current_module["nets"][right]["unpacked_ranges"],
-                                           group=ext,
-                                           addWires="output")
+                    voter = VoterOrFanout()
+                    voter.a         = a
+                    voter.b         = b
+                    voter.c         = c
+                    voter.u         = "%s%s" % (left, ext)
+                    voter.error_net   = "%sTmrError%s" % (right, ext)
+                    voter.base_signal = self.current_module["nets"][right]
+                    voter.group       = ext
+                    voter.add_wires   = "output"
+
+                    inst_name = "%sVoter%s" % (right, ext)
+                    self._registerVoter(inst_name, voter)
 
                 return newtokens
 
@@ -636,33 +689,38 @@ class TMR(VerilogElaborator):
             if left[-1] in self.EXT and left[:-1] in self.current_module["nets"]:
                 logging.info("Explicit fanin '%s' part of '%s' (group %s)" % (left, left[:-1], left[-1]))
                 for name in list(ids["right"]):
-                    self._addVoter(name, "", addWires="output")
+                    self._addVoter(name, addWires="output")
                 return tokens
 
         # FIX ME !!!!!!!!!! quick and dirty !!!!!!
-        # commented to allow access to specific tmrerror signals ! # and "tmrError" in self.current_module["nets"]:
-        if left.lower().find("tmrerror") >= 0:
-            if left == "tmrError":
-                logging.info("Removing declaration of '%s' (%s)" % (left, str(tokens)))
-                return []
+        # commented to allow access to specific tmrerror signals !
+        # and "tmrError" in self.current_module["nets"]:
+        if left == "tmrError":
+            logging.info("Found module-wide TMR Error signal (%s). Removing its declaration here, will be added later." % left)
+            return []
 
-            for net in self.current_module["nets"]:
-                netTmrErr = net+"TmrError"
-                if left == netTmrErr:
-                    logging.info("Removing declaration of %s" % (left))
+        if left.endswith("tmrError"):
+            base_name = left[0:-8]
+
+            for name in self.current_module["instances"]:
+                if base_name == name:
+                    logging.info("Found TMR Error signal for net `%s` (%s). Removing its declaration here, will be added later." % (name, left))
                     return []
 
-            for net in self.current_module["instances"]:
-                netTmrErr = net+"tmrError"
-                if left == netTmrErr:
-                    logging.info("Removing declaration of %s" % (left))
+        if left.endswith("TmrError"):
+            base_name = left[0:-8]
+
+            for name in self.current_module["nets"]:
+                if base_name == name:
+                    logging.info("Found TMR Error signal for net `%s` (%s). Removing its declaration here, will be added later." % (name, left))
                     return []
+
 
         # in any other case, triplicate right hand side
         result = []
         if not tmr:
             logging.info("Adding voters, if needed, for signals: " + " ".join(ids["right"]))
-            self._addVotersIfTmr(ids["right"], group="", addWires="output")
+            self._addVotersIfTmr(ids["right"], addWires="output")
             return tokens
 
         logging.info("Adding fanouts, if needed, for signals: " + " ".join(ids["right"]))
@@ -682,7 +740,7 @@ class TMR(VerilogElaborator):
 
         for instance in instances:
             iname = instance[0][0]
-            itmr = self.current_module["instances"][iname]["tmr"]
+            itmr = self.current_module["instances"][iname].tmr
 
             # If the instance is to be triplicated, triplicate it as a whole
             if itmr:
@@ -725,7 +783,7 @@ class TMR(VerilogElaborator):
                 if isinstance(port[3][0], str):
                     continue
 
-                dtype = self.modules[identifier]["io"][dname]['type']
+                dir = self.modules[identifier]["io"][dname].direction
                 ids = self.getLeftRightHandSide(port[3])
                 # Iterate over signals on the right hand side
                 for sname in ids["right"]:
@@ -734,13 +792,13 @@ class TMR(VerilogElaborator):
                         logging.debug("The connection will not be changed.")
                         continue
 
-                    stmr = self.current_module["nets"][sname]["tmr"]
-                    logging.debug("      %s (%s) -> %s (tmr:%s)" % (dname, dtype, sname, str(stmr)))
+                    stmr = self.current_module["nets"][sname].tmr
+                    logging.debug("      %s (%s) -> %s (tmr:%s)" % (dname, dir, sname, str(stmr)))
 
                     # Instance is triplicated but the signal is not.
                     if itmr and not stmr:
                         # If port is input, must fanout the non-triplicated signal to the triplicated port
-                        if dtype == "input":
+                        if dir == "input":
                             self._addFanout(sname, addWires="output")
 
                         # If port is input, must vote the triplicated port to the non-triplicated signal
@@ -750,7 +808,7 @@ class TMR(VerilogElaborator):
                     # Instance is not triplicated but the signal is.
                     elif not itmr and stmr:
                         # If port is input, must vote the triplicated signal to the non-triplicated port
-                        if dtype == "input":
+                        if dir == "input":
                             self._addVoter(sname, addWires="output")
 
                         # If port is output, must fanout the non-triplicated port to the triplicated signal
@@ -796,7 +854,7 @@ class TMR(VerilogElaborator):
                 if dport is not None and not dport in self.modules[identifier]["nets"]:
                     raise ErrorMessage("Module '%s' does not have port '%s'" % (identifier, dport))
 
-                dportTmr = self.modules[identifier]["nets"][dport]["tmr"]
+                dportTmr = self.modules[identifier]["nets"][dport].tmr
                 logging.debug("      %s (tmr:%s) -> %s" % (dport, dportTmr, self.vf.format(sport)))
 
                 # Port is NOT to be triplicated!
@@ -815,8 +873,8 @@ class TMR(VerilogElaborator):
                 # Add voters or fanouts
                 ids = self.getLeftRightHandSide(sport)
                 for sname in ids['right']:
-                    stmr = self.current_module["nets"][sname]["tmr"]
-                    dtype = self.modules[identifier]["io"][dport]["type"]
+                    stmr = self.current_module["nets"][sname].tmr
+                    dtype = self.modules[identifier]["io"][dport].direction
 
                     # Instance is triplicated but the signal is not.
                     if dportTmr and not stmr:
@@ -894,7 +952,7 @@ class TMR(VerilogElaborator):
             for port in instance.get("ports"):
                 ids = self.getLeftRightHandSide(port)
                 for rid in ids["right"]:
-                    net_tmr = self.current_module["nets"][rid]["tmr"]
+                    net_tmr = self.current_module["nets"][rid].tmr
                     nets_tmr.add(net_tmr)
 
             if len(nets_tmr) != 1:
@@ -918,7 +976,7 @@ class TMR(VerilogElaborator):
                     ids = self.getLeftRightHandSide(port)
 
                     for rid in ids["right"]:
-                        net_tmr = self.current_module["nets"][rid]["tmr"]
+                        net_tmr = self.current_module["nets"][rid].tmr
                         self.replace(port, rid, rid+post)
 
                 newInstances.append(instanceCpy)
@@ -962,94 +1020,34 @@ class TMR(VerilogElaborator):
                     logging.info("Instantiating voter %s" % inst)
                     net = self.modules[moduleName]["nets"][voteNet]
 
-                    _o = voteNet+"Voted"
-                    _err = voteNet+"TmrError"
-                    _a = voteNet+"A"
-                    _b = voteNet+"B"
-                    _c = voteNet+"C"
-                    _type = net["type"]
+                    voter = VoterOrFanout()
+                    voter.u           = voteNet+"Voted"
+                    voter.a           = voteNet+"A"
+                    voter.b           = voteNet+"B"
+                    voter.c           = voteNet+"C"
+                    voter.error_net   = voteNet+"TmrError"
+                    voter.add_wires   = "input"
+                    voter.base_signal = net
+                    self._registerVoter(inst, voter)
 
-                    _range = " ".join([i["range"] for i in net["packed_ranges"]])
-                    _arange = " ".join([i["range"] for i in net["unpacked_ranges"]])
+                    packed = " ".join([str(i) for i in net.packed])
+                    unpacked = " ".join([str(i) for i in net.unpacked])
 
-                    if _range:
-                        _range += " "
+                    newModuleItems.insert(0, self.vp.standardTypePortBody.parseString("input  %s%s%s;" % (packed, voter.a, unpacked))[0])
+                    newModuleItems.insert(0, self.vp.standardTypePortBody.parseString("input  %s%s%s;" % (packed, voter.b, unpacked))[0])
+                    newModuleItems.insert(0, self.vp.standardTypePortBody.parseString("input  %s%s%s;" % (packed, voter.c, unpacked))[0])
+                    newModuleItems.insert(0, self.vp.standardTypePortBody.parseString("output %s%s%s;" % (packed, voteNet, unpacked))[0])
 
-                    if _arange:
-                        _arange = " "+_arange
-
-                    parser_element = self.vp.customTypeNetDecl if net["is_custom_type"] else self.vp.standardTypeNetDecl
-
-                    newModuleItems.insert(0, self.vp.standardTypePortBody.parseString("input  %s%s%s;" % (_range, _a, _arange))[0])
-                    newModuleItems.insert(0, self.vp.standardTypePortBody.parseString("input  %s%s%s;" % (_range, _b, _arange))[0])
-                    newModuleItems.insert(0, self.vp.standardTypePortBody.parseString("input  %s%s%s;" % (_range, _c, _arange))[0])
-                    newModuleItems.insert(0, self.vp.standardTypePortBody.parseString("output %s%s%s;" % (_range, voteNet, _arange))[0])
-                    newModuleItems.insert(0, parser_element.parseString("%s %s%s%s;" % (_type, _range, _o, _arange))[0])
-                    wrapperWires.insert  (0, parser_element.parseString("%s %s%s%s;" % (_type, _range, _a, _arange))[0])
-                    wrapperWires.insert  (0, parser_element.parseString("%s %s%s%s;" % (_type, _range, _b, _arange))[0])
-                    wrapperWires.insert  (0, parser_element.parseString("%s %s%s%s;" % (_type, _range, _c, _arange))[0])
-
-                    portsToAddVoted.append(_a)
-                    portsToAddVoted.append(_b)
-                    portsToAddVoted.append(_c)
+                    parser_element = self.vp.customTypeNetDecl if net.is_custom_type() else self.vp.standardTypeNetDecl
+                    newModuleItems.insert(0, parser_element.parseString("%s %s%s%s;" % (net.data_type or "wire", packed, voter.u, unpacked))[0])
+                    portsToAddVoted.append(voter.a)
+                    portsToAddVoted.append(voter.b)
+                    portsToAddVoted.append(voter.c)
                     portsToAdd.append(voteNet)
 
-                    _len = LinearExpression(1)
-                    for i in net["packed_ranges"]:
-                        _len *= i["len"]
-
-                    width = ""
-                    if _len != 1:
-                        width += "#(.WIDTH(%s)) " % _len
-
-                    cell = "majorityVoter"+self.options.common_cells_postfix
-                    if "majority_voter_cell" in self.modules[moduleName]["constraints"]:
-                        cell = self.modules[moduleName]["constraints"]["majority_voter_cell"]
-
-                    genstr = ""
-                    index_str = ""
-
-                    if net["unpacked_ranges"]:
-                        genstr = "generate\n"
-                        indent = ""
-
-                        for i, unpacked_range in enumerate(net["unpacked_ranges"]):
-                            varname = "gen_%s%d" % (voteNet, i)
-                            genvar = "genvar %s;\n" % varname
-                            index_str += "["+varname+"]"
-
-                            resPost.append(self.vp.genVarDecl.parseString(genvar)[0])
-
-                            _start = "((%s>%s) ? %s : %s )" % (unpacked_range["from"], unpacked_range["to"], unpacked_range["to"], unpacked_range["from"])
-                            _stop  = "((%s>%s) ? %s : %s )" % (unpacked_range["from"], unpacked_range["to"], unpacked_range["from"], unpacked_range["to"])
-                            _for   = "%sfor(%s=%s; %s <= %s; %s=%s+1) begin : %s_fanout\n" % (indent, varname, _start, varname, _stop, varname, varname, varname)
-
-                            genstr += _for + "\n"
-                            indent += "  "
-
-                        genstr += indent + cell + " %s%s (\n" % (width, inst)
-                        genstr += indent + "  .inA(%s%s),\n" % (_a, index_str)
-                        genstr += indent + "  .inB(%s%s),\n" % (_b, index_str)
-                        genstr += indent + "  .inC(%s%s),\n" % (_c, index_str)
-                        genstr += indent + "  .out(%s%s),\n" % (_o, index_str)
-                        genstr += indent + "  .tmrErr(%s)\n"   % (_err)
-
-                        genstr += indent + ");\n"
-
-                        for i in range(len(net["unpacked_ranges"])):
-                            indent = indent[:-2]
-                            genstr += "%send\n" % indent
-
-                        genstr += "endgenerate"
-
-                        newModuleItems.append(self.vp.generate.parseString(genstr)[0])
-
-                    else:
-                        newModuleItems.append(self.vp.moduleInstantiation.parseString(
-                            cell + " %s%s (\n  .inA(%s),\n  .inB(%s),\n  .inC(%s),\n  .out(%s),\n  .tmrErr(%s)\n);" % (width, inst, _a, _b, _c, _o, _err)
-                        )[0])
-
-                    self.__voterPresent = True
+                    add_to_wrapperWires, add_to_newModuleItems, _ = self.__generateVoterOrFanout(True, inst, "")
+                    wrapperWires.extend(add_to_wrapperWires)
+                    newModuleItems.extend(add_to_newModuleItems)
 
             slice[1] = newModuleItems
             if (len(portsToAdd) or len(portsToAddVoted)) and "ports" not in slice[0]:
@@ -1077,7 +1075,7 @@ class TMR(VerilogElaborator):
                         logging.warning("Net '%s' unknown." % portName)
                         continue
 
-                    doTmr = self.current_module["nets"][portName]["tmr"]
+                    doTmr = self.current_module["nets"][portName].tmr
                     portstr = "Port %s -> " % (portName)
 
                     if doTmr:
@@ -1160,106 +1158,79 @@ class TMR(VerilogElaborator):
         result.append(wrapper)
         return result
 
-    def __addVoterOrFanout(self, voter_not_fanout, name, group=""):
+    def __generateVoterOrFanout(self, voter_not_fanout, name, group=""):
         cat = "voters" if voter_not_fanout else "fanouts"
         item = self.current_module[cat][group][name] if voter_not_fanout else self.current_module[cat][name]
         logging.info("Instantiating %s %s" % (cat[:-1], name))
 
         resPre, resPost, resErr = ([], [], [])
 
-        _in, _o, _err, _a, _b, _c = (None, None, None, None, None, None)
-        if voter_not_fanout:
-            _o = item["out"]
-            _err = item["err"]
-            _a = item["inA"]
-            _b = item["inB"]
-            _c = item["inC"]
-        else:
-            _in = item["in"]
-            _a = item["outA"]
-            _b = item["outB"]
-            _c = item["outC"]
-
-        _type = "wire"
-        if item["is_custom_type"]:
-            _type += " " + item["type"]
-
-        if item["attributes"]:
-            _type += " " + item["attributes"]
-
-        _range = " ".join([i["range"] for i in item["packed_ranges"]])
-
-        _type_size = self.current_module["types"][item["type"]].size if item["is_custom_type"] else LinearExpression(1)
-
-        _size = _type_size
-        for i in item["packed_ranges"]:
-            _size *= LinearExpression(i["len"])
-
-        _arange = " ".join([i["range"] for i in item["unpacked_ranges"]])
-
+        _range = " ".join([str(i) for i in item.base_signal.packed])
         if _range:
             _range += " "
 
+        new_type = copy.deepcopy(item.base_signal)
+        new_type.net_type = "wire"
+        _type = new_type.full_type()
+
+        voter_size = item.base_signal.voter_size()
+        width = "#(.WIDTH(%s)) " % voter_size if voter_size != 1 else ""
+
+        _arange = " ".join([str(i) for i in item.base_signal.unpacked])
         if _arange:
             _arange = " "+_arange
 
-        addWires = item["addWires"]
-
-        parser_element = self.vp.customTypeNetDecl if item["is_custom_type"] else self.vp.standardTypeNetDecl
+        parser_element = self.vp.customTypeNetDecl if item.base_signal.is_custom_type() else self.vp.standardTypeNetDecl
 
         if voter_not_fanout:
-            if addWires == "output":
-                logging.debug("Adding output %s %s%s%s;" % (_type, _range, _o, _arange))
-                resPre.append(parser_element.parseString("%s %s%s%s;" % (_type, _range, _o, _arange))[0])
+            if item.add_wires == "output":
+                logging.debug("Adding output %s %s%s%s;" % (_type, _range, item.u, _arange))
+                resPre.append(parser_element.parseString("%s %s%s%s;" % (_type, _range, item.u, _arange))[0])
 
-            elif addWires == "input":
-                logging.debug("Adding input %s %s, %s, %s" % (_type, _a, _b, _c))
-                resPre.append(parser_element.parseString("%s %s%s%s;" % (_type, _range, _a, _arange))[0])
-                resPre.append(parser_element.parseString("%s %s%s%s;" % (_type, _range, _b, _arange))[0])
-                resPre.append(parser_element.parseString("%s %s%s%s;" % (_type, _range, _c, _arange))[0])
+            elif item.add_wires == "input":
+                logging.debug("Adding input %s %s, %s, %s" % (_type, item.a, item.b, item.c))
+                resPre.append(parser_element.parseString("%s %s%s%s;" % (_type, _range, item.a, _arange))[0])
+                resPre.append(parser_element.parseString("%s %s%s%s;" % (_type, _range, item.b, _arange))[0])
+                resPre.append(parser_element.parseString("%s %s%s%s;" % (_type, _range, item.c, _arange))[0])
 
             cell = "majorityVoter" + self.options.common_cells_postfix
             if "majority_voter_cell" in self.current_module["constraints"]:
                 cell = self.current_module["constraints"]["majority_voter_cell"]
 
             if "tmrError" in self.current_module["nets"]:
-                resErr.append(_err)
+                resErr.append(item.error_net)
             else:
-                resPre.append(self.vp.standardTypeNetDecl.parseString("wor %s;" % _err)[0])
+                resPre.append(self.vp.standardTypeNetDecl.parseString("wor %s;" % item.error_net)[0])
 
         else:
-            if addWires == "output":
-                logging.debug("Adding output %s %s, %s , %s" % (_type, _a, _b, _c))
-                resPre.append(parser_element.parseString("%s %s %s %s;" % (_type, _range, _a, _arange))[0])
-                resPre.append(parser_element.parseString("%s %s %s %s;" % (_type, _range, _b, _arange))[0])
-                resPre.append(parser_element.parseString("%s %s %s %s;" % (_type, _range, _c, _arange))[0])
+            if item.add_wires == "output":
+                logging.debug("Adding output %s %s, %s , %s" % (_type, item.a, item.b, item.c))
+                resPre.append(parser_element.parseString("%s %s %s %s;" % (_type, _range, item.a, _arange))[0])
+                resPre.append(parser_element.parseString("%s %s %s %s;" % (_type, _range, item.b, _arange))[0])
+                resPre.append(parser_element.parseString("%s %s %s %s;" % (_type, _range, item.c, _arange))[0])
 
-            elif addWires == "input":
-                logging.debug("Adding input %s %s" % (_type, _in))
-                resPre.append(parser_element.parseString("%s %s %s %s;" % (_type, _range, _in, _arange))[0])
+            elif item.add_wires == "input":
+                logging.debug("Adding input %s %s" % (_type, item.u))
+                resPre.append(parser_element.parseString("%s %s %s %s;" % (_type, _range, item.u, _arange))[0])
 
             cell = "fanout" + self.options.common_cells_postfix
             if "fanout_cell" in self.current_module["constraints"]:
                 cell = self.current_module["constraints"]["fanout_cell"]
 
-        width = ""
-        if _size != 1:
-            width += "#(.WIDTH(%s)) " % _size
-
         index_str = ""
-        if item["unpacked_ranges"]:
+        if item.base_signal.unpacked:
             genstr = "generate\n"
             indent = ""
 
-            for i, unpacked_range in enumerate(item["unpacked_ranges"]):
+            for i, unpacked_range in enumerate(item.base_signal.unpacked):
                 varname = "gen_%s%d" % (name, i)
                 genvar = "genvar %s;\n" % varname
                 index_str += "["+varname+"]"
 
                 resPost.append(self.vp.genVarDecl.parseString(genvar)[0])
 
-                _start = "((%s>%s) ? %s : %s )" % (unpacked_range["from"], unpacked_range["to"], unpacked_range["to"], unpacked_range["from"])
-                _stop  = "((%s>%s) ? %s : %s )" % (unpacked_range["from"], unpacked_range["to"], unpacked_range["from"], unpacked_range["to"])
+                _start = "((%s>%s) ? %s : %s )" % (unpacked_range.left, unpacked_range.right, unpacked_range.right, unpacked_range.left)
+                _stop  = "((%s>%s) ? %s : %s )" % (unpacked_range.left, unpacked_range.right, unpacked_range.left, unpacked_range.right)
                 _for   = "%sfor(%s=%s; %s <= %s; %s=%s+1) begin : %s_fanout\n" % (indent, varname, _start, varname, _stop, varname, varname, varname)
 
                 genstr += _for + "\n"
@@ -1267,20 +1238,20 @@ class TMR(VerilogElaborator):
 
             genstr += indent + cell + " %s%s (\n" % (width, name)
             if voter_not_fanout:
-                genstr += indent + "  .inA(%s%s),\n" % (_a, index_str)
-                genstr += indent + "  .inB(%s%s),\n" % (_b, index_str)
-                genstr += indent + "  .inC(%s%s),\n" % (_c, index_str)
-                genstr += indent + "  .out(%s%s),\n" % (_o, index_str)
-                genstr += indent + "  .tmrErr(%s)\n"   % (_err)
+                genstr += indent + "  .inA(%s%s),\n" % (item.a, index_str)
+                genstr += indent + "  .inB(%s%s),\n" % (item.b, index_str)
+                genstr += indent + "  .inC(%s%s),\n" % (item.c, index_str)
+                genstr += indent + "  .out(%s%s),\n" % (item.u, index_str)
+                genstr += indent + "  .tmrErr(%s)\n"   % (item.error_net)
             else:
-                genstr += indent + "  .in(%s%s),\n"   % (_in, index_str)
-                genstr += indent + "  .outA(%s%s),\n" % (_a, index_str)
-                genstr += indent + "  .outB(%s%s),\n" % (_b, index_str)
-                genstr += indent + "  .outC(%s%s)\n"  % (_c, index_str)
+                genstr += indent + "  .in(%s%s),\n"   % (item.u, index_str)
+                genstr += indent + "  .outA(%s%s),\n" % (item.a, index_str)
+                genstr += indent + "  .outB(%s%s),\n" % (item.b, index_str)
+                genstr += indent + "  .outC(%s%s)\n"  % (item.c, index_str)
 
             genstr += indent + ");\n"
 
-            for i in range(len(item["unpacked_ranges"])):
+            for i in range(len(item.base_signal.unpacked)):
                 indent = indent[:-2]
                 genstr += "%send\n" % indent
 
@@ -1290,11 +1261,11 @@ class TMR(VerilogElaborator):
         else:  # normal item
             if voter_not_fanout:
                 resPost.append(self.vp.moduleInstantiation.parseString(
-                    cell + " %s%s (\n  .inA(%s),\n  .inB(%s),\n  .inC(%s),\n  .out(%s),\n  .tmrErr(%s)\n);" % (width, name, _a, _b, _c, _o, _err)
+                    cell + " %s%s (\n  .inA(%s),\n  .inB(%s),\n  .inC(%s),\n  .out(%s),\n  .tmrErr(%s)\n);" % (width, name, item.a, item.b, item.c, item.u, item.error_net)
                 )[0])
             else:
                 resPost.append(self.vp.moduleInstantiation.parseString(
-                    cell + " %s%s (\n  .in(%s),\n  .outA(%s),\n  .outB(%s),\n  .outC(%s));" % (width, name, _in, _a, _b, _c)
+                    cell + " %s%s (\n  .in(%s),\n  .outA(%s),\n  .outB(%s),\n  .outC(%s));" % (width, name, item.u, item.a, item.b, item.c)
                 )[0])
 
         return resPre, resPost, resErr
@@ -1353,7 +1324,7 @@ class TMR(VerilogElaborator):
             errSignals = set()
             if group in sorted(self.current_module["voters"]):
                 for voter_name in sorted(self.current_module["voters"][group]):
-                    resPre, resPost, resErr = self.__addVoterOrFanout(True, voter_name, group)
+                    resPre, resPost, resErr = self.__generateVoterOrFanout(True, voter_name, group)
 
                     for k in resPre:
                         loc = 0
@@ -1408,7 +1379,7 @@ class TMR(VerilogElaborator):
                 moduleBody.append(self.vp.continuousAssign.parseString(asgnStr)[0])
 
         for fanout_name in sorted(self.current_module["fanouts"]):
-            resPre, resPost, resErr = self.__addVoterOrFanout(False, fanout_name)
+            resPre, resPost, resErr = self.__generateVoterOrFanout(False, fanout_name)
 
             for k in resPre:
                 moduleBody.insert(0, k)
@@ -1421,9 +1392,10 @@ class TMR(VerilogElaborator):
         for group in sorted(groups):
             if group in sorted(self.current_module["voters"]):
                 for voter in sorted(self.current_module["voters"][group]):
-                    vouter_outputs.append(self.current_module["voters"][group][voter]["out"])
+                    vouter_outputs.append(self.current_module["voters"][group][voter].u)
+
         for fanout in sorted(self.current_module["fanouts"]):
-            _in = self.current_module["fanouts"][fanout]["in"]
+            _in = self.current_module["fanouts"][fanout].u
             if _in in vouter_outputs:
                 logging.warning("Signal '%s' is connected to fanout input and voter output." % (_in))
                 logging.warning("Probably the resulting code does not reflect the design intent.")
@@ -1458,7 +1430,7 @@ class TMR(VerilogElaborator):
         newtokens = ParseResults([], name=ids.getName())
         for i in ids:
             name = i.get("name")[0]
-            if name not in self.current_module["nets"] or not self.current_module["nets"][name]["tmr"]:
+            if name not in self.current_module["nets"] or not self.current_module["nets"][name].tmr:
                 nt = i.deepcopy()
                 newtokens.append(nt)
                 continue
@@ -1482,7 +1454,7 @@ class TMR(VerilogElaborator):
 
         newtokens = []
         name = tokens.get("identifier").get("name")[0]
-        if name not in self.current_module["nets"] or not self.current_module["nets"][name]["tmr"]:
+        if name not in self.current_module["nets"] or not self.current_module["nets"][name].tmr:
             nt = tokens.deepcopy()
             newtokens.append(nt)
         else:
@@ -1568,7 +1540,7 @@ class TMR(VerilogElaborator):
                 continue
 
             # If a struct, treat it accordingly.
-            _type = self.current_module["nets"][netname]["type"]
+            _type = self.current_module["nets"][netname].data_type
             if _type in self.current_module["types"] and isinstance(self.current_module["types"][_type], Structure):
                 if netfield:
                     tokens[k][0] = netname + ext + "." + netfield
@@ -1648,11 +1620,11 @@ class TMR(VerilogElaborator):
                     logging.warning("%s cannot be recognized as neither macro, parameter, enumeration element, nor hierarchical reference. Leaving it untouched." % net)
 
             else:
-                if self.current_module["nets"][netname]["tmr"]:
+                if self.current_module["nets"][netname].tmr:
                     logging.debug("SHOULDTRIPLICATE - Found net %s. Triplicate: %s" % (netname, "True"))
                     leftTMR = True
 
-                if not self.current_module["nets"][netname]["tmr"]:
+                if not self.current_module["nets"][netname].tmr:
                     logging.debug("SHOULDTRIPLICATE - Found net %s. Triplicate: %s" % (netname, "False"))
                     leftNoTMR = True
 
@@ -1667,70 +1639,38 @@ class TMR(VerilogElaborator):
 
         return leftTMR
 
-    def _addVoterExtended(self, voterInstName, inA, inB, inC, out, tmrError, type, is_custom_type, packed_ranges, unpacked_ranges, group, attributes, addWires=""):
-        if not group in self.current_module["voters"]:
-            self.current_module["voters"][group] = {}
-            logging.info("Creating TMR error group %s" % group)
-        if not voterInstName in self.current_module["voters"][group]:
-            logging.debug("Adding voter '%s' to group '%s' (extended)" % (voterInstName, group))
-            logging.debug("    %s %s %s -> %s & %s" % (inA, inB, inC, out, tmrError))
-            self.current_module["voters"][group][voterInstName] = {
-                "inA": inA,
-                "inB": inB,
-                "inC": inC,
-                "out": out,
-                "err": tmrError,
-                "attributes": attributes,
-                "type": type,
-                "is_custom_type": is_custom_type,
-                "packed_ranges": packed_ranges,
-                "unpacked_ranges": unpacked_ranges,
-                "group": group,
-                "addWires": addWires}
+    def _registerVoter(self, name, voter):
+        if not voter.group in self.current_module["voters"]:
+            self.current_module["voters"][voter.group] = {}
+            logging.info("Creating TMR error group %s" % voter.group)
+
+        if not name in self.current_module["voters"][voter.group]:
+            logging.debug("Adding voter '%s' to group '%s' (extended)" % (name, voter.group))
+            logging.debug("    %s %s %s -> %s & %s" % (voter.a, voter.b, voter.c, voter.u, voter.error_net))
+
+            self.current_module["voters"][voter.group][name] = voter
             self.__voterPresent = True
 
-    def _addVoter(self, netID, group="", addWires=""):
-        if not group in self.current_module["voters"]:
-            self.current_module["voters"][group] = {}
-            logging.info("Creating TMR error group %s" % group)
+    def _addVoter(self, net_name, group="", addWires=""):
+        voter = VoterOrFanout()
+        voter.a = net_name+self.EXT[0]
+        voter.b = net_name+self.EXT[1]
+        voter.c = net_name+self.EXT[2]
+        voter.u = "%s" % (net_name)
+        voter.error_net = "%sTmrError" % (net_name)
+        voter.base_signal = self.current_module["nets"][net_name]
+        voter.group = group
+        voter.add_wires = addWires
 
-        voterInstName = "%sVoter" % (netID)
-        if not voterInstName in self.current_module["voters"][group]:
-
-            nameVoted = "%s" % (netID)
-            netErrorName = "%sTmrError" % (netID)
-            inA = netID+self.EXT[0]
-            inB = netID+self.EXT[1]
-            inC = netID+self.EXT[2]
-            logging.debug("Adding voter '%s' to group '%s' (simple)" % (voterInstName, group))
-            logging.debug("    %s %s %s -> %s & %s" % (inA, inB, inC, nameVoted, netErrorName))
-
-            packed_ranges = self.current_module["nets"][netID]["packed_ranges"]
-            unpacked_ranges = self.current_module["nets"][netID]["unpacked_ranges"]
-            attributes = self.current_module["nets"][netID]["attributes"]
-            nettype = self.current_module["nets"][netID]["type"]
-            nettype_is_custom = self.current_module["nets"][netID]["is_custom_type"]
-            self.current_module["voters"][group][voterInstName] = {
-                "inA": inA,
-                "inB": inB,
-                "inC": inC,
-                "out": nameVoted,
-                "err": netErrorName,
-                "packed_ranges": packed_ranges,
-                "unpacked_ranges": unpacked_ranges,
-                "attributes": attributes,
-                "type": nettype,
-                "is_custom_type": nettype_is_custom,
-                "group": group,
-                "addWires": addWires}
-            self.__voterPresent = True
+        inst_name = "%sVoter" % (net_name)
+        self._registerVoter(inst_name, voter)
 
     def _addVotersIfTmr(self, idList, group="", addWires="output"):
         for netId in idList:
-            netname, netfields = self.split_name(netId)
-            if self.current_module["nets"][netname]["tmr"] and (not "dnt" in self.current_module["nets"][netname] or not self.current_module["nets"][netname]["dnt"]):
+            netname, _ = self.split_name(netId)
+            if self.current_module["nets"][netname].tmr and not self.current_module["nets"][netname].dont_touch:
                 logging.debug("Net %s needs a Voter!" % netname)
-                self._addVoter(netname, group=group, addWires=addWires)
+                self._addVoter(netname, group, addWires)
             else:
                 logging.debug("Net %s doesn't need a Voter." % netname)
 
@@ -1741,40 +1681,24 @@ class TMR(VerilogElaborator):
             return
 
         if not inst in self.current_module["fanouts"]:
-            _in = netID
-            outA = netID+self.EXT[0]
-            outB = netID+self.EXT[1]
-            outC = netID+self.EXT[2]
-            packed_ranges = self.current_module["nets"][netID]["packed_ranges"]
-            unpacked_ranges = self.current_module["nets"][netID]["unpacked_ranges"]
-            attributes = self.current_module["nets"][netID]["attributes"]
-            type = self.current_module["nets"][netID]["type"]
-            is_custom_type = self.current_module["nets"][netID]["is_custom_type"]
-            logging.debug("Adding fanout %s" % inst)
-            logging.debug("    %s -> %s %s %s packed %s unpacked %s" % (_in, outA, outB, outC, packed_ranges, unpacked_ranges))
-            self.current_module["fanouts"][inst] = {
-                "in": _in,
-                "outA": outA,
-                "outB": outB,
-                "outC": outC,
-                "packed_ranges": packed_ranges,
-                "unpacked_ranges": unpacked_ranges,
-                "attributes": attributes,
-                "type": type,
-                "is_custom_type": is_custom_type,
-                "addWires": addWires
-            }
+            fanout = VoterOrFanout()
+            fanout.u = netID
+            fanout.a = netID+self.EXT[0]
+            fanout.b = netID+self.EXT[1]
+            fanout.c = netID+self.EXT[2]
+            fanout.base_signal = self.current_module["nets"][netID]
+            fanout.add_wires = addWires
+
+            self.current_module["fanouts"][inst] = fanout
             self.__fanoutPresent = True
 
-    def _addFanouts(self, idList, addWires=""):
-        for netId in idList:
-            netname, netfields = self.split_name(netId)
-            self._addFanout(netname, addWires=addWires)
+            logging.debug("Adding fanout %s" % inst)
+            logging.debug("    %s -> %s %s %s" % (fanout.u, fanout.a, fanout.b, fanout.c))
 
     def _addFanoutsIfTmr(self, idList, addWires=""):
         for netId in idList:
-            netname, netfields = self.split_name(netId)
-            if not self.current_module["nets"][netname]["tmr"] and (not "dnt" in self.current_module["nets"][netname] or not self.current_module["nets"][netname]["dnt"]):
+            netname, _ = self.split_name(netId)
+            if not self.current_module["nets"][netname].tmr and not self.current_module["nets"][netname].dont_touch:
                 logging.debug("Net %s needs a Fanout!" % netname)
                 self._addFanout(netname, addWires=addWires)
             else:
@@ -1837,16 +1761,12 @@ class TMR(VerilogElaborator):
             if module in self.cmdLineConstrains and "tmr_error" in self.cmdLineConstrains[module]:
                 tmrErrOut = self.cmdLineConstrains[module]["tmr_error"]
                 s += " -> cmdModule:%s" % (str(tmrErrOut))
+
             logging.info(" | tmrErrOut : %s (%s)" % (str(tmrErrOut), s))
             if tmrErrOut:
-                self.modules[module]["nets"]["tmrError"] = {
-                    "tmr": True,
-                    "type" : "wire",
-                    "is_custom_type" : False,
-                    "attributes" : "",
-                    "packed_ranges": [],
-                    "unpacked_ranges": []
-                }
+                err = Signal()
+                err.tmr = True
+                self.modules[module]["nets"]["tmrError"] = err
             self.modules[module]["constraints"]["tmrErrorOut"] = tmrErrOut
 
             s = "false"
@@ -1918,7 +1838,7 @@ class TMR(VerilogElaborator):
                     s += " -> do_not_touch:%s" % (str(tmr))
 
                 logging.info(" | module %s net %s : %s (%s)" % (module, net, str(tmr), s))
-                self.modules[module]["nets"][net]["tmr"] = tmr
+                self.modules[module]["nets"][net].tmr = tmr
 
             for inst in self.modules[module]["instances"]:
                 tmr = False
@@ -1962,7 +1882,7 @@ class TMR(VerilogElaborator):
                     s += " -> cmd:%s" % (str(tmr))
 
                 logging.info(" | inst %s : %s (%s)" % (inst, str(tmr), s))
-                self.modules[module]["instances"][inst]["tmr"] = tmr
+                self.modules[module]["instances"][inst].tmr = tmr
 
         # apply special constrains by name conventions
         logging.info("")
@@ -1984,9 +1904,9 @@ class TMR(VerilogElaborator):
 
                 self.voting_nets.append((netUnvoted, netVoted))
                 logging.info("Full voting detected for nets %s -> %s" % (netUnvoted, netVoted))
-                if not self.modules[module]["nets"][netUnvoted]["tmr"] or not self.modules[module]["nets"][netVoted]["tmr"]:
+                if not self.modules[module]["nets"][netUnvoted].tmr or not self.modules[module]["nets"][netVoted].tmr:
                     logging.warning("Nets for full voting should be triplicated! (%s:%s, %s:%s)" % (
-                        netUnvoted, self.modules[module]["nets"][netUnvoted]["tmr"], netVoted, self.modules[module]["nets"][netVoted]["tmr"]))
+                        netUnvoted, self.modules[module]["nets"][netUnvoted].tmr, netVoted, self.modules[module]["nets"][netVoted].tmr))
 
         if len(self.voting_nets):
             logging.info("Voting present (%d nets)" % (len(self.voting_nets)))
@@ -2184,28 +2104,26 @@ class TMR(VerilogElaborator):
         def _findVotersAndFanouts(module, i="", ret=[]):
             for fanoutInst in self.modules[module]["fanouts"]:
                 fanout = self.modules[module]["fanouts"][fanoutInst]
-                postfix = ""
-                if len(fanout["unpacked_ranges"] + fanout["packed_ranges"]) > 0:
-                    postfix = "[*]"
-                ret.append(i+fanout["outA"]+postfix)
-                ret.append(i+fanout["outB"]+postfix)
-                ret.append(i+fanout["outC"]+postfix)
-                ret.append(i+fanout["in"]+postfix)
+                postfix = "[*]" if len(fanout.base_signal.unpacked + fanout.base_signal.packed) > 0 else ""
+
+                ret.append(i + fanout.a + postfix)
+                ret.append(i + fanout.b + postfix)
+                ret.append(i + fanout.c + postfix)
+                ret.append(i + fanout.u + postfix)
 
             for group in self.modules[module]["voters"]:
                 for voterInst in self.modules[module]["voters"][group]:
                     voter = self.modules[module]["voters"][group][voterInst]
-                    postfix = ""
-                    if len(voter["unpacked_ranges"] + voter["packed_ranges"]) > 0:
-                        postfix = "[*]"
-                    ret.append(i+voter["inA"]+postfix)
-                    ret.append(i+voter["inB"]+postfix)
-                    ret.append(i+voter["inC"]+postfix)
-                    ret.append(i+voter["out"]+postfix)
+                    postfix = "[*]" if len(voter.base_signal.unpacked) + len(voter.base_signal.packed) > 0 else ""
+
+                    ret.append(i + voter.a + postfix)
+                    ret.append(i + voter.b + postfix)
+                    ret.append(i + voter.c + postfix)
+                    ret.append(i + voter.u + postfix)
 
             for instName in self.modules[module]["instances"]:
                 ni = i+"%s/" % instName
-                inst = self.modules[module]["instances"][instName]["instance"]
+                inst = self.modules[module]["instances"][instName].module_name
                 if inst in self.modules:
                     _findVotersAndFanouts(inst, ni, ret)
                 else:
