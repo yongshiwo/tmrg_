@@ -109,16 +109,10 @@ if usePsyco:
         psycoOn = True
 
 
-def delimitedList( expr, delim=",", name="", stopOn=None):
+def delimitedList( expr, delim=","):
     """Helper to define a delimited list of expressions - the delimiter defaults to ','.
-       By default, the list elements and delimiters can have intervening whitespace, and
-       comments, but this can be overridden by passing 'combine=True' in the constructor.
-       If combine is set to True, the matching tokens are returned as a single token
-       string, with the delimiters included; otherwise, the matching tokens are returned
-       as a list of tokens, with the delimiters suppressed.
     """
-    return ( (expr) + ZeroOrMore( Suppress(delim) + (expr), stopOn=stopOn) ).setResultsName("delimitedList")
-
+    return ( (expr) + ZeroOrMore( Suppress(delim) + (expr)) ).setResultsName("delimitedList")
 
 class VerilogParser:
 
