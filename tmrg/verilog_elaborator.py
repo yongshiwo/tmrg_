@@ -297,15 +297,15 @@ class LinearExpression:
         raise ErrorMessage("Cannot compare non-integer types.")
 
 class Range:
-    DIRECTIONS = [":", "-:", "+:"]
+    OPERATORS = [":", "-:", "+:"]
 
     def __init__(self):
         self.val_from = LinearExpression(0)
         self.val_to = LinearExpression(0)
-        self.direction = ":"
+        self.operator = ":"
 
     def size(self):
-        if self.direction != ":":
+        if self.operator != ":":
             return self.val_to + 1
 
         return abs(self.val_from - self.val_to) + 1
@@ -314,7 +314,7 @@ class Range:
         if self.val_from == 0 and self.val_to == 0:
             return ""
 
-        return "[" + str(self.val_from) + " " + self.direction + " " + str(self.val_to) + "]"
+        return "[" + str(self.val_from) + " " + self.operator + " " + str(self.val_to) + "]"
 
 class Parameter:
     def __init__(self, base_signal=None):
@@ -815,7 +815,7 @@ class VerilogElaborator():
         for r in tokens:
             if r.getName() == "range":
                 range = Range()
-                range.direction  = r.get("dir")[0] ;# First character out of ": -: +:" is ": - +"
+                range.operator  = r.get("dir")[0] ;# First character out of ": -: +:" is ": - +"
                 range.val_from = LinearExpression(self.vf.format(r.get("expr@from")))
                 range.val_to   = LinearExpression(self.vf.format(r.get("expr@to")))
 
@@ -826,7 +826,7 @@ class VerilogElaborator():
                 range = Range()
                 range.val_from = 0
                 range.val_to = _len - 1
-                range.direction = ":"
+                range.operator = ":"
 
                 ranges.append(range)
 
