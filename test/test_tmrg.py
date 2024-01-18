@@ -88,6 +88,25 @@ def test_tmrg_generate_bug_report(tmrg, capfd):
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Creating zip archive with bug report"])
     # FIXME: check if archive exists
 
+class TestTmrgOnSingleVerilogFileVsGolden():
+    @pytest.mark.parametrize(
+        'verilog_file', [
+            "verilog/tmrerr.v",
+        ]
+    )
+
+    def test_tmrg_on_file(self, tmrg, capfd, verilog_file):
+        syntax_check(file_in_test_dir(verilog_file), cmds=["iverilog"])
+        assert not tmrg([file_in_test_dir(verilog_file),"--no-header","--no-common-definitions"])
+        basename = os.path.basename(verilog_file)
+        expected_tmr_file = basename.replace(".v", "TMR.v")
+        assert_output_streams(capfd)
+        assert os.path.isfile(expected_tmr_file)
+        #syntax_check(expected_tmr_file, cmds=["iverilog"])
+        golden_file = expected_tmr_file.replace("verilog/","verilog/golden/")
+        assert os.path.isfile(golden_file)
+        assert [row for row in open(expected_tmr_file)] == [row for row in open(golden_file)]
+
 class TestTmrgOnSingleVerilogFile():
     @pytest.mark.parametrize(
         'verilog_file', [
