@@ -349,10 +349,11 @@ class TestTmrgOnSingleSystemVerilogFileOnlyIverilog():
       syntax_check(expected_tmr_file, cmds=["iverilog -g2012"])
 
 
-class TestTmrgOnSingleVerilogFileVsGolden():
+class TestTmrgOnSingleSystemverilogFileVsGolden():
     @pytest.mark.parametrize(
         'verilog_file', [
             "systemverilog/tmrerr.sv",
+            "systemverilog/tmrerr1.sv",
         ]
     )
 
@@ -367,18 +368,3 @@ class TestTmrgOnSingleVerilogFileVsGolden():
         golden_file = expected_tmr_file.replace("verilog/","verilog/golden/")
         assert os.path.isfile(golden_file)
         assert [row for row in open(expected_tmr_file)] == [row for row in open(golden_file)]
-
-
-def test_tmrg_on_file_vs_golden_no_syntax(tmrg, capfd):
-    """Tests outside the SV syntax but with supported TMRG features.
-    See #86.
-    Expect a warning in the std_output from TMRG"""
-    verilog_file = "systemverilog/tmrerr_inline.sv",
-    assert not tmrg([file_in_test_dir(verilog_file),"--no-header","--no-common-definitions"])
-    basename = os.path.basename(verilog_file)
-    expected_tmr_file = basename.replace(".sv", "TMR.sv")
-    assert_output_streams(capfd, expect_stderr_empty=False)
-    assert os.path.isfile(expected_tmr_file)
-    golden_file = expected_tmr_file.replace("verilog/","verilog/golden/")
-    assert os.path.isfile(golden_file)
-    assert [row for row in open(expected_tmr_file)] == [row for row in open(golden_file)]
