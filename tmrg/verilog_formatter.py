@@ -607,7 +607,7 @@ class VerilogFormatter:
         return oStr
 
     def _format_return(self, tokens, i=""):
-        return "return " + self.format(tokens.get("expr"))
+        return "return " + self.format(tokens.get("expr")) + ";"
 
     def _format_standaloneDelay(self, tokens, i=""):
         return i + "#" + tokens[1][0] + " " + tokens[2] + ";"
