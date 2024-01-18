@@ -1,4 +1,5 @@
 module a (input [5:0] b);
+  (* ATTRIBUTE = "value" *) reg s = 1'b0;
   (* ATTRIBUTE = "value" *) reg x;
   (* ATTRIBUTE = "value"*) reg [5:0] v;
   (* ATTRIBUTE = "value" *) reg u[3:0];
