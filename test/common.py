@@ -41,6 +41,17 @@ def syntax_check(file_name, cmds=["iverilog","verible-verilog-syntax"]):
         errors.append("Syntax check failed for file: %s:\n" % file_name + "".join("    "+line for line in stdout.splitlines(True)))
     assert True in success, "\n\n".join(errors)
 
+def equal_check(file_a,file_b):
+    """Runs a diff between the two files a and b"""
+    errors = []
+    cmd = "diff -b -B %s %s" % (file_a, file_b)
+    p = subprocess.Popen(cmd.split(), stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    stdout, stderr = p.communicate()
+    stdout = stdout.decode('utf8')
+    success = (not int(p.returncode)) and (not stdout)
+    errors.append("Diff check failed for files: %s %s:\n" % (file_a,file_b) + "".join("    "+line for line in stdout.splitlines(True)))
+    assert success, "\n\n".join(errors)
+
 #
 # Helper functions
 #
