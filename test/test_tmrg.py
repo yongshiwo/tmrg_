@@ -105,7 +105,7 @@ class TestTmrgOnSingleVerilogFileVsGolden():
         #syntax_check(expected_tmr_file, cmds=["iverilog"])
         golden_file = expected_tmr_file.replace("verilog/","verilog/golden/")
         assert os.path.isfile(golden_file)
-        assert [row for row in open(expected_tmr_file)] == [row for row in open(golden_file)]
+        equal_check(expected_tmr_file,golden_file)
 
 class TestTmrgOnSingleVerilogFile():
     @pytest.mark.parametrize(
@@ -404,4 +404,4 @@ class TestTmrgOnSingleSystemverilogFileVsGolden():
         #syntax_check(expected_tmr_file, cmds=["iverilog -g2012","verible-verilog-syntax"])
         golden_file = expected_tmr_file.replace("verilog/","verilog/golden/")
         assert os.path.isfile(golden_file)
-        assert [row for row in open(expected_tmr_file)] == [row for row in open(golden_file)]
+        equal_check(expected_tmr_file,golden_file)
