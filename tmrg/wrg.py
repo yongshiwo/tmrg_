@@ -42,8 +42,6 @@ class TBG(TMR):
         logging.debug("")
         oStr = ""
         for module in self.modules:
-            clocks = []
-            resets = []
             voterName = module+"Voter"
             oStr += "`ifdef TMR\n"+self.loadVoterDefinition(voterName=voterName)+"`endif\n\n"
             oStr += "module %sWrapper;\n" % module
@@ -53,9 +51,9 @@ class TBG(TMR):
             parameters = ""
             psep = "\n    "
             for k in self.modules[module]["params"]:
-                if self.modules[module]["params"][k]['type'] == 'localparam':
+                if self.modules[module]["params"][k].param_type == 'localparam':
                     continue
-                oStr += "  parameter %s = %s;\n" % (k, self.modules[module]["params"][k]["value"])
+                oStr += "  parameter %s = %s;\n" % (k, self.modules[module]["params"][k].value)
                 parameters += "%s.%s(%s)" % (psep, k, k)
                 psep = ",\n    "
 
@@ -66,30 +64,30 @@ class TBG(TMR):
 
             for ioName in sorted(self.modules[module]["io"]):
                 io = self.modules[module]["io"][ioName]
-                if io["type"] == "input":
-                    oStr += "  input %s %s;\n" % (io["range"], ioName)
-                elif io["type"] == "output":
-                    oStr += "  output %s %s;\n" % (io["range"], ioName)
+                if io.direction == "input":
+                    oStr += "  input %s %s;\n" % ("".join(str(i) for i in io.packed), ioName)
+                elif io.direction == "output":
+                    oStr += "  output %s %s;\n" % ("".join(str(i) for i in io.packed), ioName)
                 else:
-                    logging.warning("Unsuported IO type: %s" % io["type"])
+                    logging.warning("Unsupported IO type: %s" % io.direction)
 
             oStr += "\n// - - - - - - - - - - - - - Device Under Test section - - - - - - - - - - - -\n"
             oStr += "\n`ifdef TMR\n"
 
             for ioName in sorted(self.modules[module]["io"]):
-                if self.modules[module]["nets"][ioName]["tmr"]:
+                if self.modules[module]["nets"][ioName].tmr:
                     io = self.modules[module]["io"][ioName]
-                    if io["type"] == "input":
+                    if io.direction == "input":
                         oStr += "  // fanout for %s\n" % (ioName)
                         for ext in self.EXT:
-                            oStr += "  wire %s %s%s=%s;\n" % (io["range"], ioName, ext, ioName)
-                    elif io["type"] == "output":
+                            oStr += "  wire %s %s%s=%s;\n" % ("".join(str(i) for i in io.packed), ioName, ext, ioName)
+                    elif io.direction == "output":
                         oStr += "  // voter for %s\n" % (ioName)
                         for ext in self.EXT:
-                            oStr += "  wire %s %s%s;\n" % (io["range"], ioName, ext)
+                            oStr += "  wire %s %s%s;\n" % ("".join(str(i) for i in io.packed), ioName, ext)
                         oStr += "  wire %stmrErr;\n" % (ioName)
 
-                        _len = self.modules[module]["nets"][ioName]["len"]
+                        _len = self.modules[module]["nets"][ioName].size
                         width = ""
                         if _len != "1":
                             width += "#(.WIDTH(%s)) " % _len
@@ -103,13 +101,13 @@ class TBG(TMR):
                         oStr += "  );\n"
 
                     else:
-                        logging.warning("Unsuported IO type: %s" % io["type"])
+                        logging.warning("Unsupported IO type: %s" % io.direction)
 
             # dut tmr instantiation
             oStr += "  %sTMR%s DUT (\n" % (module, parameters)
             sep = "    "
             for ioName in sorted(self.modules[module]["io"]):
-                if self.modules[module]["nets"][ioName]["tmr"]:
+                if self.modules[module]["nets"][ioName].tmr:
                     for ext in self.EXT:
                         oStr += "%s.%s%s(%s%s)" % (sep, ioName, ext, ioName, ext)
                         sep = ",\n    "

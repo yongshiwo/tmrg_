@@ -166,7 +166,7 @@ In this example a file will look like:
      end
    endtask
    
-   // - Single Event Efect - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+   // - Single Event Effect - - - - - - - - - - - - - - - - - - - - - - - - - - - -
    
    task see_force_net;
      input wireid;

@@ -56,17 +56,20 @@ class SEE(VerilogElaborator):
 
                     depths = []
                     for k in self.modules[module]["io"][net].unpacked:
-                        depths.append( (k["from"], k["to"]) )
+                        depths.append( (k.val_from, k.val_to) )
 
                     for k in self.modules[module]["io"][net].packed:
-                        depths.append( (k["from"], k["to"]) )
+                        depths.append( (k.val_from, k.val_to) )
 
                     if not depths:
                         res.append(prefix+net)
                     else:
                         for k in depths:
-                            for i in range(int(k[0]), int(k[1]+1)):
-                                res.append(prefix+net+"[%d]" % i)
+                            try:
+                                for i in range(int(k[0]), int(k[1]+1)):
+                                    res.append(prefix+net+"[%d]" % i)
+                            except TypeError:
+                                raise ErrorMessage("SEEG doesn't support parameters in ports.")
             else:
                 # in other case we loop over hierarchy
                 for instId in self.modules[module]["instances"]:
@@ -98,7 +101,7 @@ class SEE(VerilogElaborator):
         setNets = outputSetNets(self.topModule, "DUT.")
         if self.options.inputsSet or self.config.getboolean("seeg", "inputsSet"):
             for net in self.modules[self.topModule]["io"]:
-                if self.modules[self.topModule]["io"][net]["type"] == "input":
+                if self.modules[self.topModule]["io"][net].direction == "input":
                     setNets.append("DUT.%s" % net)
         logging.info("Found '%d' SET nets in the design" % len(setNets))
 

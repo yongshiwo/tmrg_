@@ -311,6 +311,9 @@ class Range:
         return abs(self.val_from - self.val_to) + 1
 
     def __str__(self):
+        if self.val_from == 0 and self.val_to == 0:
+            return ""
+
         return "[" + str(self.val_from) + " " + self.direction + " " + str(self.val_to) + "]"
 
 class Parameter:

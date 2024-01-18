@@ -108,7 +108,7 @@ task see_max_net;
   end
 endtask
 
-// - Single Event Efect grepable list  - - - - - - - - - - - - - - - - - - - - -
+// - Single Event Effect grepable list  - - - - - - - - - - - - - - - - - - - - -
 
 ${see_full_list}
 
