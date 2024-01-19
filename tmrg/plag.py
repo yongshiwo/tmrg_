@@ -30,11 +30,11 @@ import time
 import datetime
 import hashlib
 import zipfile
-from optparse import OptionGroup
+from optparse import OptionParser, OptionGroup, OptParseError
 from string import Template
 from .verilog_elaborator import *
-from .toolset import *
-from .tmrg import TMR, makeSureDirExists
+from .toolset import tmrg_version, epilog
+from .tmrg import TMR
 
 
 class PLA(VerilogElaborator):

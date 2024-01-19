@@ -91,6 +91,7 @@ from pyparsing import (
     MatchFirst,
     OneOrMore,
     Optional,
+    ParserElement,
     ParseResults,
     Regex,
     StringEnd,

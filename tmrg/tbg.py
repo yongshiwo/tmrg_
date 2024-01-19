@@ -25,8 +25,8 @@ import logging
 import random
 import re
 from optparse import *
-from .tmrg import readFile, TMR
-from .verilog_elaborator import *
+from .tmrg import TMR
+from .verilog_elaborator import readFile
 from .toolset import *
 
 

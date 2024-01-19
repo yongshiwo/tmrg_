@@ -32,10 +32,11 @@ import time
 import datetime
 import hashlib
 import zipfile
-from optparse import OptionGroup
-from .tmrg import readFile, resultLine, TMR, makeSureDirExists
-from .verilog_elaborator import *
-from .toolset import *
+import sys
+from optparse import OptionParser, OptionGroup, OptParseError
+from .tmrg import TMR
+from .verilog_elaborator import readFile, resultLine, VerilogElaborator, ErrorMessage
+from .toolset import tmrg_version, epilog, makeSureDirExists
 
 
 class SEE(VerilogElaborator):
