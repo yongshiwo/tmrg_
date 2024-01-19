@@ -189,6 +189,7 @@ class TestTmrgOnSingleVerilogFile():
             "verilog/inline_attribute_module_f.v",
             "verilog/inline_attribute_signal.v",
             "verilog/inline_attribute_case.v",
+            "verilog/label.v",
             "../examples/slice.v",
             "../examples/clockGating01.v",
             "../examples/comb02.v",
