@@ -35,6 +35,7 @@ A [template](#[template]) is available at the end with the different sections.
 - [Issue 86](https://gitlab.cern.ch/tmrg/tmrg/-/issues/86): wrong tmr error signal naming
 
 ### Deprecated
+- [MR 179](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/179): psyco support
 
 ### Removed
 - Local copies of `pyparsing`.

@@ -83,32 +83,6 @@ import copy
 
 from pyparsing import *
 
-usePackrat = True
-usePsyco = False
-packratOn = False
-psycoOn = False
-
-
-if usePackrat:
-    try:
-        ParserElement.enablePackrat()
-    except:
-        pass
-    else:
-        packratOn = True
-
-
-# comment out this section to disable psyco function compilation
-if usePsyco:
-    try:
-        import psyco
-        psyco.full()
-    except:
-        print("failed to import psyco Python optimizer")
-    else:
-        psycoOn = True
-
-
 def delimitedList( expr, delim=","):
     """Helper to define a delimited list of expressions - the delimiter defaults to ','.
     """
@@ -118,6 +92,7 @@ class VerilogParser:
 
     def __init__(self):
         sys.setrecursionlimit(4000)
+        ParserElement.enablePackrat()
         self.include=False
         self.inc_dir=[]
 
