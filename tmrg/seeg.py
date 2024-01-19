@@ -36,7 +36,7 @@ import sys
 from optparse import OptionParser, OptionGroup, OptParseError
 from .tmrg import TMR
 from .verilog_elaborator import readFile, resultLine, VerilogElaborator, ErrorMessage
-from .toolset import tmrg_version, epilog, makeSureDirExists
+from .toolset import tmrg_version, epilog, makeSureDirExists, generateFromTemplate
 
 
 class SEE(VerilogElaborator):

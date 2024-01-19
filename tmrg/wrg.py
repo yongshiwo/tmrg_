@@ -23,6 +23,7 @@ import pprint
 import traceback
 import random
 import re
+import sys
 from optparse import OptionParser, OptParseError
 from .tmrg import TMR
 from .verilog_elaborator import readFile, ErrorMessage

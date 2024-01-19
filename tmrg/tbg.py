@@ -24,10 +24,11 @@ import glob
 import logging
 import random
 import re
-from optparse import *
+import sys
+from optparse import OptionParser, OptionGroup, OptParseError
 from .tmrg import TMR
-from .verilog_elaborator import readFile
-from .toolset import *
+from .verilog_elaborator import readFile, ErrorMessage, LinearExpression
+from .toolset import tmrg_version, epilog
 
 
 class TBG(TMR):
