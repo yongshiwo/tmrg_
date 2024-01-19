@@ -62,7 +62,7 @@ def equal_check(file_a,file_b,format_before=True):
 
 def format_file(file_name):
     """Formats the files using verible formatter"""
-    cmd = "verible-verilog-format --inplace --wrap_spaces=2 %s" % file_name
+    cmd = "verible-verilog-format --inplace %s" % file_name
     p = subprocess.Popen(cmd.split(), stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     stdout, stderr = p.communicate()
     stdout = stdout.decode('utf8')
