@@ -1,9 +1,9 @@
 module testTMR(
-  input  resetA ,
-  input  resetB ,
-  input  resetC ,
-  input [7:0] rwmemA ,
-  input [7:0] rwmemB ,
+  input resetA,
+  input resetB,
+  input resetC,
+  input [7:0] rwmemA,
+  input [7:0] rwmemB,
   input [7:0] rwmemC 
 );
 wor rwmemTmrErrorC;
