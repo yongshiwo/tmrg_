@@ -33,7 +33,7 @@ import zipfile
 import logging
 import sys
 from optparse import OptionParser, OptionGroup
-from .verilog_elaborator import ParseResults, VerilogElaborator, Literal, alphas, alphanums, Regex, Suppress, OneOrMore, oneOf, Group, Optional, textwrap, ErrorMessage
+from .verilog_elaborator import ParseResults, VerilogElaborator, Literal, alphas, alphanums, Regex, Suppress, OneOrMore, oneOf, Group, Optional, textwrap, ErrorMessage, readFile
 from .toolset import tmrg_version, epilog, runCommand, makeSureDirExists
 
 def mul(l):
