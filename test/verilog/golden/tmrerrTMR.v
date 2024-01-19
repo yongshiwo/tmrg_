@@ -1,10 +1,10 @@
 module testTMR (
-  input resetA,
-  input resetB,
-  input resetC,
-  input [7:0] rwmemA,
-  input [7:0] rwmemB,
-  input [7:0] rwmemC
+    input resetA,
+    input resetB,
+    input resetC,
+    input [7:0] rwmemA,
+    input [7:0] rwmemB,
+    input [7:0] rwmemC
 );
   wor rwmemTmrErrorC;
   wire [7:0] rwmemVotedC;
@@ -17,32 +17,32 @@ module testTMR (
   wire Clk_gated_enableC = resetC || rwmemTmrErrorC;
 
   majorityVoter #(
-    .WIDTH(8)
+      .WIDTH(8)
   ) rwmemVoterA (
-    .inA(rwmemA),
-    .inB(rwmemB),
-    .inC(rwmemC),
-    .out(rwmemVotedA),
-    .tmrErr(rwmemTmrErrorA)
+      .inA(rwmemA),
+      .inB(rwmemB),
+      .inC(rwmemC),
+      .out(rwmemVotedA),
+      .tmrErr(rwmemTmrErrorA)
   );
 
   majorityVoter #(
-    .WIDTH(8)
+      .WIDTH(8)
   ) rwmemVoterB (
-    .inA(rwmemA),
-    .inB(rwmemB),
-    .inC(rwmemC),
-    .out(rwmemVotedB),
-    .tmrErr(rwmemTmrErrorB)
+      .inA(rwmemA),
+      .inB(rwmemB),
+      .inC(rwmemC),
+      .out(rwmemVotedB),
+      .tmrErr(rwmemTmrErrorB)
   );
 
   majorityVoter #(
-    .WIDTH(8)
+      .WIDTH(8)
   ) rwmemVoterC (
-    .inA(rwmemA),
-    .inB(rwmemB),
-    .inC(rwmemC),
-    .out(rwmemVotedC),
-    .tmrErr(rwmemTmrErrorC)
+      .inA(rwmemA),
+      .inB(rwmemB),
+      .inC(rwmemC),
+      .out(rwmemVotedC),
+      .tmrErr(rwmemTmrErrorC)
   );
 endmodule
