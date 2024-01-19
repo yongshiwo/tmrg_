@@ -103,7 +103,7 @@ class TestTmrgOnSingleVerilogFileVsGolden():
         assert_output_streams(capfd)
         assert os.path.isfile(expected_tmr_file)
         #syntax_check(expected_tmr_file, cmds=["iverilog"])
-        golden_file = expected_tmr_file.replace("verilog/","verilog/golden/")
+        golden_file = file_in_test_dir(verilog_file.replace("verilog/","verilog/golden/").replace(".v","TMR.v"))
         assert os.path.isfile(golden_file)
         equal_check(expected_tmr_file,golden_file)
 
@@ -402,6 +402,6 @@ class TestTmrgOnSingleSystemverilogFileVsGolden():
         assert_output_streams(capfd)
         assert os.path.isfile(expected_tmr_file)
         #syntax_check(expected_tmr_file, cmds=["iverilog -g2012","verible-verilog-syntax"])
-        golden_file = expected_tmr_file.replace("verilog/","verilog/golden/")
+        golden_file = file_in_test_dir(verilog_file.replace("verilog/","verilog/golden/").replace(".sv","TMR.sv"))
         assert os.path.isfile(golden_file)
         equal_check(expected_tmr_file,golden_file)
