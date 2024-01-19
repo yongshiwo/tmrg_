@@ -31,10 +31,11 @@ import datetime
 import hashlib
 import zipfile
 import shutil
+import sys
 from optparse import OptionParser, OptionGroup, OptParseError
 from string import Template
-from .verilog_elaborator import *
-from .toolset import tmrg_version, epilog
+from .verilog_elaborator import readFile, resultLine, VerilogElaborator, ErrorMessage
+from .toolset import tmrg_version, epilog, makeSureDirExists, startDocumentation
 from .tmrg import TMR
 
 
