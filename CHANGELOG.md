@@ -19,6 +19,8 @@ A [template](#[template]) is available at the end with the different sections.
 - Test cases for the features above
 - Test cases for reg initialization in declaration
 - Test case for left-hand side concatenation with assign
+- Test case for [Issue 86](https://gitlab.cern.ch/tmrg/tmrg/-/issues/86)
+- Test case class with comparison vs golden reference
 
 ### Changed
 - Rely on `pyparsing` dependency
