@@ -20,10 +20,11 @@ import logging
 import os
 import logging
 import sys
+import re
 from optparse import OptionParser, OptParseError
 from .tmrg import TMR
 from .verilog_elaborator import readFile, ErrorMessage, LinearExpression
-from .toolset import tmrg_version, epilog
+from .toolset import tmrg_version, epilog, startDocumentation
 
 
 class TBG(TMR):

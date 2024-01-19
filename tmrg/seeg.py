@@ -26,7 +26,7 @@ import time
 import sys
 from optparse import OptionParser, OptParseError
 from .verilog_elaborator import VerilogElaborator, ErrorMessage
-from .toolset import tmrg_version, epilog, makeSureDirExists, generateFromTemplate
+from .toolset import tmrg_version, epilog, makeSureDirExists, generateFromTemplate, startDocumentation
 
 
 class SEE(VerilogElaborator):

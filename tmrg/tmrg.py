@@ -34,7 +34,7 @@ import shutil
 from optparse import OptionParser, OptionGroup
 from .verilog_elaborator import VerilogElaborator, ErrorMessage, readFile, Signal, Structure
 from pyparsing import ParseResults, alphas, alphanums, Literal, Regex, Suppress, OneOrMore, oneOf, Group, Optional
-from .toolset import tmrg_version, epilog, runCommand, makeSureDirExists
+from .toolset import tmrg_version, epilog, runCommand, makeSureDirExists, startDocumentation
 
 def mul(l):
     if not l:

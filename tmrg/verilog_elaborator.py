@@ -36,7 +36,7 @@ except:
 from .verilog_parser import VerilogParser
 from .verilog_formatter import VerilogFormatter
 from .prettytable import PrettyTable
-from pyparsing import ParseResults, Literal
+from pyparsing import ParseResults, Literal, ParseException
 
 def pickle_deepcopy(self):
     return pickle.loads(pickle.dumps(self))
