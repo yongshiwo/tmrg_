@@ -70,16 +70,9 @@
 __version__ = "1.0.10"
 
 import re
-import pdb
-import time
-import pprint
 import sys
-import functools
 import logging
-import textwrap
 import os
-import glob
-import copy
 from pyparsing import (
     CharsNotIn,
     Combine,
@@ -92,7 +85,6 @@ from pyparsing import (
     OneOrMore,
     Optional,
     ParserElement,
-    ParseResults,
     Regex,
     StringEnd,
     Suppress,

@@ -19,17 +19,12 @@
 
 import logging
 import traceback
-import pprint
 import os
 import glob
 import logging
-import filecmp
 import copy
 import shutil
-import zipfile
-import mmap
 import time
-import hashlib
 import pickle
 import ast
 import sys
@@ -38,9 +33,10 @@ try:
     import ConfigParser as cp
 except:
     import configparser as cp
-from .verilog_parser import ParseResults, VerilogParser, Literal, alphas, alphanums, Regex, Suppress, OneOrMore, oneOf, Group, Optional, textwrap
+from .verilog_parser import VerilogParser
 from .verilog_formatter import VerilogFormatter
 from .prettytable import PrettyTable
+from pyparsing import ParseResults, Literal
 
 def pickle_deepcopy(self):
     return pickle.loads(pickle.dumps(self))
