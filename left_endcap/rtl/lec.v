@@ -51,6 +51,7 @@ module `LEC_MOD_NAME
     input wire [71:0] t_sbb_tx_data_p_i,    // 72x -3 160Mbps link, from the sbb on the right
     input wire [71:0] t_sbb_tx_data_n_i,    // 72x -3 160Mbps link, from the sbb on the right
     output wire [4:0] t_sbb_addr_o,         // static addr + 1, to the sbb on the right
+    output wire t_sc_clk_o,                 // slow control clk
     output wire t_sc_rst_o,                 // quasi-static, reset, to the sbb on the right
     output wire t_sc_sync_o,                // very slow clock (>1us), async, to the sbb on the right
     output wire t_sc_wr_o,                  // slow control write, 2.5 Mbps, to the sbb on the right
@@ -69,6 +70,7 @@ module `LEC_MOD_NAME
     input wire [71:0] b_sbb_tx_data_p_i,    // 72x -3 160Mbps link, from the sbb on the right
     input wire [71:0] b_sbb_tx_data_n_i,    // 72x -3 160Mbps link, from the sbb on the right
     output wire [4:0] b_sbb_addr_o,         // static addr + 1, to the sbb on the right
+    output wire b_sc_clk_o,                 // slow control clk
     output wire b_sc_rst_o,                 // quasi-static, reset bar, to the sbb on the right
     output wire b_sc_sync_o,                // very slow clock (>1us), async, to the sbb on the right
     output wire b_sc_wr_o,                  // slow control write, 2.5 Mbps, to the sbb on the right
@@ -114,6 +116,7 @@ module `LEC_MOD_NAME
       .t_sbb_clk_n_o(t_sbb_clk_n_o),
       .t_sbb_tx_data_p_i(t_sbb_tx_data_p_i),
       .t_sbb_tx_data_n_i(t_sbb_tx_data_n_i),
+      .t_sc_clk_o(t_sc_clk_o),
       .t_sc_rst_o(t_sc_rst_o),
       .t_sc_sync_o(t_sc_sync_o),
       .t_sc_wr_o(t_sc_wr_o),
@@ -133,6 +136,7 @@ module `LEC_MOD_NAME
       .b_sbb_clk_n_o(b_sbb_clk_n_o),
       .b_sbb_tx_data_p_i(b_sbb_tx_data_p_i),
       .b_sbb_tx_data_n_i(b_sbb_tx_data_n_i),
+      .b_sc_clk_o(b_sc_clk_o),
       .b_sc_rst_o(b_sc_rst_o),
       .b_sc_sync_o(b_sc_sync_o),
       .b_sc_wr_o(b_sc_wr_o),

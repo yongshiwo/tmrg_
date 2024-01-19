@@ -16,280 +16,260 @@
 **                                                                             *
 **                                                                             *
 **  History:                                                                   *
-**  2023/07/10 Manuel Viqueira    : Created                                    *
-**  2023/07/20 Manuel Viqueira Rodriguez    : rru working for both modes of operation. Send always region header and trailer.  *
+**  2023/07/10 Manuel Viqueira Rodriguez    : Created                          *
+**  2023/07/20 Manuel Viqueira Rodriguez    : rru working for both modes of    *
+**                               operation. Send always region header and      *
+**                               trailer.                                      *
 **  2023/07/27 Manuel Viqueira Rodriguez    : New protocol implemented         *
 **  2023/08/30 Manuel Viqueira Rodriguez    : TMRG implemented                 *
+**  2024/01/16 Manuel Viqueira Rodriguez    : Remove "crop" mode of operation, *
+**                               coordination between regions done through     *
+**                               integration window FIFO, implementing status  *
+**                               word when integration windows are dropped.    *
 **                                                                             *
 ********************************************************************************/
-
 
 
 module tru_sm #(
     parameter NrOfRrus = 4
 ) (
-    input wire clk_i,
-    input wire rst_i,
-    input wire [NrOfRrus-1:0] rru_tx_data_valid_i,
-    input wire [NrOfRrus*17-1:0] rru_tx_data_17b_i,
-    input wire tx_data_load_word_i,
-    input wire [7:0] checksum_i,
+    // inouts
+    input wire clk_i,  // clk base, 40, 20 MHz
+    input wire rst_i,  // reset
+    input wire [NrOfRrus-1:0] fifo_empty_i,  // regional FIFO empty
+    input wire [NrOfRrus*17-1:0] rru_fifo_data_17b_i,  // output data from regional FIFO to tru_sm
+    input wire tx_data_load_word_i,  // serializer request next 16b word to send
+    input wire [7:0] checksum_i,  // 8 bits checksum to be send with tile trailer
+    input wire [7:0] tile_addr_i,  // tile address
+    input wire integration_window_fifo_empty_i,  // integration window FIFO empty
+    input wire [31:0] intg_window_from_fifo_i,  // output data from integration window FIFO to tru_sm
 
-    output wire start_checksum_o,
-    output wire [NrOfRrus-1:0] rru_tx_data_load_o,
-    output wire [15:0] tx_data_16b_o
+    output wire integration_window_fifo_pop_o,  // request to pop word from regional FIFO
+    output wire [NrOfRrus-1:0] fifo_pop_o,  // request to pop word from integration window FIFO
+    output wire clear_checksum_o,  // enable the checksum flip-flops
+    output wire [15:0] tx_data_16b_o  // 16 bits data send to serializer
 );
+
+  // ///////////////////////////////////////////////////////////////////////////////////////////////
   // tmrg default triplicate
 
-  // signals
-  reg [15:0] tx_data_16b_next;
+
+  // ///////////////////////////////////////////////////////////////////////////////////////////////
+  // signals registered in flip-flops
+  reg [15:0] tx_data_16b, tx_data_16b_next;  // word to be send through the serializer
   wire [15:0] tx_data_16b_nextVoted = tx_data_16b_next;
 
-  reg [NrOfRrus-1:0] rru_tx_data_load_next;
-  wire [NrOfRrus-1:0] rru_tx_data_load_nextVoted = rru_tx_data_load_next;
+  reg [1:0] region_being_read, region_being_read_next;  // Regional FIFO currently being read
+  wire [1:0] region_being_read_nextVoted = region_being_read_next;
 
-  reg [1:0] region_beign_read, region_beign_read_next;
-  wire [1:0] region_beign_read_nextVoted = region_beign_read_next;
-
-  reg [1:0] region_beign_read_following, region_beign_read_following_next;
-  wire [1:0] region_beign_read_following_nextVoted = region_beign_read_following_next;
-
-  reg [7:0] frame_counter_read, frame_counter_read_next;
-  wire [7:0] frame_counter_read_nextVoted = frame_counter_read_next;
-
-  reg start_checksum_next;
-  wire start_checksum_nextVoted = start_checksum_next;
-
-  reg complete, complete_following;
-  reg tx_data_load_word_delayed;
-  reg change_region, change_region_next;
-  wire change_region_nextVoted = change_region_next;
-
-  reg change_region_complete, change_region_complete_next;
-  wire change_region_complete_nextVoted = change_region_complete_next;
-
-  reg [1:0] sm_state, sm_state_next;
-  wire [1:0] sm_state_nextVoted = sm_state_next;
+  reg [31:0] current_integration_window, current_integration_window_next;
+  wire [31:0] current_integration_window_nextVoted = current_integration_window_next;
 
   reg [NrOfRrus-1:0] region_complete, region_complete_next;
   wire [NrOfRrus-1:0] region_complete_nextVoted = region_complete_next;
 
-  reg [NrOfRrus-1:0] rru_tx_data_load;
+  reg [2:0] sm_state, sm_state_next;
+  wire [2:0] sm_state_nextVoted = sm_state_next;
 
-  reg [15:0] tx_data_16b;
-  reg start_checksum;
-  reg [3:0] region_checked;
-  reg data_lost;
 
-  //////////////////////////////
+  // ///////////////////////////////////////////////////////////////////////////////////////////////
+  // unregistered signals
+  reg [1:0] following_region_to_read;  // The region FIFO (RRU) to be transmitted after the next region trailer
+  reg clear_checksum;
+  reg [NrOfRrus-1:0] fifo_pop;
+  reg integration_window_fifo_pop;
+
+  wire [1:0] control_bits = rru_fifo_data_17b_i[16+region_being_read*17-:2];
+
+
+  // ///////////////////////////////////////////////////////////////////////////////////////////////
   //Communication link word parameters
   localparam bit MSBData = 1'b0;
-  localparam bit [2:0] MSBidle = 3'b101;
-  localparam bit [2:0] MSBTileHeader = 3'b110;
-  localparam bit [2:0] MSBTileTrailer = 3'b111;
+  localparam MSBDataExtension = 5'b11001;  //Reserved word type in protocol. Currently not used
+  localparam bit [4:0] MSBTileHeader = 5'b10110;
   localparam bit [2:0] MSBRegionHeader = 3'b100;
+  localparam bit [4:0] MSBEmptyFrame = 5'b11000;
+  localparam bit [3:0] MSBTileTrailer = 4'b1010;
+  localparam bit [2:0] MSBReadoutStatus_1 = 3'b111;
+  localparam bit [3:0] MSBReadoutStatus_2_3 = 4'b1101;
+  localparam bit [15:0] IdleWord = 16'hBEEF;
 
-  //////////////////////////////
+  // ///////////////////////////////////////////////////////////////////////////////////////////////
   // States of sm statemachine for TRU
-  localparam bit [1:0] Idle = 2'b00;
-  localparam bit [1:0] RegionHeader = 2'b01;
-  localparam bit [1:0] Data = 2'b10;
+  localparam bit [2:0] Idle = 3'b000;
+  localparam bit [2:0] RegionHeader = 3'b001;
+  localparam bit [2:0] Data = 3'b010;
+  localparam bit [2:0] ReadoutStatus_1 = 3'b011;
+  localparam bit [2:0] ReadoutStatus_2 = 3'b100;
 
 
+  // ///////////////////////////////////////////////////////////////////////////////////////////////
+  //Selection of the region to be read in order skipped the regions with no hits (completed)
+  always @* begin
+    following_region_to_read = 0;
+    for (int j = 0; j < NrOfRrus; j = j + 1) begin
+      if (region_complete[j] == 0) begin
+        following_region_to_read = j;
+        break;
+      end
+    end
+  end
 
 
-  wire [1:0] control_bits = rru_tx_data_17b_i[16+region_beign_read*17-:2];
-
-  // Top TRU fsm
+  // ///////////////////////////////////////////////////////////////////////////////////////////////
+  // combinational MEALY FSM
   always @* begin
 
 
-    if (tx_data_load_word_i) begin
+    //Default output and signal values:
+    integration_window_fifo_pop = 1'b0;
+    current_integration_window_next = current_integration_window;
+    clear_checksum = 1'b0;
+    fifo_pop = {NrOfRrus{1'b0}};
+    tx_data_16b_next = IdleWord;
+    region_complete_next = region_complete;
+    region_being_read_next = region_being_read;
 
-      start_checksum_next = 1'b1;
-      change_region_next = 1'b0;
-      rru_tx_data_load_next = {NrOfRrus{1'b0}};
-      tx_data_16b_next = 16'hBEEF;
-      region_complete_next = region_complete;
-      frame_counter_read_next = frame_counter_read;
-      data_lost = 1'b0;
+    case (sm_state)
+      Idle: begin
+        // In idle state, clear all completed regions
+        region_complete_next = {NrOfRrus{1'b0}};
 
-      case (sm_state)
-        Idle: begin
-          start_checksum_next  = 1'b0;
-          region_complete_next = 3'd0;
+        // If any of the regional FIFOs are not empty, it means we have data to send
+        if (!fifo_empty_i[0] && !integration_window_fifo_empty_i) begin
 
-          if (!(rru_tx_data_valid_i == 0)) begin
-            frame_counter_read_next = frame_counter_read + 1;
+          // If there is no jump and there is data in the regional FIFO
+          if (intg_window_from_fifo_i == (current_integration_window + 1)) begin
             //analyze which regions are empty to skip them
             for (int i = 0; i < NrOfRrus; i++) begin
-              if (rru_tx_data_17b_i[16+i*17-:2] == 2'b11) begin
-                region_complete_next[i] = 3'd1;
-                if (rru_tx_data_17b_i[i*17+:1] == 1'b1) data_lost = 1'b1;
+              if (rru_fifo_data_17b_i[16+i*17-:2] == 2'b11) begin
+                region_complete_next[i] = 1'b1;
               end
             end
-            start_checksum_next   = 1'b0;
-            rru_tx_data_load_next = region_complete_next;
+            fifo_pop = region_complete_next;
+            integration_window_fifo_pop = 1'b1;
+            current_integration_window_next = intg_window_from_fifo_i;
+
+            // If all regions are empty, the system will send a EmptyFrame word
             if (&region_complete_next) begin
+              tx_data_16b_next = {MSBEmptyFrame, intg_window_from_fifo_i[10:0]};
               sm_state_next = Idle;
-              tx_data_16b_next = {MSBTileHeader, frame_counter_read, 4'b0001, data_lost};
+
+              // If not all regions are empty, send a tile header and move to the first region FIFO
             end else begin
+              tx_data_16b_next = {MSBTileHeader, 3'b000, tile_addr_i};  //Reserved bits to be added
+              region_being_read_next = following_region_to_read;
               sm_state_next = RegionHeader;
-              change_region_next = 1'b1;
-              tx_data_16b_next = {MSBTileHeader, frame_counter_read, 4'b0000, data_lost};
             end
+
+            // If the integration window FIFO output value (i.e. the id of the received sync pulses) is
+            // larger than (the ID of the last integration window transmitted + 1),
+            // it means that there was a jump (some integration window was not processed)
+            // so a status word must be sent to acknowledge the lost integration window
           end else begin
-            sm_state_next = Idle;
-            tx_data_16b_next = 16'hBEEF;
+
+            tx_data_16b_next = {
+              MSBReadoutStatus_1, 5'b00000, intg_window_from_fifo_i[31:24]
+            };  //Status bits to be added
+            current_integration_window_next = intg_window_from_fifo_i - 1;
+            sm_state_next = ReadoutStatus_1;
+
+
           end
-        end
 
-        RegionHeader: begin
-          tx_data_16b_next = {MSBRegionHeader, region_beign_read, 11'b00000000000};
-          sm_state_next = Data;
+        end else begin
+          sm_state_next = Idle;
+          tx_data_16b_next = IdleWord;
         end
+      end
 
-        Data: begin
-          rru_tx_data_load_next = {{(NrOfRrus - 1) {1'b0}}, 1'b1} << region_beign_read;
-          if (control_bits == 2'b01) begin
-            region_complete_next[region_beign_read] = 1'b1;
-            if (&(region_complete | rru_tx_data_load_next)) begin
-              tx_data_16b_next = {
-                MSBTileTrailer, checksum_i, 4'b0000, rru_tx_data_17b_i[region_beign_read*17+:1]
-              };
-              sm_state_next = Idle;
-            end else begin
-              tx_data_16b_next = {
-                MSBRegionHeader,
-                region_beign_read_following,
-                10'd0,
-                rru_tx_data_17b_i[region_beign_read*17+:1]
-              };
-              change_region_next = 1'b1;
-              sm_state_next = Data;
-            end
+
+      RegionHeader: begin
+        tx_data_16b_next = {
+          MSBRegionHeader, following_region_to_read, current_integration_window[10:0]
+        };
+        clear_checksum = 1'b1;
+        region_complete_next[following_region_to_read] = 1'b1;
+        region_being_read_next = following_region_to_read;  // Select the following region to read
+        sm_state_next = Data;
+
+      end
+
+      Data: begin
+        clear_checksum = 1'b1;
+        fifo_pop = {{(NrOfRrus - 1) {1'b0}}, 1'b1} << region_being_read;
+
+        // Check if end of integration window marker is detected
+        if (control_bits == 2'b01) begin
+
+          // check if all regions were read, so we can send the frame trailer
+          if (&(region_complete)) begin
+            tx_data_16b_next = {MSBTileTrailer, checksum_i, 4'b0000};
+            sm_state_next = Idle;
+
+            // if there are regions still to be read, read those ones
           end else begin
-            tx_data_16b_next = {3'd0, rru_tx_data_17b_i[region_beign_read*17+:15]};
+            tx_data_16b_next = {
+              MSBRegionHeader, following_region_to_read, current_integration_window[10:0]
+            };
+            region_being_read_next = following_region_to_read;
+            region_complete_next[following_region_to_read] = 1'b1;
             sm_state_next = Data;
           end
 
-        end
-
-
-        default: sm_state_next = Idle;
-      endcase
-
-
-    end else begin
-
-      start_checksum_next = start_checksum;
-      change_region_next = change_region;
-      rru_tx_data_load_next = rru_tx_data_load;
-      tx_data_16b_next = tx_data_16b;
-      region_complete_next = region_complete;
-      frame_counter_read_next = frame_counter_read;
-      sm_state_next = sm_state;
-
-
-
-    end
-  end
-
-
-
-  //Selection of the region to be read. Note how it goes in order and goes one step back at the end of the frame, when the counter reach the number of regions
-  always @* begin
-
-    region_beign_read_next = region_beign_read;
-    region_beign_read_following_next = region_beign_read_following;
-
-
-    complete = 1'b0;
-    complete_following = 1'b0;
-
-    region_checked = 4'd0;
-
-    change_region_complete_next = change_region_complete;
-
-    if (change_region && !change_region_complete) begin
-      change_region_complete_next = 1'b1;
-
-      //Next frame starting, increase frame counter and read previous region to avoid reading always in same order
-      if (!(|region_complete)) begin
-        if (region_beign_read == 2'b00) begin
-          region_beign_read_next = 2'b10;
-          region_beign_read_following_next = 2'b00;
+          // if the regional FIFO still have pixel hits to be read, read it
         end else begin
-          region_beign_read_next = region_beign_read - 1;
-          region_beign_read_following_next = region_beign_read;
+          tx_data_16b_next = {3'd0, rru_fifo_data_17b_i[region_being_read*17+:15]};
+          sm_state_next = Data;
         end
-      end  //Continue reading the frame in the following region
-      else begin
-
-        for (int j = 0; j < NrOfRrus; j++) begin
-          region_checked = j + region_beign_read + 1;
-          if (region_checked >= NrOfRrus) region_checked = region_checked - NrOfRrus;
-          if (!region_complete[region_checked]) begin
-            if (!complete) begin
-              region_beign_read_next = region_checked;
-              complete = 1'b1;
-            end else if (!complete_following) begin
-              region_beign_read_following_next = region_checked;
-              complete_following = 1'b1;
-            end
-          end
-        end
-
-
       end
-    end else if (!change_region) change_region_complete_next = 1'b0;
 
+      ReadoutStatus_1: begin
+        tx_data_16b_next = {MSBReadoutStatus_2_3, intg_window_from_fifo_i[23:12]};
+        sm_state_next = ReadoutStatus_2;
+      end
+
+      ReadoutStatus_2: begin
+        tx_data_16b_next = {MSBReadoutStatus_2_3, intg_window_from_fifo_i[11:0]};
+        sm_state_next = Idle;
+      end
+
+
+      default: sm_state_next = Idle;
+    endcase
 
   end
 
 
+  // ///////////////////////////////////////////
+  // sequential FSM
   always @(posedge clk_i) begin
     if (rst_i) begin
       tx_data_16b <= {16{1'b0}};
-      rru_tx_data_load <= {NrOfRrus{1'b0}};
-
-      region_beign_read <= 2'b10;
-      region_beign_read_following <= 2'b10;
-      start_checksum <= 1'b0;
-      frame_counter_read <= 8'd0;
-
-      region_complete <= 3'd0;
+      region_being_read <= 2'b10;
+      current_integration_window <= {32{1'b0}};
+      region_complete <= {NrOfRrus{1'b0}};
       sm_state <= Idle;
-
-      change_region <= 1'b0;
-
-      change_region_complete <= 1'b0;
 
     end else begin
 
-      region_complete <= region_complete_nextVoted;
-      tx_data_load_word_delayed <= tx_data_load_word_i;
-      region_beign_read <= region_beign_read_nextVoted;
-      region_beign_read_following <= region_beign_read_following_nextVoted;
+      //  Load the values of the FSM only when the serializer request a new word
+      if (tx_data_load_word_i) begin
+        region_complete <= region_complete_nextVoted;
+        region_being_read <= region_being_read_nextVoted;
+        current_integration_window <= current_integration_window_nextVoted;
+        tx_data_16b <= tx_data_16b_nextVoted;
+        sm_state <= sm_state_nextVoted;
 
-      change_region_complete <= change_region_complete_nextVoted;
-
-      change_region <= change_region_nextVoted;
-
-      tx_data_16b <= tx_data_16b_nextVoted;
-      rru_tx_data_load <= rru_tx_data_load_nextVoted;
-
-
-      start_checksum <= start_checksum_nextVoted;
-      frame_counter_read <= frame_counter_read_nextVoted;
-      sm_state <= sm_state_nextVoted;
+      end
     end
   end
 
-  //Output controls
-  assign start_checksum_o = start_checksum;
+  // ///////////////////////////////////////////
+  // assignation of outputs
+  assign clear_checksum_o = clear_checksum;
   assign tx_data_16b_o = tx_data_16b;
-
-  assign rru_tx_data_load_o = rru_tx_data_load & {NrOfRrus{tx_data_load_word_delayed}};
+  assign integration_window_fifo_pop_o = (integration_window_fifo_pop && tx_data_load_word_i);
+  assign fifo_pop_o = fifo_pop & {NrOfRrus{tx_data_load_word_i}};
 
 endmodule

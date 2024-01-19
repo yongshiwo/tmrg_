@@ -18,7 +18,7 @@ module counter#(
 (
   // Inputs
   input clk,
-  input rst_n,
+  input rst,
   input sclr,
   input sset,
   input down,
@@ -51,11 +51,12 @@ assign counter_out = reg_out;
 always_comb begin
   if (sset)
     reg_in = set_value;
-  else if (up && !down && (!(&reg_out) || CYCLIC!=0))
-    if (init_reg && (reg_out == (FIFO_DEPTH-1)))    // Reset the counter when you have read or written #(FIFO_DEPTH) elements
+  else if (up && !down && (!(&reg_out) || CYCLIC!=0)) begin
+    if (init_reg || (reg_out >= (FIFO_DEPTH-1)))  // Reset the counter when you have read or written #(FIFO_DEPTH) elements
         reg_in = set_value;
     else
         reg_in = reg_out + 1'd1;
+  end
   else if (down && !up && ((|reg_out) || CYCLIC!=0))
     reg_in = reg_out - 1'd1;
   else
@@ -75,7 +76,7 @@ register #(
 counter_reg (
   // Inputs
   .clk(clk),
-  .rst_n(rst_n),
+  .rst(rst),
   .sclr(sclr),
   .sload(sload),
   .data_in(reg_in),

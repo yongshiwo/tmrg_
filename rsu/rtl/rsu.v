@@ -36,6 +36,8 @@ module `RSU_MOD_NAME
     input wire [71:0] t_sbb_tx_data_n_i,    // 72x -3 160Mbps link, from the sbb on the right
     input wire [4:0] t_sbb_addr_i,          // static addr,     from the sbb on the left
     output wire [4:0] t_sbb_addr_o,         // static addr + 1, to the sbb on the right
+    input wire t_sc_clk_i,                  // slow control clock
+    output wire t_sc_clk_o,                 // slow control clock
     input wire t_sc_rst_i,                  // quasi-static, reset bar, from the sbb on the left
     output wire t_sc_rst_o,                 // quasi-static, reset bar, to the sbb on the right
     input wire t_sc_sync_i,                 // very slow clock (>1us), async, from the sbb on the left
@@ -69,6 +71,8 @@ module `RSU_MOD_NAME
     input wire [71:0] b_sbb_tx_data_n_i,    // 72x -3 160Mbps link, from the sbb on the right
     input wire [4:0] b_sbb_addr_i,          // static addr,     from the sbb on the left
     output wire [4:0] b_sbb_addr_o,         // static addr + 1, to the sbb on the right
+    input wire b_sc_clk_i,                  // slow control clock
+    output wire b_sc_clk_o,                 // slow control clock
     input wire b_sc_rst_i,                  // quasi-static, reset bar, from the sbb on the left
     output wire b_sc_rst_o,                 // quasi-static, reset bar, to the sbb on the right
     input wire b_sc_sync_i,                 // very slow clock (>1us), async, from the sbb on the left
@@ -135,6 +139,7 @@ module `RSU_MOD_NAME
   localparam NrSrvCtrl=4;
   wire [NrSrvCtrl-1:0][4:0] sbb_addr_i;
   wire [NrSrvCtrl-1:0] sc_rst_i;
+  wire [NrSrvCtrl-1:0] sc_clk_i;
   wire [NrSrvCtrl-1:0] sc_sync_i;
   wire [NrSrvCtrl-1:0] sc_wr_i;
   wire [NrSrvCtrl-1:0][3:0] sc_rd_i;
@@ -146,6 +151,7 @@ module `RSU_MOD_NAME
   wire [NrSrvCtrl-1:0] sr_dat_from_rec_i;
   wire [NrSrvCtrl-1:0][4:0] sbb_addr_o;
   wire [NrSrvCtrl-1:0] sc_rst_o;
+  wire [NrSrvCtrl-1:0] sc_clk_o;
   wire [NrSrvCtrl-1:0] sc_sync_o;
   wire [NrSrvCtrl-1:0] sc_wr_o;
   wire [NrSrvCtrl-1:0] sc_rd_o;
@@ -209,6 +215,7 @@ module `RSU_MOD_NAME
   `define SRV_NODE(index) \
     services_node services_node_inst_``index (\
       .sbb_addr_i         (sbb_addr_i[index]),\
+      .sc_clk_i           (sc_clk_i[index]),\
       .sc_rst_i           (sc_rst_i[index]),\
       .sc_sync_i          (sc_sync_i[index]),\
       .sc_wr_i            (sc_wr_i[index]),\
@@ -220,6 +227,7 @@ module `RSU_MOD_NAME
       .sr_dat_from_lec_i  (sr_dat_from_lec_i[index]),\
       .sr_dat_from_rec_i  (sr_dat_from_rec_i[index]),\
       .sbb_addr_o         (sbb_addr_o[index]),\
+      .sc_clk_o           (sc_clk_o[index]),\
       .sc_rst_o           (sc_rst_o[index]),\
       .sc_sync_o          (sc_sync_o[index]),\
       .sc_wr_o            (sc_wr_o[index]),\
@@ -261,33 +269,21 @@ module `RSU_MOD_NAME
   `SRV_NODE(3)
 
   // aux pads ; only power pads
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_psubdomain_inst_0();
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_psubdomain_inst_1();
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_psubdomain_inst_3();
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_psubdomain_inst_4();
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_psubdomain_inst_5();
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_psubdomain_inst_6();
+  tile_aux_pads_psub tile_aux_pads_psub_inst_0();
+  tile_aux_pads_psub tile_aux_pads_psub_inst_1();
+  tile_aux_pads_psub tile_aux_pads_psub_inst_3();
 
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_ganadomain_inst_0();
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_ganadomain_inst_1();
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_ganadomain_inst_3();
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_ganadomain_inst_4();
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_ganadomain_inst_5();
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_ganadomain_inst_6();
+  tile_aux_pads_gsrv tile_aux_pads_gsrv_inst_0();
+  tile_aux_pads_gsrv tile_aux_pads_gsrv_inst_1();
+  tile_aux_pads_gsrv tile_aux_pads_gsrv_inst_3();
 
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_gdigdomain_inst_0();
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_gdigdomain_inst_1();
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_gdigdomain_inst_3();
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_gdigdomain_inst_4();
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_gdigdomain_inst_5();
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_gdigdomain_inst_6();
-
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_gsrvdomain_inst_0();
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_gsrvdomain_inst_1();
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_gsrvdomain_inst_3();
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_gsrvdomain_inst_4();
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_gsrvdomain_inst_5();
-  sensor_tile_aux_pads_gsrvdomain sensor_tile_aux_pads_gsrvdomain_inst_6();
+  tile_aux_pads_glod tile_aux_pads_glod_inst_0();
+  tile_aux_pads_glod tile_aux_pads_glod_inst_1();
+  tile_aux_pads_glod tile_aux_pads_glod_inst_3();
+  tile_aux_pads_glod tile_aux_pads_glod_inst_4();
+  tile_aux_pads_glod tile_aux_pads_glod_inst_5();
+  tile_aux_pads_glod tile_aux_pads_glod_inst_6();
+  tile_aux_pads_glod tile_aux_pads_glod_inst_7();
 
   // wire assignments - sbb 0, inputs
   assign sbb_clk_i_p[0]         = t_sbb_clk_p_i;          // comes from block input
@@ -411,6 +407,7 @@ module `RSU_MOD_NAME
 
   // wire assignments, srv controller, inputs
   assign sbb_addr_i[0]        = t_sbb_addr_i;
+  assign sc_clk_i[0]          = t_sc_clk_i;
   assign sc_rst_i[0]          = t_sc_rst_i;
   assign sc_sync_i[0]         = t_sc_sync_i;
   assign sc_wr_i[0]           = t_sc_wr_i;
@@ -423,6 +420,7 @@ module `RSU_MOD_NAME
   assign sr_dat_from_rec_i[0] = sr_dat_from_rec_o[1];
 
   assign sbb_addr_i[1]        = sbb_addr_o[0];
+  assign sc_clk_i[1]          = sc_clk_o[0];
   assign sc_rst_i[1]          = sc_rst_o[0];
   assign sc_sync_i[1]         = sc_sync_o[0];
   assign sc_wr_i[1]           = sc_wr_o[0];
@@ -435,6 +433,7 @@ module `RSU_MOD_NAME
   assign sr_dat_from_rec_i[1] = t_srv_sr_data_from_rec_i;
 
   assign sbb_addr_i[2]        = b_sbb_addr_i;
+  assign sc_clk_i[2]          = b_sc_clk_i;
   assign sc_rst_i[2]          = b_sc_rst_i;
   assign sc_sync_i[2]         = b_sc_sync_i;
   assign sc_wr_i[2]           = b_sc_wr_i;
@@ -447,6 +446,7 @@ module `RSU_MOD_NAME
   assign sr_dat_from_rec_i[2] = sr_dat_from_rec_o[3];
 
   assign sbb_addr_i[3]        = sbb_addr_o[2];
+  assign sc_clk_i[3]          = sc_clk_o[2];
   assign sc_rst_i[3]          = sc_rst_o[2];
   assign sc_sync_i[3]         = sc_sync_o[2];
   assign sc_wr_i[3]           = sc_wr_o[2];
@@ -466,6 +466,7 @@ module `RSU_MOD_NAME
   assign t_sbb_tx_data_n_o        = sbb_tx_data_o_n[0];   // from sbb 0
   assign t_sbb_addr_o             = sbb_addr_o[1];        // from srv controller 1
   assign t_sc_rst_o               = sc_rst_o[1];          // from srv controller 1
+  assign t_sc_clk_o               = sc_clk_o[1];          // from srv controller 1
   assign t_sc_sync_o              = sc_sync_o[1];         // from srv controller 1
   assign t_sc_wr_o                = sc_wr_o[1];           // from srv controller 1
   assign t_sc_rd_o                = sc_rd_o[1];           // from srv controller 1
@@ -483,6 +484,7 @@ module `RSU_MOD_NAME
   assign b_sbb_tx_data_p_o        = sbb_tx_data_o_p[2];   // from sbb 2
   assign b_sbb_tx_data_n_o        = sbb_tx_data_o_n[2];   // from sbb 2
   assign b_sbb_addr_o             = sbb_addr_o[3];        // from srv controller 3
+  assign b_sc_clk_o               = sc_clk_o[3];          // from srv controller 3
   assign b_sc_rst_o               = sc_rst_o[3];          // from srv controller 3
   assign b_sc_sync_o              = sc_sync_o[3];         // from srv controller 3
   assign b_sc_wr_o                = sc_wr_o[3];           // from srv controller 3

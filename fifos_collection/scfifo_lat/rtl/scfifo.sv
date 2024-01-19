@@ -1,11 +1,11 @@
 //=============================================================================
-// Title         : Single Clock Fifo 4x18
+// Title         : Single Clock Fifo
 // Project       :
 //=============================================================================
 // File          : scfifo.sv
 // Author        :
 // Created       :
-// Last modified : 30.08.2023
+// Last modified : 12.01.2024
 //=============================================================================
 //=============================================================================
 
@@ -16,7 +16,7 @@ module scfifo #(
 (
   // Inputs
   input                    clk,
-  input                    rst_n,
+  input                    rst_i,
   input                    sclr,
   input [BIT_WIDTH-1:0]    data_in,
   input                    read_en,
@@ -40,6 +40,7 @@ module scfifo #(
 logic [$clog2(FIFO_DEPTH):0] status_cnt;
 logic [$clog2(FIFO_DEPTH)-1:0] rd_pointer;
 logic [$clog2(FIFO_DEPTH)-1:0] wr_pointer;
+logic init_wr, init_rd;
 
 localparam [$clog2(FIFO_DEPTH):0] FULL_CNT  = FIFO_DEPTH;
 localparam [$clog2(FIFO_DEPTH):0] AFULL_CNT = FIFO_DEPTH -1;
@@ -53,6 +54,8 @@ assign empty = &(~status_cnt);
 assign afull = (status_cnt >= AFULL_CNT);
 assign full = (status_cnt == FULL_CNT);
 assign error = (read_en && (status_cnt == EMPTY_CNT)) || (write_en && (status_cnt == FULL_CNT));
+assign init_wr = (!error && (wr_pointer == (FIFO_DEPTH-1))?1'b1:1'b0);
+assign init_rd = (!error && (rd_pointer == (FIFO_DEPTH-1))?1'b1:1'b0);
 
 //=============================================================================
 //                              Internal Modules
@@ -66,12 +69,12 @@ counter #(
 read_ptr(
   // Inputs
   .clk(clk),
-  .rst_n(rst_n),
+  .rst(rst_i),
   .sclr(sclr),
   .sset(1'b0),
   .down(1'b0),
   .up(read_en && !error),
-  .init_reg(!error && full),
+  .init_reg(init_rd),
   .set_value('0),
 
   // Outputs
@@ -86,12 +89,12 @@ counter #(
 write_ptr(
   // Inputs
   .clk(clk),
-  .rst_n(rst_n),
+  .rst(rst_i),
   .sclr(sclr),
   .sset(1'b0),
   .down(1'b0),
   .up(write_en && !error),
-  .init_reg(empty && !error),
+  .init_reg(init_wr),
   .set_value('0),
 
   // Outputs
@@ -107,7 +110,7 @@ counter #(
 fifo_statuscnt(
   // Inputs
   .clk(clk),
-  .rst_n(rst_n),
+  .rst(rst_i),
   .sclr(sclr),
   .sset(1'b0),
   .down(read_en && !error),
@@ -126,7 +129,7 @@ labased_ram  #(
 )
 SPRAM(
   // Inputs
-  .rst_n(rst_n),
+  .rst(rst_i),
   .sclr(sclr),
   .A1(wr_pointer),
   .A2(rd_pointer),

@@ -179,7 +179,166 @@ There are 4 main actions: Create, Checkout, Checkin, Cancel
 
 ## Digital workflow guidelines
 
-This section is still draft.
+### Run simple example:
+
+#### counter
+
+This will list all available tests and targets:
+```
+cd counter
+> tmake
+  [tmake] INFO     tmake started
+  [tmake] INFO     No target specified.
+  [tmake] INFO     Available targets and associated tests:
+  [tmake] INFO     - counter
+  [tmake] INFO         - sanity_test
+  [tmake] INFO     - counter_8T
+  [tmake] INFO         - sanity_test
+  [tmake] INFO     - counter_LVT_12T
+  [tmake] INFO         - sanity_test
+  [tmake] INFO     - counter_SLVT_12T
+  [tmake] INFO         - sanity_test
+  [tmake] INFO     - counter_LVT_13T
+  [tmake] INFO         - sanity_test
+  [tmake] INFO     - counter_SLVT_13T
+  [tmake] INFO         - sanity_test
+  [tmake] INFO     - counter_DFM_13T
+  [tmake] INFO         - sanity_test
+  [tmake] INFO     - counter_22T_33V
+  [tmake] INFO         - sanity_test
+  [tmake] INFO     Available rules:
+  [tmake] INFO     - vrf
+  [tmake] INFO     - impl
+  [tmake] INFO     - impl-vrf
+  [tmake] INFO     - tmr
+  [tmake] INFO     - tmr-vrf
+  [tmake] INFO     - tmr-impl
+  [tmake] INFO     - tmr-impl-vrf
+```
+
+This will run the `counter`'s sanity test:
+```
+cd counter
+tmake -t sanity_test counter_LVT_12T-vrf
+```
+
+This will copy the digital flow from `tmake` and execute the implementation using `LVT_12T` library:
+```
+cd counter
+tmake counter_LVT_12T-impl
+```
+
+to use 8T:
+```
+cd counter
+tmake counter_8T-impl
+```
+
+The flowkit status can be monitored by:
+```
+firefox counter/implementation/counter_LVT_12T/impl/work/reports/qor.html
+```
+
+To triplicate and implement the design
+```
+cd counter
+tmake counter_LVT_12T-tmr-impl
+```
+
+To run VCD generation from counter test
+```
+cd counter
+tmake counter_LVT_12T-impl-vrf -vo="-define VCD +access+r"
+```
+
+To run the power analysis it is required to specify the open access view to use in the analysis.
+To run dynamic power analysis vectorbased it is required to generate the VCD file first. If the flow cannot find VCD file it will run a vectorless analysis.
+```
+cd counter
+tmake counter_LVT_12T-impl -f -io="-db 'oa . counter opt_signoff_block_finish' -from ir_dynamic -enabled report_dynamic_ir"
+```
+
+### Cadence Flowtool
+
+#### Hierarchy of the flow
+
+By default flowtool runs with tmake on top:
+```
+cd counter
+tmake counter_LVT_12T-impl
+```
+
+After tmake populates the files it is also possible to run the flowtool directly:
+```
+cd counter/implementation/counter_LVT_12T/impl/work
+flowtool -file ../scripts/flow.yaml
+```
+
+It is also possible to use the tools (Genus, Innovus, Voltus, Tempus ...) within flowtool folder structure and execute just part of script or single commands:
+```
+cd counter/implementation/counter_LVT_12T/impl/work
+innovus -stylus
+```
+
+#### Running part of the flow
+
+When the flowtool is used without any parameters it will run the whole flow defined in flow.yaml:
+
+```
+tmake counter_LVT_12T-impl
+```
+
+However, it is possible to run only part of the flow. Here are some examples.
+
+Running only part of the flow:
+```
+tmake counter_LVT_12T-impl -io="-flow synthesis"
+```
+
+Running until a specific step:
+```
+tmake counter_LVT_12T-impl -io="-to init_floorplan"
+```
+
+Running a specific step:
+```
+tmake counter_LVT_12T-impl -io="-from init_floorplan -to init_floorplan"
+```
+
+Have in mind that the same operations can be executed without tmake:
+```
+cd counter/implementation/counter_LVT_12T/impl/work
+flowtool -file ../scripts/flow.yaml -flow synthesis
+flowtool -file ../scripts/flow.yaml -to init_floorplan
+flowtool -file ../scripts/flow.yaml -from init_floorplan -to init_floorplan
+```
+
+#### Modes of flow execution
+
+Before running the actual flow it is possible to have a look on the list of steps that will be executed:
+```
+tmake counter_LVT_12T-impl -io="-predict verbose"
+tmake counter_LVT_12T-impl -io="-predict summary"
+tmake counter_LVT_12T-impl -io="-predict script"
+```
+The last command will present a complete list of commands that will be executed by the flow.
+
+To have a log printed in the console during the flow:
+```
+tmake counter_LVT_12T-impl -io="-verbose"
+```
+
+To run in an interactive mode:
+```
+tmake counter_LVT_12T-impl -io="-interactive_run"
+tmake counter_LVT_12T-impl -io="-interactive"
+```
+In the first case the tool will run the steps while in the second case the tool will open and do nothing.
+
+To reset the flow and run it again:
+```
+tmake counter_LVT_12T-impl -io="-reset"
+```
 
 ### Implementation folder
 

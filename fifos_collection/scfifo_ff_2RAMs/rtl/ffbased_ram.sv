@@ -1,0 +1,94 @@
+//=============================================================================
+// Title         : flip-flop based_ram
+// Project       :
+//=============================================================================
+// File          : ffbased_ram.sv
+// Author        :
+// Created       :
+// Last modified : 30.08.2023
+//=============================================================================
+
+module ffbased_ram #(
+    // Parameters
+    parameter  FIFO_DEPTH = 128,
+    parameter  BIT_WIDTH = 20,
+    parameter  BIT_WIDTH_CTR = 2
+) (
+    // Inputs
+    input logic [$clog2(FIFO_DEPTH) - 1:0] A1,
+    input logic [$clog2(FIFO_DEPTH) - 1:0] A2,
+    input CEB1,
+    input CEB2,
+    input logic [BIT_WIDTH - 1:0]      IO1,
+    input logic [BIT_WIDTH_CTR - 1:0]  IO1_ctr,
+    input logic                        WEB1,
+
+    // Outputs
+    output logic [BIT_WIDTH - 1:0]     IO2,
+    output logic [BIT_WIDTH_CTR - 1:0] IO2_ctr
+);
+
+  //=============================================================================
+  // Triplication commands
+  //=============================================================================
+  // tmrg default triplicate
+  // tmrg do_not_triplicate CEB1
+  // tmrg do_not_triplicate clkmem_gated
+  // tmrg do_not_triplicate mem_out
+  // tmrg do_not_triplicate IO2
+  // tmrg do_not_triplicate IO1
+  //=============================================================================
+  //                             Internal Signals
+  //=============================================================================
+
+  genvar i;
+
+  logic [BIT_WIDTH -1:0] mem_out[FIFO_DEPTH - 1:0];
+  logic [FIFO_DEPTH - 1:0] clkmem_gated;
+
+  //=============================================================================
+  //                            Combinational Logic
+  //=============================================================================
+
+  assign IO2 = mem_out[A2];
+
+  //=============================================================================
+  //                               Internal Modules
+  //=============================================================================
+
+  // generates RAM bits
+  generate
+    for (i = 0; i < FIFO_DEPTH; i = i + 1) begin:ram_gen_nontmr
+      ////clock gating using an available clock gating cell
+      //S2CGCLRD4 CG_preserve (
+      //  .CK (CEB1),
+      //  .E  ((wr_addr == i) && del_wraccess),
+      //  .GCK(clkmem_gated[i])
+      //);
+      //clock gating using rtl logic
+      assign clkmem_gated[i] = (A1 == i)?WEB1 && !CEB1:0;
+      always @(posedge clkmem_gated[i]) begin
+        mem_out[i] <= IO1;
+      end
+    end
+  endgenerate
+
+// RAM for control data (triplicated)
+ffbased_ram_ctr_2 #(
+  .FIFO_DEPTH(FIFO_DEPTH),
+  .BIT_WIDTH_CTR(BIT_WIDTH_CTR)
+)
+SPRAM_ctr(
+  // Inputs
+  .A2(A2),
+  .CEB1(CEB2),
+  .IO1(IO1_ctr),
+  .del_wraccess(WEB1),
+  .wr_addr(A1),
+
+    // Outputs
+  .IO2(IO2_ctr)
+
+);
+
+endmodule

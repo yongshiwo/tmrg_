@@ -20,6 +20,7 @@
  *  2023/04/05 Pedro Leitao    : Adapted to ER2 stitched chip needs            *
  *                                 - only FEC12, no IC/EC                      *
  *                                 - reduced pattern generation features       *
+ *  2024/01/16 Piotr Dorosz    : Added prbs check                              *
  *                                                                             *
  ******************************************************************************/
 
@@ -51,6 +52,12 @@ module lpgbtlink_tx (
     input [ 3:0] uplink_test_pattern_i,
     input [31:0] uplink_constant_test_pattern_i,
     input        uplink_enable_i,
+
+    // prbs signals
+    input  [ 5:0] data_to_prbs_mux_i,
+    input         prbs_rst_i,
+    input         prbs_on_i,
+    output [15:0] prbs_error_counter_o,
 
     // output data
     output [31:0] uplink_tx_data_32b320M_o
@@ -119,5 +126,63 @@ module lpgbtlink_tx (
       uplink_tx_data_32b320M[ 9], uplink_tx_data_32b320M[ 9],
       uplink_tx_data_32b320M[ 8], uplink_tx_data_32b320M[ 8]
     };
+
+  wire [3:0] data_ch;
+  assign  data_ch = data_to_prbs_mux_i == 6'd47 ? uplink_data_5_i[4*7+:4] : // used only in high data rate
+      data_to_prbs_mux_i == 6'd46 ? uplink_data_5_i[4*6+:4] :  // used only in high data rate
+      data_to_prbs_mux_i == 6'd45 ? uplink_data_5_i[4*5+:4] :  // used only in high data rate
+      data_to_prbs_mux_i == 6'd44 ? uplink_data_5_i[4*4+:4] :  // used only in high data rate
+      data_to_prbs_mux_i == 6'd43 ? uplink_data_5_i[4*3+:4] :
+                      data_to_prbs_mux_i == 6'd42 ? uplink_data_5_i[4*2+:4] :
+                      data_to_prbs_mux_i == 6'd41 ? uplink_data_5_i[4*1+:4] :
+                      data_to_prbs_mux_i == 6'd40 ? uplink_data_5_i[4*0+:4] :
+                      data_to_prbs_mux_i == 6'd39 ? uplink_data_4_i[4*7+:4] : // used only in high data rate
+      data_to_prbs_mux_i == 6'd38 ? uplink_data_4_i[4*6+:4] :  // used only in high data rate
+      data_to_prbs_mux_i == 6'd37 ? uplink_data_4_i[4*5+:4] :  // used only in high data rate
+      data_to_prbs_mux_i == 6'd36 ? uplink_data_4_i[4*4+:4] :  // used only in high data rate
+      data_to_prbs_mux_i == 6'd35 ? uplink_data_4_i[4*3+:4] :
+                      data_to_prbs_mux_i == 6'd34 ? uplink_data_4_i[4*2+:4] :
+                      data_to_prbs_mux_i == 6'd33 ? uplink_data_4_i[4*1+:4] :
+                      data_to_prbs_mux_i == 6'd32 ? uplink_data_4_i[4*0+:4] :
+                      data_to_prbs_mux_i == 6'd31 ? uplink_data_3_i[4*7+:4] : // used only in high data rate
+      data_to_prbs_mux_i == 6'd30 ? uplink_data_3_i[4*6+:4] :  // used only in high data rate
+      data_to_prbs_mux_i == 6'd29 ? uplink_data_3_i[4*5+:4] :  // used only in high data rate
+      data_to_prbs_mux_i == 6'd28 ? uplink_data_3_i[4*4+:4] :  // used only in high data rate
+      data_to_prbs_mux_i == 6'd27 ? uplink_data_3_i[4*3+:4] :
+                      data_to_prbs_mux_i == 6'd26 ? uplink_data_3_i[4*2+:4] :
+                      data_to_prbs_mux_i == 6'd25 ? uplink_data_3_i[4*1+:4] :
+                      data_to_prbs_mux_i == 6'd24 ? uplink_data_3_i[4*0+:4] :
+                      data_to_prbs_mux_i == 6'd23 ? uplink_data_2_i[4*7+:4] : // used only in high data rate
+      data_to_prbs_mux_i == 6'd22 ? uplink_data_2_i[4*6+:4] :  // used only in high data rate
+      data_to_prbs_mux_i == 6'd21 ? uplink_data_2_i[4*5+:4] :  // used only in high data rate
+      data_to_prbs_mux_i == 6'd20 ? uplink_data_2_i[4*4+:4] :  // used only in high data rate
+      data_to_prbs_mux_i == 6'd19 ? uplink_data_2_i[4*3+:4] :
+                      data_to_prbs_mux_i == 6'd18 ? uplink_data_2_i[4*2+:4] :
+                      data_to_prbs_mux_i == 6'd17 ? uplink_data_2_i[4*1+:4] :
+                      data_to_prbs_mux_i == 6'd16 ? uplink_data_2_i[4*0+:4] :
+                      data_to_prbs_mux_i == 6'd15 ? uplink_data_1_i[4*7+:4] : // used only in high data rate
+      data_to_prbs_mux_i == 6'd14 ? uplink_data_1_i[4*6+:4] :  // used only in high data rate
+      data_to_prbs_mux_i == 6'd13 ? uplink_data_1_i[4*5+:4] :  // used only in high data rate
+      data_to_prbs_mux_i == 6'd12 ? uplink_data_1_i[4*4+:4] :  // used only in high data rate
+      data_to_prbs_mux_i == 6'd11 ? uplink_data_1_i[4*3+:4] :
+                      data_to_prbs_mux_i == 6'd10 ? uplink_data_1_i[4*2+:4] :
+                      data_to_prbs_mux_i == 6'd9 ? uplink_data_1_i[4*1+:4] :
+                      data_to_prbs_mux_i == 6'd8 ? uplink_data_1_i[4*0+:4] :
+                      data_to_prbs_mux_i == 6'd7 ? uplink_data_0_i[4*7+:4] : // used only in high data rate
+      data_to_prbs_mux_i == 6'd6 ? uplink_data_0_i[4*6+:4] :  // used only in high data rate
+      data_to_prbs_mux_i == 6'd5 ? uplink_data_0_i[4*5+:4] :  // used only in high data rate
+      data_to_prbs_mux_i == 6'd4 ? uplink_data_0_i[4*4+:4] :  // used only in high data rate
+      data_to_prbs_mux_i == 6'd3 ? uplink_data_0_i[4*3+:4] :
+                      data_to_prbs_mux_i == 6'd2 ? uplink_data_0_i[4*2+:4] :
+                      data_to_prbs_mux_i == 6'd1 ? uplink_data_0_i[4*1+:4] :
+                      data_to_prbs_mux_i == 6'd0 ? uplink_data_0_i[4*0+:4] : 4'd0;
+
+  prbs_check prbsch (
+      .clk_i(clk_40M_i),
+      .rst_i(prbs_rst_i),
+      .data_i(data_ch),
+      .prbs_on_i(prbs_on_i),
+      .prbs_error_counter_o(prbs_error_counter_o)
+  );
 
 endmodule

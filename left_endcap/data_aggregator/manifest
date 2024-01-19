@@ -7,91 +7,24 @@ from tmake import use, target, env, test, load, lib, exceptions
 load("../../tools/tmake_tpsco65isc_flowkit")   # load the flow external to tmake repo
 use("tpsco65isc_flowkit")                         # use the loaded flow
 load("../../tools/tpsco65isc_base/tmake_tpsco65isc") # load tpsco65isc library manifest
-load("../../slow_control")
 
 use("tmrg")
 use("sim")
 
 # ######################################################################################
-# Phase generator (aligner), this is an analog macrocell
-
-# Creates lib for the macrocell
-try:
-    lib(
-        name= "phase_generator",
-        v_files=[
-            "rtl/phase_generator.v",
-            "rtl/delay_line.v",
-        ],
-        lib_files={
-            "TYP":   "liberty/phase_generator_typ.lib",
-            "MAX":   "liberty/phase_generator_max.lib",
-            "MIN":   "liberty/phase_generator_min.lib",
-            "SKEW1": "liberty/phase_generator_skew1.lib",
-            "SKEW2": "liberty/phase_generator_skew2.lib",
-        },
-        layout_info="oa/phase_generator"
-    )
-
-    target( # fake target to allow for simulation
-        name="phase_generator",
-        top="phase_generator",
-        rtl_files=["vrf/verilog/phase_generator_sanity_test.v"],
-        libs=[
-            "STD_13T_DFM_1P2V_LVT",
-            "phase_generator",
-            ],
-    )
-
-    env(
-        name="phase_generator_base_env",
-        target="phase_generator",
-        vrf_files=[]
-    )
-
-    test(
-        name="sanity_test",
-        includes=["phase_generator_base_env"],
-        vrf_files=["vrf/verilog/phase_generator_sanity_test.v"],
-        default_sim="xcelium"
-    )
-except (
-        exceptions.TmakeFileError,
-        exceptions.TmakeManifestError,
-        FileNotFoundError,
-        ) as e_str:
-    logging.warning("Unable to create lib/target/env/test 'phase_generator' (%s)", str(e_str))
-
-# ######################################################################################
 # Data aggregator
 data_aggregator_rtl_files=[
         "rtl/data_aggregator.v",
-        "rtl/ePortRxClockSelectionLogic.v",
-        "rtl/ePortRxDelayCellEnableLogic.v",
         "rtl/ePortRxDeSerializer.v",
-        "rtl/ePortRxGreyEncoder.v",
         "rtl/line_receiver.v",
-        "rtl/ePortRxPhaseSelectionLogic.v",
-        "rtl/ePortRxPhaseSelectionMux.v",
-        "rtl/ePortRxPhaseSelectionStateMachine.v",
-        "rtl/ePortRxReg.v",
-        "rtl/PhaseGenWrapper.v",
-        "rtl/ePortRxSampler.v",
-        "rtl/ePortRxSamplerSlice.v",
-        "rtl/prbs_checker.v",
-        "rtl/clk_gate_cell.v",
     ]
 
 target(
     name="data_aggregator",
     top="data_aggregator",
     rtl_files= data_aggregator_rtl_files,
-    includes= [
-        "sc_lec_data_aggregator_endpoint",
-        ],
     libs=[
         "STD_13T_DFM_1P2V_LVT",
-        "phase_generator",
         ]
 )
 

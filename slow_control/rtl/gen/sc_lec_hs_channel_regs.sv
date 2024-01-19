@@ -30,6 +30,10 @@ module sc_lec_hs_channel_regs (
   output logic [7:0] cfg_rw_gwt_psi_fsm_part1__cnt_rst_start_pll_cfg,
   output logic [7:0] cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_pll_cfg,
   output logic [7:0] cfg_rw_gwt_psi_fsm_part2__cnt_rst_wait_dll_cfg,
+  output logic cfg_rw_prbs_cfg__rst,
+  output logic cfg_rw_prbs_cfg__prbs_on,
+  output logic [5:0] cfg_rw_prbs_cfg__channel_mux,
+  input  logic [15:0] cfg_ro_prbs_error_counter__cnt_16bit,
 
   input  logic clk_i,
   input  logic rst_i,
@@ -241,6 +245,31 @@ module sc_lec_hs_channel_regs (
   end
   ////////////////////////////////////////////////////////////////////////////
 
+  ////////////////////////////////////////////////////////////////////////////
+  // Register: prbs_cfg address:8'h9
+  logic reg_prbs_cfg_wen;
+  logic [7:0] reg_prbs_cfg_q;
+  logic [7:0] reg_prbs_cfg_rst;
+
+  assign reg_prbs_cfg_wen = wen_i & (adr_i == 8'h9);
+
+  assign reg_prbs_cfg_rst[0:0] = 1'h0;
+  assign reg_prbs_cfg_rst[1:1] = 1'h0;
+  assign reg_prbs_cfg_rst[7:2] = 6'h0;
+
+  assign cfg_rw_prbs_cfg__rst = reg_prbs_cfg_q[0:0];
+  assign cfg_rw_prbs_cfg__prbs_on = reg_prbs_cfg_q[1:1];
+  assign cfg_rw_prbs_cfg__channel_mux = reg_prbs_cfg_q[7:2];
+
+  always @(posedge clk_i or posedge rst_i) begin
+    if (rst_i) begin
+      reg_prbs_cfg_q <= reg_prbs_cfg_rst;
+    end else begin
+      reg_prbs_cfg_q <= reg_prbs_cfg_wen ? dat_i[7:0] : reg_prbs_cfg_q;
+    end
+  end
+  ////////////////////////////////////////////////////////////////////////////
+
 
   ////////////////////////////////////////////////////////////////////////////
   // Register: gwt_psi_status address:8'h6
@@ -248,6 +277,12 @@ module sc_lec_hs_channel_regs (
   assign reg_gwt_psi_status_q[0:0] = cfg_ro_gwt_psi_status__lock_pll;
   assign reg_gwt_psi_status_q[1:1] = cfg_ro_gwt_psi_status__lock_dll;
   assign reg_gwt_psi_status_q[7:2] = cfg_ro_gwt_psi_status__monitor;
+  ////////////////////////////////////////////////////////////////////////////
+
+  ////////////////////////////////////////////////////////////////////////////
+  // Register: prbs_error_counter address:8'ha
+  logic [15:0] reg_prbs_error_counter_q;
+  assign reg_prbs_error_counter_q[15:0] = cfg_ro_prbs_error_counter__cnt_16bit;
   ////////////////////////////////////////////////////////////////////////////
 
 
@@ -264,6 +299,8 @@ module sc_lec_hs_channel_regs (
       8'h6: data_read_mux = {8'h0, reg_gwt_psi_status_q};
       8'h7: data_read_mux = reg_gwt_psi_fsm_part1_q;
       8'h8: data_read_mux = reg_gwt_psi_fsm_part2_q;
+      8'h9: data_read_mux = {8'h0, reg_prbs_cfg_q};
+      8'ha: data_read_mux = reg_prbs_error_counter_q;
       default: data_read_mux = 16'hDEAD;
     endcase
   assign dat_o = data_read_mux;

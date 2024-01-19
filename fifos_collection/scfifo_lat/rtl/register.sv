@@ -16,7 +16,7 @@ module register #(
 (
   // Inputs
   input clk,
-  input rst_n,
+  input rst,
   input sclr,
   input sload,
   input [DATAWIDTH-1:0] data_in,
@@ -50,8 +50,8 @@ generate
   //
   for (i = 0; i < DATAWIDTH; i = i + 1) begin: tr_seq
     //
-    always_ff @ (posedge clk or negedge rst_n) begin: ff0
-      if (!rst_n)
+    always_ff @ (posedge clk or posedge rst) begin: ff0
+      if (rst)
         reg_out[i] <= RESET_VALUE[i];
       else if (sclr)
         reg_out[i] <= RESET_VALUE[i];

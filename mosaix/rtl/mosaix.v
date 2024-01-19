@@ -77,6 +77,7 @@ module `MOSAIX_MOD_NAME
   wire [`NR_RSU:0][71:0] t_sbb_tx_data_p;
   wire [`NR_RSU:0][71:0] t_sbb_tx_data_n;
   wire [`NR_RSU:0][4:0] t_sbb_addr;
+  wire [`NR_RSU:0] t_sc_clk;
   wire [`NR_RSU:0] t_sc_rst;
   wire [`NR_RSU:0] t_sc_sync;
   wire [`NR_RSU:0] t_sc_wr;
@@ -95,6 +96,7 @@ module `MOSAIX_MOD_NAME
   wire [`NR_RSU:0][71:0] b_sbb_tx_data_p;
   wire [`NR_RSU:0][71:0] b_sbb_tx_data_n;
   wire [`NR_RSU:0][4:0] b_sbb_addr;
+  wire [`NR_RSU:0] b_sc_clk;
   wire [`NR_RSU:0] b_sc_rst;
   wire [`NR_RSU:0] b_sc_sync;
   wire [`NR_RSU:0] b_sc_wr;
@@ -135,6 +137,7 @@ module `MOSAIX_MOD_NAME
       .t_sbb_tx_data_p_i(t_sbb_tx_data_p[0]),
       .t_sbb_tx_data_n_i(t_sbb_tx_data_n[0]),
       .t_sbb_addr_o(t_sbb_addr[0]),
+      .t_sc_clk_o(t_sc_clk[0]),
       .t_sc_rst_o(t_sc_rst[0]),
       .t_sc_sync_o(t_sc_sync[0]),
       .t_sc_wr_o(t_sc_wr[0]),
@@ -153,6 +156,7 @@ module `MOSAIX_MOD_NAME
       .b_sbb_tx_data_p_i(b_sbb_tx_data_p[0]),
       .b_sbb_tx_data_n_i(b_sbb_tx_data_n[0]),
       .b_sbb_addr_o(b_sbb_addr[0]),
+      .b_sc_clk_o(b_sc_clk[0]),
       .b_sc_rst_o(b_sc_rst[0]),
       .b_sc_sync_o(b_sc_sync[0]),
       .b_sc_wr_o(b_sc_wr[0]),
@@ -180,6 +184,8 @@ module `MOSAIX_MOD_NAME
       .t_sbb_tx_data_n_i(t_sbb_tx_data_n[index+1]),\
       .t_sbb_addr_i(t_sbb_addr[index]),\
       .t_sbb_addr_o(t_sbb_addr[index+1]),\
+      .t_sc_clk_i(t_sc_clk[index]),\
+      .t_sc_clk_o(t_sc_clk[index+1]),\
       .t_sc_rst_i(t_sc_rst[index]),\
       .t_sc_rst_o(t_sc_rst[index+1]),\
       .t_sc_sync_i(t_sc_sync[index]),\
@@ -212,6 +218,8 @@ module `MOSAIX_MOD_NAME
       .b_sbb_tx_data_n_i(b_sbb_tx_data_n[index+1]),\
       .b_sbb_addr_i(b_sbb_addr[index]),\
       .b_sbb_addr_o(b_sbb_addr[index+1]),\
+      .b_sc_clk_i(b_sc_clk[index]),\
+      .b_sc_clk_o(b_sc_clk[index+1]),\
       .b_sc_rst_i(b_sc_rst[index]),\
       .b_sc_rst_o(b_sc_rst[index+1]),\
       .b_sc_sync_i(b_sc_sync[index]),\
@@ -257,6 +265,7 @@ module `MOSAIX_MOD_NAME
     .t_sbb_tx_data_p_o(t_sbb_tx_data_p[`NR_RSU]),
     .t_sbb_tx_data_n_o(t_sbb_tx_data_n[`NR_RSU]),
     .t_sbb_addr_i(t_sbb_addr[`NR_RSU]),
+    .t_sc_clk_i(t_sc_clk[`NR_RSU]),
     .t_sc_rst_i(t_sc_rst[`NR_RSU]),
     .t_sc_sync_i(t_sc_sync[`NR_RSU]),
     .t_sc_wr_i(t_sc_wr[`NR_RSU]),
@@ -275,6 +284,7 @@ module `MOSAIX_MOD_NAME
     .b_sbb_tx_data_p_o(t_sbb_tx_data_p[`NR_RSU]),
     .b_sbb_tx_data_n_o(t_sbb_tx_data_n[`NR_RSU]),
     .b_sbb_addr_i(t_sbb_addr[`NR_RSU]),
+    .b_sc_clk_i(t_sc_clk[`NR_RSU]),
     .b_sc_rst_i(t_sc_rst[`NR_RSU]),
     .b_sc_sync_i(t_sc_sync[`NR_RSU]),
     .b_sc_wr_i(t_sc_wr[`NR_RSU]),
