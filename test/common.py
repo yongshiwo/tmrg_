@@ -20,12 +20,14 @@ class CliExecutor:
             self.main_function()
         return retval.value.code
 
-def syntax_check(file_name, cmds=["iverilog","verible-verilog-syntax"]):
+def syntax_check(file_name, cmds=["iverilog","verible-verilog-syntax"],common=False):
     """Checks the syntax with the cmds.
     By default the tools used are iverilog and verible.
     The tool should return 0 in case of success.
     By default this methods will append a placeholder for filename at the end of the
-    command if not already present
+    command if not already present.
+    If common is set, the tool automatically adds the common definitions (voter fanout
+    to the list of files to syntax check).
 
     The method does assert if all the provided tools fail.
     """
@@ -34,6 +36,9 @@ def syntax_check(file_name, cmds=["iverilog","verible-verilog-syntax"]):
     for i,cmd in enumerate(cmds):
         if '%s' not in cmd.split(): # Add filename placeholder if not present
             cmd += " %s"
+        if common:
+            for cmn in ['../common/fanout.v','../common/voter.v']:
+                cmd += " %s" % file_in_test_dir(cmn)
         p = subprocess.Popen((cmd % file_name).split() , stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         stdout, stderr = p.communicate()
         stdout = stdout.decode('utf8')
