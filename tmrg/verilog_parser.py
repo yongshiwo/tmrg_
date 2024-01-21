@@ -201,11 +201,15 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         # Expressions
         self.expr = Forward()
 
+        attr_spec = Group(identifier + Optional("=" + self.expr)).setResultsName("attr_spec")
+        attribute = Group( "(*" + Group(delimitedList(attr_spec)) + "*)").setResultsName("attribute")
+        attributes = OneOrMore(attribute).setResultsName("attributes")
+        
         # References to registers or nets
         self.range = Group( Suppress("[") + Group(self.expr).setResultsName("expr@from") + oneOf(": +: -:").setResultsName("dir") + Group(self.expr).setResultsName("expr@to") + Suppress("]")).setResultsName("range")
         self.size = Group( Suppress("[") + Group(self.expr) + Suppress("]")).setResultsName("size")
         self.field = Group(Suppress(".") + identifier).setResultsName("field_ref")
-        regReference  = Group( Group(identifier).setResultsName("name") + Group(ZeroOrMore(self.range | self.size | self.field)).setResultsName("range_or_field") ).setResultsName("reg_reference")
+        regReference  = Group( Group(Optional(attributes)).setResultsName("attributes") + Group(identifier).setResultsName("name") + Group(ZeroOrMore(self.range | self.size | self.field)).setResultsName("range_or_field") ).setResultsName("reg_reference")
 
         # Concatenations
         concat = Optional("'")+Group( Suppress("{") + delimitedList( Group(self.expr) ) + Suppress("}") ).setResultsName("concat")
@@ -274,13 +278,6 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         self.comp_directive = Group(Suppress(self.forbidden_char+"__COMP_DIRECTIVE") + CharsNotIn(";") + Suppress(self.semi)).setResultsName("comp_directive")
 
-        attr_spec = Group(identifier + Optional("=" + self.expr)).setResultsName("attr_spec")
-
-        attribute_instance = Group( "(*" +
-                                    Group(delimitedList(attr_spec)) +
-                                    "*)"
-                                  ).setResultsName("attribute_instance")
-
         regIdentifier = Group( Group(identifier).setResultsName("name") + Group(ZeroOrMore(self.range | self.size)).setResultsName("unpacked_ranges")).setResultsName("identifier")
 
         parameterDecl      = Group( "parameter" +
@@ -300,6 +297,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                                   ).setResultsName("localparamDecl")
 
         standard_typed_declaration_header = (
+            Optional(attributes).setResultsName("attributes")+
             (
                 (
                     Optional(Group(self.net_types).setResultsName("net_type")) +
@@ -323,6 +321,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         )
 
         standard_type_port = (
+            Optional(attributes).setResultsName("attributes")+
             directions.setResultsName("dir") + delimitedList(
             Group(
                 standard_typed_declaration
@@ -334,6 +333,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         ))
 
         custom_type_port = (
+            Optional(attributes).setResultsName("attributes")+
             directions.setResultsName("dir") + delimitedList(
             Group(
                 custom_typed_declaration
@@ -360,6 +360,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         ).setResultsName("netDecl")
 
         self.standardTypeNetDeclWAssignInline = Group(
+                Optional(attributes).setResultsName("attributes")+
                 (
                     (
                         Optional(Group(self.net_types).setResultsName("net_type")) +
@@ -373,6 +374,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             ).setResultsName("netDeclWAssign")
 
         self.customTypeNetDeclWAssignInline = Group(
+                Optional(attributes).setResultsName("attributes")+
                 Optional(Group(self.net_types).setResultsName("net_type")) +
                 custom_type.setResultsName("custom_type") +
                 Optional(modifiers).setResultsName("modifiers") +
@@ -441,7 +443,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Group(Suppress("return") + Group(self.expr).setResultsName("expr") + self.semi).setResultsName("return") |\
             Group( Suppress(begin) + Suppress(Literal(":")) + blockName + ZeroOrMore( blockDecl ) + ZeroOrMore( self.stmt ) + Suppress(end) + Optional(Suppress(Literal(":") + blockName))).setResultsName("beginEndLabel") |\
             self.comp_directive |\
-            attribute_instance |
+            attributes |\
             Group( self.assignment + Suppress(self.semi) ).setResultsName("assignmentStm") |\
             Group( self.nbAssgnmt + Suppress(self.semi) ).setResultsName("nbassignmentStm") |\
             Group( Combine( Optional("$") + identifier ) + Group(Optional( Suppress("(") + delimitedList(self.expr|empty) + Suppress(")") )) + Suppress(self.semi) ).setResultsName("taskEnable") )
@@ -582,7 +584,8 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         moduleInstance = Group( Group ( identifier + Optional(self.range) ) + moduleArgs ).setResultsName("moduleInstance")
 
-        self.moduleInstantiation = Group( Group(identifier).setResultsName("moduleName") +
+        self.moduleInstantiation = Group( Group(Optional(attributes)).setResultsName("attributes") +
+                                          Group(identifier).setResultsName("moduleName") +
                                           Group(Optional( parameterValueAssignment )) +
                                           Group(delimitedList( moduleInstance )).setResultsName("moduleInstances") +
                                           Suppress(self.semi)
@@ -888,7 +891,9 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         self.endmodule = Keyword("endmodule").setResultsName("endModule")
 
-        self.module = Group( moduleHdr +
+        self.module = Group( 
+                 Group(Optional(attributes)).setResultsName("attributes") +
+                 moduleHdr +
                  Group( ZeroOrMore( self.moduleItem ) ).setResultsName("moduleBody") +
                  self.endmodule +
                  Group(Optional(":" + identifier)) ).setName("module").setResultsName("module")

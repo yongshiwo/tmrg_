@@ -180,6 +180,15 @@ class TestTmrgOnSingleVerilogFile():
             "verilog/reg_initial_value1.v",
             "verilog/reg_initial_value2.v",
             "verilog/reg_initial_value3.v",
+            "verilog/inline_attribute_instance.v",
+            "verilog/inline_attribute_module_a.v",
+            "verilog/inline_attribute_module_b.v",
+            "verilog/inline_attribute_module_c.v",
+            "verilog/inline_attribute_module_d.v",
+            "verilog/inline_attribute_module_e.v",
+            "verilog/inline_attribute_module_f.v",
+            "verilog/inline_attribute_signal.v",
+            "verilog/inline_attribute_case.v",
             "../examples/slice.v",
             "../examples/clockGating01.v",
             "../examples/comb02.v",
@@ -294,6 +303,9 @@ class TestTmrgOnSingleSystemVerilogFile():
             "systemverilog/reg_initial_value1.sv",
             "systemverilog/reg_initial_value2.sv",
             "systemverilog/reg_initial_value3.sv",
+            "systemverilog/inline_attribute_signal.sv",
+            "systemverilog/inline_attribute_lrm_a.sv",
+            "systemverilog/inline_attribute_lrm_b.sv",
         ]
     )
 
@@ -326,3 +338,24 @@ class TestTmrgOnSingleSystemVerilogFileOnlyIverilog():
       assert_output_streams(capfd)
       assert os.path.isfile(expected_tmr_file)
       syntax_check(expected_tmr_file, cmds=["iverilog -g2012"])
+
+
+class TestTmrgOnSingleSystemVerilogFileOnlyVerible():
+    """This class is to test a SystemVerilog file only using Verible.
+    Some syntaxes are not allowed in iVerilog even if supported by Systeverilog LRM.
+    If this happens, add the files for this list instead of using
+    TestTmrgOnSingleSystemVerilogFile"""
+    @pytest.mark.parametrize(
+        'verilog_file', [
+            "systemverilog/inline_attribute_signal_voter.sv",
+        ]
+    )
+
+    def test_tmrg_on_file(self, tmrg, capfd, verilog_file):
+      syntax_check(file_in_test_dir(verilog_file), cmds=["verible-verilog-syntax"])
+      assert not tmrg([file_in_test_dir(verilog_file)])
+      basename = os.path.basename(verilog_file)
+      expected_tmr_file = basename.replace(".sv", "TMR.sv")
+      assert_output_streams(capfd)
+      assert os.path.isfile(expected_tmr_file)
+      syntax_check(expected_tmr_file, cmds=["verible-verilog-syntax"])

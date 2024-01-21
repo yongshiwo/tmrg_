@@ -534,7 +534,7 @@ class VerilogElaborator():
 
                     if not self.current_module["nets"][netname].dont_touch:
                         res.add(netname)
-                    _extractID(t[1], res=res)
+                    _extractID(t[2], res=res)
 
                 else:
                     for i in range(len(t)):
@@ -1025,7 +1025,6 @@ class VerilogElaborator():
         offset = name.find("@")
         if offset != -1:
             name = name[0:offset]
-
         logging.debug("[%-20s] len:%2d  str:'%s' >" % (name, len(tokens), str(tokens)[:80]))
         if name in self.elaborator:
             self.elaborator[name](tokens)
@@ -1277,7 +1276,7 @@ class VerilogElaborator():
                     continue
 
                 if item.getName() == "module":
-                    moduleHdr = item[0]
+                    moduleHdr = item[1]
                     moduleName = moduleHdr[1]
                     logging.debug("")
                     logging.debug("= "*50)
@@ -1305,7 +1304,7 @@ class VerilogElaborator():
                         for port in moduleHdr.get("ports"):
                             self._elaborate(port)
 
-                    for moduleItem in item[1]:
+                    for moduleItem in item[2]:
                         self._elaborate(moduleItem)
 
                     def pdict(d, i="", title=""):
@@ -1324,7 +1323,7 @@ class VerilogElaborator():
             for module in tokens:
                 if module.getName() != "module":
                     continue
-                moduleHdr = module[0]
+                moduleHdr = module[1]
                 moduleName = moduleHdr[1]
                 auto_inferred = False
 
@@ -1358,7 +1357,7 @@ class VerilogElaborator():
                     for port in moduleHdr.get("ports"):
                         self._elaborate(port)
 
-                for moduleItem in module[1]:
+                for moduleItem in module[2]:
                     self._elaborate(moduleItem)
 
                 if auto_inferred:

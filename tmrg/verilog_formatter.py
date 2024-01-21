@@ -55,7 +55,7 @@ class VerilogFormatter:
         oStr = ""
         spec = []
         dir = str(tokens.get("dir"))
-
+        atributes = self.format(tokens.get("attributes")) if tokens.get("attributes") else ""
         key = "untyped"
         if "typed" in tokens:
             typed = tokens.get("typed")
@@ -89,7 +89,7 @@ class VerilogFormatter:
             for r in port.get("unpacked_ranges"):
                 array += " "+self.format(r)
 
-            oStr.append("%s %s%s%s" % (dir, spec, name, array))
+            oStr.append("%s%s %s%s%s" % (atributes, dir, spec, name, array))
 
         oStr = sep.join(oStr) + end
 
@@ -150,13 +150,15 @@ class VerilogFormatter:
         if label:
             label += " "
 
+        atributes = self.format(tokens.get("attributes")) if tokens.get("attributes") else ""
+
         oStr = ""
         for port in tokens.get("identifiers"):
             unpacked = ""
             for r in port.get("unpacked_ranges"):
                 unpacked += " " + self.format(r)
 
-            oStr += i + "%s%s%s;\n" % (label, port.get("name")[0], unpacked)
+            oStr += i + "%s%s%s%s;\n" % (atributes, label, port.get("name")[0], unpacked)
         return oStr
 
     def _format_netdeclwassign(self, tokens, i="", ending=";\n"):
@@ -179,11 +181,13 @@ class VerilogFormatter:
         if label:
             label += " "
 
+        atributes = self.format(tokens.get("attributes")) if tokens.get("attributes") else ""
+
         oStr = ""
 
         for assignment in tokens.get("assignments"):
             assignment_str = self._format_assignment(assignment)
-            oStr += "%s%s%s" % (label, assignment_str, ending)
+            oStr += "%s%s%s%s%s" % (i, atributes, label, assignment_str, ending)
         return oStr
 
     def _format_realDecl(self, tokens, i=""):
@@ -288,9 +292,10 @@ class VerilogFormatter:
         return oStr
 
     def _format_reg_reference(self, tokens, i=""):
-        oStr = tokens.get("name")[0]
+        attributes = self.format(tokens.get("attributes")) if tokens.get("attributes") else ""
+        oStr = attributes + tokens.get("name")[0]
 
-        for sid in tokens[1]:
+        for sid in tokens[2]:
             oStr += self.format(sid)
 
         return oStr
@@ -485,9 +490,11 @@ class VerilogFormatter:
 
     def _format_moduleInstantiation(self, tokens, i=""):
         ostr = ""
+        attributes = self.format(tokens.get("attributes")) if tokens.get("attributes") else ""
+
         identifier = tokens.get("moduleName")[0]
         if len(tokens) > 2:
-            parameterValueAssignment = self.format(tokens[1], i=i+"\t")
+            parameterValueAssignment = self.format(tokens[2], i=i+"\t")
         else:
             parameterValueAssignment = ""
 
@@ -495,7 +502,7 @@ class VerilogFormatter:
 
         for modIns in modulesList:
             modInsStr = self.format(modIns, i=i+"\t")
-            ostr += "\n%s%s %s%s;\n" % (i, identifier, parameterValueAssignment, modInsStr)
+            ostr += "\n%s%s%s %s%s;\n" % (i, attributes, identifier, parameterValueAssignment, modInsStr)
 
         return ostr
 
@@ -525,10 +532,11 @@ class VerilogFormatter:
         oStr += i + "endfunction\n\n"
         return oStr
 
-    def _format_Module(self, tokens, i=""):
-        header = tokens[0]
+    def _format_module(self, tokens, i=""):
+        atributes = self.format(tokens.get("attributes")) if tokens.get("attributes") else ""
+        header = tokens[1]
         modname = header[1]
-        oStr = "module %s" % modname
+        oStr = atributes + "module %s" % modname
         if "parameterList" in header:
             oStr += " #(\n"
             defs = []
@@ -562,12 +570,12 @@ class VerilogFormatter:
             oStr += "\n)"
         oStr += ";\n"
 
-        moduleBody = tokens[1]
+        moduleBody = tokens[2]
         for moduleItem in moduleBody:
             oStr += self.format(moduleItem)
 
         endmodule_label = ""
-        if len(tokens[3]):
+        if len(tokens[4]):
             endmodule_label = " : %s" % modname
         oStr += "endmodule%s\n\n" % (endmodule_label)
         return oStr
@@ -841,13 +849,20 @@ class VerilogFormatter:
     def _format_attr_spec(self, tokens, i=""):
         return " ".join(tokens)
 
-    def _format_attribute_instance(self, tokens, i=""):
+    def _format_attribute(self, tokens, i=""):
         oStr = tokens[0] + " "
         attr_list = []
         for attr in tokens[1]:
           attr_list.append(self.format(attr))
         oStr += ", ".join(attr_list)
         oStr += " " + tokens[2]
+        return oStr
+
+    def _format_attributes(self, tokens, i=""):
+        oStr = ""
+        for a in tokens:
+            oStr += self.format(a)
+        oStr += " "
         return oStr
 
     def _format_continuousAssign(self, tokens, i=""):
