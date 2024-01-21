@@ -17,17 +17,14 @@
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 import logging
-import traceback
-import pprint
 import os
-import glob
 import logging
-import random
+import sys
 import re
-from optparse import *
-from .tmrg import readFile, TMR
-from .verilog_elaborator import *
-from .toolset import *
+from optparse import OptionParser, OptParseError
+from .tmrg import TMR
+from .verilog_elaborator import readFile, ErrorMessage, LinearExpression
+from .toolset import tmrg_version, epilog, startDocumentation
 
 
 class TBG(TMR):

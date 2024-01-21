@@ -17,24 +17,16 @@
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 import logging
-import traceback
-import pprint
 import os
-import glob
 import logging
-import random
 import re
 import getpass
-import socket
 import time
-import datetime
-import hashlib
-import zipfile
-from optparse import *
-from string import Template
-from .verilog_elaborator import *
-from .toolset import *
-from .tmrg import TMR, makeSureDirExists
+import shutil
+import sys
+from optparse import OptionParser, OptParseError
+from .verilog_elaborator import VerilogElaborator, ErrorMessage
+from .toolset import tmrg_version, epilog, makeSureDirExists, startDocumentation
 
 
 class PLA(VerilogElaborator):

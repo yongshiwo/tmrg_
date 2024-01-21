@@ -16,26 +16,17 @@
 # along with this program; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-from .tmrg import readFile, resultLine, TMR, makeSureDirExists
-from .verilog_elaborator import *
-from .toolset import *
 import logging
-import traceback
-import pprint
 import os
-import glob
 import logging
-import random
 import re
 import getpass
-import socket
 import getpass
-import socket
 import time
-import datetime
-import hashlib
-import zipfile
-from optparse import *
+import sys
+from optparse import OptionParser, OptParseError
+from .verilog_elaborator import VerilogElaborator, ErrorMessage
+from .toolset import tmrg_version, epilog, makeSureDirExists, generateFromTemplate, startDocumentation
 
 
 class SEE(VerilogElaborator):

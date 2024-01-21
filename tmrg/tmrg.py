@@ -18,22 +18,23 @@
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 import traceback
-import pprint
 import os
-import glob
 import filecmp
 import copy
 import time
-import subprocess
 import getpass
 import socket
 import datetime
 import hashlib
 import zipfile
 import logging
-from optparse import *
-from .verilog_elaborator import *
-from .toolset import *
+import sys
+import textwrap
+import shutil
+from optparse import OptionParser, OptionGroup
+from .verilog_elaborator import VerilogElaborator, ErrorMessage, readFile, Signal, Structure
+from pyparsing import ParseResults, alphas, alphanums, Literal, Regex, Suppress, OneOrMore, oneOf, Group, Optional
+from .toolset import tmrg_version, epilog, runCommand, makeSureDirExists, startDocumentation
 
 def mul(l):
     if not l:

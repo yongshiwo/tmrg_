@@ -16,16 +16,12 @@
 # along with this program; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-import glob
 import logging
 import os
-import pprint
-import traceback
-import random
-import re
-from optparse import *
-from .verilog_elaborator import *
-from .tmrg import TMR, readFile
+import sys
+from optparse import OptionParser, OptParseError
+from .tmrg import TMR
+from .verilog_elaborator import readFile, ErrorMessage
 from .toolset import tmrg_version, epilog, startDocumentation
 
 

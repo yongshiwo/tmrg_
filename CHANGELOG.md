@@ -27,6 +27,7 @@ A [template](#[template]) is available at the end with the different sections.
 - Improved reusability and modularity by removing and unifying redundant code
 - Using objects instead of lists to ease code maintanability, readibility and reusability
 - Improved expressions readability
+- Avoid import star syntax
 
 ### Fixed
 - [Issue 6](https://gitlab.cern.ch/tmrg/tmrg/-/issues/6): Reg with initial value is not supported
@@ -40,6 +41,7 @@ A [template](#[template]) is available at the end with the different sections.
 ### Removed
 - Local copies of `pyparsing`.
 - Mention of MIC cluster installation (not as it is not maintained anymore)
+- Prune unnecessary imports
 
 ## [1.0.0]
 ### Added
