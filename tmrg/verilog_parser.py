@@ -765,10 +765,10 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         self.moduleOrGenerateItem = Forward()
         generate_module_named_block = Group(Suppress("begin") +
-                                            Group(Optional(":" + identifier)) +
-                                            ZeroOrMore(self.moduleOrGenerateItem) +
+                                            Optional(":" + Group(identifier).setResultsName("id@begin")) +
+                                            Group(ZeroOrMore(self.moduleOrGenerateItem)).setResultsName("members") +
                                             Suppress("end") +
-                                            Group(Optional(":" + identifier))
+                                            Optional(":" + Group(identifier).setResultsName("id@end"))
                                             ).setResultsName("generate_module_named_block")
 
         self.moduleOrGenerateItemOrNamed = self.moduleOrGenerateItem | generate_module_named_block
