@@ -35,6 +35,7 @@ A [template](#[template]) is available at the end with the different sections.
 - [Issue 82](https://gitlab.cern.ch/tmrg/tmrg/-/issues/82): prevented crash on _is_enum_element
 - [MR 175](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/175): various errors reported by pylint
 - [Issue 86](https://gitlab.cern.ch/tmrg/tmrg/-/issues/86): wrong tmr error signal naming
+- [Issue 88](https://gitlab.cern.ch/tmrg/tmrg/-/issues/88): end label now correctly placed
 
 ### Deprecated
 - [MR 179](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/179): psyco support
