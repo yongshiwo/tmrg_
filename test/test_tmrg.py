@@ -88,6 +88,25 @@ def test_tmrg_generate_bug_report(tmrg, capfd):
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Creating zip archive with bug report"])
     # FIXME: check if archive exists
 
+class TestTmrgOnSingleVerilogFileVsGolden():
+    @pytest.mark.parametrize(
+        'verilog_file', [
+            "verilog/tmrerr.v",
+        ]
+    )
+
+    def test_tmrg_on_file(self, tmrg, capfd, verilog_file):
+        syntax_check(file_in_test_dir(verilog_file), cmds=["iverilog"])
+        assert not tmrg([file_in_test_dir(verilog_file),"--no-header","--no-common-definitions"])
+        basename = os.path.basename(verilog_file)
+        tmr_file = basename.replace(".v", "TMR.v")
+        assert_output_streams(capfd)
+        assert os.path.isfile(tmr_file)
+        syntax_check(tmr_file, cmds=["iverilog"],common=True)
+        golden_file = file_in_test_dir(verilog_file.replace("verilog/","verilog/golden/").replace(".v","TMR.v"))
+        assert os.path.isfile(golden_file)
+        equal_check(golden_file,tmr_file)
+
 class TestTmrgOnSingleVerilogFile():
     @pytest.mark.parametrize(
         'verilog_file', [
@@ -190,6 +209,7 @@ class TestTmrgOnSingleVerilogFile():
             "verilog/inline_attribute_signal.v",
             "verilog/inline_attribute_case.v",
             "verilog/label.v",
+            "verilog/tmrerr.v",
             "../examples/slice.v",
             "../examples/clockGating01.v",
             "../examples/comb02.v",
@@ -310,6 +330,7 @@ class TestTmrgOnSingleSystemVerilogFile():
             "systemverilog/label.sv",
             "systemverilog/label1.sv",
             "systemverilog/label2.sv",
+            "systemverilog/tmrerr.sv",
         ]
     )
 
@@ -363,3 +384,24 @@ class TestTmrgOnSingleSystemVerilogFileOnlyVerible():
       assert_output_streams(capfd)
       assert os.path.isfile(expected_tmr_file)
       syntax_check(expected_tmr_file, cmds=["verible-verilog-syntax"])
+
+
+class TestTmrgOnSingleSystemverilogFileVsGolden():
+    @pytest.mark.parametrize(
+        'verilog_file', [
+            "systemverilog/tmrerr.sv",
+            "systemverilog/tmrerr1.sv",
+        ]
+    )
+
+    def test_tmrg_on_file(self, tmrg, capfd, verilog_file):
+        syntax_check(file_in_test_dir(verilog_file), cmds=["iverilog -g2012","verible-verilog-syntax"])
+        assert not tmrg([file_in_test_dir(verilog_file),"--no-header","--no-common-definitions"])
+        basename = os.path.basename(verilog_file)
+        tmr_file = basename.replace(".sv", "TMR.sv")
+        assert_output_streams(capfd)
+        assert os.path.isfile(tmr_file)
+        syntax_check(tmr_file, cmds=["iverilog -g2012","verible-verilog-syntax"],common=True)
+        golden_file = file_in_test_dir(verilog_file.replace("verilog/","verilog/golden/").replace(".sv","TMR.sv"))
+        assert os.path.isfile(golden_file)
+        equal_check(golden_file,tmr_file)
