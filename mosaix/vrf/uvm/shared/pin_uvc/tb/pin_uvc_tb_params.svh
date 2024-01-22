@@ -1,7 +1,0 @@
-`ifndef _PIN_UVC_TB_PARAMS_SVH
-`define _PIN_UVC_TB_PARAMS_SVH
-
-`define CLK_PERIOD  10
-`define TIME_BASE_UNIT 1ns
-
-`endif //_PIN_UVC_TB_PARAMS_SVH

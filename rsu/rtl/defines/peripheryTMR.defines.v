@@ -1,1 +1,0 @@
-`define PERIPHERY_MOD_NAME peripheryTMR

@@ -1,0 +1,1531 @@
+#!/usr/bin/env python2
+# -*- coding: utf-8 -*-
+
+# Copyright (c) CERN and the TMRG authors.
+#
+# This program is free software; you can redistribute it and/or
+# modify it under the terms of the GNU General Public License
+# as published by the Free Software Foundation; either version 2
+# of the License, or (at your option) any later version.
+
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+
+# You should have received a copy of the GNU General Public License
+# along with this program; if not, write to the Free Software
+# Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+
+import logging
+import traceback
+import os
+import glob
+import logging
+import copy
+import shutil
+import time
+import pickle
+import ast
+import sys
+import operator as op
+try:
+    import ConfigParser as cp
+except:
+    import configparser as cp
+from .verilog_parser import VerilogParser
+from .verilog_formatter import VerilogFormatter
+from .prettytable import PrettyTable
+from pyparsing import ParseResults, Literal, ParseException
+
+def pickle_deepcopy(self):
+    return pickle.loads(pickle.dumps(self))
+
+ParseResults.deepcopy = pickle_deepcopy
+
+class LinearExpression:
+    def __init__(self, value):
+        self.to_add = 0
+        self.is_int = True
+
+        if value == "" or value is None:
+            self.value = 0
+            return
+
+        try:
+            value_int = int(value)
+        except (TypeError, ValueError):
+            try:
+                self.value = self.reduce(value)
+            except (TypeError, SyntaxError):
+                try:
+                    self.value = str(value)
+                except TypeError:
+                    raise TypeError("Unable to convert value of type `%s` to string")
+
+                self.is_int = False
+        else:
+            self.value = value_int
+
+    def __str__(self):
+        if self.is_int:
+            return str(self.value)
+
+        if self.to_add != 0:
+            return "(%s %s %d)" % (self.value, "+" if self.to_add > 0 else "-", abs(self.to_add))
+
+        # Only alpha, can safely return without parentheses
+        if self.value.isalpha():
+            return self.value
+
+        if self.value[0] == "(" and self.value[-1] == ")" and self.value.count("(", 1, -1) == self.value.count(")", 1, -1):
+            return self.value[1:-1]
+
+        return "(" + self.value + ")"
+
+    def __repr__(self):
+        return str(self)
+
+    def __int__(self):
+        if self.is_int:
+            return self.value
+        else:
+            raise TypeError("Unable to convert `%s` to int!" % self.value)
+
+    def reduce(self, value):
+        # supported operators
+        operators = {ast.Add: op.add, ast.Sub: op.sub, ast.Mult: op.mul,
+                ast.Div: op.truediv, ast.Pow: op.pow, ast.BitXor: op.xor,
+                ast.USub: op.neg}
+
+        def eval_(node):
+            if isinstance(node, ast.Num): # <number>
+                return node.n
+            elif isinstance(node, ast.BinOp): # <left> <operator> <right>
+                return operators[type(node.op)](eval_(node.left), eval_(node.right))
+            elif isinstance(node, ast.UnaryOp): # <operator> <operand> e.g., -1
+                return operators[type(node.op)](eval_(node.operand))
+            else:
+                raise TypeError(node)
+
+        return eval_(ast.parse(value, mode='eval').body)
+
+    def __iadd__(self, other):
+        if not isinstance(other, LinearExpression):
+            other = LinearExpression(other)
+
+        if self.is_int and other.is_int:
+            self.value += other.value
+            return self
+
+        if self.is_int:
+            self.to_add = other.to_add + self.value
+            self.value = other.value
+            self.is_int = False
+            return self
+
+        if other.is_int:
+            self.to_add += other.value
+            return self
+
+        self.value += " + " + other.value
+        self.to_add += other.to_add
+        return self
+
+    def __add__(self, other):
+        copy = LinearExpression(self.value)
+        copy.to_add = self.to_add
+        copy += other
+        return copy
+
+    def __radd__(self, other):
+        return self.__add__(other)
+
+    def __isub__(self, other):
+        if not isinstance(other, LinearExpression):
+            other = LinearExpression(other)
+
+        if self.is_int and other.is_int:
+            self.value -= other.value
+            return self
+
+        if self.is_int:
+            self.to_add = other.to_add - self.value
+            self.value = other.value
+            self.is_int = False
+            return self
+
+        if other.is_int:
+            self.to_add -= other.value
+            return self
+
+        self.value += " - " + other.value
+        self.to_add += other.to_add
+        return self
+
+    def __sub__(self, other):
+        copy = LinearExpression(self.value)
+        copy.to_add = self.to_add
+        copy -= other
+        return copy
+
+    def __rsub__(self, other):
+        return self.__sub__(other)
+
+    def __imul__(self, other):
+        if not isinstance(other, LinearExpression):
+            other = LinearExpression(other)
+
+        if self.is_int:
+            if other.is_int:
+                self.value *= other.value
+                return self
+
+            if self.value == 1:
+                self.value = other.value
+                self.to_add = other.to_add
+                self.is_int = other.is_int
+                return self
+
+        elif other.is_int and other.value == 1:
+            return self
+
+        self.value = "( " + str(self) + " * " + str(other) + " )"
+        self.to_add = 0
+        self.is_int = False
+
+        return self
+
+    def __mul__(self, other):
+        copy = LinearExpression(self.value)
+        copy.to_add = self.to_add
+        copy *= other
+        return copy
+
+    def __rmul__(self, other):
+        return self.__mul__(other)
+
+    def __truediv__(self, other):
+        if not isinstance(other, LinearExpression):
+            other = LinearExpression(other)
+
+        if self.is_int and other.is_int:
+            return LinearExpression( self.value / other.value )
+
+        return LinearExpression( "( " + str(self) + " / " + str(other) + " )" )
+
+    def __floordiv__(self, other):
+        return self.__truediv__(other)
+
+    def __pow__(self, other):
+        if not isinstance(other, LinearExpression):
+            other = LinearExpression(other)
+
+        if self.is_int and other.is_int:
+            return LinearExpression( self.value ** other.value )
+
+        return LinearExpression( "( " + str(self) + " ** " + str(other) + " )" )
+
+    def __abs__(self):
+        if self.is_int:
+            return LinearExpression( abs(self.value) )
+
+        self_str = str(self)
+
+        return LinearExpression( "( (" + self_str + ">0) ? " + self_str + " : -" + self_str + " )" )
+
+    def __le__(self, other):
+        if not isinstance(other, LinearExpression):
+            other = LinearExpression(other)
+
+        if self.is_int and other.is_int:
+            return self.value <= other.value
+
+        raise ErrorMessage("Cannot compare non-integer types.")
+
+    def __lt__(self, other):
+        if not isinstance(other, LinearExpression):
+            other = LinearExpression(other)
+
+        if self.is_int and other.is_int:
+            return self.value < other.value
+
+        raise ErrorMessage("Cannot compare non-integer types.")
+
+    def __eq__(self, other):
+        if not isinstance(other, LinearExpression):
+            other = LinearExpression(other)
+
+        eq_value = self.value == other.value
+
+        if self.is_int and other.is_int:
+            return eq_value
+
+        return eq_value and (self.to_add == other.to_add)
+
+    def __ne__(self, other):
+        if not isinstance(other, LinearExpression):
+            other = LinearExpression(other)
+
+        ne_value = self.value != other.value
+
+        if self.is_int and other.is_int:
+            return ne_value
+
+        return ne_value or (self.to_add != other.to_add)
+
+    def __ge__(self, other):
+        if not isinstance(other, LinearExpression):
+            other = LinearExpression(other)
+
+        if self.is_int and other.is_int:
+            return self.value >= other.value
+
+        raise ErrorMessage("Cannot compare non-integer types.")
+
+    def __gt__(self, other):
+        if not isinstance(other, LinearExpression):
+            other = LinearExpression(other)
+
+        if self.is_int and other.is_int:
+            return self.value > other.value
+
+        raise ErrorMessage("Cannot compare non-integer types.")
+
+class Range:
+    OPERATORS = [":", "-:", "+:"]
+
+    def __init__(self):
+        self.left = LinearExpression(0)
+        self.right = LinearExpression(0)
+        self.operator = ":"
+
+    def size(self):
+        if self.operator != ":":
+            return self.right + 1
+
+        return abs(self.left - self.right) + 1
+
+    def __str__(self):
+        if self.left == 0 and self.right == 0:
+            return ""
+
+        return "[" + str(self.left) + " " + self.operator + " " + str(self.right) + "]"
+
+class Parameter:
+    def __init__(self, base_signal=None):
+        self.param_type = None
+        self.value = None
+
+        if base_signal:
+            if not isinstance(base_signal, Signal):
+                raise Exception("Base signal provided is not of `Signal` type!")
+
+            self.modifiers = base_signal.modifiers
+            self.data_type = base_signal.data_type
+            self.packed = base_signal.packed
+        else:
+            self.modifiers = ""
+            self.data_type = None
+            self.packed = []
+class Signal:
+    """Class holding properties for a signal
+
+    Attributes:
+        packed     : Packed array information. List of `Range` objects.
+        unpacked   : Unpacked array information. List of `Range` objects.
+        data_type  : Data type (i.e. int, logic, time, etc or custom defined types). String.
+        net_type   : Net type (i.e. wire, wor, tri0, etc). String.
+        modifiers : Modifier keywords (i.e. signed, scalared, vectored, etc.). String.
+        dont_touch : `True` if the signal is not to be touched, `None` if attribute is to be inherited. Boolean.
+        triplicate : `True` if the signal is to be triplicated, `None` if attribute is to be inherited. Boolean.
+        direction  : Port direction if the signal is in the module interface (i.e. input, output, inout). String.
+        type_size  : Size of the Data Type of this signal. LinearExpression.
+    """
+
+    def __init__(self):
+        self.packed = []
+        self.unpacked = []
+        self.data_type = None
+        self.net_type = None
+        self.modifiers = None
+        self.dont_touch = False
+        self.triplicate = None
+        self.direction = ""
+        self.type_size = LinearExpression(1)
+
+    def packed_size(self):
+        res = LinearExpression(1)
+        for i in self.packed:
+            res *= i.size()
+        return res
+
+    def voter_size(self):
+        return self.type_size * self.packed_size()
+
+    def is_custom_type(self):
+        if not self.data_type:
+            return False
+
+        return self.data_type not in ["logic", "reg", "bit", "byte", "shortint", "int", "longint", "integer", "string", "time", "real", "shortreal", "realtime"]
+        #return name in self.__get_types()
+
+    def full_type(self):
+        if self.net_type:
+            if self.data_type and self.data_type not in ["reg", "logic"]:
+                if self.modifiers:
+                    return self.net_type + " " + self.data_type + " " + self.modifiers
+                else:
+                    return self.net_type + " " + self.data_type
+            else:
+                if self.modifiers:
+                    return self.net_type + " " + self.modifiers
+                else:
+                    return self.net_type
+        else:
+            if self.data_type:
+                if self.modifiers:
+                    return self.data_type + " " + self.modifiers
+                else:
+                    return self.data_type
+            else:
+                if self.modifiers:
+                    return "wire " + self.modifiers
+                else:
+                    return "wire"
+
+class Instance:
+    def __init__(self):
+        self.module_name = ""
+        self.packed = []
+        self.size = 0
+        self.tmr = None
+        self.dont_touch = None
+
+class Interface:
+    def __init__(self):
+        self.modports = []
+        self.signals = {}
+        self.default_tmr = False
+
+class Structure:
+    def __init__(self):
+        self.fields = []
+        self.size = 0
+
+class Enumeration:
+    def __init__(self):
+        self.fields = []
+        self.size = 32
+
+class ErrorMessage(BaseException):
+    def __init__(self, s):
+        BaseException.__init__(self, s)
+
+def readFile(fname):
+    if os.path.isfile(fname):
+        f = open(fname, "r")
+        body = f.read()
+        f.close()
+        return body
+    else:
+        logging.error("File '%s' does not exists" % fname)
+        return ""
+
+def resultLine(tokens, sep=""):
+    s = ""
+    if isinstance(tokens, ParseResults):
+        for i in tokens:
+            s += resultLine(i)+sep
+    else:
+        s += tokens
+    return s
+
+class VerilogElaborator():
+    NET_TYPES = ["wire", "tri", "tri0", "tri1", "supply0", "supply1", "wand", "wor", "triand", "trior", "trireg"]
+    DATA_TYPES = ["bit", "byte", "shortint", "int", "longint", "reg", "logic", "integer", "time", "shortreal", "real", "realtime"]
+
+    def __init__(self, options, args, cnfgName):
+        self.options = options
+        self.args = args
+        self.vp = VerilogParser()
+        self.statsLogs = []
+        self.statsFilesParsed = 0
+        self.vp.include = options.include
+        self.vp.inc_dir = options.inc_dir
+
+        self.vf = VerilogFormatter()
+        self.libFiles = []
+
+        self.EXT = ('A', 'B', 'C')
+
+        self.files = {}
+        self.libs = {}
+        self.__init_elaborate_callbacks()
+
+        self.trace = True
+
+        self.config = cp.ConfigParser()
+        self.scriptDir = os.path.abspath(os.path.dirname(__file__))
+        logging.debug("Script path : %s" % self.scriptDir)
+
+        # master clonfig file
+        masterCnfg = os.path.join(self.scriptDir, "../etc/%s.cfg" % cnfgName)
+        if os.path.exists(masterCnfg):
+            logging.debug("Loading master config file from %s" % masterCnfg)
+            self.config.read(masterCnfg)
+            if self.options.generateBugReport:
+                fcopy = os.path.join(self.options.bugReportDir, "master.cfg")
+                logging.debug("Coping master config file from '%s' to '%s'" % (masterCnfg, fcopy))
+                shutil.copyfile(masterCnfg, fcopy)
+
+        else:
+            logging.warning("Master config file does not exists at '%s'" % masterCnfg)
+
+        # user config file
+        userCnfg = os.path.expanduser('~/.%s.cfg' % cnfgName)
+        if os.path.exists(userCnfg):
+            logging.debug("Loading user config file from %s" % userCnfg)
+            self.config.read(userCnfg)
+            if self.options.generateBugReport:
+                fcopy = os.path.join(self.options.bugReportDir, "user.cfg")
+                logging.debug("Coping user config file from '%s' to '%s'" % (userCnfg, fcopy))
+                shutil.copyfile(userCnfg, fcopy)
+        else:
+            logging.info("User config file does not exists at '%s'" % userCnfg)
+        self.translate = True
+        self.linesTotal = 0
+
+    def __init_elaborate_callbacks(self):
+        # scan class looking for elaborator functions
+        self.elaborator = {}
+        for member in dir(self):
+            if member.find("_elaborate_") == 0:
+                token = member[len("_elaborate_"):].lower()
+                self.elaborator[token] = getattr(self, member)
+                logging.debug("Found elaborator for %s" % token)
+
+    def getLeftRightHandSide(self, t, res=None):
+        def _extractID(t, res=None):
+            if res == None:
+                res = set()
+            if isinstance(t, ParseResults):
+                if t.getName() == "reg_reference":
+                    fullname = t.get("name")[0]
+                    netname, netfields = self.split_name(fullname)
+
+                    if not netname in self.current_module["nets"]:
+                        if netname[0] == '`':
+                            logging.debug("%s is a macro. Leaving it untouched." % fullname)
+
+                        elif fullname in self.current_module["params"]:
+                            logging.debug("%s is a parameter. Leaving it untouched." % fullname)
+
+                        elif self._is_enum_element(fullname):
+                            logging.debug("%s is an enumeration element. Leaving it untouched." % fullname)
+
+                        elif netname in self.current_module["instances"]:
+                            logging.debug("%s is an instance name. Assuming %s is a hierarchical reference. Leaving it untouched." % (netname, fullname))
+
+                        else:
+                            logging.info("%s cannot be recognized as neither macro, parameter, enumeration element, nor hierarchical reference. Leaving it untouched." % fullname)
+
+                        return res
+
+                    if not self.current_module["nets"][netname].dont_touch:
+                        res.add(netname)
+                    _extractID(t[2], res=res)
+
+                else:
+                    for i in range(len(t)):
+                        res = _extractID(t[i], res=res)
+            return res
+
+        # Initialize if needed
+        if res == None:
+            res = {"left": set(), "right": set()}
+
+        # Return empty results if not a ParseResults instance
+        if not isinstance(t, ParseResults):
+            return res
+
+        # Return empty results if there are no tokens
+        if len(t) == 0:
+            return res
+
+        name = str(t.getName()).lower()
+
+        # Assignments
+        if name in ("assignment", "nbassignment"):
+            lvalue = t.get("lvalue")[0]
+            if lvalue.getName() == "reg_reference":
+                res["left"].add(lvalue.get("name")[0])
+                res["right"].update(_extractID(t.get("expr@rvalue")))
+            else:
+                logging.error("Unsupported syntax : %s on left hand side of the assignment." % lvalue.getName())
+                logging.error("Output may be incorrect.")
+
+        # Register declaration
+        elif name in ("netdecl"):
+            for tt in t.get("identifiers"):
+                res["left"].add(tt.get("name")[0])
+
+        # Register declaration w/ assignment
+        elif name in ("netdeclwassign"):
+            for tt in t.get("assignments"):
+                lvalue = tt.get("lvalue")[0]
+                if lvalue.getName() == "reg_reference":
+                    res["left"].add(lvalue.get("name")[0])
+                    res["right"].update(_extractID(tt.get("expr@rvalue")))
+
+        # Register reference
+        elif name == "reg_reference":
+            if t.get("name")[0] in self.current_module["nets"]:
+                res["right"].add(t.get("name")[0])
+                res = self.getLeftRightHandSide(t.get("range_or_field"), res=res)
+            else:
+                pass
+
+        # All else
+        else:
+            for i in range(len(t)):
+                res = self.getLeftRightHandSide(t[i], res=res)
+
+        return res
+
+    def __enumdecl(self, tokens):
+        fields = tokens.get("fields")
+        res = Enumeration()
+
+        # Size
+        res.size = LinearExpression(1)
+        _type = tokens.get("type")
+
+        packed_ranges = self.__elaborate_ranges(_type.get("packed_ranges"))
+        for prange in packed_ranges:
+            res.size *= prange.size()
+
+        for field in fields:
+            res.fields.append(field.get("name")[0])
+
+        return res
+
+    def __interfacedecl(self, tokens):
+        elems = tokens.get("elems")
+
+        res = Interface()
+        for elem in elems:
+            if elem.getName() == "signal":
+                elem = elem.get("netDecl")
+                base_sig = self.__elaborate_signal_declaration(elem)
+
+                for reg in elem.get("identifiers"):
+                    sig = copy.deepcopy(base_sig)
+                    sig.unpacked = self.__elaborate_ranges(reg.get("unpacked_ranges"))
+
+                    res.signals[reg.get("name")[0]] = sig
+
+            elif elem.getName() == "modport":
+                res.modports.append(elem.get("name")[0])
+
+            elif elem.getName() == "directive_default":
+                res.default_tmr = elem[0].lower() == 'triplicate'
+
+            elif elem.getName() == "directive_triplicate":
+                for net in elem:
+                    if net not in res.signals:
+                        continue
+
+                    res.signals[net].triplicate = True
+
+            elif elem.getName() == "directive_do_not_triplicate":
+                for net in elem:
+                    if net not in res.signals:
+                        continue
+
+                    res.signals[net].triplicate = False
+
+            else:
+                raise ErrorMessage("Found unsupported `%s` in interface declaration." % elem.getName())
+
+        return res
+
+    def __elaborate_signal_declaration(self, tokens):
+        sig = Signal()
+
+        sig.modifiers = tokens.get("modifiers") or None
+        sig.packed = self.__elaborate_ranges(tokens.get("packed_ranges"))
+
+        if "net_type" in tokens:
+            sig.net_type = tokens.get("net_type")[0]
+
+        if "standard_type" in tokens:
+            sig.data_type = tokens.get("standard_type")[0]
+        elif "custom_type" in tokens:
+            sig.data_type = tokens.get("custom_type")[0]
+
+            _types = self.__get_types()
+            if sig.data_type not in _types:
+                raise ErrorMessage("Unknown net type `%s`. Available types: `%s`. Cannot proceed!" % (sig.data_type, ", ".join(sorted(list(_types.keys())))))
+
+            sig.type_size = _types[sig.data_type].size
+
+        return sig
+
+    def __structdecl(self, tokens):
+        fields = tokens.get("fields")
+
+        res = Structure()
+
+        res.fields = {}
+        res.size = LinearExpression(0)
+        for field in fields:
+            sig = self.__elaborate_signal_declaration(field)
+
+            for reg in field.get("identifiers"):
+                name = reg.get("name")[0]
+                sig.unpacked = self.__elaborate_ranges(reg.get("unpacked_ranges"))
+
+                res.fields[name] = sig
+                res.size += sig.voter_size()
+
+        return res
+
+    def _elaborate_standalonedelay(self, tokens):
+        self._elaborate_delaySpec(tokens)
+
+    def _elaborate_delaySpec(self, tokens):
+        tocheck = []
+        if "alphanum" in tokens[1]:
+            if tokens[1].get("alphanum").startswith("`"):
+                return
+
+            tocheck.append(tokens[1].get("alphanum"))
+        elif "expr" in tokens[1]:
+            res = self.getLeftRightHandSide(tokens[1])
+            tocheck = res["right"]
+        else:
+            return
+
+        for symbol in tocheck:
+            if symbol in self.current_module["params"]:
+                continue
+
+            if symbol in self.current_module["nets"]:
+                if not symbol in self.current_module["constraints"]:
+                    logging.warning("Variable %s is in a delay expression. Marking it as do_not_triplicate." % symbol)
+                    self.current_module["constraints"][symbol] = False
+                elif self.current_module["constraints"][symbol]:
+                    logging.warning("Variable %s is in a delay expression, but is to be triplicated! This is not supported." % symbol)
+            else:
+                logging.warning("Delay expression %s references unknown symbol %s." % (tokens[1], symbol))
+
+    def _elaborate_enumdecl(self, tokens):
+        self.current_module["types"][tokens.get("id")[0]] = self.__enumdecl(tokens)
+
+    def _elaborate_structdecl(self, tokens):
+        self.current_module["types"][tokens.get("id")[0]] = self.__structdecl(tokens)
+
+    def __get_types(self, name=None):
+        _types = None
+        if hasattr(self, "current_module"):
+            _types = self.current_module["types"]
+        else:
+            _types = self.types
+
+        return _types
+
+    def __is_custom_type(self, name):
+        return name in self.__get_types()
+
+    def _elaborate_netdecl(self, tokens):
+        sig = self.__elaborate_signal_declaration(tokens)
+
+        for identifier in tokens.get("identifiers"):
+            name = identifier.get("name")[0]
+            sig.unpacked = self.__elaborate_ranges(identifier.get("unpacked_ranges"))
+            sig.dont_touch = False
+
+            # Is redefinition?
+            if name in self.current_module["nets"]:
+                logging.debug("Detected redefinition of net: %s" % name)
+                logging.debug("Please note that TMRG doesn't distinguish redefinitions in `ifdef constructs, nor treats inline net assignments as different namespaces. Thus, this might be legal.")
+                continue
+
+            # Is enum element?
+            enum_name = self._is_enum_element(name)
+            if enum_name:
+                logging.error("Symbol %s is already an element of enumeration %s." % (name, enum_name))
+
+            # Phew! We can add it safely to the list of nets
+            self.current_module["nets"][name] = sig
+
+    def _elaborate_moduleinstantiation(self, tokens):
+        identifier = tokens.get("moduleName")[0]
+        instances = [i[0][0] for i in tokens.get("moduleInstances")]
+        _range = ""
+        _len = "1"
+
+        for inst in instances:
+            i = Instance()
+            i.module_name = identifier
+            i.packed = _range
+            self.current_module["instances"][inst] = i
+
+    def _elaborate_reg_reference(self, tokens):
+        # Check for errors
+        netname = tokens.get("name")[0]
+        if netname not in self.current_module["nets"]:
+            return
+
+        field_parsed = False
+        for field in tokens.get("range_or_field"):
+            # We're only checking that fields exist here
+            if field.getName() != "field":
+                continue
+
+            if field_parsed:
+                raise ErrorMessage("Nested fields are not supported yet.")
+
+            field_parsed = True
+
+            _type = self.current_module["nets"][netname]["type"]
+            if _type not in self.current_module["types"] or not isinstance(self.current_module["types"][_type], Structure):
+                raise ErrorMessage("Trying to access field %s of %s, which is not a struct" % (field, netname))
+
+            fields = self.current_module["types"][_type].fields
+
+            if field not in fields:
+                raise ErrorMessage("Field %s is not a field of struct %s. Available fields are: %s" % (field, netname, fields))
+
+    def _elaborate_always(self, tokens):
+        for t in tokens[1:]:
+            self._elaborate(t)
+
+    def __elaborate_ranges(self, tokens):
+        ranges = []
+
+        if not tokens:
+            return []
+
+        for r in tokens:
+            if r.getName() == "range":
+                range = Range()
+                range.operator  = r.get("dir")[0] ;# First character out of ": -: +:" is ": - +"
+                range.left = LinearExpression(self.vf.format(r.get("expr@from")))
+                range.right   = LinearExpression(self.vf.format(r.get("expr@to")))
+
+                ranges.append(range)
+            elif r.getName() == "size":
+                _len = LinearExpression(self.vf.format(r[0]))
+
+                range = Range()
+                range.left = 0
+                range.right = _len - 1
+                range.operator = ":"
+
+                ranges.append(range)
+
+            else:
+                raise ErrorMessage("Unknown range type: %s" % r.getName())
+
+        return ranges
+
+    def __elaborate_generic_port(self, tokens):
+        key = "typed" if "typed" in tokens else "untyped"
+
+        sig_base = self.__elaborate_signal_declaration(tokens.get(key))
+        sig_base.direction = tokens.get("dir") or None
+
+        identifiers = tokens.get(key).get("identifiers")
+
+        for identifier in identifiers:
+            name = identifier.get("name")[0]
+            sig = copy.deepcopy(sig_base)
+            sig.unpacked = self.__elaborate_ranges(identifier.get("unpacked_ranges"))
+
+            self.lastANSIPort = sig
+
+            if not name in self.current_module["io"]:
+                self.current_module["io"][name] = sig
+
+            if not name in self.current_module["nets"]:
+                self.current_module["nets"][name] = sig
+                logging.debug("generic_port: Adding net %s: %s" % (name, self.current_module["nets"][name]))
+
+    def _elaborate_porthdr(self, tokens):
+        if self.current_module["portMode"] == "non-ANSI":
+            self.current_module["portMode"] = "ANSI"
+            logging.info("Port mode : ANSI")
+
+        self.__elaborate_generic_port(tokens)
+
+    def _elaborate_portbody(self, tokens):
+        self.__elaborate_generic_port(tokens)
+
+    def _elaborate_portnotansi(self, tokens):
+        if not self.current_module["portMode"] == "ANSI":
+            return
+
+        # Net declaration is only performed when ports are in ANSI mode.
+        # Otherwise they are declared later in the module mody.
+
+        name = tokens.get("identifier").get("name")[0]
+
+        if not name in self.current_module["nets"]:
+            self.current_module["io"][name] = copy.deepcopy(self.lastANSIPort["io"])
+
+        if not name in self.current_module["nets"]:
+            self.current_module["nets"][name] = copy.deepcopy(self.lastANSIPort["net"])
+            logging.debug("port: Adding net: %s" % self.current_module["nets"][name])
+
+    def _elaborate_portnotansilist(self, tokens):
+        if not self.current_module["portMode"] == "ANSI":
+            return
+
+        for i in tokens:
+            self._elaborate(i)
+
+    def _elaborate_localparamdecl(self, tokens, param_type="localparam"):
+        base_sig = self.__elaborate_signal_declaration(tokens)
+
+        for param in tokens.get("params"):
+            p = Parameter(base_sig)
+            p.param_type = param_type
+            p.value = self.vf.format(param.get("expr@value"))
+
+            self.current_module["params"][param.get("name")[0]] = p
+
+    def _elaborate_paramdecl(self, tokens):
+        self._elaborate_localparamdecl(tokens, "param")
+
+    def __get_enum_elements(self):
+        flattened = []
+
+        [flattened.extend(i) for i in self.__get_types() if isinstance(i, Enumeration)]
+        return flattened
+
+    def _is_enum_element(self, name):
+        _types = self.__get_types()
+
+        for t in _types:
+            if not isinstance(_types[t], Enumeration):
+                continue
+
+            if name in _types[t].fields:
+                return t
+
+        return False
+
+    def _elaborate_netDeclWAssign(self, tokens):
+        sig_base = self.__elaborate_signal_declaration(tokens)
+
+        for assignment in tokens.get("assignments"):
+            name = self.vf.format(assignment.get("lvalue")[0])
+            sig = copy.deepcopy(sig_base)
+
+            # Is redefinition?
+            if name in self.current_module["nets"]:
+                logging.debug("Detected redefinition of net: %s" % name)
+                logging.debug("Please note that TMRG doesn't distinguish redefinitions in `ifdef constructs, nor treats inline net assignments as different namespaces. Thus, this might be legal.")
+                continue
+
+            # Is enum element?
+            enum_name = self._is_enum_element(name)
+            if enum_name:
+                logging.error("Symbol %s is already an element of enumeration %s." % (name, enum_name))
+
+            # Are we doing an illegal unpacked array assignment?
+            unpacked = []
+            if assignment.get("lvalue")[0].getName() == "reg_reference":
+                range_or_field = assignment.get("lvalue")[0].get("range_or_field")
+                if range_or_field:
+                    logging.warning("Unpacked net declaration with assignment is not SV-compliant. TMR will still work but non-triplicated simulations may not.")
+
+            # Is this a fanin net?
+            sig.dont_touch = False
+            ids = self.getLeftRightHandSide(assignment)
+            if len(ids["right"]) == 1:
+                idRight = ids["right"].pop()
+                for ex in self.EXT:
+                    if name == idRight+ex:
+                        logging.debug("Net %s is a fanin of %s. Marking it as don't touch." % (name, idRight))
+                        sig.dont_touch = True
+                        break
+
+            # Phew! All is well. Continue!
+            self.current_module["nets"][name] = sig
+
+    def _elaborate_directive_default(self, tokens):
+        tmr = False
+        if tokens[0].lower() == 'triplicate':
+            tmr = True
+        self.current_module["constraints"]["default"] = tmr
+
+    def _elaborate_directive_do_not_triplicate(self, tokens):
+        for net in tokens:
+            self.current_module["constraints"][net] = False
+
+    def _elaborate_directive_triplicate(self, tokens):
+        for net in tokens:
+            self.current_module["constraints"][net] = True
+
+    def _elaborate_directive_do_not_touch(self, tokens):
+        if len(tokens) == 0:
+            self.current_module["constraints"]["dnt"] = True
+        else:
+            self.current_module["constraints"]["dntinst"] = tokens
+
+    def _elaborate_directive_slicing(self, tokens):
+        self.current_module["constraints"]["slicing"] = True
+
+    def _elaborate_directive_translate(self, tokens):
+        # this function is not really used now, this happens at the preprocesor stage
+        if tokens[0].lower() == "off":
+            self.translate = False
+        elif tokens[0].lower() == "on":
+            self.translate = True
+        else:
+            logging.error("Unknown parameter for tmrg translate directive '%s'" % tokens[0])
+
+    def _elaborate_directive_tmr_error(self, tokens):
+        en = False
+        if tokens[0].lower() in ('true', 'enable'):
+            en = True
+        self.current_module["constraints"]["tmr_error"] = en
+
+    def _elaborate_directive_tmr_error_exclude(self, tokens):
+        if not "tmr_error_exclude" in self.current_module["constraints"]:
+            self.current_module["constraints"]["tmr_error_exclude"] = []
+        self.current_module["constraints"]["tmr_error_exclude"].append(tokens[0])
+
+    def _elaborate_directive_seu_set(self, tokens):
+        self.current_module["constraints"]["seu_set"] = tokens[0]
+
+    def _elaborate_directive_seu_reset(self, tokens):
+        self.current_module["constraints"]["seu_reset"] = tokens[0]
+
+    def _elaborate_directive_majority_voter_cell(self, tokens):
+        self.current_module["constraints"]["majority_voter_cell"] = tokens[0]
+
+    def _elaborate_directive_fanout_cell(self, tokens):
+        self.current_module["constraints"]["fanout_cell"] = tokens[0]
+
+    def _elaborate(self, tokens):
+        """ Elaborates tokens
+        :param tokens: tokens to be parsed
+        :return:
+        """
+        if not isinstance(tokens, ParseResults):
+            if not isinstance(tokens, str):
+                logging.debug("Unable to elaborate tokens of type %s: %s" % (str(type(tokens)), tokens))
+            return
+
+        name = str(tokens.getName()).lower()
+        offset = name.find("@")
+        if offset != -1:
+            name = name[0:offset]
+        logging.debug("[%-20s] len:%2d  str:'%s' >" % (name, len(tokens), str(tokens)[:80]))
+        if name in self.elaborator:
+            self.elaborator[name](tokens)
+        else:
+            logging.debug("No elaborator for %s" % name)
+            if len(tokens):
+                for t in tokens:
+                    self._elaborate(t)
+
+    def exc(self):
+        exc_type, exc_value, exc_traceback = sys.exc_info()
+        logging.error("")
+        logging.error("TMR exception:")
+        for l in traceback.format_exception(exc_type, exc_value,
+                                            exc_traceback):
+            for ll in l.split("\n"):
+                logging.error(ll)
+        logging.error(ll)
+
+    def lineCount(self, fname):
+        f = open(fname)
+        lines = 0
+        buf_size = 1024 * 1024
+        read_f = f.read  # loop optimization
+
+        buf = read_f(buf_size)
+        while buf:
+            lines += buf.count('\n')
+            buf = read_f(buf_size)
+        return lines
+
+    def addFile(self, fname):
+        if self.options.generateBugReport:
+            bn = os.path.basename(fname)
+            fcopy = os.path.join(self.options.bugReportDir, bn)
+            logging.debug("Copying source file from '%s' to '%s'" % (fname, fcopy))
+            shutil.copyfile(fname, fcopy)
+        tokens = self.vp.parseFile(fname)
+        if self.options.stats:
+            lines = self.lineCount(fname)
+            self.statsLogs.append("File '%s' has %d lines " % (fname, lines))
+            self.statsFilesParsed += 1
+            self.linesTotal += lines
+        self.files[fname] = tokens
+
+    def addLibFile(self, fname):
+        if self.options.generateBugReport:
+            bn = os.path.basename(fname)
+            fcopy = os.path.join(self.options.bugReportDir, bn)
+            logging.debug("Copying library file from '%s' to '%s'" % (fname, fcopy))
+            shutil.copyfile(fname, fcopy)
+        tokens = self.vp.parseFile(fname)
+        if self.options.stats:
+            lines = self.lineCount(fname)
+            self.statsLogs.append("File '%s' has %d lines " % (fname, lines))
+            self.linesTotal += lines
+            self.statsFilesParsed += 1
+        self.libs[fname] = tokens
+
+    def __getLenStr(self, toks):
+        if not toks or len(toks) < 2:
+            return "1"
+
+        _from = LinearExpression(self.vf.format(toks[-2]))
+        _to   = LinearExpression(self.vf.format(toks[-1]))
+
+        return abs(_from - _to) + 1
+
+    def __getFromStr(self, toks):
+        fromStr = ""
+        if len(toks) < 2:
+            return fromStr
+        fromStr = "%s" % (self.vf.format(toks[-2]))
+        try:
+            fromInt = eval(fromStr)
+            fromStr = "%d" % fromInt
+        except:
+            pass
+        return fromStr
+
+    def __getToStr(self, toks):
+        toStr = ""
+        if len(toks) < 2:
+            return toStr
+        toStr = "%s" % (self.vf.format(toks[-1]))
+        try:
+            toInt = eval(toStr)
+            toStr = "%d" % toInt
+        except:
+            pass
+        return toStr
+
+    def __getArrayLenStr(self, toks):
+        rangeLen = "%s - %s + 1" % (self.vf.format(toks[3]), self.vf.format(toks[1]))
+        try:
+            rangeInt = eval(rangeLen)
+            rangeLen = "%d" % rangeInt
+        except:
+            pass
+        return rangeLen
+
+    def __getArrayFrom(self, toks):
+        return "%s" % (self.vf.format(toks[3]))
+
+    def __getArrayTo(self, toks):
+        return "%s" % (self.vf.format(toks[1]))
+
+    def moduleSummary(self, module):
+        def printDict(d, dname=""):
+            if len(d) == 0:
+                return
+
+            tab = PrettyTable([dname,  "type", "packed range", "unpacked_range", "tmr"])
+            tab.min_width[dname] = 30
+            tab.min_width["type"] = 10
+            tab.min_width["packed range"] = 20
+            tab.min_width["unpacked range"] = 20
+            tab.min_width["modifiers"] = 10
+            tab.min_width["tmr"] = 10
+            tab.align[dname] = "l"  # Left align city names
+
+            for k in d:
+                item = d[k]
+
+                packed_ranges = "N/A"
+                unpacked_ranges = "N/A"
+                type = "N/A"
+                tmr = "N/A"
+
+                if isinstance(d, Signal):
+                    packed_ranges = " ".join([str(i) for i in item.packed])
+                    unpacked_ranges = " ".join([str(i) for i in item.unpacked])
+                    type = item.full_type()
+                    tmr = (str(item.tmr) if item.tmr else "-") + (" (DNT)" if item.dont_touch else "")
+                elif isinstance(d, Instance):
+                    type = item.module_name
+                    tmr = (str(item.tmr) if item.tmr else "-") + (" (DNT)" if item.dont_touch else "")
+
+                tab.add_row([k, type, packed_ranges, unpacked_ranges, tmr])
+            tab.padding_width = 1  # One space between column edges and contents (default)
+            for l in str(tab).split("\n"):
+                logging.info(l)
+
+        logging.info("")
+        logging.info("Module:%s (dnt:%s)" % (module["name"], module["constraints"]["dnt"]))
+        logging.info("Constraints:")
+        for k in module["constraints"]:
+            logging.info("    %s: %s" % (k, module["constraints"][k]))
+        printDict(module["nets"],    "Nets")
+        printDict(module["instances"], "Instantiations")
+        if "params" in module:
+            printDict(module["params"], "Params")
+
+    def parse(self):
+        """ Parse files
+        :return:
+        """
+        def args2files(args):
+            files = []
+            for name in args:
+                if len(name) == 0:
+                    continue
+                if os.path.isfile(name):
+                    files.append(name)
+                elif os.path.isdir(name):
+                    for fname in glob.glob("%s/*.v" % name):
+                        files.append(fname)
+                else:
+                    logging.error("File or directory does not exists '%s'" % name)
+
+            return files
+        parse_start_time = time.time()
+        for fname in args2files(self.args):
+            try:
+                logging.info("Loading file '%s'" % fname)
+                self.addFile(fname)
+            except ParseException as err:
+                logging.error("Error in file '%s' around line '%d'." % (fname, err.lineno))
+                if err.line.find("tmrg ") == 0:
+                    logging.error("")
+                    logging.error("  Wrong tmrg directive")
+                    logging.error("  //%s" % err.line[:-1])
+                    logging.error("")
+                else:
+                    logging.error("")
+                    logging.error(err.line)
+                    logging.error(" "*(err.column-1) + "^")
+                    logging.error(err)
+                for l in traceback.format_exc().split("\n"):
+                    logging.debug(l)
+                raise ErrorMessage("Error during parsing")
+
+        for fname in self.options.libs:
+            self.libFiles.append(fname)
+
+        for fname in self.libFiles:
+            try:
+                logging.info("Loading lib file '%s'" % fname)
+                self.addLibFile(fname)
+            except ParseException as err:
+                logging.error("Error in file '%s' around line '%d'." % (fname, err.lineno))
+                logging.error("")
+                logging.error(err.line)
+                logging.error(" "*(err.column-1) + "^")
+                logging.error(err)
+                for l in traceback.format_exc().split("\n"):
+                    logging.error(l)
+                raise ErrorMessage("Error during parsing")
+        if self.options.stats:
+            parse_time = time.time()-parse_start_time
+            print("-"*80)
+            for line in self.statsLogs:
+                print(line)
+            print("-"*80)
+            print("Total number of files parsed: %d " % self.statsFilesParsed)
+            print("Total number of lines parsed: %d " % self.linesTotal)
+            print("Total parse time: %.3f s " % parse_time)
+            print("-"*80)
+
+    def elaborate(self, allowMissingModules=False):
+        """ Elaborate the design
+        :return:
+        """
+        elaborate_start_time = time.time()
+
+        self.modules = {}
+        self.interfaces = {}
+        self.types = {}
+
+        # elaborate all modules
+        for fname in sorted(self.files):
+            logging.info("")
+            logging.info("Elaborating %s" % (fname))
+            tokens = self.files[fname]
+            for item in tokens:
+                if item.getName() == "interfaceDecl":
+                    name = item.get("id")[0]
+                    self.interfaces[name] = self.__interfacedecl(item)
+                    continue
+
+                if item.getName() == "structDecl":
+                    name = item.get("id")[0]
+                    self.types[name] = self.__structdecl(item)
+                    continue
+
+                if item.getName() == "enumDecl":
+                    name = item.get("id")[0]
+                    self.types[name] = self.__enumdecl(item)
+                    continue
+
+                if item.getName() == "module":
+                    moduleHdr = item[1]
+                    moduleName = moduleHdr[1]
+                    logging.debug("")
+                    logging.debug("= "*50)
+                    logging.info("Module %s (%s)" % (moduleName, fname))
+                    logging.debug("= "*50)
+                    self.current_module = {"instances": {}, "nets": {}, "name": moduleName, "io": {}, "constraints": {"dnt": False},
+                                           "instantiated": 0, "file": fname, "fanouts": {}, "voters": {}, "params": {}, "portMode": "non-ANSI",
+                                           "tmrErrNets": {}, "types" : self.types.copy()}
+
+                    if "parameterList" in moduleHdr:
+                        for param in moduleHdr.get("parameterList"):
+                            base_sig = self.__elaborate_signal_declaration(param)
+
+                            for single_param in param.get("params"):
+                                pname = single_param.get("name")[0]
+                                pval = self.vf.format(single_param.get("expr@value"))
+                                logging.debug("Parameter %s = %s" % (pname, pval))
+
+                                p = Parameter(base_sig)
+                                p.value = pval
+                                p.param_type = "param"
+                                self.current_module["params"][pname] = p
+
+                    if "ports" in moduleHdr:
+                        for port in moduleHdr.get("ports"):
+                            self._elaborate(port)
+
+                    for moduleItem in item[2]:
+                        self._elaborate(moduleItem)
+
+                    def pdict(d, i="", title=""):
+                        for e in d:
+                            if isinstance(d[e], dict):
+                                pdict(d[e], i+"  ", title=e)
+                            else:
+                                pass
+
+                    self.modules[moduleName] = copy.deepcopy(self.current_module)
+
+        for fname in sorted(self.libs):
+            logging.info("")
+            logging.info("Elaborating library %s" % (fname))
+            tokens = self.libs[fname]
+            for module in tokens:
+                if module.getName() != "module":
+                    continue
+                moduleHdr = module[1]
+                moduleName = moduleHdr[1]
+                auto_inferred = False
+
+                if moduleName.endswith("TMR"):
+                    logging.info("Module %s has been already triplicated (%s)" % (moduleName, fname))
+                    moduleName = moduleName[:-len("TMR")]
+                    logging.info("Infering non triplicated version: %s" % moduleName)
+                    auto_inferred = True
+
+                logging.debug("")
+                logging.debug("= "*50)
+                logging.info("Module %s (%s)" % (moduleName, fname))
+                logging.debug("= "*50)
+                self.current_module = {"instances": {}, "nets": {}, "name": moduleName, "io": {}, "constraints": {}, "instantiated": 0, "file": fname, "fanouts": {}, "voters": {}, "lib": fname, "portMode": "non-ANSI", "params": {}, "types" : self.types}
+
+                if "parameterList" in moduleHdr:
+                    for param in moduleHdr.get("parameterList"):
+                        base_sig = self.__elaborate_signal_declaration(param)
+
+                        for single_param in param.get("params"):
+                            pname = single_param.get("name")[0]
+                            pval = self.vf.format(single_param.get("expr@value"))
+                            logging.debug("Parameter %s = %s" % (pname, pval))
+
+                            p = Parameter(base_sig)
+                            p.value = pval
+                            p.param_type = "param"
+                            self.current_module["params"][pname] = p
+
+                if "ports" in moduleHdr:
+                    for port in moduleHdr.get("ports"):
+                        self._elaborate(port)
+
+                for moduleItem in module[2]:
+                    self._elaborate(moduleItem)
+
+                if auto_inferred:
+                    for io in list(self.current_module["io"]):
+                        # look for all pins ending with A,B,C and replace with a single pin
+                        # and set proper constraints
+                        if io.endswith("A"):
+                            port = io[:-1]
+                            bport = io[:-1] + "B"
+                            cport = io[:-1] + "C"
+                            if bport in self.current_module["io"] and cport in self.current_module["io"]:
+                                logging.info("Port %s is triplicated" % (port))
+                                # create new port and net
+                                self.current_module["io"][port] = self.current_module["io"][io]
+                                self.current_module["nets"][port] = self.current_module["nets"][io]
+
+                                # remove triplicated ports and nets
+                                del self.current_module["io"][bport]
+                                del self.current_module["nets"][bport]
+
+                                del self.current_module["io"][cport]
+                                del self.current_module["nets"][cport]
+
+                                del self.current_module["io"][io] # A
+                                del self.current_module["nets"][io]
+
+                                # add constraints
+                                self.current_module["constraints"][port] = True
+
+                if "tmrError" in self.current_module["io"]:
+                    self.current_module["constraints"]["tmr_error"] = True
+                    del self.current_module["io"]["tmrError"]
+
+                self.current_module["constraints"]["dnt"] = True
+                if auto_inferred:
+                    self.current_module["constraints"]["dnt"] = False
+                    self.current_module["constraints"]["default"] = False
+
+                self.modules[moduleName] = copy.deepcopy(self.current_module)
+
+        # display summary
+        if len(self.modules) > 1:
+            logging.info("")
+            logging.info("Modules found %d" % len(self.modules))
+            libDetails = {}
+            for module in sorted(self.modules):
+                if "lib" not in self.modules[module]:
+                    logging.info(" - %s (%s)" % (module, self.modules[module]["file"]))
+                else:
+                    lib = self.modules[module]["lib"]
+                    if not lib in libDetails:
+                        libDetails[lib] = []
+                    libDetails[lib].append(module)
+            for lib in libDetails:
+                s = "Lib %s : " % lib
+                infoed = 0
+                for m in libDetails[lib]:
+                    s += m+" "
+                    if len(s) > 100:
+                        if infoed < 5:
+                            logging.info(s)
+                        else:
+                            logging.debug(s)
+                        s = ""
+                        infoed += 1
+                if infoed < 5:
+                    logging.info(s)
+                else:
+                    logging.debug(s)
+
+        # check if all modules are known
+        logging.info("")
+        logging.info("Checking the design hierarchy")
+        elaborationError = False
+        for module in self.modules:
+            for instName in self.modules[module]["instances"]:
+                instance = self.modules[module]["instances"][instName].module_name
+                if instance in self.modules:
+                    self.modules[instance]["instantiated"] += 1
+                else:
+                    if "dnt" in self.modules[module]["constraints"] and self.modules[module]["constraints"]["dnt"]:
+                        logging.warning("Unknown module instantiation! In module '%s', instance name '%s' instance type '%s'." % (
+                            module, instName, instance))
+                    else:
+                        logging.error("Unknown module instantiation! In module '%s', instance name '%s' instance type '%s'." % (
+                            module, instName, instance))
+                        elaborationError = True
+
+        tops = 0
+        self.topFile = ""
+        self.topModule = ""
+        if len(self.modules) == 0:
+            raise ErrorMessage(
+                "No modules found. Please refer to the documentation using 'tmrg --help' or 'tmrg --doc'")
+
+        for module in self.modules:
+            if "lib" in self.modules[module]:
+                continue
+            if self.modules[module]["instantiated"] == 0:
+                self._printHierarchy(module)
+                self.topModule = module
+                self.topFile = self.modules[module]["file"]
+                tops += 1
+
+        top_module = self.config.get("global", "top_module")
+        if self.options.top_module:
+            top_module = self.options.top_module
+        if top_module:
+            if not top_module in self.modules:
+                logging.error("Specified top module (%s) not found.", self.options.top_module)
+                elaborationError = True
+            else:
+                self.topModule = top_module
+                logging.info("Top module found (%s)!", self.topModule)
+        elif tops != 1:
+            logging.warning("The design has multiple top cells! Output may not be correct!")
+
+        if not allowMissingModules and elaborationError:
+            raise ErrorMessage("Serious error during elaboration.")
+
+        if self.options.stats:
+            elaborate_time = time.time()-elaborate_start_time
+            print("Elaboration time : %.3f s " % elaborate_time)
+            print("-"*80)
+
+    def _printHierarchy(self, topModule):
+        def _printH(module, i="", done=[]):
+            i += "  |"
+            for instName in self.modules[module]["instances"]:
+                inst = self.modules[module]["instances"][instName].module_name
+                if inst in self.modules:
+                    logging.info(i+"- "+instName+":"+inst)
+                    if id(inst) in done:
+                        continue
+                    else:
+                        done.append(id(inst))
+                        _printH(inst, i, done)
+                else:
+                    logging.info(i+"- [!] "+instName+":"+inst)
+
+        logging.info("[%s]" % topModule)
+        done = []
+        _printH(topModule, "", done)
+
+    @staticmethod
+    def split_name(name):
+        if not isinstance(name, str):
+            raise ErrorMessage("%s is not a string!" % name)
+
+        splitted = name.split(".")
+
+        return (splitted[0], ".".join(splitted[1:]) if len(splitted) > 1 else None)
+
+    def showSummary(self):
+        for module in sorted(self.modules):
+            self.moduleSummary(self.modules[module])
+
+    def getAllInstances(self, module, prefix=""):
+        res = []
+        # we want store instances from the bottom of the hierarhy
+        if len(self.modules[module]["instances"]) == 0:
+            res.append((prefix, module))
+        else:
+            # in other case we loop over hierarchy
+            for instId in self.modules[module]["instances"]:
+                inst = self.modules[module]["instances"][instId].module_name
+                if "[" in instId:
+                    instId = "\\"+instId+" "
+                if inst in self.modules:
+                    res += self.getAllInstances(inst, prefix=prefix+"/"+instId)
+        return res

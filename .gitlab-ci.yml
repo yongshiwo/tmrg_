@@ -1,103 +1,83 @@
-variables:
-  EOS_PATH: /eos/project/m/mosaix-doc/www-2
-  SSH_OPTIONS: -o StrictHostKeyChecking=no -o GSSAPIAuthentication=yes -o GSSAPITrustDNS=yes -o GSSAPIDelegateCredentials=yes
-  LXPLUS_HOST: lxplus
-  BRANCH_NAME: $CI_COMMIT_REF_NAME
-  GIT_STRATEGY: clone
-
-# Print machine's information
-before_script:
-- - uname -v
-  - echo ${SHELL}
-  - pwd
-  - ls -ltr
-  - cat /etc/os-release
-  - env
-
-# CI stages
 stages:
-    - pretest
-    - test
+  - test
+  - doc_build
+  - doc_deploy
+  - release
 
-# linting / pre-commit hooks
-lint:
-  image: gitlab-registry.cern.ch/mosaix/mosaix_rtl/lint
-  stage: pretest
-  script:
-  - - ./setup_env.csh --nogui --install_venv
-    - source venv/bin/activate
-    - pre-commit run --all-files --show-diff-on-failure
-    - make -C $MOSAIX_GIT_ROOT/slow_control/scripts/ clean all check_latest
-
-# build documentation
-build_doc:
-  image: gitlab-registry.cern.ch/mosaix/mosaix_rtl/build_doc
-  stage: pretest
-  script:
-  - # Build documentation
-    - mkdir -p build_doc/${BRANCH_NAME}
-    - "sed -i 's@site_url: https://mosaixdocs.docs.cern.ch@site_url: https://mosaixdocs.docs.cern.ch/'\"${BRANCH_NAME}\"'@' mkdocs.yml"
-    - mkdocs build -d build_doc/${BRANCH_NAME}
-    # kinit
-    - echo "${MOSAIX_SERVICE_ACCOUNT_PASSWORD}" | kinit -f mosaix@CERN.CH
-    - klist
-    # copy htaccess for access control
-    - cp docs/htaccess.frontpage build_doc/${BRANCH_NAME}/.htaccess
-    - cp docs/htaccess.design_specs build_doc/${BRANCH_NAME}/specs/.htaccess
-    # upload to eos
-    - rsync -av -e "ssh -K ${SSH_OPTIONS}" build_doc/${BRANCH_NAME} mosaix@${LXPLUS_HOST}:${EOS_PATH}/.
-  artifacts:
-    paths:
-    - build_doc
-    expire_in: 1 hour
-
-#2023-08-17 PedroLeitao : we have dropped support for questa, sticking only with xcelium
-#regression-questa:
-#  stage: test
-#  tags:
-#    - edavmgar02
-#  script:
-#    - mkdir -p logs
-#    - /bin/tcsh setup_env.csh --nogui --install_venv
-#    - source venv/bin/activate
-#    - ./scripts/regression.py -c 6 -s questa --zero-warnings -r physics_data_test
-#  artifacts:
-#    expire_in: 1 week
-#    when: always
-#    paths:
-#      - logs/
-
-# verilog regression using xcelium
-regression-xcelium:
+.regression_template: &regression
   stage: test
-  tags:
-    - edavmgar02
   script:
-    - mkdir -p logs
-    - /bin/tcsh setup_env.csh --nogui --install_venv
+    - source test/create_venv.sh
     - source venv/bin/activate
-    - if [ -z "$LD_LIBRARY_PATH" ]; then export LD_LIBRARY_PATH=""; fi
-    - ./scripts/regression.py -c 2 -s xcelium --zero-warnings -r lec -r rec -r periphery -r rsu -r mosaix -r fifo_collection -r slow_control
+    - python -m pytest -v
   artifacts:
-    expire_in: 1 day
-    when: always
-    paths:
-      - logs/
-  timeout: 1h
+    reports:
+      junit: pytest.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage.xml
 
-# verilog regression using xcelium-uvm
-regression-uvm:
-  stage: test
-  tags:
-    - edavmgar02
+regression_ubuntu18_python2:
+  image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_ubuntu18
+  <<: *regression
+
+regression_ubuntu20_python3:
+  image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_ubuntu20
+  <<: *regression
+
+doc_build_not_master:
+   stage: doc_build
+   image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_doc
+   script:
+        - cd doc
+        - make latexpdf
+        - make html
+   except:
+        - master
+
+doc_build_master:
+   stage: doc_build
+   image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_doc
+   script:
+        - cd doc
+        - make latexpdf
+        - make html
+        - mv build/html/ ../public
+        - mv build/latex/tmrg.pdf ../public
+        - cd ../
+        - ./tmrg/release.py
+        - mv tmrg.tgz public/
+   artifacts:
+     paths:
+       - public
+     expire_in: 1 hour
+   only:
+     - master
+
+deployment:
+  stage: doc_deploy
+  only:
+    - master
+  image: gitlab-registry.cern.ch/ci-tools/ci-web-deployer:latest
   script:
-    - mkdir -p logs
-    - /bin/tcsh setup_env.csh --nogui --install_venv
-    - source venv/bin/activate
-    - ./scripts/regression.py -c 1 -s xcelium --zero-warnings -r uvm
-  artifacts:
-    expire_in: 1 day
-    when: always
-    paths:
-      - logs/
-  timeout: 1h
+  - deploy-eos
+  before_script: []
+  after_script: []
+
+# coverage regexp : ^\[INFO\s+\]\s+\|\s+\TOTAL\s+\d+\s+\d+\s+(\d+\%)
+
+# NOTE: SUPER_SECRET_TOKEN needs to be set as CI variable (**NOT PROTECTED** but **MASKED**)
+release:
+  image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_ubuntu20
+  stage: release
+  when: manual
+  allow_failure: true
+  tags:
+    - docker
+  only:
+    - tags
+  except:
+    variables:
+      - $CI_COMMIT_MESSAGE =~ /\[.*skip[ -]release.*\]/
+  script:
+    - python3 ci_scripts/release/create_release.py --changelog CHANGELOG.md --project_id $CI_PROJECT_ID --private_token $SUPER_SECRET_TOKEN --tag_name $CI_COMMIT_REF_NAME

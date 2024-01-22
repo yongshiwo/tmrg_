@@ -1,21 +1,15 @@
+*~
+a.out
+*.pyc
+*TMR.v
+*TMR.sv
+*TMR.sdc
+.coverage
+.idea
+*.egg-info/
+__pycache__/
+coverage.xml
+htmlcov
+pytest.xml
 venv
-cdslibs
-tools/verible
-verification
-implementation
-slow_control/.work
-slow_control/config
-slow_control/verification
-left_endcap/verification
-pixel_matrices/pixel_matrix_hl_model/config
-stitched_backbone/oa
-mosaix/config/sensor_tile/vrf/AliveTest/
-jgproject/
-build_doc
-logs
-regression
 
-# Verification run.py won't change ever - we think
-*/config/*/vrf/*/run.py.tpl
-*/config/*/tmr-vrf/*/run.py.tpl
-*/config/*/tmr-impl-vrf/*/run.py.tpl
