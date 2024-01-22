@@ -224,35 +224,35 @@ class VerilogFormatter:
         return oStr
 
     def _format_generate_module_named_block(self, tokens, i=""):
-        oStr = i+"begin %s\n" % self.format(tokens[0])
-        for stmt in tokens[1:]:
+        oStr = i + "begin" + (" : " + tokens.get("id@begin")[0] if "id@begin" in tokens else "") + "\n"
+        for stmt in tokens.get("members"):
             oStr += self.format(stmt, i+"\t")
-        oStr += i+"end\n"
+        oStr += i+"end" + (" : " + tokens.get("id@end")[0] if "id@end" in tokens else "") + "\n"
         return oStr
 
     def _format_generate_module_loop_statement(self, tokens, i=""):
         genvar_decl_assignment = self.format(tokens.get("for1")[0]).replace("\n", " ")
         genvar_cond = self.format(tokens.get("expr@for2"))
         genvar_assignment = self.format(tokens.get("for3")[0])
-        oStr = i+"for(%s;%s;%s)\n" % (genvar_decl_assignment, genvar_cond, genvar_assignment)
-        oStr += self.format(tokens.get("generateStmt")[0], i=i+"\t")
+        oStr = i+"for(%s; %s; %s)\n" % (genvar_decl_assignment, genvar_cond, genvar_assignment)
+
+        contained = tokens.get("generateStmt")[0]
+        oStr += self.format(contained, i=i + ("\t" if contained.getName() == "generate_module_named_block" else ""))
+
         return oStr
 
     def _format_generate_if_statement(self, tokens, i=""):
         genvar_cond = self.format(tokens[0])
-        body = self.format(tokens[1], i=i+"\t")
-        oStr = i + "if %s" % genvar_cond + \
-               body
+        oStr = i + "if %s\n" % genvar_cond
+        oStr += self.format(tokens[1], i=i+"\t")
         return oStr
 
     def _format_generate_if_else_statement(self, tokens, i=""):
-        genvar_cond = self.format(tokens[0])
-        bodyIf = self.format(tokens[1], i=i+"\t")
-        bodyElse = self.format(tokens[2], i=i+"\t")
-        oStr = i + "if %s" % genvar_cond + \
-               bodyIf +  \
-               i + "else" +\
-               bodyElse
+        oStr = i + "if %s\n" % self.format(tokens[0])
+        oStr += self.format(tokens[1], i=i+"\t")
+        oStr += "\n" + i + "else\n"
+        oStr += i + self.format(tokens[2], i=i+"\t")
+
         return oStr
 
     def _format_generate(self, tokens, i=""):
