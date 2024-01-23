@@ -268,6 +268,10 @@ class TMR(VerilogElaborator):
     def __triplicate_directive_tmr_error(self, tokens):
         return []
 
+    def __triplicate_functiondecl(self, tokens):
+        # Function declarations won't be triplicated
+        return tokens
+
     def __triplicate(self, tokens, i=""):
         debug = 0
         if debug:

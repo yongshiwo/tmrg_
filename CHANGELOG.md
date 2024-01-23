@@ -38,6 +38,7 @@ A [template](#[template]) is available at the end with the different sections.
 - [MR 175](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/175): various errors reported by pylint
 - [Issue 86](https://gitlab.cern.ch/tmrg/tmrg/-/issues/86): wrong tmr error signal naming
 - [Issue 88](https://gitlab.cern.ch/tmrg/tmrg/-/issues/88): end label now correctly placed
+- [Issue 89](https://gitlab.cern.ch/tmrg/tmrg/-/issues/89): function declarations are not triplicated, return statement ends with semicolon
 
 ### Deprecated
 - [MR 179](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/179): psyco support
