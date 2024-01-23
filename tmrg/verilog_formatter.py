@@ -42,15 +42,6 @@ class VerilogFormatter:
     def _format_array_size(self, tokens, i=""):
         return "[%s]" % self.format(tokens[0])
 
-    def _format_Input(self, tokens, i=""):
-        return self._formatIo(tokens)
-
-    def _format_InOut(self, tokens, i=""):
-        return self._formatIo(tokens)
-
-    def _format_Output(self, tokens, i=""):
-        return self._formatIo(tokens)
-
     def _formatIoHdr(self, tokens, i="", sep="", end=""):
         oStr = ""
         spec = []
