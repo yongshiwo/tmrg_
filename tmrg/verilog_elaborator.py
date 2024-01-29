@@ -328,6 +328,7 @@ class Parameter:
             self.modifiers = ""
             self.data_type = None
             self.packed = []
+
 class Signal:
     """Class holding properties for a signal
 
@@ -340,10 +341,9 @@ class Signal:
         dont_touch : `True` if the signal is not to be touched, `None` if attribute is to be inherited. Boolean.
         triplicate : `True` if the signal is to be triplicated, `None` if attribute is to be inherited. Boolean.
         direction  : Port direction if the signal is in the module interface (i.e. input, output, inout). String.
-        type_size  : Size of the Data Type of this signal. LinearExpression.
     """
 
-    def __init__(self):
+    def __init__(self, elaborator=None, module=None):
         self.packed = []
         self.unpacked = []
         self.data_type = None
@@ -352,7 +352,25 @@ class Signal:
         self.dont_touch = False
         self.triplicate = None
         self.direction = ""
-        self.type_size = LinearExpression(1)
+
+        self.elaborator = elaborator
+        self.module = module
+
+    def copy(self):
+        # Back it up
+        elaborator = self.elaborator
+
+        # Remove it from the instance
+        self.elaborator = None
+
+        # Deepcopy without elaborator
+        cpy = copy.deepcopy(self)
+
+        # Copy it back into self and the copy
+        self.elaborator = elaborator
+        cpy.elaborator  = elaborator
+
+        return cpy
 
     def packed_size(self):
         res = LinearExpression(1)
@@ -360,15 +378,23 @@ class Signal:
             res *= i.size()
         return res
 
+    def type_size(self):
+        if self.is_custom_type():
+            if self.module:
+                return self.elaborator.modules[self.module].types[self.data_type].size
+
+            return self.elaborator.types[self.data_type].size
+
+        return 1
+
     def voter_size(self):
-        return self.type_size * self.packed_size()
+        return self.type_size() * self.packed_size()
 
     def is_custom_type(self):
         if not self.data_type:
             return False
 
-        return self.data_type not in ["logic", "reg", "bit", "byte", "shortint", "int", "longint", "integer", "string", "time", "real", "shortreal", "realtime"]
-        #return name in self.__get_types()
+        return self.elaborator.is_custom_type(self.data_type, self.module)
 
     def full_type(self):
         if self.net_type:
@@ -402,11 +428,26 @@ class Instance:
         self.tmr = None
         self.dont_touch = None
 
+class Modport:
+    def __init__(self, interface = None):
+        self.signals = {}
+        self.interface = interface
+
+    def get_inputs(self):
+        return [i for i in self.signals if i.direction == "input"]
+
+    def get_outputs(self):
+        return [i for i in self.signals if i.direction == "output"]
+
+    def get_inouts(self):
+        return [i for i in self.signals if i.direction == "inout"]
+
 class Interface:
     def __init__(self):
-        self.modports = []
+        self.modports = {}
         self.signals = {}
         self.default_tmr = False
+        self.size = 0
 
 class Structure:
     def __init__(self):
@@ -417,6 +458,28 @@ class Enumeration:
     def __init__(self):
         self.fields = []
         self.size = 32
+
+class Module:
+    def __init__(self, name = None, file = None):
+        self.name = name
+        self.file = file
+        self.lib  = False
+
+        self.types = {}
+        self.params = {}
+        self.instances = {}
+        self.nets = {}
+
+        self.io = {}
+        self.portMode = "non-ANSI"
+
+        self.constraints = {"dnt" : False}
+        self.instantiated = 0
+
+        self.fanouts = {}
+        self.voters = {}
+        self.tmrErrNets = {}
+
 
 class ErrorMessage(BaseException):
     def __init__(self, s):
@@ -459,7 +522,11 @@ class VerilogElaborator():
 
         self.EXT = ('A', 'B', 'C')
 
-        self.files = {}
+        self.types = {}
+        self.modules = {}
+        self.current_module = None
+
+        self.files = []
         self.libs = {}
         self.__init_elaborate_callbacks()
 
@@ -505,6 +572,22 @@ class VerilogElaborator():
                 self.elaborator[token] = getattr(self, member)
                 logging.debug("Found elaborator for %s" % token)
 
+    def get_types(self, module=None):
+        if module:
+            return self.modules[module].types
+
+        return self.types
+
+    def is_custom_type(self, name, module=None):
+        if name in (self.vp.data_2states_types + self.vp.data_4states_types + self.vp.data_nonint_types):
+            return False
+
+        available_types = self.get_types(module)
+        if name not in available_types:
+            raise ErrorMessage("Unknown net type `%s`. Available types: `%s`. Cannot proceed!" % (name, ", ".join(sorted(available_types))))
+
+        return True
+
     def getLeftRightHandSide(self, t, res=None):
         def _extractID(t, res=None):
             if res == None:
@@ -514,17 +597,17 @@ class VerilogElaborator():
                     fullname = t.get("name")[0]
                     netname, netfields = self.split_name(fullname)
 
-                    if not netname in self.current_module["nets"]:
+                    if not netname in self.current_module.nets:
                         if netname[0] == '`':
                             logging.debug("%s is a macro. Leaving it untouched." % fullname)
 
-                        elif fullname in self.current_module["params"]:
+                        elif fullname in self.current_module.params:
                             logging.debug("%s is a parameter. Leaving it untouched." % fullname)
 
                         elif self._is_enum_element(fullname):
                             logging.debug("%s is an enumeration element. Leaving it untouched." % fullname)
 
-                        elif netname in self.current_module["instances"]:
+                        elif netname in self.current_module.instances:
                             logging.debug("%s is an instance name. Assuming %s is a hierarchical reference. Leaving it untouched." % (netname, fullname))
 
                         else:
@@ -532,7 +615,7 @@ class VerilogElaborator():
 
                         return res
 
-                    if not self.current_module["nets"][netname].dont_touch:
+                    if not self.current_module.nets[netname].dont_touch:
                         res.add(netname)
                     _extractID(t[2], res=res)
 
@@ -580,7 +663,7 @@ class VerilogElaborator():
 
         # Register reference
         elif name == "reg_reference":
-            if t.get("name")[0] in self.current_module["nets"]:
+            if t.get("name")[0] in self.current_module.nets:
                 res["right"].add(t.get("name")[0])
                 res = self.getLeftRightHandSide(t.get("range_or_field"), res=res)
             else:
@@ -610,48 +693,63 @@ class VerilogElaborator():
 
         return res
 
+    def __modport(self, tokens, interface):
+        name = tokens.get("name")[0]
+        m = Modport(name)
+        for p in tokens.get("ports"):
+            for s in p.get("signals"):
+                s = s[0]
+                if s not in interface.signals:
+                    raise ErrorMessage("Signal %s, found in modport %s, is not present in the interface" % (s, name))
+
+                interface.signals[s].direction = p.get("dir")
+                m.signals[name] = interface.signals[s]
+
+        return m
+
     def __interfacedecl(self, tokens):
         elems = tokens.get("elems")
 
         res = Interface()
+        tmr = {}
         for elem in elems:
             if elem.getName() == "signal":
                 elem = elem.get("netDecl")
                 base_sig = self.__elaborate_signal_declaration(elem)
 
                 for reg in elem.get("identifiers"):
-                    sig = copy.deepcopy(base_sig)
+                    sig = base_sig.copy()
                     sig.unpacked = self.__elaborate_ranges(reg.get("unpacked_ranges"))
 
                     res.signals[reg.get("name")[0]] = sig
+                    res.size += sig.voter_size()
 
             elif elem.getName() == "modport":
-                res.modports.append(elem.get("name")[0])
+                res.modports[elem.get("name")[0]] = self.__modport(elem, res)
 
             elif elem.getName() == "directive_default":
                 res.default_tmr = elem[0].lower() == 'triplicate'
 
             elif elem.getName() == "directive_triplicate":
                 for net in elem:
-                    if net not in res.signals:
-                        continue
-
-                    res.signals[net].triplicate = True
+                    tmr[net] = True
 
             elif elem.getName() == "directive_do_not_triplicate":
                 for net in elem:
-                    if net not in res.signals:
-                        continue
-
-                    res.signals[net].triplicate = False
+                    tmr[net] = False
 
             else:
                 raise ErrorMessage("Found unsupported `%s` in interface declaration." % elem.getName())
 
+        for net in tmr:
+            if net not in res.signals:
+                continue
+
+            res.signals[net].triplicate = tmr[net]
         return res
 
     def __elaborate_signal_declaration(self, tokens):
-        sig = Signal()
+        sig = Signal(self, self.current_module.name if self.current_module else None)
 
         sig.modifiers = tokens.get("modifiers") or None
         sig.packed = self.__elaborate_ranges(tokens.get("packed_ranges"))
@@ -664,11 +762,9 @@ class VerilogElaborator():
         elif "custom_type" in tokens:
             sig.data_type = tokens.get("custom_type")[0]
 
-            _types = self.__get_types()
+            _types = self.get_types()
             if sig.data_type not in _types:
-                raise ErrorMessage("Unknown net type `%s`. Available types: `%s`. Cannot proceed!" % (sig.data_type, ", ".join(sorted(list(_types.keys())))))
-
-            sig.type_size = _types[sig.data_type].size
+                logging.info("Unknown net type `%s`. Available types: `%s`. Trying to continue: if tmrg fails, please check input file ordering." % (sig.data_type, ", ".join(sorted(list(_types.keys())))))
 
         return sig
 
@@ -708,35 +804,23 @@ class VerilogElaborator():
             return
 
         for symbol in tocheck:
-            if symbol in self.current_module["params"]:
+            if symbol in self.current_module.params:
                 continue
 
-            if symbol in self.current_module["nets"]:
-                if not symbol in self.current_module["constraints"]:
+            if symbol in self.current_module.nets:
+                if not symbol in self.current_module.constraints:
                     logging.warning("Variable %s is in a delay expression. Marking it as do_not_triplicate." % symbol)
-                    self.current_module["constraints"][symbol] = False
-                elif self.current_module["constraints"][symbol]:
+                    self.current_module.constraints[symbol] = False
+                elif self.current_module.constraints[symbol]:
                     logging.warning("Variable %s is in a delay expression, but is to be triplicated! This is not supported." % symbol)
             else:
                 logging.warning("Delay expression %s references unknown symbol %s." % (tokens[1], symbol))
 
     def _elaborate_enumdecl(self, tokens):
-        self.current_module["types"][tokens.get("id")[0]] = self.__enumdecl(tokens)
+        self.current_module.types[tokens.get("id")[0]] = self.__enumdecl(tokens)
 
     def _elaborate_structdecl(self, tokens):
-        self.current_module["types"][tokens.get("id")[0]] = self.__structdecl(tokens)
-
-    def __get_types(self, name=None):
-        _types = None
-        if hasattr(self, "current_module"):
-            _types = self.current_module["types"]
-        else:
-            _types = self.types
-
-        return _types
-
-    def __is_custom_type(self, name):
-        return name in self.__get_types()
+        self.current_module.types[tokens.get("id")[0]] = self.__structdecl(tokens)
 
     def _elaborate_netdecl(self, tokens):
         sig = self.__elaborate_signal_declaration(tokens)
@@ -747,7 +831,7 @@ class VerilogElaborator():
             sig.dont_touch = False
 
             # Is redefinition?
-            if name in self.current_module["nets"]:
+            if name in self.current_module.nets:
                 logging.debug("Detected redefinition of net: %s" % name)
                 logging.debug("Please note that TMRG doesn't distinguish redefinitions in `ifdef constructs, nor treats inline net assignments as different namespaces. Thus, this might be legal.")
                 continue
@@ -758,7 +842,7 @@ class VerilogElaborator():
                 logging.error("Symbol %s is already an element of enumeration %s." % (name, enum_name))
 
             # Phew! We can add it safely to the list of nets
-            self.current_module["nets"][name] = sig
+            self.current_module.nets[name] = sig
 
     def _elaborate_moduleinstantiation(self, tokens):
         identifier = tokens.get("moduleName")[0]
@@ -770,12 +854,12 @@ class VerilogElaborator():
             i = Instance()
             i.module_name = identifier
             i.packed = _range
-            self.current_module["instances"][inst] = i
+            self.current_module.instances[inst] = i
 
     def _elaborate_reg_reference(self, tokens):
         # Check for errors
         netname = tokens.get("name")[0]
-        if netname not in self.current_module["nets"]:
+        if netname not in self.current_module.nets:
             return
 
         field_parsed = False
@@ -789,11 +873,11 @@ class VerilogElaborator():
 
             field_parsed = True
 
-            _type = self.current_module["nets"][netname]["type"]
-            if _type not in self.current_module["types"] or not isinstance(self.current_module["types"][_type], Structure):
+            _type = self.current_module.nets[netname]["type"]
+            if _type not in self.current_module.types or not isinstance(self.current_module.types[_type], Structure):
                 raise ErrorMessage("Trying to access field %s of %s, which is not a struct" % (field, netname))
 
-            fields = self.current_module["types"][_type].fields
+            fields = self.current_module.types[_type].fields
 
             if field not in fields:
                 raise ErrorMessage("Field %s is not a field of struct %s. Available fields are: %s" % (field, netname, fields))
@@ -841,21 +925,21 @@ class VerilogElaborator():
 
         for identifier in identifiers:
             name = identifier.get("name")[0]
-            sig = copy.deepcopy(sig_base)
+            sig = sig_base.copy()
             sig.unpacked = self.__elaborate_ranges(identifier.get("unpacked_ranges"))
 
             self.lastANSIPort = sig
 
-            if not name in self.current_module["io"]:
-                self.current_module["io"][name] = sig
+            if not name in self.current_module.io:
+                self.current_module.io[name] = sig
 
-            if not name in self.current_module["nets"]:
-                self.current_module["nets"][name] = sig
-                logging.debug("generic_port: Adding net %s: %s" % (name, self.current_module["nets"][name]))
+            if not name in self.current_module.nets:
+                self.current_module.nets[name] = sig
+                logging.debug("generic_port: Adding net %s: %s" % (name, self.current_module.nets[name]))
 
     def _elaborate_porthdr(self, tokens):
-        if self.current_module["portMode"] == "non-ANSI":
-            self.current_module["portMode"] = "ANSI"
+        if self.current_module.portMode == "non-ANSI":
+            self.current_module.portMode = "ANSI"
             logging.info("Port mode : ANSI")
 
         self.__elaborate_generic_port(tokens)
@@ -864,7 +948,7 @@ class VerilogElaborator():
         self.__elaborate_generic_port(tokens)
 
     def _elaborate_portnotansi(self, tokens):
-        if not self.current_module["portMode"] == "ANSI":
+        if not self.current_module.portMode == "ANSI":
             return
 
         # Net declaration is only performed when ports are in ANSI mode.
@@ -872,15 +956,15 @@ class VerilogElaborator():
 
         name = tokens.get("identifier").get("name")[0]
 
-        if not name in self.current_module["nets"]:
-            self.current_module["io"][name] = copy.deepcopy(self.lastANSIPort["io"])
+        if not name in self.current_module.nets:
+            self.current_module.io[name] = self.lastANSIPort["io"].copy()
 
-        if not name in self.current_module["nets"]:
-            self.current_module["nets"][name] = copy.deepcopy(self.lastANSIPort["net"])
-            logging.debug("port: Adding net: %s" % self.current_module["nets"][name])
+        if not name in self.current_module.nets:
+            self.current_module.nets[name] = self.lastANSIPort["net"].copy()
+            logging.debug("port: Adding net: %s" % self.current_module.nets[name])
 
     def _elaborate_portnotansilist(self, tokens):
-        if not self.current_module["portMode"] == "ANSI":
+        if not self.current_module.portMode == "ANSI":
             return
 
         for i in tokens:
@@ -894,19 +978,13 @@ class VerilogElaborator():
             p.param_type = param_type
             p.value = self.vf.format(param.get("expr@value"))
 
-            self.current_module["params"][param.get("name")[0]] = p
+            self.current_module.params[param.get("name")[0]] = p
 
     def _elaborate_paramdecl(self, tokens):
         self._elaborate_localparamdecl(tokens, "param")
 
-    def __get_enum_elements(self):
-        flattened = []
-
-        [flattened.extend(i) for i in self.__get_types() if isinstance(i, Enumeration)]
-        return flattened
-
     def _is_enum_element(self, name):
-        _types = self.__get_types()
+        _types = self.get_types()
 
         for t in _types:
             if not isinstance(_types[t], Enumeration):
@@ -922,10 +1000,10 @@ class VerilogElaborator():
 
         for assignment in tokens.get("assignments"):
             name = self.vf.format(assignment.get("lvalue")[0])
-            sig = copy.deepcopy(sig_base)
+            sig = sig_base.copy()
 
             # Is redefinition?
-            if name in self.current_module["nets"]:
+            if name in self.current_module.nets:
                 logging.debug("Detected redefinition of net: %s" % name)
                 logging.debug("Please note that TMRG doesn't distinguish redefinitions in `ifdef constructs, nor treats inline net assignments as different namespaces. Thus, this might be legal.")
                 continue
@@ -954,30 +1032,30 @@ class VerilogElaborator():
                         break
 
             # Phew! All is well. Continue!
-            self.current_module["nets"][name] = sig
+            self.current_module.nets[name] = sig
 
     def _elaborate_directive_default(self, tokens):
         tmr = False
         if tokens[0].lower() == 'triplicate':
             tmr = True
-        self.current_module["constraints"]["default"] = tmr
+        self.current_module.constraints["default"] = tmr
 
     def _elaborate_directive_do_not_triplicate(self, tokens):
         for net in tokens:
-            self.current_module["constraints"][net] = False
+            self.current_module.constraints[net] = False
 
     def _elaborate_directive_triplicate(self, tokens):
         for net in tokens:
-            self.current_module["constraints"][net] = True
+            self.current_module.constraints[net] = True
 
     def _elaborate_directive_do_not_touch(self, tokens):
         if len(tokens) == 0:
-            self.current_module["constraints"]["dnt"] = True
+            self.current_module.constraints["dnt"] = True
         else:
-            self.current_module["constraints"]["dntinst"] = tokens
+            self.current_module.constraints["dntinst"] = tokens
 
     def _elaborate_directive_slicing(self, tokens):
-        self.current_module["constraints"]["slicing"] = True
+        self.current_module.constraints["slicing"] = True
 
     def _elaborate_directive_translate(self, tokens):
         # this function is not really used now, this happens at the preprocesor stage
@@ -992,24 +1070,24 @@ class VerilogElaborator():
         en = False
         if tokens[0].lower() in ('true', 'enable'):
             en = True
-        self.current_module["constraints"]["tmr_error"] = en
+        self.current_module.constraints["tmr_error"] = en
 
     def _elaborate_directive_tmr_error_exclude(self, tokens):
-        if not "tmr_error_exclude" in self.current_module["constraints"]:
-            self.current_module["constraints"]["tmr_error_exclude"] = []
-        self.current_module["constraints"]["tmr_error_exclude"].append(tokens[0])
+        if not "tmr_error_exclude" in self.current_module.constraints:
+            self.current_module.constraints["tmr_error_exclude"] = []
+        self.current_module.constraints["tmr_error_exclude"].append(tokens[0])
 
     def _elaborate_directive_seu_set(self, tokens):
-        self.current_module["constraints"]["seu_set"] = tokens[0]
+        self.current_module.constraints["seu_set"] = tokens[0]
 
     def _elaborate_directive_seu_reset(self, tokens):
-        self.current_module["constraints"]["seu_reset"] = tokens[0]
+        self.current_module.constraints["seu_reset"] = tokens[0]
 
     def _elaborate_directive_majority_voter_cell(self, tokens):
-        self.current_module["constraints"]["majority_voter_cell"] = tokens[0]
+        self.current_module.constraints["majority_voter_cell"] = tokens[0]
 
     def _elaborate_directive_fanout_cell(self, tokens):
-        self.current_module["constraints"]["fanout_cell"] = tokens[0]
+        self.current_module.constraints["fanout_cell"] = tokens[0]
 
     def _elaborate(self, tokens):
         """ Elaborates tokens
@@ -1068,7 +1146,7 @@ class VerilogElaborator():
             self.statsLogs.append("File '%s' has %d lines " % (fname, lines))
             self.statsFilesParsed += 1
             self.linesTotal += lines
-        self.files[fname] = tokens
+        self.files.append((fname, tokens))
 
     def addLibFile(self, fname):
         if self.options.generateBugReport:
@@ -1169,14 +1247,14 @@ class VerilogElaborator():
                 logging.info(l)
 
         logging.info("")
-        logging.info("Module:%s (dnt:%s)" % (module["name"], module["constraints"]["dnt"]))
+        logging.info("Module:%s (dnt:%s)" % (module.name, module.constraints["dnt"]))
         logging.info("Constraints:")
-        for k in module["constraints"]:
-            logging.info("    %s: %s" % (k, module["constraints"][k]))
-        printDict(module["nets"],    "Nets")
-        printDict(module["instances"], "Instantiations")
-        if "params" in module:
-            printDict(module["params"], "Params")
+        for k in module.constraints:
+            logging.info("    %s: %s" % (k, module.constraints[k]))
+        printDict(module.nets,    "Nets")
+        printDict(module.instances, "Instantiations")
+        if module.params:
+            printDict(module.params, "Params")
 
     def parse(self):
         """ Parse files
@@ -1250,19 +1328,14 @@ class VerilogElaborator():
         """
         elaborate_start_time = time.time()
 
-        self.modules = {}
-        self.interfaces = {}
-        self.types = {}
-
         # elaborate all modules
-        for fname in sorted(self.files):
+        for (fname, tokens) in self.files:
             logging.info("")
             logging.info("Elaborating %s" % (fname))
-            tokens = self.files[fname]
             for item in tokens:
                 if item.getName() == "interfaceDecl":
                     name = item.get("id")[0]
-                    self.interfaces[name] = self.__interfacedecl(item)
+                    self.types[name] = self.__interfacedecl(item)
                     continue
 
                 if item.getName() == "structDecl":
@@ -1282,9 +1355,10 @@ class VerilogElaborator():
                     logging.debug("= "*50)
                     logging.info("Module %s (%s)" % (moduleName, fname))
                     logging.debug("= "*50)
-                    self.current_module = {"instances": {}, "nets": {}, "name": moduleName, "io": {}, "constraints": {"dnt": False},
-                                           "instantiated": 0, "file": fname, "fanouts": {}, "voters": {}, "params": {}, "portMode": "non-ANSI",
-                                           "tmrErrNets": {}, "types" : self.types.copy()}
+
+                    self.modules[moduleName] = Module(moduleName, fname)
+                    self.current_module = self.modules[moduleName]
+                    self.current_module.types = self.types.copy()
 
                     if "parameterList" in moduleHdr:
                         for param in moduleHdr.get("parameterList"):
@@ -1298,7 +1372,7 @@ class VerilogElaborator():
                                 p = Parameter(base_sig)
                                 p.value = pval
                                 p.param_type = "param"
-                                self.current_module["params"][pname] = p
+                                self.current_module.params[pname] = p
 
                     if "ports" in moduleHdr:
                         for port in moduleHdr.get("ports"):
@@ -1314,9 +1388,9 @@ class VerilogElaborator():
                             else:
                                 pass
 
-                    self.modules[moduleName] = copy.deepcopy(self.current_module)
+                    self.current_module = None
 
-        for fname in sorted(self.libs):
+        for fname in self.libs:
             logging.info("")
             logging.info("Elaborating library %s" % (fname))
             tokens = self.libs[fname]
@@ -1337,7 +1411,10 @@ class VerilogElaborator():
                 logging.debug("= "*50)
                 logging.info("Module %s (%s)" % (moduleName, fname))
                 logging.debug("= "*50)
-                self.current_module = {"instances": {}, "nets": {}, "name": moduleName, "io": {}, "constraints": {}, "instantiated": 0, "file": fname, "fanouts": {}, "voters": {}, "lib": fname, "portMode": "non-ANSI", "params": {}, "types" : self.types}
+                self.modules[moduleName] = Module(moduleName, fname)
+                self.current_module = self.modules[moduleName]
+                self.current_module.lib = fname
+                self.current_module.types = self.types
 
                 if "parameterList" in moduleHdr:
                     for param in moduleHdr.get("parameterList"):
@@ -1351,7 +1428,7 @@ class VerilogElaborator():
                             p = Parameter(base_sig)
                             p.value = pval
                             p.param_type = "param"
-                            self.current_module["params"][pname] = p
+                            self.current_module.params[pname] = p
 
                 if "ports" in moduleHdr:
                     for port in moduleHdr.get("ports"):
@@ -1361,42 +1438,42 @@ class VerilogElaborator():
                     self._elaborate(moduleItem)
 
                 if auto_inferred:
-                    for io in list(self.current_module["io"]):
+                    for io in list(self.current_module.io):
                         # look for all pins ending with A,B,C and replace with a single pin
                         # and set proper constraints
                         if io.endswith("A"):
                             port = io[:-1]
                             bport = io[:-1] + "B"
                             cport = io[:-1] + "C"
-                            if bport in self.current_module["io"] and cport in self.current_module["io"]:
+                            if bport in self.current_module.io and cport in self.current_module.io:
                                 logging.info("Port %s is triplicated" % (port))
                                 # create new port and net
-                                self.current_module["io"][port] = self.current_module["io"][io]
-                                self.current_module["nets"][port] = self.current_module["nets"][io]
+                                self.current_module.io[port] = self.current_module.io[io]
+                                self.current_module.nets[port] = self.current_module.nets[io]
 
                                 # remove triplicated ports and nets
-                                del self.current_module["io"][bport]
-                                del self.current_module["nets"][bport]
+                                del self.current_module.io[bport]
+                                del self.current_module.nets[bport]
 
-                                del self.current_module["io"][cport]
-                                del self.current_module["nets"][cport]
+                                del self.current_module.io[cport]
+                                del self.current_module.nets[cport]
 
-                                del self.current_module["io"][io] # A
-                                del self.current_module["nets"][io]
+                                del self.current_module.io[io] # A
+                                del self.current_module.nets[io]
 
                                 # add constraints
-                                self.current_module["constraints"][port] = True
+                                self.current_module.constraints[port] = True
 
-                if "tmrError" in self.current_module["io"]:
-                    self.current_module["constraints"]["tmr_error"] = True
-                    del self.current_module["io"]["tmrError"]
+                if "tmrError" in self.current_module.io:
+                    self.current_module.constraints["tmr_error"] = True
+                    del self.current_module.io["tmrError"]
 
-                self.current_module["constraints"]["dnt"] = True
+                self.current_module.constraints["dnt"] = True
                 if auto_inferred:
-                    self.current_module["constraints"]["dnt"] = False
-                    self.current_module["constraints"]["default"] = False
+                    self.current_module.constraints["dnt"] = False
+                    self.current_module.constraints["default"] = False
 
-                self.modules[moduleName] = copy.deepcopy(self.current_module)
+                self.current_module = None
 
         # display summary
         if len(self.modules) > 1:
@@ -1404,10 +1481,10 @@ class VerilogElaborator():
             logging.info("Modules found %d" % len(self.modules))
             libDetails = {}
             for module in sorted(self.modules):
-                if "lib" not in self.modules[module]:
-                    logging.info(" - %s (%s)" % (module, self.modules[module]["file"]))
+                if not self.modules[module].lib:
+                    logging.info(" - %s (%s)" % (module, self.modules[module].file))
                 else:
-                    lib = self.modules[module]["lib"]
+                    lib = self.modules[module].lib
                     if not lib in libDetails:
                         libDetails[lib] = []
                     libDetails[lib].append(module)
@@ -1433,12 +1510,12 @@ class VerilogElaborator():
         logging.info("Checking the design hierarchy")
         elaborationError = False
         for module in self.modules:
-            for instName in self.modules[module]["instances"]:
-                instance = self.modules[module]["instances"][instName].module_name
+            for instName in self.modules[module].instances:
+                instance = self.modules[module].instances[instName].module_name
                 if instance in self.modules:
-                    self.modules[instance]["instantiated"] += 1
+                    self.modules[instance].instantiated += 1
                 else:
-                    if "dnt" in self.modules[module]["constraints"] and self.modules[module]["constraints"]["dnt"]:
+                    if "dnt" in self.modules[module].constraints and self.modules[module].constraints["dnt"]:
                         logging.warning("Unknown module instantiation! In module '%s', instance name '%s' instance type '%s'." % (
                             module, instName, instance))
                     else:
@@ -1454,12 +1531,13 @@ class VerilogElaborator():
                 "No modules found. Please refer to the documentation using 'tmrg --help' or 'tmrg --doc'")
 
         for module in self.modules:
-            if "lib" in self.modules[module]:
+            if self.modules[module].lib:
                 continue
-            if self.modules[module]["instantiated"] == 0:
+
+            if self.modules[module].instantiated == 0:
                 self._printHierarchy(module)
                 self.topModule = module
-                self.topFile = self.modules[module]["file"]
+                self.topFile = self.modules[module].file
                 tops += 1
 
         top_module = self.config.get("global", "top_module")
@@ -1486,8 +1564,8 @@ class VerilogElaborator():
     def _printHierarchy(self, topModule):
         def _printH(module, i="", done=[]):
             i += "  |"
-            for instName in self.modules[module]["instances"]:
-                inst = self.modules[module]["instances"][instName].module_name
+            for instName in self.modules[module].instances:
+                inst = self.modules[module].instances[instName].module_name
                 if inst in self.modules:
                     logging.info(i+"- "+instName+":"+inst)
                     if id(inst) in done:
@@ -1518,12 +1596,12 @@ class VerilogElaborator():
     def getAllInstances(self, module, prefix=""):
         res = []
         # we want store instances from the bottom of the hierarhy
-        if len(self.modules[module]["instances"]) == 0:
+        if len(self.modules[module].instances) == 0:
             res.append((prefix, module))
         else:
             # in other case we loop over hierarchy
-            for instId in self.modules[module]["instances"]:
-                inst = self.modules[module]["instances"][instId].module_name
+            for instId in self.modules[module].instances:
+                inst = self.modules[module].instances[instId].module_name
                 if "[" in instId:
                     instId = "\\"+instId+" "
                 if inst in self.modules:

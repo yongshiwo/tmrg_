@@ -50,10 +50,10 @@ class TBG(TMR):
 
             parameters = ""
             psep = "\n    "
-            for k in self.modules[module]["params"]:
-                if self.modules[module]["params"][k].param_type == 'localparam':
+            for k in self.modules[module].params:
+                if self.modules[module].params[k].param_type == 'localparam':
                     continue
-                oStr += "  parameter %s = %s;\n" % (k, self.modules[module]["params"][k].value)
+                oStr += "  parameter %s = %s;\n" % (k, self.modules[module].params[k].value)
                 parameters += "%s.%s(%s)" % (psep, k, k)
                 psep = ",\n    "
 
@@ -62,8 +62,8 @@ class TBG(TMR):
 
             oStr += "\n// - - - - - - - - - - - - - - Input/Output section  - - - - - - - - - - - - - \n"
             # initial declaration
-            for ioName in sorted(self.modules[module]["io"]):
-                io = self.modules[module]["io"][ioName]
+            for ioName in sorted(self.modules[module].io):
+                io = self.modules[module].io[ioName]
                 packed_ranges_str   = " ".join([str(k) for k in io.packed])
                 unpacked_ranges_str = " ".join([str(k) for k in io.unpacked])
 

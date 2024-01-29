@@ -39,17 +39,17 @@ class SEE(VerilogElaborator):
         def outputSetNets(module, prefix=""):
             res = []
             # we want to affect net only on the bottom of the hierarhy
-            if len(self.modules[module]["instances"]) == 0:
-                for net in self.modules[module]["io"]:
-                    _type = self.modules[module]["io"][net].direction
+            if len(self.modules[module].instances) == 0:
+                for net in self.modules[module].io:
+                    _type = self.modules[module].io[net].direction
                     if _type != "output":
                         continue
 
                     depths = []
-                    for k in self.modules[module]["io"][net].unpacked:
+                    for k in self.modules[module].io[net].unpacked:
                         depths.append( (k.left, k.right) )
 
-                    for k in self.modules[module]["io"][net].packed:
+                    for k in self.modules[module].io[net].packed:
                         depths.append( (k.left, k.right) )
 
                     if not depths:
@@ -63,8 +63,8 @@ class SEE(VerilogElaborator):
                                 raise ErrorMessage("SEEG doesn't support parameters in ports.")
             else:
                 # in other case we loop over hierarchy
-                for instId in self.modules[module]["instances"]:
-                    inst = self.modules[module]["instances"][instId].module_name
+                for instId in self.modules[module].instances:
+                    inst = self.modules[module].instances[instId].module_name
                     if ("[" in instId) or ("-" in instId):
                         instId = "\\"+instId+" "
                     if inst in self.modules:
@@ -74,15 +74,15 @@ class SEE(VerilogElaborator):
         def outputSeuNets(module, prefix=""):
             res = []
             # we want to affect nets only on the bottom of the hierarhy
-            if len(self.modules[module]["instances"]) == 0:
-                if "seu_set" in self.modules[module]["constraints"]:
-                    res.append(prefix+self.modules[module]["constraints"]["seu_set"])
-                if "seu_reset" in self.modules[module]["constraints"]:
-                    res.append(prefix+self.modules[module]["constraints"]["seu_reset"])
+            if len(self.modules[module].instances) == 0:
+                if "seu_set" in self.modules[module].constraints:
+                    res.append(prefix+self.modules[module].constraints["seu_set"])
+                if "seu_reset" in self.modules[module].constraints:
+                    res.append(prefix+self.modules[module].constraints["seu_reset"])
             else:
                 # in other case we loop over hierarchy
-                for instId in self.modules[module]["instances"]:
-                    inst = self.modules[module]["instances"][instId].module_name
+                for instId in self.modules[module].instances:
+                    inst = self.modules[module].instances[instId].module_name
                     if ("[" in instId) or ("-" in instId):
                         instId = "\\"+instId+" "
                     if inst in self.modules:
