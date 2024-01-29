@@ -109,6 +109,9 @@ def delimitedList( expr, delim=","):
     return ( (expr) + ZeroOrMore( Suppress(delim) + (expr)) ).setResultsName("delimitedList")
 
 class VerilogParser:
+    data_2states_types = "bit byte shortint int longint".split()
+    data_4states_types = "reg logic integer".split()
+    data_nonint_types  = "string time real shortreal realtime".split()
 
     def __init__(self):
         sys.setrecursionlimit(4000)
@@ -153,10 +156,7 @@ class VerilogParser:
 
         # Keywords
         directions         = MatchFirst(map(Keyword, "input output inout".split()))
-        data_2states_types = MatchFirst(map(Keyword, "bit byte shortint int longint".split()))
-        data_4states_types = MatchFirst(map(Keyword, "reg logic integer".split()))
-        data_nonint_types  = MatchFirst(map(Keyword, "string time real shortreal realtime".split()))
-        self.data_types    = data_2states_types | data_4states_types | data_nonint_types
+        self.data_types    = MatchFirst(map(Keyword, self.data_2states_types + self.data_4states_types + self.data_nonint_types))
         self.net_types     = MatchFirst(map(Keyword, "wire supply0 supply1 tri triand trior tri0 tri1 wand wor".split()))
         self.gate_types    = MatchFirst(map(Keyword, "and nand or nor xor xnor buf bufif0 bufif1 not notif0 notif1 pulldown pullup nmos rnmos pmos rpmos cmos rcmos tran rtran tranif0 rtranif0 tranif1 rtranif1"))
         modifiers          = MatchFirst(map(Keyword, "unsigned signed vectored scalared const".split()))
