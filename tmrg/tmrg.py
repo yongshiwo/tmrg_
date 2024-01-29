@@ -557,12 +557,12 @@ class TMR(VerilogElaborator):
                 names = []
                 for reg in elem.get("identifiers"):
                     reg_name = reg.get("name")[0]
-                    this_tmr = self.interfaces[if_name].signals[reg_name].triplicate
+                    this_tmr = self.types[if_name].signals[reg_name].triplicate
                     print("Reg %s tmr %s" % (reg_name, this_tmr))
-                    print("default %s" % self.interfaces[if_name].default_tmr)
+                    print("default %s" % self.types[if_name].default_tmr)
 
                     if this_tmr is None:
-                        this_tmr = self.interfaces[if_name].default_tmr
+                        this_tmr = self.types[if_name].default_tmr
                         print("Setting to default %s" % this_tmr)
 
                     if this_tmr is not None:
@@ -589,8 +589,25 @@ class TMR(VerilogElaborator):
                 else:
                     res.append(outer_elem)
 
-            elif elem.getName() == "modport":
-                pass
+            elif outer_elem.getName() == "modport":
+                ports = outer_elem.get("ports")
+                for ip, p in enumerate(ports):
+                    signals = p.get("signals")
+                    newsignals = ParseResults([], name=signals.getName())
+
+                    for s in signals:
+                        print("%s: %s" % (s[0], self.types[if_name].signals[s[0]].triplicate))
+                        if self.types[if_name].signals[s[0]].triplicate or (self.types[if_name].signals[s[0]].triplicate is None and self.types[if_name].default_tmr):
+                            for e in self.EXT:
+                                cpy = s.deepcopy()
+                                cpy[0] += e
+                                newsignals.append(cpy)
+                        else:
+                            newsignals.append(s)
+
+                    ports[ip]["signals"] = newsignals
+
+                res.append(outer_elem)
 
         tokens["elems"] = res
         return tokens

@@ -402,9 +402,23 @@ class Instance:
         self.tmr = None
         self.dont_touch = None
 
+class Modport:
+    def __init__(self, interface = None):
+        self.signals = {}
+        self.interface = interface
+
+    def get_inputs(self):
+        return [i for i in self.signals if i.direction == "input"]
+
+    def get_outputs(self):
+        return [i for i in self.signals if i.direction == "output"]
+
+    def get_inouts(self):
+        return [i for i in self.signals if i.direction == "inout"]
+
 class Interface:
     def __init__(self):
-        self.modports = []
+        self.modports = {}
         self.signals = {}
         self.default_tmr = False
 
@@ -417,6 +431,27 @@ class Enumeration:
     def __init__(self):
         self.fields = []
         self.size = 32
+
+class Module:
+    def __init__(self, name = None, file = None):
+        self.name = name
+        self.file = file
+
+        self.types = {}
+        self.params = {}
+        self.instances = {}
+        self.nets = {}
+
+        self.io = {}
+        self.portMode = "non-ANSI"
+
+        self.constraints = {"dnt" : False}
+        self.instantiated = 0
+
+        self.fanous = {}
+        self.voters = {}
+        self.tmrErrNets = {}
+
 
 class ErrorMessage(BaseException):
     def __init__(self, s):
@@ -610,10 +645,25 @@ class VerilogElaborator():
 
         return res
 
+    def __modport(self, tokens, interface):
+        name = tokens.get("name")[0]
+        m = Modport(name)
+        for p in tokens.get("ports"):
+            for s in p.get("signals"):
+                s = s[0]
+                if s not in interface.signals:
+                    raise ErrorMessage("Signal %s, found in modport %s, is not present in the interface" % (s, name))
+
+                interface.signals[s].direction = p.get("dir")
+                m.signals[name] = interface.signals[s]
+
+        return m
+
     def __interfacedecl(self, tokens):
         elems = tokens.get("elems")
 
         res = Interface()
+        tmr = {}
         for elem in elems:
             if elem.getName() == "signal":
                 elem = elem.get("netDecl")
@@ -626,28 +676,27 @@ class VerilogElaborator():
                     res.signals[reg.get("name")[0]] = sig
 
             elif elem.getName() == "modport":
-                res.modports.append(elem.get("name")[0])
+                res.modports[elem.get("name")[0]] = self.__modport(elem, res)
 
             elif elem.getName() == "directive_default":
                 res.default_tmr = elem[0].lower() == 'triplicate'
 
             elif elem.getName() == "directive_triplicate":
                 for net in elem:
-                    if net not in res.signals:
-                        continue
-
-                    res.signals[net].triplicate = True
+                    tmr[net] = True
 
             elif elem.getName() == "directive_do_not_triplicate":
                 for net in elem:
-                    if net not in res.signals:
-                        continue
-
-                    res.signals[net].triplicate = False
+                    tmr[net] = False
 
             else:
                 raise ErrorMessage("Found unsupported `%s` in interface declaration." % elem.getName())
 
+        for net in tmr:
+            if net not in res.signals:
+                continue
+
+            res.signals[net].triplicate = tmr[net]
         return res
 
     def __elaborate_signal_declaration(self, tokens):
@@ -1251,7 +1300,6 @@ class VerilogElaborator():
         elaborate_start_time = time.time()
 
         self.modules = {}
-        self.interfaces = {}
         self.types = {}
 
         # elaborate all modules
@@ -1262,7 +1310,7 @@ class VerilogElaborator():
             for item in tokens:
                 if item.getName() == "interfaceDecl":
                     name = item.get("id")[0]
-                    self.interfaces[name] = self.__interfacedecl(item)
+                    self.types[name] = self.__interfacedecl(item)
                     continue
 
                 if item.getName() == "structDecl":

@@ -670,7 +670,7 @@ class VerilogFormatter:
 
         l = []
         for port in tokens.get("ports"):
-            l.append(i + "  " + port.get("dir") + " " + ", ".join([i[0] for i in port.get("signals")]))
+            l.append(i + "  %s %s" % ( port.get("dir"), ", ".join([s[0] for s in port.get("signals")]) ))
 
         res += ",\n".join(l) + "\n"
         res += i + ");\n"
