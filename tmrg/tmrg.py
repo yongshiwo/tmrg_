@@ -56,6 +56,7 @@ class CmdConstrainParser:
 
         identLead = alphas+"$_"
         identBody = alphanums+"$_"
+        # pylint: disable=too-many-function-args
         identifier1 = Regex(r"\.?["+identLead+"]["+identBody+"]*(\.["+identLead+"]["+identBody+"]*)*"
                             ).setName("baseIdent")
         identifier2 = Regex(r"\\\S+").setParseAction(lambda t: t[0][1:]).setName("escapedIdent")
@@ -66,7 +67,7 @@ class CmdConstrainParser:
         self.directive_triplicate = (Suppress("triplicate") + OneOrMore(identifier)
                                      ).setResultsName("directive_triplicate")
         self.directive_default = (Suppress("default") + oneOf("triplicate do_not_triplicate") +
-                                  Group(Optional(identifier))).setResultsName("directive_default")
+                                  Group(Optional(identifier))).setResultsName("directive_default")  
         self.directive_tmr_error = (Suppress("tmr_error") + oneOf("true false") +
                                     Group(Optional(identifier))).setResultsName("directive_tmr_error")
         self.directive_do_not_touch = (Suppress("do_not_touch") + OneOrMore(identifier)
