@@ -576,7 +576,7 @@ class TMR(VerilogElaborator):
                             print("Setting do_tmr to %s" % do_tmr)
 
                         elif this_tmr != do_tmr:
-                            raise ErrorMessage("Mixing signals to be triplicated and not to be triplicated in a single declaration, in interface %s. This is not supported." % name)
+                            raise ErrorMessage("Mixing signals to be triplicated and not to be triplicated in a single declaration, in interface %s. This is not supported." % reg_name)
 
                     names.append(reg_name)
 
