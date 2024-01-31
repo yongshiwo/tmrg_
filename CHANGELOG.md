@@ -22,13 +22,15 @@ A [template](#[template]) is available at the end with the different sections.
 - [Issue 80](https://gitlab.cern.ch/tmrg/tmrg/-/issues/80): Basic support for inline attributes
 - Test case for [Issue 86](https://gitlab.cern.ch/tmrg/tmrg/-/issues/86)
 - Test case class with comparison vs golden reference
+- [Issue 83](https://gitlab.cern.ch/tmrg/tmrg/-/issues/83): pylint checks in CI
+- [MR 174](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/174): extras (dependencies) definition for developers
 
 ### Changed
 - Rely on `pyparsing` dependency
 - Object deepcopy is now *Pickle*-based
 - Elaboration, Triplication and Formatting relies more heavily on named parsing results, instead of positional
 - Improved reusability and modularity by removing and unifying redundant code
-- Using objects instead of lists to ease code maintanability, readibility and reusability
+- Using objects instead of lists to ease code maintainability, readability and reusability
 - Improved expressions readability
 - Avoid import star syntax
 
@@ -54,7 +56,7 @@ A [template](#[template]) is available at the end with the different sections.
 - Release script
 - Limited support for SystemVerilog
 - Verible in CI for SystemVerilog files
-- Testcase for DFF with aynchronous reset when using SystemVerilog `always_ff` construct [Issue 50](https://gitlab.cern.ch/tmrg/tmrg/-/issues/50)
+- Testcase for DFF with asynchronous reset when using SystemVerilog `always_ff` construct [Issue 50](https://gitlab.cern.ch/tmrg/tmrg/-/issues/50)
 - Support for Verilog `param` construct in libraries
 - [Issue 57](https://gitlab.cern.ch/tmrg/tmrg/-/issues/57): Support for Verilog attributes
 - [MR 167](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/167): python-gitlab package to ubuntu20 docker

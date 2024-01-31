@@ -100,6 +100,9 @@ from pyparsing import (
     restOfLine,
 )
 
+# see: https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/174#note_7509617
+# pylint: disable=too-many-function-args unsupported-binary-operation
+
 def delimitedList( expr, delim=","):
     """Helper to define a delimited list of expressions - the delimiter defaults to ','.
     """

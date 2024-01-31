@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 import logging
-from toolset import tmrg_version
 import os
+from toolset import tmrg_version # pylint: disable=import-error
 
 def replaceStrInFile(fname,fromStr,toStr):
     f=open(fname,"r")

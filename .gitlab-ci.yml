@@ -1,4 +1,5 @@
 stages:
+  - lint
   - test
   - doc_build
   - doc_deploy
@@ -24,6 +25,14 @@ regression_ubuntu18_python2:
 regression_ubuntu20_python3:
   image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_ubuntu20
   <<: *regression
+
+pylint:
+  image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_ubuntu20
+  stage: lint
+  script:
+    - source test/create_venv.sh
+    - source venv/bin/activate
+    - pylint -E tmrg test
 
 doc_build_not_master:
    stage: doc_build

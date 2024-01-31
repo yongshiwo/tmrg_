@@ -27,6 +27,12 @@ setuptools.setup(
     install_requires=[
         'pyparsing',
     ],
+    extras_require={
+        'dev': ['pytest',
+                'pytest-cov',
+                'pylint',
+               ]
+    },
     entry_points={
         'console_scripts': ['tmrg = tmrg.tmrg:main',
                             'seeg = tmrg.seeg:main',
