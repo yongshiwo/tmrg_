@@ -11,6 +11,29 @@ def test_tbg_no_arguments(tbg, capfd):
     assert tbg()
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["You have to specify verilog file name"])
 
+class TestTbgOnSingleVerilogFile():
+    @pytest.mark.parametrize(
+        'verilog_file', [
+            "verilog/comb00.v",
+            "verilog/params.v",
+            "verilog/params2.v",
+            "verilog/params3.v",
+            "verilog/params4.v",
+            "verilog/params5.v",
+        ]
+    )
+
+    def test_tbg_on_file(self, tbg, capfd, verilog_file):
+      basefile = file_in_test_dir(verilog_file)
+      syntax_check(basefile, cmds=["iverilog"])
+      result = tbg([basefile])
+      assert result==False
+      out, err = capfd.readouterr()
+      tb_file = basefile.replace(".v", "_tb.v")
+      assert bool(err)==False, "stderr_lenght:%d stdout_lenght:%d" % (len(err), len(out)) + err
+      with open(tb_file, "w") as fout:
+          fout.write(out)
+      syntax_check(basefile, cmds=["iverilog %s" % tb_file])
 
 class TestTbgOnSingleSystemVerilogFile():
     @pytest.mark.parametrize(
