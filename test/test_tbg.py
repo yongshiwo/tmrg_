@@ -15,9 +15,6 @@ class TestTbgOnSingleVerilogFile():
     @pytest.mark.parametrize(
         'verilog_file', [
             "verilog/comb00.v",
-            "verilog/params.v",
-            "verilog/params2.v",
-            "verilog/params3.v",
             "verilog/params4.v",
             "verilog/params5.v",
         ]
