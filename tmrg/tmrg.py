@@ -631,10 +631,10 @@ class TMR(VerilogElaborator):
         for identifier in tokens.get("identifiers"):
             name = identifier.get("name")[0]
             if name in self.current_module.nets:
-                if self.current_module.nets[name].tmr:
-                    to_tmr.append(name)
+                if self.current_module.nets[name].triplicate:
+                    to_tmr.append(identifier)
                 else:
-                    not_to_tmr.append(name)
+                    not_to_tmr.append(identifier)
             else:
                 if len(name) and name[0] == '`':
                     logging.warning("Define %s" % name)
@@ -652,12 +652,22 @@ class TMR(VerilogElaborator):
 
             return tokens
 
-        # All other cases
         result = []
-        for i in self.EXT:
+
+        # Identifiers not to be triplicated: append as they are
+        for identifier in not_to_tmr:
             cpy = tokens.deepcopy()
-            self.smartreplace(cpy, i)
+            cpy["identifiers"] = [identifier]
             result.append(cpy)
+
+        # Identifiers to be triplicated, append once per group
+        for identifier in to_tmr:
+            for i in self.EXT:
+                cpy = tokens.deepcopy()
+                cpy["identifiers"] = [identifier.deepcopy()]
+                cpy["identifiers"][0]["name"][0] += i
+                result.append(cpy)
+
         return result
 
     def __triplicate_netDeclWAssign(self, tokens):
@@ -776,7 +786,7 @@ class TMR(VerilogElaborator):
 
         for instance in instances:
             iname = instance[0][0]
-            itmr = self.current_module.instances[iname].tmr
+            itmr = self.current_module.instances[iname].triplicate
 
             # If the instance is to be triplicated, triplicate it as a whole
             if itmr:
@@ -828,7 +838,7 @@ class TMR(VerilogElaborator):
                         logging.debug("The connection will not be changed.")
                         continue
 
-                    stmr = self.current_module.nets[sname].tmr
+                    stmr = self.current_module.nets[sname].triplicate
                     logging.debug("      %s (%s) -> %s (tmr:%s)" % (dname, dir, sname, str(stmr)))
 
                     # Instance is triplicated but the signal is not.
@@ -890,7 +900,7 @@ class TMR(VerilogElaborator):
                 if dport is not None and not dport in self.modules[identifier].nets:
                     raise ErrorMessage("Module '%s' does not have port '%s'" % (identifier, dport))
 
-                dportTmr = self.modules[identifier].nets[dport].tmr
+                dportTmr = self.modules[identifier].nets[dport].triplicate
                 logging.debug("      %s (tmr:%s) -> %s" % (dport, dportTmr, self.vf.format(sport)))
 
                 # Port is NOT to be triplicated!
@@ -909,7 +919,7 @@ class TMR(VerilogElaborator):
                 # Add voters or fanouts
                 ids = self.getLeftRightHandSide(sport)
                 for sname in ids['right']:
-                    stmr = self.current_module.nets[sname].tmr
+                    stmr = self.current_module.nets[sname].triplicate
                     dtype = self.modules[identifier].io[dport].direction
 
                     # Instance is triplicated but the signal is not.
@@ -988,7 +998,7 @@ class TMR(VerilogElaborator):
             for port in instance.get("ports"):
                 ids = self.getLeftRightHandSide(port)
                 for rid in ids["right"]:
-                    net_tmr = self.current_module.nets[rid].tmr
+                    net_tmr = self.current_module.nets[rid].triplicate
                     nets_tmr.add(net_tmr)
 
             if len(nets_tmr) != 1:
@@ -1012,7 +1022,7 @@ class TMR(VerilogElaborator):
                     ids = self.getLeftRightHandSide(port)
 
                     for rid in ids["right"]:
-                        net_tmr = self.current_module.nets[rid].tmr
+                        net_tmr = self.current_module.nets[rid].triplicate
                         self.replace(port, rid, rid+post)
 
                 newInstances.append(instanceCpy)
@@ -1111,7 +1121,7 @@ class TMR(VerilogElaborator):
                         logging.warning("Net '%s' unknown." % portName)
                         continue
 
-                    doTmr = self.current_module.nets[portName].tmr
+                    doTmr = self.current_module.nets[portName].triplicate
                     portstr = "Port %s -> " % (portName)
 
                     if doTmr:
@@ -1470,7 +1480,7 @@ class TMR(VerilogElaborator):
         newtokens = ParseResults([], name=ids.getName())
         for i in ids:
             name = i.get("name")[0]
-            if name not in self.current_module.nets or not self.current_module.nets[name].tmr:
+            if name not in self.current_module.nets or not self.current_module.nets[name].triplicate:
                 nt = i.deepcopy()
                 newtokens.append(nt)
                 continue
@@ -1497,7 +1507,7 @@ class TMR(VerilogElaborator):
 
         newtokens = []
         name = tokens.get("identifier").get("name")[0]
-        if name not in self.current_module.nets or not self.current_module.nets[name].tmr:
+        if name not in self.current_module.nets or not self.current_module.nets[name].triplicate:
             nt = tokens.deepcopy()
             newtokens.append(nt)
         else:
@@ -1663,11 +1673,11 @@ class TMR(VerilogElaborator):
                     logging.warning("%s cannot be recognized as neither macro, parameter, enumeration element, nor hierarchical reference. Leaving it untouched." % net)
 
             else:
-                if self.current_module.nets[netname].tmr:
+                if self.current_module.nets[netname].triplicate:
                     logging.debug("SHOULDTRIPLICATE - Found net %s. Triplicate: %s" % (netname, "True"))
                     leftTMR = True
 
-                if not self.current_module.nets[netname].tmr:
+                if not self.current_module.nets[netname].triplicate:
                     logging.debug("SHOULDTRIPLICATE - Found net %s. Triplicate: %s" % (netname, "False"))
                     leftNoTMR = True
 
@@ -1711,7 +1721,7 @@ class TMR(VerilogElaborator):
     def _addVotersIfTmr(self, idList, group="", addWires="output"):
         for netId in idList:
             netname, _ = self.split_name(netId)
-            if self.current_module.nets[netname].tmr and not self.current_module.nets[netname].dont_touch:
+            if self.current_module.nets[netname].triplicate and not self.current_module.nets[netname].dont_touch:
                 logging.debug("Net %s needs a Voter!" % netname)
                 self._addVoter(netname, group, addWires)
             else:
@@ -1741,7 +1751,7 @@ class TMR(VerilogElaborator):
     def _addFanoutsIfTmr(self, idList, addWires=""):
         for netId in idList:
             netname, _ = self.split_name(netId)
-            if not self.current_module.nets[netname].tmr and not self.current_module.nets[netname].dont_touch:
+            if not self.current_module.nets[netname].triplicate and not self.current_module.nets[netname].dont_touch:
                 logging.debug("Net %s needs a Fanout!" % netname)
                 self._addFanout(netname, addWires=addWires)
             else:
@@ -1808,7 +1818,7 @@ class TMR(VerilogElaborator):
             logging.info(" | tmrErrOut : %s (%s)" % (str(tmrErrOut), s))
             if tmrErrOut:
                 err = Signal()
-                err.tmr = True
+                err.triplicate = True
                 self.modules[module].nets["tmrError"] = err
             self.modules[module].constraints["tmrErrorOut"] = tmrErrOut
 
@@ -1881,7 +1891,7 @@ class TMR(VerilogElaborator):
                     s += " -> do_not_touch:%s" % (str(tmr))
 
                 logging.info(" | module %s net %s : %s (%s)" % (module, net, str(tmr), s))
-                self.modules[module].nets[net].tmr = tmr
+                self.modules[module].nets[net].triplicate = tmr
 
             for inst in self.modules[module].instances:
                 tmr = False
@@ -1925,7 +1935,7 @@ class TMR(VerilogElaborator):
                     s += " -> cmd:%s" % (str(tmr))
 
                 logging.info(" | inst %s : %s (%s)" % (inst, str(tmr), s))
-                self.modules[module].instances[inst].tmr = tmr
+                self.modules[module].instances[inst].triplicate = tmr
 
         # apply special constrains by name conventions
         logging.info("")
@@ -1947,9 +1957,9 @@ class TMR(VerilogElaborator):
 
                 self.voting_nets.append((netUnvoted, netVoted))
                 logging.info("Full voting detected for nets %s -> %s" % (netUnvoted, netVoted))
-                if not self.modules[module].nets[netUnvoted].tmr or not self.modules[module].nets[netVoted].tmr:
+                if not self.modules[module].nets[netUnvoted].triplicate or not self.modules[module].nets[netVoted].triplicate:
                     logging.warning("Nets for full voting should be triplicated! (%s:%s, %s:%s)" % (
-                        netUnvoted, self.modules[module].nets[netUnvoted].tmr, netVoted, self.modules[module].nets[netVoted].tmr))
+                        netUnvoted, self.modules[module].nets[netUnvoted].triplicate, netVoted, self.modules[module].nets[netVoted].triplicate))
 
         if len(self.voting_nets):
             logging.info("Voting present (%d nets)" % (len(self.voting_nets)))
