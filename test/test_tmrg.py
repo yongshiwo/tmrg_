@@ -59,6 +59,14 @@ def test_tmrg_error_unknown_type(tmrg, capfd):
     assert tmrg([file_in_test_dir("systemverilog/enums_02.sv")])
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Unknown net type `state2_t`. Available types: `state1_t, state3_t`. Cannot proceed!",])
 
+def test_tmrg_maintain_elaboration_order(tmrg, capfd):
+    assert not tmrg([file_in_test_dir("systemverilog/elaboration_order_b.sv"), file_in_test_dir("systemverilog/elaboration_order_a.sv")])
+    assert_output_streams(capfd)
+
+def test_tmrg_error_mistaken_elaboration_order(tmrg, capfd):
+    assert tmrg([file_in_test_dir("systemverilog/elaboration_order_a.sv"), file_in_test_dir("systemverilog/elaboration_order_b.sv")])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Unknown net type `b_t`. Available types: ``. Cannot proceed!"])
+
 def test_tmrg_warning_unpacked_declaration_assignment(tmrg, capfd):
     assert not tmrg([file_in_test_dir("systemverilog/unpacked_declaration_assignment.sv")])
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Unpacked net declaration with assignment is not SV-compliant. TMR will still work but non-triplicated simulations may not."])
@@ -321,6 +329,7 @@ class TestTmrgOnSingleSystemVerilogFile():
             "systemverilog/structs_01.sv",
             "systemverilog/enums_01.sv",
             "systemverilog/enums_03.sv",
+            "systemverilog/type_namespace.sv",
             "systemverilog/reg_initial_value1.sv",
             "systemverilog/reg_initial_value2.sv",
             "systemverilog/reg_initial_value3.sv",
