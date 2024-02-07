@@ -71,7 +71,7 @@ class TBG(TMR):
             oStr += "\n`ifdef TMR\n"
 
             for ioName in sorted(self.modules[module]["io"]):
-                if self.modules[module]["nets"][ioName].tmr:
+                if self.modules[module]["nets"][ioName].triplicate:
                     io = self.modules[module]["io"][ioName]
                     if io.direction == "input":
                         oStr += "  // fanout for %s\n" % (ioName)
@@ -103,7 +103,7 @@ class TBG(TMR):
             oStr += "  %sTMR%s DUT (\n" % (module, parameters)
             sep = "    "
             for ioName in sorted(self.modules[module]["io"]):
-                if self.modules[module]["nets"][ioName].tmr:
+                if self.modules[module]["nets"][ioName].triplicate:
                     for ext in self.EXT:
                         oStr += "%s.%s%s(%s%s)" % (sep, ioName, ext, ioName, ext)
                         sep = ",\n    "

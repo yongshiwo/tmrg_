@@ -425,7 +425,7 @@ class Instance:
         self.module_name = ""
         self.packed = []
         self.size = 0
-        self.tmr = None
+        self.triplicate = None
         self.dont_touch = None
 
 class Modport:
@@ -823,10 +823,11 @@ class VerilogElaborator():
         self.current_module.types[tokens.get("id")[0]] = self.__structdecl(tokens)
 
     def _elaborate_netdecl(self, tokens):
-        sig = self.__elaborate_signal_declaration(tokens)
+        base_sig = self.__elaborate_signal_declaration(tokens)
 
         for identifier in tokens.get("identifiers"):
             name = identifier.get("name")[0]
+            sig = base_sig.copy()
             sig.unpacked = self.__elaborate_ranges(identifier.get("unpacked_ranges"))
             sig.dont_touch = False
 
@@ -1232,14 +1233,14 @@ class VerilogElaborator():
                 type = "N/A"
                 tmr = "N/A"
 
-                if isinstance(d, Signal):
+                if isinstance(item, Signal):
                     packed_ranges = " ".join([str(i) for i in item.packed])
                     unpacked_ranges = " ".join([str(i) for i in item.unpacked])
                     type = item.full_type()
-                    tmr = (str(item.tmr) if item.tmr else "-") + (" (DNT)" if item.dont_touch else "")
-                elif isinstance(d, Instance):
+                    tmr = (str(item.triplicate) if item.triplicate is not None else "(inherit)") + (" (DNT)" if item.dont_touch else "")
+                elif isinstance(item, Instance):
                     type = item.module_name
-                    tmr = (str(item.tmr) if item.tmr else "-") + (" (DNT)" if item.dont_touch else "")
+                    tmr = (str(item.triplicate) if item.triplicate is not None else "(inherit)") + (" (DNT)" if item.dont_touch else "")
 
                 tab.add_row([k, type, packed_ranges, unpacked_ranges, tmr])
             tab.padding_width = 1  # One space between column edges and contents (default)
