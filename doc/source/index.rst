@@ -38,6 +38,7 @@ redundancy.
    faq
    license
    contributors
+   changelog
 
 **Other resources**:
 
