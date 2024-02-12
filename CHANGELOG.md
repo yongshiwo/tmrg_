@@ -24,6 +24,7 @@ A [template](#[template]) is available at the end with the different sections.
 - Test case class with comparison vs golden reference
 - [Issue 83](https://gitlab.cern.ch/tmrg/tmrg/-/issues/83): pylint checks in CI
 - [MR 174](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/174): extras (dependencies) definition for developers
+- [Issue 190](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/190): Add basic sanity checks for wrg
 
 ### Changed
 - Rely on `pyparsing` dependency
