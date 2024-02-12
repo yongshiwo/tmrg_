@@ -312,6 +312,10 @@ class Range:
 
         return "[" + str(self.left) + " " + self.operator + " " + str(self.right) + "]"
 
+class Namespace:
+    def __init__(self):
+        self.signals = {}
+
 class Parameter:
     def __init__(self, base_signal=None):
         self.param_type = None
@@ -514,7 +518,11 @@ class VerilogElaborator():
                     fullname = t.get("name")[0]
                     netname, netfields = self.split_name(fullname)
 
-                    if not netname in self.current_module["nets"]:
+                    if netname in self.current_module["namespaces"]:
+                        subnetname, _ = self.split_name(netfields)
+                        logging.debug("%s is a namespace name. Assuming %s is a namespace reference." % (netname, fullname))
+
+                    elif not netname in self.current_module["nets"]:
                         if netname[0] == '`':
                             logging.debug("%s is a macro. Leaving it untouched." % fullname)
 
@@ -534,6 +542,8 @@ class VerilogElaborator():
 
                     if not self.current_module["nets"][netname].dont_touch:
                         res.add(netname)
+
+                    # Extract the rest
                     _extractID(t[2], res=res)
 
                 else:
@@ -738,6 +748,23 @@ class VerilogElaborator():
     def __is_custom_type(self, name):
         return name in self.__get_types()
 
+    def _elaborate_generate_module_named_block(self, tokens):
+        hier_name = False
+        current = self.current_module["current_namespace"]
+
+        if "id@begin" in tokens:
+            name = tokens.get("id@begin")[0]
+            hier_name = (current + "." if current else "") + name
+
+            self.current_module["namespaces"][hier_name] = Namespace()
+            self.current_module["current_namespace"] = hier_name
+
+        for stmt in tokens.get("members"):
+            self._elaborate(stmt)
+
+        if hier_name:
+            self.current_module["current_namespace"] = current
+
     def _elaborate_netdecl(self, tokens):
         sig = self.__elaborate_signal_declaration(tokens)
 
@@ -759,6 +786,9 @@ class VerilogElaborator():
 
             # Phew! We can add it safely to the list of nets
             self.current_module["nets"][name] = sig
+
+            if self.current_module["current_namespace"]:
+                self.current_module["namespaces"][self.current_module["current_namespace"]].signals[name] = sig
 
     def _elaborate_moduleinstantiation(self, tokens):
         identifier = tokens.get("moduleName")[0]
@@ -936,7 +966,6 @@ class VerilogElaborator():
                 logging.error("Symbol %s is already an element of enumeration %s." % (name, enum_name))
 
             # Are we doing an illegal unpacked array assignment?
-            unpacked = []
             if assignment.get("lvalue")[0].getName() == "reg_reference":
                 range_or_field = assignment.get("lvalue")[0].get("range_or_field")
                 if range_or_field:
@@ -1284,7 +1313,7 @@ class VerilogElaborator():
                     logging.debug("= "*50)
                     self.current_module = {"instances": {}, "nets": {}, "name": moduleName, "io": {}, "constraints": {"dnt": False},
                                            "instantiated": 0, "file": fname, "fanouts": {}, "voters": {}, "params": {}, "portMode": "non-ANSI",
-                                           "tmrErrNets": {}, "types" : self.types.copy()}
+                                           "tmrErrNets": {}, "types" : self.types.copy(), "namespaces": {}, "current_namespace" : None}
 
                     if "parameterList" in moduleHdr:
                         for param in moduleHdr.get("parameterList"):
@@ -1337,7 +1366,7 @@ class VerilogElaborator():
                 logging.debug("= "*50)
                 logging.info("Module %s (%s)" % (moduleName, fname))
                 logging.debug("= "*50)
-                self.current_module = {"instances": {}, "nets": {}, "name": moduleName, "io": {}, "constraints": {}, "instantiated": 0, "file": fname, "fanouts": {}, "voters": {}, "lib": fname, "portMode": "non-ANSI", "params": {}, "types" : self.types}
+                self.current_module = {"instances": {}, "nets": {}, "name": moduleName, "io": {}, "constraints": {}, "instantiated": 0, "file": fname, "fanouts": {}, "voters": {}, "lib": fname, "portMode": "non-ANSI", "params": {}, "types" : self.types, "namespaces" : {}, "current_namespace" : None}
 
                 if "parameterList" in moduleHdr:
                     for param in moduleHdr.get("parameterList"):
