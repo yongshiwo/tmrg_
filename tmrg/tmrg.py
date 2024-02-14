@@ -2071,28 +2071,26 @@ class TMR(VerilogElaborator):
         if not os.path.isdir(self.config.get("tmrg", "tmr_dir")):
             raise ErrorMessage("Specified output directory does not exists (%s)" % self.config.get("tmrg", "tmr_dir"))
 
-        for (fname, tokens) in self.files:
-            file, ext = os.path.splitext(os.path.basename(fname))
+        for file in self.files:
             logging.info("")
             logging.debug("#"*100)
-            logging.info("Triplicating file %s" % (fname))
+            logging.info("Triplicating file %s" % (file.filename))
             logging.debug("#"*100)
-            tmrTokens = self.__triplicate(tokens)
+            tmrTokens = self.__triplicate(file.tokens)
 
-            fout = os.path.join(self.config.get("tmrg", "tmr_dir"), file+tmrSuffix+ext)
-            foutnew = fout+'.new'
-            logging.debug("Saving result of triplication to %s" % foutnew)
+            tmp_out_file = file.get_tmp_filename()
+            logging.debug("Saving result of triplication to %s" % tmp_out_file)
 
-            f = open(foutnew, "w")
+            f = open(tmp_out_file, "w")
             if self.options.header and self.config.getboolean("tmrg", "add_header"):
-                header = self.getHeader(fname, fout)
+                header = self.getHeader(file.filename, file.get_out_filename())
                 f.write(header)
             f.write(self.vf.format(tmrTokens).replace("\t", " "*self.config.getint("tmrg", "spaces")))
             f.close()
 
             if self.options.stats:
-                lines = self.lineCount(foutnew)
-                self.statsLogs.append("File '%s' has %d lines " % (foutnew, lines))
+                lines = self.lineCount(tmp_out_file)
+                self.statsLogs.append("File '%s' has %d lines " % (tmp_out_file, lines))
                 self.tmrLinesTotal += lines
 
         topFile, ext = os.path.splitext(os.path.basename(self.topFile))
@@ -2103,44 +2101,42 @@ class TMR(VerilogElaborator):
             try:
                 from pyosys import libyosys as ys
                 mode = "-o"
-                for (fname, _) in self.files:
-                    file, ext = os.path.splitext(os.path.basename(fname))
-                    fout = os.path.join(self.config.get("tmrg", "tmr_dir"), file+tmrSuffix+ext)+'.new'
+                for file in self.files:
+                    tmp_file = file.get_tmp_filename()
                     design = ys.Design()
-                    ys.run_pass("tee -q %s yosys.log read_verilog %s" % (mode, fout) , design)
+                    ys.run_pass("tee -q %s yosys.log read_verilog %s" % (mode, tmp_file) , design)
                     ys.run_pass("tee -q -a yosys.log proc", design)
-                    ys.run_pass("tee -q -a yosys.log write_verilog  %s" % fout, design)
+                    ys.run_pass("tee -q -a yosys.log write_verilog  %s" % tmp_file, design)
                     mode = "-a"
                     del design
             except ModuleNotFoundError:
                 raise ErrorMessage("Option '--simplify-verilog' requires pyosys.")
 
-        for (fname, _) in self.files:
-            file, ext = os.path.splitext(os.path.basename(fname))
-            fout = os.path.join(self.config.get("tmrg", "tmr_dir"), file+tmrSuffix+ext)
-            foutnew = fout+'.new'
+        for file in self.files:
+            tmp_out_file = file.get_tmp_filename()
+            out_file     = file.get_out_filename()
 
             if self.options.generateBugReport:
-                bn = file+tmrSuffix+ext
-                fcopy = os.path.join(self.options.bugReportDir, bn)
-                logging.debug("Coping output file from '%s' to '%s'" % (foutnew, fcopy))
-                shutil.copyfile(foutnew, fcopy)
+                fcopy = os.path.join(self.options.bugReportDir, out_file)
+                logging.debug("Coping output file from '%s' to '%s'" % (tmp_out_file, fcopy))
+                shutil.copyfile(tmp_out_file, fcopy)
 
-            if os.path.exists(fout):
-                if filecmp.cmp(fout, foutnew):
-                    logging.info("File '%s' exists. Its content is up to date." % fout)
-                    logging.debug("Removing temporary file %s." % foutnew)
-                    os.remove(foutnew)
+            if os.path.exists(out_file):
+                if filecmp.cmp(out_file, tmp_out_file):
+                    logging.info("File '%s' exists. Its content is up to date." % out_file)
+                    logging.debug("Removing temporary file %s." % tmp_out_file)
+                    os.remove(tmp_out_file)
                 else:
                     if self.config.getboolean("tmrg", "overwrite_files"):
-                        logging.debug("Overwriting %s by %s" % (fout, foutnew))
-                        os.rename(foutnew, fout)
+                        logging.debug("Overwriting %s by %s" % (out_file, tmp_out_file))
+                        os.rename(tmp_out_file, out_file)
                     else:
-                        logging.warning("File '%s' exists. Saving output to '%s'" % (fout, foutnew))
+                        logging.warning("File '%s' exists. Saving output to '%s'" % (out_file, tmp_out_file))
             else:
-                logging.info("Saving output to '%s'" % (fout))
-                logging.debug("Rename %s to %s" % (foutnew, fout))
-                os.rename(foutnew, fout)
+                logging.info("Saving output to '%s'" % (out_file))
+                logging.debug("Rename %s to %s" % (tmp_out_file, out_file))
+                os.rename(tmp_out_file, out_file)
+
         self.genSDC()
         if self.options.stats:
             tmr_time = time.time()-tmr_start_time

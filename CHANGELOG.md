@@ -26,6 +26,7 @@ A [template](#[template]) is available at the end with the different sections.
 - [MR 174](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/174): extras (dependencies) definition for developers
 - [Issue 190](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/190): Add basic sanity checks for wrg
 - Test cases for [Issue 93](https://gitlab.cern.ch/tmrg/tmrg/-/issues/93) and [Issue 94](https://gitlab.cern.ch/tmrg/tmrg/-/issues/94)
+- Test case for having the same file input file multiple times
 
 ### Changed
 - Rely on `pyparsing` dependency
@@ -36,6 +37,7 @@ A [template](#[template]) is available at the end with the different sections.
 - Improved expressions readability
 - Avoid import star syntax
 - Introduced Module class to store module attributes, instead of dictionary
+- Introduced File class to store filenames and tokens, instead of dictionary
 
 ### Fixed
 - [Issue 6](https://gitlab.cern.ch/tmrg/tmrg/-/issues/6): Reg with initial value is not supported

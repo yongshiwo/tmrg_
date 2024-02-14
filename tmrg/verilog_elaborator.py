@@ -292,6 +292,21 @@ class LinearExpression:
 
         raise ErrorMessage("Cannot compare non-integer types.")
 
+class File:
+    def __init__(self, name, config, tokens=None):
+        self.filename = name
+        self.config   = config
+        self.tokens   = tokens
+
+    def get_out_filename(self):
+        file, ext = os.path.splitext(os.path.basename(self.filename))
+        fout = os.path.join(self.config.get("tmrg", "tmr_dir"), file + "TMR" + ext)
+        return fout
+
+    def get_tmp_filename(self):
+        fout = self.get_out_filename()
+        return fout + ".new"
+
 class Range:
     OPERATORS = [":", "-:", "+:"]
 
@@ -527,7 +542,7 @@ class VerilogElaborator():
         self.current_module = None
 
         self.files = []
-        self.libs = {}
+        self.libs  = []
         self.__init_elaborate_callbacks()
 
         self.trace = True
@@ -1136,6 +1151,11 @@ class VerilogElaborator():
         return lines
 
     def addFile(self, fname):
+        already_exists = any(x for x in self.files if x.filename == fname)
+        if already_exists:
+            logging.debug("Omitting file %s, as it has already been elaborated." % fname)
+            return
+
         if self.options.generateBugReport:
             bn = os.path.basename(fname)
             fcopy = os.path.join(self.options.bugReportDir, bn)
@@ -1147,9 +1167,16 @@ class VerilogElaborator():
             self.statsLogs.append("File '%s' has %d lines " % (fname, lines))
             self.statsFilesParsed += 1
             self.linesTotal += lines
-        self.files.append((fname, tokens))
+
+        file = File(fname, self.config, tokens)
+        self.files.append(file)
 
     def addLibFile(self, fname):
+        already_exists = any(x for x in self.libs if x.filename == fname)
+        if already_exists:
+            logging.debug("Omitting file %s, as it has already been elaborated." % fname)
+            return
+
         if self.options.generateBugReport:
             bn = os.path.basename(fname)
             fcopy = os.path.join(self.options.bugReportDir, bn)
@@ -1161,7 +1188,9 @@ class VerilogElaborator():
             self.statsLogs.append("File '%s' has %d lines " % (fname, lines))
             self.linesTotal += lines
             self.statsFilesParsed += 1
-        self.libs[fname] = tokens
+
+        file = File(fname, self.config, tokens)
+        self.libs.append(file)
 
     def __getLenStr(self, toks):
         if not toks or len(toks) < 2:
@@ -1330,10 +1359,10 @@ class VerilogElaborator():
         elaborate_start_time = time.time()
 
         # elaborate all modules
-        for (fname, tokens) in self.files:
+        for file in self.files:
             logging.info("")
-            logging.info("Elaborating %s" % (fname))
-            for item in tokens:
+            logging.info("Elaborating %s" % (file.filename))
+            for item in file.tokens:
                 if item.getName() == "interfaceDecl":
                     name = item.get("id")[0]
                     self.types[name] = self.__interfacedecl(item)
@@ -1354,10 +1383,10 @@ class VerilogElaborator():
                     moduleName = moduleHdr[1]
                     logging.debug("")
                     logging.debug("= "*50)
-                    logging.info("Module %s (%s)" % (moduleName, fname))
+                    logging.info("Module %s (%s)" % (moduleName, file.filename))
                     logging.debug("= "*50)
 
-                    self.modules[moduleName] = Module(moduleName, fname)
+                    self.modules[moduleName] = Module(moduleName, file)
                     self.current_module = self.modules[moduleName]
                     self.current_module.types = self.types.copy()
 
@@ -1391,11 +1420,10 @@ class VerilogElaborator():
 
                     self.current_module = None
 
-        for fname in self.libs:
+        for file in self.libs:
             logging.info("")
-            logging.info("Elaborating library %s" % (fname))
-            tokens = self.libs[fname]
-            for module in tokens:
+            logging.info("Elaborating library %s" % (file.filename))
+            for module in file.tokens:
                 if module.getName() != "module":
                     continue
                 moduleHdr = module[1]
@@ -1403,18 +1431,18 @@ class VerilogElaborator():
                 auto_inferred = False
 
                 if moduleName.endswith("TMR"):
-                    logging.info("Module %s has been already triplicated (%s)" % (moduleName, fname))
+                    logging.info("Module %s has been already triplicated (%s)" % (moduleName, file.filename))
                     moduleName = moduleName[:-len("TMR")]
                     logging.info("Infering non triplicated version: %s" % moduleName)
                     auto_inferred = True
 
                 logging.debug("")
                 logging.debug("= "*50)
-                logging.info("Module %s (%s)" % (moduleName, fname))
+                logging.info("Module %s (%s)" % (moduleName, file.filename))
                 logging.debug("= "*50)
-                self.modules[moduleName] = Module(moduleName, fname)
+                self.modules[moduleName] = Module(moduleName, file.filename)
                 self.current_module = self.modules[moduleName]
-                self.current_module.lib = fname
+                self.current_module.lib = file.filename
                 self.current_module.types = self.types
 
                 if "parameterList" in moduleHdr:
@@ -1483,7 +1511,7 @@ class VerilogElaborator():
             libDetails = {}
             for module in sorted(self.modules):
                 if not self.modules[module].lib:
-                    logging.info(" - %s (%s)" % (module, self.modules[module].file))
+                    logging.info(" - %s (%s)" % (module, self.modules[module].file.filename))
                 else:
                     lib = self.modules[module].lib
                     if not lib in libDetails:
@@ -1538,7 +1566,7 @@ class VerilogElaborator():
             if self.modules[module].instantiated == 0:
                 self._printHierarchy(module)
                 self.topModule = module
-                self.topFile = self.modules[module].file
+                self.topFile = self.modules[module].file.filename
                 tops += 1
 
         top_module = self.config.get("global", "top_module")
