@@ -46,10 +46,10 @@ class TBG(TMR):
 
             parameters = ""
             psep = "\n    "
-            for k in self.modules[module]["params"]:
-                if self.modules[module]["params"][k].param_type == 'localparam':
+            for k in self.modules[module].params:
+                if self.modules[module].params[k].param_type == 'localparam':
                     continue
-                oStr += "  parameter %s = %s;\n" % (k, self.modules[module]["params"][k].value)
+                oStr += "  parameter %s = %s;\n" % (k, self.modules[module].params[k].value)
                 parameters += "%s.%s(%s)" % (psep, k, k)
                 psep = ",\n    "
 
@@ -58,8 +58,8 @@ class TBG(TMR):
 
             oStr += "\n// - - - - - - - - - - - - - - Input/Output section  - - - - - - - - - - - - - \n"
 
-            for ioName in sorted(self.modules[module]["io"]):
-                io = self.modules[module]["io"][ioName]
+            for ioName in sorted(self.modules[module].io):
+                io = self.modules[module].io[ioName]
                 if io.direction == "input":
                     oStr += "  input %s %s;\n" % ("".join(str(i) for i in io.packed), ioName)
                 elif io.direction == "output":
@@ -70,9 +70,9 @@ class TBG(TMR):
             oStr += "\n// - - - - - - - - - - - - - Device Under Test section - - - - - - - - - - - -\n"
             oStr += "\n`ifdef TMR\n"
 
-            for ioName in sorted(self.modules[module]["io"]):
-                if self.modules[module]["nets"][ioName].tmr:
-                    io = self.modules[module]["io"][ioName]
+            for ioName in sorted(self.modules[module].io):
+                if self.modules[module].nets[ioName].triplicate:
+                    io = self.modules[module].io[ioName]
                     if io.direction == "input":
                         oStr += "  // fanout for %s\n" % (ioName)
                         for ext in self.EXT:
@@ -83,7 +83,7 @@ class TBG(TMR):
                             oStr += "  wire %s %s%s;\n" % ("".join(str(i) for i in io.packed), ioName, ext)
                         oStr += "  wire %stmrErr;\n" % (ioName)
 
-                        _len = self.modules[module]["nets"][ioName].packed_size() * self.modules[module]["nets"][ioName].type_size
+                        _len = self.modules[module].nets[ioName].packed_size() * self.modules[module].nets[ioName].type_size
                         width = ""
                         if _len != "1":
                             width += "#(.WIDTH(%s)) " % _len
@@ -102,8 +102,8 @@ class TBG(TMR):
             # dut tmr instantiation
             oStr += "  %sTMR%s DUT (\n" % (module, parameters)
             sep = "    "
-            for ioName in sorted(self.modules[module]["io"]):
-                if self.modules[module]["nets"][ioName].tmr:
+            for ioName in sorted(self.modules[module].io):
+                if self.modules[module].nets[ioName].triplicate:
                     for ext in self.EXT:
                         oStr += "%s.%s%s(%s%s)" % (sep, ioName, ext, ioName, ext)
                         sep = ",\n    "
@@ -117,7 +117,7 @@ class TBG(TMR):
             oStr += "  %s%s DUT (\n" % (module, parameters)
             sep = "    "
 
-            for ioName in sorted(self.modules[module]["io"]):
+            for ioName in sorted(self.modules[module].io):
                 oStr += "%s.%s(%s)" % (sep, ioName, ioName)
                 sep = ",\n    "
             oStr += "\n  );\n"

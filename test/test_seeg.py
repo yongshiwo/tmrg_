@@ -35,7 +35,7 @@ def test_seeg_working(seeg, capfd):
 def test_seeg_error_in_verilog(seeg, capfd):
     file_name = os.path.join(os.path.dirname(__file__), "verilog/verilogError.v")
     assert seeg([file_name])
-    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Unknown net type `reg2`. Available types: ``. Cannot proceed!"])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Unknown module instantiation! In module 'will_fail', instance name 'missing_module' instance type 'missing'.", "Serious error during elaboration."])
 
 def test_seeg_missing_library(seeg, capfd):
     assert seeg([file_in_test_dir("netlist/accTMR.v")])

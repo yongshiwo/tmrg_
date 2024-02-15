@@ -25,6 +25,8 @@ A [template](#[template]) is available at the end with the different sections.
 - [Issue 83](https://gitlab.cern.ch/tmrg/tmrg/-/issues/83): pylint checks in CI
 - [MR 174](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/174): extras (dependencies) definition for developers
 - [Issue 190](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/190): Add basic sanity checks for wrg
+- Test cases for [Issue 93](https://gitlab.cern.ch/tmrg/tmrg/-/issues/93) and [Issue 94](https://gitlab.cern.ch/tmrg/tmrg/-/issues/94)
+- Test case for having the same file input file multiple times
 
 ### Changed
 - Rely on `pyparsing` dependency
@@ -34,6 +36,8 @@ A [template](#[template]) is available at the end with the different sections.
 - Using objects instead of lists to ease code maintainability, readability and reusability
 - Improved expressions readability
 - Avoid import star syntax
+- Introduced Module class to store module attributes, instead of dictionary
+- Introduced File class to store filenames and tokens, instead of dictionary
 
 ### Fixed
 - [Issue 6](https://gitlab.cern.ch/tmrg/tmrg/-/issues/6): Reg with initial value is not supported
@@ -43,6 +47,8 @@ A [template](#[template]) is available at the end with the different sections.
 - [Issue 88](https://gitlab.cern.ch/tmrg/tmrg/-/issues/88): end label now correctly placed
 - [Issue 89](https://gitlab.cern.ch/tmrg/tmrg/-/issues/89): function declarations are not triplicated, return statement ends with semicolon
 - [Issue 92](https://gitlab.cern.ch/tmrg/tmrg/-/issues/92): tbg crashes for modules with parameters
+- [Issue 93](https://gitlab.cern.ch/tmrg/tmrg/-/issues/93): globally defined types after module declaration fail to elaborate
+- [Issue 94](https://gitlab.cern.ch/tmrg/tmrg/-/issues/94): file re-ordering previous to elaboration causes failure
 
 ### Deprecated
 - [MR 179](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/179): psyco support

@@ -32,9 +32,9 @@ def test_wrg_working(wrg, capfd):
     assert_output_streams(capfd, expect_stdout_empty=False, expect_in_stdout=["comb00Wrapper",])
 
 def test_wrg_error_in_verilog(wrg, capfd):
-    file_name = os.path.join(os.path.dirname(__file__), "verilog/verilogError.v")
+    file_name = os.path.join(os.path.dirname(__file__), "systemverilog/elaboration_order_b.sv")
     assert wrg([file_name])
-    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Unknown net type `reg2`. Available types: ``. Cannot proceed!"])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["No modules found. Please refer to the documentation using 'tmrg --help' or 'tmrg --doc'"])
 
 def test_wrg_working_very_verbose(wrg, capfd):
     assert not wrg([file_in_test_dir("verilog/comb00.v"), '-vv'])
