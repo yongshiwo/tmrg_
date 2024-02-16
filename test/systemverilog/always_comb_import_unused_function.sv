@@ -6,7 +6,14 @@
 //-----------------------------------------------------------------------------
 // Date        Author  Note
 // 2021.07.29  mlupi   Created
+// 2024.02.18  apaterno  Added my_package_pkg declaration
 //-----------------------------------------------------------------------------
+
+package my_package_pkg;
+localparam int ZERO=0;
+localparam int ONE=1;
+localparam logic [2:0] LSB_CNT_MAX = 1;
+endpackage
 
 module always_comb_import_function
   (

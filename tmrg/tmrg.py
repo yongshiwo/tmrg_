@@ -622,8 +622,8 @@ class TMR(VerilogElaborator):
         logging.debug("      left : "+str(tokens.get("identifiers")))
 
         is_interface = "custom_type" in tokens and \
-            self.is_custom_type(tokens.get("custom_type")[0], self.current_module.name) and \
-            isinstance(self.current_module.types[tokens.get("custom_type")[0]], Interface)
+            self.is_custom_type("".join(tokens.get("custom_type")), self.current_module.name) and \
+            isinstance(self.current_module.types["".join(tokens.get("custom_type"))], Interface)
 
         to_tmr = []
         not_to_tmr = []
@@ -1379,7 +1379,7 @@ class TMR(VerilogElaborator):
                     for k in resPre:
                         loc = 0
                         if k.getName() == "netDecl" and "custom_type" in k:
-                            _type = k.get("custom_type")[0]
+                            _type = "".join(k.get("custom_type"))
                             for i,t in enumerate(moduleBody):
                                 if t.getName() in ["structDecl", "enumDecl"] and t.get("id")[0] == _type:
                                     loc = i+1
