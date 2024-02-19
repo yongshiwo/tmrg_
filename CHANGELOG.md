@@ -29,6 +29,7 @@ A [template](#[template]) is available at the end with the different sections.
 - Test case for having the same file input file multiple times
 - Support for `package` and inline `import` in module headers. Types and parameters defined therein are imported in the modules.
 - Namespace classes using `__slots__` to prevent the creation of unforeseen attributes
+- Added GlobalNamespace class to hold globally shared types and params
 
 ### Changed
 - Rely on `pyparsing` dependency

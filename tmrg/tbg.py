@@ -41,7 +41,7 @@ class TBG(TMR):
         oStr = "`timescale 1 ps / 1 ps\n"
         voterCell = "majorityVoterTB"
         oStr += self.loadVoterDefinition(voterCell)+"\n"
-        for module in self.modules:
+        for module in self.global_namespace.modules:
             clocks = []
             resets = []
             oStr += "module %s_test;\n" % module
@@ -50,10 +50,10 @@ class TBG(TMR):
 
             parameters = ""
             psep = "\n    "
-            for k in self.modules[module].params:
-                if self.modules[module].params[k].param_type == 'localparam':
+            for k in self.global_namespace.modules[module].params:
+                if self.global_namespace.modules[module].params[k].param_type == 'localparam':
                     continue
-                oStr += "  parameter %s = %s;\n" % (k, self.modules[module].params[k].value)
+                oStr += "  parameter %s = %s;\n" % (k, self.global_namespace.modules[module].params[k].value)
                 parameters += "%s.%s(%s)" % (psep, k, k)
                 psep = ",\n    "
 
@@ -62,8 +62,8 @@ class TBG(TMR):
 
             oStr += "\n// - - - - - - - - - - - - - - Input/Output section  - - - - - - - - - - - - - \n"
             # initial declaration
-            for ioName in sorted(self.modules[module].io):
-                io = self.modules[module].io[ioName]
+            for ioName in sorted(self.global_namespace.modules[module].io):
+                io = self.global_namespace.modules[module].io[ioName]
                 packed_ranges_str   = " ".join([str(k) for k in io.packed])
                 unpacked_ranges_str = " ".join([str(k) for k in io.unpacked])
 
@@ -84,11 +84,11 @@ class TBG(TMR):
             oStr += "\n// - - - - - - - - - - - - - Device Under Test section - - - - - - - - - - - -\n"
             oStr += "\n`ifdef TMR\n"
             # initial declaration
-            for ioName in sorted(self.modules[module].io):
-                if not self.modules[module].nets[ioName].triplicate:
+            for ioName in sorted(self.global_namespace.modules[module].io):
+                if not self.global_namespace.modules[module].nets[ioName].triplicate:
                     continue
 
-                io = self.modules[module].io[ioName]
+                io = self.global_namespace.modules[module].io[ioName]
                 packed_ranges_str   = " ".join([str(k) for k in io.packed])
                 unpacked_ranges_str = " ".join([str(k) for k in io.unpacked])
 
@@ -104,7 +104,7 @@ class TBG(TMR):
                     
                     width = ""
                     _len = LinearExpression(1)
-                    for i in self.modules[module].nets[ioName].packed:
+                    for i in self.global_namespace.modules[module].nets[ioName].packed:
                         _len *= i.size
 
                     if _len != "1":
@@ -140,8 +140,8 @@ class TBG(TMR):
             # dut tmr instantiation
             oStr += "  %sTMR%s DUT (\n" % (module, parameters)
             sep = "    "
-            for ioName in sorted(self.modules[module].io):
-                if self.modules[module].nets[ioName].triplicate:
+            for ioName in sorted(self.global_namespace.modules[module].io):
+                if self.global_namespace.modules[module].nets[ioName].triplicate:
                     for ext in self.EXT:
                         oStr += "%s.%s%s(%s%s)" % (sep, ioName, ext, ioName, ext)
                         sep = ",\n    "
@@ -153,7 +153,7 @@ class TBG(TMR):
             # dut instantiation
             oStr += "  %s%s DUT (\n" % (module, parameters)
             sep = "    "
-            for ioName in sorted(self.modules[module].io):
+            for ioName in sorted(self.global_namespace.modules[module].io):
                 oStr += "%s.%s(%s)" % (sep, ioName, ioName)
                 sep = ",\n    "
             oStr += "\n  );\n"
@@ -228,8 +228,8 @@ class TBG(TMR):
             oStr += "  initial\n"
             oStr += "    begin\n"
             resetsRelease = ""
-            for ioName in sorted(self.modules[module].io):
-                io = self.modules[module].io[ioName]
+            for ioName in sorted(self.global_namespace.modules[module].io):
+                io = self.global_namespace.modules[module].io[ioName]
                 if io.direction == "input":
                     if ioName in resets:
                         if ioName.find("n") >= 0 or ioName.find("b") >= 0:
