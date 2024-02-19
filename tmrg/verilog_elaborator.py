@@ -509,7 +509,7 @@ class Interface(Namespace):
 
 class Structure:
     def __init__(self):
-        self.fields = []
+        self.fields = {}
         self.size = 0
 
 class Enumeration:
@@ -687,7 +687,7 @@ class VerilogElaborator():
 
                     if not self.current_namespace.nets[netname].dont_touch:
                         res.add(netname)
-                    _extractID(t[2], res=res)
+                    _extractID(t.get("range_or_field"), res=res)
 
                 else:
                     for i in range(len(t)):
@@ -958,25 +958,23 @@ class VerilogElaborator():
         if netname not in self.current_namespace.nets:
             return
 
-        field_parsed = False
+        current_sig = self.current_namespace.nets[netname]
+        chain = netname
         for field in tokens.get("range_or_field"):
             # We're only checking that fields exist here
-            if field.getName() != "field":
+            if field.getName() != "field_ref":
+                chain += self.vf.format(field)
                 continue
 
-            if field_parsed:
-                raise ErrorMessage("Nested fields are not supported yet.")
+            if not current_sig.is_custom_type():
+                raise ErrorMessage("Trying to access field %s of %s, which is not a struct" % (field[0], chain))
 
-            field_parsed = True
+            available_fields = self.current_namespace.types[current_sig.data_type].fields
+            if field[0] not in available_fields:
+                raise ErrorMessage("Field %s is not a field of struct %s (type name: %s). Available fields are: %s." % (field[0], chain, current_sig.data_type, ", ".join(list(available_fields.keys()))))
 
-            _type = self.current_namespace.nets[netname]["type"]
-            if _type not in self.current_namespace.types or not isinstance(self.current_namespace.types[_type], Structure):
-                raise ErrorMessage("Trying to access field %s of %s, which is not a struct" % (field, netname))
-
-            fields = self.current_namespace.types[_type].fields
-
-            if field not in fields:
-                raise ErrorMessage("Field %s is not a field of struct %s. Available fields are: %s" % (field, netname, fields))
+            current_sig = available_fields[field[0]]
+            chain += self.vf.format(field)
 
     def _elaborate_always(self, tokens):
         for t in tokens[1:]:

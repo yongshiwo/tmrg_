@@ -184,7 +184,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         identLead = alphas+"$_"
         identBody = alphanums+"$_"
-        identifier1 = Regex( r"\.?`?["+identLead+"]["+identBody+"]*(\.["+identLead+"]["+identBody+"]*)*").setName("baseIdent")
+        identifier1 = Regex( r"`?["+identLead+"]["+identBody+"]*").setName("baseIdent")
         identifier2 = Regex(r"\\\S+").setParseAction(lambda t:t[0][1:]).setName("escapedIdent")
         identifier = ~(directions | self.data_types | self.net_types) + (identifier1 | identifier2)
         identifier_unsafe = identifier1 | identifier2
@@ -212,7 +212,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         self.range = Group( Suppress("[") + Group(self.expr).setResultsName("expr@from") + oneOf(": +: -:").setResultsName("dir") + Group(self.expr).setResultsName("expr@to") + Suppress("]")).setResultsName("range")
         self.size = Group( Suppress("[") + Group(self.expr) + Suppress("]")).setResultsName("size")
         self.field = Group(Suppress(".") + identifier).setResultsName("field_ref")
-        regReference  = Group( Group(Optional(attributes)).setResultsName("attributes") + Group(identifier).setResultsName("name") + Group(ZeroOrMore(self.range | self.size | self.field)).setResultsName("range_or_field") ).setResultsName("reg_reference")
+        regReference  = Group( Optional(attributes) + Optional(Group(identifier).setResultsName("namespace") + Suppress("::")) + Group(identifier).setResultsName("name") + Group(ZeroOrMore(self.range | self.size | self.field)).setResultsName("range_or_field") ).setResultsName("reg_reference")
 
         # Concatenations
         concat = Optional("'")+Group( Suppress("{") + delimitedList( Group(self.expr) ) + Suppress("}") ).setResultsName("concat")
@@ -223,7 +223,6 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         primary = ( timeDelay | number |
                     ("(" + mintypmaxExpr + ")" ) |
                     ( "(" + Group(self.expr) + ")" ).setName("nestedExpr") |
-                    (identifier + "::" + identifier) |
                     multiConcat |
                     concat |
                     dblQuotedString |
