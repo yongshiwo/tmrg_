@@ -31,6 +31,10 @@ setuptools.setup(
         'dev': ['pytest',
                 'pytest-cov',
                 'pylint',
+                'psutil',
+                'pygments',
+                'jinja2',
+                'pytablewriter',
                ]
     },
     entry_points={

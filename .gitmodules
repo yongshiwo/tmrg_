@@ -1,0 +1,3 @@
+[submodule "test/sv-tests"]
+	path = test/sv-tests
+	url = https://github.com/chipsalliance/sv-tests.git
