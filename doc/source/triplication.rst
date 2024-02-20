@@ -900,6 +900,7 @@ For SEU injection:
 
 Limitations
 ############
+Even though *tmrg* aims at being compatible with the synthesizeable subset of Verilog, there are some limitations. Currently, the following guidelines should be followed when using *tmrg* to avoid errors during triplication. In some cases, occurrences of these patterns are detected and reported on the command line, but this is not always the case.
 
   * do not use concatenation on the left hand side of any assignment
   * do not mix triplicated and non triplicated signals (on the left hand side of any assignment) 
@@ -907,4 +908,17 @@ Limitations
   * only named connections are supported for module instantiation
   * do not use expressions in the module connections
   * do not use gate primitives
+
+SystemVerilog Support
+#####################
+In addition to supporting Verilog, some aspects of SystemVerilog support have been added to *tmrg*. While support for all of the high-level constructs offered by the language is challenging and *tmrg* is far from SV compliant, some notable supported features include:
+
+  * basic data type (`logic`) and sensitivity constructs (`always_ff`, `always_latch`)
+  * `localparam` with explicit type (section 6.20)
+  * structures and multidimensional packed/unpacked arrays
+  * constants defined in packages (section 26.4)
+  * use of the automatically sized `'0`/`'1`-style constants
+  * SV-style `for` loops (short-form increment operators, variable declaration inside `for`-header)
+
+As part of its regression tests, *tmrg* runs the popular `sv-tests <https://github.com/chipsalliance/sv-tests/>`_ test suite. The results of these tests for the latest release can be viewed `here <https://tmrg.web.cern.ch/tmrg/sv-test-report/>`_ .
 
