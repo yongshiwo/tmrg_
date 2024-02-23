@@ -241,7 +241,7 @@ class LinearExpression:
         if self.is_int and other.is_int:
             return self.value <= other.value
 
-        raise ErrorMessage("Cannot compare non-integer types.")
+        raise TypeError("Cannot compare non-integer types.")
 
     def __lt__(self, other):
         if not isinstance(other, LinearExpression):
@@ -250,7 +250,7 @@ class LinearExpression:
         if self.is_int and other.is_int:
             return self.value < other.value
 
-        raise ErrorMessage("Cannot compare non-integer types.")
+        raise TypeError("Cannot compare non-integer types.")
 
     def __eq__(self, other):
         if not isinstance(other, LinearExpression):
@@ -281,7 +281,7 @@ class LinearExpression:
         if self.is_int and other.is_int:
             return self.value >= other.value
 
-        raise ErrorMessage("Cannot compare non-integer types.")
+        raise TypeError("Cannot compare non-integer types.")
 
     def __gt__(self, other):
         if not isinstance(other, LinearExpression):
@@ -290,7 +290,7 @@ class LinearExpression:
         if self.is_int and other.is_int:
             return self.value > other.value
 
-        raise ErrorMessage("Cannot compare non-integer types.")
+        raise TypeError("Cannot compare non-integer types.")
 
 class File:
     def __init__(self, name, config, tokens=None):
