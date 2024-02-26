@@ -1279,8 +1279,15 @@ class TMR(VerilogElaborator):
 
                 resPost.append(self.vp.genVarDecl.parseString(genvar)[0])
 
-                _start = "((%s>%s) ? %s : %s )" % (unpacked_range.left, unpacked_range.right, unpacked_range.right, unpacked_range.left)
-                _stop  = "((%s>%s) ? %s : %s )" % (unpacked_range.left, unpacked_range.right, unpacked_range.left, unpacked_range.right)
+                try:
+                    left_lte_right = unpacked_range.left <= unpacked_range.right
+                except TypeError:
+                    _start = "((%s>%s) ? %s : %s )" % (unpacked_range.left, unpacked_range.right, unpacked_range.right, unpacked_range.left)
+                    _stop  = "((%s>%s) ? %s : %s )" % (unpacked_range.left, unpacked_range.right, unpacked_range.left, unpacked_range.right)
+                else:
+                    _start = unpacked_range.left if left_lte_right else unpacked_range.right
+                    _stop  = unpacked_range.right if left_lte_right else unpacked_range.left
+
                 _for   = "%sfor(%s=%s; %s <= %s; %s=%s+1) begin : %s_fanout\n" % (indent, varname, _start, varname, _stop, varname, varname, varname)
 
                 genstr += _for + "\n"

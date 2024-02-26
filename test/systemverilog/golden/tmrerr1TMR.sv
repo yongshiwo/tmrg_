@@ -22,9 +22,7 @@ module testTMR (
 
   generate
     for (
-        gen_rwmemVoterA0 = ((0 > 4) ? 4 : 0);
-        gen_rwmemVoterA0 <= ((0 > 4) ? 0 : 4);
-        gen_rwmemVoterA0 = gen_rwmemVoterA0 + 1
+        gen_rwmemVoterA0 = 0; gen_rwmemVoterA0 <= 4; gen_rwmemVoterA0 = gen_rwmemVoterA0 + 1
     ) begin : gen_rwmemVoterA0_fanout
 
       majorityVoter #(
@@ -43,9 +41,7 @@ module testTMR (
 
   generate
     for (
-        gen_rwmemVoterB0 = ((0 > 4) ? 4 : 0);
-        gen_rwmemVoterB0 <= ((0 > 4) ? 0 : 4);
-        gen_rwmemVoterB0 = gen_rwmemVoterB0 + 1
+        gen_rwmemVoterB0 = 0; gen_rwmemVoterB0 <= 4; gen_rwmemVoterB0 = gen_rwmemVoterB0 + 1
     ) begin : gen_rwmemVoterB0_fanout
 
       majorityVoter #(
@@ -64,9 +60,7 @@ module testTMR (
 
   generate
     for (
-        gen_rwmemVoterC0 = ((0 > 4) ? 4 : 0);
-        gen_rwmemVoterC0 <= ((0 > 4) ? 0 : 4);
-        gen_rwmemVoterC0 = gen_rwmemVoterC0 + 1
+        gen_rwmemVoterC0 = 0; gen_rwmemVoterC0 <= 4; gen_rwmemVoterC0 = gen_rwmemVoterC0 + 1
     ) begin : gen_rwmemVoterC0_fanout
 
       majorityVoter #(
@@ -82,3 +76,4 @@ module testTMR (
 
   endgenerate
 endmodule
+

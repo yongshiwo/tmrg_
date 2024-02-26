@@ -59,6 +59,10 @@ def test_tmrg_error_unknown_type(tmrg, capfd):
     assert tmrg([file_in_test_dir("systemverilog/enums_02.sv")])
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Unknown net type `state2_t`. Available types: `state1_t, state3_t`. Cannot proceed!",])
 
+def test_tmrg_error_illegal_assignment_concat(tmrg, capfd):
+    assert tmrg([file_in_test_dir("systemverilog/illegal_assignment_concat.sv")])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Net declarations with assignment don't support tokens of type concat on the LHS.",])
+
 def test_tmrg_maintain_elaboration_order(tmrg, capfd):
     assert not tmrg([file_in_test_dir("systemverilog/elaboration_order_b.sv"), file_in_test_dir("systemverilog/elaboration_order_a.sv")])
     assert_output_streams(capfd)
@@ -81,6 +85,26 @@ def test_tmrg_warning_unnamed_gates(tmrg, capfd):
         "Found verilog gate level instantiation in module `a`. This is generally NOT supported.",
         "Please carefully review the generated code.",
     ])
+
+def test_tmrg_warning_unpacked_array_tmr_on_declaration(tmrg, capfd):
+    """This test differs from TestTmrgOnSingleSystemverilogFileVsGolden because
+    the source RTL file here contains illegal SV syntax. TMRG supports it, but throws
+    a warning that needs to be checked, and generates a SV-compliant output. As a result,
+    syntax checks are only performed on the triplicated file, and not the source.
+    """
+    verilog_file = "systemverilog/unpacked_array_tmr_on_declaration.sv"
+
+    assert not tmrg([file_in_test_dir(verilog_file),"--no-header","--no-common-definitions"])
+    basename = os.path.basename(verilog_file)
+    tmr_file = basename.replace(".sv", "TMR.sv")
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
+        "Unpacked net declaration with assignment is not SV-compliant. TMR will still work but non-triplicated simulations may not."
+    ])
+    assert os.path.isfile(tmr_file)
+    syntax_check(tmr_file, cmds=["iverilog -g2012","verible-verilog-syntax"],common=True)
+    golden_file = file_in_test_dir(verilog_file.replace("verilog/","verilog/golden/").replace(".sv","TMR.sv"))
+    assert os.path.isfile(golden_file)
+    equal_check(golden_file,tmr_file)
 
 def test_tmrg_hierahical(tmrg, capfd):
     assert not tmrg([file_in_test_dir("verilog/hier/m1.v"), file_in_test_dir("verilog/hier/m2.v"), file_in_test_dir("verilog/hier/m3.v"), file_in_test_dir("verilog/hier/m4.v"), file_in_test_dir("verilog/hier/m5.v"), file_in_test_dir("verilog/hier/top.v")])

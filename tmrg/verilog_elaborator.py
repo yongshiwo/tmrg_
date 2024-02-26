@@ -241,7 +241,7 @@ class LinearExpression:
         if self.is_int and other.is_int:
             return self.value <= other.value
 
-        raise ErrorMessage("Cannot compare non-integer types.")
+        raise TypeError("Cannot compare non-integer types.")
 
     def __lt__(self, other):
         if not isinstance(other, LinearExpression):
@@ -250,7 +250,7 @@ class LinearExpression:
         if self.is_int and other.is_int:
             return self.value < other.value
 
-        raise ErrorMessage("Cannot compare non-integer types.")
+        raise TypeError("Cannot compare non-integer types.")
 
     def __eq__(self, other):
         if not isinstance(other, LinearExpression):
@@ -281,7 +281,7 @@ class LinearExpression:
         if self.is_int and other.is_int:
             return self.value >= other.value
 
-        raise ErrorMessage("Cannot compare non-integer types.")
+        raise TypeError("Cannot compare non-integer types.")
 
     def __gt__(self, other):
         if not isinstance(other, LinearExpression):
@@ -290,7 +290,7 @@ class LinearExpression:
         if self.is_int and other.is_int:
             return self.value > other.value
 
-        raise ErrorMessage("Cannot compare non-integer types.")
+        raise TypeError("Cannot compare non-integer types.")
 
 class File:
     def __init__(self, name, config, tokens=None):
@@ -1015,7 +1015,11 @@ class VerilogElaborator():
         sig_base = self.__elaborate_signal_declaration(tokens)
 
         for assignment in tokens.get("assignments"):
-            name = self.vf.format(assignment.get("lvalue")[0])
+            lvalue = assignment.get("lvalue")[0]
+            if lvalue.getName() != "reg_reference":
+                raise ErrorMessage("Net declarations with assignment don't support tokens of type %s on the LHS." % lvalue.getName())
+
+            name = lvalue.get("name")[0]
             sig = sig_base.copy()
 
             # Is redefinition?
@@ -1035,6 +1039,7 @@ class VerilogElaborator():
                 range_or_field = assignment.get("lvalue")[0].get("range_or_field")
                 if range_or_field:
                     logging.warning("Unpacked net declaration with assignment is not SV-compliant. TMR will still work but non-triplicated simulations may not.")
+                    sig.unpacked = self.__elaborate_ranges(range_or_field)
 
             # Is this a fanin net?
             sig.dont_touch = False
