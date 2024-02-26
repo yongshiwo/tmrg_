@@ -54,6 +54,7 @@ A [template](#[template]) is available at the end with the different sections.
 - [Issue 93](https://gitlab.cern.ch/tmrg/tmrg/-/issues/93): globally defined types after module declaration fail to elaborate
 - [Issue 94](https://gitlab.cern.ch/tmrg/tmrg/-/issues/94): file re-ordering previous to elaboration causes failure
 - [Issue 97](https://gitlab.cern.ch/tmrg/tmrg/-/issues/97): error in triplicating unpacked array declared with assignment
+- Elaboration checks for `reg_reference`
 
 ### Deprecated
 - [MR 179](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/179): psyco support

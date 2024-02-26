@@ -283,10 +283,17 @@ class VerilogFormatter:
         return oStr
 
     def _format_reg_reference(self, tokens, i=""):
-        attributes = self.format(tokens.get("attributes")) if tokens.get("attributes") else ""
-        oStr = attributes + tokens.get("name")[0]
+        oStr = ""
 
-        for sid in tokens[2]:
+        if "attributes" in tokens:
+            oStr += self.format(tokens.get("attributes")) + " "
+
+        if "namespace" in tokens:
+            oStr += tokens.get("namespace")[0] + "::"
+
+        oStr += tokens.get("name")[0]
+
+        for sid in tokens.get("range_or_field"):
             oStr += self.format(sid)
 
         return oStr
