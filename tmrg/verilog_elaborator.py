@@ -440,6 +440,7 @@ class Package:
         self.name = name
         self.types = {}
         self.params = {}
+
 class Instance:
     def __init__(self):
         self.module_name = ""
@@ -483,7 +484,7 @@ class Module:
     def __init__(self, name = None, file = None):
         self.name = name
         self.file = file
-        self.lib  = False
+        self.is_lib  = False
 
         self.types = {}
         self.params = {}
@@ -1414,114 +1415,65 @@ class VerilogElaborator():
             print("Total parse time: %.3f s " % parse_time)
             print("-"*80)
 
-    def elaborate(self, allowMissingModules=False):
-        """ Elaborate the design
-        :return:
-        """
-        elaborate_start_time = time.time()
+    def elaborate_file(self, file, is_lib=False):
+        lib_or_source_str = "library file" if is_lib else "source file"
 
-        # elaborate all modules
-        for file in self.files:
-            logging.info("")
-            logging.info("Elaborating %s" % (file.filename))
-            for item in file.tokens:
-                if item.getName() == "interfaceDecl":
-                    name = item.get("id")[0]
-                    self.types[name] = self.__interfacedecl(item)
-                    continue
+        logging.info("")
+        logging.info("Elaborating %s %s" % (lib_or_source_str, file.filename))
 
-                if item.getName() == "structDecl":
-                    name = item.get("id")[0]
-                    self.types[name] = self.__structdecl(item)
-                    continue
+        for item in file.tokens:
+            if item.getName() == "interfaceDecl":
+                name = item.get("id")[0]
+                self.types[name] = self.__interfacedecl(item)
+                continue
 
-                if item.getName() == "enumDecl":
-                    name = item.get("id")[0]
-                    self.types[name] = self.__enumdecl(item)
-                    continue
+            if item.getName() == "structDecl":
+                name = item.get("id")[0]
+                self.types[name] = self.__structdecl(item)
+                continue
 
-                if item.getName() == "packageDecl":
-                    name = item.get("id@packageName")[0]
-                    self.packages[name] = self.__packagedecl(item)
-                    continue
+            if item.getName() == "enumDecl":
+                name = item.get("id")[0]
+                self.types[name] = self.__enumdecl(item)
+                continue
 
-                if item.getName() == "module":
-                    moduleHdr = item[1]
-                    moduleName = moduleHdr[1]
-                    logging.debug("")
-                    logging.debug("= "*50)
-                    logging.info("Module %s (%s)" % (moduleName, file.filename))
-                    logging.debug("= "*50)
+            if item.getName() == "packageDecl":
+                name = item.get("id@packageName")[0]
+                self.packages[name] = self.__packagedecl(item)
+                continue
 
-                    self.modules[moduleName] = Module(moduleName, file)
-                    self.current_module = self.modules[moduleName]
-                    self.current_module.types = self.types.copy()
-
-                    for pkg in self.packages:
-                        for t in self.packages[pkg].types:
-                            self.current_module.types[pkg + "::" + t] = self.packages[pkg].types[t]
-
-                        for p in self.packages[pkg].params:
-                            self.current_module.params[pkg + "::" + p] = self.packages[pkg].params[p]
-
-                    if "package_import" in moduleHdr:
-                        self._elaborate_package_import(moduleHdr.get("package_import"))
-
-                    if "parameterList" in moduleHdr:
-                        for param in moduleHdr.get("parameterList"):
-                            base_sig = self.__elaborate_signal_declaration(param)
-
-                            for single_param in param.get("params"):
-                                pname = single_param.get("name")[0]
-                                pval = self.vf.format(single_param.get("expr@value"))
-                                logging.debug("Parameter %s = %s" % (pname, pval))
-
-                                p = Parameter(base_sig)
-                                p.value = pval
-                                p.param_type = "param"
-                                self.current_module.params[pname] = p
-
-                    if "ports" in moduleHdr:
-                        for port in moduleHdr.get("ports"):
-                            self._elaborate(port)
-
-                    for moduleItem in item[2]:
-                        self._elaborate(moduleItem)
-
-                    def pdict(d, i="", title=""):
-                        for e in d:
-                            if isinstance(d[e], dict):
-                                pdict(d[e], i+"  ", title=e)
-                            else:
-                                pass
-
-                    self.current_module = None
-
-        for file in self.libs:
-            logging.info("")
-            logging.info("Elaborating library %s" % (file.filename))
-            for module in file.tokens:
-                if module.getName() != "module":
-                    continue
-                moduleHdr = module[1]
+            if item.getName() == "module":
+                moduleHdr = item[1]
                 moduleName = moduleHdr[1]
-                auto_inferred = False
-
-                if moduleName.endswith("TMR"):
-                    logging.info("Module %s has been already triplicated (%s)" % (moduleName, file.filename))
-                    moduleName = moduleName[:-len("TMR")]
-                    logging.info("Infering non triplicated version: %s" % moduleName)
-                    auto_inferred = True
-
                 logging.debug("")
                 logging.debug("= "*50)
                 logging.info("Module %s (%s)" % (moduleName, file.filename))
                 logging.debug("= "*50)
-                self.modules[moduleName] = Module(moduleName, file.filename)
+
+                # Libraries can contain already-triplicated modules
+                auto_inferred = False
+                if is_lib and moduleName.endswith("TMR"):
+                    logging.info("Module %s has been already triplicated (%s)" % (moduleName, file.filename))
+                    moduleName = moduleName[:-len("TMR")]
+                    logging.info("Inferred non-triplicated module name: %s" % moduleName)
+                    auto_inferred = True
+
+                self.modules[moduleName] = Module(moduleName, file)
                 self.current_module = self.modules[moduleName]
-                self.current_module.lib = file.filename
-                self.current_module.types = self.types
-                self.current_module.packages = self.packages
+                self.current_module.types = self.types.copy()
+                self.current_module.is_lib = is_lib
+
+                # Copying other namespaces' types and params
+                # so that they can be referenced.
+                for pkg in self.packages:
+                    for t in self.packages[pkg].types:
+                        self.current_module.types[pkg + "::" + t] = self.packages[pkg].types[t]
+
+                    for p in self.packages[pkg].params:
+                        self.current_module.params[pkg + "::" + p] = self.packages[pkg].params[p]
+
+                if "package_import" in moduleHdr:
+                    self._elaborate_package_import(moduleHdr.get("package_import"))
 
                 if "parameterList" in moduleHdr:
                     for param in moduleHdr.get("parameterList"):
@@ -1541,35 +1493,44 @@ class VerilogElaborator():
                     for port in moduleHdr.get("ports"):
                         self._elaborate(port)
 
-                for moduleItem in module[2]:
+                for moduleItem in item[2]:
                     self._elaborate(moduleItem)
 
+                # Regular file, nothing else to do.
+                if not is_lib:
+                    self.current_module = None
+                    continue
+
+                # If this is a lib, try some inferring here
                 if auto_inferred:
+                    # Look for triplicated ports...
                     for io in list(self.current_module.io):
-                        # look for all pins ending with A,B,C and replace with a single pin
-                        # and set proper constraints
-                        if io.endswith("A"):
-                            port = io[:-1]
-                            bport = io[:-1] + "B"
-                            cport = io[:-1] + "C"
-                            if bport in self.current_module.io and cport in self.current_module.io:
-                                logging.info("Port %s is triplicated" % (port))
-                                # create new port and net
-                                self.current_module.io[port] = self.current_module.io[io]
-                                self.current_module.nets[port] = self.current_module.nets[io]
+                        # Check ports ending with A first, then see if there are the B and C versions
+                        if not io.endswith("A"):
+                            continue
 
-                                # remove triplicated ports and nets
-                                del self.current_module.io[bport]
-                                del self.current_module.nets[bport]
+                        port = io[:-1]
+                        aport = io
+                        bport = io[:-1] + "B"
+                        cport = io[:-1] + "C"
 
-                                del self.current_module.io[cport]
-                                del self.current_module.nets[cport]
+                        # If B or C are not there, then it's not a triplicated port.
+                        if bport not in self.current_module.io or cport not in self.current_module.io:
+                            continue
 
-                                del self.current_module.io[io] # A
-                                del self.current_module.nets[io]
+                        logging.info("Inferring triplicated port: %s" % port)
 
-                                # add constraints
-                                self.current_module.constraints[port] = True
+                        # create new port and net
+                        self.current_module.io[port] = self.current_module.io[io]
+                        self.current_module.nets[port] = self.current_module.nets[io]
+
+                        # remove triplicated ports and nets
+                        for name in (aport, bport, cport):
+                            del self.current_module.io[name]
+                            del self.current_module.nets[name]
+
+                        # add constraints
+                        self.current_module.constraints[port] = True
 
                 if "tmrError" in self.current_module.io:
                     self.current_module.constraints["tmr_error"] = True
@@ -1582,6 +1543,19 @@ class VerilogElaborator():
 
                 self.current_module = None
 
+    def elaborate(self, allowMissingModules=False):
+        """ Elaborate the design
+        :return:
+        """
+        elaborate_start_time = time.time()
+
+        # elaborate all modules
+        for file in self.files:
+            self.elaborate_file(file, is_lib=False)
+
+        for file in self.libs:
+            self.elaborate_file(file, is_lib=True)
+
         # display summary
         if len(self.modules) > 1:
             logging.info("")
@@ -1591,10 +1565,11 @@ class VerilogElaborator():
                 if not self.modules[module].lib:
                     logging.info(" - %s (%s)" % (module, self.modules[module].file.filename))
                 else:
-                    lib = self.modules[module].lib
+                    lib = self.modules[module].file.filename
                     if not lib in libDetails:
                         libDetails[lib] = []
                     libDetails[lib].append(module)
+
             for lib in libDetails:
                 s = "Lib %s : " % lib
                 infoed = 0
@@ -1638,7 +1613,7 @@ class VerilogElaborator():
                 "No modules found. Please refer to the documentation using 'tmrg --help' or 'tmrg --doc'")
 
         for module in self.modules:
-            if self.modules[module].lib:
+            if self.modules[module].is_lib:
                 continue
 
             if self.modules[module].instantiated == 0:
