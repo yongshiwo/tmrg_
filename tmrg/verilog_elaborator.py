@@ -435,6 +435,11 @@ class Signal:
                 else:
                     return "wire"
 
+class Package:
+    def __init__(self, name):
+        self.name = name
+        self.types = {}
+        self.params = {}
 class Instance:
     def __init__(self):
         self.module_name = ""
@@ -482,6 +487,7 @@ class Module:
 
         self.types = {}
         self.params = {}
+        self.packages = {}
         self.instances = {}
         self.nets = {}
 
@@ -495,6 +501,20 @@ class Module:
         self.voters = {}
         self.tmrErrNets = {}
 
+    def import_from_package(self, pkg, item_name=None):
+        if item_name is None or item_name == "*":
+            self.types.update(pkg.types)
+            self.params.update(pkg.params)
+
+        else:
+            if item_name in pkg.types:
+                self.types[item_name] = pkg.types[item_name]
+
+            elif item_name in pkg.params:
+                self.params[item_name] = pkg.params[item_name]
+
+            else:
+                raise ErrorMessage("Module %s tried to import non-existent item %s from package %s." % (self.name, item_name, pkg.name))
 
 class ErrorMessage(BaseException):
     def __init__(self, s):
@@ -539,10 +559,11 @@ class VerilogElaborator():
 
         self.types = {}
         self.modules = {}
+        self.packages = {}
         self.current_module = None
 
         self.files = []
-        self.libs  = []
+        self.libs = []
         self.__init_elaborate_callbacks()
 
         self.trace = True
@@ -688,6 +709,26 @@ class VerilogElaborator():
         else:
             for i in range(len(t)):
                 res = self.getLeftRightHandSide(t[i], res=res)
+        return res
+
+    def __packagedecl(self, tokens):
+        res = Package(tokens.get("id@packageName")[0])
+
+        for item in tokens.get("packageBody"):
+            if item.getName() == "structDecl":
+                res.types[item.get("id")[0]] = self.__structdecl(item)
+
+            elif item.getName() == "enumDecl":
+                res.types[item.get("id")[0]] = self.__enumdecl(item)
+
+            elif item.getName() == "paramDecl":
+                res.params.update(self.__paramdecl(item, "param"))
+
+            elif item.getName() == "localparamDecl":
+                res.params.update(self.__paramdecl(item, "localparam"))
+
+            else:
+                raise ErrorMessage("Items of type `%s` are currently not supported in packages.")
 
         return res
 
@@ -775,7 +816,7 @@ class VerilogElaborator():
         if "standard_type" in tokens:
             sig.data_type = tokens.get("standard_type")[0]
         elif "custom_type" in tokens:
-            sig.data_type = tokens.get("custom_type")[0]
+            sig.data_type = "".join(tokens.get("custom_type"))
 
             _types = self.get_types()
             if sig.data_type not in _types:
@@ -986,18 +1027,24 @@ class VerilogElaborator():
         for i in tokens:
             self._elaborate(i)
 
-    def _elaborate_localparamdecl(self, tokens, param_type="localparam"):
+    def __paramdecl(self, tokens, param_type):
         base_sig = self.__elaborate_signal_declaration(tokens)
+        res = {}
 
         for param in tokens.get("params"):
             p = Parameter(base_sig)
             p.param_type = param_type
             p.value = self.vf.format(param.get("expr@value"))
 
-            self.current_module.params[param.get("name")[0]] = p
+            res[param.get("name")[0]] = p
+
+        return res
+
+    def _elaborate_localparamdecl(self, tokens, param_type="localparam"):
+        self.current_module.params.update(self.__paramdecl(tokens, "localparam"))
 
     def _elaborate_paramdecl(self, tokens):
-        self._elaborate_localparamdecl(tokens, "param")
+        self.current_module.params.update(self.__paramdecl(tokens, "param"))
 
     def _is_enum_element(self, name):
         _types = self.get_types()
@@ -1054,6 +1101,16 @@ class VerilogElaborator():
 
             # Phew! All is well. Continue!
             self.current_module.nets[name] = sig
+
+    def _elaborate_package_import(self, tokens):
+        for pkg in tokens.get("packages"):
+            pkg_name = pkg.get("id@packageName")[0]
+            item_name = pkg.get("id@itemName")[0]
+
+            if pkg_name not in self.packages:
+                raise ErrorMessage("Module %s tried to import from package %s, which has not been declared before." % (self.current_module.name, pkg_name))
+
+            self.current_module.import_from_package(self.packages[pkg_name], item_name)
 
     def _elaborate_directive_default(self, tokens):
         tmr = False
@@ -1383,6 +1440,11 @@ class VerilogElaborator():
                     self.types[name] = self.__enumdecl(item)
                     continue
 
+                if item.getName() == "packageDecl":
+                    name = item.get("id@packageName")[0]
+                    self.packages[name] = self.__packagedecl(item)
+                    continue
+
                 if item.getName() == "module":
                     moduleHdr = item[1]
                     moduleName = moduleHdr[1]
@@ -1394,6 +1456,16 @@ class VerilogElaborator():
                     self.modules[moduleName] = Module(moduleName, file)
                     self.current_module = self.modules[moduleName]
                     self.current_module.types = self.types.copy()
+
+                    for pkg in self.packages:
+                        for t in self.packages[pkg].types:
+                            self.current_module.types[pkg + "::" + t] = self.packages[pkg].types[t]
+
+                        for p in self.packages[pkg].params:
+                            self.current_module.params[pkg + "::" + p] = self.packages[pkg].params[p]
+
+                    if "package_import" in moduleHdr:
+                        self._elaborate_package_import(moduleHdr.get("package_import"))
 
                     if "parameterList" in moduleHdr:
                         for param in moduleHdr.get("parameterList"):
@@ -1449,6 +1521,7 @@ class VerilogElaborator():
                 self.current_module = self.modules[moduleName]
                 self.current_module.lib = file.filename
                 self.current_module.types = self.types
+                self.current_module.packages = self.packages
 
                 if "parameterList" in moduleHdr:
                     for param in moduleHdr.get("parameterList"):

@@ -27,6 +27,7 @@ A [template](#[template]) is available at the end with the different sections.
 - [Issue 190](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/190): Add basic sanity checks for wrg
 - Test cases for [Issue 93](https://gitlab.cern.ch/tmrg/tmrg/-/issues/93) and [Issue 94](https://gitlab.cern.ch/tmrg/tmrg/-/issues/94)
 - Test case for having the same file input file multiple times
+- Support for `package` and inline `import` in module headers. Types and parameters defined therein are imported in the modules.
 
 ### Changed
 - Rely on `pyparsing` dependency

@@ -75,6 +75,14 @@ def test_tmrg_warning_unpacked_declaration_assignment(tmrg, capfd):
     assert not tmrg([file_in_test_dir("systemverilog/unpacked_declaration_assignment.sv")])
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Unpacked net declaration with assignment is not SV-compliant. TMR will still work but non-triplicated simulations may not."])
 
+def test_tmrg_error_package_notfound(tmrg, capfd):
+    assert tmrg([file_in_test_dir("systemverilog/package_notfound.sv")])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Module a tried to import from package y, which has not been declared before."])
+
+def test_tmrg_error_package_item_notfound(tmrg, capfd):
+    assert tmrg([file_in_test_dir("systemverilog/package_item_notfound.sv")])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Module a tried to import non-existent item b from package x_pkg."])
+
 def test_tmrg_warning_unnamed_gates(tmrg, capfd):
     assert not tmrg([file_in_test_dir("systemverilog/unnamed_gates.sv")])
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
@@ -307,17 +315,11 @@ class TestTmrgOnSingleSystemVerilogFile():
             "systemverilog/always_comb_03.sv",
             "systemverilog/always_comb_04.sv",
             "systemverilog/always_comb_05.sv",
-            "systemverilog/package_import.sv",
-            "systemverilog/always_comb_import.sv",
-            #"systemverilog/always_comb_import_unused_function.sv",
-            "systemverilog/always_comb_importstar.sv",
             "systemverilog/always_latch_01.sv",
             "systemverilog/always_latch_02.sv",
             "systemverilog/always_latch_03.sv",
             "systemverilog/always_latch_04.sv",
             "systemverilog/for_loops.sv",
-            "systemverilog/always_comb_import_for.sv",
-            "systemverilog/always_ff_import_for_01.sv",
             "systemverilog/assignment_operators.sv",
             "systemverilog/forloop_generate01.sv",
             "systemverilog/forloop_generate02.sv",
@@ -338,7 +340,6 @@ class TestTmrgOnSingleSystemVerilogFile():
             "systemverilog/localparam.sv",
             "systemverilog/parameter.sv",
             "systemverilog/parameter1.sv",
-            "systemverilog/package_import_width.sv",
             "systemverilog/rhs_trucation.sv",
             "systemverilog/issue_59.sv",
             "systemverilog/unpacked_array_fanout.sv",
@@ -429,6 +430,14 @@ class TestTmrgOnSingleSystemverilogFileVsGolden():
         'verilog_file', [
             "systemverilog/tmrerr.sv",
             "systemverilog/tmrerr1.sv",
+            "systemverilog/package_import_hdr.sv",
+            "systemverilog/package_import.sv",
+            "systemverilog/package_import_width.sv",
+            "systemverilog/always_comb_import.sv",
+            #"systemverilog/always_comb_import_unused_function.sv",
+            "systemverilog/always_comb_importstar.sv",
+            "systemverilog/always_comb_import_for.sv",
+            "systemverilog/always_ff_import_for_01.sv",
         ]
     )
 

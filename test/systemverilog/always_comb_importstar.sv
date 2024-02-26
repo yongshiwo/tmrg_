@@ -4,9 +4,13 @@
 // This module is designed to target the import package::*.
 // The purpose of the module is purely of testing.
 //-----------------------------------------------------------------------------
-// Date        Author  Note
-// 2021.07.29  mlupi   Created
+// Date        Author    Note
+// 2021.07.29  mlupi     Created
+// 2024.02.18  apaterno  Added my_package_pkg declaration
 //-----------------------------------------------------------------------------
+
+package my_package_pkg;
+endpackage
 
 module always_comb_importstar
   (
