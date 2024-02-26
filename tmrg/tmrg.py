@@ -35,6 +35,23 @@ from optparse import OptionParser, OptionGroup
 from .verilog_elaborator import VerilogElaborator, ErrorMessage, readFile, Signal, Structure, Interface
 from pyparsing import ParseResults, alphas, alphanums, Literal, Regex, Suppress, OneOrMore, oneOf, Group, Optional
 from .toolset import tmrg_version, epilog, runCommand, makeSureDirExists, startDocumentation
+from .prettytable import PrettyTable
+
+class Profiler(object):
+    phases = {}
+
+    def __init__(self, phase):
+        self.start_time = None
+        self.current_phase = phase
+
+    def __enter__(self):
+        self.start_time = time.time()
+
+    def __exit__(self, *args):
+        if not self.current_phase in self.phases:
+            self.phases[self.current_phase] = 0
+
+        self.phases[self.current_phase] = time.time() - self.start_time
 
 def mul(l):
     if not l:
@@ -2067,7 +2084,6 @@ class TMR(VerilogElaborator):
         :return:
         """
         tmrSuffix = "TMR"
-        spaces = self.config.getint("tmrg", "spaces")
 
         logging.debug("")
         logging.info("Triplication starts here")
@@ -2082,7 +2098,8 @@ class TMR(VerilogElaborator):
             logging.debug("#"*100)
             logging.info("Triplicating file %s" % (file.filename))
             logging.debug("#"*100)
-            tmrTokens = self.__triplicate(file.tokens)
+            with Profiler("triplication"):
+                tmrTokens = self.__triplicate(file.tokens)
 
             tmp_out_file = file.get_tmp_filename()
             logging.debug("Saving result of triplication to %s" % tmp_out_file)
@@ -2091,7 +2108,13 @@ class TMR(VerilogElaborator):
             if self.options.header and self.config.getboolean("tmrg", "add_header"):
                 header = self.getHeader(file.filename, file.get_out_filename())
                 f.write(header)
-            f.write(self.vf.format(tmrTokens).replace("\t", " "*self.config.getint("tmrg", "spaces")))
+
+            with Profiler("formatting"):
+                formatted = self.vf.format(tmrTokens).replace("\t", " "*self.config.getint("tmrg", "spaces"))
+
+            with Profiler("io"):
+                f.write(formatted)
+
             f.close()
 
             if self.options.stats:
@@ -2106,6 +2129,10 @@ class TMR(VerilogElaborator):
         if self.options.simplify_verilog:
             try:
                 from pyosys import libyosys as ys
+            except ModuleNotFoundError:
+                raise ErrorMessage("Option '--simplify-verilog' requires pyosys.")
+
+            with Profiler("simplification"):
                 mode = "-o"
                 for file in self.files:
                     tmp_file = file.get_tmp_filename()
@@ -2115,8 +2142,6 @@ class TMR(VerilogElaborator):
                     ys.run_pass("tee -q -a yosys.log write_verilog  %s" % tmp_file, design)
                     mode = "-a"
                     del design
-            except ModuleNotFoundError:
-                raise ErrorMessage("Option '--simplify-verilog' requires pyosys.")
 
         for file in self.files:
             tmp_out_file = file.get_tmp_filename()
@@ -2143,7 +2168,9 @@ class TMR(VerilogElaborator):
                 logging.debug("Rename %s to %s" % (tmp_out_file, out_file))
                 os.rename(tmp_out_file, out_file)
 
-        self.genSDC()
+        with Profiler("sdc_generation"):
+            self.genSDC()
+
         if self.options.stats:
             tmr_time = time.time()-tmr_start_time
             for line in self.statsLogs:
@@ -2341,11 +2368,15 @@ def main():
             startDocumentation()
             return
 
-        tmrg.parse()
+        with Profiler("parsing"):
+            tmrg.parse()
+
         if options.parse:
             return
 
-        tmrg.elaborate()
+        with Profiler("elaboration"):
+            tmrg.elaborate()
+
         tmrg.showSummary()
         if options.elaborate:
             return
@@ -2383,14 +2414,31 @@ def main():
         rootLogger.handlers = []
         exit_code = 1
 
-    rootLogger.handlers = []
-
     if options.profile != "":
         with open(options.profile, "w") as f:
             times = dict(sorted(tracefunc.stats.items(), key= lambda item: item[1]))
 
             for function in times:
                 f.write("%s : %s\n" % (datetime.timedelta(seconds=times[function]), function))
+
+    logging.debug("Execution time:")
+    tab = PrettyTable(["phase", "duration", "cumulative"])
+    tab.min_width["phase"] = 10
+    tab.min_width["duration"] = 10
+    tab.min_width["cumulative"] = 10
+    tab.padding_width = 1
+    tab.align["phase"] = "l"
+
+    cumulative = 0
+    for p in Profiler.phases:
+        item = Profiler.phases[p]
+        cumulative += item
+        tab.add_row([p, "%.3f" % item, "%.3f" % cumulative])
+
+    for l in str(tab).split("\n"):
+        logging.debug(l)
+
+    rootLogger.handlers = []
 
     sys.exit(exit_code)
 
