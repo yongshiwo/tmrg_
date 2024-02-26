@@ -91,9 +91,11 @@ def test_tmrg_warning_unpacked_declaration_assignment(tmrg, capfd):
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Unpacked net declaration with assignment is not SV-compliant. TMR will still work but non-triplicated simulations may not."])
 
 def test_tmrg_warning_package_notfound_tmr(tmrg, capfd):
-    assert tmrg([file_in_test_dir("systemverilog/package_notfound_tmr.sv")])
+    assert not tmrg([file_in_test_dir("systemverilog/package_notfound_tmr.sv")])
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
-        "Module a tried to import non-existent item a from package x_pkg."
+        "Trying to get the size of type undefined_t from package x_pkg, which has not been declared. Available packages: . Using the `$size` system function.",
+        "Trying to get the size of type undefined_t from package x_pkg, which has not been declared. Available packages: . Using the `$size` system function.",
+        "Trying to get the size of type undefined_t from package x_pkg, which has not been declared. Available packages: . Using the `$size` system function.",
     ])
 
 def test_tmrg_error_package_item_notfound(tmrg, capfd):
@@ -450,14 +452,15 @@ class TestTmrgOnSingleSystemverilogFileVsGolden():
         'verilog_file', [
             "systemverilog/tmrerr.sv",
             "systemverilog/tmrerr1.sv",
-            "systemverilog/package_import_hdr.sv",
-            "systemverilog/package_import.sv",
             "systemverilog/package_import_width.sv",
+            "systemverilog/package_import.sv",
             "systemverilog/always_comb_import.sv",
             #"systemverilog/always_comb_import_unused_function.sv",
             "systemverilog/always_comb_importstar.sv",
             "systemverilog/always_comb_import_for.sv",
             "systemverilog/always_ff_import_for_01.sv",
+            "systemverilog/package_import_hdr.sv",
+            "systemverilog/package_complete.sv"
         ]
     )
 

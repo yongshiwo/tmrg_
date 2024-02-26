@@ -1,8 +1,6 @@
-package x_pkg;
-endpackage
-
 module a import y::*;;
 
-import x_pkg::a;
+x_pkg::undefined_t a;
+wire x_pkg::undefined_t aVoted = a;
 
 endmodule
