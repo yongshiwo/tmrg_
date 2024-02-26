@@ -439,12 +439,31 @@ class Signal:
                 else:
                     return "wire"
 
-class Namespace:
-    __slots__ = 'types', 'params'
+class Namespace(object):
+    __slots__ = 'name', 'types', 'params'
 
     def __init__(self):
         self.types = {}
         self.params = {}
+
+    def __getattr__(self, name):
+        if name not in self.__slots__:
+            raise ErrorMessage('Namespace of type %s cannot contain %s elements.' % (self.__class__.__name__, name))
+
+    def full_name(self):
+        return self.__class__.__name__.lower() + " " + self.name
+
+class GlobalNamespace(Namespace):
+    __slots__ = 'packages', 'modules'
+
+    def __init__(self):
+        Namespace.__init__(self)
+
+        self.packages = {}
+        self.modules = {}
+
+    def full_name(self):
+        return 'global'
 
 class Package(Namespace):
     def __init__(self, name):
@@ -452,7 +471,7 @@ class Package(Namespace):
 
         self.name = name
 
-class Instance:
+class Instance(object):
     __slots__ = 'module_name', 'packed', 'size', 'triplicate', 'dont_touch'
 
     def __init__(self):
@@ -462,7 +481,7 @@ class Instance:
         self.triplicate = None
         self.dont_touch = None
 
-class Modport:
+class Modport(object):
     __slots__ = 'signals', 'interface'
 
     def __init__(self, interface = None):
@@ -481,11 +500,12 @@ class Modport:
 class Interface(Namespace):
     __slots__ = 'modports', 'signals', 'default_tmr', 'size'
 
-    def __init__(self):
+    def __init__(self, name):
         self.modports = {}
         self.signals = {}
         self.default_tmr = False
         self.size = 0
+        self.name = name
 
 class Structure:
     def __init__(self):
@@ -579,9 +599,7 @@ class VerilogElaborator():
 
         self.EXT = ('A', 'B', 'C')
 
-        self.modules = {}
-        self.packages = {}
-        self.global_namespace = Namespace()
+        self.global_namespace = GlobalNamespace()
         self.current_namespace = self.global_namespace
 
         self.files = []
@@ -636,7 +654,7 @@ class VerilogElaborator():
 
         available_types = self.current_namespace.types
         if name not in available_types:
-            raise ErrorMessage("Unknown net type `%s`. Available types: `%s`. Cannot proceed!" % (name, ", ".join(sorted(available_types))))
+            raise ErrorMessage("Unknown net type `%s`. Available types in %s's namespace: `%s`. Cannot proceed!" % (name, self.current_namespace.full_name(), ", ".join(sorted(available_types))))
 
         return True
 
@@ -1128,10 +1146,10 @@ class VerilogElaborator():
             pkg_name = pkg.get("id@packageName")[0]
             item_name = pkg.get("id@itemName")[0]
 
-            if pkg_name not in self.packages:
+            if pkg_name not in self.current_namespace.packages:
                 raise ErrorMessage("Module %s tried to import from package %s, which has not been declared before." % (self.current_namespace.name, pkg_name))
 
-            self.current_namespace.import_from_package(self.packages[pkg_name], item_name)
+            self.current_namespace.import_from_package(self.current_namespace.packages[pkg_name], item_name)
 
     def _elaborate_directive_default(self, tokens):
         tmr = False
@@ -1444,22 +1462,22 @@ class VerilogElaborator():
         for item in file.tokens:
             if item.getName() == "interfaceDecl":
                 name = item.get("id")[0]
-                self.types[name] = self.__interfacedecl(item)
+                self.global_namespace.types[name] = self.__interfacedecl(item)
                 continue
 
             if item.getName() == "structDecl":
                 name = item.get("id")[0]
-                self.types[name] = self.__structdecl(item)
+                self.global_namespace.types[name] = self.__structdecl(item)
                 continue
 
             if item.getName() == "enumDecl":
                 name = item.get("id")[0]
-                self.types[name] = self.__enumdecl(item)
+                self.global_namespace.types[name] = self.__enumdecl(item)
                 continue
 
             if item.getName() == "packageDecl":
                 name = item.get("id@packageName")[0]
-                self.packages[name] = self.__packagedecl(item)
+                self.global_namespace.packages[name] = self.__packagedecl(item)
                 continue
 
             if item.getName() == "module":
@@ -1478,20 +1496,20 @@ class VerilogElaborator():
                     logging.info("Inferred non-triplicated module name: %s" % moduleName)
                     auto_inferred = True
 
-                self.modules[moduleName] = Module(moduleName, file)
-                self.current_namespace = self.modules[moduleName]
+                self.global_namespace.modules[moduleName] = Module(moduleName, file)
+                self.current_namespace = self.global_namespace.modules[moduleName]
                 self.current_namespace.types = self.global_namespace.types.copy()
                 self.current_namespace.packages = self.global_namespace.packages.copy()
                 self.current_namespace.is_lib = is_lib
 
                 # Copying other namespaces' types and params
                 # so that they can be referenced.
-                for pkg in self.packages:
-                    for t in self.packages[pkg].types:
-                        self.current_namespace.types[pkg + "::" + t] = self.packages[pkg].types[t]
+                for pkg in self.global_namespace.packages:
+                    for t in self.global_namespace.packages[pkg].types:
+                        self.current_namespace.types[pkg + "::" + t] = self.global_namespace.packages[pkg].types[t]
 
-                    for p in self.packages[pkg].params:
-                        self.current_namespace.params[pkg + "::" + p] = self.packages[pkg].params[p]
+                    for p in self.global_namespace.packages[pkg].params:
+                        self.current_namespace.params[pkg + "::" + p] = self.global_namespace.packages[pkg].params[p]
 
                 if "package_import" in moduleHdr:
                     self._elaborate_package_import(moduleHdr.get("package_import"))
@@ -1578,15 +1596,15 @@ class VerilogElaborator():
             self.elaborate_file(file, is_lib=True)
 
         # display summary
-        if len(self.modules) > 1:
+        if len(self.global_namespace.modules) > 1:
             logging.info("")
-            logging.info("Modules found %d" % len(self.modules))
+            logging.info("Modules found %d" % len(self.global_namespace.modules))
             libDetails = {}
-            for module in sorted(self.modules):
-                if not self.modules[module].is_lib:
-                    logging.info(" - %s (%s)" % (module, self.modules[module].file.filename))
+            for module in sorted(self.global_namespace.modules):
+                if not self.global_namespace.modules[module].is_lib:
+                    logging.info(" - %s (%s)" % (module, self.global_namespace.modules[module].file.filename))
                 else:
-                    lib = self.modules[module].file.filename
+                    lib = self.global_namespace.modules[module].file.filename
                     if not lib in libDetails:
                         libDetails[lib] = []
                     libDetails[lib].append(module)
@@ -1612,13 +1630,13 @@ class VerilogElaborator():
         logging.info("")
         logging.info("Checking the design hierarchy")
         elaborationError = False
-        for module in self.modules:
-            for instName in self.modules[module].instances:
-                instance = self.modules[module].instances[instName].module_name
-                if instance in self.modules:
-                    self.modules[instance].instantiated += 1
+        for module in self.global_namespace.modules:
+            for instName in self.global_namespace.modules[module].instances:
+                instance = self.global_namespace.modules[module].instances[instName].module_name
+                if instance in self.global_namespace.modules:
+                    self.global_namespace.modules[instance].instantiated += 1
                 else:
-                    if "dnt" in self.modules[module].constraints and self.modules[module].constraints["dnt"]:
+                    if "dnt" in self.global_namespace.modules[module].constraints and self.global_namespace.modules[module].constraints["dnt"]:
                         logging.warning("Unknown module instantiation! In module '%s', instance name '%s' instance type '%s'." % (
                             module, instName, instance))
                     else:
@@ -1629,25 +1647,25 @@ class VerilogElaborator():
         tops = 0
         self.topFile = ""
         self.topModule = ""
-        if len(self.modules) == 0:
+        if len(self.global_namespace.modules) == 0:
             raise ErrorMessage(
                 "No modules found. Please refer to the documentation using 'tmrg --help' or 'tmrg --doc'")
 
-        for module in self.modules:
-            if self.modules[module].is_lib:
+        for module in self.global_namespace.modules:
+            if self.global_namespace.modules[module].is_lib:
                 continue
 
-            if self.modules[module].instantiated == 0:
+            if self.global_namespace.modules[module].instantiated == 0:
                 self._printHierarchy(module)
                 self.topModule = module
-                self.topFile = self.modules[module].file.filename
+                self.topFile = self.global_namespace.modules[module].file.filename
                 tops += 1
 
         top_module = self.config.get("global", "top_module")
         if self.options.top_module:
             top_module = self.options.top_module
         if top_module:
-            if not top_module in self.modules:
+            if not top_module in self.global_namespace.modules:
                 logging.error("Specified top module (%s) not found.", self.options.top_module)
                 elaborationError = True
             else:
@@ -1667,9 +1685,9 @@ class VerilogElaborator():
     def _printHierarchy(self, topModule):
         def _printH(module, i="", done=[]):
             i += "  |"
-            for instName in self.modules[module].instances:
-                inst = self.modules[module].instances[instName].module_name
-                if inst in self.modules:
+            for instName in self.global_namespace.modules[module].instances:
+                inst = self.global_namespace.modules[module].instances[instName].module_name
+                if inst in self.global_namespace.modules:
                     logging.info(i+"- "+instName+":"+inst)
                     if id(inst) in done:
                         continue
@@ -1693,20 +1711,20 @@ class VerilogElaborator():
         return (splitted[0], ".".join(splitted[1:]) if len(splitted) > 1 else None)
 
     def showSummary(self):
-        for module in sorted(self.modules):
-            self.moduleSummary(self.modules[module])
+        for module in sorted(self.global_namespace.modules):
+            self.moduleSummary(self.global_namespace.modules[module])
 
     def getAllInstances(self, module, prefix=""):
         res = []
         # we want store instances from the bottom of the hierarhy
-        if len(self.modules[module].instances) == 0:
+        if len(self.global_namespace.modules[module].instances) == 0:
             res.append((prefix, module))
         else:
             # in other case we loop over hierarchy
-            for instId in self.modules[module].instances:
-                inst = self.modules[module].instances[instId].module_name
+            for instId in self.global_namespace.modules[module].instances:
+                inst = self.global_namespace.modules[module].instances[instId].module_name
                 if "[" in instId:
                     instId = "\\"+instId+" "
-                if inst in self.modules:
+                if inst in self.global_namespace.modules:
                     res += self.getAllInstances(inst, prefix=prefix+"/"+instId)
         return res

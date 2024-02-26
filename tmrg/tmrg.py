@@ -810,7 +810,7 @@ class TMR(VerilogElaborator):
                 dname = port[1]
 
                 # Non-existent port for module
-                if not dname in self.modules[identifier].io:
+                if not dname in self.global_namespace.modules[identifier].io:
                     raise ErrorMessage("Module '%s' does not have port '%s'" % (identifier, dname))
 
                 # Unconnected port: skip
@@ -821,7 +821,7 @@ class TMR(VerilogElaborator):
                 if isinstance(port[3][0], str):
                     continue
 
-                dir = self.modules[identifier].io[dname].direction
+                dir = self.global_namespace.modules[identifier].io[dname].direction
                 ids = self.getLeftRightHandSide(port[3])
                 # Iterate over signals on the right hand side
                 for sname in ids["right"]:
@@ -889,10 +889,10 @@ class TMR(VerilogElaborator):
                 dport = port[1]  # skip dot
                 sport = port[3]
 
-                if dport is not None and not dport in self.modules[identifier].nets:
+                if dport is not None and not dport in self.global_namespace.modules[identifier].nets:
                     raise ErrorMessage("Module '%s' does not have port '%s'" % (identifier, dport))
 
-                dportTmr = self.modules[identifier].nets[dport].triplicate
+                dportTmr = self.global_namespace.modules[identifier].nets[dport].triplicate
                 logging.debug("      %s (tmr:%s) -> %s" % (dport, dportTmr, self.vf.format(sport)))
 
                 # Port is NOT to be triplicated!
@@ -912,7 +912,7 @@ class TMR(VerilogElaborator):
                 ids = self.getLeftRightHandSide(sport)
                 for sname in ids['right']:
                     stmr = self.current_namespace.nets[sname].triplicate
-                    dtype = self.modules[identifier].io[dport].direction
+                    dtype = self.global_namespace.modules[identifier].io[dport].direction
 
                     # Instance is triplicated but the signal is not.
                     if dportTmr and not stmr:
@@ -936,7 +936,7 @@ class TMR(VerilogElaborator):
 
             # TODO ADD TMR ERROR !!!!!!!!!!!!
             # "tmrError" in self.modules[identifier].nets:
-            if self.modules[identifier].constraints["tmrErrorOut"]:
+            if self.global_namespace.modules[identifier].constraints["tmrErrorOut"]:
                 for post in self.EXT:
                     netName = "%stmrError%s" % (iname, post)
                     logging.debug("Adding net '%s' for module '%s'" % (netName, identifier))
@@ -958,13 +958,13 @@ class TMR(VerilogElaborator):
         logging.debug("      Instance names :" + ", ".join(instances))
 
         # Do we know the module? If not, raise an error.
-        if not identifier in self.modules:
+        if not identifier in self.global_namespace.modules:
             logging.error("")
             logging.error("      Module %s is unknown" % identifier)
             raise ErrorMessage("      Module %s is unknown" % identifier)
 
         # If we cannot touch the module...
-        if "dnt" in self.modules[identifier].constraints and self.modules[identifier].constraints["dnt"]:
+        if "dnt" in self.global_namespace.modules[identifier].constraints and self.global_namespace.modules[identifier].constraints["dnt"]:
             logging.debug("      Module '%s' will not be touched (id:%s)" % (identifier, instances))
 
             return self.___triplicate_untouchable_module_instantiation(tokens)
@@ -1041,7 +1041,7 @@ class TMR(VerilogElaborator):
                 vote = False
                 if moduleItem.getName() == "moduleInstantiation":
                     modName = moduleItem.get("moduleName")[0]
-                    if not "dnt" in self.modules[modName].constraints or not self.modules[modName].constraints["dnt"]:
+                    if not "dnt" in self.global_namespace.modules[modName].constraints or not self.global_namespace.modules[modName].constraints["dnt"]:
                         raise ErrorMessage(
                             "Error during slicing. Module '%s' should have directive 'do_not_touch'" % modName)
 
@@ -1056,7 +1056,7 @@ class TMR(VerilogElaborator):
                 else:
                     inst = voteNet+"Voter"
                     logging.info("Instantiating voter %s" % inst)
-                    net = self.modules[moduleName].nets[voteNet]
+                    net = self.global_namespace.modules[moduleName].nets[voteNet]
 
                     voter = VoterOrFanout()
                     voter.u           = voteNet+"Voted"
@@ -1323,12 +1323,12 @@ class TMR(VerilogElaborator):
         header = tokens[1]
 
         moduleName = header[1]
-        self.current_namespace = self.modules[moduleName]
-        if "dnt" in self.modules[moduleName].constraints and self.modules[moduleName].constraints["dnt"]:
+        self.current_namespace = self.global_namespace.modules[moduleName]
+        if "dnt" in self.global_namespace.modules[moduleName].constraints and self.global_namespace.modules[moduleName].constraints["dnt"]:
             logging.info("Module '%s' is not to be touched" % moduleName)
             return tokens
 
-        if "slicing" in self.modules[moduleName].constraints:
+        if "slicing" in self.global_namespace.modules[moduleName].constraints:
             logging.info("Module '%s' is to be sliced" % moduleName)
             return self.__slice_module(tokens)
 
@@ -1796,7 +1796,7 @@ class TMR(VerilogElaborator):
         # apply constrains
         logging.info("")
         logging.info("Applying constrains")
-        for module in sorted(self.modules):
+        for module in sorted(self.global_namespace.modules):
             logging.info("Module %s" % module)
 
             # tmr error output
@@ -1804,8 +1804,8 @@ class TMR(VerilogElaborator):
             tmrErrOut = self.config.getboolean("global", "tmr_error")
             s = "configGlobal:%s" % (str(tmrErrOut))
             # from source code
-            if "tmr_error" in self.modules[module].constraints:
-                tmrErrOut = self.modules[module].constraints["tmr_error"]
+            if "tmr_error" in self.global_namespace.modules[module].constraints:
+                tmrErrOut = self.global_namespace.modules[module].constraints["tmr_error"]
                 s += " -> srcModule:%s" % (str(tmrErrOut))
             # from module configuration
             if self.config.has_section(module) and self.config.has_option(module, "tmr_error"):
@@ -1820,13 +1820,13 @@ class TMR(VerilogElaborator):
             if tmrErrOut:
                 err = Signal()
                 err.triplicate = True
-                self.modules[module].nets["tmrError"] = err
-            self.modules[module].constraints["tmrErrorOut"] = tmrErrOut
+                self.global_namespace.modules[module].nets["tmrError"] = err
+            self.global_namespace.modules[module].constraints["tmrErrorOut"] = tmrErrOut
 
             s = "false"
             do_not_touch = False
-            if self.modules[module].constraints["dnt"]:
-                do_not_touch = self.modules[module].constraints["dnt"]
+            if self.global_namespace.modules[module].constraints["dnt"]:
+                do_not_touch = self.global_namespace.modules[module].constraints["dnt"]
                 s += " -> srcModule:%s" % (str(do_not_touch))
 
             if self.config.has_section(module) and self.config.has_option(module, "do_not_touch"):
@@ -1835,10 +1835,10 @@ class TMR(VerilogElaborator):
             if module in self.cmdLineConstrains and "constraints" in self.cmdLineConstrains[module] and "dnt" in self.cmdLineConstrains[module]["constraints"]:
                 do_not_touch = True
                 s += " -> cmdModule:%s" % (str(do_not_touch))
-            self.modules[module].constraints["dnt"] = do_not_touch
+            self.global_namespace.modules[module].constraints["dnt"] = do_not_touch
             logging.info(" | do_not_touch : %s (%s)" % (str(tmrErrOut), s))
 
-            for net in self.modules[module].nets:
+            for net in self.global_namespace.modules[module].nets:
                 tmr = False
                 # default from global configuration
                 globalTmr = self.config.get("global", "default")
@@ -1846,8 +1846,8 @@ class TMR(VerilogElaborator):
                     tmr = True
                 s = "configGlobalDefault:%s" % (str(tmr))
                 # default from source code
-                if "default" in self.modules[module].constraints:
-                    tmr = self.modules[module].constraints["default"]
+                if "default" in self.global_namespace.modules[module].constraints:
+                    tmr = self.global_namespace.modules[module].constraints["default"]
                     s += " -> srcModuleDefault:%s" % (str(tmr))
 
                 # default from module configuration
@@ -1865,8 +1865,8 @@ class TMR(VerilogElaborator):
                     s += " -> cmdModuleDefault:%s" % (str(tmr))
 
                 # net specific from source code
-                if net in self.modules[module].constraints:
-                    tmr = self.modules[module].constraints[net]
+                if net in self.global_namespace.modules[module].constraints:
+                    tmr = self.global_namespace.modules[module].constraints[net]
                     s += " -> src:%s" % (str(tmr))
 
                 # net specific from configuration
@@ -1883,18 +1883,18 @@ class TMR(VerilogElaborator):
                     tmr = self.cmdLineConstrains[module][net]
                     s += " -> cmd:%s" % (str(tmr))
 
-                if "slicing" in self.modules[module].constraints:
+                if "slicing" in self.global_namespace.modules[module].constraints:
                     tmr = True
                     s += " -> slicing:%s" % (str(tmr))
 
-                if "dnt" in self.modules[module].constraints and self.modules[module].constraints["dnt"]:
+                if "dnt" in self.global_namespace.modules[module].constraints and self.global_namespace.modules[module].constraints["dnt"]:
                     tmr = False
                     s += " -> do_not_touch:%s" % (str(tmr))
 
                 logging.info(" | module %s net %s : %s (%s)" % (module, net, str(tmr), s))
-                self.modules[module].nets[net].triplicate = tmr
+                self.global_namespace.modules[module].nets[net].triplicate = tmr
 
-            for inst in self.modules[module].instances:
+            for inst in self.global_namespace.modules[module].instances:
                 tmr = False
                 # default from global configuration
                 globalTmr = self.config.get("global", "default")
@@ -1910,8 +1910,8 @@ class TMR(VerilogElaborator):
                         tmr = False
                     s += " -> configModuleDefault:%s" % (str(tmr))
                 # default from source code
-                if "default" in self.modules[module].constraints:
-                    tmr = self.modules[module].constraints["default"]
+                if "default" in self.global_namespace.modules[module].constraints:
+                    tmr = self.global_namespace.modules[module].constraints["default"]
                     s += " -> srcModuleDefault:%s" % (str(tmr))
 
                 # default from command line arguments
@@ -1927,8 +1927,8 @@ class TMR(VerilogElaborator):
                         tmr = False
                     s += " -> config:%s" % (str(tmr))
                 # inst specific from source code
-                if inst in self.modules[module].constraints:
-                    tmr = self.modules[module].constraints[inst]
+                if inst in self.global_namespace.modules[module].constraints:
+                    tmr = self.global_namespace.modules[module].constraints[inst]
                     s += " -> src:%s" % (str(tmr))
                 # inst specific from command line
                 if module in self.cmdLineConstrains and inst in self.cmdLineConstrains[module]:
@@ -1936,31 +1936,31 @@ class TMR(VerilogElaborator):
                     s += " -> cmd:%s" % (str(tmr))
 
                 logging.info(" | inst %s : %s (%s)" % (inst, str(tmr), s))
-                self.modules[module].instances[inst].triplicate = tmr
+                self.global_namespace.modules[module].instances[inst].triplicate = tmr
 
         # apply special constrains by name conventions
         logging.info("")
         logging.info("Applying constrains by name")
         self.voting_nets = []
-        for module in sorted(self.modules):
+        for module in sorted(self.global_namespace.modules):
             logging.info("Module %s" % module)
-            for net in self.modules[module].nets:
+            for net in self.global_namespace.modules[module].nets:
                 # Look for voting nets...
                 netVoted = net+"Voted"
                 netUnvoted = net+"Unvoted"
 
-                if netVoted in self.modules[module].nets:
+                if netVoted in self.global_namespace.modules[module].nets:
                     netUnvoted = net
-                elif netUnvoted in self.modules[module].nets:
+                elif netUnvoted in self.global_namespace.modules[module].nets:
                     netVoted = net
                 else:
                     continue
 
                 self.voting_nets.append((netUnvoted, netVoted))
                 logging.info("Full voting detected for nets %s -> %s" % (netUnvoted, netVoted))
-                if not self.modules[module].nets[netUnvoted].triplicate or not self.modules[module].nets[netVoted].triplicate:
+                if not self.global_namespace.modules[module].nets[netUnvoted].triplicate or not self.global_namespace.modules[module].nets[netVoted].triplicate:
                     logging.warning("Nets for full voting should be triplicated! (%s:%s, %s:%s)" % (
-                        netUnvoted, self.modules[module].nets[netUnvoted].triplicate, netVoted, self.modules[module].nets[netVoted].triplicate))
+                        netUnvoted, self.global_namespace.modules[module].nets[netUnvoted].triplicate, netVoted, self.global_namespace.modules[module].nets[netVoted].triplicate))
 
         if len(self.voting_nets):
             logging.info("Voting present (%d nets)" % (len(self.voting_nets)))
@@ -2151,8 +2151,8 @@ class TMR(VerilogElaborator):
         tmrSuffix = "TMR"
 
         def _findVotersAndFanouts(module, i="", ret=[]):
-            for fanoutInst in self.modules[module].fanouts:
-                fanout = self.modules[module].fanouts[fanoutInst]
+            for fanoutInst in self.global_namespace.modules[module].fanouts:
+                fanout = self.global_namespace.modules[module].fanouts[fanoutInst]
                 postfix = "[*]" if len(fanout.base_signal.unpacked + fanout.base_signal.packed) > 0 else ""
 
                 ret.append(i + fanout.a + postfix)
@@ -2160,9 +2160,9 @@ class TMR(VerilogElaborator):
                 ret.append(i + fanout.c + postfix)
                 ret.append(i + fanout.u + postfix)
 
-            for group in self.modules[module].voters:
-                for voterInst in self.modules[module].voters[group]:
-                    voter = self.modules[module].voters[group][voterInst]
+            for group in self.global_namespace.modules[module].voters:
+                for voterInst in self.global_namespace.modules[module].voters[group]:
+                    voter = self.global_namespace.modules[module].voters[group][voterInst]
                     postfix = "[*]" if len(voter.base_signal.unpacked) + len(voter.base_signal.packed) > 0 else ""
 
                     ret.append(i + voter.a + postfix)
@@ -2170,10 +2170,10 @@ class TMR(VerilogElaborator):
                     ret.append(i + voter.c + postfix)
                     ret.append(i + voter.u + postfix)
 
-            for instName in self.modules[module].instances:
+            for instName in self.global_namespace.modules[module].instances:
                 ni = i+"%s/" % instName
-                inst = self.modules[module].instances[instName].module_name
-                if inst in self.modules:
+                inst = self.global_namespace.modules[module].instances[instName].module_name
+                if inst in self.global_namespace.modules:
                     _findVotersAndFanouts(inst, ni, ret)
                 else:
                     pass
