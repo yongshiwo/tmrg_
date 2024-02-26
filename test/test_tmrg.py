@@ -35,6 +35,10 @@ def test_tmrg_include_lib(tmrg, capfd):
     assert not tmrg([file_in_test_dir("verilog/libtest.v"), "--lib", file_in_test_dir("verilog/lib.v")])
     assert_output_streams(capfd)
 
+def test_tmrg_include_tmr_lib(tmrg, capfd):
+    assert not tmrg([file_in_test_dir("systemverilog/use_lib.sv"), "--lib", file_in_test_dir("systemverilog/libTMR.sv")])
+    assert_output_streams(capfd)
+
 def test_tmrg_stats(tmrg, capfd):
     assert not tmrg([file_in_test_dir("verilog/fsm01.v"), "--stats"])
     assert_output_streams(capfd, expect_stdout_empty=False, expect_in_stdout=["Total number of files parsed:", "Total number of lines parsed"])
