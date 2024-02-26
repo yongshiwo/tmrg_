@@ -359,6 +359,8 @@ class Signal:
     """
 
     def __init__(self, elaborator=None, namespace=None):
+        self.name = None
+
         self.packed = []
         self.unpacked = []
         self.data_type = None
@@ -397,23 +399,46 @@ class Signal:
             res *= i.size()
         return res
 
-    def type_size(self):
-        if self.is_custom_type():
-            if self.namespace:
-                return self.namespace.types[self.data_type].size
-
-            return self.elaborator.types[self.data_type].size
-
-        return 1
-
-    def voter_size(self):
-        return self.type_size() * self.packed_size()
-
     def is_custom_type(self):
         if not self.data_type:
             return False
 
-        return self.elaborator.is_custom_type(self.data_type, self.namespace)
+        return self.elaborator.is_custom_type(self.data_type)
+
+    def type_size(self):
+        if not self.is_custom_type():
+            return 1
+
+        try:
+            (type_package, type_name) = self.data_type.split("::")
+
+        # There is no namespace reference in the type name
+        except ValueError:
+            if not self.data_type in self.namespace.types:
+                logging.warning(
+                    "Trying to get the size of type %s, which has not been declared in %s's namespace. Available types: %s. Using the `$size` system function." % (
+                    self.data_type, self.namespace.full_name(),  ", ".join(sorted(list(self.namespace.types.keys()))))
+                )
+                return LinearExpression("$size(%s)" % self.name)
+
+            return self.namespace.types[self.data_type].size
+
+        # We're accessing a package
+        else:
+            if not type_package in self.namespace.packages:
+                logging.warning("Trying to get the size of type %s from package %s, which has not been declared. Available packages: %s. Using the `$size` system function." % (
+                    type_name, type_package, ", ".join(sorted(list(self.namespace.packages.keys()))))
+                )
+                return LinearExpression("$size(%s)" % self.name)
+
+            pkg = self.namespace.packages[type_package]
+            if not type_name in pkg.types:
+                raise ErrorMessage("Trying to get the size of non-existent type %s from package %s. Available types: %s." % (self.data_type, pkg.name, ", ".join(sorted(list(pkg.types.keys())))))
+
+            return pkg.types[type_name].size
+
+    def voter_size(self):
+        return self.type_size() * self.packed_size()
 
     def full_type(self):
         if self.net_type:
@@ -466,6 +491,8 @@ class GlobalNamespace(Namespace):
         return 'global'
 
 class Package(Namespace):
+    __slots__ = 'name'
+
     def __init__(self, name):
         Namespace.__init__(self)
 
@@ -543,8 +570,8 @@ class Module(Namespace):
         self.voters = {}
         self.tmrErrNets = {}
 
-    def import_from_package(self, pkg, item_name=None):
-        if item_name is None or item_name == "*":
+    def import_from_package(self, pkg, item_name="*"):
+        if item_name == "*":
             self.types.update(pkg.types)
             self.params.update(pkg.params)
 
@@ -651,10 +678,6 @@ class VerilogElaborator():
     def is_custom_type(self, name, namespace=None):
         if name in (self.vp.data_2states_types + self.vp.data_4states_types + self.vp.data_nonint_types):
             return False
-
-        available_types = self.current_namespace.types
-        if name not in available_types:
-            raise ErrorMessage("Unknown net type `%s`. Available types in %s's namespace: `%s`. Cannot proceed!" % (name, self.current_namespace.full_name(), ", ".join(sorted(available_types))))
 
         return True
 
@@ -814,6 +837,7 @@ class VerilogElaborator():
 
                 for reg in elem.get("identifiers"):
                     sig = base_sig.copy()
+                    sig.name = reg.get("name")[0]
                     sig.unpacked = self.__elaborate_ranges(reg.get("unpacked_ranges"))
 
                     res.signals[reg.get("name")[0]] = sig
@@ -859,7 +883,7 @@ class VerilogElaborator():
 
             _types = self.current_namespace.types
             if sig.data_type not in _types:
-                logging.info("Unknown net type `%s`. Available types: `%s`. Trying to continue: if tmrg fails, please check input file ordering." % (sig.data_type, ", ".join(sorted(list(_types.keys())))))
+                logging.info("Unknown net type `%s`. Available types in %s's namespace: `%s`. Trying to proceed anyway..." % (sig.data_type, self.current_namespace.full_name(), ", ".join(sorted(list(_types.keys())))))
 
         return sig
 
@@ -871,13 +895,15 @@ class VerilogElaborator():
         res.fields = {}
         res.size = LinearExpression(0)
         for field in fields:
-            sig = self.__elaborate_signal_declaration(field)
+            base_sig = self.__elaborate_signal_declaration(field)
 
             for reg in field.get("identifiers"):
-                name = reg.get("name")[0]
-                sig.unpacked = self.__elaborate_ranges(reg.get("unpacked_ranges"))
+                sig = base_sig.copy()
 
+                name = reg.get("name")[0]
                 res.fields[name] = sig
+                sig.name = name
+                sig.unpacked = self.__elaborate_ranges(reg.get("unpacked_ranges"))
                 res.size += sig.voter_size()
 
         return res
@@ -923,6 +949,7 @@ class VerilogElaborator():
         for identifier in tokens.get("identifiers"):
             name = identifier.get("name")[0]
             sig = base_sig.copy()
+            sig.name = name
             sig.unpacked = self.__elaborate_ranges(identifier.get("unpacked_ranges"))
             sig.dont_touch = False
 
@@ -1020,6 +1047,7 @@ class VerilogElaborator():
         for identifier in identifiers:
             name = identifier.get("name")[0]
             sig = sig_base.copy()
+            sig.name = name
             sig.unpacked = self.__elaborate_ranges(identifier.get("unpacked_ranges"))
 
             self.lastANSIPort = sig
@@ -1105,6 +1133,7 @@ class VerilogElaborator():
 
             name = lvalue.get("name")[0]
             sig = sig_base.copy()
+            sig.name = name
 
             # Is redefinition?
             if name in self.current_namespace.nets:
@@ -1144,9 +1173,12 @@ class VerilogElaborator():
             pkg_name = pkg.get("id@packageName")[0]
             item_name = pkg.get("id@itemName")[0]
 
+            # If the package has not been declared, log the info
             if pkg_name not in self.current_namespace.packages:
-                raise ErrorMessage("Module %s tried to import from package %s, which has not been declared before." % (self.current_namespace.name, pkg_name))
+                logging.info("Module %s tried to import %s from package %s, which has not been declared before." % (self.current_namespace.name, item_name, pkg_name))
+                return
 
+            # If the package has been declared, proceed with the import
             self.current_namespace.import_from_package(self.current_namespace.packages[pkg_name], item_name)
 
     def _elaborate_directive_default(self, tokens):

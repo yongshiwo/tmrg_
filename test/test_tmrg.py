@@ -59,9 +59,16 @@ class TestTmrgWarningLHSContactOnSingleVerilogFile():
         assert not tmrg([file_in_test_dir(verilog_file)])
         assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Unsupported syntax : concat on left hand side of the assignment.", "Output may be incorrect."])
 
-def test_tmrg_error_unknown_type(tmrg, capfd):
-    assert tmrg([file_in_test_dir("systemverilog/enums_02.sv")])
-    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Unknown net type `state2_t`. Available types in module b's namespace: `state1_t, state3_t`. Cannot proceed!",])
+def test_tmrg_warning_unknown_type(tmrg, capfd):
+    assert not tmrg([file_in_test_dir("systemverilog/enums_02.sv")])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
+        "Trying to get the size of type cane_t, which has not been declared in module b's namespace. Available types: state1_t, state3_t. Using the `$size` system function.",
+        "Trying to get the size of type state2_t, which has not been declared in module b's namespace. Available types: state1_t, state3_t. Using the `$size` system function.",
+        "Trying to get the size of type cane_t, which has not been declared in module b's namespace. Available types: state1_t, state3_t. Using the `$size` system function.",
+        "Trying to get the size of type state2_t, which has not been declared in module b's namespace. Available types: state1_t, state3_t. Using the `$size` system function.",
+        "Trying to get the size of type cane_t, which has not been declared in module b's namespace. Available types: state1_t, state3_t. Using the `$size` system function.",
+        "Trying to get the size of type state2_t, which has not been declared in module b's namespace. Available types: state1_t, state3_t. Using the `$size` system function."
+    ])
 
 def test_tmrg_error_illegal_assignment_concat(tmrg, capfd):
     assert tmrg([file_in_test_dir("systemverilog/illegal_assignment_concat.sv")])
@@ -71,21 +78,29 @@ def test_tmrg_maintain_elaboration_order(tmrg, capfd):
     assert not tmrg([file_in_test_dir("systemverilog/elaboration_order_b.sv"), file_in_test_dir("systemverilog/elaboration_order_a.sv")])
     assert_output_streams(capfd)
 
-def test_tmrg_error_mistaken_elaboration_order(tmrg, capfd):
-    assert tmrg([file_in_test_dir("systemverilog/elaboration_order_a.sv"), file_in_test_dir("systemverilog/elaboration_order_b.sv")])
-    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Unknown net type `b_t`. Available types in module a's namespace: ``. Cannot proceed!"])
+def test_tmrg_warning_mistaken_elaboration_order(tmrg, capfd):
+    assert not tmrg([file_in_test_dir("systemverilog/elaboration_order_a.sv"), file_in_test_dir("systemverilog/elaboration_order_b.sv")])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
+        "Trying to get the size of type b_t, which has not been declared in module a's namespace. Available types: . Using the `$size` system function.",
+        "Trying to get the size of type b_t, which has not been declared in module a's namespace. Available types: . Using the `$size` system function.",
+        "Trying to get the size of type b_t, which has not been declared in module a's namespace. Available types: . Using the `$size` system function.",
+    ])
 
 def test_tmrg_warning_unpacked_declaration_assignment(tmrg, capfd):
     assert not tmrg([file_in_test_dir("systemverilog/unpacked_declaration_assignment.sv")])
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Unpacked net declaration with assignment is not SV-compliant. TMR will still work but non-triplicated simulations may not."])
 
-def test_tmrg_error_package_notfound(tmrg, capfd):
-    assert tmrg([file_in_test_dir("systemverilog/package_notfound.sv")])
-    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Module a tried to import from package y, which has not been declared before."])
+def test_tmrg_warning_package_notfound_tmr(tmrg, capfd):
+    assert tmrg([file_in_test_dir("systemverilog/package_notfound_tmr.sv")])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
+        "Module a tried to import non-existent item a from package x_pkg."
+    ])
 
 def test_tmrg_error_package_item_notfound(tmrg, capfd):
     assert tmrg([file_in_test_dir("systemverilog/package_item_notfound.sv")])
-    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Module a tried to import non-existent item b from package x_pkg."])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
+        "Module a tried to import non-existent item b from package x_pkg."
+    ])
 
 def test_tmrg_warning_unnamed_gates(tmrg, capfd):
     assert not tmrg([file_in_test_dir("systemverilog/unnamed_gates.sv")])
@@ -341,6 +356,7 @@ class TestTmrgOnSingleSystemVerilogFile():
             "systemverilog/unpacked_array_sizes_port.sv",
             "systemverilog/multidimentionalarray_port_ranges.sv",
             "systemverilog/multidimentionalarray_port_sizes.sv",
+            "systemverilog/package_notfound.sv",
             "systemverilog/localparam.sv",
             "systemverilog/parameter.sv",
             "systemverilog/parameter1.sv",

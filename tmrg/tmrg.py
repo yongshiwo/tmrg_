@@ -613,9 +613,13 @@ class TMR(VerilogElaborator):
         logging.debug("[net decl]")
         logging.debug("      left : "+str(tokens.get("identifiers")))
 
-        is_interface = "custom_type" in tokens and \
-            self.is_custom_type("".join(tokens.get("custom_type")), self.current_namespace.name) and \
-            isinstance(self.current_namespace.types["".join(tokens.get("custom_type"))], Interface)
+        # Check if it's an interface instantiation
+        is_interface = False
+        if "custom_type" in tokens and tokens.get("custom_type")[0] in self.current_namespace.types:
+            _type = self.current_namespace.types[tokens.get("custom_type")[0]]
+
+            if isinstance(_type, Interface):
+                is_interface = True
 
         to_tmr = []
         not_to_tmr = []
@@ -1212,10 +1216,11 @@ class TMR(VerilogElaborator):
             _range += " "
 
         new_type = item.base_signal.copy()
+        new_type.name = item.u
         new_type.net_type = "wire"
         _type = new_type.full_type()
 
-        voter_size = item.base_signal.voter_size()
+        voter_size = new_type.voter_size()
         width = "#(.WIDTH(%s)) " % voter_size if voter_size != 1 else ""
 
         _arange = " ".join([str(i) for i in item.base_signal.unpacked])
