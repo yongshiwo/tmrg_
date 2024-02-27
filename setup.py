@@ -35,7 +35,8 @@ setuptools.setup(
                 'pygments',
                 'jinja2',
                 'pytablewriter',
-               ]
+               ],
+        'speed': ['cpyparsing']
     },
     entry_points={
         'console_scripts': ['tmrg = tmrg.tmrg:main',
