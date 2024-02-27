@@ -32,6 +32,7 @@ A [template](#[template]) is available at the end with the different sections.
 - Added GlobalNamespace class to hold globally shared types and params
 - Added test case for importing triplicated library
 - Added test case to check for preservation of param/import at the start of the modules
+- Provisional support for cPyparsing to increase tmrg speed
 
 ### Changed
 - Rely on `pyparsing` dependency

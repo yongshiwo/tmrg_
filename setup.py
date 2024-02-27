@@ -31,7 +31,8 @@ setuptools.setup(
         'dev': ['pytest',
                 'pytest-cov',
                 'pylint',
-               ]
+               ],
+        'speed': ['cpyparsing']
     },
     entry_points={
         'console_scripts': ['tmrg = tmrg.tmrg:main',

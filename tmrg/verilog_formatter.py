@@ -1,7 +1,10 @@
 #!/usr/bin/env python2
 # -*- coding: utf-8 -*-
 
-from pyparsing import ParseResults
+try:
+    from cPyparsing import ParseResults
+except:
+    from pyparsing import ParseResults
 
 class VerilogFormatter:
     formater = {}
