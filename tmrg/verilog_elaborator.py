@@ -358,7 +358,9 @@ class Signal:
         direction  : Port direction if the signal is in the module interface (i.e. input, output, inout). String.
     """
 
-    def __init__(self, elaborator=None, module=None):
+    def __init__(self, elaborator=None, namespace=None):
+        self.name = None
+
         self.packed = []
         self.unpacked = []
         self.data_type = None
@@ -369,21 +371,25 @@ class Signal:
         self.direction = ""
 
         self.elaborator = elaborator
-        self.module = module
+        self.namespace  = namespace
 
     def copy(self):
-        # Back it up
+        # Temporarily store references
         elaborator = self.elaborator
+        namespace  = self.namespace
 
-        # Remove it from the instance
+        # Remove them from the instance
         self.elaborator = None
+        self.namespace  = None
 
         # Deepcopy without elaborator
         cpy = copy.deepcopy(self)
 
         # Copy it back into self and the copy
         self.elaborator = elaborator
+        self.namespace  = namespace
         cpy.elaborator  = elaborator
+        cpy.namespace   = namespace
 
         return cpy
 
@@ -393,23 +399,46 @@ class Signal:
             res *= i.size()
         return res
 
-    def type_size(self):
-        if self.is_custom_type():
-            if self.module:
-                return self.elaborator.modules[self.module].types[self.data_type].size
-
-            return self.elaborator.types[self.data_type].size
-
-        return 1
-
-    def voter_size(self):
-        return self.type_size() * self.packed_size()
-
     def is_custom_type(self):
         if not self.data_type:
             return False
 
-        return self.elaborator.is_custom_type(self.data_type, self.module)
+        return self.elaborator.is_custom_type(self.data_type)
+
+    def type_size(self):
+        if not self.is_custom_type():
+            return 1
+
+        try:
+            (type_package, type_name) = self.data_type.split("::")
+
+        # There is no namespace reference in the type name
+        except ValueError:
+            if not self.data_type in self.namespace.types:
+                logging.warning(
+                    "Trying to get the size of type %s, which has not been declared in %s's namespace. Available types: %s. Using the `$size` system function." % (
+                    self.data_type, self.namespace.full_name(),  ", ".join(sorted(list(self.namespace.types.keys()))))
+                )
+                return LinearExpression("$size(%s)" % self.name)
+
+            return self.namespace.types[self.data_type].size
+
+        # We're accessing a package
+        else:
+            if not type_package in self.namespace.packages:
+                logging.warning("Trying to get the size of type %s from package %s, which has not been declared. Available packages: %s. Using the `$size` system function." % (
+                    type_name, type_package, ", ".join(sorted(list(self.namespace.packages.keys()))))
+                )
+                return LinearExpression("$size(%s)" % self.name)
+
+            pkg = self.namespace.packages[type_package]
+            if not type_name in pkg.types:
+                raise ErrorMessage("Trying to get the size of non-existent type %s from package %s. Available types: %s." % (self.data_type, pkg.name, ", ".join(sorted(list(pkg.types.keys())))))
+
+            return pkg.types[type_name].size
+
+    def voter_size(self):
+        return self.type_size() * self.packed_size()
 
     def full_type(self):
         if self.net_type:
@@ -435,7 +464,43 @@ class Signal:
                 else:
                     return "wire"
 
-class Instance:
+class Namespace(object):
+    __slots__ = 'name', 'types', 'params'
+
+    def __init__(self):
+        self.types = {}
+        self.params = {}
+
+    def __getattr__(self, name):
+        if name not in self.__slots__:
+            raise ErrorMessage('Namespace of type %s cannot contain %s elements.' % (self.__class__.__name__, name))
+
+    def full_name(self):
+        return self.__class__.__name__.lower() + " " + self.name
+
+class GlobalNamespace(Namespace):
+    __slots__ = 'packages', 'modules'
+
+    def __init__(self):
+        Namespace.__init__(self)
+
+        self.packages = {}
+        self.modules = {}
+
+    def full_name(self):
+        return 'global'
+
+class Package(Namespace):
+    __slots__ = 'name'
+
+    def __init__(self, name):
+        Namespace.__init__(self)
+
+        self.name = name
+
+class Instance(object):
+    __slots__ = 'module_name', 'packed', 'size', 'triplicate', 'dont_touch'
+
     def __init__(self):
         self.module_name = ""
         self.packed = []
@@ -443,7 +508,9 @@ class Instance:
         self.triplicate = None
         self.dont_touch = None
 
-class Modport:
+class Modport(object):
+    __slots__ = 'signals', 'interface'
+
     def __init__(self, interface = None):
         self.signals = {}
         self.interface = interface
@@ -457,16 +524,19 @@ class Modport:
     def get_inouts(self):
         return [i for i in self.signals if i.direction == "inout"]
 
-class Interface:
-    def __init__(self):
+class Interface(Namespace):
+    __slots__ = 'modports', 'signals', 'default_tmr', 'size'
+
+    def __init__(self, name):
         self.modports = {}
         self.signals = {}
         self.default_tmr = False
         self.size = 0
+        self.name = name
 
 class Structure:
     def __init__(self):
-        self.fields = []
+        self.fields = {}
         self.size = 0
 
 class Enumeration:
@@ -474,14 +544,19 @@ class Enumeration:
         self.fields = []
         self.size = 32
 
-class Module:
+class Module(Namespace):
+    __slots__ = 'name', 'file', 'is_lib', 'packages', 'instances', 'nets', 'io', \
+                'portMode', 'constraints', 'instantiated', 'fanouts', 'voters', \
+                'tmrErrNets'
+
     def __init__(self, name = None, file = None):
+        Namespace.__init__(self)
+
         self.name = name
         self.file = file
-        self.lib  = False
+        self.is_lib  = False
 
-        self.types = {}
-        self.params = {}
+        self.packages = {}
         self.instances = {}
         self.nets = {}
 
@@ -495,6 +570,20 @@ class Module:
         self.voters = {}
         self.tmrErrNets = {}
 
+    def import_from_package(self, pkg, item_name="*"):
+        if item_name == "*":
+            self.types.update(pkg.types)
+            self.params.update(pkg.params)
+
+        else:
+            if item_name in pkg.types:
+                self.types[item_name] = pkg.types[item_name]
+
+            elif item_name in pkg.params:
+                self.params[item_name] = pkg.params[item_name]
+
+            else:
+                raise ErrorMessage("Module %s tried to import non-existent item %s from package %s." % (self.name, item_name, pkg.name))
 
 class ErrorMessage(BaseException):
     def __init__(self, s):
@@ -537,12 +626,11 @@ class VerilogElaborator():
 
         self.EXT = ('A', 'B', 'C')
 
-        self.types = {}
-        self.modules = {}
-        self.current_module = None
+        self.global_namespace = GlobalNamespace()
+        self.current_namespace = self.global_namespace
 
         self.files = []
-        self.libs  = []
+        self.libs = []
         self.__init_elaborate_callbacks()
 
         self.trace = True
@@ -587,19 +675,9 @@ class VerilogElaborator():
                 self.elaborator[token] = getattr(self, member)
                 logging.debug("Found elaborator for %s" % token)
 
-    def get_types(self, module=None):
-        if module:
-            return self.modules[module].types
-
-        return self.types
-
-    def is_custom_type(self, name, module=None):
+    def is_custom_type(self, name, namespace=None):
         if name in (self.vp.data_2states_types + self.vp.data_4states_types + self.vp.data_nonint_types):
             return False
-
-        available_types = self.get_types(module)
-        if name not in available_types:
-            raise ErrorMessage("Unknown net type `%s`. Available types: `%s`. Cannot proceed!" % (name, ", ".join(sorted(available_types))))
 
         return True
 
@@ -612,17 +690,17 @@ class VerilogElaborator():
                     fullname = t.get("name")[0]
                     netname, netfields = self.split_name(fullname)
 
-                    if not netname in self.current_module.nets:
+                    if not netname in self.current_namespace.nets:
                         if netname[0] == '`':
                             logging.debug("%s is a macro. Leaving it untouched." % fullname)
 
-                        elif fullname in self.current_module.params:
+                        elif fullname in self.current_namespace.params:
                             logging.debug("%s is a parameter. Leaving it untouched." % fullname)
 
                         elif self._is_enum_element(fullname):
                             logging.debug("%s is an enumeration element. Leaving it untouched." % fullname)
 
-                        elif netname in self.current_module.instances:
+                        elif netname in self.current_namespace.instances:
                             logging.debug("%s is an instance name. Assuming %s is a hierarchical reference. Leaving it untouched." % (netname, fullname))
 
                         else:
@@ -630,9 +708,9 @@ class VerilogElaborator():
 
                         return res
 
-                    if not self.current_module.nets[netname].dont_touch:
+                    if not self.current_namespace.nets[netname].dont_touch:
                         res.add(netname)
-                    _extractID(t[2], res=res)
+                    _extractID(t.get("range_or_field"), res=res)
 
                 else:
                     for i in range(len(t)):
@@ -678,7 +756,7 @@ class VerilogElaborator():
 
         # Register reference
         elif name == "reg_reference":
-            if t.get("name")[0] in self.current_module.nets:
+            if t.get("name")[0] in self.current_namespace.nets:
                 res["right"].add(t.get("name")[0])
                 res = self.getLeftRightHandSide(t.get("range_or_field"), res=res)
             else:
@@ -688,6 +766,31 @@ class VerilogElaborator():
         else:
             for i in range(len(t)):
                 res = self.getLeftRightHandSide(t[i], res=res)
+        return res
+
+    def __packagedecl(self, tokens):
+        res = Package(tokens.get("id@packageName")[0])
+
+        prev_namespace = self.current_namespace
+        self.current_namespace = res
+
+        for item in tokens.get("packageBody"):
+            if item.getName() == "structDecl":
+                res.types[item.get("id")[0]] = self.__structdecl(item)
+
+            elif item.getName() == "enumDecl":
+                res.types[item.get("id")[0]] = self.__enumdecl(item)
+
+            elif item.getName() == "paramDecl":
+                res.params.update(self.__paramdecl(item, "param"))
+
+            elif item.getName() == "localparamDecl":
+                res.params.update(self.__paramdecl(item, "localparam"))
+
+            else:
+                raise ErrorMessage("Items of type `%s` are currently not supported in packages.")
+
+        self.current_namespace = prev_namespace
 
         return res
 
@@ -725,7 +828,7 @@ class VerilogElaborator():
     def __interfacedecl(self, tokens):
         elems = tokens.get("elems")
 
-        res = Interface()
+        res = Interface(tokens.get("id")[0])
         tmr = {}
         for elem in elems:
             if elem.getName() == "signal":
@@ -734,6 +837,7 @@ class VerilogElaborator():
 
                 for reg in elem.get("identifiers"):
                     sig = base_sig.copy()
+                    sig.name = reg.get("name")[0]
                     sig.unpacked = self.__elaborate_ranges(reg.get("unpacked_ranges"))
 
                     res.signals[reg.get("name")[0]] = sig
@@ -764,7 +868,7 @@ class VerilogElaborator():
         return res
 
     def __elaborate_signal_declaration(self, tokens):
-        sig = Signal(self, self.current_module.name if self.current_module else None)
+        sig = Signal(self, self.current_namespace)
 
         sig.modifiers = tokens.get("modifiers") or None
         sig.packed = self.__elaborate_ranges(tokens.get("packed_ranges"))
@@ -775,11 +879,11 @@ class VerilogElaborator():
         if "standard_type" in tokens:
             sig.data_type = tokens.get("standard_type")[0]
         elif "custom_type" in tokens:
-            sig.data_type = tokens.get("custom_type")[0]
+            sig.data_type = "".join(tokens.get("custom_type"))
 
-            _types = self.get_types()
+            _types = self.current_namespace.types
             if sig.data_type not in _types:
-                logging.info("Unknown net type `%s`. Available types: `%s`. Trying to continue: if tmrg fails, please check input file ordering." % (sig.data_type, ", ".join(sorted(list(_types.keys())))))
+                logging.info("Unknown net type `%s`. Available types in %s's namespace: `%s`. Trying to proceed anyway..." % (sig.data_type, self.current_namespace.full_name(), ", ".join(sorted(list(_types.keys())))))
 
         return sig
 
@@ -791,13 +895,15 @@ class VerilogElaborator():
         res.fields = {}
         res.size = LinearExpression(0)
         for field in fields:
-            sig = self.__elaborate_signal_declaration(field)
+            base_sig = self.__elaborate_signal_declaration(field)
 
             for reg in field.get("identifiers"):
-                name = reg.get("name")[0]
-                sig.unpacked = self.__elaborate_ranges(reg.get("unpacked_ranges"))
+                sig = base_sig.copy()
 
+                name = reg.get("name")[0]
                 res.fields[name] = sig
+                sig.name = name
+                sig.unpacked = self.__elaborate_ranges(reg.get("unpacked_ranges"))
                 res.size += sig.voter_size()
 
         return res
@@ -819,23 +925,23 @@ class VerilogElaborator():
             return
 
         for symbol in tocheck:
-            if symbol in self.current_module.params:
+            if symbol in self.current_namespace.params:
                 continue
 
-            if symbol in self.current_module.nets:
-                if not symbol in self.current_module.constraints:
+            if symbol in self.current_namespace.nets:
+                if not symbol in self.current_namespace.constraints:
                     logging.warning("Variable %s is in a delay expression. Marking it as do_not_triplicate." % symbol)
-                    self.current_module.constraints[symbol] = False
-                elif self.current_module.constraints[symbol]:
+                    self.current_namespace.constraints[symbol] = False
+                elif self.current_namespace.constraints[symbol]:
                     logging.warning("Variable %s is in a delay expression, but is to be triplicated! This is not supported." % symbol)
             else:
                 logging.warning("Delay expression %s references unknown symbol %s." % (tokens[1], symbol))
 
     def _elaborate_enumdecl(self, tokens):
-        self.current_module.types[tokens.get("id")[0]] = self.__enumdecl(tokens)
+        self.current_namespace.types[tokens.get("id")[0]] = self.__enumdecl(tokens)
 
     def _elaborate_structdecl(self, tokens):
-        self.current_module.types[tokens.get("id")[0]] = self.__structdecl(tokens)
+        self.current_namespace.types[tokens.get("id")[0]] = self.__structdecl(tokens)
 
     def _elaborate_netdecl(self, tokens):
         base_sig = self.__elaborate_signal_declaration(tokens)
@@ -843,11 +949,12 @@ class VerilogElaborator():
         for identifier in tokens.get("identifiers"):
             name = identifier.get("name")[0]
             sig = base_sig.copy()
+            sig.name = name
             sig.unpacked = self.__elaborate_ranges(identifier.get("unpacked_ranges"))
             sig.dont_touch = False
 
             # Is redefinition?
-            if name in self.current_module.nets:
+            if name in self.current_namespace.nets:
                 logging.debug("Detected redefinition of net: %s" % name)
                 logging.debug("Please note that TMRG doesn't distinguish redefinitions in `ifdef constructs, nor treats inline net assignments as different namespaces. Thus, this might be legal.")
                 continue
@@ -858,7 +965,7 @@ class VerilogElaborator():
                 logging.error("Symbol %s is already an element of enumeration %s." % (name, enum_name))
 
             # Phew! We can add it safely to the list of nets
-            self.current_module.nets[name] = sig
+            self.current_namespace.nets[name] = sig
 
     def _elaborate_moduleinstantiation(self, tokens):
         identifier = tokens.get("moduleName")[0]
@@ -870,33 +977,31 @@ class VerilogElaborator():
             i = Instance()
             i.module_name = identifier
             i.packed = _range
-            self.current_module.instances[inst] = i
+            self.current_namespace.instances[inst] = i
 
     def _elaborate_reg_reference(self, tokens):
         # Check for errors
         netname = tokens.get("name")[0]
-        if netname not in self.current_module.nets:
+        if netname not in self.current_namespace.nets:
             return
 
-        field_parsed = False
+        current_sig = self.current_namespace.nets[netname]
+        chain = netname
         for field in tokens.get("range_or_field"):
             # We're only checking that fields exist here
-            if field.getName() != "field":
+            if field.getName() != "field_ref":
+                chain += self.vf.format(field)
                 continue
 
-            if field_parsed:
-                raise ErrorMessage("Nested fields are not supported yet.")
+            if not current_sig.is_custom_type():
+                raise ErrorMessage("Trying to access field %s of %s, which is not a struct" % (field[0], chain))
 
-            field_parsed = True
+            available_fields = current_sig.namespace.types[current_sig.data_type].fields
+            if field[0] not in available_fields:
+                raise ErrorMessage("Field %s is not a field of struct %s (type name: %s). Available fields are: %s." % (field[0], chain, current_sig.data_type, ", ".join(list(available_fields.keys()))))
 
-            _type = self.current_module.nets[netname]["type"]
-            if _type not in self.current_module.types or not isinstance(self.current_module.types[_type], Structure):
-                raise ErrorMessage("Trying to access field %s of %s, which is not a struct" % (field, netname))
-
-            fields = self.current_module.types[_type].fields
-
-            if field not in fields:
-                raise ErrorMessage("Field %s is not a field of struct %s. Available fields are: %s" % (field, netname, fields))
+            current_sig = available_fields[field[0]]
+            chain += self.vf.format(field)
 
     def _elaborate_always(self, tokens):
         for t in tokens[1:]:
@@ -942,20 +1047,21 @@ class VerilogElaborator():
         for identifier in identifiers:
             name = identifier.get("name")[0]
             sig = sig_base.copy()
+            sig.name = name
             sig.unpacked = self.__elaborate_ranges(identifier.get("unpacked_ranges"))
 
             self.lastANSIPort = sig
 
-            if not name in self.current_module.io:
-                self.current_module.io[name] = sig
+            if not name in self.current_namespace.io:
+                self.current_namespace.io[name] = sig
 
-            if not name in self.current_module.nets:
-                self.current_module.nets[name] = sig
-                logging.debug("generic_port: Adding net %s: %s" % (name, self.current_module.nets[name]))
+            if not name in self.current_namespace.nets:
+                self.current_namespace.nets[name] = sig
+                logging.debug("generic_port: Adding net %s: %s" % (name, self.current_namespace.nets[name]))
 
     def _elaborate_porthdr(self, tokens):
-        if self.current_module.portMode == "non-ANSI":
-            self.current_module.portMode = "ANSI"
+        if self.current_namespace.portMode == "non-ANSI":
+            self.current_namespace.portMode = "ANSI"
             logging.info("Port mode : ANSI")
 
         self.__elaborate_generic_port(tokens)
@@ -964,7 +1070,7 @@ class VerilogElaborator():
         self.__elaborate_generic_port(tokens)
 
     def _elaborate_portnotansi(self, tokens):
-        if not self.current_module.portMode == "ANSI":
+        if not self.current_namespace.portMode == "ANSI":
             return
 
         # Net declaration is only performed when ports are in ANSI mode.
@@ -972,35 +1078,41 @@ class VerilogElaborator():
 
         name = tokens.get("identifier").get("name")[0]
 
-        if not name in self.current_module.nets:
-            self.current_module.io[name] = self.lastANSIPort["io"].copy()
+        if not name in self.current_namespace.nets:
+            self.current_namespace.io[name] = self.lastANSIPort["io"].copy()
 
-        if not name in self.current_module.nets:
-            self.current_module.nets[name] = self.lastANSIPort["net"].copy()
-            logging.debug("port: Adding net: %s" % self.current_module.nets[name])
+        if not name in self.current_namespace.nets:
+            self.current_namespace.nets[name] = self.lastANSIPort["net"].copy()
+            logging.debug("port: Adding net: %s" % self.current_namespace.nets[name])
 
     def _elaborate_portnotansilist(self, tokens):
-        if not self.current_module.portMode == "ANSI":
+        if not self.current_namespace.portMode == "ANSI":
             return
 
         for i in tokens:
             self._elaborate(i)
 
-    def _elaborate_localparamdecl(self, tokens, param_type="localparam"):
+    def __paramdecl(self, tokens, param_type):
         base_sig = self.__elaborate_signal_declaration(tokens)
+        res = {}
 
         for param in tokens.get("params"):
             p = Parameter(base_sig)
             p.param_type = param_type
             p.value = self.vf.format(param.get("expr@value"))
 
-            self.current_module.params[param.get("name")[0]] = p
+            res[param.get("name")[0]] = p
+
+        return res
+
+    def _elaborate_localparamdecl(self, tokens, param_type="localparam"):
+        self.current_namespace.params.update(self.__paramdecl(tokens, "localparam"))
 
     def _elaborate_paramdecl(self, tokens):
-        self._elaborate_localparamdecl(tokens, "param")
+        self.current_namespace.params.update(self.__paramdecl(tokens, "param"))
 
     def _is_enum_element(self, name):
-        _types = self.get_types()
+        _types = self.current_namespace.types
 
         for t in _types:
             if not isinstance(_types[t], Enumeration):
@@ -1021,9 +1133,10 @@ class VerilogElaborator():
 
             name = lvalue.get("name")[0]
             sig = sig_base.copy()
+            sig.name = name
 
             # Is redefinition?
-            if name in self.current_module.nets:
+            if name in self.current_namespace.nets:
                 logging.debug("Detected redefinition of net: %s" % name)
                 logging.debug("Please note that TMRG doesn't distinguish redefinitions in `ifdef constructs, nor treats inline net assignments as different namespaces. Thus, this might be legal.")
                 continue
@@ -1053,30 +1166,43 @@ class VerilogElaborator():
                         break
 
             # Phew! All is well. Continue!
-            self.current_module.nets[name] = sig
+            self.current_namespace.nets[name] = sig
+
+    def _elaborate_package_import(self, tokens):
+        for pkg in tokens.get("packages"):
+            pkg_name = pkg.get("id@packageName")[0]
+            item_name = pkg.get("id@itemName")[0]
+
+            # If the package has not been declared, log the info
+            if pkg_name not in self.current_namespace.packages:
+                logging.info("Module %s tried to import %s from package %s, which has not been declared before." % (self.current_namespace.name, item_name, pkg_name))
+                return
+
+            # If the package has been declared, proceed with the import
+            self.current_namespace.import_from_package(self.current_namespace.packages[pkg_name], item_name)
 
     def _elaborate_directive_default(self, tokens):
         tmr = False
         if tokens[0].lower() == 'triplicate':
             tmr = True
-        self.current_module.constraints["default"] = tmr
+        self.current_namespace.constraints["default"] = tmr
 
     def _elaborate_directive_do_not_triplicate(self, tokens):
         for net in tokens:
-            self.current_module.constraints[net] = False
+            self.current_namespace.constraints[net] = False
 
     def _elaborate_directive_triplicate(self, tokens):
         for net in tokens:
-            self.current_module.constraints[net] = True
+            self.current_namespace.constraints[net] = True
 
     def _elaborate_directive_do_not_touch(self, tokens):
         if len(tokens) == 0:
-            self.current_module.constraints["dnt"] = True
+            self.current_namespace.constraints["dnt"] = True
         else:
-            self.current_module.constraints["dntinst"] = tokens
+            self.current_namespace.constraints["dntinst"] = tokens
 
     def _elaborate_directive_slicing(self, tokens):
-        self.current_module.constraints["slicing"] = True
+        self.current_namespace.constraints["slicing"] = True
 
     def _elaborate_directive_translate(self, tokens):
         # this function is not really used now, this happens at the preprocesor stage
@@ -1091,24 +1217,24 @@ class VerilogElaborator():
         en = False
         if tokens[0].lower() in ('true', 'enable'):
             en = True
-        self.current_module.constraints["tmr_error"] = en
+        self.current_namespace.constraints["tmr_error"] = en
 
     def _elaborate_directive_tmr_error_exclude(self, tokens):
-        if not "tmr_error_exclude" in self.current_module.constraints:
-            self.current_module.constraints["tmr_error_exclude"] = []
-        self.current_module.constraints["tmr_error_exclude"].append(tokens[0])
+        if not "tmr_error_exclude" in self.current_namespace.constraints:
+            self.current_namespace.constraints["tmr_error_exclude"] = []
+        self.current_namespace.constraints["tmr_error_exclude"].append(tokens[0])
 
     def _elaborate_directive_seu_set(self, tokens):
-        self.current_module.constraints["seu_set"] = tokens[0]
+        self.current_namespace.constraints["seu_set"] = tokens[0]
 
     def _elaborate_directive_seu_reset(self, tokens):
-        self.current_module.constraints["seu_reset"] = tokens[0]
+        self.current_namespace.constraints["seu_reset"] = tokens[0]
 
     def _elaborate_directive_majority_voter_cell(self, tokens):
-        self.current_module.constraints["majority_voter_cell"] = tokens[0]
+        self.current_namespace.constraints["majority_voter_cell"] = tokens[0]
 
     def _elaborate_directive_fanout_cell(self, tokens):
-        self.current_module.constraints["fanout_cell"] = tokens[0]
+        self.current_namespace.constraints["fanout_cell"] = tokens[0]
 
     def _elaborate(self, tokens):
         """ Elaborates tokens
@@ -1357,98 +1483,66 @@ class VerilogElaborator():
             print("Total parse time: %.3f s " % parse_time)
             print("-"*80)
 
-    def elaborate(self, allowMissingModules=False):
-        """ Elaborate the design
-        :return:
-        """
-        elaborate_start_time = time.time()
+    def elaborate_file(self, file, is_lib=False):
+        lib_or_source_str = "library file" if is_lib else "source file"
 
-        # elaborate all modules
-        for file in self.files:
-            logging.info("")
-            logging.info("Elaborating %s" % (file.filename))
-            for item in file.tokens:
-                if item.getName() == "interfaceDecl":
-                    name = item.get("id")[0]
-                    self.types[name] = self.__interfacedecl(item)
-                    continue
+        logging.info("")
+        logging.info("Elaborating %s %s" % (lib_or_source_str, file.filename))
 
-                if item.getName() == "structDecl":
-                    name = item.get("id")[0]
-                    self.types[name] = self.__structdecl(item)
-                    continue
+        for item in file.tokens:
+            if item.getName() == "interfaceDecl":
+                name = item.get("id")[0]
+                self.global_namespace.types[name] = self.__interfacedecl(item)
+                continue
 
-                if item.getName() == "enumDecl":
-                    name = item.get("id")[0]
-                    self.types[name] = self.__enumdecl(item)
-                    continue
+            if item.getName() == "structDecl":
+                name = item.get("id")[0]
+                self.global_namespace.types[name] = self.__structdecl(item)
+                continue
 
-                if item.getName() == "module":
-                    moduleHdr = item[1]
-                    moduleName = moduleHdr[1]
-                    logging.debug("")
-                    logging.debug("= "*50)
-                    logging.info("Module %s (%s)" % (moduleName, file.filename))
-                    logging.debug("= "*50)
+            if item.getName() == "enumDecl":
+                name = item.get("id")[0]
+                self.global_namespace.types[name] = self.__enumdecl(item)
+                continue
 
-                    self.modules[moduleName] = Module(moduleName, file)
-                    self.current_module = self.modules[moduleName]
-                    self.current_module.types = self.types.copy()
+            if item.getName() == "packageDecl":
+                name = item.get("id@packageName")[0]
+                self.global_namespace.packages[name] = self.__packagedecl(item)
+                continue
 
-                    if "parameterList" in moduleHdr:
-                        for param in moduleHdr.get("parameterList"):
-                            base_sig = self.__elaborate_signal_declaration(param)
-
-                            for single_param in param.get("params"):
-                                pname = single_param.get("name")[0]
-                                pval = self.vf.format(single_param.get("expr@value"))
-                                logging.debug("Parameter %s = %s" % (pname, pval))
-
-                                p = Parameter(base_sig)
-                                p.value = pval
-                                p.param_type = "param"
-                                self.current_module.params[pname] = p
-
-                    if "ports" in moduleHdr:
-                        for port in moduleHdr.get("ports"):
-                            self._elaborate(port)
-
-                    for moduleItem in item[2]:
-                        self._elaborate(moduleItem)
-
-                    def pdict(d, i="", title=""):
-                        for e in d:
-                            if isinstance(d[e], dict):
-                                pdict(d[e], i+"  ", title=e)
-                            else:
-                                pass
-
-                    self.current_module = None
-
-        for file in self.libs:
-            logging.info("")
-            logging.info("Elaborating library %s" % (file.filename))
-            for module in file.tokens:
-                if module.getName() != "module":
-                    continue
-                moduleHdr = module[1]
+            if item.getName() == "module":
+                moduleHdr = item[1]
                 moduleName = moduleHdr[1]
-                auto_inferred = False
-
-                if moduleName.endswith("TMR"):
-                    logging.info("Module %s has been already triplicated (%s)" % (moduleName, file.filename))
-                    moduleName = moduleName[:-len("TMR")]
-                    logging.info("Infering non triplicated version: %s" % moduleName)
-                    auto_inferred = True
-
                 logging.debug("")
                 logging.debug("= "*50)
                 logging.info("Module %s (%s)" % (moduleName, file.filename))
                 logging.debug("= "*50)
-                self.modules[moduleName] = Module(moduleName, file.filename)
-                self.current_module = self.modules[moduleName]
-                self.current_module.lib = file.filename
-                self.current_module.types = self.types
+
+                # Libraries can contain already-triplicated modules
+                auto_inferred = False
+                if is_lib and moduleName.endswith("TMR"):
+                    logging.info("Module %s has been already triplicated (%s)" % (moduleName, file.filename))
+                    moduleName = moduleName[:-len("TMR")]
+                    logging.info("Inferred non-triplicated module name: %s" % moduleName)
+                    auto_inferred = True
+
+                self.global_namespace.modules[moduleName] = Module(moduleName, file)
+                self.current_namespace = self.global_namespace.modules[moduleName]
+                self.current_namespace.types = self.global_namespace.types.copy()
+                self.current_namespace.packages = self.global_namespace.packages.copy()
+                self.current_namespace.is_lib = is_lib
+
+                # Copying other namespaces' types and params
+                # so that they can be referenced.
+                for pkg in self.global_namespace.packages:
+                    for t in self.global_namespace.packages[pkg].types:
+                        self.current_namespace.types[pkg + "::" + t] = self.global_namespace.packages[pkg].types[t]
+
+                    for p in self.global_namespace.packages[pkg].params:
+                        self.current_namespace.params[pkg + "::" + p] = self.global_namespace.packages[pkg].params[p]
+
+                if "package_import" in moduleHdr:
+                    self._elaborate_package_import(moduleHdr.get("package_import"))
 
                 if "parameterList" in moduleHdr:
                     for param in moduleHdr.get("parameterList"):
@@ -1462,66 +1556,89 @@ class VerilogElaborator():
                             p = Parameter(base_sig)
                             p.value = pval
                             p.param_type = "param"
-                            self.current_module.params[pname] = p
+                            self.current_namespace.params[pname] = p
 
                 if "ports" in moduleHdr:
                     for port in moduleHdr.get("ports"):
                         self._elaborate(port)
 
-                for moduleItem in module[2]:
+                for moduleItem in item[2]:
                     self._elaborate(moduleItem)
 
+                # Regular file, nothing else to do.
+                if not is_lib:
+                    self.current_namespace = self.global_namespace
+                    continue
+
+                # If this is a lib, try some inferring here
                 if auto_inferred:
-                    for io in list(self.current_module.io):
-                        # look for all pins ending with A,B,C and replace with a single pin
-                        # and set proper constraints
-                        if io.endswith("A"):
-                            port = io[:-1]
-                            bport = io[:-1] + "B"
-                            cport = io[:-1] + "C"
-                            if bport in self.current_module.io and cport in self.current_module.io:
-                                logging.info("Port %s is triplicated" % (port))
-                                # create new port and net
-                                self.current_module.io[port] = self.current_module.io[io]
-                                self.current_module.nets[port] = self.current_module.nets[io]
+                    # Look for triplicated ports...
+                    for io in list(self.current_namespace.io):
+                        # Check ports ending with A first, then see if there are the B and C versions
+                        if not io.endswith("A"):
+                            continue
 
-                                # remove triplicated ports and nets
-                                del self.current_module.io[bport]
-                                del self.current_module.nets[bport]
+                        port = io[:-1]
+                        aport = io
+                        bport = io[:-1] + "B"
+                        cport = io[:-1] + "C"
 
-                                del self.current_module.io[cport]
-                                del self.current_module.nets[cport]
+                        # If B or C are not there, then it's not a triplicated port.
+                        if bport not in self.current_namespace.io or cport not in self.current_namespace.io:
+                            continue
 
-                                del self.current_module.io[io] # A
-                                del self.current_module.nets[io]
+                        logging.info("Inferring triplicated port: %s" % port)
 
-                                # add constraints
-                                self.current_module.constraints[port] = True
+                        # create new port and net
+                        self.current_namespace.io[port] = self.current_namespace.io[io]
+                        self.current_namespace.nets[port] = self.current_namespace.nets[io]
 
-                if "tmrError" in self.current_module.io:
-                    self.current_module.constraints["tmr_error"] = True
-                    del self.current_module.io["tmrError"]
+                        # remove triplicated ports and nets
+                        for name in (aport, bport, cport):
+                            del self.current_namespace.io[name]
+                            del self.current_namespace.nets[name]
 
-                self.current_module.constraints["dnt"] = True
+                        # add constraints
+                        self.current_namespace.constraints[port] = True
+
+                if "tmrError" in self.current_namespace.io:
+                    self.current_namespace.constraints["tmr_error"] = True
+                    del self.current_namespace.io["tmrError"]
+
+                self.current_namespace.constraints["dnt"] = True
                 if auto_inferred:
-                    self.current_module.constraints["dnt"] = False
-                    self.current_module.constraints["default"] = False
+                    self.current_namespace.constraints["dnt"] = False
+                    self.current_namespace.constraints["default"] = False
 
-                self.current_module = None
+                self.current_namespace = self.global_namespace
+
+    def elaborate(self, allowMissingModules=False):
+        """ Elaborate the design
+        :return:
+        """
+        elaborate_start_time = time.time()
+
+        # elaborate all modules
+        for file in self.files:
+            self.elaborate_file(file, is_lib=False)
+
+        for file in self.libs:
+            self.elaborate_file(file, is_lib=True)
 
         # display summary
-        if len(self.modules) > 1:
+        if len(self.global_namespace.modules) > 1:
             logging.info("")
-            logging.info("Modules found %d" % len(self.modules))
+            logging.info("Modules found %d" % len(self.global_namespace.modules))
             libDetails = {}
-            for module in sorted(self.modules):
-                if not self.modules[module].lib:
-                    logging.info(" - %s (%s)" % (module, self.modules[module].file.filename))
+            for module in sorted(self.global_namespace.modules):
+                if not self.global_namespace.modules[module].is_lib:
+                    logging.info(" - %s (%s)" % (module, self.global_namespace.modules[module].file.filename))
                 else:
-                    lib = self.modules[module].lib
+                    lib = self.global_namespace.modules[module].file.filename
                     if not lib in libDetails:
                         libDetails[lib] = []
                     libDetails[lib].append(module)
+
             for lib in libDetails:
                 s = "Lib %s : " % lib
                 infoed = 0
@@ -1543,13 +1660,13 @@ class VerilogElaborator():
         logging.info("")
         logging.info("Checking the design hierarchy")
         elaborationError = False
-        for module in self.modules:
-            for instName in self.modules[module].instances:
-                instance = self.modules[module].instances[instName].module_name
-                if instance in self.modules:
-                    self.modules[instance].instantiated += 1
+        for module in self.global_namespace.modules:
+            for instName in self.global_namespace.modules[module].instances:
+                instance = self.global_namespace.modules[module].instances[instName].module_name
+                if instance in self.global_namespace.modules:
+                    self.global_namespace.modules[instance].instantiated += 1
                 else:
-                    if "dnt" in self.modules[module].constraints and self.modules[module].constraints["dnt"]:
+                    if "dnt" in self.global_namespace.modules[module].constraints and self.global_namespace.modules[module].constraints["dnt"]:
                         logging.warning("Unknown module instantiation! In module '%s', instance name '%s' instance type '%s'." % (
                             module, instName, instance))
                     else:
@@ -1560,25 +1677,25 @@ class VerilogElaborator():
         tops = 0
         self.topFile = ""
         self.topModule = ""
-        if len(self.modules) == 0:
+        if len(self.global_namespace.modules) == 0:
             raise ErrorMessage(
                 "No modules found. Please refer to the documentation using 'tmrg --help' or 'tmrg --doc'")
 
-        for module in self.modules:
-            if self.modules[module].lib:
+        for module in self.global_namespace.modules:
+            if self.global_namespace.modules[module].is_lib:
                 continue
 
-            if self.modules[module].instantiated == 0:
+            if self.global_namespace.modules[module].instantiated == 0:
                 self._printHierarchy(module)
                 self.topModule = module
-                self.topFile = self.modules[module].file.filename
+                self.topFile = self.global_namespace.modules[module].file.filename
                 tops += 1
 
         top_module = self.config.get("global", "top_module")
         if self.options.top_module:
             top_module = self.options.top_module
         if top_module:
-            if not top_module in self.modules:
+            if not top_module in self.global_namespace.modules:
                 logging.error("Specified top module (%s) not found.", self.options.top_module)
                 elaborationError = True
             else:
@@ -1598,9 +1715,9 @@ class VerilogElaborator():
     def _printHierarchy(self, topModule):
         def _printH(module, i="", done=[]):
             i += "  |"
-            for instName in self.modules[module].instances:
-                inst = self.modules[module].instances[instName].module_name
-                if inst in self.modules:
+            for instName in self.global_namespace.modules[module].instances:
+                inst = self.global_namespace.modules[module].instances[instName].module_name
+                if inst in self.global_namespace.modules:
                     logging.info(i+"- "+instName+":"+inst)
                     if id(inst) in done:
                         continue
@@ -1624,20 +1741,20 @@ class VerilogElaborator():
         return (splitted[0], ".".join(splitted[1:]) if len(splitted) > 1 else None)
 
     def showSummary(self):
-        for module in sorted(self.modules):
-            self.moduleSummary(self.modules[module])
+        for module in sorted(self.global_namespace.modules):
+            self.moduleSummary(self.global_namespace.modules[module])
 
     def getAllInstances(self, module, prefix=""):
         res = []
         # we want store instances from the bottom of the hierarhy
-        if len(self.modules[module].instances) == 0:
+        if len(self.global_namespace.modules[module].instances) == 0:
             res.append((prefix, module))
         else:
             # in other case we loop over hierarchy
-            for instId in self.modules[module].instances:
-                inst = self.modules[module].instances[instId].module_name
+            for instId in self.global_namespace.modules[module].instances:
+                inst = self.global_namespace.modules[module].instances[instId].module_name
                 if "[" in instId:
                     instId = "\\"+instId+" "
-                if inst in self.modules:
+                if inst in self.global_namespace.modules:
                     res += self.getAllInstances(inst, prefix=prefix+"/"+instId)
         return res

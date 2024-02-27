@@ -173,7 +173,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         non_type = MatchFirst(map(Keyword, "return"))
 
         valid_keywords = directions | self.data_types | self.net_types | modifiers | strength | unsupported_log95 | unsupported_log21 | unsupported_svlog | reserved_tmrg | non_type
-        custom_type = ~valid_keywords + Word(alphas + '_', alphanums + '_')
+        custom_type = ~valid_keywords + Word(alphas + '_', alphanums + '_') + Optional("::" + Word(alphas + '_', alphanums + '_'))
 
         # primitives
         self.semi = Literal(";")
@@ -184,7 +184,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         identLead = alphas+"$_"
         identBody = alphanums+"$_"
-        identifier1 = Regex( r"\.?`?["+identLead+"]["+identBody+"]*(\.["+identLead+"]["+identBody+"]*)*").setName("baseIdent")
+        identifier1 = Regex( r"`?["+identLead+"]["+identBody+"]*").setName("baseIdent")
         identifier2 = Regex(r"\\\S+").setParseAction(lambda t:t[0][1:]).setName("escapedIdent")
         identifier = ~(directions | self.data_types | self.net_types) + (identifier1 | identifier2)
         identifier_unsafe = identifier1 | identifier2
@@ -207,12 +207,12 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         attr_spec = Group(identifier + Optional("=" + self.expr)).setResultsName("attr_spec")
         attribute = Group( "(*" + Group(delimitedList(attr_spec)) + "*)").setResultsName("attribute")
         attributes = OneOrMore(attribute).setResultsName("attributes")
-        
+
         # References to registers or nets
         self.range = Group( Suppress("[") + Group(self.expr).setResultsName("expr@from") + oneOf(": +: -:").setResultsName("dir") + Group(self.expr).setResultsName("expr@to") + Suppress("]")).setResultsName("range")
         self.size = Group( Suppress("[") + Group(self.expr) + Suppress("]")).setResultsName("size")
         self.field = Group(Suppress(".") + identifier).setResultsName("field_ref")
-        regReference  = Group( Group(Optional(attributes)).setResultsName("attributes") + Group(identifier).setResultsName("name") + Group(ZeroOrMore(self.range | self.size | self.field)).setResultsName("range_or_field") ).setResultsName("reg_reference")
+        regReference  = Group( Optional(attributes) + Optional(Group(identifier).setResultsName("namespace") + Suppress("::")) + Group(identifier).setResultsName("name") + Group(ZeroOrMore(self.range | self.size | self.field)).setResultsName("range_or_field") ).setResultsName("reg_reference")
 
         # Concatenations
         concat = Optional("'")+Group( Suppress("{") + delimitedList( Group(self.expr) ) + Suppress("}") ).setResultsName("concat")
@@ -223,7 +223,6 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         primary = ( timeDelay | number |
                     ("(" + mintypmaxExpr + ")" ) |
                     ( "(" + Group(self.expr) + ")" ).setName("nestedExpr") |
-                    (identifier + "::" + identifier) |
                     multiConcat |
                     concat |
                     dblQuotedString |
@@ -722,8 +721,8 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         self.directive_fanout_cell      = Group( tmrg + Suppress("fanout_cell")  + OneOrMore(identifier) + Suppress(self.semi)).setResultsName("directive_fanout_cell")
         self.directive_vote             = Group( tmrg + Suppress("vote") + OneOrMore(identifier) + Suppress(self.semi)).setResultsName("directive_vote")
 
-        package_import_item = Group(identifier + "::" + (identifier | "*")).setResultsName("package_import_item")
-        package_import_declaration = Group(Keyword("import") + Group(delimitedList(package_import_item)) + Suppress(self.semi)).setResultsName("package_import_declaration")
+        package_import_item = Group(Group(identifier).setResultsName("id@packageName") + "::" + Group(identifier | "*").setResultsName("id@itemName")).setResultsName("package_import_item")
+        package_import = Group(Keyword("import") + Group(delimitedList(package_import_item) + Suppress(self.semi)).setResultsName("packages")).setResultsName("package_import")
 
         modport_decl = Group(
             Keyword("modport") +
@@ -798,7 +797,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             localParameterDecl |
             self.continuousAssign |
             self.genVarDecl |
-            package_import_declaration |
+            package_import |
             timeDecl |
             eventDecl |
             self.structDecl |
@@ -868,6 +867,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         moduleHdr = Group ( oneOf("module macromodule") +
             identifier.setResultsName("id@moduleName") +
+            Optional(package_import) +
             Optional(
                 Suppress("#") +
                 Suppress("(") +
@@ -894,7 +894,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         self.endmodule = Keyword("endmodule").setResultsName("endModule")
 
-        self.module = Group( 
+        self.module = Group(
                  Group(Optional(attributes)).setResultsName("attributes") +
                  moduleHdr +
                  Group( ZeroOrMore( self.moduleItem ) ).setResultsName("moduleBody") +
@@ -935,7 +935,15 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             udpTableDefn +
             "endprimitive" )
 
-        verilogbnf = (OneOrMore( self.module | udp | self.comp_directive | self.structDecl | self.enumDecl | self.interfaceDecl) + StringEnd()).setName("top").setResultsName("top")
+        self.packageItem = self.structDecl | self.enumDecl | localParameterDecl | parameterDecl
+
+        self.package = Group(
+            Keyword("package") + Group(identifier).setResultsName("id@packageName") + self.semi +
+            Group( ZeroOrMore( self.packageItem ) ).setResultsName("packageBody") +
+            Keyword("endpackage")
+        ).setResultsName("packageDecl")
+
+        verilogbnf = (OneOrMore( self.module | udp | self.comp_directive | self.structDecl | self.enumDecl | self.interfaceDecl | self.package) + StringEnd()).setName("top").setResultsName("top")
 
         verilogbnf.ignore( cppStyleComment )
 

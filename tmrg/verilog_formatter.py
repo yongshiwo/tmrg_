@@ -57,7 +57,7 @@ class VerilogFormatter:
             if "standard_type" in typed:
                 spec.append(self.format(typed.get("standard_type")[0]))
             elif "custom_type" in typed:
-                spec.append(self.format(typed.get("custom_type")[0]))
+                spec.append(self.format("".join(typed.get("custom_type"))))
 
             key = "typed"
 
@@ -129,7 +129,7 @@ class VerilogFormatter:
         if "standard_type" in tokens:
             label.append(tokens.get("standard_type")[0])
         elif "custom_type" in tokens:
-            label.append(tokens.get("custom_type")[0])
+            label.append("".join(tokens.get("custom_type")))
 
         if "modifiers" in tokens:
             label.append(tokens.get("modifiers"))
@@ -160,7 +160,7 @@ class VerilogFormatter:
         if "standard_type" in tokens:
             label.append(tokens.get("standard_type")[0])
         elif "custom_type" in tokens:
-            label.append(tokens.get("custom_type")[0])
+            label.append("".join(tokens.get("custom_type")))
 
         if "modifiers" in tokens:
             label.append(tokens.get("modifiers"))
@@ -283,10 +283,17 @@ class VerilogFormatter:
         return oStr
 
     def _format_reg_reference(self, tokens, i=""):
-        attributes = self.format(tokens.get("attributes")) if tokens.get("attributes") else ""
-        oStr = attributes + tokens.get("name")[0]
+        oStr = ""
 
-        for sid in tokens[2]:
+        if "attributes" in tokens:
+            oStr += self.format(tokens.get("attributes")) + " "
+
+        if "namespace" in tokens:
+            oStr += tokens.get("namespace")[0] + "::"
+
+        oStr += tokens.get("name")[0]
+
+        for sid in tokens.get("range_or_field"):
             oStr += self.format(sid)
 
         return oStr
@@ -528,6 +535,9 @@ class VerilogFormatter:
         header = tokens[1]
         modname = header[1]
         oStr = atributes + "module %s" % modname
+        if "package_import" in header:
+            oStr += " " + self._format_package_import(header.get("package_import"))[:-1]
+
         if "parameterList" in header:
             oStr += " #(\n"
             defs = []
@@ -554,7 +564,7 @@ class VerilogFormatter:
         sep = ""
         if "ports" in header:
             ports = header.get("ports")
-            oStr += "(\n"
+            oStr += " (\n"
             for port in ports:
                 oStr += sep+"\t"+self.format(port)
                 sep = ",\n"
@@ -653,6 +663,7 @@ class VerilogFormatter:
         for r in tokens.get("packed_ranges"):
             pre += self(self.format(r)) + " "
 
+        first = True
         for p in tokens.get("params"):
             pname = self.format(p.get("name")[0])
 
@@ -660,8 +671,12 @@ class VerilogFormatter:
             if "range_or_size" in p:
                 range_or_size = " " + self.format(p.get("range_or_size")[0])
 
+            if not first:
+                oStr += i
+
             oStr += tokens[0]+" %s%s%s = " % (pre, pname, range_or_size)
-            oStr += self.format(p.get("expr@value"))+";\n"
+            oStr += self.format(p.get("expr@value")) + ";\n"
+            first = False
 
         return oStr
 
@@ -683,14 +698,14 @@ class VerilogFormatter:
             if elem.getName() == "signal":
                 res += self._format_netdecl(elem[0], i + "  ")
             elif elem.getName() == "modport":
-                res += "\n" + self._format_modport(elem, i + "  ")
+                res += "\n" + i + self._format_modport(elem, i + "  ")
 
         res += i + "endinterface\n\n"
 
         return res
 
     def _format_localparamdecl(self, tokens, i=""):
-        return self._format_paramdecl(tokens)
+        return self._format_paramdecl(tokens, i)
 
     def _format_blockName(self, tokens, i=""):
         oStr = tokens[0]
@@ -720,7 +735,7 @@ class VerilogFormatter:
         if "standard_type" in _type:
             label.append(_type.get("standard_type")[0])
         else:
-            label.append(_type.get("custom_type")[0])
+            label.append("".join(_type.get("custom_type")))
 
         if "modifiers" in _type:
             label.append(_type.get("modifiers"))
@@ -756,7 +771,7 @@ class VerilogFormatter:
             if "standard_type" in field:
                 label.append(field.get("standard_type")[0])
             else:
-                label.append(field.get("custom_type")[0])
+                label.append("".join(field.get("custom_type")))
 
             if "modifiers" in field:
                 label.append(field.get("modifiers"))
@@ -773,9 +788,9 @@ class VerilogFormatter:
                 if "unpacked_ranges" in port.keys():
                     r += self.format(port.get("unpacked_ranges"))
 
-                oStr += "    %s %s;\n" % (label, r)
+                oStr += i + "  %s %s;\n" % (label, r)
 
-        oStr += "} " + tokens.get("id")[0] + ";\n"
+        oStr += i + "} " + tokens.get("id")[0] + ";\n"
 
         return oStr
 
@@ -942,11 +957,21 @@ class VerilogFormatter:
             ostr += "%s%s(%s);\n" % (i, gate_inst_str, ports_str)
         return ostr + "\n"
 
-    def _format_package_import_item(self, tokens, i=""):
-        return "".join(tokens)
+    def _format_packagedecl(self, tokens, i=""):
+        res = i + "package " + tokens.get("id@packageName")[0] + ";\n"
 
-    def _format_package_import_declaration(self, tokens, i=""):
-        oStr = i + tokens[0] + " " + self.format(tokens[1]) + ";\n"
+        for elem in tokens.get("packageBody"):
+            res += i + "  " + self.format(elem, i+"  ")
+
+        res += i + "endpackage\n\n"
+
+        return res
+
+    def _format_package_import_item(self, tokens, i=""):
+        return tokens[0][0] + "::" + tokens[2][0]
+
+    def _format_package_import(self, tokens, i=""):
+        oStr = i + tokens[0] + " " + ", ".join([self.format(x) for x in tokens[1]]) + ";\n"
         return oStr
 
     def __init__(self):
