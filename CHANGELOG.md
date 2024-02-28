@@ -8,6 +8,7 @@ A [template](#[template]) is available at the end with the different sections.
 
 ## [1.1.0]
 ### Added
+- Documentation and testing for the supported SV feature set
 - Support for `struct` and `enum` SV constructs via `typedef`
 - Support for structure and enumeration definition both inside and outside modules
 - Support for structure and enumeration module ports
