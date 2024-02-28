@@ -462,6 +462,7 @@ class TestTmrgOnSingleSystemverilogFileVsGolden():
             "systemverilog/package_import_hdr.sv",
             "systemverilog/package_complete.sv",
             "systemverilog/preserve_params_import_order.sv",
+            "systemverilog/module_header_format.sv",
         ]
     )
 
