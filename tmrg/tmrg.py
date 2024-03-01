@@ -361,7 +361,6 @@ class TMR(VerilogElaborator):
         return net[0:pointpos] + letter + net[pointpos:]
 
     def __triplicate_Always(self, tokens):
-        result = []
         # check if the module needs triplication
         ids = self.getLeftRightHandSide(tokens)
         tmr = self.shouldTriplicate(ids)
@@ -376,15 +375,17 @@ class TMR(VerilogElaborator):
 
         self._addFanoutsIfTmr(ids["right"], addWires="output")
 
+        return self.__tokens_triplicate(tokens)
+
+    def __tokens_triplicate(self, tokens):
+        cpy = tokens.deepcopy3()
         for i in self.EXT:
-            cpy = tokens.deepcopy()
-            self.smartreplace(cpy, i)
-            self.appendToBlockName(cpy, i)
-            result.append(cpy)
-        return result
+            self.smartreplace(cpy[i], i)
+            self.appendToBlockName(cpy[i], i)
+
+        return list(cpy.values())
 
     def __triplicate_initialStmt(self, tokens):
-        result = []
         ids = self.getLeftRightHandSide(tokens)
         tmr = self.shouldTriplicate(ids)
 
@@ -395,12 +396,8 @@ class TMR(VerilogElaborator):
 
         if not tmr:
             return tokens
-        for i in self.EXT:
-            cpy = tokens.deepcopy()
-            self.smartreplace(cpy, i)
-            self.appendToBlockName(cpy, i)
-            result.append(cpy)
-        return result
+
+        return self.__tokens_triplicate(tokens)
 
     def __special_continuousassign(self, tokens):
         assigns = tokens.get("assignments")
@@ -475,99 +472,13 @@ class TMR(VerilogElaborator):
 
         logging.info("Adding fanouts, if needed, for signals: " + " ".join(ids["right"]))
         self._addFanoutsIfTmr(ids["right"], addWires="output")
-        result = []
-        for i in self.EXT:
-            cpy = tokens.deepcopy()
-            self.smartreplace(cpy, i)
-            result.append(cpy)
 
-        return result
-
-    def __triplicate_NetDecl1(self, tokens):
-        ids = self.getLeftRightHandSide(tokens)
-        tmr = self.shouldTriplicate(ids)
-
-        logging.debug("[net1decl]")
-        logging.debug("      Left :"+" ".join(sorted(ids["left"])))
-        logging.debug("      Right:"+" ".join(sorted(ids["right"])))
-        logging.debug("      TMR  :"+str(tmr))
-        if not tmr:
-            return tokens
-
-        result = []
-        for i in self.EXT:
-            cpy = tokens.deepcopy()
-            for name in list(ids["right"])+list(ids["left"]):
-                _to_name = self._append_tmr(name, i)
-                self.replace(cpy, name, _to_name)
-            result.append(cpy)
-
-        return result
-
-    def __triplicate_integerDecl(self, tokens):
-        #        print tokens
-        logging.debug("[integer dec]")
-        logging.debug("      left : "+str(tokens[-1]))
-        toTMR = set()
-        for _id in tokens[-1]:
-            name = _id[0]
-            TMR = False
-            if name in self.current_namespace.nets:
-                if self.current_namespace.nets[name]["tmr"]:
-                    TMR = True
-            else:
-                if len(name) and name[0] == '`':
-                    logging.warning("Define %s" % name)
-                else:
-                    logging.warning("Unknown net '%s' (TMR may malfunction)" % name)
-            if TMR:
-                toTMR.add(name)
-        result = []
-        if len(toTMR):
-            for i in self.EXT:
-                cpy = tokens.deepcopy()
-                for name in toTMR:
-                    _to_name = self._append_tmr(name, i)
-                    self.replace(cpy, name, _to_name)
-                result.append(cpy)
-            return result
-        else:
-            return tokens
+        return self.__tokens_triplicate(tokens)
 
     def __triplicate_fields(self, tokens):
         # Don't triplicate
         # If not present, will try to triplicate members!
         return tokens
-
-    def __triplicate_customDecl(self, tokens):
-        logging.debug("[custom decl]")
-        logging.debug("      left : "+str(tokens.get("identifiers")))
-
-        toTMR = set()
-        for name in tokens.get("identifiers"):
-            name = name[0]
-            TMR = False
-            if name in self.current_namespace.nets:
-                if self.current_namespace.nets[name]["tmr"]:
-                    TMR = True
-            else:
-                if len(name) and name[0] == '`':
-                    logging.warning("Define %s" % name)
-                else:
-                    logging.warning("Unknown net '%s' (TMR may malfunction)" % name)
-            if TMR:
-                toTMR.add(name)
-        result = []
-        if len(toTMR):
-            for i in self.EXT:
-                cpy = tokens.deepcopy()
-                for name in toTMR:
-                    _to_name = self._append_tmr(name, i)
-                    self.replace(cpy, name, _to_name)
-                result.append(cpy)
-            return result
-        else:
-            return tokens
 
     def __triplicate_interfacedecl(self, tokens):
         if_name = tokens.get("id")[0]
@@ -597,13 +508,12 @@ class TMR(VerilogElaborator):
                     names.append(reg_name)
 
                 if do_tmr:
+                    cpy = outer_elem.deepcopy3()
                     for i in self.EXT:
-                        cpy = outer_elem.deepcopy()
-
                         for name in names:
-                            self.replace(cpy, name, name + i)
+                            self.replace(cpy[i], name, name + i)
 
-                        res.append(cpy)
+                    res.extend(list(cpy.values()))
                 else:
                     res.append(outer_elem)
 
@@ -615,10 +525,10 @@ class TMR(VerilogElaborator):
 
                     for s in signals:
                         if self.current_namespace.types[if_name].signals[s[0]].triplicate or (self.current_namespace.types[if_name].signals[s[0]].triplicate is None and self.current_namespace.types[if_name].default_tmr):
+                            cpy = s.deepcopy3()
                             for e in self.EXT:
-                                cpy = s.deepcopy()
-                                cpy[0] += e
-                                newsignals.append(cpy)
+                                cpy[e][0] += e
+                            newsignals.extend(list(cpy.values()))
                         else:
                             newsignals.append(s)
 
@@ -678,11 +588,14 @@ class TMR(VerilogElaborator):
 
         # Identifiers to be triplicated, append once per group
         for identifier in to_tmr:
+            cpy = tokens.deepcopy3()
+            id_cpy = identifier.deepcopy3()
+
             for i in self.EXT:
-                cpy = tokens.deepcopy()
-                cpy["identifiers"] = [identifier.deepcopy()]
-                cpy["identifiers"][0]["name"][0] += i
-                result.append(cpy)
+                cpy[i]["identifiers"] = [id_cpy[i]]
+                cpy[i]["identifiers"][0]["name"][0] += i
+
+            result.extend(list(cpy.values()))
 
         return result
 
@@ -788,11 +701,7 @@ class TMR(VerilogElaborator):
         logging.info("Adding fanouts, if needed, for signals: " + " ".join(ids["right"]))
         self._addFanoutsIfTmr(ids["right"], addWires="output")
 
-        for i in self.EXT:
-            cpy = tokens.deepcopy()
-            self.smartreplace(cpy, i)
-            result.append(cpy)
-        return result
+        return self.__tokens_triplicate(tokens)
 
     def ___triplicate_untouchable_module_instantiation(self, tokens):
         identifier = tokens.get("moduleName")[0]
@@ -808,11 +717,11 @@ class TMR(VerilogElaborator):
             if itmr:
 
                 # Instantiate it 3 times with appropriate signal names in the connectivity
+                instCpy = instance.deepcopy3()
                 for post in self.EXT:
-                    instCpy = instance.deepcopy()
 
-                    instCpy[0][0] += post ;# Append suffix to instance name
-                    for port in instCpy[1]:
+                    instCpy[post][0][0] += post ;# Append suffix to instance name
+                    for port in instCpy[post][1]:
                         # Can't support implicit connections
                         if len(port) == 1:
                             raise ErrorMessage("Implicit connections in module instantiation are not supported\nProblematic instance: `%s` (module: `%s`)" % (iname, identifier))
@@ -823,7 +732,8 @@ class TMR(VerilogElaborator):
 
                         # Change signal references in connectivity
                         self.smartreplace(port[3], post, check=False)
-                    new_instances.append(instCpy)
+
+                new_instances.extend(list(instCpy.values()))
 
             # If the instance is not to be triplicated
             else:
@@ -926,11 +836,12 @@ class TMR(VerilogElaborator):
 
                 # Port is to be triplicated
                 elif dportTmr:
+                    portCpy = port.deepcopy3()
                     for post in self.EXT:
-                        portCpy = port.deepcopy()
-                        portCpy[1] = portCpy[1]+post
-                        self.smartreplace(portCpy[3], post, check=False)
-                        newPorts.append(portCpy)
+                        portCpy[post][1] = portCpy[post][1]+post
+                        self.smartreplace(portCpy[post][3], post, check=False)
+
+                    newPorts.extend(list(portCpy.values()))
 
                 # Add voters or fanouts
                 ids = self.getLeftRightHandSide(sport)
@@ -1027,21 +938,21 @@ class TMR(VerilogElaborator):
                 continue
 
             # Triplicate instances
+            instanceCpy = instance.deepcopy3()
             for post in self.EXT:
-                instanceCpy = instance.deepcopy()
 
                 # Change instance name
-                if "name_and_range" in instanceCpy:
-                    instanceCpy["name_and_range"][0] = instanceCpy["name_and_range"][0] + post
+                if "name_and_range" in instanceCpy[post]:
+                    instanceCpy[post]["name_and_range"][0] = instanceCpy[post]["name_and_range"][0] + post
 
-                for port in instanceCpy.get("ports"):
+                for port in instanceCpy[post].get("ports"):
                     ids = self.getLeftRightHandSide(port)
 
                     for rid in ids["right"]:
                         net_tmr = self.current_namespace.nets[rid].triplicate
                         self.replace(port, rid, rid+post)
 
-                newInstances.append(instanceCpy)
+            newInstances.extend(list(instanceCpy.values()))
 
         tokens["instances"] = newInstances
         return tokens
@@ -1142,14 +1053,15 @@ class TMR(VerilogElaborator):
 
                     if doTmr:
                         sep = ""
+                        portCpy = port.deepcopy3()
                         for post in self.EXT:
                             newport = portName+post
-                            portCpy = port.deepcopy()
-                            portCpy[0]["identifier"]["name"][0] = newport
-                            newports.append(portCpy)
+                            portCpy[post][0]["identifier"]["name"][0] = newport
 
                             portstr += sep+newport
                             sep = ", "
+
+                        newports.extend(list(portCpy.values()))
                     else:
                         portCpy = port.deepcopy()
                         newports.append(portCpy)
@@ -1171,13 +1083,13 @@ class TMR(VerilogElaborator):
 
                         if doTmr:
                             sep = ""
+                            portCpy = port.deepcopy3()
                             for post in self.EXT:
-                                portCpy = port.deepcopy()
                                 newPortName = portName+post
-                                self.replace(portCpy, portName, newPortName)
-                                newports.append(portCpy)
+                                self.replace(portCpy[post], portName, newPortName)
                                 portstr += sep+newPortName
                                 sep = ", "
+                            newports.extend(list(portCpy.values()))
                         else:
                             newports.append(port)
 
@@ -1514,10 +1426,7 @@ class TMR(VerilogElaborator):
             if isinstance(self.current_namespace.nets[name], Interface):
                 raise ErrorMessage("Interfaces are not currently supported.")
 
-            for e in self.EXT:
-                cpy = i.deepcopy()
-                self.smartreplace(cpy, e)
-                newtokens.append(cpy)
+            newtokens.extend(self.__tokens_triplicate(i))
 
         tokens[key]["identifiers"] = newtokens
 
@@ -1537,10 +1446,7 @@ class TMR(VerilogElaborator):
             nt = tokens.deepcopy()
             newtokens.append(nt)
         else:
-            for e in self.EXT:
-                cpy = tokens.deepcopy()
-                self.smartreplace(cpy, e)
-                newtokens.append(cpy)
+            newtokens.extend(self.__tokens_triplicate(tokens))
 
         after = str(newtokens)
         logging.debug("(not-ANSI) %s -> %s" % (before, after))

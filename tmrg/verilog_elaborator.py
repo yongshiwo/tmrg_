@@ -25,7 +25,6 @@ import logging
 import copy
 import shutil
 import time
-import pickle
 import ast
 import sys
 import operator as op
@@ -41,10 +40,77 @@ try:
 except:
     from pyparsing import ParseResults, Literal, ParseException
 
-def pickle_deepcopy(self):
-    return pickle.loads(pickle.dumps(self))
+from functools import lru_cache
 
-ParseResults.deepcopy = pickle_deepcopy
+def custom_deepcopy(self):
+    @lru_cache(1024)
+    def naiveCopy(tokens):
+        if isinstance(tokens, ParseResults):
+            newtokens=ParseResults(toklist=list(),name=tokens.getName())
+
+            for tok in tokens:
+                if isinstance(tok, ParseResults):
+                    copied = naiveCopy(tok)
+                    newtokens.append(naiveCopy(tok))
+                else:
+                    newtokens.append(tok)
+
+            for tok_key in list(tokens.keys()):
+                tok = tokens[tok_key]
+                if isinstance(tok, ParseResults):
+                    copied = naiveCopy(tok)
+                    newtokens[tok_key] = copied
+                else:
+                    newtokens[tok_key] = tok
+
+            return newtokens
+        else:
+            return tokens
+
+    return naiveCopy(self)
+
+def custom_deepcopy_triple( self ):
+    @lru_cache(1024)
+    def naiveCopy(tokens):
+        if not isinstance(tokens, ParseResults):
+            return (tokens, tokens, tokens)
+
+        newtokensA = ParseResults(toklist=list(),name=tokens.getName())
+        newtokensB = ParseResults(toklist=list(),name=tokens.getName())
+        newtokensC = ParseResults(toklist=list(),name=tokens.getName())
+
+        for tok in tokens:
+            if isinstance(tok, ParseResults):
+                copied_a, copied_b, copied_c = naiveCopy(tok)
+
+                newtokensA.append(copied_a)
+                newtokensB.append(copied_b)
+                newtokensC.append(copied_c)
+            else:
+                newtokensA.append(tok)
+                newtokensB.append(tok)
+                newtokensC.append(tok)
+
+        for tok_key in list(tokens.keys()):
+            tok = tokens[tok_key]
+
+            if isinstance(tok, ParseResults):
+                copied_a, copied_b, copied_c = naiveCopy(tok)
+
+                newtokensA[tok_key] = copied_a
+                newtokensB[tok_key] = copied_b
+                newtokensC[tok_key] = copied_c
+            else:
+                newtokensA[tok_key] = tok
+                newtokensB[tok_key] = tok
+                newtokensC[tok_key] = tok
+
+        return (newtokensA, newtokensB, newtokensC)
+
+    return dict(zip(('A', 'B', 'C'), naiveCopy(self)))
+
+ParseResults.deepcopy  = custom_deepcopy
+ParseResults.deepcopy3 = custom_deepcopy_triple
 
 class LinearExpression:
     def __init__(self, value):
