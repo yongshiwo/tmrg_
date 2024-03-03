@@ -41,10 +41,39 @@ try:
 except:
     from pyparsing import ParseResults, Literal, ParseException
 
-def pickle_deepcopy(self):
-    return pickle.loads(pickle.dumps(self))
+try:
+	from functools import lru_cache
+except:
+	from functools32 import lru_cache
 
-ParseResults.deepcopy = pickle_deepcopy
+def custom_deepcopy(self):
+    @lru_cache(1024)
+    def naiveCopy(tokens):
+        if isinstance(tokens, ParseResults):
+            newtokens=ParseResults(toklist=list(),name=tokens.getName())
+
+            for tok in tokens:
+                if isinstance(tok, ParseResults):
+                    copied = naiveCopy(tok)
+                    newtokens.append(naiveCopy(tok))
+                else:
+                    newtokens.append(tok)
+
+            for tok_key in list(tokens.keys()):
+                tok = tokens[tok_key]
+                if isinstance(tok, ParseResults):
+                    copied = naiveCopy(tok)
+                    newtokens[tok_key] = copied
+                else:
+                    newtokens[tok_key] = tok
+
+            return newtokens
+        else:
+            return tokens
+
+    return naiveCopy(self)
+
+ParseResults.deepcopy = custom_deepcopy
 
 class LinearExpression:
     def __init__(self, value):

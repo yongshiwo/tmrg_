@@ -34,6 +34,7 @@ A [template](#[template]) is available at the end with the different sections.
 - Added test case for importing triplicated library
 - Added test case to check for preservation of param/import at the start of the modules
 - Provisional support for cPyparsing to increase tmrg speed
+- Added `functools` requirement for caching support, and `functools32` backport for python2
 
 ### Changed
 - Rely on `pyparsing` dependency
@@ -46,6 +47,7 @@ A [template](#[template]) is available at the end with the different sections.
 - Introduced File class to store filenames and tokens, instead of dictionary
 - Removed unnecessary ternary logic from start/stop values in generate loops for voters/fanouts, when they are integers
 - Introduced Namespace class, switched from `current_module` to `current_namespace`
+- speed up tmr phase by switching `deepcopy` strategy for ParseResults to a custom tree-traversing one with caching support
 
 ### Fixed
 - [Issue 6](https://gitlab.cern.ch/tmrg/tmrg/-/issues/6): Reg with initial value is not supported
@@ -59,6 +61,7 @@ A [template](#[template]) is available at the end with the different sections.
 - [Issue 94](https://gitlab.cern.ch/tmrg/tmrg/-/issues/94): file re-ordering previous to elaboration causes failure
 - [Issue 97](https://gitlab.cern.ch/tmrg/tmrg/-/issues/97): error in triplicating unpacked array declared with assignment
 - Elaboration checks for `reg_reference`
+- [Issue 98](https://gitlab.cern.ch/tmrg/tmrg/-/issues/98): performance issues with latest releases
 
 ### Deprecated
 - [MR 179](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/179): psyco support
