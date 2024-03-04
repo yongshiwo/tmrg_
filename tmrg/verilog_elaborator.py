@@ -69,7 +69,7 @@ def custom_deepcopy(self):
 
             return newtokens
         else:
-            return tokens
+            return copy.deepcopy(tokens)
 
     return naiveCopy(self)
 
