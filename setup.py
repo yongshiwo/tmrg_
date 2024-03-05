@@ -26,6 +26,7 @@ setuptools.setup(
     packages=['tmrg'],
     install_requires=[
         'pyparsing',
+        'functools32; python_version < "3.2.0"',
     ],
     extras_require={
         'dev': ['pytest',
@@ -35,7 +36,8 @@ setuptools.setup(
                 'pygments',
                 'jinja2',
                 'pytablewriter',
-               ]
+               ],
+        'speed': ['cpyparsing']
     },
     entry_points={
         'console_scripts': ['tmrg = tmrg.tmrg:main',
