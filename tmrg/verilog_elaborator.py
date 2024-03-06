@@ -556,25 +556,30 @@ class Modport(object):
     def get_inouts(self):
         return [i for i in self.signals if i.direction == "inout"]
 
-class Interface(Namespace):
+class Type(object):
+    def __init__(self):
+        self.size = LinearExpression(0)
+
+class Interface(Namespace, Type):
     __slots__ = 'modports', 'signals', 'default_tmr', 'size'
 
     def __init__(self, name):
+        Type.__init__(self)
         self.modports = {}
         self.signals = {}
         self.default_tmr = False
-        self.size = 0
         self.name = name
 
-class Structure:
+class Structure(Type):
     def __init__(self):
+        Type.__init__(self)
         self.fields = {}
-        self.size = 0
 
-class Enumeration:
+class Enumeration(Type):
     def __init__(self):
+        Type.__init__(self)
         self.fields = []
-        self.size = 32
+        self.size = LinearExpression(32)
 
 class Module(Namespace):
     __slots__ = 'name', 'file', 'is_lib', 'packages', 'instances', 'nets', 'io', \
@@ -813,6 +818,9 @@ class VerilogElaborator():
             elif item.getName() == "enumDecl":
                 res.types[item.get("id")[0]] = self.__enumdecl(item)
 
+            elif item.getName() == "typedefDecl":
+                res.types[item.get("id")[0]] = self.__typedefdecl(item)
+
             elif item.getName() == "paramDecl":
                 res.params.update(self.__paramdecl(item, "param"))
 
@@ -834,12 +842,34 @@ class VerilogElaborator():
         res.size = LinearExpression(1)
         _type = tokens.get("type")
 
+        if "custom_type" in _type:
+            raise ErrorMessage("Enumeration base type must be a scalar type. Found custom type %s for enumeration %s instead." % (_type.get("custom_type")[0], tokens.get("id")[0]))
+        elif _type.get("standard_type")[0] not in ["bit", "reg", "logic"]:
+            raise ErrorMessage("Enumeration base type must be a scalar type. Found non-scalar type %s for enumeration %s instead." % (_type.get("standard_type")[0], tokens.get("id")[0]))
+
         packed_ranges = self.__elaborate_ranges(_type.get("packed_ranges"))
         for prange in packed_ranges:
             res.size *= prange.size()
 
         for field in fields:
             res.fields.append(field.get("name")[0])
+
+        return res
+    
+    def __typedefdecl(self, tokens):
+        res = Type()
+        _type = tokens.get("type")
+
+        if "standard_type" in _type:
+            res.size = LinearExpression(1)
+        else:
+            type_name =_type.get("custom_type")[0]
+            if type_name in self.current_namespace.types:
+                res.size = self.current_namespace.types[type_name].size
+
+        packed_ranges = self.__elaborate_ranges(_type.get("packed_ranges"))
+        for prange in packed_ranges:
+            res.size *= prange.size()
 
         return res
 
@@ -974,6 +1004,9 @@ class VerilogElaborator():
 
     def _elaborate_structdecl(self, tokens):
         self.current_namespace.types[tokens.get("id")[0]] = self.__structdecl(tokens)
+
+    def _elaborate_typedefdecl(self, tokens):
+        self.current_namespace.types[tokens.get("id")[0]] = self.__typedefdecl(tokens)
 
     def _elaborate_netdecl(self, tokens):
         base_sig = self.__elaborate_signal_declaration(tokens)
@@ -1535,6 +1568,11 @@ class VerilogElaborator():
             if item.getName() == "enumDecl":
                 name = item.get("id")[0]
                 self.global_namespace.types[name] = self.__enumdecl(item)
+                continue
+
+            if item.getName() == "typedefDecl":
+                name = item.get("id")[0]
+                self.global_namespace.types[name] = self.__typedefdecl(item)
                 continue
 
             if item.getName() == "packageDecl":
