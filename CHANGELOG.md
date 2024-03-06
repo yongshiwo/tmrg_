@@ -35,6 +35,7 @@ A [template](#[template]) is available at the end with the different sections.
 - Added test case to check for preservation of param/import at the start of the modules
 - Provisional support for cPyparsing to increase tmrg speed
 - Added `functools` requirement for caching support, and `functools32` backport for python2
+- Added support for general typedefs
 
 ### Changed
 - Rely on `pyparsing` dependency
@@ -62,6 +63,7 @@ A [template](#[template]) is available at the end with the different sections.
 - [Issue 97](https://gitlab.cern.ch/tmrg/tmrg/-/issues/97): error in triplicating unpacked array declared with assignment
 - Elaboration checks for `reg_reference`
 - [Issue 98](https://gitlab.cern.ch/tmrg/tmrg/-/issues/98): performance issues with latest releases
+- signed/unsigned modifiers are to be placed after the data type, not before
 
 ### Deprecated
 - [MR 179](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/179): psyco support
@@ -70,6 +72,7 @@ A [template](#[template]) is available at the end with the different sections.
 - Local copies of `pyparsing`.
 - Mention of MIC cluster installation (not as it is not maintained anymore)
 - Prune unnecessary imports
+- Custom types no longer accept modifiers, which are not SV-compliant
 
 ## [1.0.0]
 ### Added
