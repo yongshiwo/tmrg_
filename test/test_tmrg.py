@@ -70,6 +70,12 @@ def test_tmrg_warning_unknown_type(tmrg, capfd):
         "Trying to get the size of type state2_t, which has not been declared in module b's namespace. Available types: state1_t, state3_t. Using the `$size` system function."
     ])
 
+def test_tmrg_warning_typedef_local(tmrg, capfd):
+    assert not tmrg([file_in_test_dir("systemverilog/typedef_local.sv")])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
+        "Trying to get the size of type l_t, which has not been declared in module c's namespace. Available types: . Using the `$size` system function.",
+    ])
+
 def test_tmrg_error_illegal_assignment_concat(tmrg, capfd):
     assert tmrg([file_in_test_dir("systemverilog/illegal_assignment_concat.sv")])
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Net declarations with assignment don't support tokens of type concat on the LHS.",])
@@ -454,6 +460,7 @@ class TestTmrgOnSingleSystemverilogFileVsGolden():
             "systemverilog/tmrerr1.sv",
             "systemverilog/package_import_width.sv",
             "systemverilog/package_import.sv",
+            "systemverilog/parameter3.sv",
             "systemverilog/always_comb_import.sv",
             #"systemverilog/always_comb_import_unused_function.sv",
             "systemverilog/always_comb_importstar.sv",
@@ -462,6 +469,8 @@ class TestTmrgOnSingleSystemverilogFileVsGolden():
             "systemverilog/package_import_hdr.sv",
             "systemverilog/package_complete.sv",
             "systemverilog/preserve_params_import_order.sv",
+            "systemverilog/typedef_global.sv",
+            "systemverilog/typedef_package.sv",
         ]
     )
 
