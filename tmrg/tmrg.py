@@ -1388,7 +1388,7 @@ class TMR(VerilogElaborator):
                         if k.getName() == "netDecl" and "custom_type" in k:
                             _type = "".join(k.get("custom_type"))
                             for i,t in enumerate(moduleBody):
-                                if t.getName() in ["structDecl", "enumDecl"] and t.get("id")[0] == _type:
+                                if t.getName() in ["structDecl", "enumDecl", "typedefDecl"] and t.get("id")[0] == _type:
                                     loc = i+1
 
                         moduleBody.insert(loc, k)

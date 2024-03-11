@@ -311,22 +311,22 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         regIdentifier = Group( Group(identifier).setResultsName("name") + Group(ZeroOrMore(self.range | self.size)).setResultsName("unpacked_ranges")).setResultsName("identifier")
 
         parameterDecl      = Group( "parameter" +
-                                    Optional(modifiers.setResultsName("modifiers")) +
                                     Optional(self.data_types.setResultsName("standard_type")) +
+                                    Optional(modifiers.setResultsName("modifiers")) +
                                     Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
                                     Group(delimitedList( paramAssgnmt)).setResultsName("params") +
                                     Suppress(self.semi)
                                   ).setResultsName("paramDecl")
 
         localParameterDecl = Group("localparam" +
-                                    Optional(modifiers.setResultsName("modifiers")) +
                                     Optional(self.data_types.setResultsName("standard_type")) +
+                                    Optional(modifiers.setResultsName("modifiers")) +
                                     Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
                                     Group(delimitedList(paramAssgnmt)).setResultsName("params") +
                                     Suppress(self.semi)
                                   ).setResultsName("localparamDecl")
 
-        standard_typed_declaration_header = (
+        standard_typed_declaration = (
             Optional(attributes).setResultsName("attributes")+
             (
                 (
@@ -334,21 +334,23 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                     Group(self.data_types).setResultsName("standard_type")
                 ) | Group(self.net_types).setResultsName("net_type")
             ) + Optional(modifiers).setResultsName("modifiers") +
-            Group(ZeroOrMore(self.range)).setResultsName("packed_ranges")
-        )
-
-        standard_typed_declaration = ( \
-            standard_typed_declaration_header +
+            Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
             Group( delimitedList( regIdentifier )).setResultsName("identifiers")
         )
 
         custom_typed_declaration = (
             Optional(Group(self.net_types).setResultsName("net_type")) +
             custom_type.setResultsName("custom_type") +
-            Optional(modifiers).setResultsName("modifiers") +
             Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
             Group( delimitedList( regIdentifier )).setResultsName("identifiers")
         )
+
+        type_reference = (
+            (
+                Group(self.data_types).setResultsName("standard_type") +
+                Optional(modifiers).setResultsName("modifiers")
+            ) ^ Group(custom_type).setResultsName("custom_type")
+        ) + Group(ZeroOrMore(self.range)).setResultsName("packed_ranges")
 
         standard_type_port = (
             Optional(attributes).setResultsName("attributes")+
@@ -558,13 +560,19 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         )
 
         self.enumDecl = Group(
-                "typedef enum" + Group(standard_typed_declaration_header).setResultsName("type") +
+                "typedef enum" + Group(type_reference).setResultsName("type") +
                 Suppress("{") +
                 Group(delimitedList( enumElement )).setResultsName("fields") +
                 Suppress ("}") +
                 Group(identifier).setResultsName("id") +
                 Suppress(self.semi)
         ).setName("enumDecl").setResultsName("enumDecl")
+
+        self.typedefDecl = Group(
+                "typedef" + Group(type_reference).setResultsName("type") +
+                Group(identifier).setResultsName("id") +
+                Suppress(self.semi)
+        ).setName("typedefDecl").setResultsName("typedefDecl")
 
         self.genVarDecl = Group(Keyword("genvar") +
                                 Group(delimitedList(self.expr)) +
@@ -830,6 +838,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             eventDecl |
             self.structDecl |
             self.enumDecl |
+            self.typedefDecl |
             self.gateDecl |
             parameterOverride |
             specifyBlock |
@@ -902,8 +911,8 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                 Group(delimitedList (
                     Group(
                         Optional(Suppress("parameter")) +
-                        Optional(modifiers.setResultsName("modifiers")) +
                         Optional(self.data_types.setResultsName("type")) +
+                        Optional(modifiers.setResultsName("modifiers")) +
                         Optional(Group(self.size|self.range).setResultsName("range_or_size")) +
                         Group(delimitedList(paramAssgnmt)).setResultsName("params")
                     )
@@ -963,7 +972,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             udpTableDefn +
             "endprimitive" )
 
-        self.packageItem = self.structDecl | self.enumDecl | localParameterDecl | parameterDecl
+        self.packageItem = self.structDecl | self.enumDecl | self.typedefDecl | localParameterDecl | parameterDecl
 
         self.package = Group(
             Keyword("package") + Group(identifier).setResultsName("id@packageName") + self.semi +
@@ -971,7 +980,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Keyword("endpackage")
         ).setResultsName("packageDecl")
 
-        verilogbnf = (OneOrMore( self.module | udp | self.comp_directive | self.structDecl | self.enumDecl | self.interfaceDecl | self.package) + StringEnd()).setName("top").setResultsName("top")
+        verilogbnf = (OneOrMore( self.module | udp | self.comp_directive | self.structDecl | self.enumDecl | self.typedefDecl | self.interfaceDecl | self.package) + StringEnd()).setName("top").setResultsName("top")
 
         verilogbnf.ignore( cppStyleComment )
 
