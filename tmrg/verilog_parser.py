@@ -320,21 +320,30 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         regIdentifier = Group( Group(identifier).setResultsName("name") + Group(ZeroOrMore(self.range | self.size)).setResultsName("unpacked_ranges")).setResultsName("identifier")
 
-        parameterDecl      = Group( "parameter" +
-                                    Optional(self.data_types.setResultsName("standard_type")) +
-                                    Optional(modifiers.setResultsName("modifiers")) +
-                                    Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
-                                    Group(delimitedList( paramAssgnmt)).setResultsName("params") +
-                                    Suppress(self.semi)
-                                  ).setResultsName("paramDecl")
+        standard_typed_parameter_declaration = (
+            Group( Keyword("parameter") | Keyword("localparam") ).setResultsName("param_type") +
+            Optional(Group(self.data_types).setResultsName("standard_type")) +
+            Optional(modifiers.setResultsName("modifiers")) +
+            Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
+            Group(delimitedList( paramAssgnmt)).setResultsName("params")
+        )
 
-        localParameterDecl = Group("localparam" +
-                                    Optional(self.data_types.setResultsName("standard_type")) +
-                                    Optional(modifiers.setResultsName("modifiers")) +
-                                    Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
-                                    Group(delimitedList(paramAssgnmt)).setResultsName("params") +
-                                    Suppress(self.semi)
-                                  ).setResultsName("localparamDecl")
+        custom_typed_parameter_declaration = (
+            Group( Keyword("parameter") | Keyword("localparam") ).setResultsName("param_type") +
+            custom_type.setResultsName("custom_type") +
+            Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
+            Group(delimitedList( paramAssgnmt)).setResultsName("params")
+        )
+
+        parameterDecl = Group(
+            standard_typed_parameter_declaration +
+            Suppress(self.semi)
+        ).setResultsName("paramDecl")
+
+        customParameterDecl = Group(
+            custom_typed_parameter_declaration +
+            Suppress(self.semi)
+        ).setResultsName("paramDecl")
 
         standard_typed_declaration = (
             Optional(attributes).setResultsName("attributes")+
@@ -440,7 +449,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         blockDecl = (
             self.standardTypeNetDecl |
             parameterDecl |
-            localParameterDecl |
+            customParameterDecl |
             timeDecl |
             eventDecl |
             self.customTypeNetDecl
@@ -532,7 +541,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             self.standardTypePortBody |
             self.standardTypeNetDecl |
             parameterDecl |
-            localParameterDecl |
+            customParameterDecl |
             timeDecl |
             self.customTypeNetDecl |
             self.customTypePortBody
@@ -840,7 +849,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             self.standardTypeNetDecl |
             parameterDecl |
             self.synopsys_directives |
-            localParameterDecl |
+            customParameterDecl |
             self.continuousAssign |
             self.genVarDecl |
             package_import |
@@ -918,14 +927,8 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Optional(
                 Suppress("#") +
                 Suppress("(") +
-                Group(delimitedList (
-                    Group(
-                        Optional(Suppress("parameter")) +
-                        Optional(self.data_types.setResultsName("type")) +
-                        Optional(modifiers.setResultsName("modifiers")) +
-                        Optional(Group(self.size|self.range).setResultsName("range_or_size")) +
-                        Group(delimitedList(paramAssgnmt)).setResultsName("params")
-                    )
+                Group(delimitedList(
+                    Group(standard_typed_parameter_declaration | custom_typed_parameter_declaration)
                 )).setResultsName("parameterList") +
                 Suppress(")")
             ) +
@@ -982,7 +985,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             udpTableDefn +
             "endprimitive" )
 
-        self.packageItem = self.structDecl | self.enumDecl | self.typedefDecl | localParameterDecl | parameterDecl | self.comp_directive
+        self.packageItem = self.structDecl | self.enumDecl | self.typedefDecl | customParameterDecl | parameterDecl | self.comp_directive
 
         self.package = Group(
             Keyword("package") + Group(identifier).setResultsName("id@packageName") + self.semi +

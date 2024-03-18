@@ -822,10 +822,7 @@ class VerilogElaborator():
                 res.types[item.get("id")[0]] = self.__typedefdecl(item)
 
             elif item.getName() == "paramDecl":
-                res.params.update(self.__paramdecl(item, "param"))
-
-            elif item.getName() == "localparamDecl":
-                res.params.update(self.__paramdecl(item, "localparam"))
+                res.params.update(self.__paramdecl(item))
 
         self.current_namespace = prev_namespace
 
@@ -1154,7 +1151,9 @@ class VerilogElaborator():
         for i in tokens:
             self._elaborate(i)
 
-    def __paramdecl(self, tokens, param_type):
+    def __paramdecl(self, tokens):
+        param_type = tokens.get("param_type")
+
         base_sig = self.__elaborate_signal_declaration(tokens)
         res = {}
 
@@ -1167,11 +1166,8 @@ class VerilogElaborator():
 
         return res
 
-    def _elaborate_localparamdecl(self, tokens, param_type="localparam"):
-        self.current_namespace.params.update(self.__paramdecl(tokens, "localparam"))
-
     def _elaborate_paramdecl(self, tokens):
-        self.current_namespace.params.update(self.__paramdecl(tokens, "param"))
+        self.current_namespace.params.update(self.__paramdecl(tokens))
 
     def _is_enum_element(self, name):
         _types = self.current_namespace.types
@@ -1613,17 +1609,7 @@ class VerilogElaborator():
 
                 if "parameterList" in moduleHdr:
                     for param in moduleHdr.get("parameterList"):
-                        base_sig = self.__elaborate_signal_declaration(param)
-
-                        for single_param in param.get("params"):
-                            pname = single_param.get("name")[0]
-                            pval = self.vf.format(single_param.get("expr@value"))
-                            logging.debug("Parameter %s = %s" % (pname, pval))
-
-                            p = Parameter(base_sig)
-                            p.value = pval
-                            p.param_type = "param"
-                            self.current_namespace.params[pname] = p
+                        self.current_namespace.params.update(self.__paramdecl(param))
 
                 if "ports" in moduleHdr:
                     for port in moduleHdr.get("ports"):

@@ -547,22 +547,7 @@ class VerilogFormatter:
             oStr += " #(\n"
             defs = []
             for p in header.get("parameterList"):
-                label = []
-                if "type" in p:
-                    label.append(self.format(p.get("type")))
-
-                if "modifiers" in p:
-                    label.append(self.format(p.get("modifiers")))
-
-                if "range_or_size" in p:
-                    label.append(self.format(p.get("range_or_size")[0]))
-
-                label = " ".join(label)
-                if label:
-                    label += " "
-
-                for sp in p.get("params"):
-                    defs.append("    parameter %s%s" % (label, self.format(sp)))
+                defs.append("  " + self._format_paramdecl(p, end_with_colon=False))
 
             oStr += ",\n".join(defs) + "\n)"
 
@@ -657,20 +642,22 @@ class VerilogFormatter:
         oStr = "%s%s = %s" % (id, range_or_size, val)
         return oStr.rstrip()
 
-    def _format_paramdecl(self, tokens, i=""):
-        oStr = ""
-        pre = ""
+    def _format_paramdecl(self, tokens, i="", end_with_colon=True):
+        decls = []
+        pre = tokens.get("param_type")[0] + " "
 
         if "standard_type" in tokens:
-            pre += self.format(tokens.get("standard_type")) + " "
+            pre += tokens.get("standard_type")[0] + " "
 
             if "modifiers" in tokens:
                 pre += self.format(tokens.get("modifiers")) + " "
 
+        elif "custom_type" in tokens:
+            pre += tokens.get("custom_type")[0] + " "
+
         for r in tokens.get("packed_ranges"):
             pre += self(self.format(r)) + " "
 
-        first = True
         for p in tokens.get("params"):
             pname = self.format(p.get("name")[0])
 
@@ -678,12 +665,9 @@ class VerilogFormatter:
             if "range_or_size" in p:
                 range_or_size = " " + self.format(p.get("range_or_size")[0])
 
-            if not first:
-                oStr += i
+            decls.append(pname + range_or_size + " = " + self.format(p.get("expr@value")))
 
-            oStr += tokens[0]+" %s%s%s = " % (pre, pname, range_or_size)
-            oStr += self.format(p.get("expr@value")) + ";\n"
-            first = False
+        oStr = pre + ", ".join(decls) + (";" if end_with_colon else "")
 
         return oStr
 
@@ -710,9 +694,6 @@ class VerilogFormatter:
         res += i + "endinterface\n\n"
 
         return res
-
-    def _format_localparamdecl(self, tokens, i=""):
-        return self._format_paramdecl(tokens, i)
 
     def _format_blockName(self, tokens, i=""):
         oStr = tokens[0]
