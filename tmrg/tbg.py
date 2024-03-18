@@ -103,9 +103,7 @@ class TBG(TMR):
                     oStr += "  wire %stmrErr;\n" % (ioName)
                     
                     width = ""
-                    _len = LinearExpression(1)
-                    for i in self.global_namespace.modules[module].nets[ioName].packed:
-                        _len *= i.size
+                    _len = self.global_namespace.modules[module].io[ioName].voter_size()
 
                     if _len != "1":
                         width += "#(.WIDTH(%s)) " % _len
