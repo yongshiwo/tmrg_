@@ -1152,7 +1152,7 @@ class VerilogElaborator():
             self._elaborate(i)
 
     def __paramdecl(self, tokens):
-        param_type = tokens.get("param_type")
+        param_type = tokens.get("param_type") if "param_type" in tokens else "parameter"
 
         base_sig = self.__elaborate_signal_declaration(tokens)
         res = {}

@@ -321,7 +321,6 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         regIdentifier = Group( Group(identifier).setResultsName("name") + Group(ZeroOrMore(self.range | self.size)).setResultsName("unpacked_ranges")).setResultsName("identifier")
 
         standard_typed_parameter_declaration = (
-            Group( Keyword("parameter") | Keyword("localparam") ).setResultsName("param_type") +
             Optional(Group(self.data_types).setResultsName("standard_type")) +
             Optional(modifiers.setResultsName("modifiers")) +
             Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
@@ -329,18 +328,19 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         )
 
         custom_typed_parameter_declaration = (
-            Group( Keyword("parameter") | Keyword("localparam") ).setResultsName("param_type") +
             custom_type.setResultsName("custom_type") +
             Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
             Group(delimitedList( paramAssgnmt)).setResultsName("params")
         )
 
         parameterDecl = Group(
+            Group( Keyword("parameter") | Keyword("localparam") ).setResultsName("param_type") +
             standard_typed_parameter_declaration +
             Suppress(self.semi)
         ).setResultsName("paramDecl")
 
         customParameterDecl = Group(
+            Group( Keyword("parameter") | Keyword("localparam") ).setResultsName("param_type") +
             custom_typed_parameter_declaration +
             Suppress(self.semi)
         ).setResultsName("paramDecl")
@@ -928,7 +928,10 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                 Suppress("#") +
                 Suppress("(") +
                 Group(delimitedList(
-                    Group(standard_typed_parameter_declaration | custom_typed_parameter_declaration)
+                    Group(
+                        Optional(Group(Keyword("parameter") | Keyword("localparam")).setResultsName("param_type")) +
+                        (standard_typed_parameter_declaration | custom_typed_parameter_declaration)
+                    )
                 )).setResultsName("parameterList") +
                 Suppress(")")
             ) +

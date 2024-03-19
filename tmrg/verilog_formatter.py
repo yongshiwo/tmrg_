@@ -644,7 +644,7 @@ class VerilogFormatter:
 
     def _format_paramdecl(self, tokens, i="", end_with_colon=True):
         decls = []
-        pre = tokens.get("param_type")[0] + " "
+        pre = (tokens.get("param_type")[0] if "param_type" in tokens else "parameter") + " "
 
         if "standard_type" in tokens:
             pre += tokens.get("standard_type")[0] + " "
