@@ -65,6 +65,7 @@ A [template](#[template]) is available at the end with the different sections.
 - [Issue 98](https://gitlab.cern.ch/tmrg/tmrg/-/issues/98): performance issues with latest releases
 - signed/unsigned modifiers are to be placed after the data type, not before
 - [Issue 101](https://gitlab.cern.ch/tmrg/tmrg/-/issues/101): WRG/TBG does not define correctly the voter width
+- [Issue 102](https://gitlab.cern.ch/tmrg/tmrg/-/issues/102): packages cannot contain preprocessor macros
 
 ### Deprecated
 - [MR 179](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/179): psyco support
