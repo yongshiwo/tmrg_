@@ -395,13 +395,15 @@ class VerilogFormatter:
         return oStr
 
     def _format_concat(self, tokens, i=""):
-        oStr = "{"
-        sep = ""
-        for t in tokens:
-            oStr += sep+self.format(t)
-            sep = ","
-        oStr += "}"
-        return oStr
+        elements = []
+        for t in tokens.get("elements"):
+            s = ""
+            if "field_name" in t:
+                s += t.get("field_name")[0] + ": "
+
+            elements.append(s + self.format(t.get("expr@field_value")))
+
+        return "{" + ", ".join(elements) + "}"
 
     def _format_caseItem(self, tokens, i=""):
         expr = self.format(tokens[0])

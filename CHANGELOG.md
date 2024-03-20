@@ -36,6 +36,7 @@ A [template](#[template]) is available at the end with the different sections.
 - Provisional support for cPyparsing to increase tmrg speed
 - Added `functools` requirement for caching support, and `functools32` backport for python2
 - Added support for general typedefs
+- Supporting array/struct assignment patterns with explicitly named field
 
 ### Changed
 - Rely on `pyparsing` dependency
