@@ -827,9 +827,6 @@ class VerilogElaborator():
             elif item.getName() == "localparamDecl":
                 res.params.update(self.__paramdecl(item, "localparam"))
 
-            else:
-                raise ErrorMessage("Items of type `%s` are currently not supported in packages.")
-
         self.current_namespace = prev_namespace
 
         return res
