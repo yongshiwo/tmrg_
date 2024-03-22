@@ -466,6 +466,7 @@ class TestTmrgOnSingleSystemverilogFileVsGolden():
             "systemverilog/always_comb_importstar.sv",
             "systemverilog/always_comb_import_for.sv",
             "systemverilog/always_ff_import_for_01.sv",
+            "systemverilog/array_struct_assign_pattern.sv",
             "systemverilog/package_import_hdr.sv",
             "systemverilog/package_complete.sv",
             "systemverilog/package_compdirective.sv",
