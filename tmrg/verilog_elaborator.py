@@ -346,6 +346,7 @@ class Range:
         self.left = LinearExpression(0)
         self.right = LinearExpression(0)
         self.operator = ":"
+        self.range_not_size = True
 
     def size(self):
         if self.operator != ":":
@@ -354,15 +355,21 @@ class Range:
         return abs(self.left - self.right) + 1
 
     def __str__(self):
-        if self.left == 0 and self.right == 0:
-            return ""
+        if self.range_not_size:
+            return "[" + str(self.left) + " " + self.operator + " " + str(self.right) + "]"
 
-        return "[" + str(self.left) + " " + self.operator + " " + str(self.right) + "]"
+        return "[" + str(self.size()) + "]"
 
 class Parameter:
     def __init__(self, base_signal=None):
         self.param_type = None
         self.value = None
+        self.name = None
+
+        self.modifiers = ""
+        self.data_type = None
+        self.packed = []
+        self.unpacked = []
 
         if base_signal:
             if not isinstance(base_signal, Signal):
@@ -371,10 +378,33 @@ class Parameter:
             self.modifiers = base_signal.modifiers
             self.data_type = base_signal.data_type
             self.packed = base_signal.packed
-        else:
-            self.modifiers = ""
-            self.data_type = None
-            self.packed = []
+
+    def __str__(self):
+        if not self.param_type:
+            raise Exception("Cannot produce parameter declaration: this instance has no parameter type set!")
+
+        if not self.name:
+            raise Exception("Cannot produce parameter declaration: this instance has no name set!")
+
+        t = ""
+
+        if self.data_type:
+            t += self.data_type + " "
+
+        if self.modifiers:
+            t += self.modifiers + " "
+
+        if self.packed:
+            t += "".join([str(p) for p in self.packed]) + " "
+
+        u = ""
+        if self.unpacked:
+            u = "".join([str(p) for p in self.unpacked])
+
+        if self.value:
+            u += " = %s"% self.value
+
+        return "%s %s%s%s;\n" % (self.param_type, t, self.name, u)
 
 class Signal:
     """Class holding properties for a signal
@@ -1087,6 +1117,7 @@ class VerilogElaborator():
                 range.left = 0
                 range.right = _len - 1
                 range.operator = ":"
+                range.range_not_size = False
 
                 ranges.append(range)
 
@@ -1152,7 +1183,7 @@ class VerilogElaborator():
             self._elaborate(i)
 
     def __paramdecl(self, tokens):
-        param_type = tokens.get("param_type") if "param_type" in tokens else "parameter"
+        param_type = tokens.get("param_type")[0] if "param_type" in tokens else "parameter"
 
         base_sig = self.__elaborate_signal_declaration(tokens)
         res = {}
@@ -1160,9 +1191,11 @@ class VerilogElaborator():
         for param in tokens.get("params"):
             p = Parameter(base_sig)
             p.param_type = param_type
+            p.unpacked = self.__elaborate_ranges(param.get("range_or_size"))
             p.value = self.vf.format(param.get("expr@value"))
+            p.name = param.get("name")[0]
 
-            res[param.get("name")[0]] = p
+            res[p.name] = p
 
         return res
 
