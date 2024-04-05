@@ -19,9 +19,7 @@ class TestTbgOnSingleVerilogFile():
             "verilog/params7.v",
             "verilog/dreg.v",
             "verilog/mux.v",
-            "tbg_wrg_clk_rst.v",
-            "tbg_wrg_inputs.v",
-            "tbg_wrg_outputs.v",
+            "verilog/tbg_wrg_clk_rst.v",
         ]
     )
 
@@ -41,6 +39,8 @@ class TestTbgOnSingleSystemVerilogFile():
     @pytest.mark.parametrize(
         'verilog_file', [
             "systemverilog/tbg_arrays.sv",
+            "systemverilog/tbg_wrg_inputs.sv",
+            "systemverilog/tbg_wrg_outputs.sv",
         ]
     )
 
