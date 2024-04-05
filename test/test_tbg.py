@@ -20,6 +20,8 @@ class TestTbgOnSingleVerilogFile():
             "verilog/dreg.v",
             "verilog/mux.v",
             "verilog/tbg_wrg_clk_rst.v",
+            "verilog/tbg_wrg_inputs.v",
+            "verilog/tbg_wrg_outputs.v"
         ]
     )
 
