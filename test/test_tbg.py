@@ -17,6 +17,11 @@ class TestTbgOnSingleVerilogFile():
             "verilog/comb00.v",
             "verilog/params6.v",
             "verilog/params7.v",
+            "verilog/dreg.v",
+            "verilog/mux.v",
+            "tbg_wrg_clk_rst.v",
+            "tbg_wrg_inputs.v",
+            "tbg_wrg_outputs.v",
         ]
     )
 
