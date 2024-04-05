@@ -414,7 +414,7 @@ class Signal:
         unpacked   : Unpacked array information. List of `Range` objects.
         data_type  : Data type (i.e. int, logic, time, etc or custom defined types). String.
         net_type   : Net type (i.e. wire, wor, tri0, etc). String.
-        modifiers : Modifier keywords (i.e. signed, scalared, vectored, etc.). String.
+        modifiers  : Modifier keywords (i.e. signed, scalared, vectored, etc.). String.
         dont_touch : `True` if the signal is not to be touched, `None` if attribute is to be inherited. Boolean.
         triplicate : `True` if the signal is to be triplicated, `None` if attribute is to be inherited. Boolean.
         direction  : Port direction if the signal is in the module interface (i.e. input, output, inout). String.
@@ -865,11 +865,6 @@ class VerilogElaborator():
         # Size
         res.size = LinearExpression(1)
         _type = tokens.get("type")
-
-        if "custom_type" in _type:
-            raise ErrorMessage("Enumeration base type must be a scalar type. Found custom type %s for enumeration %s instead." % (_type.get("custom_type")[0], tokens.get("id")[0]))
-        elif _type.get("standard_type")[0] not in ["bit", "reg", "logic"]:
-            raise ErrorMessage("Enumeration base type must be a scalar type. Found non-scalar type %s for enumeration %s instead." % (_type.get("standard_type")[0], tokens.get("id")[0]))
 
         packed_ranges = self.__elaborate_ranges(_type.get("packed_ranges"))
         for prange in packed_ranges:
