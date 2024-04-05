@@ -49,7 +49,8 @@ class TestTbgOnSingleSystemVerilogFile():
     def test_tbg_on_file(self, tbg, capfd, verilog_file):
       basefile = file_in_test_dir(verilog_file)
       syntax_check(basefile, cmds=["iverilog -g2012"])
-      x = tbg([file_in_test_dir(verilog_file)])
+      result = tbg([file_in_test_dir(verilog_file)])
+      assert result==False
       out, err = capfd.readouterr()
       tb_file = file_in_test_dir(verilog_file).replace(".sv", "_tb.sv")
       assert bool(err)==False, "stderr_lenght:%d stdout_lenght:%d" % (len(err), len(out)) + err
