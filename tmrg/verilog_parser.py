@@ -201,7 +201,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         non_type = MatchFirst(map(Keyword, "return"))
 
         valid_keywords = directions | self.data_types | self.net_types | modifiers | strength | unsupported_log95 | unsupported_log21 | unsupported_svlog | reserved_tmrg | non_type
-        custom_type = ~valid_keywords + Word(alphas + '_', alphanums + '_') + Optional("::" + Word(alphas + '_', alphanums + '_'))
+        custom_type = Group(~valid_keywords + Word(alphas + '_', alphanums + '_') + Optional("::" + Word(alphas + '_', alphanums + '_')))
 
         # primitives
         self.semi = Literal(";")
@@ -368,7 +368,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             (
                 Group(self.data_types).setResultsName("standard_type") +
                 Optional(modifiers).setResultsName("modifiers")
-            ) ^ Group(custom_type).setResultsName("custom_type")
+            ) ^ custom_type.setResultsName("custom_type")
         ) + Group(ZeroOrMore(self.range)).setResultsName("packed_ranges")
 
         standard_type_port = (

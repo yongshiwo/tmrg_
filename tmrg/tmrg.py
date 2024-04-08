@@ -618,8 +618,8 @@ class TMR(VerilogElaborator):
 
         # Check if it's an interface instantiation
         is_interface = False
-        if "custom_type" in tokens and tokens.get("custom_type")[0] in self.current_namespace.types:
-            _type = self.current_namespace.types[tokens.get("custom_type")[0]]
+        if "custom_type" in tokens and "".join(tokens.get("custom_type")) in self.current_namespace.types:
+            _type = self.current_namespace.types["".join(tokens.get("custom_type"))]
 
             if isinstance(_type, Interface):
                 is_interface = True
@@ -646,7 +646,7 @@ class TMR(VerilogElaborator):
                 raise ErrorMessage("Please split interface declarations in multiple statements")
 
             if len(to_tmr):
-                tokens["custom_type"][0] += "TMR"
+                tokens["custom_type"][-1] += "TMR"
                 return tokens
 
             return tokens
