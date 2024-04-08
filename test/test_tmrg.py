@@ -110,6 +110,22 @@ def test_tmrg_error_package_item_notfound(tmrg, capfd):
         "Module a tried to import non-existent item b from package x_pkg."
     ])
 
+def test_tmrg_error_struct_field_not_existing(tmrg, capfd):
+    assert tmrg([file_in_test_dir("systemverilog/structs_not_a_field.sv")])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
+        "Referencing field `b` of signal `a`, whose type `a_t` is a structure but doesn't contain a field with that name. Available fields are: a."
+    ])
+
+def test_tmrg_error_not_a_struct(tmrg, capfd):
+    assert tmrg([file_in_test_dir("systemverilog/structs_not_a_struct_01.sv")])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
+       "Referencing field `b` of signal `a`, whose type `a_t` is not a structure."
+    ])
+    assert tmrg([file_in_test_dir("systemverilog/structs_not_a_struct_02.sv")])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
+       "Referencing field `b` of signal `a`, whose type `int` is not a structure."
+    ])
+
 def test_tmrg_warning_unnamed_gates(tmrg, capfd):
     assert not tmrg([file_in_test_dir("systemverilog/unnamed_gates.sv")])
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
@@ -472,6 +488,7 @@ class TestTmrgOnSingleSystemverilogFileVsGolden():
             "systemverilog/package_compdirective.sv",
             "systemverilog/parameter_custom_type.sv",
             "systemverilog/preserve_params_import_order.sv",
+            "systemverilog/structs_02.sv",
             "systemverilog/typedef_global.sv",
             "systemverilog/typedef_package.sv",
         ]
