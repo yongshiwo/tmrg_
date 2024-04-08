@@ -51,9 +51,11 @@ class TBG(TMR):
             parameters = ""
             psep = "\n    "
             for k in self.global_namespace.modules[module].params:
-                if self.global_namespace.modules[module].params[k].param_type == 'localparam':
+                param = self.global_namespace.modules[module].params[k]
+                if param.param_type == 'localparam':
                     continue
-                oStr += "  parameter %s = %s;\n" % (k, self.global_namespace.modules[module].params[k].value)
+                
+                oStr += "  " + str(param)
                 parameters += "%s.%s(%s)" % (psep, k, k)
                 psep = ",\n    "
 

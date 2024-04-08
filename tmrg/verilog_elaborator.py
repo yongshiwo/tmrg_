@@ -346,6 +346,7 @@ class Range:
         self.left = LinearExpression(0)
         self.right = LinearExpression(0)
         self.operator = ":"
+        self.range_not_size = True
 
     def size(self):
         if self.operator != ":":
@@ -354,15 +355,21 @@ class Range:
         return abs(self.left - self.right) + 1
 
     def __str__(self):
-        if self.left == 0 and self.right == 0:
-            return ""
+        if self.range_not_size:
+            return "[" + str(self.left) + " " + self.operator + " " + str(self.right) + "]"
 
-        return "[" + str(self.left) + " " + self.operator + " " + str(self.right) + "]"
+        return "[" + str(self.size()) + "]"
 
 class Parameter:
     def __init__(self, base_signal=None):
         self.param_type = None
         self.value = None
+        self.name = None
+
+        self.modifiers = ""
+        self.data_type = None
+        self.packed = []
+        self.unpacked = []
 
         if base_signal:
             if not isinstance(base_signal, Signal):
@@ -371,10 +378,33 @@ class Parameter:
             self.modifiers = base_signal.modifiers
             self.data_type = base_signal.data_type
             self.packed = base_signal.packed
-        else:
-            self.modifiers = ""
-            self.data_type = None
-            self.packed = []
+
+    def __str__(self):
+        if not self.param_type:
+            raise Exception("Cannot produce parameter declaration: this instance has no parameter type set!")
+
+        if not self.name:
+            raise Exception("Cannot produce parameter declaration: this instance has no name set!")
+
+        t = ""
+
+        if self.data_type:
+            t += self.data_type + " "
+
+        if self.modifiers:
+            t += self.modifiers + " "
+
+        if self.packed:
+            t += "".join([str(p) for p in self.packed]) + " "
+
+        u = ""
+        if self.unpacked:
+            u = "".join([str(p) for p in self.unpacked])
+
+        if self.value:
+            u += " = %s"% self.value
+
+        return "%s %s%s%s;\n" % (self.param_type, t, self.name, u)
 
 class Signal:
     """Class holding properties for a signal
@@ -384,7 +414,7 @@ class Signal:
         unpacked   : Unpacked array information. List of `Range` objects.
         data_type  : Data type (i.e. int, logic, time, etc or custom defined types). String.
         net_type   : Net type (i.e. wire, wor, tri0, etc). String.
-        modifiers : Modifier keywords (i.e. signed, scalared, vectored, etc.). String.
+        modifiers  : Modifier keywords (i.e. signed, scalared, vectored, etc.). String.
         dont_touch : `True` if the signal is not to be touched, `None` if attribute is to be inherited. Boolean.
         triplicate : `True` if the signal is to be triplicated, `None` if attribute is to be inherited. Boolean.
         direction  : Port direction if the signal is in the module interface (i.e. input, output, inout). String.
@@ -822,10 +852,7 @@ class VerilogElaborator():
                 res.types[item.get("id")[0]] = self.__typedefdecl(item)
 
             elif item.getName() == "paramDecl":
-                res.params.update(self.__paramdecl(item, "param"))
-
-            elif item.getName() == "localparamDecl":
-                res.params.update(self.__paramdecl(item, "localparam"))
+                res.params.update(self.__paramdecl(item))
 
         self.current_namespace = prev_namespace
 
@@ -838,11 +865,6 @@ class VerilogElaborator():
         # Size
         res.size = LinearExpression(1)
         _type = tokens.get("type")
-
-        if "custom_type" in _type:
-            raise ErrorMessage("Enumeration base type must be a scalar type. Found custom type %s for enumeration %s instead." % (_type.get("custom_type")[0], tokens.get("id")[0]))
-        elif _type.get("standard_type")[0] not in ["bit", "reg", "logic"]:
-            raise ErrorMessage("Enumeration base type must be a scalar type. Found non-scalar type %s for enumeration %s instead." % (_type.get("standard_type")[0], tokens.get("id")[0]))
 
         packed_ranges = self.__elaborate_ranges(_type.get("packed_ranges"))
         for prange in packed_ranges:
@@ -1090,6 +1112,7 @@ class VerilogElaborator():
                 range.left = 0
                 range.right = _len - 1
                 range.operator = ":"
+                range.range_not_size = False
 
                 ranges.append(range)
 
@@ -1154,24 +1177,25 @@ class VerilogElaborator():
         for i in tokens:
             self._elaborate(i)
 
-    def __paramdecl(self, tokens, param_type):
+    def __paramdecl(self, tokens):
+        param_type = tokens.get("param_type")[0] if "param_type" in tokens else "parameter"
+
         base_sig = self.__elaborate_signal_declaration(tokens)
         res = {}
 
         for param in tokens.get("params"):
             p = Parameter(base_sig)
             p.param_type = param_type
+            p.unpacked = self.__elaborate_ranges(param.get("range_or_size"))
             p.value = self.vf.format(param.get("expr@value"))
+            p.name = param.get("name")[0]
 
-            res[param.get("name")[0]] = p
+            res[p.name] = p
 
         return res
 
-    def _elaborate_localparamdecl(self, tokens, param_type="localparam"):
-        self.current_namespace.params.update(self.__paramdecl(tokens, "localparam"))
-
     def _elaborate_paramdecl(self, tokens):
-        self.current_namespace.params.update(self.__paramdecl(tokens, "param"))
+        self.current_namespace.params.update(self.__paramdecl(tokens))
 
     def _is_enum_element(self, name):
         _types = self.current_namespace.types
@@ -1613,17 +1637,7 @@ class VerilogElaborator():
 
                 if "parameterList" in moduleHdr:
                     for param in moduleHdr.get("parameterList"):
-                        base_sig = self.__elaborate_signal_declaration(param)
-
-                        for single_param in param.get("params"):
-                            pname = single_param.get("name")[0]
-                            pval = self.vf.format(single_param.get("expr@value"))
-                            logging.debug("Parameter %s = %s" % (pname, pval))
-
-                            p = Parameter(base_sig)
-                            p.value = pval
-                            p.param_type = "param"
-                            self.current_namespace.params[pname] = p
+                        self.current_namespace.params.update(self.__paramdecl(param))
 
                 if "ports" in moduleHdr:
                     for port in moduleHdr.get("ports"):

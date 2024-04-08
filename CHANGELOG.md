@@ -37,6 +37,8 @@ A [template](#[template]) is available at the end with the different sections.
 - Added `functools` requirement for caching support, and `functools32` backport for python2
 - Added support for general typedefs
 - Supporting array/struct assignment patterns with explicitly named field
+- [Issue 99](https://gitlab.cern.ch/tmrg/tmrg/-/issues/99): parameters and localparams support for custom types
+- Module declarations can have both parameter and localparams
 
 ### Changed
 - Rely on `pyparsing` dependency
@@ -50,6 +52,7 @@ A [template](#[template]) is available at the end with the different sections.
 - Removed unnecessary ternary logic from start/stop values in generate loops for voters/fanouts, when they are integers
 - Introduced Namespace class, switched from `current_module` to `current_namespace`
 - speed up tmr phase by switching `deepcopy` strategy for ParseResults to a custom tree-traversing one with caching support
+- Unified parameter/localparam parsing elements, created a new one for custom typed parameters/localparams
 
 ### Fixed
 - [Issue 6](https://gitlab.cern.ch/tmrg/tmrg/-/issues/6): Reg with initial value is not supported
@@ -67,6 +70,7 @@ A [template](#[template]) is available at the end with the different sections.
 - signed/unsigned modifiers are to be placed after the data type, not before
 - [Issue 101](https://gitlab.cern.ch/tmrg/tmrg/-/issues/101): WRG/TBG does not define correctly the voter width
 - [Issue 102](https://gitlab.cern.ch/tmrg/tmrg/-/issues/102): packages cannot contain preprocessor macros
+- [Issue 81](https://gitlab.cern.ch/tmrg/tmrg/-/issues/81): unpacked array declarations retain size/range style
 
 ### Deprecated
 - [MR 179](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/179): psyco support

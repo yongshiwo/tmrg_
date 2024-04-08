@@ -1465,11 +1465,6 @@ class TMR(VerilogElaborator):
                 moduleBody.insert(paramPos, item)
                 paramPos += 1
                 del moduleBody[i+1]
-            if item.getName() == "localparamDecl":
-                logging.debug("Moving declaration to the front '%s'" % (str(item)))
-                moduleBody.insert(paramPos, item)
-                paramPos += 1
-                del moduleBody[i+1]
             if item.getName() == "package_import":
                 logging.debug("Moving import to the front '%s'" % (str(item)))
                 moduleBody.insert(paramPos, item)
