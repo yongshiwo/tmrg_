@@ -667,7 +667,7 @@ class VerilogFormatter:
 
             decls.append(pname + range_or_size + " = " + self.format(p.get("expr@value")))
 
-        oStr = pre + ", ".join(decls) + (";" if end_with_colon else "")
+        oStr = pre + ", ".join(decls) + (";\n" if end_with_colon else "")
 
         return oStr
 
