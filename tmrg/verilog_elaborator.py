@@ -754,6 +754,9 @@ class VerilogElaborator():
                 res = set()
             if isinstance(t, ParseResults):
                 if t.getName() == "reg_reference":
+                    # Perform some basic checks
+                    self.__check_reg_reference(t)
+
                     fullname = t.get("name")[0]
                     netname, netfields = self.split_name(fullname)
 
@@ -1063,7 +1066,7 @@ class VerilogElaborator():
             i.packed = _range
             self.current_namespace.instances[inst] = i
 
-    def _elaborate_reg_reference(self, tokens):
+    def __check_reg_reference(self, tokens):
         # Check for errors
         netname = tokens.get("name")[0]
         if netname not in self.current_namespace.nets:
@@ -1078,14 +1081,24 @@ class VerilogElaborator():
                 continue
 
             if not current_sig.is_custom_type():
-                raise ErrorMessage("Trying to access field %s of %s, which is not a struct" % (field[0], chain))
+                raise ErrorMessage("Referencing field `%s` of signal `%s`, whose type `%s` is not a structure." % (field[0], chain, current_sig.data_type))
+
+            if current_sig.data_type not in current_sig.namespace.types:
+                logging.info("Referencing field `%s` of signal `%s`, whose type `%s` has not been declared. Skipping checks.", field[0], chain, current_sig.data_type)
+                break
+
+            if not isinstance(current_sig.namespace.types[current_sig.data_type], Structure):
+                raise ErrorMessage("Referencing field `%s` of signal `%s`, whose type `%s` is not a structure." % (field[0], chain, current_sig.data_type))
 
             available_fields = current_sig.namespace.types[current_sig.data_type].fields
             if field[0] not in available_fields:
-                raise ErrorMessage("Field %s is not a field of struct %s (type name: %s). Available fields are: %s." % (field[0], chain, current_sig.data_type, ", ".join(list(available_fields.keys()))))
+                raise ErrorMessage("Referencing field `%s` of signal `%s`, whose type `%s` is a structure but doesn't contain a field with that name. Available fields are: %s." % (field[0], chain, current_sig.data_type, ", ".join(list(available_fields.keys()))))
 
             current_sig = available_fields[field[0]]
             chain += self.vf.format(field)
+
+    def _elaborate_reg_reference(self, tokens):
+        self.__check_reg_reference(tokens)
 
     def _elaborate_always(self, tokens):
         for t in tokens[1:]:

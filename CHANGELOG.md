@@ -53,6 +53,7 @@ A [template](#[template]) is available at the end with the different sections.
 - Introduced Namespace class, switched from `current_module` to `current_namespace`
 - speed up tmr phase by switching `deepcopy` strategy for ParseResults to a custom tree-traversing one with caching support
 - Unified parameter/localparam parsing elements, created a new one for custom typed parameters/localparams
+- Reg reference checking is performed both for lhs and rhs
 
 ### Fixed
 - [Issue 6](https://gitlab.cern.ch/tmrg/tmrg/-/issues/6): Reg with initial value is not supported
@@ -71,6 +72,7 @@ A [template](#[template]) is available at the end with the different sections.
 - [Issue 101](https://gitlab.cern.ch/tmrg/tmrg/-/issues/101): WRG/TBG does not define correctly the voter width
 - [Issue 102](https://gitlab.cern.ch/tmrg/tmrg/-/issues/102): packages cannot contain preprocessor macros
 - [Issue 81](https://gitlab.cern.ch/tmrg/tmrg/-/issues/81): unpacked array declarations retain size/range style
+- [Issue 106](https://gitlab.cern.ch/tmrg/tmrg/-/issues/106): crashes when referencing a field of an undeclared structure
 
 ### Deprecated
 - [MR 179](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/179): psyco support
