@@ -653,7 +653,7 @@ class VerilogFormatter:
                 pre += self.format(tokens.get("modifiers")) + " "
 
         elif "custom_type" in tokens:
-            pre += tokens.get("custom_type")[0] + " "
+            pre += "".join(tokens.get("custom_type")) + " "
 
         for r in tokens.get("packed_ranges"):
             pre += self(self.format(r)) + " "
@@ -667,7 +667,7 @@ class VerilogFormatter:
 
             decls.append(pname + range_or_size + " = " + self.format(p.get("expr@value")))
 
-        oStr = pre + ", ".join(decls) + (";" if end_with_colon else "")
+        oStr = pre + ", ".join(decls) + (";\n" if end_with_colon else "")
 
         return oStr
 
@@ -724,7 +724,7 @@ class VerilogFormatter:
             if "modifiers" in _type:
                 label.append(_type.get("modifiers"))
         else:
-            label.append(_type.get("custom_type")[0])
+            label.append("".join(_type.get("custom_type")))
 
         for r in _type.get("packed_ranges"):
             label.append(self.format(r))

@@ -885,7 +885,7 @@ class VerilogElaborator():
         if "standard_type" in _type:
             res.size = LinearExpression(1)
         else:
-            type_name =_type.get("custom_type")[0]
+            type_name = "".join(_type.get("custom_type"))
             if type_name in self.current_namespace.types:
                 res.size = self.current_namespace.types[type_name].size
 
