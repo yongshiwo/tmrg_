@@ -272,11 +272,12 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         binop = oneOf( "+  -  *  /  %  ==  !=  ===  !==  &&  "
                        "||  <  <=  >  >=  &  |  ^  ^~  ~^  >>  << ** <<< >>>" ).setName("binop")
         inlineIfExpr= Group( Group(primary) + Suppress(Literal("?")) + Group(self.expr) + Suppress(Literal(":")) + Group(self.expr) ).setResultsName("inlineIfExpr")
+        inside = Group(primary + Keyword("inside") + self.expr).setResultsName("inside")
 
         cast = (identifier_unsafe | "(" + self.expr + ")" | number) + "'" + "(" + self.expr + ")"
         self.expr << (
                       ( unop + self.expr ) |  # must be first!
-                      inlineIfExpr | cast |
+                      inlineIfExpr | cast | inside |
                       ( primary + Optional( binop + self.expr ) )
                      )
 
