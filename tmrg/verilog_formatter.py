@@ -591,6 +591,9 @@ class VerilogFormatter:
 
         return "%s ? %s : %s" % (primary, expr1, expr2)
 
+    def _format_inside(self, tokens, i=""):
+        return self.format(tokens[0]) + " inside " + self.format(tokens[2])
+
     def _format_Expr(self, tokens, i=""):
         oStr = ""
         for t in tokens:
