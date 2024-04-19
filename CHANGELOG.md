@@ -55,6 +55,7 @@ A [template](#[template]) is available at the end with the different sections.
 - Unified parameter/localparam parsing elements, created a new one for custom typed parameters/localparams
 - Reg reference checking is performed both for lhs and rhs
 - custom types become a ParseResults group everywhere and are treated as such during elaboration and formatting
+- introduced `get_data_type` method in `Signal` class
 
 ### Fixed
 - [Issue 6](https://gitlab.cern.ch/tmrg/tmrg/-/issues/6): Reg with initial value is not supported
@@ -75,6 +76,7 @@ A [template](#[template]) is available at the end with the different sections.
 - [Issue 81](https://gitlab.cern.ch/tmrg/tmrg/-/issues/81): unpacked array declarations retain size/range style
 - [Issue 106](https://gitlab.cern.ch/tmrg/tmrg/-/issues/106): crashes when referencing a field of an undeclared structure
 - [Issue 107](https://gitlab.cern.ch/tmrg/tmrg/-/issues/107): incorrect syntax for custom types in parameter list
+- [Issue 111](https://gitlab.cern.ch/tmrg/tmrg/-/issues/111): enum in FSM state produces warnings when elaborating in xcelium
 
 ### Deprecated
 - [MR 179](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/179): psyco support

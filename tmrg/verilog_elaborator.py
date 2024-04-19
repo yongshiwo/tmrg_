@@ -467,9 +467,9 @@ class Signal:
 
         return self.elaborator.is_custom_type(self.data_type)
 
-    def type_size(self):
-        if not self.is_custom_type():
-            return 1
+    def get_data_type(self):
+        if not self.data_type:
+            return None
 
         try:
             (type_package, type_name) = self.data_type.split("::")
@@ -478,26 +478,40 @@ class Signal:
         except ValueError:
             if not self.data_type in self.namespace.types:
                 logging.warning(
-                    "Trying to get the size of type %s, which has not been declared in %s's namespace. Available types: %s. Using the `$size` system function." % (
+                    "Trying to get type %s, which has not been declared in %s's namespace. Available types: %s." % (
                     self.data_type, self.namespace.full_name(),  ", ".join(sorted(list(self.namespace.types.keys()))))
                 )
-                return LinearExpression("$size(%s)" % self.name)
+                return False
 
-            return self.namespace.types[self.data_type].size
+            return self.namespace.types[self.data_type]
 
         # We're accessing a package
         else:
             if not type_package in self.namespace.packages:
-                logging.warning("Trying to get the size of type %s from package %s, which has not been declared. Available packages: %s. Using the `$size` system function." % (
+                logging.warning("Trying to get type %s from package %s, which has not been declared. Available packages: %s." % (
                     type_name, type_package, ", ".join(sorted(list(self.namespace.packages.keys()))))
                 )
-                return LinearExpression("$size(%s)" % self.name)
+                return False
 
             pkg = self.namespace.packages[type_package]
             if not type_name in pkg.types:
-                raise ErrorMessage("Trying to get the size of non-existent type %s from package %s. Available types: %s." % (self.data_type, pkg.name, ", ".join(sorted(list(pkg.types.keys())))))
+                raise ErrorMessage("Trying to get non-existent type %s from package %s. Available types: %s." % (self.data_type, pkg.name, ", ".join(sorted(list(pkg.types.keys())))))
 
-            return pkg.types[type_name].size
+            return pkg.types[type_name]
+
+    def type_size(self):
+        if not self.is_custom_type():
+            return 1
+
+        data_type = self.get_data_type()
+        if data_type is None:
+            return 1
+
+        if data_type is False:
+            logging.warning("Using the `$size` system function to evaluate the voter size for signal %s." % self.name)
+            return LinearExpression("$size(%s)" % self.name)
+
+        return data_type.size
 
     def voter_size(self):
         return self.type_size() * self.packed_size()

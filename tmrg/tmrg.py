@@ -32,7 +32,7 @@ import sys
 import textwrap
 import shutil
 from optparse import OptionParser, OptionGroup
-from .verilog_elaborator import VerilogElaborator, ErrorMessage, readFile, Signal, Structure, Interface
+from .verilog_elaborator import VerilogElaborator, ErrorMessage, readFile, Signal, Structure, Interface, Enumeration
 try:
     from cPyparsing import ParseResults, alphas, alphanums, Literal, Regex, Suppress, OneOrMore, oneOf, Group, Optional
 except:
@@ -1268,9 +1268,11 @@ class TMR(VerilogElaborator):
                 cell = self.current_namespace.constraints["fanout_cell"]
 
         index_str = ""
+        genstr = ""
+        indent = ""
+        # Generate the for loops if this is an unpacked array
         if item.base_signal.unpacked:
             genstr = "generate\n"
-            indent = ""
 
             for i, unpacked_range in enumerate(item.base_signal.unpacked):
                 varname = "gen_%s%d" % (name, i)
@@ -1293,37 +1295,34 @@ class TMR(VerilogElaborator):
                 genstr += _for + "\n"
                 indent += "  "
 
-            genstr += indent + cell + " %s%s (\n" % (width, name)
-            if voter_not_fanout:
-                genstr += indent + "  .inA(%s%s),\n" % (item.a, index_str)
-                genstr += indent + "  .inB(%s%s),\n" % (item.b, index_str)
-                genstr += indent + "  .inC(%s%s),\n" % (item.c, index_str)
-                genstr += indent + "  .out(%s%s),\n" % (item.u, index_str)
-                genstr += indent + "  .tmrErr(%s)\n"   % (item.error_net)
-            else:
-                genstr += indent + "  .in(%s%s),\n"   % (item.u, index_str)
-                genstr += indent + "  .outA(%s%s),\n" % (item.a, index_str)
-                genstr += indent + "  .outB(%s%s),\n" % (item.b, index_str)
-                genstr += indent + "  .outC(%s%s)\n"  % (item.c, index_str)
+        # Generate the voter/fanout itself
+        _type_is_enum = isinstance(new_type.get_data_type(), Enumeration)
+        out_start, out_end = ("{", "}") if _type_is_enum else ("", "")
+        genstr += indent + cell + " %s%s (\n" % (width, name)
+        if voter_not_fanout:
+            genstr += indent + "  .inA(%s%s),\n" % (item.a, index_str)
+            genstr += indent + "  .inB(%s%s),\n" % (item.b, index_str)
+            genstr += indent + "  .inC(%s%s),\n" % (item.c, index_str)
+            genstr += indent + "  .out(%s%s%s%s),\n" % (out_start, item.u, index_str, out_end)
+            genstr += indent + "  .tmrErr(%s)\n" % (item.error_net)
+        else:
+            genstr += indent + "  .in(%s%s),\n"   % (item.u, index_str)
+            genstr += indent + "  .outA(%s%s%s%s),\n" % (out_start, item.a, index_str, out_end)
+            genstr += indent + "  .outB(%s%s%s%s),\n" % (out_start, item.b, index_str, out_end)
+            genstr += indent + "  .outC(%s%s%s%s)\n"  % (out_start, item.c, index_str, out_end)
+        genstr += indent + ");\n"
 
-            genstr += indent + ");\n"
-
+        # Generate the for loop endings if this is an unpacked array
+        if item.base_signal.unpacked:
             for i in range(len(item.base_signal.unpacked)):
                 indent = indent[:-2]
                 genstr += "%send\n" % indent
 
             genstr += "endgenerate"
 
-            resPost.append(self.vp.generate.parseString(genstr)[0])
-        else:  # normal item
-            if voter_not_fanout:
-                resPost.append(self.vp.moduleInstantiation.parseString(
-                    cell + " %s%s (\n  .inA(%s),\n  .inB(%s),\n  .inC(%s),\n  .out(%s),\n  .tmrErr(%s)\n);" % (width, name, item.a, item.b, item.c, item.u, item.error_net)
-                )[0])
-            else:
-                resPost.append(self.vp.moduleInstantiation.parseString(
-                    cell + " %s%s (\n  .in(%s),\n  .outA(%s),\n  .outB(%s),\n  .outC(%s));" % (width, name, item.u, item.a, item.b, item.c)
-                )[0])
+        # Select the parser
+        parser = self.vp.generate if item.base_signal.unpacked else self.vp.moduleInstantiation
+        resPost.append(parser.parseString(genstr)[0])
 
         return resPre, resPost, resErr
 
