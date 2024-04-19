@@ -1064,6 +1064,8 @@ class TMR(VerilogElaborator):
                     inst = voteNet+"Voter"
                     logging.info("Instantiating voter %s" % inst)
                     net = self.global_namespace.modules[moduleName].nets[voteNet]
+                    type_ref = net.get_type(cache=True)
+                    type_is_builtin = not net.data_type or (type_ref and type_ref.is_builtin())
 
                     voter = VoterOrFanout()
                     voter.u           = voteNet+"Voted"
@@ -1083,7 +1085,7 @@ class TMR(VerilogElaborator):
                     newModuleItems.insert(0, self.vp.standardTypePortBody.parseString("input  %s%s%s;" % (packed, voter.c, unpacked))[0])
                     newModuleItems.insert(0, self.vp.standardTypePortBody.parseString("output %s%s%s;" % (packed, voteNet, unpacked))[0])
 
-                    parser_element = self.vp.customTypeNetDecl if net.is_custom_type() else self.vp.standardTypeNetDecl
+                    parser_element = self.vp.customTypeNetDecl if not type_is_builtin else self.vp.standardTypeNetDecl
                     newModuleItems.insert(0, parser_element.parseString("%s %s%s%s;" % (net.data_type or "wire", packed, voter.u, unpacked))[0])
                     portsToAddVoted.append(voter.a)
                     portsToAddVoted.append(voter.b)
@@ -1223,14 +1225,17 @@ class TMR(VerilogElaborator):
         new_type.net_type = "wire"
         _type = new_type.full_type()
 
-        voter_size = new_type.voter_size()
+        type_ref = new_type.get_type(cache=True)
+        type_is_builtin = not new_type.data_type or (type_ref and type_ref.is_builtin())
+        voter_size = new_type.voter_size(cache=True)
+
         width = "#(.WIDTH(%s)) " % voter_size if voter_size != 1 else ""
 
         _arange = " ".join([str(i) for i in item.base_signal.unpacked])
         if _arange:
             _arange = " "+_arange
 
-        parser_element = self.vp.customTypeNetDecl if item.base_signal.is_custom_type() else self.vp.standardTypeNetDecl
+        parser_element = self.vp.customTypeNetDecl if not type_is_builtin else self.vp.standardTypeNetDecl
 
         if voter_not_fanout:
             if item.add_wires == "output":
@@ -1296,7 +1301,7 @@ class TMR(VerilogElaborator):
                 indent += "  "
 
         # Generate the voter/fanout itself
-        _type_is_enum = isinstance(new_type.get_data_type(), Enumeration)
+        _type_is_enum = isinstance(type_ref, Enumeration)
         out_start, out_end = ("{", "}") if _type_is_enum else ("", "")
         genstr += indent + cell + " %s%s (\n" % (width, name)
         if voter_not_fanout:

@@ -39,6 +39,7 @@ A [template](#[template]) is available at the end with the different sections.
 - Supporting array/struct assignment patterns with explicitly named field
 - [Issue 99](https://gitlab.cern.ch/tmrg/tmrg/-/issues/99): parameters and localparams support for custom types
 - Module declarations can have both parameter and localparams
+- Sizes of builtin types are hardcoded and are available for voter size calculation
 
 ### Changed
 - Rely on `pyparsing` dependency
@@ -56,6 +57,8 @@ A [template](#[template]) is available at the end with the different sections.
 - Reg reference checking is performed both for lhs and rhs
 - custom types become a ParseResults group everywhere and are treated as such during elaboration and formatting
 - introduced `get_data_type` method in `Signal` class
+- type-related functions are now methods of the `Type` class
+- caching during the triplication phase help reduce runtime and warnings (if any) 
 
 ### Fixed
 - [Issue 6](https://gitlab.cern.ch/tmrg/tmrg/-/issues/6): Reg with initial value is not supported

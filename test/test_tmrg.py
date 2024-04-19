@@ -62,18 +62,17 @@ class TestTmrgWarningLHSContactOnSingleVerilogFile():
 def test_tmrg_warning_unknown_type(tmrg, capfd):
     assert not tmrg([file_in_test_dir("systemverilog/enums_02.sv")])
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
-        "Trying to get the size of type cane_t, which has not been declared in module b's namespace. Available types: state1_t, state3_t. Using the `$size` system function.",
-        "Trying to get the size of type state2_t, which has not been declared in module b's namespace. Available types: state1_t, state3_t. Using the `$size` system function.",
-        "Trying to get the size of type cane_t, which has not been declared in module b's namespace. Available types: state1_t, state3_t. Using the `$size` system function.",
-        "Trying to get the size of type state2_t, which has not been declared in module b's namespace. Available types: state1_t, state3_t. Using the `$size` system function.",
-        "Trying to get the size of type cane_t, which has not been declared in module b's namespace. Available types: state1_t, state3_t. Using the `$size` system function.",
-        "Trying to get the size of type state2_t, which has not been declared in module b's namespace. Available types: state1_t, state3_t. Using the `$size` system function."
+        "Referencing type `cane_t`, which has not been declared in `module b`'s namespace. Available types: `state1_t, state3_t`.",
+        "Unable to evaluate the size of type `cane_t`. Using the `$size` system task.",
+        "Referencing type `state2_t`, which has not been declared in `module b`'s namespace. Available types: `state1_t, state3_t`.",
+        "Unable to evaluate the size of type `state2_t`. Using the `$size` system task.",
     ])
 
 def test_tmrg_warning_typedef_local(tmrg, capfd):
     assert not tmrg([file_in_test_dir("systemverilog/typedef_local.sv")])
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
-        "Trying to get the size of type l_t, which has not been declared in module c's namespace. Available types: . Using the `$size` system function.",
+        "Referencing type `l_t`, which has not been declared in `module c`'s namespace. Available types: ``.",
+        "Unable to evaluate the size of type `l_t`. Using the `$size` system task."
     ])
 
 def test_tmrg_error_illegal_assignment_concat(tmrg, capfd):
@@ -87,9 +86,9 @@ def test_tmrg_maintain_elaboration_order(tmrg, capfd):
 def test_tmrg_warning_mistaken_elaboration_order(tmrg, capfd):
     assert not tmrg([file_in_test_dir("systemverilog/elaboration_order_a.sv"), file_in_test_dir("systemverilog/elaboration_order_b.sv")])
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
-        "Trying to get the size of type b_t, which has not been declared in module a's namespace. Available types: . Using the `$size` system function.",
-        "Trying to get the size of type b_t, which has not been declared in module a's namespace. Available types: . Using the `$size` system function.",
-        "Trying to get the size of type b_t, which has not been declared in module a's namespace. Available types: . Using the `$size` system function.",
+        "Referencing type `b_t`, which has not been declared in `module a`'s namespace. Available types: ``.",
+        "Referencing type `b_t`, which has not been declared in `module a`'s namespace. Available types: ``.",
+        "Unable to evaluate the size of type `b_t`. Using the `$size` system task.",
     ])
 
 def test_tmrg_warning_unpacked_declaration_assignment(tmrg, capfd):
@@ -99,9 +98,9 @@ def test_tmrg_warning_unpacked_declaration_assignment(tmrg, capfd):
 def test_tmrg_warning_package_notfound_tmr(tmrg, capfd):
     assert not tmrg([file_in_test_dir("systemverilog/package_notfound_tmr.sv")])
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
-        "Trying to get the size of type undefined_t from package x_pkg, which has not been declared. Available packages: . Using the `$size` system function.",
-        "Trying to get the size of type undefined_t from package x_pkg, which has not been declared. Available packages: . Using the `$size` system function.",
-        "Trying to get the size of type undefined_t from package x_pkg, which has not been declared. Available packages: . Using the `$size` system function.",
+        "Referencing type `undefined_t` from package `x_pkg`, which has not been declared. Available packages: ``.",
+        "Referencing type `undefined_t` from package `x_pkg`, which has not been declared. Available packages: ``.",
+        "Unable to evaluate the size of type `x_pkg::undefined_t`. Using the `$size` system task.",
     ])
 
 def test_tmrg_error_package_item_notfound(tmrg, capfd):
@@ -150,6 +149,27 @@ def test_tmrg_warning_unpacked_array_tmr_on_declaration(tmrg, capfd):
     tmr_file = basename.replace(".sv", "TMR.sv")
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
         "Unpacked net declaration with assignment is not SV-compliant. TMR will still work but non-triplicated simulations may not."
+    ])
+    assert os.path.isfile(tmr_file)
+    syntax_check(tmr_file, cmds=["iverilog -g2012","verible-verilog-syntax"],common=True)
+    golden_file = file_in_test_dir(verilog_file.replace("verilog/","verilog/golden/").replace(".sv","TMR.sv"))
+    assert os.path.isfile(golden_file)
+    equal_check(golden_file,tmr_file)
+
+def test_tmrg_warning_undefined_struct_with_field_access(tmrg, capfd):
+    """This test differs from TestTmrgOnSingleSystemverilogFileVsGolden because
+    the source RTL file here contains incomplete SV syntax. TMRG supports it, but throws
+    a warning that needs to be checked, and generates a SV-compliant output.
+    """
+    verilog_file = "systemverilog/structs_02.sv"
+
+    assert not tmrg([file_in_test_dir(verilog_file),"--no-header","--no-common-definitions"])
+    basename = os.path.basename(verilog_file)
+    tmr_file = basename.replace(".sv", "TMR.sv")
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
+        "Referencing type `test_t`, which has not been declared in `module tb`'s namespace. Available types: ``.",
+        "Referencing type `test_t`, which has not been declared in `module tb`'s namespace. Available types: ``.",
+        "Referencing type `test_t`, which has not been declared in `module tb`'s namespace. Available types: ``."
     ])
     assert os.path.isfile(tmr_file)
     syntax_check(tmr_file, cmds=["iverilog -g2012","verible-verilog-syntax"],common=True)
@@ -490,7 +510,6 @@ class TestTmrgOnSingleSystemverilogFileVsGolden():
             "systemverilog/parameter_custom_type.sv",
             "systemverilog/parameter_package_type.sv",
             "systemverilog/preserve_params_import_order.sv",
-            "systemverilog/structs_02.sv",
             "systemverilog/typedef_global.sv",
             "systemverilog/typedef_package.sv",
         ]
