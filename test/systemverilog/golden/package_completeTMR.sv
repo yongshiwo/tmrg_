@@ -110,7 +110,7 @@ module bTMR
       .inA(zA),
       .inB(zB),
       .inC(zC),
-      .out(zVotedA),
+      .out({zVotedA}),
       .tmrErr(zTmrErrorA)
   );
 
@@ -130,7 +130,7 @@ module bTMR
       .inA(zA),
       .inB(zB),
       .inC(zC),
-      .out(zVotedB),
+      .out({zVotedB}),
       .tmrErr(zTmrErrorB)
   );
 
@@ -150,7 +150,7 @@ module bTMR
       .inA(zA),
       .inB(zB),
       .inC(zC),
-      .out(zVotedC),
+      .out({zVotedC}),
       .tmrErr(zTmrErrorC)
   );
 endmodule

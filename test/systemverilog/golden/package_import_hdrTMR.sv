@@ -31,7 +31,7 @@ module aTMR
       .inA(xA),
       .inB(xB),
       .inC(xC),
-      .out(x),
+      .out({x}),
       .tmrErr(xTmrError)
   );
 endmodule
