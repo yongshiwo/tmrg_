@@ -403,6 +403,7 @@ class TestTmrgOnSingleSystemVerilogFile():
             "systemverilog/structs_01.sv",
             "systemverilog/enums_01.sv",
             "systemverilog/enums_03.sv",
+            "systemverilog/enums_04.sv",
             "systemverilog/type_namespace.sv",
             "systemverilog/reg_initial_value1.sv",
             "systemverilog/reg_initial_value2.sv",
