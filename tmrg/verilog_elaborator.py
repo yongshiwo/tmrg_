@@ -420,6 +420,8 @@ class Signal:
         direction  : Port direction if the signal is in the module interface (i.e. input, output, inout). String.
     """
 
+    __cache = {}
+
     def __init__(self, elaborator=None, namespace=None):
         self.name = None
 
@@ -431,6 +433,7 @@ class Signal:
         self.dont_touch = False
         self.triplicate = None
         self.direction = ""
+        self.__voter_size = None
 
         self.elaborator = elaborator
         self.namespace  = namespace
@@ -461,46 +464,38 @@ class Signal:
             res *= i.size()
         return res
 
-    def is_custom_type(self):
-        if not self.data_type:
-            return False
+    def get_type(self, cache=False):
+        return Type.resolve(self.data_type, self.namespace, cache)
 
-        return self.elaborator.is_custom_type(self.data_type)
+    def voter_size(self, cache=False):
+        type_size = None
 
-    def type_size(self):
-        if not self.is_custom_type():
-            return 1
+        if cache:
+            if self.__voter_size is not None:
+                return self.__voter_size
 
-        try:
-            (type_package, type_name) = self.data_type.split("::")
+            if (self.data_type, self.namespace) in Signal.__cache:
+                type_size = Signal.__cache[(self.data_type, self.namespace)]
 
-        # There is no namespace reference in the type name
-        except ValueError:
-            if not self.data_type in self.namespace.types:
-                logging.warning(
-                    "Trying to get the size of type %s, which has not been declared in %s's namespace. Available types: %s. Using the `$size` system function." % (
-                    self.data_type, self.namespace.full_name(),  ", ".join(sorted(list(self.namespace.types.keys()))))
-                )
-                return LinearExpression("$size(%s)" % self.name)
+        if type_size is None:
+            type_ref = self.get_type(cache)
 
-            return self.namespace.types[self.data_type].size
+            type_size = LinearExpression(1)
+            if self.data_type:
+                if type_ref is None:
+                    logging.warning("Unable to evaluate the size of type `%s`. Using the `$size` system task." % self.data_type)
+                    type_size = LinearExpression("$size(%s)" % self.name)
+                elif type_ref.size is False:
+                    raise ErrorMessage("Unable to evaluate the size of type `%s`. Cannot proceed." % self.data_type)
+                else:
+                    type_size = type_ref.size
 
-        # We're accessing a package
-        else:
-            if not type_package in self.namespace.packages:
-                logging.warning("Trying to get the size of type %s from package %s, which has not been declared. Available packages: %s. Using the `$size` system function." % (
-                    type_name, type_package, ", ".join(sorted(list(self.namespace.packages.keys()))))
-                )
-                return LinearExpression("$size(%s)" % self.name)
+            if cache:
+                Signal.__cache[(self.data_type, self.namespace)] = type_size
 
-            pkg = self.namespace.packages[type_package]
-            if not type_name in pkg.types:
-                raise ErrorMessage("Trying to get the size of non-existent type %s from package %s. Available types: %s." % (self.data_type, pkg.name, ", ".join(sorted(list(pkg.types.keys())))))
+        self.__voter_size = type_size * self.packed_size()
 
-            return pkg.types[type_name].size
-
-    def voter_size(self):
-        return self.type_size() * self.packed_size()
+        return self.__voter_size
 
     def full_type(self):
         if self.net_type:
@@ -587,8 +582,79 @@ class Modport(object):
         return [i for i in self.signals if i.direction == "inout"]
 
 class Type(object):
-    def __init__(self):
-        self.size = LinearExpression(0)
+    __builtin_sizes = {
+        "bit"       : 1,
+        "byte"      : 8,
+        "shortint"  : 16,
+        "int"       : 32,
+        "longint"   : 64,
+        "reg"       : 1,
+        "logic"     : 1,
+        "integer"   : 32,
+        "time"      : 64,
+        "shortreal" : False,
+        "real"      : False,
+        "realtime"  : False
+    }
+
+    __builtin = {}
+    __cache = {}
+
+    def __init__(self, size=None, builtin=False):
+        self.size = LinearExpression(0) if size is None else size
+        self.__is_builtin = builtin
+        self.is_builtin = self._instance_is_builtin
+
+    @staticmethod
+    def is_builtin(name): # pylint: disable=method-hidden
+        return name in Type.__builtin_sizes
+
+    def _instance_is_builtin(self):
+        return self.__is_builtin
+
+    @staticmethod
+    def resolve(name, namespace, cache=False):
+        if not name:
+            return None
+
+        if Type.is_builtin(name):
+            if name not in Type.__builtin:
+                Type.__builtin[name] = Type(Type.__builtin_sizes[name], True)
+
+            return Type.__builtin[name]
+
+        if Type.__cache and (name, namespace) in Type.__cache:
+            return Type.__cache[(name, namespace)]
+
+        try:
+            (type_package, type_name) = name.split("::")
+
+        # There is no namespace reference in the type name
+        except ValueError:
+            if not name in namespace.types:
+                logging.warning(
+                    "Referencing type `%s`, which has not been declared in `%s`'s namespace. Available types: `%s`." % (
+                    name, namespace.full_name(),  ", ".join(sorted(list(namespace.types.keys()))))
+                )
+                Type.__cache[(name, namespace)] = None
+            else:
+                Type.__cache[(name, namespace)] = namespace.types[name]
+
+        # We're accessing a package
+        else:
+            if not type_package in namespace.packages:
+                logging.warning("Referencing type `%s` from package `%s`, which has not been declared. Available packages: `%s`." % (
+                    type_name, type_package, ", ".join(sorted(list(namespace.packages.keys()))))
+                )
+                Type.__cache[(name, namespace)] = None
+            else:
+                pkg = namespace.packages[type_package]
+                if not type_name in pkg.types:
+                    raise ErrorMessage("Referencing type `%s` which has not been declared in package `%s`. Available types in the package: `%s`." % (name, pkg.name, ", ".join(sorted(list(pkg.types.keys())))))
+
+                Type.__cache[(name, namespace)] = pkg.types[type_name]
+
+        return Type.__cache[(name, namespace)]
 
 class Interface(Namespace, Type):
     __slots__ = 'modports', 'signals', 'default_tmr', 'size'
@@ -742,12 +808,6 @@ class VerilogElaborator():
                 self.elaborator[token] = getattr(self, member)
                 logging.debug("Found elaborator for %s" % token)
 
-    def is_custom_type(self, name, namespace=None):
-        if name in (self.vp.data_2states_types + self.vp.data_4states_types + self.vp.data_nonint_types):
-            return False
-
-        return True
-
     def getLeftRightHandSide(self, t, res=None):
         def _extractID(t, res=None):
             if res == None:
@@ -877,7 +937,7 @@ class VerilogElaborator():
             res.fields.append(field.get("name")[0])
 
         return res
-    
+
     def __typedefdecl(self, tokens):
         res = Type()
         _type = tokens.get("type")
@@ -1080,7 +1140,11 @@ class VerilogElaborator():
                 chain += self.vf.format(field)
                 continue
 
-            if not current_sig.is_custom_type():
+            type_ref = current_sig.get_type()
+            if not type_ref:
+                continue
+
+            if type_ref.is_builtin():
                 raise ErrorMessage("Referencing field `%s` of signal `%s`, whose type `%s` is not a structure." % (field[0], chain, current_sig.data_type))
 
             if current_sig.data_type not in current_sig.namespace.types:

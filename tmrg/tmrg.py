@@ -32,7 +32,7 @@ import sys
 import textwrap
 import shutil
 from optparse import OptionParser, OptionGroup
-from .verilog_elaborator import VerilogElaborator, ErrorMessage, readFile, Signal, Structure, Interface
+from .verilog_elaborator import VerilogElaborator, ErrorMessage, readFile, Signal, Structure, Interface, Enumeration
 try:
     from cPyparsing import ParseResults, alphas, alphanums, Literal, Regex, Suppress, OneOrMore, oneOf, Group, Optional
 except:
@@ -1064,6 +1064,8 @@ class TMR(VerilogElaborator):
                     inst = voteNet+"Voter"
                     logging.info("Instantiating voter %s" % inst)
                     net = self.global_namespace.modules[moduleName].nets[voteNet]
+                    type_ref = net.get_type(cache=True)
+                    type_is_builtin = not net.data_type or (type_ref and type_ref.is_builtin())
 
                     voter = VoterOrFanout()
                     voter.u           = voteNet+"Voted"
@@ -1083,7 +1085,7 @@ class TMR(VerilogElaborator):
                     newModuleItems.insert(0, self.vp.standardTypePortBody.parseString("input  %s%s%s;" % (packed, voter.c, unpacked))[0])
                     newModuleItems.insert(0, self.vp.standardTypePortBody.parseString("output %s%s%s;" % (packed, voteNet, unpacked))[0])
 
-                    parser_element = self.vp.customTypeNetDecl if net.is_custom_type() else self.vp.standardTypeNetDecl
+                    parser_element = self.vp.customTypeNetDecl if not type_is_builtin else self.vp.standardTypeNetDecl
                     newModuleItems.insert(0, parser_element.parseString("%s %s%s%s;" % (net.data_type or "wire", packed, voter.u, unpacked))[0])
                     portsToAddVoted.append(voter.a)
                     portsToAddVoted.append(voter.b)
@@ -1223,14 +1225,17 @@ class TMR(VerilogElaborator):
         new_type.net_type = "wire"
         _type = new_type.full_type()
 
-        voter_size = new_type.voter_size()
+        type_ref = new_type.get_type(cache=True)
+        type_is_builtin = not new_type.data_type or (type_ref and type_ref.is_builtin())
+        voter_size = new_type.voter_size(cache=True)
+
         width = "#(.WIDTH(%s)) " % voter_size if voter_size != 1 else ""
 
         _arange = " ".join([str(i) for i in item.base_signal.unpacked])
         if _arange:
             _arange = " "+_arange
 
-        parser_element = self.vp.customTypeNetDecl if item.base_signal.is_custom_type() else self.vp.standardTypeNetDecl
+        parser_element = self.vp.customTypeNetDecl if not type_is_builtin else self.vp.standardTypeNetDecl
 
         if voter_not_fanout:
             if item.add_wires == "output":
@@ -1268,9 +1273,11 @@ class TMR(VerilogElaborator):
                 cell = self.current_namespace.constraints["fanout_cell"]
 
         index_str = ""
+        genstr = ""
+        indent = ""
+        # Generate the for loops if this is an unpacked array
         if item.base_signal.unpacked:
             genstr = "generate\n"
-            indent = ""
 
             for i, unpacked_range in enumerate(item.base_signal.unpacked):
                 varname = "gen_%s%d" % (name, i)
@@ -1293,37 +1300,34 @@ class TMR(VerilogElaborator):
                 genstr += _for + "\n"
                 indent += "  "
 
-            genstr += indent + cell + " %s%s (\n" % (width, name)
-            if voter_not_fanout:
-                genstr += indent + "  .inA(%s%s),\n" % (item.a, index_str)
-                genstr += indent + "  .inB(%s%s),\n" % (item.b, index_str)
-                genstr += indent + "  .inC(%s%s),\n" % (item.c, index_str)
-                genstr += indent + "  .out(%s%s),\n" % (item.u, index_str)
-                genstr += indent + "  .tmrErr(%s)\n"   % (item.error_net)
-            else:
-                genstr += indent + "  .in(%s%s),\n"   % (item.u, index_str)
-                genstr += indent + "  .outA(%s%s),\n" % (item.a, index_str)
-                genstr += indent + "  .outB(%s%s),\n" % (item.b, index_str)
-                genstr += indent + "  .outC(%s%s)\n"  % (item.c, index_str)
+        # Generate the voter/fanout itself
+        _type_is_enum = isinstance(type_ref, Enumeration)
+        out_start, out_end = ("{", "}") if _type_is_enum else ("", "")
+        genstr += indent + cell + " %s%s (\n" % (width, name)
+        if voter_not_fanout:
+            genstr += indent + "  .inA(%s%s),\n" % (item.a, index_str)
+            genstr += indent + "  .inB(%s%s),\n" % (item.b, index_str)
+            genstr += indent + "  .inC(%s%s),\n" % (item.c, index_str)
+            genstr += indent + "  .out(%s%s%s%s),\n" % (out_start, item.u, index_str, out_end)
+            genstr += indent + "  .tmrErr(%s)\n" % (item.error_net)
+        else:
+            genstr += indent + "  .in(%s%s),\n"   % (item.u, index_str)
+            genstr += indent + "  .outA(%s%s%s%s),\n" % (out_start, item.a, index_str, out_end)
+            genstr += indent + "  .outB(%s%s%s%s),\n" % (out_start, item.b, index_str, out_end)
+            genstr += indent + "  .outC(%s%s%s%s)\n"  % (out_start, item.c, index_str, out_end)
+        genstr += indent + ");\n"
 
-            genstr += indent + ");\n"
-
+        # Generate the for loop endings if this is an unpacked array
+        if item.base_signal.unpacked:
             for i in range(len(item.base_signal.unpacked)):
                 indent = indent[:-2]
                 genstr += "%send\n" % indent
 
             genstr += "endgenerate"
 
-            resPost.append(self.vp.generate.parseString(genstr)[0])
-        else:  # normal item
-            if voter_not_fanout:
-                resPost.append(self.vp.moduleInstantiation.parseString(
-                    cell + " %s%s (\n  .inA(%s),\n  .inB(%s),\n  .inC(%s),\n  .out(%s),\n  .tmrErr(%s)\n);" % (width, name, item.a, item.b, item.c, item.u, item.error_net)
-                )[0])
-            else:
-                resPost.append(self.vp.moduleInstantiation.parseString(
-                    cell + " %s%s (\n  .in(%s),\n  .outA(%s),\n  .outB(%s),\n  .outC(%s));" % (width, name, item.u, item.a, item.b, item.c)
-                )[0])
+        # Select the parser
+        parser = self.vp.generate if item.base_signal.unpacked else self.vp.moduleInstantiation
+        resPost.append(parser.parseString(genstr)[0])
 
         return resPre, resPost, resErr
 
