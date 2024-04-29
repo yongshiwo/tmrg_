@@ -39,7 +39,7 @@ class TBG(TMR):
         return readFile(vfile).replace("majorityVoter", voterName)
 
     def generate(self):
-        if self.tbName!="" and len(self.modules)==1:
+        if self.tbName!="" and len(self.global_namespace.modules)==1:
             rename_tb = 1
         else:
             rename_tb = 0
