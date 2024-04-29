@@ -175,13 +175,12 @@ class TBG(TMR):
 
             tmrerr = 'tmr_error'
             oStr += "\n// - - - - - - - - - - - - Optional formal SEU injection section - - - - - - - - - - - - -\n"
-            oStr += "wire [%0d:0] %s = {%s};\n" % (len(tmrerrors), tmrerr, ",".join(tmrerrors))
-            oStr += "\n// - - - - - - - - - - - - Optional formal SEU injection section - - - - - - - - - - - - -\n"
             oStr += "`ifdef FRMSVA\n"
             oStr += "`ifdef TMR\n"
             oStr += "`ifdef NETLIST\n"
+            for terr in tmrerrors:
+                oStr += "  ASSERT_ERROUT_%s : assert property ( @(posedge Clk) %s.%s == 1'b0);\n" % (terr.upper().replace("TMRERR",""), self.dutName, terr)
             oStr += "`include \"seu_assert.sv\"\n"
-            oStr += "ASSERT_NO_ERROUT : assert property ( @(posedge Clk) |%s.%s == 1'b0);\n" % (self.dutName, tmrerr)
             oStr += "`endif\n"
             oStr += "`endif\n"
             oStr += "`endif\n"
