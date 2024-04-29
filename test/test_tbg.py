@@ -59,15 +59,19 @@ def test_tbg_testbench_name_default(tbg, capfd):
     assert not tbg([file_in_test_dir("verilog/tmrerr.v")])
     assert_output_streams(capfd, expect_stdout_empty=False, expect_in_stdout=["module test_test;"])
 
-def test_tbg_fout(tbg, capfd):
+def test_tbg_output_file(tbg, capfd):
     assert not tbg([file_in_test_dir("verilog/tmrerr.v"), "--o=tb.sv"])
     assert_output_streams(capfd, expect_stdout_empty=False, expect_in_stdout=["Writing testbench to tb.sv"])
     assert os.path.isfile('tb.sv')
 
-def test_tbg_fout_long(tbg, capfd):
+def test_tbg_output_file_long(tbg, capfd):
     assert not tbg([file_in_test_dir("verilog/tmrerr.v"), "--output-file=tb.sv"])
     assert_output_streams(capfd, expect_stdout_empty=False, expect_in_stdout=["Writing testbench to tb.sv"])
     assert os.path.isfile('tb.sv')
+
+def test_tbg_no_error(tbg, capfd):
+    assert not tbg([file_in_test_dir("verilog/module_in_module.v")])
+    assert_output_streams(capfd, expect_stdout_empty=False, expect_in_stdout=["Unknown module instantiation! In module 'm1', instance name 'm2_inst' instance type 'm2'."])
 
 
 class TestTbgOnSingleVerilogFile():
