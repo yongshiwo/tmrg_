@@ -134,13 +134,22 @@ class TBG(TMR):
                         oStr += _for + "\n"
                         indent += "  "
 
-                    for i, unpacked_range in enumerate(io.unpacked):
-                        varname = "gen_%s%d" % (ioName, i)
+                    if len(io.unpacked):
+                        for i, unpacked_range in enumerate(io.unpacked):
+                            varname = "gen_%s%d" % (ioName, i)
+                            oStr += indent+"%s %s%s (\n" % (voterCell, width, ioName+"Voter")
+                            oStr += indent+"  .inA(%sA[%s]),\n" % (ioName, varname)
+                            oStr += indent+"  .inB(%sB[%s]),\n" % (ioName, varname)
+                            oStr += indent+"  .inC(%sC[%s]),\n" % (ioName, varname)
+                            oStr += indent+"  .out(%s [%s]),\n" % (ioName, varname)
+                            oStr += indent+"  .tmrErr(%stmrErr)\n" % (ioName)
+                            oStr += indent+");\n"
+                    else:
                         oStr += indent+"%s %s%s (\n" % (voterCell, width, ioName+"Voter")
-                        oStr += indent+"  .inA(%sA[%s]),\n" % (ioName, varname)
-                        oStr += indent+"  .inB(%sB[%s]),\n" % (ioName, varname)
-                        oStr += indent+"  .inC(%sC[%s]),\n" % (ioName, varname)
-                        oStr += indent+"  .out(%s [%s]),\n" % (ioName, varname)
+                        oStr += indent+"  .inA(%sA),\n" % (ioName)
+                        oStr += indent+"  .inB(%sB),\n" % (ioName)
+                        oStr += indent+"  .inC(%sC),\n" % (ioName)
+                        oStr += indent+"  .out(%s),\n" % (ioName)
                         oStr += indent+"  .tmrErr(%stmrErr)\n" % (ioName)
                         oStr += indent+");\n"
 
