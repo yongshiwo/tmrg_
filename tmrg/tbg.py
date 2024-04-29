@@ -281,7 +281,7 @@ class TBG(TMR):
                 oStr += "    end\n"
 
             oStr += "`endif\n"
-            oStr += "endmodule"
+            oStr += "endmodule\n"
         if self.options.outputFname != "":
             logging.info("Writing testbench to %s" % self.options.outputFname)
             f = open(self.options.outputFname, "w")
