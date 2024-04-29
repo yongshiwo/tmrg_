@@ -188,7 +188,7 @@ class TBG(TMR):
             oStr += "`ifdef TMR\n"
             oStr += "`ifdef NETLIST\n"
             for terr in tmrerrors:
-                oStr += "  ASSERT_ERROUT_%s : assert property ( @(posedge Clk) %s.%s == 1'b0);\n" % (terr.upper().replace("TMRERR",""), self.dutName, terr)
+                oStr += "  ASSERT_ERROUT_%s : assert property ( @(posedge Clk) %s == 1'b0);\n" % (terr.upper().replace("TMRERR",""), terr)
             oStr += "`include \"seu_assert.sv\"\n"
             oStr += "`endif\n"
             oStr += "`endif\n"
