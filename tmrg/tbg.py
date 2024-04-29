@@ -315,7 +315,7 @@ def main():
                       action="store", default="",  help="Specify top module name")
     parser.add_option("",   "--testbench-name",    dest="tbName", default="",
                       help="Testbench name. If not provided the the name will be <module>_test")
-    parser.add_option("",   "--dut-name",          dest="dutName", default="DUT", help="DUT name")
+    parser.add_option("",   "--dut-name",          dest="dutName", default="DUT", help="DUT name in the testbench")
 
 
     logFormatter = logging.Formatter('[%(levelname)-7s] %(message)s')
