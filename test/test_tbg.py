@@ -21,7 +21,7 @@ def test_tbg_simple_verilog(tbg, capsys):
 
 def test_tbg_multiple_top_files(tbg, capfd):
     assert not tbg([file_in_test_dir("verilog/topModule.v")])
-    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["The design has multiple top cells"])
+    assert_output_streams(capfd, expect_stdout_empty=False, expect_stderr_empty=False, expect_in_stderr=["The design has multiple top cells"])
 
 def test_tbg_multiple_top_modules_specify(tbg, capfd):
     assert not tbg([file_in_test_dir("verilog/topModule.v"), "--top-module=m1"])
@@ -61,17 +61,17 @@ def test_tbg_testbench_name_default(tbg, capfd):
 
 def test_tbg_output_file(tbg, capfd):
     assert not tbg([file_in_test_dir("verilog/tmrerr.v"), "--o=tb.sv"])
-    assert_output_streams(capfd, expect_stdout_empty=False, expect_in_stdout=["Writing testbench to tb.sv"])
+    assert_output_streams(capfd)
     assert os.path.isfile('tb.sv')
 
 def test_tbg_output_file_long(tbg, capfd):
     assert not tbg([file_in_test_dir("verilog/tmrerr.v"), "--output-file=tb.sv"])
-    assert_output_streams(capfd, expect_stdout_empty=False, expect_in_stdout=["Writing testbench to tb.sv"])
+    assert_output_streams(capfd)
     assert os.path.isfile('tb.sv')
 
 def test_tbg_no_error(tbg, capfd):
     assert not tbg([file_in_test_dir("verilog/module_in_module.v")])
-    assert_output_streams(capfd, expect_stdout_empty=False, expect_in_stdout=["Unknown module instantiation! In module 'm1', instance name 'm2_inst' instance type 'm2'."])
+    assert_output_streams(capfd, expect_stdout_empty=False, forbid_in_stderr=["Unknown module instantiation! In module 'm1', instance name 'm2_inst' instance type 'm2'."])
 
 
 class TestTbgOnSingleVerilogFile():
