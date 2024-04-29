@@ -11,6 +11,55 @@ def test_tbg_no_arguments(tbg, capfd):
     assert tbg()
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["You have to specify verilog file name"])
 
+def test_tbg_missing_file(tbg, capfd):
+    assert tbg(["not_existing.v"])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["File or directory does not exists"])
+
+def test_tbg_simple_verilog(tbg, capsys):
+    assert not tbg([file_in_test_dir("verilog/always.v")])
+    assert_output_streams(capsys)
+
+def test_tbg_multiple_top_files(tbg, capfd):
+    assert not tbg([file_in_test_dir("verilog/topModule.v")])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["The design has multiple top cells"])
+
+def test_tbg_multiple_top_modules_specify(tbg, capfd):
+    assert not tbg([file_in_test_dir("verilog/topModule.v"), "--top-module=m1"])
+    assert_output_streams(capfd)
+
+def test_tbg_include(tbg, capfd):
+    assert not tbg([file_in_test_dir("verilog/include.v"), "--include", "--inc-dir", file_in_test_dir("verilog")])
+    assert_output_streams(capfd)
+
+def test_tbg_include_lib(tbg, capfd):
+    assert not tbg([file_in_test_dir("verilog/libtest.v"), "--lib", file_in_test_dir("verilog/lib.v")])
+    assert_output_streams(capfd)
+
+def test_tbg_include_tmr_lib(tbg, capfd):
+    assert not tbg([file_in_test_dir("systemverilog/use_lib.sv"), "--lib", file_in_test_dir("systemverilog/libTMR.sv")])
+    assert_output_streams(capfd)
+
+def test_tbg_stats(tbg, capfd):
+    assert not tbg([file_in_test_dir("verilog/fsm01.v"), "--stats"])
+    assert_output_streams(capfd, expect_stdout_empty=False, expect_in_stdout=["Total number of files parsed:", "Total number of lines parsed"])
+
+def test_tbg_dut_name(tbg, capfd):
+    assert not tbg([file_in_test_dir("verilog/tmrerr.v"), "--dut-name=dut"])
+    assert_output_streams(capfd, expect_stdout_empty=False, expect_in_stdout=["test dut (","testTMR dut ("])
+
+def test_tbg_dut_name_default(tbg, capfd):
+    assert not tbg([file_in_test_dir("verilog/tmrerr.v")])
+    assert_output_streams(capfd, expect_stdout_empty=False, expect_in_stdout=["test DUT (","testTMR DUT ("])
+
+def test_tbg_testbench_name(tbg, capfd):
+    assert not tbg([file_in_test_dir("verilog/tmrerr.v"), "--testbench-name=tb"])
+    assert_output_streams(capfd, expect_stdout_empty=False, expect_in_stdout=["module tb;"])
+
+def test_tbg_testbench_name_default(tbg, capfd):
+    assert not tbg([file_in_test_dir("verilog/tmrerr.v")])
+    assert_output_streams(capfd, expect_stdout_empty=False, expect_in_stdout=["module test_test;"])
+
+
 class TestTbgOnSingleVerilogFile():
     @pytest.mark.parametrize(
         'verilog_file', [
