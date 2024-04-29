@@ -17,7 +17,7 @@ def test_tbg_missing_file(tbg, capfd):
 
 def test_tbg_simple_verilog(tbg, capsys):
     assert not tbg([file_in_test_dir("verilog/always.v")])
-    assert_output_streams(capsys)
+    assert_output_streams(capsys, expect_stdout_empty=False)
 
 def test_tbg_multiple_top_files(tbg, capfd):
     assert not tbg([file_in_test_dir("verilog/topModule.v")])
@@ -25,19 +25,19 @@ def test_tbg_multiple_top_files(tbg, capfd):
 
 def test_tbg_multiple_top_modules_specify(tbg, capfd):
     assert not tbg([file_in_test_dir("verilog/topModule.v"), "--top-module=m1"])
-    assert_output_streams(capfd)
+    assert_output_streams(capfd, expect_stdout_empty=False)
 
 def test_tbg_include(tbg, capfd):
     assert not tbg([file_in_test_dir("verilog/include.v"), "--include", "--inc-dir", file_in_test_dir("verilog")])
-    assert_output_streams(capfd)
+    assert_output_streams(capfd, expect_stdout_empty=False)
 
 def test_tbg_include_lib(tbg, capfd):
     assert not tbg([file_in_test_dir("verilog/libtest.v"), "--lib", file_in_test_dir("verilog/lib.v")])
-    assert_output_streams(capfd)
+    assert_output_streams(capfd, expect_stdout_empty=False)
 
 def test_tbg_include_tmr_lib(tbg, capfd):
     assert not tbg([file_in_test_dir("systemverilog/use_lib.sv"), "--lib", file_in_test_dir("systemverilog/libTMR.sv")])
-    assert_output_streams(capfd)
+    assert_output_streams(capfd, expect_stdout_empty=False)
 
 def test_tbg_stats(tbg, capfd):
     assert not tbg([file_in_test_dir("verilog/fsm01.v"), "--stats"])
