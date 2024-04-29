@@ -56,7 +56,7 @@ class TBG(TMR):
             else:
                 oStr += "module %s_test;\n" % module
 
-            oStr += "\n// - - - - - - - - - - - - - - Parameters section  - - - - - - - - - - - - - - \n"
+            oStr += "\n// - - - - - - - - - - - - - - Parameters section  - - - - - - - - - - - - - -\n"
 
             parameters = ""
             psep = "\n    "
@@ -72,7 +72,7 @@ class TBG(TMR):
             if len(parameters):
                 parameters = "\n`ifndef NETLIST\n  #("+parameters+"\n  )\n`endif\n "
 
-            oStr += "\n// - - - - - - - - - - - - - - Input/Output section  - - - - - - - - - - - - - \n"
+            oStr += "\n// - - - - - - - - - - - - - - Input/Output section  - - - - - - - - - - - - -\n"
             # initial declaration
             for ioName in sorted(self.global_namespace.modules[module].io):
                 io = self.global_namespace.modules[module].io[ioName]
@@ -169,7 +169,7 @@ class TBG(TMR):
             oStr += "\n  );\n"
             oStr += "`endif\n"
 
-            oStr += "\n// - - - - - - - - - - - - Optional formal SEU injection section - - - - - - - - - - - - - \n"
+            oStr += "\n// - - - - - - - - - - - - Optional formal SEU injection section - - - - - - - - - - - - -\n"
             oStr += "`ifdef FRMSVA\n"
             oStr += "`ifdef TMR\n"
             oStr += "`ifdef NETLIST\n"
@@ -177,7 +177,7 @@ class TBG(TMR):
             oStr += "`endif\n"
             oStr += "`endif\n"
             oStr += "`else\n"
-            oStr += "\n// - - - - - - - - - - - - Timing annotation section - - - - - - - - - - - - - \n"
+            oStr += "\n// - - - - - - - - - - - - Timing annotation section - - - - - - - - - - - - -\n"
             oStr += """`ifdef SDF
   initial
     $sdf_annotate("r2g.sdf", DUT, ,"sdf.log");
