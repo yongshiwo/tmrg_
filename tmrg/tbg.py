@@ -45,6 +45,7 @@ class TBG(TMR):
             rename_tb = 0
 
         logging.debug("")
+        tmrerrors = [] # store for formal analysis
         oStr = "`timescale 1 ps / 1 ps\n"
         voterCell = "majorityVoterTB"
         oStr += self.loadVoterDefinition(voterCell)+"\n"
@@ -113,6 +114,7 @@ class TBG(TMR):
                     for ext in self.EXT:
                         oStr += "  wire %s %s%s %s;\n" % (packed_ranges_str, ioName, ext, unpacked_ranges_str)
                     oStr += "  wire %stmrErr;\n" % (ioName)
+                    tmrerrors.append("%stmrErr" % (ioName))
 
                     width = ""
                     _len = self.global_namespace.modules[module].io[ioName].voter_size()
@@ -171,70 +173,76 @@ class TBG(TMR):
             oStr += "\n  );\n"
             oStr += "`endif\n"
 
+            tmrerr = 'tmr_error'
+            oStr += "\n// - - - - - - - - - - - - Optional formal SEU injection section - - - - - - - - - - - - -\n"
+            oStr += "wire [%0d:0] %s = {%s};\n" % (len(tmrerrors), tmrerr, ",".join(tmrerrors))
             oStr += "\n// - - - - - - - - - - - - Optional formal SEU injection section - - - - - - - - - - - - -\n"
             oStr += "`ifdef FRMSVA\n"
             oStr += "`ifdef TMR\n"
             oStr += "`ifdef NETLIST\n"
             oStr += "`include \"seu_assert.sv\"\n"
+            oStr += "ASSERT_NO_ERROUT : assert property ( @(posedge Clk) |%s.%s == 1'b0);\n" % (self.dutName, tmrerr)
             oStr += "`endif\n"
             oStr += "`endif\n"
-            oStr += "`else\n"
+            oStr += "`endif\n"
             oStr += "\n// - - - - - - - - - - - - Timing annotation section - - - - - - - - - - - - -\n"
-            oStr += """`ifdef SDF
-  initial
-    $sdf_annotate("r2g.sdf", DUT, ,"sdf.log");
-`endif
-"""
+            oStr += "`ifdef SDF\n"
+            oStr += "`ifndef FRMSVA\n"
+            oStr += "  initial\n"
+            oStr += "    $sdf_annotate(\"r2g.sdf\", DUT, ,\"sdf.log\");\n"
+            oStr += "`endif\n"
+            oStr += "`endif\n"
             oStr += "\n// - - - - - - - - - - - - Single Event Effect section - - - - - - - - - - - -\n"
-            oStr += """`ifdef SEE
-
-  reg     SEEEnable=0;          // enables SEE generator
-  reg     SEEActive=0;          // high during any SEE event
-  integer SEEnextTime=0;        // time until the next SEE event
-  integer SEEduration=0;        // duration of the next SEE event
-  integer SEEwireId=0;          // wire to be affected by the next SEE event
-  integer SEEmaxWireId=0;       // number of wires in the design which can be affected by SEE event
-  integer SEEmaxUpaseTime=1000; // 1 ns  (change if you are using different timescale)
-  integer SEEDel=100_000;       // 100 ns (change if you are using different timescale)
-  integer SEECounter=0;         // number of simulated SEE events
-
-  `include "see.v"
-
-  // get number of wires which can be affected by see
-  initial
-    see_max_net (SEEmaxWireId);
-
-
-  always
-    begin
-      if (SEEEnable)
-        begin
-          // randomize time, duration, and wire of the next SEE
-          SEEnextTime = #(SEEDel/2) {$random} % SEEDel;
-          SEEduration = {$random} % (SEEmaxUpaseTime-1) + 1;  // SEE time is from 1 - MAX_UPSET_TIME ns
-          SEEwireId   = {$random} % SEEmaxWireId;
-
-          // wait for SEE
-          #(SEEnextTime);
-
-          // SEE happens here! Toggle the selected wire.
-          SEECounter=SEECounter+1;
-          SEEActive=1;
-          see_force_net(SEEwireId);
-          see_display_net(SEEwireId); // probably you want to comment this line ?
-          #(SEEduration);
-          see_release_net(SEEwireId);
-          SEEActive=0;
-        end
-      else
-        #10;
-    end
-
-`endif
-"""
+            oStr += "`ifdef SEE\n"
+            oStr += "`ifndef FRMSVA\n"
+            oStr += "  reg     SEEEnable=0;          // enables SEE generator\n"
+            oStr += "  reg     SEEActive=0;          // high during any SEE event\n"
+            oStr += "  integer SEEnextTime=0;        // time until the next SEE event\n"
+            oStr += "  integer SEEduration=0;        // duration of the next SEE event\n"
+            oStr += "  integer SEEwireId=0;          // wire to be affected by the next SEE event\n"
+            oStr += "  integer SEEmaxWireId=0;       // number of wires in the design which can be affected by SEE event\n"
+            oStr += "  integer SEEmaxUpaseTime=1000; // 1 ns  (change if you are using different timescale)\n"
+            oStr += "  integer SEEDel=100_000;       // 100 ns (change if you are using different timescale)\n"
+            oStr += "  integer SEECounter=0;         // number of simulated SEE events\n"
+            oStr += "\n"
+            oStr += "  `include \"see.v\"\n"
+            oStr += "\n"
+            oStr += "  // get number of wires which can be affected by see\n"
+            oStr += "  initial\n"
+            oStr += "    see_max_net (SEEmaxWireId);\n"
+            oStr += "\n"
+            oStr += "\n"
+            oStr += "  always\n"
+            oStr += "    begin\n"
+            oStr += "      if (SEEEnable)\n"
+            oStr += "        begin\n"
+            oStr += "          // randomize time, duration, and wire of the next SEE\n"
+            oStr += "          SEEnextTime = #(SEEDel/2) {$random} % SEEDel;\n"
+            oStr += "          SEEduration = {$random} % (SEEmaxUpaseTime-1) + 1;  // SEE time is from 1 - MAX_UPSET_TIME ns\n"
+            oStr += "          SEEwireId   = {$random} % SEEmaxWireId;\n"
+            oStr += "\n"
+            oStr += "          // wait for SEE\n"
+            oStr += "          #(SEEnextTime);\n"
+            oStr += "\n"
+            oStr += "          // SEE happens here! Toggle the selected wire.\n"
+            oStr += "          SEECounter=SEECounter+1;\n"
+            oStr += "          SEEActive=1;\n"
+            oStr += "          see_force_net(SEEwireId);\n"
+            oStr += "          see_display_net(SEEwireId); // probably you want to comment this line ?\n"
+            oStr += "          #(SEEduration);\n"
+            oStr += "          see_release_net(SEEwireId);\n"
+            oStr += "          SEEActive=0;\n"
+            oStr += "        end\n"
+            oStr += "      else\n"
+            oStr += "        #10;\n"
+            oStr += "    end\n"
+            oStr += "\n"
+            oStr += "`endif\n"
+            oStr += "`endif\n"
 
             # initial
             oStr += "\n// - - - - - - - - - - - - - Actual testbench section  - - - - - - - - - - - -\n"
+            oStr += "`ifndef FRMSVA\n"
             oStr += "  initial\n"
             oStr += "    begin\n"
             resetsRelease = ""
