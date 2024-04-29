@@ -59,6 +59,16 @@ def test_tbg_testbench_name_default(tbg, capfd):
     assert not tbg([file_in_test_dir("verilog/tmrerr.v")])
     assert_output_streams(capfd, expect_stdout_empty=False, expect_in_stdout=["module test_test;"])
 
+def test_tbg_fout(tbg, capfd):
+    assert not tbg([file_in_test_dir("verilog/tmrerr.v"), "--fo=tb.sv"])
+    assert_output_streams(capfd, expect_stdout_empty=True)
+    assert os.path.isfile('tb.sv')
+
+def test_tbg_fout_long(tbg, capfd):
+    assert not tbg([file_in_test_dir("verilog/tmrerr.v"), "--file-out=tb.sv"])
+    assert_output_streams(capfd, expect_stdout_empty=True)
+    assert os.path.isfile('tb.sv')
+
 
 class TestTbgOnSingleVerilogFile():
     @pytest.mark.parametrize(
