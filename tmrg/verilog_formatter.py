@@ -749,6 +749,8 @@ class VerilogFormatter:
 
             if "modifiers" in _type:
                 label.append(_type.get("modifiers"))
+        else:
+            label.append("".join(_type.get("custom_type")))
 
         for r in _type.get("packed_ranges"):
             label.append(self.format(r))

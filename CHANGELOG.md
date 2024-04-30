@@ -40,6 +40,7 @@ A [template](#[template]) is available at the end with the different sections.
 - [Issue 99](https://gitlab.cern.ch/tmrg/tmrg/-/issues/99): parameters and localparams support for custom types
 - Module declarations can have both parameter and localparams
 - Sizes of builtin types are hardcoded and are available for voter size calculation
+- Test cases for [Issue 110](https://gitlab.cern.ch/tmrg/tmrg/-/issues/110)
 
 ### Changed
 - Rely on `pyparsing` dependency
@@ -80,6 +81,8 @@ A [template](#[template]) is available at the end with the different sections.
 - [Issue 106](https://gitlab.cern.ch/tmrg/tmrg/-/issues/106): crashes when referencing a field of an undeclared structure
 - [Issue 107](https://gitlab.cern.ch/tmrg/tmrg/-/issues/107): incorrect syntax for custom types in parameter list
 - [Issue 111](https://gitlab.cern.ch/tmrg/tmrg/-/issues/111): enum in FSM state produces warnings when elaborating in xcelium
+- `typedef enum` formatting doesn't retain custom data types
+- [Issue 110](https://gitlab.cern.ch/tmrg/tmrg/-/issues/110): localparam reordering with custom types causes undefined error
 
 ### Deprecated
 - [MR 179](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/179): psyco support
