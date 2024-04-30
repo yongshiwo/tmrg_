@@ -1464,13 +1464,9 @@ class TMR(VerilogElaborator):
 
         paramPos = 0
         for i, item in enumerate(moduleBody):
-            if item.getName() == "paramDecl":
-                logging.debug("Moving declaration to the front '%s'" % (str(item)))
-                moduleBody.insert(paramPos, item)
-                paramPos += 1
-                del moduleBody[i+1]
-            if item.getName() == "package_import":
-                logging.debug("Moving import to the front '%s'" % (str(item)))
+            token_type = item.getName()
+            if token_type in ("paramDecl", "package_import", "structDecl", "enumDecl", "typedefDecl"):
+                logging.debug("Moving %s to the front '%s'" % (token_type, str(item)))
                 moduleBody.insert(paramPos, item)
                 paramPos += 1
                 del moduleBody[i+1]

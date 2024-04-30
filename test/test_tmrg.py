@@ -510,6 +510,7 @@ class TestTmrgOnSingleSystemverilogFileVsGolden():
             "systemverilog/parameter_custom_type.sv",
             "systemverilog/parameter_package_type.sv",
             "systemverilog/preserve_params_import_order.sv",
+            "systemverilog/preserve_params_import_types_order.sv",
             "systemverilog/typedef_global.sv",
             "systemverilog/typedef_package.sv",
         ]
