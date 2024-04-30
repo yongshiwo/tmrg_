@@ -61,7 +61,7 @@ A [template](#[template]) is available at the end with the different sections.
 - type-related functions are now methods of the `Type` class
 - caching during the triplication phase help reduce runtime and warnings (if any)
 - [Issue 73](https://gitlab.cern.ch/tmrg/tmrg/-/issues/73): improved usability for formal fault injections by providing dut and tb name
-- [Issue 74](https://gitlab.cern.ch/tmrg/tmrg/-/issues/74): improved usability for formal fault injections by providing dut and tb name
+- [Issue 74](https://gitlab.cern.ch/tmrg/tmrg/-/issues/74): improved usability for formal fault injections by wrapping blocks of code in ifdef
 
 ### Fixed
 - [Issue 6](https://gitlab.cern.ch/tmrg/tmrg/-/issues/6): Reg with initial value is not supported
