@@ -41,6 +41,7 @@ A [template](#[template]) is available at the end with the different sections.
 - Module declarations can have both parameter and localparams
 - Sizes of builtin types are hardcoded and are available for voter size calculation
 - Test cases for [Issue 110](https://gitlab.cern.ch/tmrg/tmrg/-/issues/110)
+- Added support for concatenation at the LHS of assignments and relative test cases
 
 ### Changed
 - Rely on `pyparsing` dependency
