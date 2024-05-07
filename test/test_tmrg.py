@@ -497,6 +497,7 @@ class TestTmrgOnSingleSystemverilogFileVsGolden():
             "systemverilog/concat4.sv",
             "systemverilog/concat5.sv",
             "systemverilog/concat6.sv",
+            "systemverilog/concat7.sv",
             "systemverilog/package_import_hdr.sv",
             "systemverilog/package_complete.sv",
             "systemverilog/package_compdirective.sv",
