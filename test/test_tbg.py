@@ -51,8 +51,8 @@ def test_tbg_dut_name_default(tbg, capfd):
     assert not tbg([file_in_test_dir("verilog/tmrerr.v")])
     assert_output_streams(capfd, expect_stdout_empty=False, expect_in_stdout=["test DUT (","testTMR DUT ("])
 
-def test_tbg_testbench_name(tbg, capfd):
-    assert not tbg([file_in_test_dir("verilog/tmrerr.v"), "--testbench-name=tb"])
+def test_tbg_tb_name(tbg, capfd):
+    assert not tbg([file_in_test_dir("verilog/tmrerr.v"), "--tb-name=tb"])
     assert_output_streams(capfd, expect_stdout_empty=False, expect_in_stdout=["module tb;"])
 
 def test_tbg_testbench_name_default(tbg, capfd):

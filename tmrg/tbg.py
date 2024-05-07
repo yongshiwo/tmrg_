@@ -327,7 +327,7 @@ def main():
                       action="append", default=[], help="Include directories")
     parser.add_option("",   "--top-module",        dest="top_module",
                       action="store", default="",  help="Specify top module name")
-    parser.add_option("",   "--testbench-name",    dest="tbName", default="",
+    parser.add_option("",   "--tb-name",           dest="tbName", default="",
                       help="Testbench name. If not provided the the name will be <module>_test")
     parser.add_option("",   "--dut-name",          dest="dutName", default="DUT", help="DUT name in the testbench")
 
