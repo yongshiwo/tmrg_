@@ -42,6 +42,7 @@ A [template](#[template]) is available at the end with the different sections.
 - Sizes of builtin types are hardcoded and are available for voter size calculation
 - Test cases for [Issue 110](https://gitlab.cern.ch/tmrg/tmrg/-/issues/110)
 - [Issue 115](https://gitlab.cern.ch/tmrg/tmrg/-/issues/115): support for streaming expressions
+- [Issue 118](https://gitlab.cern.ch/tmrg/tmrg/-/issues/118): Adding support for case/if modifiers (priority, unique, unique0)
 
 ### Changed
 - Rely on `pyparsing` dependency
