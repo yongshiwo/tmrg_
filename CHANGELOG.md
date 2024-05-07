@@ -43,6 +43,7 @@ A [template](#[template]) is available at the end with the different sections.
 - Test cases for [Issue 110](https://gitlab.cern.ch/tmrg/tmrg/-/issues/110)
 - [Issue 115](https://gitlab.cern.ch/tmrg/tmrg/-/issues/115): support for streaming expressions
 - [Issue 118](https://gitlab.cern.ch/tmrg/tmrg/-/issues/118): Adding support for case/if modifiers (priority, unique, unique0)
+- [Issue 118](https://gitlab.cern.ch/tmrg/tmrg/-/issues/118): adding support for macros in size specification for literal numbers
 
 ### Changed
 - Rely on `pyparsing` dependency
