@@ -199,6 +199,7 @@ class TestTmrgOnSingleVerilogFileVsGolden():
     @pytest.mark.parametrize(
         'verilog_file', [
             "verilog/tmrerr.v",
+            "verilog/translate_outside.v",
         ]
     )
 
