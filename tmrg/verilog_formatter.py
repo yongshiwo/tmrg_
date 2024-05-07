@@ -394,6 +394,11 @@ class VerilogFormatter:
         oStr += i+"\t%s" % self.format(ifAction, i+"\t")
         return oStr
 
+    def _format_streaming_expression(self, tokens, i=""):
+        slice_size = self.format(tokens.get("slice_size")[0]) if "slice_size" in tokens else ""
+        concat = self._format_concat(tokens.get("streaming_concat")[0])
+        return "{" + tokens.get("streaming_op")[0] + slice_size + " " + concat + "}"
+
     def _format_concat(self, tokens, i=""):
         elements = []
         for t in tokens.get("elements"):

@@ -255,6 +255,13 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         ).setResultsName("concat")
 
         multiConcat = Group("{" + self.expr + concat + "}").setName("multiConcat")
+
+        streaming = Group("{" +
+            Group(oneOf("<< >>")).setResultsName("streaming_op") +
+            Optional(Group(number | identifier).setResultsName("slice_size")) +
+            Group(concat).setResultsName("streaming_concat") +
+            "}").setResultsName("streaming_expression")
+
         funcCall = Group(identifier + "(" + Group(Optional( Group(delimitedList( Group(self.expr) )) )) + ")").setResultsName("funcCall")
 
         mintypmaxExpr = Group( self.expr + ":" + self.expr + ":" + self.expr ).setName("mintypmax")
@@ -263,6 +270,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                     ( "(" + Group(self.expr) + ")" ).setName("nestedExpr") |
                     multiConcat |
                     concat |
+                    streaming |
                     dblQuotedString |
                     funcCall |
                     regReference
@@ -928,12 +936,12 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Optional(
                 Suppress("#") +
                 Suppress("(") +
-                Group(delimitedList(
+                Group(Optional(delimitedList(
                     Group(
                         Optional(Group(Keyword("parameter") | Keyword("localparam")).setResultsName("param_type")) +
                         (standard_typed_parameter_declaration | custom_typed_parameter_declaration)
                     )
-                )).setResultsName("parameterList") +
+                ))).setResultsName("parameterList") +
                 Suppress(")")
             ) +
             Optional(
