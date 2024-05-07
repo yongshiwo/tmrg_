@@ -223,7 +223,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         basedNumber = Combine( Optional( Word(nums + "_") ) + signed + base + Word(hexnums+"xXzZ"),
                                joinString="", adjacent=False ).setResultsName("basedNumber")
         number = ( basedNumber | \
-                   Regex(r"[+-]?[0-9]+(\.[0-9_]*)?([0-9_]*)?([Ee][+-]?[0-9_]+)?") \
+                   Regex(r"[+-]?([0-9][0-9_]?)+(\.[0-9_]*)?([0-9_]*)?([Ee][+-]?[0-9_]+)?") \
                   ).setName("numeric")
 
         # Time
