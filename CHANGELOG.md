@@ -43,6 +43,7 @@ A [template](#[template]) is available at the end with the different sections.
 - Test cases for [Issue 110](https://gitlab.cern.ch/tmrg/tmrg/-/issues/110)
 - Added support for concatenation at the LHS of assignments and relative test cases
 - [Issue 118](https://gitlab.cern.ch/tmrg/tmrg/-/issues/118): Adding support for case/if modifiers (priority, unique, unique0)
+- [Issue 115](https://gitlab.cern.ch/tmrg/tmrg/-/issues/115): support for streaming expressions
 
 ### Changed
 - Rely on `pyparsing` dependency
