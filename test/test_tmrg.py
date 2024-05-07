@@ -318,6 +318,9 @@ class TestTmrgOnSingleVerilogFile():
             "verilog/label.v",
             "verilog/macros.v",
             "verilog/tmrerr.v",
+            "verilog/empty_parameters.v"
+            "verilog/empty_signals.v"
+            "verilog/empty_parameters_signals.v"
             "../examples/slice.v",
             "../examples/clockGating01.v",
             "../examples/comb02.v",
