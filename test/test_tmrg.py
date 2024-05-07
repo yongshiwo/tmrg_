@@ -385,6 +385,7 @@ class TestTmrgOnSingleSystemVerilogFile():
             "systemverilog/clog2.sv",
             "systemverilog/for_loops.sv",
             "systemverilog/assignment_operators.sv",
+            "systemverilog/case_if_modifiers.sv",
             "systemverilog/forloop_generate01.sv",
             "systemverilog/forloop_generate02.sv",
             "systemverilog/function_automatic.sv",
