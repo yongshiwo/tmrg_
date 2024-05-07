@@ -928,12 +928,12 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Optional(
                 Suppress("#") +
                 Suppress("(") +
-                Group(delimitedList(
+                Group(Optional(delimitedList(
                     Group(
                         Optional(Group(Keyword("parameter") | Keyword("localparam")).setResultsName("param_type")) +
                         (standard_typed_parameter_declaration | custom_typed_parameter_declaration)
                     )
-                )).setResultsName("parameterList") +
+                ))).setResultsName("parameterList") +
                 Suppress(")")
             ) +
             Optional(
