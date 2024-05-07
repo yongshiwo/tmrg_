@@ -42,6 +42,7 @@ A [template](#[template]) is available at the end with the different sections.
 - Sizes of builtin types are hardcoded and are available for voter size calculation
 - Test cases for [Issue 110](https://gitlab.cern.ch/tmrg/tmrg/-/issues/110)
 - Added support for concatenation at the LHS of assignments and relative test cases
+- [Issue 118](https://gitlab.cern.ch/tmrg/tmrg/-/issues/118): Adding support for case/if modifiers (priority, unique, unique0)
 
 ### Changed
 - Rely on `pyparsing` dependency
@@ -60,7 +61,7 @@ A [template](#[template]) is available at the end with the different sections.
 - custom types become a ParseResults group everywhere and are treated as such during elaboration and formatting
 - introduced `get_data_type` method in `Signal` class
 - type-related functions are now methods of the `Type` class
-- caching during the triplication phase help reduce runtime and warnings (if any) 
+- caching during the triplication phase help reduce runtime and warnings (if any)
 
 ### Fixed
 - [Issue 6](https://gitlab.cern.ch/tmrg/tmrg/-/issues/6): Reg with initial value is not supported
