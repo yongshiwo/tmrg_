@@ -1083,9 +1083,8 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                 if parse[0][0].lower()=="off" : translate=False
                 else: translate=True
             except:
-                pass
-            if translate:
-                preParsedStrngNew+=line+"\n"
+                if translate:
+                    preParsedStrngNew+=line+"\n"
         self.verilog=preParsedStrngNew
         try:
             self.tokens = self.verilogbnf.parseString(preParsedStrngNew)
