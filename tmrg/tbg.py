@@ -30,8 +30,6 @@ from .toolset import tmrg_version, epilog, startDocumentation
 class TBG(TMR):
     def __init__(self, options, args):
         TMR.__init__(self, options, args)
-        self.dutName = options.dutName
-        self.tbName = options.tbName
 
     def loadVoterDefinition(self, voterName="majorityVoterTB"):
         vfile = os.path.join(self.scriptDir,  self.config.get("tmrg", "voter_definition"))
@@ -39,7 +37,7 @@ class TBG(TMR):
         return readFile(vfile).replace("majorityVoter", voterName)
 
     def generate(self):
-        if self.tbName!="" and len(self.global_namespace.modules)==1:
+        if self.options.tbName!="" and len(self.global_namespace.modules)==1:
             rename_tb = 1
         else:
             rename_tb = 0
@@ -53,7 +51,7 @@ class TBG(TMR):
             clocks = []
             resets = []
             if (rename_tb):
-                oStr += "module %s;\n" % self.tbName
+                oStr += "module %s;\n" % self.options.tbName
             else:
                 oStr += "module %s_test;\n" % module
 
@@ -161,7 +159,7 @@ class TBG(TMR):
                     logging.warning("Unsupported IO type: %s" % io.direction)
 
             # dut tmr instantiation
-            oStr += "  %sTMR%s %s (\n" % (module, parameters, self.dutName)
+            oStr += "  %sTMR%s %s (\n" % (module, parameters, self.options.dutName)
             sep = "    "
             for ioName in sorted(self.global_namespace.modules[module].io):
                 if self.global_namespace.modules[module].nets[ioName].triplicate:
@@ -174,7 +172,7 @@ class TBG(TMR):
             oStr += "\n  );\n"
             oStr += "`else\n"
             # dut instantiation
-            oStr += "  %s%s %s (\n" % (module, parameters, self.dutName)
+            oStr += "  %s%s %s (\n" % (module, parameters, self.options.dutName)
             sep = "    "
             for ioName in sorted(self.global_namespace.modules[module].io):
                 oStr += "%s.%s(%s)" % (sep, ioName, ioName)
