@@ -216,11 +216,12 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         identifier2 = Regex(r"\\\S+").setParseAction(lambda t:t[0][1:]).setName("escapedIdent")
         identifier = ~(directions | self.data_types | self.net_types) + (identifier1 | identifier2)
         identifier_unsafe = identifier1 | identifier2
+        literal_macro = Regex( r"`["+identLead+"]["+identBody+"]*")
 
         hexnums = nums + "abcdefABCDEF" + "_?"
         base = Regex("[bBoOdDhH]{0,1}").setName("base")
         signed = Regex("'[sS]?").setName("signed")
-        basedNumber = Combine( Optional( Word(nums + "_") ) + signed + base + Word(hexnums+"xXzZ"),
+        basedNumber = Combine( Optional( Word(nums + "_") | literal_macro ) + signed + base + Word(hexnums+"xXzZ"),
                                joinString="", adjacent=False ).setResultsName("basedNumber")
         number = ( basedNumber | \
                    Regex(r"[+-]?([0-9][0-9_]?)+(\.[0-9_]*)?([0-9_]*)?([Ee][+-]?[0-9_]+)?") \
