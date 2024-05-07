@@ -435,8 +435,9 @@ class TestTmrgOnSingleSystemVerilogFile():
             "systemverilog/label1.sv",
             "systemverilog/label2.sv",
             "systemverilog/tmrerr.sv",
-            "asicworld/systemverilog/return_value_function.sv",
             "systemverilog/real_underscore.sv",
+            "systemverilog/streaming.sv",
+            "asicworld/systemverilog/return_value_function.sv",
         ]
     )
 
