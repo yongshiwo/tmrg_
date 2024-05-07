@@ -91,6 +91,7 @@ A [template](#[template]) is available at the end with the different sections.
 - tbg no longer log error messages if only top-level module is provided as input
 - [Issue 112](https://gitlab.cern.ch/tmrg/tmrg/-/issues/112): real numbers with underscore cause parsing error
 - [Issue 113](https://gitlab.cern.ch/tmrg/tmrg/-/issues/113): unsupported empty parameter list
+- [Issue 117](https://gitlab.cern.ch/tmrg/tmrg/-/issues/117): tmrg translate directive working properly also outside modules
 
 ### Deprecated
 - [MR 179](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/179): psyco support
