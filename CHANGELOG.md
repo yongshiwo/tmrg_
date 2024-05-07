@@ -86,8 +86,9 @@ A [template](#[template]) is available at the end with the different sections.
 - [Issue 111](https://gitlab.cern.ch/tmrg/tmrg/-/issues/111): enum in FSM state produces warnings when elaborating in xcelium
 - `typedef enum` formatting doesn't retain custom data types
 - [Issue 110](https://gitlab.cern.ch/tmrg/tmrg/-/issues/110): localparam reordering with custom types causes undefined error
-- [Issue 113](https://gitlab.cern.ch/tmrg/tmrg/-/issues/112): unsupported empty parameter list
+- [Issue 113](https://gitlab.cern.ch/tmrg/tmrg/-/issues/113): unsupported empty parameter list
 - [Issue 112](https://gitlab.cern.ch/tmrg/tmrg/-/issues/112): real numbers with underscore cause parsing error
+- [Issue 117](https://gitlab.cern.ch/tmrg/tmrg/-/issues/117): tmrg translate directive working properly also outside modules
 
 ### Deprecated
 - [MR 179](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/179): psyco support
