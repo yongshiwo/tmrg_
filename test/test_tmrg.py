@@ -318,9 +318,7 @@ class TestTmrgOnSingleVerilogFile():
             "verilog/label.v",
             "verilog/macros.v",
             "verilog/tmrerr.v",
-            "verilog/empty_parameters.v"
-            "verilog/empty_signals.v"
-            "verilog/empty_parameters_signals.v"
+            "verilog/empty_signals.v",
             "../examples/slice.v",
             "../examples/clockGating01.v",
             "../examples/comb02.v",
@@ -387,6 +385,8 @@ class TestTmrgOnSingleSystemVerilogFile():
             "systemverilog/always_latch_03.sv",
             "systemverilog/always_latch_04.sv",
             "systemverilog/clog2.sv",
+            "systemverilog/empty_parameters.sv",
+            "systemverilog/empty_parameters_signals.sv",
             "systemverilog/for_loops.sv",
             "systemverilog/assignment_operators.sv",
             "systemverilog/case_if_modifiers.sv",
