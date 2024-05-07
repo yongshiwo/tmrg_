@@ -179,8 +179,8 @@ class VerilogParser:
         force      = Keyword("force")
         release    = Keyword("release")
         assign     = Keyword("assign").setResultsName("keyword")
-        unique     = Keyword("unique")
         wire       = Keyword("wire")
+        case_if_modifiers = oneOf("unique unique0 priority")
 
         # Keywords
         directions         = MatchFirst(map(Keyword, "input output inout".split()))
@@ -470,13 +470,13 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         condition=Group("(" + self.expr + ")").setResultsName("condition")
         blockName=identifier.setResultsName("id@blockName")
         self.stmt <<  ( Group( begin  +  ZeroOrMore( self.stmt )  + end ).setName("beginend").setResultsName("beginend") | \
-            Group( if_ + condition + stmtOrNull +  else_ + stmtOrNull ).setName("ifelse").setResultsName("ifelse") | \
-            Group( if_ + condition + stmtOrNull  ).setName("if").setResultsName("if") |\
+            Group( Optional(Group(case_if_modifiers).setResultsName("modifier")) + if_ + condition + Group(stmtOrNull).setResultsName("stmt_true") +  else_ + Group(stmtOrNull).setResultsName("stmt_false") ).setResultsName("ifelse") | \
+            Group( Optional(Group(case_if_modifiers).setResultsName("modifier")) + if_ + condition + Group(stmtOrNull).setResultsName("stmt_true") ).setResultsName("if") |\
             ( \
                 Group(standaloneDelay + self.semi).setResultsName("standaloneDelay") ^\
                 Group( delayOrEventControl + stmtOrNull ).setResultsName("delayStm") \
             ) |\
-            Group( Group(Optional(unique)) + case + Suppress("(") + Group(self.expr) + Suppress(")") +  Group(OneOrMore( caseItem )) + endcase ).setResultsName("case") |\
+            Group( Optional(Group(case_if_modifiers).setResultsName("modifier")) + case + Suppress("(") + Group(self.expr).setResultsName("expr@case") + Suppress(")") +  Group(OneOrMore( caseItem )).setResultsName("case_items") + endcase ).setResultsName("case") |\
             Group( forever + self.stmt ).setResultsName("forever") |\
             Group( repeat + "(" + self.expr + ")" + self.stmt ) |\
             Group( while_ + "(" + self.expr + ")" + self.stmt ) |\

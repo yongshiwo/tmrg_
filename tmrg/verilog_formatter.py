@@ -383,15 +383,17 @@ class VerilogFormatter:
         return oStr
 
     def _format_if(self, tokens, i=""):
-        oStr = ""
-        if len(tokens) == 1:
-            stm = tokens[0]
-        else:
-            stm = tokens
-        cond = stm[1]
-        ifAction = stm[2]
-        oStr += "if %s\n" % self.format(cond)
-        oStr += i+"\t%s" % self.format(ifAction, i+"\t")
+        oStr = (tokens.get("modifier")[0] + " ") if "modifier" in tokens else ""
+        oStr += "if %s\n" % self.format(tokens.get("condition"))
+        oStr += i+"\t%s\n" % self.format(tokens.get("stmt_true")[0], i+"\t")
+        return oStr
+
+    def _format_ifelse(self, tokens, i=""):
+        oStr = (tokens.get("modifier")[0] + " ") if "modifier" in tokens else ""
+        oStr += "if %s\n" % self.format(tokens.get("condition"))
+        oStr += i+"\t%s\n" % self.format(tokens.get("stmt_true")[0], i+"\t")
+        oStr += i+"else\n"
+        oStr += i+"\t%s" % self.format(tokens.get("stmt_false")[0], i+"\t")
         return oStr
 
     def _format_concat(self, tokens, i=""):
@@ -414,13 +416,13 @@ class VerilogFormatter:
         return oStr
 
     def _format_case(self, tokens, i=""):
+        oStr = (tokens.get("modifier")[0] + " ") if "modifier" in tokens else ""
 
-        label = tokens[1]
-        cond = self.format(tokens[2])
-        oStr = "%s%s (%s)\n" % (self.format(tokens[0]), label, cond)
-        for t in tokens[3]:
+        oStr += "case (%s)\n" % (self.format(tokens.get("expr@case")))
+        for t in tokens.get("case_items"):
             oStr += i+"\t"+self.format(t, i+"\t")+"\n"
-        oStr += i+tokens[4]
+        oStr += i + "endcase"
+
         return oStr
 
     def _format_funcCall(self, tokens, i=""):
@@ -429,21 +431,6 @@ class VerilogFormatter:
         for expr in tokens[2]:
             oStr += self.format(expr, i=i)
         oStr += ")"
-        return oStr
-
-    def _format_IfElse(self, tokens, i=""):
-        oStr = ""
-        if len(tokens) == 1:
-            stm = tokens[0]
-        else:
-            stm = tokens
-        cond = stm[1]
-        ifAction = stm[2]
-        elseAction = stm[4]
-        oStr += "if %s\n" % self.format(cond)
-        oStr += i+"\t%s\n" % self.format(ifAction, i+"\t")
-        oStr += i+"else\n"
-        oStr += i+"\t%s" % self.format(elseAction, i+"\t")
         return oStr
 
     def _format_parameterValueAssignment(self, tokens, i=""):
