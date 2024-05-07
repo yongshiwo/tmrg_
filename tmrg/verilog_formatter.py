@@ -544,21 +544,22 @@ class VerilogFormatter:
             oStr += " " + self._format_package_import(header.get("package_import"))[:-1]
 
         if "parameterList" in header:
-            oStr += " #(\n"
             defs = []
             for p in header.get("parameterList"):
                 defs.append("  " + self._format_paramdecl(p, end_with_colon=False))
 
-            oStr += ",\n".join(defs) + "\n)"
+            if defs:
+                oStr += " #(\n" + ",\n".join(defs) + ")"
 
-        sep = ""
         if "ports" in header:
             ports = header.get("ports")
-            oStr += " (\n"
+            defs = []
             for port in ports:
-                oStr += sep+"\t"+self.format(port)
-                sep = ",\n"
-            oStr += "\n)"
+                defs.append("\t"+self.format(port))
+
+            if defs:
+                oStr += " (\n" + ",\n".join(defs) + "\n)"
+
         oStr += ";\n"
 
         moduleBody = tokens[2]
