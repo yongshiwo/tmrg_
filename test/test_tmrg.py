@@ -304,6 +304,7 @@ class TestTmrgOnSingleVerilogFile():
             "verilog/inline_attribute_signal.v",
             "verilog/inline_attribute_case.v",
             "verilog/label.v",
+            "verilog/macros.v",
             "verilog/tmrerr.v",
             "verilog/empty_signals.v",
             "../examples/slice.v",
