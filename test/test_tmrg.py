@@ -368,6 +368,7 @@ class TestTmrgOnSingleSystemVerilogFile():
             "systemverilog/always_comb_03.sv",
             "systemverilog/always_comb_04.sv",
             "systemverilog/always_comb_05.sv",
+            "systemverilog/always_comb_06.sv",
             "systemverilog/always_latch_01.sv",
             "systemverilog/always_latch_02.sv",
             "systemverilog/always_latch_03.sv",
