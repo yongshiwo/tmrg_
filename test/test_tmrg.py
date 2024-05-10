@@ -316,6 +316,7 @@ class TestTmrgOnSingleVerilogFile():
             "verilog/inline_attribute_signal.v",
             "verilog/inline_attribute_case.v",
             "verilog/label.v",
+            "verilog/specify.v",
             "verilog/tmrerr.v",
             "../examples/slice.v",
             "../examples/clockGating01.v",
