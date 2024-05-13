@@ -8,8 +8,11 @@ wire bC;
 wire cA;
 wire cB;
 wire cC;
-assign {cA, bA} = {3{aA}};
-assign {cB, bB} = {3{aB}};
-assign {cC, bC} = {3{aC}};
+wire dA;
+wire dB;
+wire dC;
+assign {dA, cA, bA} = {3{aA}};
+assign {dB, cB, bB} = {3{aB}};
+assign {dC, cC, bC} = {3{aC}};
 endmodule
 

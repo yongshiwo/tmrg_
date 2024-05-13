@@ -1,4 +1,4 @@
 module tb;
-wire a, b, c;
-assign {c, b} = {3 {a}};
+wire a, b, c, d;
+assign {d, c, b} = {3 {a}};
 endmodule
