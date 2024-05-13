@@ -92,16 +92,16 @@ def assert_output_streams(
     assert bool(err) ^ expect_stderr_empty, "stderr_lenght:%d stdout_lenght:%d" % (len(err), len(out)) + err
 
     for string in expect_in_stdout:
-        assert string in out
+        assert string in out, "%s not in stdout" % (string)
 
     for string in expect_in_stderr:
-        assert string in err
+        assert string in err, "%s not in stderr" % (string)
 
     for string in forbid_in_stdout:
-        assert string not in out
+        assert string not in out, "%s in stdout" % (string)
 
     for string in forbid_in_stderr:
-        assert string not in err
+        assert string not in err, "%s not in stderr" % (string)
 
 def file_in_test_dir(file_name):
     return os.path.join(os.path.dirname(__file__), file_name)

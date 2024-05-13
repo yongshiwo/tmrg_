@@ -37,16 +37,22 @@ class TBG(TMR):
         return readFile(vfile).replace("majorityVoter", voterName)
 
     def generate(self):
+        rename_tb = self.options.tbName != "" and len(self.global_namespace.modules)
+
         logging.debug("")
+        tmrerrors = [] # store for formal analysis
         oStr = "`timescale 1 ps / 1 ps\n"
         voterCell = "majorityVoterTB"
         oStr += self.loadVoterDefinition(voterCell)+"\n"
         for module in self.global_namespace.modules:
             clocks = []
             resets = []
-            oStr += "module %s_test;\n" % module
+            if (rename_tb):
+                oStr += "module %s;\n" % self.options.tbName
+            else:
+                oStr += "module %s_test;\n" % module
 
-            oStr += "\n// - - - - - - - - - - - - - - Parameters section  - - - - - - - - - - - - - - \n"
+            oStr += "\n// - - - - - - - - - - - - - - Parameters section  - - - - - - - - - - - - - -\n"
 
             parameters = ""
             psep = "\n    "
@@ -54,7 +60,7 @@ class TBG(TMR):
                 param = self.global_namespace.modules[module].params[k]
                 if param.param_type == 'localparam':
                     continue
-                
+
                 oStr += "  " + str(param)
                 parameters += "%s.%s(%s)" % (psep, k, k)
                 psep = ",\n    "
@@ -62,7 +68,7 @@ class TBG(TMR):
             if len(parameters):
                 parameters = "\n`ifndef NETLIST\n  #("+parameters+"\n  )\n`endif\n "
 
-            oStr += "\n// - - - - - - - - - - - - - - Input/Output section  - - - - - - - - - - - - - \n"
+            oStr += "\n// - - - - - - - - - - - - - - Input/Output section  - - - - - - - - - - - - -\n"
             # initial declaration
             for ioName in sorted(self.global_namespace.modules[module].io):
                 io = self.global_namespace.modules[module].io[ioName]
@@ -103,7 +109,8 @@ class TBG(TMR):
                     for ext in self.EXT:
                         oStr += "  wire %s %s%s %s;\n" % (packed_ranges_str, ioName, ext, unpacked_ranges_str)
                     oStr += "  wire %stmrErr;\n" % (ioName)
-                    
+                    tmrerrors.append("%stmrErr" % (ioName))
+
                     width = ""
                     _len = self.global_namespace.modules[module].io[ioName].voter_size()
 
@@ -122,13 +129,24 @@ class TBG(TMR):
                         oStr += _for + "\n"
                         indent += "  "
 
-                    oStr += indent+"%s %s%s (\n" % (voterCell, width, ioName+"Voter")
-                    oStr += indent+"  .inA(%sA),\n" % (ioName)
-                    oStr += indent+"  .inB(%sB),\n" % (ioName)
-                    oStr += indent+"  .inC(%sC),\n" % (ioName)
-                    oStr += indent+"  .out(%s),\n" % (ioName)
-                    oStr += indent+"  .tmrErr(%stmrErr)\n" % (ioName)
-                    oStr += indent+");\n"
+                    if len(io.unpacked):
+                        for i, unpacked_range in enumerate(io.unpacked):
+                            varname = "gen_%s%d" % (ioName, i)
+                            oStr += indent+"%s %s%s (\n" % (voterCell, width, ioName+"Voter")
+                            oStr += indent+"  .inA(%sA[%s]),\n" % (ioName, varname)
+                            oStr += indent+"  .inB(%sB[%s]),\n" % (ioName, varname)
+                            oStr += indent+"  .inC(%sC[%s]),\n" % (ioName, varname)
+                            oStr += indent+"  .out(%s [%s]),\n" % (ioName, varname)
+                            oStr += indent+"  .tmrErr(%stmrErr)\n" % (ioName)
+                            oStr += indent+");\n"
+                    else:
+                        oStr += indent+"%s %s%s (\n" % (voterCell, width, ioName+"Voter")
+                        oStr += indent+"  .inA(%sA),\n" % (ioName)
+                        oStr += indent+"  .inB(%sB),\n" % (ioName)
+                        oStr += indent+"  .inC(%sC),\n" % (ioName)
+                        oStr += indent+"  .out(%s),\n" % (ioName)
+                        oStr += indent+"  .tmrErr(%stmrErr)\n" % (ioName)
+                        oStr += indent+");\n"
 
                     for i in range(len(io.unpacked)):
                         indent = indent[:-2]
@@ -138,7 +156,7 @@ class TBG(TMR):
                     logging.warning("Unsupported IO type: %s" % io.direction)
 
             # dut tmr instantiation
-            oStr += "  %sTMR%s DUT (\n" % (module, parameters)
+            oStr += "  %sTMR%s %s (\n" % (module, parameters, self.options.dutName)
             sep = "    "
             for ioName in sorted(self.global_namespace.modules[module].io):
                 if self.global_namespace.modules[module].nets[ioName].triplicate:
@@ -151,7 +169,7 @@ class TBG(TMR):
             oStr += "\n  );\n"
             oStr += "`else\n"
             # dut instantiation
-            oStr += "  %s%s DUT (\n" % (module, parameters)
+            oStr += "  %s%s %s (\n" % (module, parameters, self.options.dutName)
             sep = "    "
             for ioName in sorted(self.global_namespace.modules[module].io):
                 oStr += "%s.%s(%s)" % (sep, ioName, ioName)
@@ -159,72 +177,75 @@ class TBG(TMR):
             oStr += "\n  );\n"
             oStr += "`endif\n"
 
-            oStr += "\n// - - - - - - - - - - - - Optional formal SEU injection section - - - - - - - - - - - - - \n"
+            tmrerr = 'tmr_error'
+            oStr += "\n// - - - - - - - - - - - - Optional formal SEU injection section - - - - - - - - - - - - -\n"
+            oStr += "`ifdef FRMSVA\n"
             oStr += "`ifdef TMR\n"
             oStr += "`ifdef NETLIST\n"
-            oStr += "`ifdef FRMSVA\n"
+            for terr in tmrerrors:
+                oStr += "  ASSERT_ERROUT_%s : assert property ( @(posedge Clk) %s == 1'b0);\n" % (terr.upper().replace("TMRERR",""), terr)
             oStr += "`include \"seu_assert.sv\"\n"
             oStr += "`endif\n"
             oStr += "`endif\n"
             oStr += "`endif\n"
-
-            oStr += "\n// - - - - - - - - - - - - Timing annotation section - - - - - - - - - - - - - \n"
-            oStr += """`ifdef SDF
-  initial
-    $sdf_annotate("r2g.sdf", DUT, ,"sdf.log");
-`endif
-"""
-
+            oStr += "\n// - - - - - - - - - - - - Timing annotation section - - - - - - - - - - - - -\n"
+            oStr += "`ifdef SDF\n"
+            oStr += "`ifndef FRMSVA\n"
+            oStr += "  initial\n"
+            oStr += "    $sdf_annotate(\"r2g.sdf\", DUT, ,\"sdf.log\");\n"
+            oStr += "`endif\n"
+            oStr += "`endif\n"
             oStr += "\n// - - - - - - - - - - - - Single Event Effect section - - - - - - - - - - - -\n"
-            oStr += """`ifdef SEE
-
-  reg     SEEEnable=0;          // enables SEE generator
-  reg     SEEActive=0;          // high during any SEE event
-  integer SEEnextTime=0;        // time until the next SEE event
-  integer SEEduration=0;        // duration of the next SEE event
-  integer SEEwireId=0;          // wire to be affected by the next SEE event
-  integer SEEmaxWireId=0;       // number of wires in the design which can be affected by SEE event
-  integer SEEmaxUpaseTime=1000; // 1 ns  (change if you are using different timescale)
-  integer SEEDel=100_000;       // 100 ns (change if you are using different timescale)
-  integer SEECounter=0;         // number of simulated SEE events
-
-  `include "see.v"
-
-  // get number of wires which can be affected by see
-  initial
-    see_max_net (SEEmaxWireId);
-
-
-  always
-    begin
-      if (SEEEnable)
-        begin
-          // randomize time, duration, and wire of the next SEE
-          SEEnextTime = #(SEEDel/2) {$random} % SEEDel;
-          SEEduration = {$random} % (SEEmaxUpaseTime-1) + 1;  // SEE time is from 1 - MAX_UPSET_TIME ns
-          SEEwireId   = {$random} % SEEmaxWireId;
-
-          // wait for SEE
-          #(SEEnextTime);
-
-          // SEE happens here! Toggle the selected wire.
-          SEECounter=SEECounter+1;
-          SEEActive=1;
-          see_force_net(SEEwireId);
-          see_display_net(SEEwireId); // probably you want to comment this line ?
-          #(SEEduration);
-          see_release_net(SEEwireId);
-          SEEActive=0;
-        end
-      else
-        #10;
-    end
-
-`endif
-"""
+            oStr += "`ifdef SEE\n"
+            oStr += "`ifndef FRMSVA\n"
+            oStr += "  reg     SEEEnable=0;          // enables SEE generator\n"
+            oStr += "  reg     SEEActive=0;          // high during any SEE event\n"
+            oStr += "  integer SEEnextTime=0;        // time until the next SEE event\n"
+            oStr += "  integer SEEduration=0;        // duration of the next SEE event\n"
+            oStr += "  integer SEEwireId=0;          // wire to be affected by the next SEE event\n"
+            oStr += "  integer SEEmaxWireId=0;       // number of wires in the design which can be affected by SEE event\n"
+            oStr += "  integer SEEmaxUpaseTime=1000; // 1 ns  (change if you are using different timescale)\n"
+            oStr += "  integer SEEDel=100_000;       // 100 ns (change if you are using different timescale)\n"
+            oStr += "  integer SEECounter=0;         // number of simulated SEE events\n"
+            oStr += "\n"
+            oStr += "  `include \"see.v\"\n"
+            oStr += "\n"
+            oStr += "  // get number of wires which can be affected by see\n"
+            oStr += "  initial\n"
+            oStr += "    see_max_net (SEEmaxWireId);\n"
+            oStr += "\n"
+            oStr += "\n"
+            oStr += "  always\n"
+            oStr += "    begin\n"
+            oStr += "      if (SEEEnable)\n"
+            oStr += "        begin\n"
+            oStr += "          // randomize time, duration, and wire of the next SEE\n"
+            oStr += "          SEEnextTime = #(SEEDel/2) {$random} % SEEDel;\n"
+            oStr += "          SEEduration = {$random} % (SEEmaxUpaseTime-1) + 1;  // SEE time is from 1 - MAX_UPSET_TIME ns\n"
+            oStr += "          SEEwireId   = {$random} % SEEmaxWireId;\n"
+            oStr += "\n"
+            oStr += "          // wait for SEE\n"
+            oStr += "          #(SEEnextTime);\n"
+            oStr += "\n"
+            oStr += "          // SEE happens here! Toggle the selected wire.\n"
+            oStr += "          SEECounter=SEECounter+1;\n"
+            oStr += "          SEEActive=1;\n"
+            oStr += "          see_force_net(SEEwireId);\n"
+            oStr += "          see_display_net(SEEwireId); // probably you want to comment this line ?\n"
+            oStr += "          #(SEEduration);\n"
+            oStr += "          see_release_net(SEEwireId);\n"
+            oStr += "          SEEActive=0;\n"
+            oStr += "        end\n"
+            oStr += "      else\n"
+            oStr += "        #10;\n"
+            oStr += "    end\n"
+            oStr += "\n"
+            oStr += "`endif\n"
+            oStr += "`endif\n"
 
             # initial
             oStr += "\n// - - - - - - - - - - - - - Actual testbench section  - - - - - - - - - - - -\n"
+            oStr += "`ifndef FRMSVA\n"
             oStr += "  initial\n"
             oStr += "    begin\n"
             resetsRelease = ""
@@ -270,6 +291,7 @@ class TBG(TMR):
                 oStr += "        end\n"
                 oStr += "    end\n"
 
+            oStr += "`endif\n"
             oStr += "endmodule\n"
         if self.options.outputFname != "":
             logging.info("Writing testbench to %s" % self.options.outputFname)
@@ -302,6 +324,10 @@ def main():
                       action="append", default=[], help="Include directories")
     parser.add_option("",   "--top-module",        dest="top_module",
                       action="store", default="",  help="Specify top module name")
+    parser.add_option("",   "--tb-name",           dest="tbName", default="",
+                      help="Testbench name. If not provided the the name will be <module>_test")
+    parser.add_option("",   "--dut-name",          dest="dutName", default="DUT", help="DUT name in the testbench")
+
 
     logFormatter = logging.Formatter('[%(levelname)-7s] %(message)s')
     rootLogger = logging.getLogger()

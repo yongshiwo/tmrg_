@@ -1828,9 +1828,12 @@ class VerilogElaborator():
                         logging.warning("Unknown module instantiation! In module '%s', instance name '%s' instance type '%s'." % (
                             module, instName, instance))
                     else:
-                        logging.error("Unknown module instantiation! In module '%s', instance name '%s' instance type '%s'." % (
-                            module, instName, instance))
-                        elaborationError = True
+                        msg = "Unknown module instantiation! In module '%s', instance name '%s' instance type '%s'." % (module, instName, instance)
+                        if allowMissingModules:
+                            logging.info(msg)
+                        else:
+                            logging.error(msg)
+                            elaborationError = True
 
         tops = 0
         self.topFile = ""

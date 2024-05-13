@@ -59,7 +59,9 @@ A [template](#[template]) is available at the end with the different sections.
 - custom types become a ParseResults group everywhere and are treated as such during elaboration and formatting
 - introduced `get_data_type` method in `Signal` class
 - type-related functions are now methods of the `Type` class
-- caching during the triplication phase help reduce runtime and warnings (if any) 
+- caching during the triplication phase help reduce runtime and warnings (if any)
+- [Issue 73](https://gitlab.cern.ch/tmrg/tmrg/-/issues/73): improved usability for formal fault injections by providing dut and tb name
+- [Issue 74](https://gitlab.cern.ch/tmrg/tmrg/-/issues/74): improved usability for formal fault injections by wrapping blocks of code in ifdef
 
 ### Fixed
 - [Issue 6](https://gitlab.cern.ch/tmrg/tmrg/-/issues/6): Reg with initial value is not supported
@@ -83,6 +85,7 @@ A [template](#[template]) is available at the end with the different sections.
 - [Issue 111](https://gitlab.cern.ch/tmrg/tmrg/-/issues/111): enum in FSM state produces warnings when elaborating in xcelium
 - `typedef enum` formatting doesn't retain custom data types
 - [Issue 110](https://gitlab.cern.ch/tmrg/tmrg/-/issues/110): localparam reordering with custom types causes undefined error
+- tbg no longer log error messages if only top-level module is provided as input
 
 ### Deprecated
 - [MR 179](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/179): psyco support
