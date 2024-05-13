@@ -484,7 +484,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                 Group(standaloneDelay + self.semi).setResultsName("standaloneDelay") ^\
                 Group( delayOrEventControl + stmtOrNull ).setResultsName("delayStm") \
             ) |\
-            Group( Optional(Group(case_if_modifiers).setResultsName("modifier")) + case + Suppress("(") + Group(self.expr).setResultsName("expr@case") + Suppress(")") +  Group(OneOrMore( caseItem )).setResultsName("case_items") + endcase ).setResultsName("case") |\
+            Group( Optional(Group(case_if_modifiers).setResultsName("modifier")) + Group(case).setResultsName("case_flavour") + Suppress("(") + Group(self.expr).setResultsName("expr@case") + Suppress(")") +  Group(OneOrMore( caseItem )).setResultsName("case_items") + endcase ).setResultsName("case") |\
             Group( forever + self.stmt ).setResultsName("forever") |\
             Group( repeat + "(" + self.expr + ")" + self.stmt ) |\
             Group( while_ + "(" + self.expr + ")" + self.stmt ) |\

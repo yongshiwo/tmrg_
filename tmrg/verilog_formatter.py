@@ -423,7 +423,7 @@ class VerilogFormatter:
     def _format_case(self, tokens, i=""):
         oStr = (tokens.get("modifier")[0] + " ") if "modifier" in tokens else ""
 
-        oStr += "case (%s)\n" % (self.format(tokens.get("expr@case")))
+        oStr += "%s (%s)\n" % (tokens.get("case_flavour")[0], self.format(tokens.get("expr@case")))
         for t in tokens.get("case_items"):
             oStr += i+"\t"+self.format(t, i+"\t")+"\n"
         oStr += i + "endcase"
