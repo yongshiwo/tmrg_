@@ -47,25 +47,12 @@ def test_tmrg_warning_delay_reference(tmrg, capfd):
     assert not tmrg([file_in_test_dir("verilog/delay.v")])
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Variable del is in a delay expression. Marking it as do_not_triplicate.", "Variable del1 is in a delay expression. Marking it as do_not_triplicate."])
 
-class TestTmrgWarningLHSContactOnSingleVerilogFile():
-    @pytest.mark.parametrize(
-        'verilog_file',[
-            "verilog/leftSideConcatenation.v",
-            "verilog/leftSideConcatenationAssign.v",
-        ]
-    )
-    def test_tmrg_warning_left_hand_side_concatenation_on_file(self, tmrg, capfd, verilog_file):
-        syntax_check(file_in_test_dir(verilog_file), cmds=["iverilog","verible-verilog-syntax"])
-        assert not tmrg([file_in_test_dir(verilog_file)])
-        assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Unsupported syntax : concat on left hand side of the assignment.", "Output may be incorrect."])
-
-def test_tmrg_warning_unknown_type(tmrg, capfd):
-    assert not tmrg([file_in_test_dir("systemverilog/enums_02.sv")])
+def test_tmrg_warning_left_hand_side_concatenation_on_file(tmrg, capfd):
+    assert not tmrg([file_in_test_dir("systemverilog/concat_fail.sv")])
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
-        "Referencing type `cane_t`, which has not been declared in `module b`'s namespace. Available types: `state1_t, state3_t`.",
-        "Unable to evaluate the size of type `cane_t`. Using the `$size` system task.",
-        "Referencing type `state2_t`, which has not been declared in `module b`'s namespace. Available types: `state1_t, state3_t`.",
-        "Unable to evaluate the size of type `state2_t`. Using the `$size` system task.",
+        "Block contains both type of elements (should and should not be triplicated!) in one expression.",
+        "This request will not be properly processed!",
+        "Elements: a b",
     ])
 
 def test_tmrg_warning_typedef_local(tmrg, capfd):
@@ -199,6 +186,7 @@ class TestTmrgOnSingleVerilogFileVsGolden():
     @pytest.mark.parametrize(
         'verilog_file', [
             "verilog/tmrerr.v",
+            "verilog/translate_outside.v",
         ]
     )
 
@@ -316,7 +304,9 @@ class TestTmrgOnSingleVerilogFile():
             "verilog/inline_attribute_signal.v",
             "verilog/inline_attribute_case.v",
             "verilog/label.v",
+            "verilog/macros.v",
             "verilog/tmrerr.v",
+            "verilog/empty_signals.v",
             "../examples/slice.v",
             "../examples/clockGating01.v",
             "../examples/comb02.v",
@@ -382,8 +372,12 @@ class TestTmrgOnSingleSystemVerilogFile():
             "systemverilog/always_latch_02.sv",
             "systemverilog/always_latch_03.sv",
             "systemverilog/always_latch_04.sv",
+            "systemverilog/clog2.sv",
+            "systemverilog/empty_parameters.sv",
+            "systemverilog/empty_parameters_signals.sv",
             "systemverilog/for_loops.sv",
             "systemverilog/assignment_operators.sv",
+            "systemverilog/case_if_modifiers.sv",
             "systemverilog/forloop_generate01.sv",
             "systemverilog/forloop_generate02.sv",
             "systemverilog/function_automatic.sv",
@@ -434,7 +428,10 @@ class TestTmrgOnSingleSystemVerilogFile():
             "systemverilog/label1.sv",
             "systemverilog/label2.sv",
             "systemverilog/tmrerr.sv",
-            "asicworld/systemverilog/return_value_function.sv"
+            "systemverilog/real_underscore.sv",
+            "systemverilog/streaming.sv",
+            "systemverilog/priority_case.sv",
+            "asicworld/systemverilog/return_value_function.sv",
         ]
     )
 
@@ -504,6 +501,14 @@ class TestTmrgOnSingleSystemverilogFileVsGolden():
             "systemverilog/always_comb_import_for.sv",
             "systemverilog/always_ff_import_for_01.sv",
             "systemverilog/array_struct_assign_pattern.sv",
+            "systemverilog/casexz_modifiers.sv",
+            "systemverilog/concat.sv",
+            "systemverilog/concat2.sv",
+            "systemverilog/concat3.sv",
+            "systemverilog/concat4.sv",
+            "systemverilog/concat5.sv",
+            "systemverilog/concat6.sv",
+            "systemverilog/concat7.sv",
             "systemverilog/package_import_hdr.sv",
             "systemverilog/package_complete.sv",
             "systemverilog/package_compdirective.sv",

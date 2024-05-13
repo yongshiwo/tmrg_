@@ -383,16 +383,23 @@ class VerilogFormatter:
         return oStr
 
     def _format_if(self, tokens, i=""):
-        oStr = ""
-        if len(tokens) == 1:
-            stm = tokens[0]
-        else:
-            stm = tokens
-        cond = stm[1]
-        ifAction = stm[2]
-        oStr += "if %s\n" % self.format(cond)
-        oStr += i+"\t%s" % self.format(ifAction, i+"\t")
+        oStr = (tokens.get("modifier")[0] + " ") if "modifier" in tokens else ""
+        oStr += "if %s\n" % self.format(tokens.get("condition"))
+        oStr += i+"\t%s\n" % self.format(tokens.get("stmt_true")[0], i+"\t")
         return oStr
+
+    def _format_ifelse(self, tokens, i=""):
+        oStr = (tokens.get("modifier")[0] + " ") if "modifier" in tokens else ""
+        oStr += "if %s\n" % self.format(tokens.get("condition"))
+        oStr += i+"\t%s\n" % self.format(tokens.get("stmt_true")[0], i+"\t")
+        oStr += i+"else\n"
+        oStr += i+"\t%s" % self.format(tokens.get("stmt_false")[0], i+"\t")
+        return oStr
+
+    def _format_streaming_expression(self, tokens, i=""):
+        slice_size = self.format(tokens.get("slice_size")[0]) if "slice_size" in tokens else ""
+        concat = self._format_concat(tokens.get("streaming_concat")[0])
+        return "{" + tokens.get("streaming_op")[0] + slice_size + " " + concat + "}"
 
     def _format_concat(self, tokens, i=""):
         elements = []
@@ -414,13 +421,13 @@ class VerilogFormatter:
         return oStr
 
     def _format_case(self, tokens, i=""):
+        oStr = (tokens.get("modifier")[0] + " ") if "modifier" in tokens else ""
 
-        label = tokens[1]
-        cond = self.format(tokens[2])
-        oStr = "%s%s (%s)\n" % (self.format(tokens[0]), label, cond)
-        for t in tokens[3]:
+        oStr += "%s (%s)\n" % (tokens.get("case_flavour")[0], self.format(tokens.get("expr@case")))
+        for t in tokens.get("case_items"):
             oStr += i+"\t"+self.format(t, i+"\t")+"\n"
-        oStr += i+tokens[4]
+        oStr += i + "endcase"
+
         return oStr
 
     def _format_funcCall(self, tokens, i=""):
@@ -429,21 +436,6 @@ class VerilogFormatter:
         for expr in tokens[2]:
             oStr += self.format(expr, i=i)
         oStr += ")"
-        return oStr
-
-    def _format_IfElse(self, tokens, i=""):
-        oStr = ""
-        if len(tokens) == 1:
-            stm = tokens[0]
-        else:
-            stm = tokens
-        cond = stm[1]
-        ifAction = stm[2]
-        elseAction = stm[4]
-        oStr += "if %s\n" % self.format(cond)
-        oStr += i+"\t%s\n" % self.format(ifAction, i+"\t")
-        oStr += i+"else\n"
-        oStr += i+"\t%s" % self.format(elseAction, i+"\t")
         return oStr
 
     def _format_parameterValueAssignment(self, tokens, i=""):
@@ -544,21 +536,22 @@ class VerilogFormatter:
             oStr += " " + self._format_package_import(header.get("package_import"))[:-1]
 
         if "parameterList" in header:
-            oStr += " #(\n"
             defs = []
             for p in header.get("parameterList"):
                 defs.append("  " + self._format_paramdecl(p, end_with_colon=False))
 
-            oStr += ",\n".join(defs) + "\n)"
+            if defs:
+                oStr += " #(\n" + ",\n".join(defs) + ")"
 
-        sep = ""
         if "ports" in header:
             ports = header.get("ports")
-            oStr += " (\n"
+            defs = []
             for port in ports:
-                oStr += sep+"\t"+self.format(port)
-                sep = ",\n"
-            oStr += "\n)"
+                defs.append("\t"+self.format(port))
+
+            if defs:
+                oStr += " (\n" + ",\n".join(defs) + "\n)"
+
         oStr += ";\n"
 
         moduleBody = tokens[2]

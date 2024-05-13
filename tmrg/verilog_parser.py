@@ -179,8 +179,8 @@ class VerilogParser:
         force      = Keyword("force")
         release    = Keyword("release")
         assign     = Keyword("assign").setResultsName("keyword")
-        unique     = Keyword("unique")
         wire       = Keyword("wire")
+        case_if_modifiers = oneOf("unique unique0 priority")
 
         # Keywords
         directions         = MatchFirst(map(Keyword, "input output inout".split()))
@@ -216,14 +216,15 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         identifier2 = Regex(r"\\\S+").setParseAction(lambda t:t[0][1:]).setName("escapedIdent")
         identifier = ~(directions | self.data_types | self.net_types) + (identifier1 | identifier2)
         identifier_unsafe = identifier1 | identifier2
+        literal_macro = Regex( r"`["+identLead+"]["+identBody+"]*")
 
         hexnums = nums + "abcdefABCDEF" + "_?"
         base = Regex("[bBoOdDhH]{0,1}").setName("base")
         signed = Regex("'[sS]?").setName("signed")
-        basedNumber = Combine( Optional( Word(nums + "_") ) + signed + base + Word(hexnums+"xXzZ"),
+        basedNumber = Combine( Optional( Word(nums + "_") | literal_macro ) + signed + base + Word(hexnums+"xXzZ"),
                                joinString="", adjacent=False ).setResultsName("basedNumber")
         number = ( basedNumber | \
-                   Regex(r"[+-]?[0-9]+(\.[0-9_]*)?([0-9_]*)?([Ee][+-]?[0-9_]+)?") \
+                   Regex(r"[+-]?([0-9][0-9_]?)+(\.[0-9_]*)?([0-9_]*)?([Ee][+-]?[0-9_]+)?") \
                   ).setName("numeric")
 
         # Time
@@ -255,6 +256,13 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         ).setResultsName("concat")
 
         multiConcat = Group("{" + self.expr + concat + "}").setName("multiConcat")
+
+        streaming = Group("{" +
+            Group(oneOf("<< >>")).setResultsName("streaming_op") +
+            Optional(Group(number | identifier).setResultsName("slice_size")) +
+            Group(concat).setResultsName("streaming_concat") +
+            "}").setResultsName("streaming_expression")
+
         funcCall = Group(identifier + "(" + Group(Optional( Group(delimitedList( Group(self.expr) )) )) + ")").setResultsName("funcCall")
 
         mintypmaxExpr = Group( self.expr + ":" + self.expr + ":" + self.expr ).setName("mintypmax")
@@ -263,6 +271,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                     ( "(" + Group(self.expr) + ")" ).setName("nestedExpr") |
                     multiConcat |
                     concat |
+                    streaming |
                     dblQuotedString |
                     funcCall |
                     regReference
@@ -470,13 +479,13 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         condition=Group("(" + self.expr + ")").setResultsName("condition")
         blockName=identifier.setResultsName("id@blockName")
         self.stmt <<  ( Group( begin  +  ZeroOrMore( self.stmt )  + end ).setName("beginend").setResultsName("beginend") | \
-            Group( if_ + condition + stmtOrNull +  else_ + stmtOrNull ).setName("ifelse").setResultsName("ifelse") | \
-            Group( if_ + condition + stmtOrNull  ).setName("if").setResultsName("if") |\
+            Group( Optional(Group(case_if_modifiers).setResultsName("modifier")) + if_ + condition + Group(stmtOrNull).setResultsName("stmt_true") +  else_ + Group(stmtOrNull).setResultsName("stmt_false") ).setResultsName("ifelse") | \
+            Group( Optional(Group(case_if_modifiers).setResultsName("modifier")) + if_ + condition + Group(stmtOrNull).setResultsName("stmt_true") ).setResultsName("if") |\
             ( \
                 Group(standaloneDelay + self.semi).setResultsName("standaloneDelay") ^\
                 Group( delayOrEventControl + stmtOrNull ).setResultsName("delayStm") \
             ) |\
-            Group( Group(Optional(unique)) + case + Suppress("(") + Group(self.expr) + Suppress(")") +  Group(OneOrMore( caseItem )) + endcase ).setResultsName("case") |\
+            Group( Optional(Group(case_if_modifiers).setResultsName("modifier")) + Group(case).setResultsName("case_flavour") + Suppress("(") + Group(self.expr).setResultsName("expr@case") + Suppress(")") +  Group(OneOrMore( caseItem )).setResultsName("case_items") + endcase ).setResultsName("case") |\
             Group( forever + self.stmt ).setResultsName("forever") |\
             Group( repeat + "(" + self.expr + ")" + self.stmt ) |\
             Group( while_ + "(" + self.expr + ")" + self.stmt ) |\
@@ -928,12 +937,12 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Optional(
                 Suppress("#") +
                 Suppress("(") +
-                Group(delimitedList(
+                Group(Optional(delimitedList(
                     Group(
                         Optional(Group(Keyword("parameter") | Keyword("localparam")).setResultsName("param_type")) +
                         (standard_typed_parameter_declaration | custom_typed_parameter_declaration)
                     )
-                )).setResultsName("parameterList") +
+                ))).setResultsName("parameterList") +
                 Suppress(")")
             ) +
             Optional(
@@ -1074,9 +1083,8 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                 if parse[0][0].lower()=="off" : translate=False
                 else: translate=True
             except:
-                pass
-            if translate:
-                preParsedStrngNew+=line+"\n"
+                if translate:
+                    preParsedStrngNew+=line+"\n"
         self.verilog=preParsedStrngNew
         try:
             self.tokens = self.verilogbnf.parseString(preParsedStrngNew)

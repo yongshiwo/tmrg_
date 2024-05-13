@@ -16,6 +16,7 @@ If it closes an issue, please indicate by writing `Close #<ISSUE_NUMBER>` which 
 - [ ] If this MR has a dependency on another MR, specify the order in which the MRs should be merged
 - [ ] If the MR is done, please mark it as such by using the ~"Done - awaits merge" label, else mark it as "Draft: " by adding the prefix to the title
 - [ ] Designate a reviewer for this MR once done
+- [ ] Update the supported features and limitations [here](https://gitlab.cern.ch/tmrg/tmrg/-/blob/master/doc/source/triplication.rst)
 
 ### Reviewer check-list
 

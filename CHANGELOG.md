@@ -41,6 +41,10 @@ A [template](#[template]) is available at the end with the different sections.
 - Module declarations can have both parameter and localparams
 - Sizes of builtin types are hardcoded and are available for voter size calculation
 - Test cases for [Issue 110](https://gitlab.cern.ch/tmrg/tmrg/-/issues/110)
+- [Issue 115](https://gitlab.cern.ch/tmrg/tmrg/-/issues/115): support for streaming expressions
+- [Issue 118](https://gitlab.cern.ch/tmrg/tmrg/-/issues/118): Adding support for case/if modifiers (priority, unique, unique0)
+- [Issue 119](https://gitlab.cern.ch/tmrg/tmrg/-/issues/119): adding support for macros in size specification for literal numbers
+- Added support for concatenation at the LHS of assignments and relative test cases
 
 ### Changed
 - Rely on `pyparsing` dependency
@@ -86,6 +90,9 @@ A [template](#[template]) is available at the end with the different sections.
 - `typedef enum` formatting doesn't retain custom data types
 - [Issue 110](https://gitlab.cern.ch/tmrg/tmrg/-/issues/110): localparam reordering with custom types causes undefined error
 - tbg no longer log error messages if only top-level module is provided as input
+- [Issue 112](https://gitlab.cern.ch/tmrg/tmrg/-/issues/112): real numbers with underscore cause parsing error
+- [Issue 113](https://gitlab.cern.ch/tmrg/tmrg/-/issues/113): unsupported empty parameter list
+- [Issue 117](https://gitlab.cern.ch/tmrg/tmrg/-/issues/117): tmrg translate directive working properly also outside modules
 
 ### Deprecated
 - [MR 179](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/179): psyco support
