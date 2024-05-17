@@ -307,6 +307,7 @@ class TestTmrgOnSingleVerilogFile():
             "verilog/macros.v",
             "verilog/tmrerr.v",
             "verilog/empty_signals.v",
+            "verilog/synopsis_pragma.v",
             "../examples/slice.v",
             "../examples/clockGating01.v",
             "../examples/comb02.v",
