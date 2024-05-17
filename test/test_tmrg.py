@@ -187,6 +187,9 @@ class TestTmrgOnSingleVerilogFileVsGolden():
         'verilog_file', [
             "verilog/tmrerr.v",
             "verilog/translate_outside.v",
+            "verilog/ia.v",
+            "verilog/ib.v",
+            "verilog/ic.v",
         ]
     )
 
