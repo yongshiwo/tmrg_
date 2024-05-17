@@ -199,9 +199,9 @@ class PrettyTable(object):
         self._attributes = kwargs["attributes"] or {}
    
     def _unicode(self, value):
-        if not isinstance(value, basestring):
+        if not isinstance(value, basestring): # pylint: disable=possibly-used-before-assignment
             value = str(value)
-        if not isinstance(value, unicode):
+        if not isinstance(value, unicode): # pylint: disable=possibly-used-before-assignment
             value = unicode(value, self.encoding, "strict")
         return value
 
@@ -431,6 +431,7 @@ class PrettyTable(object):
     def field_names(self, val):
         val = [self._unicode(x) for x in val]
         self._validate_option("field_names", val)
+        old_names = None
         if self._field_names:
             old_names = self._field_names[:]
         self._field_names = val
