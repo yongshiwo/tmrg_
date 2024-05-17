@@ -93,6 +93,7 @@ A [template](#[template]) is available at the end with the different sections.
 - [Issue 112](https://gitlab.cern.ch/tmrg/tmrg/-/issues/112): real numbers with underscore cause parsing error
 - [Issue 113](https://gitlab.cern.ch/tmrg/tmrg/-/issues/113): unsupported empty parameter list
 - [Issue 117](https://gitlab.cern.ch/tmrg/tmrg/-/issues/117): tmrg translate directive working properly also outside modules
+- [Issue 128](https://gitlab.cern.ch/tmrg/tmrg/-/issues/128): pylint possibly-used-before-assignment warnings
 
 ### Deprecated
 - [MR 179](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/179): psyco support
