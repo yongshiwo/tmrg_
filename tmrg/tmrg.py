@@ -1046,6 +1046,7 @@ class TMR(VerilogElaborator):
             for moduleItem in slice[2]:
                 ids = self.getLeftRightHandSide(moduleItem)
                 vote = False
+                voteNet = ""
                 if moduleItem.getName() == "moduleInstantiation":
                     modName = moduleItem.get("moduleName")[0]
                     if not "dnt" in self.global_namespace.modules[modName].constraints or not self.global_namespace.modules[modName].constraints["dnt"]:
