@@ -63,12 +63,12 @@ class SEE(VerilogElaborator):
                                 raise ErrorMessage("SEEG doesn't support parameters in ports.")
             else:
                 # in other case we loop over hierarchy
-                for instId in self.global_namespace.modules[module].instances:
-                    inst = self.global_namespace.modules[module].instances[instId].module_name
+                for instId, inst in self.global_namespace.modules[module].instances:
+                    inst_module = inst.module_name
                     if ("[" in instId) or ("-" in instId):
                         instId = "\\"+instId+" "
-                    if inst in self.global_namespace.modules:
-                        res += outputSetNets(inst, prefix=prefix+instId+".")
+                    if inst_module in self.global_namespace.modules:
+                        res += outputSetNets(inst_module, prefix=prefix+instId+".")
             return res
 
         def outputSeuNets(module, prefix=""):
@@ -81,12 +81,12 @@ class SEE(VerilogElaborator):
                     res.append(prefix+self.global_namespace.modules[module].constraints["seu_reset"])
             else:
                 # in other case we loop over hierarchy
-                for instId in self.global_namespace.modules[module].instances:
-                    inst = self.global_namespace.modules[module].instances[instId].module_name
+                for instId, inst in self.global_namespace.modules[module].instances:
+                    inst_module = inst.module_name
                     if ("[" in instId) or ("-" in instId):
                         instId = "\\"+instId+" "
-                    if inst in self.global_namespace.modules:
-                        res += outputSeuNets(inst, prefix=prefix+instId+".")
+                    if inst_module in self.global_namespace.modules:
+                        res += outputSeuNets(inst_module, prefix=prefix+instId+".")
             return res
 
         setNets = outputSetNets(self.topModule, "DUT.")

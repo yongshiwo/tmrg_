@@ -690,7 +690,7 @@ class Module(Namespace):
         self.is_lib  = False
 
         self.packages = {}
-        self.instances = {}
+        self.instances = []
         self.nets = {}
 
         self.io = {}
@@ -830,7 +830,7 @@ class VerilogElaborator():
                         elif self._is_enum_element(fullname):
                             logging.debug("%s is an enumeration element. Leaving it untouched." % fullname)
 
-                        elif netname in self.current_namespace.instances:
+                        elif netname in [name for (name, _) in self.current_namespace.instances]:
                             logging.debug("%s is an instance name. Assuming %s is a hierarchical reference. Leaving it untouched." % (netname, fullname))
 
                         else:
@@ -1128,7 +1128,7 @@ class VerilogElaborator():
             i = Instance()
             i.module_name = identifier
             i.packed = _range
-            self.current_namespace.instances[inst] = i
+            self.current_namespace.instances.append( (inst, i) )
 
     def __check_reg_reference(self, tokens):
         # Check for errors
@@ -1552,9 +1552,7 @@ class VerilogElaborator():
             tab.min_width["tmr"] = 10
             tab.align[dname] = "l"  # Left align city names
 
-            for k in d:
-                item = d[k]
-
+            for (k, item) in d:
                 packed_ranges = "N/A"
                 unpacked_ranges = "N/A"
                 type = "N/A"
@@ -1579,10 +1577,10 @@ class VerilogElaborator():
         logging.info("Constraints:")
         for k in module.constraints:
             logging.info("    %s: %s" % (k, module.constraints[k]))
-        printDict(module.nets,    "Nets")
+        printDict(list(zip(module.nets.keys(), module.nets)),    "Nets")
         printDict(module.instances, "Instantiations")
         if module.params:
-            printDict(module.params, "Params")
+            printDict(list(zip(module.params.keys(), module.params)), "Params")
 
     def parse(self):
         """ Parse files
@@ -1823,16 +1821,15 @@ class VerilogElaborator():
         logging.info("Checking the design hierarchy")
         elaborationError = False
         for module in self.global_namespace.modules:
-            for instName in self.global_namespace.modules[module].instances:
-                instance = self.global_namespace.modules[module].instances[instName].module_name
-                if instance in self.global_namespace.modules:
-                    self.global_namespace.modules[instance].instantiated += 1
+            for (instName, instance) in self.global_namespace.modules[module].instances:
+                if instance.module_name in self.global_namespace.modules:
+                    self.global_namespace.modules[instance.module_name].instantiated += 1
                 else:
                     if "dnt" in self.global_namespace.modules[module].constraints and self.global_namespace.modules[module].constraints["dnt"]:
-                        logging.warning("Unknown module instantiation! In module '%s', instance name '%s' instance type '%s'." % (
-                            module, instName, instance))
+                        logging.warning("Unknown module instantiation! In module '%s', instance.module_name name '%s' instance.module_name type '%s'." % (
+                            module, instName, instance.module_name))
                     else:
-                        msg = "Unknown module instantiation! In module '%s', instance name '%s' instance type '%s'." % (module, instName, instance)
+                        msg = "Unknown module instantiation! In module '%s', instance name '%s' instance type '%s'." % (module, instName, instance.module_name)
                         if allowMissingModules:
                             logging.info(msg)
                         else:
@@ -1880,17 +1877,16 @@ class VerilogElaborator():
     def _printHierarchy(self, topModule):
         def _printH(module, i="", done=[]):
             i += "  |"
-            for instName in self.global_namespace.modules[module].instances:
-                inst = self.global_namespace.modules[module].instances[instName].module_name
-                if inst in self.global_namespace.modules:
-                    logging.info(i+"- "+instName+":"+inst)
+            for instName, inst in self.global_namespace.modules[module].instances:
+                if inst.module_name in self.global_namespace.modules:
+                    logging.info(i+"- "+instName+":"+inst.module_name)
                     if id(inst) in done:
                         continue
                     else:
                         done.append(id(inst))
-                        _printH(inst, i, done)
+                        _printH(inst.module_name, i, done)
                 else:
-                    logging.info(i+"- [!] "+instName+":"+inst)
+                    logging.info(i+"- [!] "+instName+":"+inst.module_name)
 
         logging.info("[%s]" % topModule)
         done = []
@@ -1910,16 +1906,19 @@ class VerilogElaborator():
             self.moduleSummary(self.global_namespace.modules[module])
 
     def getAllInstances(self, module, prefix=""):
-        res = []
         # we want store instances from the bottom of the hierarhy
         if len(self.global_namespace.modules[module].instances) == 0:
-            res.append((prefix, module))
-        else:
-            # in other case we loop over hierarchy
-            for instId in self.global_namespace.modules[module].instances:
-                inst = self.global_namespace.modules[module].instances[instId].module_name
-                if "[" in instId:
-                    instId = "\\"+instId+" "
-                if inst in self.global_namespace.modules:
-                    res += self.getAllInstances(inst, prefix=prefix+"/"+instId)
+            return [(prefix, module)]
+
+        res = []
+        # in other case we loop over hierarchy
+        for (instId, inst) in self.global_namespace.modules[module].instances:
+            inst_module = inst.module_name
+
+            if "[" in instId:
+                instId = "\\"+instId+" "
+
+            if inst_module in self.global_namespace.modules:
+                res += self.getAllInstances(inst_module, prefix=prefix+"/"+instId)
+
         return res
