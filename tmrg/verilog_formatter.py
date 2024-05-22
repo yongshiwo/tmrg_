@@ -152,7 +152,7 @@ class VerilogFormatter:
             for r in port.get("unpacked_ranges"):
                 unpacked += " " + self.format(r)
 
-            oStr += i + "%s%s%s%s;\n" % (atributes, label, port.get("name")[0], unpacked)
+            oStr += "%s%s%s%s;\n" % (atributes, label, port.get("name")[0], unpacked)
         return oStr
 
     def _format_netdeclwassign(self, tokens, i="", ending=";\n"):
@@ -181,7 +181,7 @@ class VerilogFormatter:
 
         for assignment in tokens.get("assignments"):
             assignment_str = self._format_assignment(assignment)
-            oStr += "%s%s%s%s%s" % (i, atributes, label, assignment_str, ending)
+            oStr += "%s%s%s%s" % (atributes, label, assignment_str, ending)
         return oStr
 
     def _format_realDecl(self, tokens, i=""):
