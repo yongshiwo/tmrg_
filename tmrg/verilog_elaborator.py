@@ -432,6 +432,7 @@ class Signal:
         self.modifiers = None
         self.dont_touch = False
         self.triplicate = None
+        self.namespace_is_module = True
         self.direction = ""
         self.__voter_size = None
 
@@ -718,6 +719,13 @@ class Module(Namespace):
             else:
                 raise ErrorMessage("Module %s tried to import non-existent item %s from package %s." % (self.name, item_name, pkg.name))
 
+class SignalNamespace(Namespace):
+    __slots__ = 'nets'
+
+    def __init__(self):
+        Namespace.__init__(self)
+
+        self.nets = {}
 class ErrorMessage(BaseException):
     def __init__(self, s):
         BaseException.__init__(self, s)
@@ -1094,21 +1102,27 @@ class VerilogElaborator():
     def _elaborate_typedefdecl(self, tokens):
         self.current_namespace.types[tokens.get("id")[0]] = self.__typedefdecl(tokens)
 
-    def _elaborate_netdecl(self, tokens):
+    def _elaborate_netdecl(self, tokens, is_this_at_top=False):
         base_sig = self.__elaborate_signal_declaration(tokens)
 
         for identifier in tokens.get("identifiers"):
             name = identifier.get("name")[0]
+
+            # Is redefinition?
+            if name in self.current_namespace.nets:
+                if is_this_at_top:
+                    logging.debug("Detected redefinition of net: %s" % name)
+                    logging.debug("Please note that TMRG doesn't distinguish redefinitions in `ifdef constructs, nor treats inline net assignments as different namespaces. Thus, this might be legal.")
+                    continue
+
+                else:
+                    raise ErrorMessage("Detected redefinition of net %s in a subnamespace. TMRG doesn't currently allow this!" % name)
+
             sig = base_sig.copy()
             sig.name = name
             sig.unpacked = self.__elaborate_ranges(identifier.get("unpacked_ranges"))
             sig.dont_touch = False
-
-            # Is redefinition?
-            if name in self.current_namespace.nets:
-                logging.debug("Detected redefinition of net: %s" % name)
-                logging.debug("Please note that TMRG doesn't distinguish redefinitions in `ifdef constructs, nor treats inline net assignments as different namespaces. Thus, this might be legal.")
-                continue
+            sig.namespace_is_module = is_this_at_top
 
             # Is enum element?
             enum_name = self._is_enum_element(name)
@@ -1725,7 +1739,10 @@ class VerilogElaborator():
                         self._elaborate(port)
 
                 for moduleItem in item[2]:
-                    self._elaborate(moduleItem)
+                    if moduleItem.getName() == "netDecl":
+                        self._elaborate_netdecl(moduleItem, True)
+                    else:
+                        self._elaborate(moduleItem)
 
                 # Regular file, nothing else to do.
                 if not is_lib:

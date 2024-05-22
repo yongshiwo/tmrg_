@@ -347,12 +347,13 @@ class TMR(VerilogElaborator):
         result = []
         # check if the module needs triplication
         ids = self.getLeftRightHandSide(tokens)
-        tmr = self.shouldTriplicate(ids)
+        tmr = self.shouldTriplicate(ids, None)
 
         logging.debug("[Always block]")
         logging.debug("      Left :"+" ".join(sorted(ids["left"])))
         logging.debug("      Right:"+" ".join(sorted(ids["right"])))
         logging.debug("      TMR  :"+str(tmr))
+
         if not tmr:
             self._addVotersIfTmr(ids["right"], addWires="output")
             return tokens
@@ -1588,6 +1589,10 @@ class TMR(VerilogElaborator):
             if netname not in self.current_namespace.nets:
                 continue
 
+            # Net is not at the top. Ignore.
+            if not self.current_namespace.nets[netname].namespace_is_module:
+                continue
+
             # Net not to be triplicated. Ignore.
             #if check and not self.current_namespace.nets[netname]["tmr"]:
             #    continue
@@ -1653,8 +1658,8 @@ class TMR(VerilogElaborator):
 
         return _replace(tokens, post)
 
-    def shouldTriplicate(self, ids):
-        leftTMR = False
+    def shouldTriplicate(self, ids, default = False):
+        leftTMR   = default
         leftNoTMR = False
         logging.debug("SHOULDTRIPLICATE - Will check nets: %s" % (ids["left"]))
         for net in ids["left"]:
@@ -1678,6 +1683,10 @@ class TMR(VerilogElaborator):
                     logging.warning("%s cannot be recognized as neither macro, parameter, enumeration element, nor hierarchical reference. Leaving it untouched." % net)
 
             else:
+                if not self.current_namespace.nets[netname].namespace_is_module:
+                    logging.debug("SHOULDTRIPLICATE - Found net %s, which is not in the module namespace. Skipping." % (netname))
+                    continue
+
                 if self.current_namespace.nets[netname].triplicate:
                     logging.debug("SHOULDTRIPLICATE - Found net %s. Triplicate: %s" % (netname, "True"))
                     leftTMR = True
@@ -1694,7 +1703,7 @@ class TMR(VerilogElaborator):
             logging.error("This request will not be properly processed!")
             logging.error("Elements: %s" % (" ".join(sorted(ids["left"]))))
             return False
-
+        
         return leftTMR
 
     def _registerVoter(self, name, voter):
@@ -1726,6 +1735,11 @@ class TMR(VerilogElaborator):
     def _addVotersIfTmr(self, idList, group="", addWires="output"):
         for netId in idList:
             netname, _ = self.split_name(netId)
+
+            # If this is a net inside a subnamespace, we don't need the voter
+            if not self.current_namespace.nets[netname].namespace_is_module:
+                continue
+
             if self.current_namespace.nets[netname].triplicate and not self.current_namespace.nets[netname].dont_touch:
                 logging.debug("Net %s needs a Voter!" % netname)
                 self._addVoter(netname, group, addWires)
@@ -1756,6 +1770,11 @@ class TMR(VerilogElaborator):
     def _addFanoutsIfTmr(self, idList, addWires=""):
         for netId in idList:
             netname, _ = self.split_name(netId)
+
+            # If this is a net inside a subnamespace, we don't need the fanout
+            if not self.current_namespace.nets[netname].namespace_is_module:
+                continue
+
             if not self.current_namespace.nets[netname].triplicate and not self.current_namespace.nets[netname].dont_touch:
                 logging.debug("Net %s needs a Fanout!" % netname)
                 self._addFanout(netname, addWires=addWires)
@@ -1844,11 +1863,17 @@ class TMR(VerilogElaborator):
 
             for net in self.global_namespace.modules[module].nets:
                 tmr = False
+
+                if not self.global_namespace.modules[module].nets[net].namespace_is_module:
+                    logging.info(" | module %s net %s (subnamespace) : None (namespace is not the module top)" % (module, net))
+                    self.global_namespace.modules[module].nets[net].triplicate = None
+                    continue
+
                 # default from global configuration
                 globalTmr = self.config.get("global", "default")
-                if globalTmr.lower() == "triplicate":
-                    tmr = True
+                tmr = True if globalTmr.lower() == "triplicate" else None
                 s = "configGlobalDefault:%s" % (str(tmr))
+
                 # default from source code
                 if "default" in self.global_namespace.modules[module].constraints:
                     tmr = self.global_namespace.modules[module].constraints["default"]
@@ -1857,10 +1882,7 @@ class TMR(VerilogElaborator):
                 # default from module configuration
                 if self.config.has_section(module) and self.config.has_option(module, "default"):
                     modDefault = self.config.get(module, "default")
-                    if modDefault.lower() == "triplicate":
-                        tmr = True
-                    else:
-                        tmr = False
+                    tmr = modDefault.lower() == "triplicate"
                     s += " -> configModuleDefault:%s" % (str(tmr))
 
                 # default from command line arguments
@@ -1876,10 +1898,7 @@ class TMR(VerilogElaborator):
                 # net specific from configuration
                 if self.config.has_section(module) and self.config.has_option(module, net):
                     conf = self.config.get(module, net)
-                    if conf.lower() == "triplicate":
-                        tmr = True
-                    else:
-                        tmr = False
+                    tmr = conf.lower() == "triplicate"
                     s += " -> config:%s" % (str(tmr))
 
                 # net specific from command line
