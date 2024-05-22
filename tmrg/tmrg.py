@@ -240,7 +240,7 @@ class TMR(VerilogElaborator):
                 newtokens.append(original)
                 continue
 
-            if not self.current_namespace.nets[original].tmr:
+            if not self.current_namespace.nets[original].triplicate:
                 newtokens.append(original)
                 continue
 
