@@ -1671,7 +1671,7 @@ class TMR(VerilogElaborator):
                 elif self._is_enum_element(net):
                     logging.debug("SHOULDTRIPLICATE - Found enum element %s. Ignoring." % net)
 
-                elif netname in self.current_namespace.instances:
+                elif netname in [name for (name, _) in self.current_namespace.instances]:
                     logging.debug("SHOULDTRIPLICATE - Found instance name %s. Assuming %s is a hierarchical reference. Ignoring." % (netname, net))
 
                 else:
@@ -1898,7 +1898,7 @@ class TMR(VerilogElaborator):
                 logging.info(" | module %s net %s : %s (%s)" % (module, net, str(tmr), s))
                 self.global_namespace.modules[module].nets[net].triplicate = tmr
 
-            for inst in self.global_namespace.modules[module].instances:
+            for (instName, inst) in self.global_namespace.modules[module].instances:
                 tmr = False
                 # default from global configuration
                 globalTmr = self.config.get("global", "default")
@@ -1922,25 +1922,25 @@ class TMR(VerilogElaborator):
                 if module in self.cmdLineConstrains and "default" in self.cmdLineConstrains[module]:
                     tmr = self.cmdLineConstrains[module]["default"]
                     s += " -> cmdModuleDefault:%s" % (str(tmr))
-                # inst specific from configuration
-                if self.config.has_section(module) and self.config.has_option(module, inst):
-                    conf = self.config.get(module, inst)
+                # instName specific from configuration
+                if self.config.has_section(module) and self.config.has_option(module, instName):
+                    conf = self.config.get(module, instName)
                     if conf.lower() == "triplicate":
                         tmr = True
                     else:
                         tmr = False
                     s += " -> config:%s" % (str(tmr))
-                # inst specific from source code
-                if inst in self.global_namespace.modules[module].constraints:
-                    tmr = self.global_namespace.modules[module].constraints[inst]
+                # instance specific from source code
+                if instName in self.global_namespace.modules[module].constraints:
+                    tmr = self.global_namespace.modules[module].constraints[instName]
                     s += " -> src:%s" % (str(tmr))
-                # inst specific from command line
-                if module in self.cmdLineConstrains and inst in self.cmdLineConstrains[module]:
-                    tmr = self.cmdLineConstrains[module][inst]
+                # instance specific from command line
+                if module in self.cmdLineConstrains and instName in self.cmdLineConstrains[module]:
+                    tmr = self.cmdLineConstrains[module][instName]
                     s += " -> cmd:%s" % (str(tmr))
 
-                logging.info(" | inst %s : %s (%s)" % (inst, str(tmr), s))
-                self.global_namespace.modules[module].instances[inst].triplicate = tmr
+                logging.info(" | instName %s : %s (%s)" % (instName, str(tmr), s))
+                inst.triplicate = tmr
 
         # apply special constrains by name conventions
         logging.info("")
@@ -2174,11 +2174,10 @@ class TMR(VerilogElaborator):
                     ret.append(i + voter.c + postfix)
                     ret.append(i + voter.u + postfix)
 
-            for instName in self.global_namespace.modules[module].instances:
+            for (instName, inst) in self.global_namespace.modules[module].instances:
                 ni = i+"%s/" % instName
-                inst = self.global_namespace.modules[module].instances[instName].module_name
-                if inst in self.global_namespace.modules:
-                    _findVotersAndFanouts(inst, ni, ret)
+                if inst.module_name in self.global_namespace.modules:
+                    _findVotersAndFanouts(inst.module_name, ni, ret)
                 else:
                     pass
             return ret
