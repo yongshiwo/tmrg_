@@ -537,6 +537,7 @@ class Namespace(object):
 
 class GlobalNamespace(Namespace):
     __slots__ = 'packages', 'modules'
+    __self = None
 
     def __init__(self):
         Namespace.__init__(self)
@@ -544,8 +545,17 @@ class GlobalNamespace(Namespace):
         self.packages = {}
         self.modules = {}
 
+        GlobalNamespace.__self = self
+
     def full_name(self):
         return 'global'
+
+    @staticmethod
+    def get():
+        if GlobalNamespace.__self:
+            return GlobalNamespace.__self
+        
+        return GlobalNamespace()
 
 class Package(Namespace):
     __slots__ = 'name'
@@ -640,15 +650,16 @@ class Type(object):
             else:
                 Type.__cache[(name, namespace)] = namespace.types[name]
 
-        # We're accessing a package
+        # We're referencing a type from a package
         else:
-            if not type_package in namespace.packages:
+            packages = GlobalNamespace.get().packages
+            if not type_package in packages:
                 logging.warning("Referencing type `%s` from package `%s`, which has not been declared. Available packages: `%s`." % (
-                    type_name, type_package, ", ".join(sorted(list(namespace.packages.keys()))))
+                    type_name, type_package, ", ".join(sorted(list(packages.keys()))))
                 )
                 Type.__cache[(name, namespace)] = None
             else:
-                pkg = namespace.packages[type_package]
+                pkg = packages[type_package]
                 if not type_name in pkg.types:
                     raise ErrorMessage("Referencing type `%s` which has not been declared in package `%s`. Available types in the package: `%s`." % (name, pkg.name, ", ".join(sorted(list(pkg.types.keys())))))
 
@@ -923,6 +934,12 @@ class VerilogElaborator():
         prev_namespace = self.current_namespace
         self.current_namespace = res
 
+        # Importing global packages and types
+        self.current_namespace.types = self.global_namespace.types.copy()
+        for pkg in self.global_namespace.packages:
+            for p in self.global_namespace.packages[pkg].params:
+                self.current_namespace.params[pkg + "::" + p] = self.global_namespace.packages[pkg].params[p]
+
         for item in tokens.get("packageBody"):
             if item.getName() == "structDecl":
                 res.types[item.get("id")[0]] = self.__structdecl(item)
@@ -1043,10 +1060,6 @@ class VerilogElaborator():
             sig.data_type = tokens.get("standard_type")[0]
         elif "custom_type" in tokens:
             sig.data_type = "".join(tokens.get("custom_type"))
-
-            _types = self.current_namespace.types
-            if sig.data_type not in _types:
-                logging.info("Unknown net type `%s`. Available types in %s's namespace: `%s`. Trying to proceed anyway..." % (sig.data_type, self.current_namespace.full_name(), ", ".join(sorted(list(_types.keys())))))
 
         return sig
 
