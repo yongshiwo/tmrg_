@@ -139,7 +139,7 @@ def delimitedList( expr, delim=","):
 class VerilogParser:
     data_2states_types = "bit byte shortint int longint".split()
     data_4states_types = "reg logic integer".split()
-    data_nonint_types  = "string time real shortreal realtime".split()
+    data_nonint_types  = "string time real shortreal realtime event".split()
 
     def __init__(self):
         sys.setrecursionlimit(4000)
@@ -453,21 +453,16 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         self.standardTypeNetDeclWAssign = self.standardTypeNetDeclWAssignInline + Suppress(self.semi)
         self.customTypeNetDeclWAssign = self.customTypeNetDeclWAssignInline + Suppress(self.semi)
 
-        timeDecl = Group( "time" + delimitedList( regIdentifier ) + self.semi ).setResultsName("timeDecl")
         strength0 = oneOf("supply0  strong0  pull0  weak0  highz0")
         strength1 = oneOf("supply1  strong1  pull1  weak1  highz1")
         driveStrength = Group( "(" + ( ( strength0 + "," + strength1 ) |
                                        ( strength1 + "," + strength0 ) ) + ")" ).setName("driveStrength").setResultsName("driveStrength")
         realID = Group(identifier + Group(Optional( "[" + Group(self.expr) + oneOf(": +:") + Group(self.expr) + "]" ) ))
 
-        eventDecl = Group( "event" + delimitedList( identifier ) + self.semi )
-
         blockDecl = (
             self.standardTypeNetDecl |
             parameterDecl |
             customParameterDecl |
-            timeDecl |
-            eventDecl |
             self.customTypeNetDecl
             )
 
@@ -483,8 +478,8 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                    Group( default + Optional(":") + stmtOrNull ) | \
                    Group(self.directive_synopsys_case)
         condition=Group("(" + self.expr + ")").setResultsName("condition")
-        blockName=identifier.setResultsName("id@blockName")
-        self.stmt <<  ( Group( begin  +  ZeroOrMore( self.stmt )  + end ).setName("beginend").setResultsName("beginend") | \
+        self.stmt << ( \
+            Group( begin + Optional(Suppress(Literal(":")) + identifier.setResultsName("id@blockName")) + Group(ZeroOrMore( blockDecl )).setResultsName("declarations") + Group(ZeroOrMore( self.stmt )).setResultsName("statements") + Suppress(end)).setName("beginend").setResultsName("beginend") | \
             Group( Optional(Group(case_if_modifiers).setResultsName("modifier")) + if_ + condition + Group(stmtOrNull).setResultsName("stmt_true") +  else_ + Group(stmtOrNull).setResultsName("stmt_false") ).setResultsName("ifelse") | \
             Group( Optional(Group(case_if_modifiers).setResultsName("modifier")) + if_ + condition + Group(stmtOrNull).setResultsName("stmt_true") ).setResultsName("if") |\
             Group( delayOrEventControl + stmtOrNull ).setResultsName("delayStm") |\
@@ -505,7 +500,6 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Group( self.directive_synopsys_case )| \
             Group( release + lvalue + self.semi ).setResultsName("release") |\
             Group(Suppress("return") + Group(self.expr).setResultsName("expr") + self.semi).setResultsName("return") |\
-            Group( Suppress(begin) + Suppress(Literal(":")) + blockName + ZeroOrMore( blockDecl ) + ZeroOrMore( self.stmt ) + Suppress(end) + Optional(Suppress(Literal(":") + blockName))).setResultsName("beginEndLabel") |\
             self.comp_directive |\
             attributes |\
             Group( self.assignment + Suppress(self.semi) ).setResultsName("assignmentStm") |\
@@ -539,7 +533,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         x||= force <assignment> ;
         x||= release <lvalue> ;
         """
-        self.alwaysStmt = Group( oneOf("always always_ff always_comb always_latch").setResultsName("type") + Optional(eventControl) + self.stmt.setResultsName("statement") ).setName("alwaysStmt").setResultsName("always")
+        self.alwaysStmt = Group( oneOf("always always_ff always_comb always_latch").setResultsName("type") + Optional(eventControl) + Group(self.stmt).setResultsName("statement") ).setName("alwaysStmt").setResultsName("always")
         initialStmt = Group( Keyword("initial") + self.stmt ).setName("initialStmt").setResultsName("initialStmt")
 
         chargeStrength = Group( "(" + oneOf( "small medium large" ) + ")" ).setName("chargeStrength")
@@ -555,7 +549,6 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             self.standardTypeNetDecl |
             parameterDecl |
             customParameterDecl |
-            timeDecl |
             self.customTypeNetDecl |
             self.customTypePortBody
             ).setResultsName("tfDecl")
@@ -844,8 +837,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         self.moduleOrGenerateItemOrNamed = self.moduleOrGenerateItem | generate_module_named_block
 
-        generate_if_else_statement =  Group(Suppress(if_) + condition + self.moduleOrGenerateItemOrNamed + Suppress(else_) + self.moduleOrGenerateItemOrNamed).setResultsName("generate_if_else_statement")
-        generate_if_statement =     Group(Suppress(if_) + condition + self.moduleOrGenerateItemOrNamed).setResultsName("generate_if_statement")
+        generate_if_else_statement =  Group(Suppress(if_) + condition + self.moduleOrGenerateItemOrNamed + Optional(Suppress(else_) + self.moduleOrGenerateItemOrNamed)).setResultsName("generate_if_else_statement")
 
         generate_module_loop_statement = Group( Suppress(for_) +
             Suppress("(")  +
@@ -867,8 +859,6 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             self.continuousAssign |
             self.genVarDecl |
             package_import |
-            timeDecl |
-            eventDecl |
             self.structDecl |
             self.enumDecl |
             self.typedefDecl |
@@ -898,7 +888,6 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             self.moduleInstantiation |
             generate_module_loop_statement |
             generate_if_else_statement |
-            generate_if_statement |
             self.customTypeNetDecl |
             self.customTypePortBody
         )
