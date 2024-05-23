@@ -230,22 +230,29 @@ class VerilogFormatter:
         genvar_assignment = self.format(tokens.get("for3")[0])
         oStr = i+"for(%s; %s; %s)\n" % (genvar_decl_assignment, genvar_cond, genvar_assignment)
 
-        contained = tokens.get("generateStmt")[0]
-        oStr += self.format(contained, i=i + ("\t" if contained.getName() == "generate_module_named_block" else ""))
+        contained = tokens.get("generateStmt")
 
-        return oStr
+        if len(contained) == 1:
+            indent = i + ("\t" if contained[0].getName() == "generate_module_named_block" else "")
+            oStr += self.format(contained, indent)
 
-    def _format_generate_if_statement(self, tokens, i=""):
-        genvar_cond = self.format(tokens[0])
-        oStr = i + "if %s\n" % genvar_cond
-        oStr += self.format(tokens[1], i=i+"\t")
+        # Triplication have transformed a single statement into multiple. Must add begin/end
+        else:
+            indent = i + "\t"
+            oStr += i + "begin\n"
+            for k in range(len(contained)):
+                oStr += self.format(contained[k], indent)
+            oStr += i + "end"
+
         return oStr
 
     def _format_generate_if_else_statement(self, tokens, i=""):
         oStr = i + "if %s\n" % self.format(tokens[0])
         oStr += self.format(tokens[1], i=i+"\t")
-        oStr += "\n" + i + "else\n"
-        oStr += i + self.format(tokens[2], i=i+"\t")
+
+        if len(tokens) > 2:
+            oStr += "\n" + i + "else\n"
+            oStr += i + self.format(tokens[2], i=i+"\t")
 
         return oStr
 
@@ -281,7 +288,7 @@ class VerilogFormatter:
         if "eventCtrl" in tokens:
             oStr += " %s" % self.format(tokens.get("eventCtrl"))
 
-        oStr += "\n" + i + "\t%s\n" % self.format(tokens.get("statement"), i+"\t")
+        oStr += "\n" + i + "\t" + self.format(tokens.get("statement")[0], i+"\t") + "\n"
 
         return oStr
 
@@ -305,17 +312,19 @@ class VerilogFormatter:
         return "."+tokens[0]
 
     def _format_BeginEnd(self, tokens, i=""):
-        oStr = "begin\n"
-        for stmt in tokens[1:-1]:
-            oStr += i+"\t"+self.format(stmt, i+"\t")+"\n"
-        oStr += i+"end"
-        return oStr
+        oStr = "begin"
+        if "id@blockName" in tokens:
+            oStr += " : " + self.format(tokens.get("id@blockName"))
 
-    def _format_beginEndLabel(self, tokens, i=""):
-        oStr = "begin : %s\n" % (self.format(tokens.get("id@blockName")))
-        for stmt in tokens[1:]:
+        oStr += "\n"
+
+        for stmt in tokens.get("declarations"):
             oStr += i+"\t"+self.format(stmt, i+"\t")+"\n"
+        for stmt in tokens.get("statements"):
+            oStr += i+"\t"+self.format(stmt, i+"\t")+"\n"
+
         oStr += i+"end"
+
         return oStr
 
     def _format_taskEnable(self, tokens, i=""):
