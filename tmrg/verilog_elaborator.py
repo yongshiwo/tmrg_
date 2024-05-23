@@ -1172,6 +1172,14 @@ class VerilogElaborator():
         for t in tokens[1:]:
             self._elaborate(t)
 
+    def _elaborate_generate_module_loop_statement(self, tokens):
+        genvar = tokens.get("for1")[0]
+        ids = self.getLeftRightHandSide(genvar)
+
+        for name in ids["left"]:
+            if name in self.current_namespace.nets:
+                logging.error("Found a genvar called `%s`, but there is already a net with the same name in module `%s`!. This is currently not supported." % (name, self.current_namespace.name))
+
     def __elaborate_ranges(self, tokens):
         ranges = []
 
