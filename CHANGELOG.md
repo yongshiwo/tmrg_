@@ -45,6 +45,7 @@ A [template](#[template]) is available at the end with the different sections.
 - [Issue 118](https://gitlab.cern.ch/tmrg/tmrg/-/issues/118): Adding support for case/if modifiers (priority, unique, unique0)
 - [Issue 119](https://gitlab.cern.ch/tmrg/tmrg/-/issues/119): adding support for macros in size specification for literal numbers
 - Added support for concatenation at the LHS of assignments and relative test cases
+- [Issue 121](https://gitlab.cern.ch/tmrg/tmrg/-/issues/121): support for timeunits declarations
 
 ### Changed
 - Rely on `pyparsing` dependency
