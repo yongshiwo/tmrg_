@@ -228,7 +228,8 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                   ).setName("numeric")
 
         # Time
-        timeDelay = Regex(r'[0-9]+(\.[0-9_]*)?([fpnum]?s)')
+        time_unit = oneOf("fs ps ns us ms s")
+        time_literal = Regex(r'[0-9]+(\.[0-9_]*)?([fpnum]?s)')
 
         # Expressions
         self.expr = Forward()
@@ -266,7 +267,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         funcCall = Group(identifier + "(" + Group(Optional( Group(delimitedList( Group(self.expr) )) )) + ")").setResultsName("funcCall")
 
         mintypmaxExpr = Group( self.expr + ":" + self.expr + ":" + self.expr ).setName("mintypmax")
-        primary = ( timeDelay | number |
+        primary = ( time_literal | number |
                     ("(" + mintypmaxExpr + ")" ) |
                     ( "(" + Group(self.expr) + ")" ).setName("nestedExpr") |
                     multiConcat |
@@ -292,17 +293,27 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         self.expr=self.expr.setName("expr").setResultsName("expr")
 
+        # Time unit/precision
+        timeunitsDecl = Group(
+                Group( Keyword("timeunit") | Keyword("timeprecision") ).setResultsName("keyword") +
+                Group(time_literal).setResultsName("time0") +
+                Optional(
+                    "/" +
+                    Group(time_literal).setResultsName("time1")
+                ) +
+                Suppress(self.semi)
+                ).setResultsName("timeunitsDecl")
+
         # Events
         eventExpr = Forward()
         eventTerm = Group ("*" | ( Optional (posedge | negedge) + ( regReference|  "(" + regReference + ")" ))  | ( "(" + eventExpr + ")" )).setResultsName("eventTerm")
-        eventExpr << (
-            Group( (delimitedList( eventTerm , (or_|",") )).setResultsName("delimitedOrList") )
-            )
+        eventExpr << Group( (delimitedList( eventTerm , (or_|",") )).setResultsName("delimitedOrList") )
+
         eventControl = Group( "@" + eventExpr ).setName("eventCtrl").setResultsName("eventCtrl")
 
         # Delays
         delayArg = Group(
-                timeDelay |
+                time_literal |
                 number.setResultsName("number") |
                 Word(alphanums+"$_`").setResultsName("alphanum") |
                 ( "(" + Group( delimitedList( mintypmaxExpr | self.expr ) ).setResultsName("expr") + ")" )
@@ -310,11 +321,6 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         delay = Group( "#" + delayArg ).setName("delay").setResultsName("delaySpec")
         delayOrEventControl = delay | eventControl
-
-        standaloneDelay = ("#" + Group(
-                number.setResultsName("number") |
-                Word(alphanums+"$_`").setResultsName("alphanum")
-            ) + oneOf("fs ps ns us ms s"))
 
         # Assignments
         lvalue = Group(regReference | concat).setResultsName("lvalue")
@@ -481,10 +487,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         self.stmt <<  ( Group( begin  +  ZeroOrMore( self.stmt )  + end ).setName("beginend").setResultsName("beginend") | \
             Group( Optional(Group(case_if_modifiers).setResultsName("modifier")) + if_ + condition + Group(stmtOrNull).setResultsName("stmt_true") +  else_ + Group(stmtOrNull).setResultsName("stmt_false") ).setResultsName("ifelse") | \
             Group( Optional(Group(case_if_modifiers).setResultsName("modifier")) + if_ + condition + Group(stmtOrNull).setResultsName("stmt_true") ).setResultsName("if") |\
-            ( \
-                Group(standaloneDelay + self.semi).setResultsName("standaloneDelay") ^\
-                Group( delayOrEventControl + stmtOrNull ).setResultsName("delayStm") \
-            ) |\
+            Group( delayOrEventControl + stmtOrNull ).setResultsName("delayStm") |\
             Group( Optional(Group(case_if_modifiers).setResultsName("modifier")) + Group(case).setResultsName("case_flavour") + Suppress("(") + Group(self.expr).setResultsName("expr@case") + Suppress(")") +  Group(OneOrMore( caseItem )).setResultsName("case_items") + endcase ).setResultsName("case") |\
             Group( forever + self.stmt ).setResultsName("forever") |\
             Group( repeat + "(" + self.expr + ")" + self.stmt ) |\
@@ -809,7 +812,8 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             modport_decl |
             self.directive_default |
             self.directive_triplicate |
-            self.directive_doNotTriplicate
+            self.directive_doNotTriplicate |
+            timeunitsDecl
         )
 
         self.interfaceDecl = Group(
@@ -903,7 +907,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         self.generate = Group( Suppress(Keyword("generate")) + generate_body  + Suppress(Keyword("endgenerate"))).setResultsName("generate")
 
-        self.moduleItem = self.generate | self.moduleOrGenerateItem
+        self.moduleItem = self.generate | self.moduleOrGenerateItem | timeunitsDecl
 
         """  All possible moduleItems, from Verilog grammar spec
         x::= <parameter_declaration>
@@ -998,7 +1002,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             udpTableDefn +
             "endprimitive" )
 
-        self.packageItem = self.structDecl | self.enumDecl | self.typedefDecl | customParameterDecl | parameterDecl | self.comp_directive
+        self.packageItem = self.structDecl | self.enumDecl | self.typedefDecl | customParameterDecl | parameterDecl | self.comp_directive | timeunitsDecl
 
         self.package = Group(
             Keyword("package") + Group(identifier).setResultsName("id@packageName") + self.semi +

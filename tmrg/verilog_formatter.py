@@ -342,6 +342,16 @@ class VerilogFormatter:
         oStr += "%s%s%s" % (i, delay, stm)
         return oStr
 
+    def _format_timeunitsdecl(self, tokens, i=""):
+        oStr = i + tokens.get("keyword")[0] + " " + self.format(tokens.get("time0")[0])
+
+        if "time1" in tokens:
+            oStr += " / " + self.format(tokens.get("time1")[0])
+
+        oStr += ";\n"
+
+        return oStr
+
     def _format_task(self, tokens, i=""):
         tid = self.format(tokens[0])
         oStr = "task %s;\n" % tid
