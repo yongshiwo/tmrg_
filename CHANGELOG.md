@@ -47,6 +47,7 @@ A [template](#[template]) is available at the end with the different sections.
 - Added support for concatenation at the LHS of assignments and relative test cases
 - [Issue 121](https://gitlab.cern.ch/tmrg/tmrg/-/issues/121): support for timeunits declarations
 - Added support for local variables and genvar name conflicts with nets
+- [Issue 126](https://gitlab.cern.ch/tmrg/tmrg/-/issues/126): adding support for package import inside packages
 
 ### Changed
 - Rely on `pyparsing` dependency
