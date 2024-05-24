@@ -904,8 +904,12 @@ class VerilogElaborator():
             else:
                 pass
 
-        elif name in ["genvardecl", "genvardeclinline"]:
+        elif name in ["genvardeclwassign"]:
             res["left"].add(t[1][0])
+
+        elif name == "genvardecl":
+            for tt in t.get("names"):
+                res["left"].add(tt[0][0])
 
         # All else
         else:
@@ -1186,20 +1190,25 @@ class VerilogElaborator():
     def _elaborate_reg_reference(self, tokens):
         self.__check_reg_reference(tokens)
 
+    def _elaborate_declarations(self, tokens):
+        pass
+
     def _elaborate_always(self, tokens):
         for t in tokens[1:]:
             self._elaborate(t)
 
         stmt = tokens.get("statement")[0]
         if stmt.getName() == "beginend":
-            for name in stmt.get("declarations"):
+            ids = self.getLeftRightHandSide(stmt.get("declarations"))
+            for name in ids["left"]:
                 if name in self.current_namespace.nets:
                     raise ErrorMessage("Found a local variable called `%s`, but there is already a net with the same name in module `%s`!. This is currently not supported." % (name, self.current_namespace.name))
 
             self.current_namespace.local_variables.append(name)
 
     def _elaborate_genvardecl(self, tokens):
-        for name in tokens[1:]:
+        ids = self.getLeftRightHandSide(tokens)
+        for name in ids["left"]:
             if name in self.current_namespace.nets:
                 raise ErrorMessage("Found a genvar called `%s`, but there is already a net with the same name in module `%s`!. This is currently not supported." % (name, self.current_namespace.name))
 
@@ -1359,10 +1368,10 @@ class VerilogElaborator():
             sig.name = name
 
             if name in self.current_namespace.genvars:
-                raise ErrorMessage("Found the net declaration of `%s`, but there is already a genvar with the same name in module `%s`!. This is currently not supported." % (name, self.current_namespace.name))
+                raise errormessage("found the net declaration of `%s`, but there is already a genvar with the same name in module `%s`!. this is currently not supported." % (name, self.current_namespace.name))
 
             if name in self.current_namespace.local_variables:
-                raise ErrorMessage("Found the net declaration of `%s`, but there is already a local variable with the same name in module `%s`!. This is currently not supported." % (name, self.current_namespace.name))
+                raise errormessage("found the net declaration of `%s`, but there is already a local variable with the same name in module `%s`!. this is currently not supported." % (name, self.current_namespace.name))
 
             # Is redefinition?
             if name in self.current_namespace.nets:

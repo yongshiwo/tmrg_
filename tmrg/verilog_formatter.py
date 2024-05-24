@@ -203,11 +203,10 @@ class VerilogFormatter:
         oStr = genvar+" "+expr+";\n"
         return oStr
 
-    def _format_genVarDeclInline(self, tokens, i=""):
+    def _format_genVarDeclWAssign(self, tokens, i=""):
         oStr = i+"genvar "+tokens.get("name")[0]
 
-        if "expr@rvalue" in tokens.keys():
-            oStr += " = " + self.format(tokens.get("expr@rvalue"))
+        oStr += " = " + self.format(tokens.get("expr@rvalue"))
 
         return oStr
 
@@ -228,7 +227,7 @@ class VerilogFormatter:
         genvar_decl_assignment = self.format(tokens.get("for1")[0]).replace("\n", " ")
         genvar_cond = self.format(tokens.get("expr@for2"))
         genvar_assignment = self.format(tokens.get("for3")[0])
-        oStr = i+"for(%s; %s; %s)\n" % (genvar_decl_assignment, genvar_cond, genvar_assignment)
+        oStr = i+"for(%s %s; %s)\n" % (genvar_decl_assignment, genvar_cond, genvar_assignment)
 
         contained = tokens.get("generateStmt")
 

@@ -599,13 +599,20 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                 Suppress(self.semi)
         ).setName("typedefDecl").setResultsName("typedefDecl")
 
-        self.genVarDecl = Group(Keyword("genvar") +
-                                Group(delimitedList(self.expr)) +
-                                Suppress(self.semi)
-                               ).setResultsName("genVarDecl")
+        self.genVarDecl = Group(
+                Keyword("genvar") +
+                Group(delimitedList(Group(identifier))).setResultsName("names") +
+                Suppress(self.semi)
+                ).setResultsName("genVarDecl")
 
         # Simple assignment with declaration (in for loops, for instance)
-        self.genVarDeclInline = Group(Keyword("genvar") + Group(identifier).setResultsName("name") + Optional(Suppress("=") + Group(self.expr).setResultsName("expr@rvalue"))).setResultsName( "genVarDeclInline" )
+        self.genVarDeclWAssign = Group(
+                Keyword("genvar") +
+                Group(identifier).setResultsName("name") +
+                Suppress("=") +
+                Group(self.expr).setResultsName("expr@rvalue") + 
+                Suppress(self.semi)
+                ).setResultsName( "genVarDeclWAssign" )
 
         gateType = oneOf("and  nand  or  nor xor  xnor buf  bufif0 bufif1 "
                          "not  notif0 notif1  pulldown pullup nmos  rnmos "
@@ -841,7 +848,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         generate_module_loop_statement = Group( Suppress(for_) +
             Suppress("(")  +
-            Group(Optional(self.assignment|self.genVarDeclInline|self.standardTypeNetDeclWAssignInline|self.customTypeNetDeclWAssignInline)).setResultsName("for1") +
+            Group(Optional(self.assignment|self.genVarDeclWAssign|self.standardTypeNetDeclWAssignInline|self.customTypeNetDeclWAssignInline)).setResultsName("for1") +
             Suppress(self.semi) +
             Group(self.expr).setResultsName("expr@for2") +
             Suppress(self.semi) +
