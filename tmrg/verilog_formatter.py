@@ -815,7 +815,7 @@ class VerilogFormatter:
                 if "unpacked_ranges" in port.keys():
                     r += self.format(port.get("unpacked_ranges"))
 
-                oStr += i + "  %s %s;\n" % (label, r)
+                oStr += i + "  %s%s;\n" % (label, r)
 
         oStr += i + "} " + tokens.get("id")[0] + ";\n"
 
@@ -985,7 +985,7 @@ class VerilogFormatter:
         return ostr + "\n"
 
     def _format_packagedecl(self, tokens, i=""):
-        res = i + "package " + tokens.get("id@packageName")[0] + ";\n"
+        res = "package " + tokens.get("id@packageName")[0] + ";\n"
 
         for elem in tokens.get("packageBody"):
             res += i + "  " + self.format(elem, i+"  ")
@@ -998,7 +998,7 @@ class VerilogFormatter:
         return tokens[0][0] + "::" + tokens[2][0]
 
     def _format_package_import(self, tokens, i=""):
-        oStr = i + tokens[0] + " " + ", ".join([self.format(x) for x in tokens[1]]) + ";\n"
+        oStr = tokens[0] + " " + ", ".join([self.format(x) for x in tokens[1]]) + ";\n"
         return oStr
 
     def __init__(self):
