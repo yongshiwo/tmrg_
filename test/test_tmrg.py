@@ -108,6 +108,8 @@ def test_tmrg_error_conflict_net_over_genvar(tmrg, capfd):
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[error])
     assert tmrg([file_in_test_dir("systemverilog/conflict_genvar4.sv")])
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[error])
+    assert tmrg([file_in_test_dir("systemverilog/conflict_genvar5.sv")])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[error])
 
 def test_tmrg_error_conflict_genvar_over_net(tmrg, capfd):
     error = "Found a genvar called `i`, but there is already a net with the same name in module `dut`!. This is currently not supported."
@@ -115,18 +117,22 @@ def test_tmrg_error_conflict_genvar_over_net(tmrg, capfd):
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[error])
     assert tmrg([file_in_test_dir("systemverilog/conflict_genvar3.sv")])
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[error])
+    assert tmrg([file_in_test_dir("systemverilog/conflict_genvar6.sv")])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[error])
 
 def test_tmrg_error_conflict_local_variable_over_net(tmrg, capfd):
+    error = "Found a local variable called `c`, but there is already a net with the same name in module `dut`!. This is currently not supported."
     assert tmrg([file_in_test_dir("systemverilog/conflict_local_variable1.sv")])
-    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
-        "Found a local variable called `c`, but there is already a net with the same name in module `dut`!. This is currently not supported."
-    ])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[error])
+    assert tmrg([file_in_test_dir("systemverilog/conflict_local_variable3.sv")])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[error])
 
 def test_tmrg_error_conflict_net_over_local_variable(tmrg, capfd):
+    error = "Found the net declaration of `c`, but there is already a local variable with the same name in module `dut`!. This is currently not supported."
     assert tmrg([file_in_test_dir("systemverilog/conflict_local_variable2.sv")])
-    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
-        "Found the net declaration of `c`, but there is already a local variable with the same name in module `dut`!. This is currently not supported."
-    ])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[error])
+    assert tmrg([file_in_test_dir("systemverilog/conflict_local_variable4.sv")])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[error])
 
 def test_tmrg_error_not_a_struct(tmrg, capfd):
     assert tmrg([file_in_test_dir("systemverilog/structs_not_a_struct_01.sv")])
