@@ -535,6 +535,21 @@ class Namespace(object):
     def full_name(self):
         return self.__class__.__name__.lower() + " " + self.name
 
+    def import_from_package(self, pkg, item_name="*"):
+        if item_name == "*":
+            self.types.update(pkg.types)
+            self.params.update(pkg.params)
+
+        else:
+            if item_name in pkg.types:
+                self.types[item_name] = pkg.types[item_name]
+
+            elif item_name in pkg.params:
+                self.params[item_name] = pkg.params[item_name]
+
+            else:
+                raise ErrorMessage("%s tried to import non-existent item %s from package %s." % (self.full_name().capitalize(), item_name, pkg.name))
+
 class GlobalNamespace(Namespace):
     __slots__ = 'packages', 'modules'
     __self = None
@@ -689,7 +704,7 @@ class Enumeration(Type):
         self.size = LinearExpression(32)
 
 class Module(Namespace):
-    __slots__ = 'name', 'file', 'is_lib', 'packages', 'instances', 'nets', 'io', \
+    __slots__ = 'name', 'file', 'is_lib', 'instances', 'nets', 'io', \
                 'portMode', 'constraints', 'instantiated', 'fanouts', 'voters', \
                 'tmrErrNets', 'genvars', 'local_variables'
 
@@ -700,7 +715,6 @@ class Module(Namespace):
         self.file = file
         self.is_lib  = False
 
-        self.packages = {}
         self.instances = []
         self.nets = {}
         self.genvars = []
@@ -715,21 +729,6 @@ class Module(Namespace):
         self.fanouts = {}
         self.voters = {}
         self.tmrErrNets = {}
-
-    def import_from_package(self, pkg, item_name="*"):
-        if item_name == "*":
-            self.types.update(pkg.types)
-            self.params.update(pkg.params)
-
-        else:
-            if item_name in pkg.types:
-                self.types[item_name] = pkg.types[item_name]
-
-            elif item_name in pkg.params:
-                self.params[item_name] = pkg.params[item_name]
-
-            else:
-                raise ErrorMessage("Module %s tried to import non-existent item %s from package %s." % (self.name, item_name, pkg.name))
 
 class ErrorMessage(BaseException):
     def __init__(self, s):
@@ -952,6 +951,9 @@ class VerilogElaborator():
 
             elif item.getName() == "paramDecl":
                 res.params.update(self.__paramdecl(item))
+
+            elif item.getName() == "package_import":
+                self._elaborate_package_import(item)
 
         self.current_namespace = prev_namespace
 
@@ -1427,12 +1429,12 @@ class VerilogElaborator():
             item_name = pkg.get("id@itemName")[0]
 
             # If the package has not been declared, log the info
-            if pkg_name not in self.current_namespace.packages:
+            if pkg_name not in self.global_namespace.packages:
                 logging.info("Module %s tried to import %s from package %s, which has not been declared before." % (self.current_namespace.name, item_name, pkg_name))
                 return
 
             # If the package has been declared, proceed with the import
-            self.current_namespace.import_from_package(self.current_namespace.packages[pkg_name], item_name)
+            self.current_namespace.import_from_package(self.global_namespace.packages[pkg_name], item_name)
 
     def _elaborate_directive_default(self, tokens):
         tmr = False
@@ -1785,15 +1787,11 @@ class VerilogElaborator():
                 self.global_namespace.modules[moduleName] = Module(moduleName, file)
                 self.current_namespace = self.global_namespace.modules[moduleName]
                 self.current_namespace.types = self.global_namespace.types.copy()
-                self.current_namespace.packages = self.global_namespace.packages.copy()
                 self.current_namespace.is_lib = is_lib
 
                 # Copying other namespaces' types and params
                 # so that they can be referenced.
                 for pkg in self.global_namespace.packages:
-                    for t in self.global_namespace.packages[pkg].types:
-                        self.current_namespace.types[pkg + "::" + t] = self.global_namespace.packages[pkg].types[t]
-
                     for p in self.global_namespace.packages[pkg].params:
                         self.current_namespace.params[pkg + "::" + p] = self.global_namespace.packages[pkg].params[p]
 
