@@ -325,6 +325,9 @@ class VerilogFormatter:
 
         oStr += i+"end"
 
+        if "id@blockNameEnd" in tokens:
+            oStr += " : " + self.format(tokens.get("id@blockName"))
+
         return oStr
 
     def _format_taskEnable(self, tokens, i=""):
