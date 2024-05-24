@@ -680,7 +680,7 @@ class Enumeration(Type):
 class Module(Namespace):
     __slots__ = 'name', 'file', 'is_lib', 'packages', 'instances', 'nets', 'io', \
                 'portMode', 'constraints', 'instantiated', 'fanouts', 'voters', \
-                'tmrErrNets'
+                'tmrErrNets', 'genvars', 'local_variables'
 
     def __init__(self, name = None, file = None):
         Namespace.__init__(self)
@@ -692,6 +692,8 @@ class Module(Namespace):
         self.packages = {}
         self.instances = []
         self.nets = {}
+        self.genvars = []
+        self.local_variables = []
 
         self.io = {}
         self.portMode = "non-ANSI"
@@ -827,6 +829,12 @@ class VerilogElaborator():
                         elif fullname in self.current_namespace.params:
                             logging.debug("%s is a parameter. Leaving it untouched." % fullname)
 
+                        elif netname in self.current_namespace.genvars:
+                            logging.debug("%s is a genvar. Leaving it untouched." % fullname)
+
+                        elif netname in self.current_namespace.local_variables:
+                            logging.debug("%s is a local variable. Leaving it untouched." % fullname)
+
                         elif self._is_enum_element(fullname):
                             logging.debug("%s is an enumeration element. Leaving it untouched." % fullname)
 
@@ -895,6 +903,9 @@ class VerilogElaborator():
                 res = self.getLeftRightHandSide(t.get("range_or_field"), res=res)
             else:
                 pass
+
+        elif name in ["genvardecl", "genvardeclinline"]:
+            res["left"].add(t[1][0])
 
         # All else
         else:
@@ -1104,6 +1115,12 @@ class VerilogElaborator():
             sig.unpacked = self.__elaborate_ranges(identifier.get("unpacked_ranges"))
             sig.dont_touch = False
 
+            if name in self.current_namespace.genvars:
+                raise ErrorMessage("Found the net declaration of `%s`, but there is already a genvar with the same name in module `%s`!. This is currently not supported." % (name, self.current_namespace.name))
+
+            if name in self.current_namespace.local_variables:
+                raise ErrorMessage("Found the net declaration of `%s`, but there is already a local variable with the same name in module `%s`!. This is currently not supported." % (name, self.current_namespace.name))
+
             # Is redefinition?
             if name in self.current_namespace.nets:
                 logging.debug("Detected redefinition of net: %s" % name)
@@ -1133,6 +1150,7 @@ class VerilogElaborator():
     def __check_reg_reference(self, tokens):
         # Check for errors
         netname = tokens.get("name")[0]
+
         if netname not in self.current_namespace.nets:
             return
 
@@ -1172,13 +1190,43 @@ class VerilogElaborator():
         for t in tokens[1:]:
             self._elaborate(t)
 
+        stmt = tokens.get("statement")[0]
+        if stmt.getName() == "beginend":
+            for name in stmt.get("declarations"):
+                if name in self.current_namespace.nets:
+                    raise ErrorMessage("Found a local variable called `%s`, but there is already a net with the same name in module `%s`!. This is currently not supported." % (name, self.current_namespace.name))
+
+            self.current_namespace.local_variables.append(name)
+
+    def _elaborate_genvardecl(self, tokens):
+        for name in tokens[1:]:
+            if name in self.current_namespace.nets:
+                raise ErrorMessage("Found a genvar called `%s`, but there is already a net with the same name in module `%s`!. This is currently not supported." % (name, self.current_namespace.name))
+
+            self.current_namespace.genvars.append(name)
+
     def _elaborate_generate_module_loop_statement(self, tokens):
         genvar = tokens.get("for1")[0]
         ids = self.getLeftRightHandSide(genvar)
 
         for name in ids["left"]:
             if name in self.current_namespace.nets:
-                logging.error("Found a genvar called `%s`, but there is already a net with the same name in module `%s`!. This is currently not supported." % (name, self.current_namespace.name))
+                raise ErrorMessage("Found a genvar called `%s`, but there is already a net with the same name in module `%s`!. This is currently not supported." % (name, self.current_namespace.name))
+
+            self.current_namespace.genvars.append(name)
+
+    def _elaborate_forstmt(self, tokens):
+        decl = tokens.get("for1")[0]
+
+        if decl.getName() != "netDeclWAssign":
+            return
+
+        for a in decl.get("assignments"):
+            name = a.get("lvalue")[0][0][0]
+            if name in self.current_namespace.nets:
+                raise ErrorMessage("Found a local variable called `%s`, but there is already a net with the same name in module `%s`!. This is currently not supported." % (name, self.current_namespace.name))
+
+            self.current_namespace.local_variables.append(name)
 
     def __elaborate_ranges(self, tokens):
         ranges = []
@@ -1309,6 +1357,12 @@ class VerilogElaborator():
             name = lvalue.get("name")[0]
             sig = sig_base.copy()
             sig.name = name
+
+            if name in self.current_namespace.genvars:
+                raise ErrorMessage("Found the net declaration of `%s`, but there is already a genvar with the same name in module `%s`!. This is currently not supported." % (name, self.current_namespace.name))
+
+            if name in self.current_namespace.local_variables:
+                raise ErrorMessage("Found the net declaration of `%s`, but there is already a local variable with the same name in module `%s`!. This is currently not supported." % (name, self.current_namespace.name))
 
             # Is redefinition?
             if name in self.current_namespace.nets:

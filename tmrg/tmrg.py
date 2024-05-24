@@ -1668,6 +1668,12 @@ class TMR(VerilogElaborator):
                 elif net in self.current_namespace.params:
                     logging.debug("SHOULDTRIPLICATE - Found parameter %s. Ignoring." % net)
 
+                elif net in self.current_namespace.genvars:
+                    logging.debug("SHOULDTRIPLICATE - Found genvar %s. Ignoring." % net)
+
+                elif net in self.current_namespace.local_variables:
+                    logging.debug("SHOULDTRIPLICATE - Found local variable %s. Ignoring." % net)
+
                 elif self._is_enum_element(net):
                     logging.debug("SHOULDTRIPLICATE - Found enum element %s. Ignoring." % net)
 
