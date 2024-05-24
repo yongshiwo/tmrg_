@@ -426,7 +426,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                 Suppress(self.semi)
         ).setResultsName("netDecl")
 
-        self.standardTypeNetDeclWAssignInline = Group(
+        self.standardTypeNetDeclWAssign = Group(
                 Optional(attributes).setResultsName("attributes")+
                 (
                     (
@@ -437,21 +437,20 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                 Optional(modifiers).setResultsName("modifiers") +
                 Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
                 Group(Optional( delay )).setResultsName("delay") +
-                Group( delimitedList( self.assignment ) ).setResultsName("assignments")
+                Group( delimitedList( self.assignment ) ).setResultsName("assignments") + 
+                Suppress(self.semi)
             ).setResultsName("netDeclWAssign")
 
-        self.customTypeNetDeclWAssignInline = Group(
+        self.customTypeNetDeclWAssign = Group(
                 Optional(attributes).setResultsName("attributes")+
                 Optional(Group(self.net_types).setResultsName("net_type")) +
                 custom_type.setResultsName("custom_type") +
                 Optional(modifiers).setResultsName("modifiers") +
                 Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
                 Group(Optional( delay )).setResultsName("delay") +
-                Group( delimitedList( self.assignment ) ).setResultsName("assignments")
+                Group( delimitedList( self.assignment ) ).setResultsName("assignments") +
+                Suppress(self.semi)
             ).setResultsName("netDeclWAssign")
-
-        self.standardTypeNetDeclWAssign = self.standardTypeNetDeclWAssignInline + Suppress(self.semi)
-        self.customTypeNetDeclWAssign = self.customTypeNetDeclWAssignInline + Suppress(self.semi)
 
         strength0 = oneOf("supply0  strong0  pull0  weak0  highz0")
         strength1 = oneOf("supply1  strong1  pull1  weak1  highz1")
@@ -487,7 +486,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Group( forever + self.stmt ).setResultsName("forever") |\
             Group( repeat + "(" + self.expr + ")" + self.stmt ) |\
             Group( while_ + "(" + self.expr + ")" + self.stmt ) |\
-            Group( for_ + Suppress("(") + Group(self.assignment|self.standardTypeNetDeclWAssignInline|self.customTypeNetDeclWAssignInline).setResultsName("for1") + Suppress(self.semi) + Group( self.expr ).setResultsName("expr@for2") + Suppress(self.semi) + Group(self.assignment | self.incr_decr).setResultsName("for3") + Suppress(")") + Group(self.stmt).setResultsName("stmt") ).setResultsName("forstmt") |\
+            Group( for_ + Suppress("(") + Group( (self.assignment + Suppress(self.semi)) | self.standardTypeNetDeclWAssign | self.customTypeNetDeclWAssign).setResultsName("for1") + Group( self.expr ).setResultsName("expr@for2") + Suppress(self.semi) + Group(self.assignment | self.incr_decr).setResultsName("for3") + Suppress(")") + Group(self.stmt).setResultsName("stmt") ).setResultsName("forstmt") |\
             Group( self.incr_decr + self.semi ) |\
             Group( fork + ZeroOrMore( self.stmt ) + join ) |\
             Group( fork + ":" + identifier + ZeroOrMore( blockDecl ) + ZeroOrMore( self.stmt ) + end ) |\
@@ -610,7 +609,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                 Keyword("genvar") +
                 Group(identifier).setResultsName("name") +
                 Suppress("=") +
-                Group(self.expr).setResultsName("expr@rvalue") + 
+                Group(self.expr).setResultsName("expr@rvalue") +
                 Suppress(self.semi)
                 ).setResultsName( "genVarDeclWAssign" )
 
@@ -848,8 +847,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         generate_module_loop_statement = Group( Suppress(for_) +
             Suppress("(")  +
-            Group(Optional(self.assignment|self.genVarDeclWAssign|self.standardTypeNetDeclWAssignInline|self.customTypeNetDeclWAssignInline)).setResultsName("for1") +
-            Suppress(self.semi) +
+            Group(Optional( (self.assignment + Suppress(self.semi)) | self.genVarDeclWAssign|self.standardTypeNetDeclWAssign|self.customTypeNetDeclWAssign)).setResultsName("for1") +
             Group(self.expr).setResultsName("expr@for2") +
             Suppress(self.semi) +
             Group(Optional(self.assignment | self.incr_decr)).setResultsName("for3") +

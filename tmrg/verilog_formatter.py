@@ -197,10 +197,11 @@ class VerilogFormatter:
         return oStr
 
     def _format_genVarDecl(self, tokens, i=""):
-        oStr = i
-        genvar = str(tokens[0])
-        expr = self.format(tokens[1:])
-        oStr = genvar+" "+expr+";\n"
+        oStr = i + str(tokens[0]) + " "
+
+        names = [t[0] for t in tokens.get("names")]
+        oStr += ", ".join(names) + ";\n"
+
         return oStr
 
     def _format_genVarDeclWAssign(self, tokens, i=""):
@@ -227,13 +228,13 @@ class VerilogFormatter:
         genvar_decl_assignment = self.format(tokens.get("for1")[0]).replace("\n", " ")
         genvar_cond = self.format(tokens.get("expr@for2"))
         genvar_assignment = self.format(tokens.get("for3")[0])
-        oStr = i+"for(%s %s; %s)\n" % (genvar_decl_assignment, genvar_cond, genvar_assignment)
+        oStr = i+"for(%s; %s; %s)\n" % (genvar_decl_assignment, genvar_cond, genvar_assignment)
 
         contained = tokens.get("generateStmt")
 
         if len(contained) == 1:
             indent = i + ("\t" if contained[0].getName() == "generate_module_named_block" else "")
-            oStr += self.format(contained, indent)
+            oStr += self.format(contained[0], indent)
 
         # Triplication have transformed a single statement into multiple. Must add begin/end
         else:

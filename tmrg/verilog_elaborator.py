@@ -1204,7 +1204,7 @@ class VerilogElaborator():
                 if name in self.current_namespace.nets:
                     raise ErrorMessage("Found a local variable called `%s`, but there is already a net with the same name in module `%s`!. This is currently not supported." % (name, self.current_namespace.name))
 
-            self.current_namespace.local_variables.append(name)
+                self.current_namespace.local_variables.append(name)
 
     def _elaborate_genvardecl(self, tokens):
         ids = self.getLeftRightHandSide(tokens)
@@ -1223,6 +1223,8 @@ class VerilogElaborator():
                 raise ErrorMessage("Found a genvar called `%s`, but there is already a net with the same name in module `%s`!. This is currently not supported." % (name, self.current_namespace.name))
 
             self.current_namespace.genvars.append(name)
+
+        self._elaborate(tokens.get("generateStmt"))
 
     def _elaborate_forstmt(self, tokens):
         decl = tokens.get("for1")[0]
@@ -1368,10 +1370,10 @@ class VerilogElaborator():
             sig.name = name
 
             if name in self.current_namespace.genvars:
-                raise errormessage("found the net declaration of `%s`, but there is already a genvar with the same name in module `%s`!. this is currently not supported." % (name, self.current_namespace.name))
+                raise ErrorMessage("Found the net declaration of `%s`, but there is already a genvar with the same name in module `%s`!. This is currently not supported." % (name, self.current_namespace.name))
 
             if name in self.current_namespace.local_variables:
-                raise errormessage("found the net declaration of `%s`, but there is already a local variable with the same name in module `%s`!. this is currently not supported." % (name, self.current_namespace.name))
+                raise ErrorMessage("Found the net declaration of `%s`, but there is already a local variable with the same name in module `%s`!. This is currently not supported." % (name, self.current_namespace.name))
 
             # Is redefinition?
             if name in self.current_namespace.nets:
