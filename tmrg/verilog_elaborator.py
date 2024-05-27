@@ -1208,13 +1208,28 @@ class VerilogElaborator():
     def _elaborate_declarations(self, tokens):
         pass
 
+    def __find_beginends(self, tokens):
+        if not isinstance(tokens, ParseResults):
+            return []
+        
+        res = []
+        if tokens.getName() == "beginend":
+            res.append(tokens)
+        
+        for k in tokens:
+            res.extend(self.__find_beginends(k))
+        
+        return res
+
     def _elaborate_always(self, tokens):
         for t in tokens[1:]:
             self._elaborate(t)
 
         stmt = tokens.get("statement")[0]
-        if stmt.getName() == "beginend":
-            ids = self.getLeftRightHandSide(stmt.get("declarations"))
+        beginends = self.__find_beginends(stmt)
+
+        for beginend in beginends:
+            ids = self.getLeftRightHandSide(beginend.get("declarations"))
             for name in ids["left"]:
                 if name in self.current_namespace.nets:
                     raise ErrorMessage("Found a local variable called `%s`, but there is already a net with the same name in module `%s`!. This is currently not supported." % (name, self.current_namespace.name))
@@ -1665,8 +1680,10 @@ class VerilogElaborator():
         logging.info("Constraints:")
         for k in module.constraints:
             logging.info("    %s: %s" % (k, module.constraints[k]))
-        printDict(list(zip(module.nets.keys(), module.nets)),    "Nets")
-        printDict(module.instances, "Instantiations")
+        printDict(list(module.nets.items()),                         "Nets")
+        printDict([(name, None) for name in module.local_variables], "Local variables")
+        printDict([(name, None) for name in module.genvars],         "Genvars")
+        printDict(module.instances,                                  "Instances")
         if module.params:
             printDict(list(zip(module.params.keys(), module.params)), "Params")
 
