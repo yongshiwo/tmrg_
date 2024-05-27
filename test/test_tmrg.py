@@ -217,6 +217,7 @@ def test_tmrg_generate_bug_report(tmrg, capfd):
 class TestTmrgOnSingleVerilogFileVsGolden():
     @pytest.mark.parametrize(
         'verilog_file', [
+            "verilog/fanin_dont_touch.v",
             "verilog/synopsys_pragma.v",
             "verilog/tmrerr.v",
             "verilog/translate_outside.v",
