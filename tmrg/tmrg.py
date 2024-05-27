@@ -1850,10 +1850,12 @@ class TMR(VerilogElaborator):
 
             for net in self.global_namespace.modules[module].nets:
                 tmr = False
+
                 # default from global configuration
                 globalTmr = self.config.get("global", "default")
                 if globalTmr.lower() == "triplicate":
                     tmr = True
+
                 s = "configGlobalDefault:%s" % (str(tmr))
                 # default from source code
                 if "default" in self.global_namespace.modules[module].constraints:
@@ -1899,7 +1901,11 @@ class TMR(VerilogElaborator):
 
                 if "dnt" in self.global_namespace.modules[module].constraints and self.global_namespace.modules[module].constraints["dnt"]:
                     tmr = False
-                    s += " -> do_not_touch:%s" % (str(tmr))
+                    s += " -> module do_not_touch:%s" % (str(tmr))
+
+                if self.global_namespace.modules[module].nets[net].dont_touch:
+                    tmr = False
+                    s += " -> net do_not_touch:%s" % (str(tmr))
 
                 logging.info(" | module %s net %s : %s (%s)" % (module, net, str(tmr), s))
                 self.global_namespace.modules[module].nets[net].triplicate = tmr

@@ -102,6 +102,7 @@ A [template](#[template]) is available at the end with the different sections.
 - [Issue 129](https://gitlab.cern.ch/tmrg/tmrg/-/issues/129): synopsys pragmas breaking triplication
 - [Issue 127](https://gitlab.cern.ch/tmrg/tmrg/-/issues/127): support for multiple instances with same name
 - [Issue 130](https://gitlab.cern.ch/tmrg/tmrg/-/issues/130): generate loop item triplication error for single (non begin-end) statements
+- [Issue 134](https://gitlab.cern.ch/tmrg/tmrg/-/issues/134): re-declaration of triplicated signals, due to fanin net triplication
 
 ### Deprecated
 - [MR 179](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/179): psyco support
