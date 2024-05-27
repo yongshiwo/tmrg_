@@ -288,7 +288,7 @@ class VerilogFormatter:
         if "eventCtrl" in tokens:
             oStr += " %s" % self.format(tokens.get("eventCtrl"))
 
-        oStr += "\n" + i + "\t" + self.format(tokens.get("statement")[0], i+"\t") + "\n"
+        oStr += "\n" + i + "\t" + self.format(tokens.get("stmt")[0], i+"\t") + "\n"
 
         return oStr
 
