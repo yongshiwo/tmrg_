@@ -1208,34 +1208,6 @@ class VerilogElaborator():
     def _elaborate_declarations(self, tokens):
         pass
 
-    def __find_beginends(self, tokens):
-        if not isinstance(tokens, ParseResults):
-            return []
-        
-        res = []
-        if tokens.getName() == "beginend":
-            res.append(tokens)
-        
-        for k in tokens:
-            res.extend(self.__find_beginends(k))
-        
-        return res
-
-    def _elaborate_always(self, tokens):
-        for t in tokens[1:]:
-            self._elaborate(t)
-
-        stmt = tokens.get("statement")[0]
-        beginends = self.__find_beginends(stmt)
-
-        for beginend in beginends:
-            ids = self.getLeftRightHandSide(beginend.get("declarations"))
-            for name in ids["left"]:
-                if name in self.current_namespace.nets:
-                    raise ErrorMessage("Found a local variable called `%s`, but there is already a net with the same name in module `%s`!. This is currently not supported." % (name, self.current_namespace.name))
-
-                self.current_namespace.local_variables.append(name)
-
     def _elaborate_genvardecl(self, tokens):
         ids = self.getLeftRightHandSide(tokens)
         for name in ids["left"]:
@@ -1256,6 +1228,20 @@ class VerilogElaborator():
 
         self._elaborate(tokens.get("generateStmt"))
 
+    def _elaborate_always(self, tokens):
+        self._elaborate(tokens.get("stmt")[0])
+
+    def _elaborate_beginend(self, tokens):
+        ids = self.getLeftRightHandSide(tokens.get("declarations"))
+        for name in ids["left"]:
+            if name in self.current_namespace.nets:
+                raise ErrorMessage("Found a local variable called `%s`, but there is already a net with the same name in module `%s`!. This is currently not supported." % (name, self.current_namespace.name))
+
+            self.current_namespace.local_variables.append(name)
+
+        for k in tokens.get("statements"):
+            self._elaborate(k)
+
     def _elaborate_forstmt(self, tokens):
         decl = tokens.get("for1")[0]
 
@@ -1268,6 +1254,8 @@ class VerilogElaborator():
                 raise ErrorMessage("Found a local variable called `%s`, but there is already a net with the same name in module `%s`!. This is currently not supported." % (name, self.current_namespace.name))
 
             self.current_namespace.local_variables.append(name)
+
+        self._elaborate(tokens.get("stmt")[0])
 
     def __elaborate_ranges(self, tokens):
         ranges = []
