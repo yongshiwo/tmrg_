@@ -404,18 +404,13 @@ class VerilogFormatter:
             sep = " "
         return oStr
 
-    def _format_if(self, tokens, i=""):
-        oStr = (tokens.get("modifier")[0] + " ") if "modifier" in tokens else ""
-        oStr += "if %s\n" % self.format(tokens.get("condition"))
-        oStr += i+"\t%s\n" % self.format(tokens.get("stmt_true")[0], i+"\t")
-        return oStr
-
     def _format_ifelse(self, tokens, i=""):
         oStr = (tokens.get("modifier")[0] + " ") if "modifier" in tokens else ""
         oStr += "if %s\n" % self.format(tokens.get("condition"))
         oStr += i+"\t%s\n" % self.format(tokens.get("stmt_true")[0], i+"\t")
-        oStr += i+"else\n"
-        oStr += i+"\t%s" % self.format(tokens.get("stmt_false")[0], i+"\t")
+        if "stmt_false" in tokens:
+            oStr += i+"else\n"
+            oStr += i+"\t%s" % self.format(tokens.get("stmt_false")[0], i+"\t")
         return oStr
 
     def _format_streaming_expression(self, tokens, i=""):
