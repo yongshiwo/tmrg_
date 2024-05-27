@@ -48,6 +48,7 @@ A [template](#[template]) is available at the end with the different sections.
 - [Issue 121](https://gitlab.cern.ch/tmrg/tmrg/-/issues/121): support for timeunits declarations
 - Added support for local variables and genvar name conflicts with nets
 - [Issue 126](https://gitlab.cern.ch/tmrg/tmrg/-/issues/126): adding support for package import inside packages
+- [Issue 133](https://gitlab.cern.ch/tmrg/tmrg/-/issues/133): Added support for local variables in nested begin-end blocks
 
 ### Changed
 - Rely on `pyparsing` dependency
