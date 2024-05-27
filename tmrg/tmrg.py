@@ -240,7 +240,7 @@ class TMR(VerilogElaborator):
                 newtokens.append(original)
                 continue
 
-            if not self.current_namespace.nets[original].tmr:
+            if not self.current_namespace.nets[original].triplicate:
                 newtokens.append(original)
                 continue
 
@@ -747,18 +747,16 @@ class TMR(VerilogElaborator):
         if left.endswith("tmrError"):
             base_name = left[0:-8]
 
-            for name in self.current_namespace.instances:
-                if base_name == name:
-                    logging.info("Found TMR Error signal for net `%s` (%s). Removing its declaration here, will be added later." % (name, left))
-                    return []
+            if base_name in [name for (name, _) in self.current_namespace.instances]:
+                logging.info("Found TMR Error signal for net `%s` (%s). Removing its declaration here, will be added later." % (base_name, left))
+                return []
 
         if left.endswith("TmrError"):
             base_name = left[0:-8]
 
-            for name in self.current_namespace.nets:
-                if base_name == name:
-                    logging.info("Found TMR Error signal for net `%s` (%s). Removing its declaration here, will be added later." % (name, left))
-                    return []
+            if base_name in self.current_namespace.nets:
+                logging.info("Found TMR Error signal for net `%s` (%s). Removing its declaration here, will be added later." % (base_name, left))
+                return []
 
 
         # in any other case, triplicate right hand side
@@ -785,7 +783,9 @@ class TMR(VerilogElaborator):
 
         for instance in instances:
             iname = instance[0][0]
-            itmr = self.current_namespace.instances[iname].triplicate
+
+            found_instances = [inst for inst in self.current_namespace.instances if inst[0] == iname]
+            itmr = found_instances[0][1].triplicate
 
             # If the instance is to be triplicated, triplicate it as a whole
             if itmr:
@@ -1668,10 +1668,16 @@ class TMR(VerilogElaborator):
                 elif net in self.current_namespace.params:
                     logging.debug("SHOULDTRIPLICATE - Found parameter %s. Ignoring." % net)
 
+                elif net in self.current_namespace.genvars:
+                    logging.debug("SHOULDTRIPLICATE - Found genvar %s. Ignoring." % net)
+
+                elif net in self.current_namespace.local_variables:
+                    logging.debug("SHOULDTRIPLICATE - Found local variable %s. Ignoring." % net)
+
                 elif self._is_enum_element(net):
                     logging.debug("SHOULDTRIPLICATE - Found enum element %s. Ignoring." % net)
 
-                elif netname in self.current_namespace.instances:
+                elif netname in [name for (name, _) in self.current_namespace.instances]:
                     logging.debug("SHOULDTRIPLICATE - Found instance name %s. Assuming %s is a hierarchical reference. Ignoring." % (netname, net))
 
                 else:
@@ -1898,7 +1904,7 @@ class TMR(VerilogElaborator):
                 logging.info(" | module %s net %s : %s (%s)" % (module, net, str(tmr), s))
                 self.global_namespace.modules[module].nets[net].triplicate = tmr
 
-            for inst in self.global_namespace.modules[module].instances:
+            for (instName, inst) in self.global_namespace.modules[module].instances:
                 tmr = False
                 # default from global configuration
                 globalTmr = self.config.get("global", "default")
@@ -1922,25 +1928,25 @@ class TMR(VerilogElaborator):
                 if module in self.cmdLineConstrains and "default" in self.cmdLineConstrains[module]:
                     tmr = self.cmdLineConstrains[module]["default"]
                     s += " -> cmdModuleDefault:%s" % (str(tmr))
-                # inst specific from configuration
-                if self.config.has_section(module) and self.config.has_option(module, inst):
-                    conf = self.config.get(module, inst)
+                # instName specific from configuration
+                if self.config.has_section(module) and self.config.has_option(module, instName):
+                    conf = self.config.get(module, instName)
                     if conf.lower() == "triplicate":
                         tmr = True
                     else:
                         tmr = False
                     s += " -> config:%s" % (str(tmr))
-                # inst specific from source code
-                if inst in self.global_namespace.modules[module].constraints:
-                    tmr = self.global_namespace.modules[module].constraints[inst]
+                # instance specific from source code
+                if instName in self.global_namespace.modules[module].constraints:
+                    tmr = self.global_namespace.modules[module].constraints[instName]
                     s += " -> src:%s" % (str(tmr))
-                # inst specific from command line
-                if module in self.cmdLineConstrains and inst in self.cmdLineConstrains[module]:
-                    tmr = self.cmdLineConstrains[module][inst]
+                # instance specific from command line
+                if module in self.cmdLineConstrains and instName in self.cmdLineConstrains[module]:
+                    tmr = self.cmdLineConstrains[module][instName]
                     s += " -> cmd:%s" % (str(tmr))
 
-                logging.info(" | inst %s : %s (%s)" % (inst, str(tmr), s))
-                self.global_namespace.modules[module].instances[inst].triplicate = tmr
+                logging.info(" | instName %s : %s (%s)" % (instName, str(tmr), s))
+                inst.triplicate = tmr
 
         # apply special constrains by name conventions
         logging.info("")
@@ -2174,11 +2180,10 @@ class TMR(VerilogElaborator):
                     ret.append(i + voter.c + postfix)
                     ret.append(i + voter.u + postfix)
 
-            for instName in self.global_namespace.modules[module].instances:
+            for (instName, inst) in self.global_namespace.modules[module].instances:
                 ni = i+"%s/" % instName
-                inst = self.global_namespace.modules[module].instances[instName].module_name
-                if inst in self.global_namespace.modules:
-                    _findVotersAndFanouts(inst, ni, ret)
+                if inst.module_name in self.global_namespace.modules:
+                    _findVotersAndFanouts(inst.module_name, ni, ret)
                 else:
                     pass
             return ret

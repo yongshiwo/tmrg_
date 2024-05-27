@@ -139,7 +139,7 @@ def delimitedList( expr, delim=","):
 class VerilogParser:
     data_2states_types = "bit byte shortint int longint".split()
     data_4states_types = "reg logic integer".split()
-    data_nonint_types  = "string time real shortreal realtime".split()
+    data_nonint_types  = "string time real shortreal realtime event".split()
 
     def __init__(self):
         sys.setrecursionlimit(4000)
@@ -228,7 +228,8 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                   ).setName("numeric")
 
         # Time
-        timeDelay = Regex(r'[0-9]+(\.[0-9_]*)?([fpnum]?s)')
+        time_unit = oneOf("fs ps ns us ms s")
+        time_literal = Regex(r'[0-9]+(\.[0-9_]*)?([fpnum]?s)')
 
         # Expressions
         self.expr = Forward()
@@ -266,7 +267,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         funcCall = Group(identifier + "(" + Group(Optional( Group(delimitedList( Group(self.expr) )) )) + ")").setResultsName("funcCall")
 
         mintypmaxExpr = Group( self.expr + ":" + self.expr + ":" + self.expr ).setName("mintypmax")
-        primary = ( timeDelay | number |
+        primary = ( time_literal | number |
                     ("(" + mintypmaxExpr + ")" ) |
                     ( "(" + Group(self.expr) + ")" ).setName("nestedExpr") |
                     multiConcat |
@@ -292,17 +293,27 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         self.expr=self.expr.setName("expr").setResultsName("expr")
 
+        # Time unit/precision
+        timeunitsDecl = Group(
+                Group( Keyword("timeunit") | Keyword("timeprecision") ).setResultsName("keyword") +
+                Group(time_literal).setResultsName("time0") +
+                Optional(
+                    "/" +
+                    Group(time_literal).setResultsName("time1")
+                ) +
+                Suppress(self.semi)
+                ).setResultsName("timeunitsDecl")
+
         # Events
         eventExpr = Forward()
         eventTerm = Group ("*" | ( Optional (posedge | negedge) + ( regReference|  "(" + regReference + ")" ))  | ( "(" + eventExpr + ")" )).setResultsName("eventTerm")
-        eventExpr << (
-            Group( (delimitedList( eventTerm , (or_|",") )).setResultsName("delimitedOrList") )
-            )
+        eventExpr << Group( (delimitedList( eventTerm , (or_|",") )).setResultsName("delimitedOrList") )
+
         eventControl = Group( "@" + eventExpr ).setName("eventCtrl").setResultsName("eventCtrl")
 
         # Delays
         delayArg = Group(
-                timeDelay |
+                time_literal |
                 number.setResultsName("number") |
                 Word(alphanums+"$_`").setResultsName("alphanum") |
                 ( "(" + Group( delimitedList( mintypmaxExpr | self.expr ) ).setResultsName("expr") + ")" )
@@ -310,11 +321,6 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         delay = Group( "#" + delayArg ).setName("delay").setResultsName("delaySpec")
         delayOrEventControl = delay | eventControl
-
-        standaloneDelay = ("#" + Group(
-                number.setResultsName("number") |
-                Word(alphanums+"$_`").setResultsName("alphanum")
-            ) + oneOf("fs ps ns us ms s"))
 
         # Assignments
         lvalue = Group(regReference | concat).setResultsName("lvalue")
@@ -420,7 +426,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                 Suppress(self.semi)
         ).setResultsName("netDecl")
 
-        self.standardTypeNetDeclWAssignInline = Group(
+        self.standardTypeNetDeclWAssign = Group(
                 Optional(attributes).setResultsName("attributes")+
                 (
                     (
@@ -431,37 +437,31 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                 Optional(modifiers).setResultsName("modifiers") +
                 Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
                 Group(Optional( delay )).setResultsName("delay") +
-                Group( delimitedList( self.assignment ) ).setResultsName("assignments")
+                Group( delimitedList( self.assignment ) ).setResultsName("assignments") + 
+                Suppress(self.semi)
             ).setResultsName("netDeclWAssign")
 
-        self.customTypeNetDeclWAssignInline = Group(
+        self.customTypeNetDeclWAssign = Group(
                 Optional(attributes).setResultsName("attributes")+
                 Optional(Group(self.net_types).setResultsName("net_type")) +
                 custom_type.setResultsName("custom_type") +
                 Optional(modifiers).setResultsName("modifiers") +
                 Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
                 Group(Optional( delay )).setResultsName("delay") +
-                Group( delimitedList( self.assignment ) ).setResultsName("assignments")
+                Group( delimitedList( self.assignment ) ).setResultsName("assignments") +
+                Suppress(self.semi)
             ).setResultsName("netDeclWAssign")
 
-        self.standardTypeNetDeclWAssign = self.standardTypeNetDeclWAssignInline + Suppress(self.semi)
-        self.customTypeNetDeclWAssign = self.customTypeNetDeclWAssignInline + Suppress(self.semi)
-
-        timeDecl = Group( "time" + delimitedList( regIdentifier ) + self.semi ).setResultsName("timeDecl")
         strength0 = oneOf("supply0  strong0  pull0  weak0  highz0")
         strength1 = oneOf("supply1  strong1  pull1  weak1  highz1")
         driveStrength = Group( "(" + ( ( strength0 + "," + strength1 ) |
                                        ( strength1 + "," + strength0 ) ) + ")" ).setName("driveStrength").setResultsName("driveStrength")
         realID = Group(identifier + Group(Optional( "[" + Group(self.expr) + oneOf(": +:") + Group(self.expr) + "]" ) ))
 
-        eventDecl = Group( "event" + delimitedList( identifier ) + self.semi )
-
         blockDecl = (
             self.standardTypeNetDecl |
             parameterDecl |
             customParameterDecl |
-            timeDecl |
-            eventDecl |
             self.customTypeNetDecl
             )
 
@@ -477,19 +477,16 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                    Group( default + Optional(":") + stmtOrNull ) | \
                    Group(self.directive_synopsys_case)
         condition=Group("(" + self.expr + ")").setResultsName("condition")
-        blockName=identifier.setResultsName("id@blockName")
-        self.stmt <<  ( Group( begin  +  ZeroOrMore( self.stmt )  + end ).setName("beginend").setResultsName("beginend") | \
+        self.stmt << ( \
+            Group( begin + Optional(Suppress(Literal(":")) + identifier.setResultsName("id@blockName")) + Group(ZeroOrMore( blockDecl )).setResultsName("declarations") + Group(ZeroOrMore( self.stmt )).setResultsName("statements") + Suppress(end) + Optional(Suppress(Literal(":")) + identifier.setResultsName("id@blockNameEnd"))).setName("beginend").setResultsName("beginend") | \
             Group( Optional(Group(case_if_modifiers).setResultsName("modifier")) + if_ + condition + Group(stmtOrNull).setResultsName("stmt_true") +  else_ + Group(stmtOrNull).setResultsName("stmt_false") ).setResultsName("ifelse") | \
             Group( Optional(Group(case_if_modifiers).setResultsName("modifier")) + if_ + condition + Group(stmtOrNull).setResultsName("stmt_true") ).setResultsName("if") |\
-            ( \
-                Group(standaloneDelay + self.semi).setResultsName("standaloneDelay") ^\
-                Group( delayOrEventControl + stmtOrNull ).setResultsName("delayStm") \
-            ) |\
+            Group( delayOrEventControl + stmtOrNull ).setResultsName("delayStm") |\
             Group( Optional(Group(case_if_modifiers).setResultsName("modifier")) + Group(case).setResultsName("case_flavour") + Suppress("(") + Group(self.expr).setResultsName("expr@case") + Suppress(")") +  Group(OneOrMore( caseItem )).setResultsName("case_items") + endcase ).setResultsName("case") |\
             Group( forever + self.stmt ).setResultsName("forever") |\
             Group( repeat + "(" + self.expr + ")" + self.stmt ) |\
             Group( while_ + "(" + self.expr + ")" + self.stmt ) |\
-            Group( for_ + Suppress("(") + Group(self.assignment|self.standardTypeNetDeclWAssignInline|self.customTypeNetDeclWAssignInline).setResultsName("for1") + Suppress(self.semi) + Group( self.expr ).setResultsName("expr@for2") + Suppress(self.semi) + Group(self.assignment | self.incr_decr).setResultsName("for3") + Suppress(")") + Group(self.stmt).setResultsName("stmt") ).setResultsName("forstmt") |\
+            Group( for_ + Suppress("(") + Group( (self.assignment + Suppress(self.semi)) | self.standardTypeNetDeclWAssign | self.customTypeNetDeclWAssign).setResultsName("for1") + Group( self.expr ).setResultsName("expr@for2") + Suppress(self.semi) + Group(self.assignment | self.incr_decr).setResultsName("for3") + Suppress(")") + Group(self.stmt).setResultsName("stmt") ).setResultsName("forstmt") |\
             Group( self.incr_decr + self.semi ) |\
             Group( fork + ZeroOrMore( self.stmt ) + join ) |\
             Group( fork + ":" + identifier + ZeroOrMore( blockDecl ) + ZeroOrMore( self.stmt ) + end ) |\
@@ -502,7 +499,6 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Group( self.directive_synopsys_case )| \
             Group( release + lvalue + self.semi ).setResultsName("release") |\
             Group(Suppress("return") + Group(self.expr).setResultsName("expr") + self.semi).setResultsName("return") |\
-            Group( Suppress(begin) + Suppress(Literal(":")) + blockName + ZeroOrMore( blockDecl ) + ZeroOrMore( self.stmt ) + Suppress(end) + Optional(Suppress(Literal(":") + blockName))).setResultsName("beginEndLabel") |\
             self.comp_directive |\
             attributes |\
             Group( self.assignment + Suppress(self.semi) ).setResultsName("assignmentStm") |\
@@ -536,7 +532,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         x||= force <assignment> ;
         x||= release <lvalue> ;
         """
-        self.alwaysStmt = Group( oneOf("always always_ff always_comb always_latch").setResultsName("type") + Optional(eventControl) + self.stmt.setResultsName("statement") ).setName("alwaysStmt").setResultsName("always")
+        self.alwaysStmt = Group( oneOf("always always_ff always_comb always_latch").setResultsName("type") + Optional(eventControl) + Group(self.stmt).setResultsName("statement") ).setName("alwaysStmt").setResultsName("always")
         initialStmt = Group( Keyword("initial") + self.stmt ).setName("initialStmt").setResultsName("initialStmt")
 
         chargeStrength = Group( "(" + oneOf( "small medium large" ) + ")" ).setName("chargeStrength")
@@ -552,7 +548,6 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             self.standardTypeNetDecl |
             parameterDecl |
             customParameterDecl |
-            timeDecl |
             self.customTypeNetDecl |
             self.customTypePortBody
             ).setResultsName("tfDecl")
@@ -603,13 +598,20 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                 Suppress(self.semi)
         ).setName("typedefDecl").setResultsName("typedefDecl")
 
-        self.genVarDecl = Group(Keyword("genvar") +
-                                Group(delimitedList(self.expr)) +
-                                Suppress(self.semi)
-                               ).setResultsName("genVarDecl")
+        self.genVarDecl = Group(
+                Keyword("genvar") +
+                Group(delimitedList(Group(identifier))).setResultsName("names") +
+                Suppress(self.semi)
+                ).setResultsName("genVarDecl")
 
         # Simple assignment with declaration (in for loops, for instance)
-        self.genVarDeclInline = Group(Keyword("genvar") + Group(identifier).setResultsName("name") + Optional(Suppress("=") + Group(self.expr).setResultsName("expr@rvalue"))).setResultsName( "genVarDeclInline" )
+        self.genVarDeclWAssign = Group(
+                Keyword("genvar") +
+                Group(identifier).setResultsName("name") +
+                Suppress("=") +
+                Group(self.expr).setResultsName("expr@rvalue") +
+                Suppress(self.semi)
+                ).setResultsName( "genVarDeclWAssign" )
 
         gateType = oneOf("and  nand  or  nor xor  xnor buf  bufif0 bufif1 "
                          "not  notif0 notif1  pulldown pullup nmos  rnmos "
@@ -809,7 +811,8 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             modport_decl |
             self.directive_default |
             self.directive_triplicate |
-            self.directive_doNotTriplicate
+            self.directive_doNotTriplicate |
+            timeunitsDecl
         )
 
         self.interfaceDecl = Group(
@@ -840,13 +843,11 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         self.moduleOrGenerateItemOrNamed = self.moduleOrGenerateItem | generate_module_named_block
 
-        generate_if_else_statement =  Group(Suppress(if_) + condition + self.moduleOrGenerateItemOrNamed + Suppress(else_) + self.moduleOrGenerateItemOrNamed).setResultsName("generate_if_else_statement")
-        generate_if_statement =     Group(Suppress(if_) + condition + self.moduleOrGenerateItemOrNamed).setResultsName("generate_if_statement")
+        generate_if_else_statement =  Group(Suppress(if_) + condition + self.moduleOrGenerateItemOrNamed + Optional(Suppress(else_) + self.moduleOrGenerateItemOrNamed)).setResultsName("generate_if_else_statement")
 
         generate_module_loop_statement = Group( Suppress(for_) +
             Suppress("(")  +
-            Group(Optional(self.assignment|self.genVarDeclInline|self.standardTypeNetDeclWAssignInline|self.customTypeNetDeclWAssignInline)).setResultsName("for1") +
-            Suppress(self.semi) +
+            Group(Optional( (self.assignment + Suppress(self.semi)) | self.genVarDeclWAssign|self.standardTypeNetDeclWAssign|self.customTypeNetDeclWAssign)).setResultsName("for1") +
             Group(self.expr).setResultsName("expr@for2") +
             Suppress(self.semi) +
             Group(Optional(self.assignment | self.incr_decr)).setResultsName("for3") +
@@ -863,8 +864,6 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             self.continuousAssign |
             self.genVarDecl |
             package_import |
-            timeDecl |
-            eventDecl |
             self.structDecl |
             self.enumDecl |
             self.typedefDecl |
@@ -894,7 +893,6 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             self.moduleInstantiation |
             generate_module_loop_statement |
             generate_if_else_statement |
-            generate_if_statement |
             self.customTypeNetDecl |
             self.customTypePortBody
         )
@@ -903,7 +901,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         self.generate = Group( Suppress(Keyword("generate")) + generate_body  + Suppress(Keyword("endgenerate"))).setResultsName("generate")
 
-        self.moduleItem = self.generate | self.moduleOrGenerateItem
+        self.moduleItem = self.generate | self.moduleOrGenerateItem | timeunitsDecl
 
         """  All possible moduleItems, from Verilog grammar spec
         x::= <parameter_declaration>
@@ -998,7 +996,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             udpTableDefn +
             "endprimitive" )
 
-        self.packageItem = self.structDecl | self.enumDecl | self.typedefDecl | customParameterDecl | parameterDecl | self.comp_directive
+        self.packageItem = self.structDecl | self.enumDecl | self.typedefDecl | customParameterDecl | parameterDecl | self.comp_directive | timeunitsDecl | package_import
 
         self.package = Group(
             Keyword("package") + Group(identifier).setResultsName("id@packageName") + self.semi +

@@ -45,6 +45,9 @@ A [template](#[template]) is available at the end with the different sections.
 - [Issue 118](https://gitlab.cern.ch/tmrg/tmrg/-/issues/118): Adding support for case/if modifiers (priority, unique, unique0)
 - [Issue 119](https://gitlab.cern.ch/tmrg/tmrg/-/issues/119): adding support for macros in size specification for literal numbers
 - Added support for concatenation at the LHS of assignments and relative test cases
+- [Issue 121](https://gitlab.cern.ch/tmrg/tmrg/-/issues/121): support for timeunits declarations
+- Added support for local variables and genvar name conflicts with nets
+- [Issue 126](https://gitlab.cern.ch/tmrg/tmrg/-/issues/126): adding support for package import inside packages
 
 ### Changed
 - Rely on `pyparsing` dependency
@@ -66,6 +69,7 @@ A [template](#[template]) is available at the end with the different sections.
 - caching during the triplication phase help reduce runtime and warnings (if any)
 - [Issue 73](https://gitlab.cern.ch/tmrg/tmrg/-/issues/73): improved usability for formal fault injections by providing dut and tb name
 - [Issue 74](https://gitlab.cern.ch/tmrg/tmrg/-/issues/74): improved usability for formal fault injections by wrapping blocks of code in ifdef
+- [Issue 125](https://gitlab.cern.ch/tmrg/tmrg/-/issues/125): support for local variable declarations in begin/end blocks
 
 ### Fixed
 - [Issue 6](https://gitlab.cern.ch/tmrg/tmrg/-/issues/6): Reg with initial value is not supported
@@ -94,6 +98,9 @@ A [template](#[template]) is available at the end with the different sections.
 - [Issue 113](https://gitlab.cern.ch/tmrg/tmrg/-/issues/113): unsupported empty parameter list
 - [Issue 117](https://gitlab.cern.ch/tmrg/tmrg/-/issues/117): tmrg translate directive working properly also outside modules
 - [Issue 128](https://gitlab.cern.ch/tmrg/tmrg/-/issues/128): pylint possibly-used-before-assignment warnings
+- [Issue 129](https://gitlab.cern.ch/tmrg/tmrg/-/issues/129): synopsys pragmas breaking triplication
+- [Issue 127](https://gitlab.cern.ch/tmrg/tmrg/-/issues/127): support for multiple instances with same name
+- [Issue 130](https://gitlab.cern.ch/tmrg/tmrg/-/issues/130): generate loop item triplication error for single (non begin-end) statements
 
 ### Deprecated
 - [MR 179](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/179): psyco support

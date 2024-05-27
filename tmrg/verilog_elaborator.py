@@ -535,8 +535,24 @@ class Namespace(object):
     def full_name(self):
         return self.__class__.__name__.lower() + " " + self.name
 
+    def import_from_package(self, pkg, item_name="*"):
+        if item_name == "*":
+            self.types.update(pkg.types)
+            self.params.update(pkg.params)
+
+        else:
+            if item_name in pkg.types:
+                self.types[item_name] = pkg.types[item_name]
+
+            elif item_name in pkg.params:
+                self.params[item_name] = pkg.params[item_name]
+
+            else:
+                raise ErrorMessage("%s tried to import non-existent item %s from package %s." % (self.full_name().capitalize(), item_name, pkg.name))
+
 class GlobalNamespace(Namespace):
     __slots__ = 'packages', 'modules'
+    __self = None
 
     def __init__(self):
         Namespace.__init__(self)
@@ -544,8 +560,17 @@ class GlobalNamespace(Namespace):
         self.packages = {}
         self.modules = {}
 
+        GlobalNamespace.__self = self
+
     def full_name(self):
         return 'global'
+
+    @staticmethod
+    def get():
+        if GlobalNamespace.__self:
+            return GlobalNamespace.__self
+        
+        return GlobalNamespace()
 
 class Package(Namespace):
     __slots__ = 'name'
@@ -640,15 +665,16 @@ class Type(object):
             else:
                 Type.__cache[(name, namespace)] = namespace.types[name]
 
-        # We're accessing a package
+        # We're referencing a type from a package
         else:
-            if not type_package in namespace.packages:
+            packages = GlobalNamespace.get().packages
+            if not type_package in packages:
                 logging.warning("Referencing type `%s` from package `%s`, which has not been declared. Available packages: `%s`." % (
-                    type_name, type_package, ", ".join(sorted(list(namespace.packages.keys()))))
+                    type_name, type_package, ", ".join(sorted(list(packages.keys()))))
                 )
                 Type.__cache[(name, namespace)] = None
             else:
-                pkg = namespace.packages[type_package]
+                pkg = packages[type_package]
                 if not type_name in pkg.types:
                     raise ErrorMessage("Referencing type `%s` which has not been declared in package `%s`. Available types in the package: `%s`." % (name, pkg.name, ", ".join(sorted(list(pkg.types.keys())))))
 
@@ -678,9 +704,9 @@ class Enumeration(Type):
         self.size = LinearExpression(32)
 
 class Module(Namespace):
-    __slots__ = 'name', 'file', 'is_lib', 'packages', 'instances', 'nets', 'io', \
+    __slots__ = 'name', 'file', 'is_lib', 'instances', 'nets', 'io', \
                 'portMode', 'constraints', 'instantiated', 'fanouts', 'voters', \
-                'tmrErrNets'
+                'tmrErrNets', 'genvars', 'local_variables'
 
     def __init__(self, name = None, file = None):
         Namespace.__init__(self)
@@ -689,9 +715,10 @@ class Module(Namespace):
         self.file = file
         self.is_lib  = False
 
-        self.packages = {}
-        self.instances = {}
+        self.instances = []
         self.nets = {}
+        self.genvars = []
+        self.local_variables = []
 
         self.io = {}
         self.portMode = "non-ANSI"
@@ -702,21 +729,6 @@ class Module(Namespace):
         self.fanouts = {}
         self.voters = {}
         self.tmrErrNets = {}
-
-    def import_from_package(self, pkg, item_name="*"):
-        if item_name == "*":
-            self.types.update(pkg.types)
-            self.params.update(pkg.params)
-
-        else:
-            if item_name in pkg.types:
-                self.types[item_name] = pkg.types[item_name]
-
-            elif item_name in pkg.params:
-                self.params[item_name] = pkg.params[item_name]
-
-            else:
-                raise ErrorMessage("Module %s tried to import non-existent item %s from package %s." % (self.name, item_name, pkg.name))
 
 class ErrorMessage(BaseException):
     def __init__(self, s):
@@ -827,10 +839,16 @@ class VerilogElaborator():
                         elif fullname in self.current_namespace.params:
                             logging.debug("%s is a parameter. Leaving it untouched." % fullname)
 
+                        elif netname in self.current_namespace.genvars:
+                            logging.debug("%s is a genvar. Leaving it untouched." % fullname)
+
+                        elif netname in self.current_namespace.local_variables:
+                            logging.debug("%s is a local variable. Leaving it untouched." % fullname)
+
                         elif self._is_enum_element(fullname):
                             logging.debug("%s is an enumeration element. Leaving it untouched." % fullname)
 
-                        elif netname in self.current_namespace.instances:
+                        elif netname in [name for (name, _) in self.current_namespace.instances]:
                             logging.debug("%s is an instance name. Assuming %s is a hierarchical reference. Leaving it untouched." % (netname, fullname))
 
                         else:
@@ -896,6 +914,13 @@ class VerilogElaborator():
             else:
                 pass
 
+        elif name in ["genvardeclwassign"]:
+            res["left"].add(t[1][0])
+
+        elif name == "genvardecl":
+            for tt in t.get("names"):
+                res["left"].add(tt[0][0])
+
         # All else
         else:
             for i in range(len(t)):
@@ -907,6 +932,12 @@ class VerilogElaborator():
 
         prev_namespace = self.current_namespace
         self.current_namespace = res
+
+        # Importing global packages and types
+        self.current_namespace.types = self.global_namespace.types.copy()
+        for pkg in self.global_namespace.packages:
+            for p in self.global_namespace.packages[pkg].params:
+                self.current_namespace.params[pkg + "::" + p] = self.global_namespace.packages[pkg].params[p]
 
         for item in tokens.get("packageBody"):
             if item.getName() == "structDecl":
@@ -920,6 +951,9 @@ class VerilogElaborator():
 
             elif item.getName() == "paramDecl":
                 res.params.update(self.__paramdecl(item))
+
+            elif item.getName() == "package_import":
+                self._elaborate_package_import(item)
 
         self.current_namespace = prev_namespace
 
@@ -1029,10 +1063,6 @@ class VerilogElaborator():
         elif "custom_type" in tokens:
             sig.data_type = "".join(tokens.get("custom_type"))
 
-            _types = self.current_namespace.types
-            if sig.data_type not in _types:
-                logging.info("Unknown net type `%s`. Available types in %s's namespace: `%s`. Trying to proceed anyway..." % (sig.data_type, self.current_namespace.full_name(), ", ".join(sorted(list(_types.keys())))))
-
         return sig
 
     def __structdecl(self, tokens):
@@ -1104,6 +1134,12 @@ class VerilogElaborator():
             sig.unpacked = self.__elaborate_ranges(identifier.get("unpacked_ranges"))
             sig.dont_touch = False
 
+            if name in self.current_namespace.genvars:
+                raise ErrorMessage("Found the net declaration of `%s`, but there is already a genvar with the same name in module `%s`!. This is currently not supported." % (name, self.current_namespace.name))
+
+            if name in self.current_namespace.local_variables:
+                raise ErrorMessage("Found the net declaration of `%s`, but there is already a local variable with the same name in module `%s`!. This is currently not supported." % (name, self.current_namespace.name))
+
             # Is redefinition?
             if name in self.current_namespace.nets:
                 logging.debug("Detected redefinition of net: %s" % name)
@@ -1128,11 +1164,12 @@ class VerilogElaborator():
             i = Instance()
             i.module_name = identifier
             i.packed = _range
-            self.current_namespace.instances[inst] = i
+            self.current_namespace.instances.append( (inst, i) )
 
     def __check_reg_reference(self, tokens):
         # Check for errors
         netname = tokens.get("name")[0]
+
         if netname not in self.current_namespace.nets:
             return
 
@@ -1168,9 +1205,54 @@ class VerilogElaborator():
     def _elaborate_reg_reference(self, tokens):
         self.__check_reg_reference(tokens)
 
+    def _elaborate_declarations(self, tokens):
+        pass
+
     def _elaborate_always(self, tokens):
         for t in tokens[1:]:
             self._elaborate(t)
+
+        stmt = tokens.get("statement")[0]
+        if stmt.getName() == "beginend":
+            ids = self.getLeftRightHandSide(stmt.get("declarations"))
+            for name in ids["left"]:
+                if name in self.current_namespace.nets:
+                    raise ErrorMessage("Found a local variable called `%s`, but there is already a net with the same name in module `%s`!. This is currently not supported." % (name, self.current_namespace.name))
+
+                self.current_namespace.local_variables.append(name)
+
+    def _elaborate_genvardecl(self, tokens):
+        ids = self.getLeftRightHandSide(tokens)
+        for name in ids["left"]:
+            if name in self.current_namespace.nets:
+                raise ErrorMessage("Found a genvar called `%s`, but there is already a net with the same name in module `%s`!. This is currently not supported." % (name, self.current_namespace.name))
+
+            self.current_namespace.genvars.append(name)
+
+    def _elaborate_generate_module_loop_statement(self, tokens):
+        genvar = tokens.get("for1")[0]
+        ids = self.getLeftRightHandSide(genvar)
+
+        for name in ids["left"]:
+            if name in self.current_namespace.nets:
+                raise ErrorMessage("Found a genvar called `%s`, but there is already a net with the same name in module `%s`!. This is currently not supported." % (name, self.current_namespace.name))
+
+            self.current_namespace.genvars.append(name)
+
+        self._elaborate(tokens.get("generateStmt"))
+
+    def _elaborate_forstmt(self, tokens):
+        decl = tokens.get("for1")[0]
+
+        if decl.getName() != "netDeclWAssign":
+            return
+
+        for a in decl.get("assignments"):
+            name = a.get("lvalue")[0][0][0]
+            if name in self.current_namespace.nets:
+                raise ErrorMessage("Found a local variable called `%s`, but there is already a net with the same name in module `%s`!. This is currently not supported." % (name, self.current_namespace.name))
+
+            self.current_namespace.local_variables.append(name)
 
     def __elaborate_ranges(self, tokens):
         ranges = []
@@ -1302,6 +1384,12 @@ class VerilogElaborator():
             sig = sig_base.copy()
             sig.name = name
 
+            if name in self.current_namespace.genvars:
+                raise ErrorMessage("Found the net declaration of `%s`, but there is already a genvar with the same name in module `%s`!. This is currently not supported." % (name, self.current_namespace.name))
+
+            if name in self.current_namespace.local_variables:
+                raise ErrorMessage("Found the net declaration of `%s`, but there is already a local variable with the same name in module `%s`!. This is currently not supported." % (name, self.current_namespace.name))
+
             # Is redefinition?
             if name in self.current_namespace.nets:
                 logging.debug("Detected redefinition of net: %s" % name)
@@ -1341,12 +1429,12 @@ class VerilogElaborator():
             item_name = pkg.get("id@itemName")[0]
 
             # If the package has not been declared, log the info
-            if pkg_name not in self.current_namespace.packages:
+            if pkg_name not in self.global_namespace.packages:
                 logging.info("Module %s tried to import %s from package %s, which has not been declared before." % (self.current_namespace.name, item_name, pkg_name))
                 return
 
             # If the package has been declared, proceed with the import
-            self.current_namespace.import_from_package(self.current_namespace.packages[pkg_name], item_name)
+            self.current_namespace.import_from_package(self.global_namespace.packages[pkg_name], item_name)
 
     def _elaborate_directive_default(self, tokens):
         tmr = False
@@ -1552,9 +1640,7 @@ class VerilogElaborator():
             tab.min_width["tmr"] = 10
             tab.align[dname] = "l"  # Left align city names
 
-            for k in d:
-                item = d[k]
-
+            for (k, item) in d:
                 packed_ranges = "N/A"
                 unpacked_ranges = "N/A"
                 type = "N/A"
@@ -1579,10 +1665,10 @@ class VerilogElaborator():
         logging.info("Constraints:")
         for k in module.constraints:
             logging.info("    %s: %s" % (k, module.constraints[k]))
-        printDict(module.nets,    "Nets")
+        printDict(list(zip(module.nets.keys(), module.nets)),    "Nets")
         printDict(module.instances, "Instantiations")
         if module.params:
-            printDict(module.params, "Params")
+            printDict(list(zip(module.params.keys(), module.params)), "Params")
 
     def parse(self):
         """ Parse files
@@ -1701,15 +1787,11 @@ class VerilogElaborator():
                 self.global_namespace.modules[moduleName] = Module(moduleName, file)
                 self.current_namespace = self.global_namespace.modules[moduleName]
                 self.current_namespace.types = self.global_namespace.types.copy()
-                self.current_namespace.packages = self.global_namespace.packages.copy()
                 self.current_namespace.is_lib = is_lib
 
                 # Copying other namespaces' types and params
                 # so that they can be referenced.
                 for pkg in self.global_namespace.packages:
-                    for t in self.global_namespace.packages[pkg].types:
-                        self.current_namespace.types[pkg + "::" + t] = self.global_namespace.packages[pkg].types[t]
-
                     for p in self.global_namespace.packages[pkg].params:
                         self.current_namespace.params[pkg + "::" + p] = self.global_namespace.packages[pkg].params[p]
 
@@ -1823,16 +1905,15 @@ class VerilogElaborator():
         logging.info("Checking the design hierarchy")
         elaborationError = False
         for module in self.global_namespace.modules:
-            for instName in self.global_namespace.modules[module].instances:
-                instance = self.global_namespace.modules[module].instances[instName].module_name
-                if instance in self.global_namespace.modules:
-                    self.global_namespace.modules[instance].instantiated += 1
+            for (instName, instance) in self.global_namespace.modules[module].instances:
+                if instance.module_name in self.global_namespace.modules:
+                    self.global_namespace.modules[instance.module_name].instantiated += 1
                 else:
                     if "dnt" in self.global_namespace.modules[module].constraints and self.global_namespace.modules[module].constraints["dnt"]:
-                        logging.warning("Unknown module instantiation! In module '%s', instance name '%s' instance type '%s'." % (
-                            module, instName, instance))
+                        logging.warning("Unknown module instantiation! In module '%s', instance.module_name name '%s' instance.module_name type '%s'." % (
+                            module, instName, instance.module_name))
                     else:
-                        msg = "Unknown module instantiation! In module '%s', instance name '%s' instance type '%s'." % (module, instName, instance)
+                        msg = "Unknown module instantiation! In module '%s', instance name '%s' instance type '%s'." % (module, instName, instance.module_name)
                         if allowMissingModules:
                             logging.info(msg)
                         else:
@@ -1880,17 +1961,16 @@ class VerilogElaborator():
     def _printHierarchy(self, topModule):
         def _printH(module, i="", done=[]):
             i += "  |"
-            for instName in self.global_namespace.modules[module].instances:
-                inst = self.global_namespace.modules[module].instances[instName].module_name
-                if inst in self.global_namespace.modules:
-                    logging.info(i+"- "+instName+":"+inst)
+            for instName, inst in self.global_namespace.modules[module].instances:
+                if inst.module_name in self.global_namespace.modules:
+                    logging.info(i+"- "+instName+":"+inst.module_name)
                     if id(inst) in done:
                         continue
                     else:
                         done.append(id(inst))
-                        _printH(inst, i, done)
+                        _printH(inst.module_name, i, done)
                 else:
-                    logging.info(i+"- [!] "+instName+":"+inst)
+                    logging.info(i+"- [!] "+instName+":"+inst.module_name)
 
         logging.info("[%s]" % topModule)
         done = []
@@ -1910,16 +1990,19 @@ class VerilogElaborator():
             self.moduleSummary(self.global_namespace.modules[module])
 
     def getAllInstances(self, module, prefix=""):
-        res = []
         # we want store instances from the bottom of the hierarhy
         if len(self.global_namespace.modules[module].instances) == 0:
-            res.append((prefix, module))
-        else:
-            # in other case we loop over hierarchy
-            for instId in self.global_namespace.modules[module].instances:
-                inst = self.global_namespace.modules[module].instances[instId].module_name
-                if "[" in instId:
-                    instId = "\\"+instId+" "
-                if inst in self.global_namespace.modules:
-                    res += self.getAllInstances(inst, prefix=prefix+"/"+instId)
+            return [(prefix, module)]
+
+        res = []
+        # in other case we loop over hierarchy
+        for (instId, inst) in self.global_namespace.modules[module].instances:
+            inst_module = inst.module_name
+
+            if "[" in instId:
+                instId = "\\"+instId+" "
+
+            if inst_module in self.global_namespace.modules:
+                res += self.getAllInstances(inst_module, prefix=prefix+"/"+instId)
+
         return res

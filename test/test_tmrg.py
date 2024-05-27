@@ -102,6 +102,38 @@ def test_tmrg_error_struct_field_not_existing(tmrg, capfd):
         "Referencing field `b` of signal `a`, whose type `a_t` is a structure but doesn't contain a field with that name. Available fields are: a."
     ])
 
+def test_tmrg_error_conflict_net_over_genvar(tmrg, capfd):
+    error = "Found the net declaration of `i`, but there is already a genvar with the same name in module `dut`!. This is currently not supported."
+    assert tmrg([file_in_test_dir("systemverilog/conflict_genvar1.sv")])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[error])
+    assert tmrg([file_in_test_dir("systemverilog/conflict_genvar4.sv")])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[error])
+    assert tmrg([file_in_test_dir("systemverilog/conflict_genvar5.sv")])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[error])
+
+def test_tmrg_error_conflict_genvar_over_net(tmrg, capfd):
+    error = "Found a genvar called `i`, but there is already a net with the same name in module `dut`!. This is currently not supported."
+    assert tmrg([file_in_test_dir("systemverilog/conflict_genvar2.sv")])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[error])
+    assert tmrg([file_in_test_dir("systemverilog/conflict_genvar3.sv")])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[error])
+    assert tmrg([file_in_test_dir("systemverilog/conflict_genvar6.sv")])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[error])
+
+def test_tmrg_error_conflict_local_variable_over_net(tmrg, capfd):
+    error = "Found a local variable called `c`, but there is already a net with the same name in module `dut`!. This is currently not supported."
+    assert tmrg([file_in_test_dir("systemverilog/conflict_local_variable1.sv")])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[error])
+    assert tmrg([file_in_test_dir("systemverilog/conflict_local_variable3.sv")])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[error])
+
+def test_tmrg_error_conflict_net_over_local_variable(tmrg, capfd):
+    error = "Found the net declaration of `c`, but there is already a local variable with the same name in module `dut`!. This is currently not supported."
+    assert tmrg([file_in_test_dir("systemverilog/conflict_local_variable2.sv")])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[error])
+    assert tmrg([file_in_test_dir("systemverilog/conflict_local_variable4.sv")])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[error])
+
 def test_tmrg_error_not_a_struct(tmrg, capfd):
     assert tmrg([file_in_test_dir("systemverilog/structs_not_a_struct_01.sv")])
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
@@ -185,6 +217,7 @@ def test_tmrg_generate_bug_report(tmrg, capfd):
 class TestTmrgOnSingleVerilogFileVsGolden():
     @pytest.mark.parametrize(
         'verilog_file', [
+            "verilog/synopsys_pragma.v",
             "verilog/tmrerr.v",
             "verilog/translate_outside.v",
         ]
@@ -307,6 +340,7 @@ class TestTmrgOnSingleVerilogFile():
             "verilog/macros.v",
             "verilog/tmrerr.v",
             "verilog/empty_signals.v",
+            "verilog/parameter_switch.v",
             "../examples/slice.v",
             "../examples/clockGating01.v",
             "../examples/comb02.v",
@@ -368,6 +402,7 @@ class TestTmrgOnSingleSystemVerilogFile():
             "systemverilog/always_comb_03.sv",
             "systemverilog/always_comb_04.sv",
             "systemverilog/always_comb_05.sv",
+            "systemverilog/always_comb_06.sv",
             "systemverilog/always_latch_01.sv",
             "systemverilog/always_latch_02.sv",
             "systemverilog/always_latch_03.sv",
@@ -509,6 +544,8 @@ class TestTmrgOnSingleSystemverilogFileVsGolden():
             "systemverilog/concat5.sv",
             "systemverilog/concat6.sv",
             "systemverilog/concat7.sv",
+            "systemverilog/package_import1.sv",
+            "systemverilog/package_import2.sv",
             "systemverilog/package_import_hdr.sv",
             "systemverilog/package_complete.sv",
             "systemverilog/package_compdirective.sv",
@@ -516,8 +553,12 @@ class TestTmrgOnSingleSystemverilogFileVsGolden():
             "systemverilog/parameter_package_type.sv",
             "systemverilog/preserve_params_import_order.sv",
             "systemverilog/preserve_params_import_types_order.sv",
+            "systemverilog/timeunit.sv",
+            "systemverilog/timeunit1.sv",
+            "systemverilog/timeunit2.sv",
             "systemverilog/typedef_global.sv",
             "systemverilog/typedef_package.sv",
+            "systemverilog/loops.sv",
         ]
     )
 
