@@ -242,7 +242,7 @@ class VerilogFormatter:
             oStr += i + "begin\n"
             for k in range(len(contained)):
                 oStr += self.format(contained[k], indent)
-            oStr += i + "end"
+            oStr += i + "end\n"
 
         return oStr
 
