@@ -330,7 +330,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         self.nbAssgnmt = Group(lvalue + Suppress("<=") + Optional(Group(delayOrEventControl).setResultsName("delayOrEventControl")) + Group(self.expr).setResultsName("expr@rvalue")).setResultsName("nbassignment")
 
-        paramAssgnmt = Group( Group(identifier).setResultsName("name") + Optional(Group(self.size|self.range).setResultsName("range_or_size")) + Suppress("=") + Group(self.expr).setResultsName("expr@value" )).setResultsName("paramAssgnmt")
+        paramAssgnmt = Group( Group(identifier).setResultsName("name") + Optional(Group(self.size|self.range|self.field).setResultsName("range_or_field")) + Suppress("=") + Group(self.expr).setResultsName("expr@value" )).setResultsName("paramAssgnmt")
 
         self.comp_directive = Group(Suppress(self.forbidden_char+"__COMP_DIRECTIVE") + CharsNotIn(";") + Suppress(self.semi)).setResultsName("comp_directive")
 

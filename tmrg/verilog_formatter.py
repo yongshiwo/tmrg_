@@ -647,12 +647,12 @@ class VerilogFormatter:
 
     def _format_paramAssgnmt(self, tokens, i=""):
         id = self.format(tokens.get("name")[0])
-        range_or_size = ""
-        if "range_or_size" in tokens:
-            range_or_size = " " + self.format(tokens.get("range_or_size")[0])
+        range_or_field = ""
+        if "range_or_field" in tokens:
+            range_or_field = " " + self.format(tokens.get("range_or_field")[0])
         val = self.format(tokens.get("expr@value"))
 
-        oStr = "%s%s = %s" % (id, range_or_size, val)
+        oStr = "%s%s = %s" % (id, range_or_field, val)
         return oStr.rstrip()
 
     def _format_paramdecl(self, tokens, i="", end_with_colon=True):
