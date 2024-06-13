@@ -1,15 +1,19 @@
 module dut;
-
-parameter CIAO = 1;
-
-initial $display("CIAO: %d", CIAO);
-
+  parameter CIAO = 1;
+  initial $display("CIAO: %d", CIAO);
 endmodule
 
-module tb;
+module topTMR;
 
-defparam dut.CIAO = 99;
+  dut dutA ();
 
-dut dut ();
+  dut dutB ();
 
+  dut dutC ();
 endmodule
+
+module tbTMR;
+  defparam top.dutA.CIAO = 99, top.dutB.CIAO = 99, top.dutC.CIAO = 99;
+  topTMR top ();
+endmodule
+
