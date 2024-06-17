@@ -214,10 +214,35 @@ def test_tmrg_generate_bug_report(tmrg, capfd):
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Creating zip archive with bug report"])
     # FIXME: check if archive exists
 
+def test_tmrg_as_is_multiple_top(tmrg, capfd):
+    verilog_file = "verilog/as_is1.v"
+    syntax_check(file_in_test_dir(verilog_file), cmds=["iverilog"])
+    assert not tmrg([file_in_test_dir(verilog_file), "--no-header","--no-common-definitions"])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr="The design has multiple top cells! Output may not be correct!")
+    basename = os.path.basename(verilog_file)
+    tmr_file = basename.replace(".v", "TMR.v")
+    syntax_check(tmr_file, cmds=["iverilog"],common=True)
+    assert os.path.isfile(tmr_file)
+    golden_file = file_in_test_dir(verilog_file.replace("verilog/","verilog/golden/").replace(".v","TMR.v"))
+    assert os.path.isfile(golden_file)
+    equal_check(golden_file,tmr_file)
+
+def test_tmrg_as_is_illegal_syntax(tmrg, capfd):
+    verilog_file = "verilog/as_is2.v"
+    assert not tmrg([file_in_test_dir(verilog_file), "--no-header","--no-common-definitions"])
+    assert_output_streams(capfd)
+    basename = os.path.basename(verilog_file)
+    tmr_file = basename.replace(".v", "TMR.v")
+    assert os.path.isfile(tmr_file)
+    golden_file = file_in_test_dir(verilog_file.replace("verilog/","verilog/golden/").replace(".v","TMR.v"))
+    assert os.path.isfile(golden_file)
+    equal_check(golden_file,tmr_file, format_before=False)
+
 class TestTmrgOnSingleVerilogFileVsGolden():
     @pytest.mark.parametrize(
         'verilog_file', [
             "verilog/defparam.v",
+            "verilog/as_is0.v",
             "verilog/fanin_dont_touch.v",
             "verilog/synopsys_pragma.v",
             "verilog/tmrerr.v",
