@@ -6,6 +6,8 @@ try:
 except:
     from pyparsing import ParseResults
 
+from .verilog_parser import VerilogParser
+
 class VerilogFormatter:
     formater = {}
 
@@ -883,7 +885,6 @@ class VerilogFormatter:
     def _format_attributes(self, tokens, i=""):
         oStr = ""
         for a in tokens:
-
             oStr += self.format(a)
         oStr += " "
         return oStr
@@ -914,6 +915,10 @@ class VerilogFormatter:
     def _format_forever(self, tokens, i=""):
         oStr = "forever\n\t%s\n" % self.format(tokens[1], i+"\t")
         return oStr
+
+    def _format_as_is_reference(self, tokens, i=""):
+        _id = int(tokens.get("id")[0])
+        return VerilogParser.as_is_buffers[_id]
 
     def _format_directive_synopsys_translate(self, tokens, i=""):
         return "//synopsys " + " ".join(tokens[1:])+"\n"

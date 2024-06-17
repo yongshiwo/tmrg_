@@ -141,6 +141,8 @@ class VerilogParser:
     data_4states_types = "reg logic integer".split()
     data_nonint_types  = "string time real shortreal realtime event".split()
 
+    as_is_buffers = []
+
     def __init__(self):
         sys.setrecursionlimit(4000)
         ParserElement.enablePackrat()
@@ -196,11 +198,10 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         """.split()))
 
         self.forbidden_char = "¤"
-        reserved_tmrg = Keyword(self.forbidden_char+"__COMP_DIRECTIVE")
 
         non_type = MatchFirst(map(Keyword, "return"))
 
-        valid_keywords = directions | self.data_types | self.net_types | modifiers | strength | unsupported_log95 | unsupported_log21 | unsupported_svlog | reserved_tmrg | non_type
+        valid_keywords = directions | self.data_types | self.net_types | modifiers | strength | unsupported_log95 | unsupported_log21 | unsupported_svlog | non_type
         custom_type = Group(~valid_keywords + Word(alphas + '_', alphanums + '_') + Optional("::" + Word(alphas + '_', alphanums + '_')))
 
         # primitives
@@ -462,6 +463,8 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             customParameterDecl |
             self.customTypeNetDecl
             )
+
+        self.as_is_reference = Group(Keyword(self.forbidden_char+"as_is") + Group(number).setResultsName("id")).setResultsName("as_is_reference")
 
         synopsys=Keyword(self.forbidden_char+"synopsys")
         self.directive_synopsys_translate = Group( synopsys + oneOf("translate_off translate_on") + Suppress(self.semi)).setResultsName("directive_synopsys_translate")
@@ -780,7 +783,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         self.directive_seu_set          = Group( tmrg + Suppress("seu_set") + identifier + Suppress(self.semi)).setResultsName("directive_seu_set")
         self.directive_seu_reset        = Group( tmrg + Suppress("seu_reset") + identifier +  Suppress(self.semi)).setResultsName("directive_seu_reset")
         self.directive_slicing          = Group( tmrg + Suppress("slicing") + Suppress(self.semi)).setResultsName("directive_slicing")
-        self.directive_translate        = Group( tmrg + Suppress("translate")       + oneOf("on off")+ Suppress(self.semi)).setResultsName("directive_translate")
+        self.directive_translate        = Group( tmrg + Suppress("translate")       + oneOf("on as_is off")+ Suppress(self.semi)).setResultsName("directive_translate")
         self.directive_maj_voter_cell   = Group( tmrg + Suppress("majority_voter_cell")  + OneOrMore(identifier) + Suppress(self.semi)).setResultsName("directive_majority_voter_cell")
         self.directive_fanout_cell      = Group( tmrg + Suppress("fanout_cell")  + OneOrMore(identifier) + Suppress(self.semi)).setResultsName("directive_fanout_cell")
         self.directive_vote             = Group( tmrg + Suppress("vote") + OneOrMore(identifier) + Suppress(self.semi)).setResultsName("directive_vote")
@@ -887,6 +890,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             self.directive_maj_voter_cell  |
             self.directive_fanout_cell  |
             self.directive_vote  |
+            self.as_is_reference |
             self.moduleInstantiation |
             generate_module_loop_statement |
             generate_if_else_statement |
@@ -1053,7 +1057,6 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             return self.forbidden_char+"__COMP_DIRECTIVE "+" ".join(toks)+ ";"
         self.compDirective.setParseAction(compDirectiveAction)
 
-
     def parseFile(self,fname):
         logging.debug("Parsing file '%s'"%fname)
         self.fname=fname
@@ -1070,16 +1073,31 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         preParsedStrng = cppStyleComment.suppress().transformString(preParsedStrng)
         preParsedStrng = self.compDirective.transformString(preParsedStrng) # do it twice in case there are defines in included files
         preParsedStrngNew=""
-        translate=True
+        translate="on"
+        as_is_buffer = ""
 
         for line in preParsedStrng.splitlines():
             try:
                 parse=self.directive_translate.parseString(line)
-                if parse[0][0].lower()=="off" : translate=False
-                else: translate=True
+                value = parse[0][0].lower()
+                next_translate = value if value in ("off", "as_is") else "on"
+
+                if translate == "as_is" and next_translate == "on":
+                    preParsedStrngNew += self.forbidden_char + "as_is " + str(len(self.as_is_buffers)) + "\n"
+                    self.as_is_buffers.append(as_is_buffer)
+                    as_is_buffer = ""
+
+                translate = next_translate
             except:
-                if translate:
-                    preParsedStrngNew+=line+"\n"
+                if translate == "on":
+                    preParsedStrngNew += line + "\n"
+                elif translate == "as_is":
+                    as_is_buffer += line + "\n"
+
+        if translate == "as_is":
+            preParsedStrngNew += self.forbidden_char + "as_is " + str(len(self.as_is_buffers)) + "\n"
+            self.as_is_buffers.append(as_is_buffer)
+
         self.verilog=preParsedStrngNew
         try:
             self.tokens = self.verilogbnf.parseString(preParsedStrngNew)
