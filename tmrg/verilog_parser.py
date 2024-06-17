@@ -330,8 +330,6 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         self.nbAssgnmt = Group(lvalue + Suppress("<=") + Optional(Group(delayOrEventControl).setResultsName("delayOrEventControl")) + Group(self.expr).setResultsName("expr@rvalue")).setResultsName("nbassignment")
 
-        paramAssgnmt = Group( Group(identifier).setResultsName("name") + Optional(Group(self.size|self.range).setResultsName("range_or_size")) + Suppress("=") + Group(self.expr).setResultsName("expr@value" )).setResultsName("paramAssgnmt")
-
         self.comp_directive = Group(Suppress(self.forbidden_char+"__COMP_DIRECTIVE") + CharsNotIn(";") + Suppress(self.semi)).setResultsName("comp_directive")
 
         regIdentifier = Group( Group(identifier).setResultsName("name") + Group(ZeroOrMore(self.range | self.size)).setResultsName("unpacked_ranges")).setResultsName("identifier")
@@ -340,13 +338,13 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Optional(Group(self.data_types).setResultsName("standard_type")) +
             Optional(modifiers.setResultsName("modifiers")) +
             Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
-            Group(delimitedList( paramAssgnmt)).setResultsName("params")
+            Group(delimitedList(self.assignment)).setResultsName("params")
         )
 
         custom_typed_parameter_declaration = (
             custom_type.setResultsName("custom_type") +
             Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
-            Group(delimitedList( paramAssgnmt)).setResultsName("params")
+            Group(delimitedList(self.assignment)).setResultsName("params")
         )
 
         parameterDecl = Group(
@@ -659,13 +657,13 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                                           Suppress(self.semi)
                                         ).setResultsName("moduleInstantiation")
 
-        parameterOverride = Group( "defparam" + delimitedList( paramAssgnmt ) + self.semi )
+        parameterOverride = Group( Keyword("defparam") + Group(delimitedList(self.assignment)).setResultsName("assignments") + Suppress(self.semi) ).setResultsName("defparam")
         task = Group( Suppress("task") + identifier + Suppress(self.semi) +
             Group(ZeroOrMore( tfDecl )) +
             stmtOrNull +
             "endtask" ).setResultsName("task")
 
-        specparamDecl = Group( "specparam" + delimitedList( paramAssgnmt ) + self.semi )
+        specparamDecl = Group( "specparam" + delimitedList(self.assignment) + self.semi )
 
         pathDescr1 = Group( "(" + regReference + "=>" + regReference + ")" )
         pathDescr2 = Group( "(" + Group( delimitedList( regReference ) ) + "*>" +

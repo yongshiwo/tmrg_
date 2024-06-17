@@ -644,16 +644,16 @@ class VerilogFormatter:
         for t in tokens:
             oStr += self.format(t)
         return oStr
+    
+    def _format_defparam(self, tokens, i=""):
+        oStr = "defparam "
+    
+        assigns = []
+        for param in tokens.get("assignments"):
+            assigns.append(self.format(param))
 
-    def _format_paramAssgnmt(self, tokens, i=""):
-        id = self.format(tokens.get("name")[0])
-        range_or_size = ""
-        if "range_or_size" in tokens:
-            range_or_size = " " + self.format(tokens.get("range_or_size")[0])
-        val = self.format(tokens.get("expr@value"))
-
-        oStr = "%s%s = %s" % (id, range_or_size, val)
-        return oStr.rstrip()
+        oStr += ", ".join(assigns) + ";"
+        return oStr
 
     def _format_paramdecl(self, tokens, i="", end_with_colon=True):
         decls = []
@@ -672,13 +672,7 @@ class VerilogFormatter:
             pre += self(self.format(r)) + " "
 
         for p in tokens.get("params"):
-            pname = self.format(p.get("name")[0])
-
-            range_or_size = ""
-            if "range_or_size" in p:
-                range_or_size = " " + self.format(p.get("range_or_size")[0])
-
-            decls.append(pname + range_or_size + " = " + self.format(p.get("expr@value")))
+            decls.append(self.format(p))
 
         oStr = pre + ", ".join(decls) + (";\n" if end_with_colon else "")
 

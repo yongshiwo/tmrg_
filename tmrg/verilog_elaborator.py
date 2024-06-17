@@ -1352,9 +1352,9 @@ class VerilogElaborator():
         for param in tokens.get("params"):
             p = Parameter(base_sig)
             p.param_type = param_type
-            p.unpacked = self.__elaborate_ranges(param.get("range_or_size"))
-            p.value = self.vf.format(param.get("expr@value"))
-            p.name = param.get("name")[0]
+            p.unpacked = self.__elaborate_ranges(param.get("range_or_field"))
+            p.value = self.vf.format(param.get("expr@rvalue"))
+            p.name = param.get("lvalue")[0].get("name")[0]
 
             res[p.name] = p
 

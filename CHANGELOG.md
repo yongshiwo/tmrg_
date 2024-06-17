@@ -49,6 +49,7 @@ A [template](#[template]) is available at the end with the different sections.
 - Added support for local variables and genvar name conflicts with nets
 - [Issue 126](https://gitlab.cern.ch/tmrg/tmrg/-/issues/126): adding support for package import inside packages
 - [Issue 133](https://gitlab.cern.ch/tmrg/tmrg/-/issues/133): Added support for local variables in nested begin-end blocks
+- Hierarchical defparam support
 
 ### Changed
 - Rely on `pyparsing` dependency
@@ -113,6 +114,7 @@ A [template](#[template]) is available at the end with the different sections.
 - Mention of MIC cluster installation (not as it is not maintained anymore)
 - Prune unnecessary imports
 - Custom types no longer accept modifiers, which are not SV-compliant
+- paramAssgnmt has been replaced with general purpose assignment
 
 ## [1.0.0]
 ### Added

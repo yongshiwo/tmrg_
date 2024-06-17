@@ -957,6 +957,56 @@ class TMR(VerilogElaborator):
         tokens["moduleInstances"] = tokensIns
         return tokens
 
+    def __triplicate_defparam(self, tokens):
+        # Check if hierarchical references are triplicated
+        for param in tokens.get("assignments"):
+            name_split = [param[0][0].get("name")[0]]
+            name_split.extend([x[0] for x in param[0][0].get("range_or_field")])
+
+            chain = []
+            namespace = self.current_namespace
+            for i in range(len(name_split)-1):
+                instname = name_split[i]
+
+                # Get the actual instance
+                inst = [x for x in namespace.instances if x[0] == instname]
+                inst = inst[0][1]
+
+                # Fetch the module, which will be the namespace for the next instance lookup
+                namespace = self.global_namespace.modules[inst.module_name]
+
+                # What do we need to know?
+                dnt = "dnt" in namespace.constraints and namespace.constraints["dnt"]
+
+                chain.append( (instname, dnt) )
+
+            new_names = [name_split[-1]]
+            for i in range(len(chain)-1, -1, -1):
+                # This instance is dnt! It will be triplicated
+                next_new_names = []
+
+                for new_name_value in new_names:
+                    if chain[i][1]:
+                        for ext in self.EXT:
+                            next_new_names.append(chain[i][0] + ext + "." + new_name_value)
+                    else:
+                        next_new_names.append(chain[i][0] + "." + new_name_value)
+                
+                new_names = next_new_names
+
+            new_defparam = tokens.deepcopy()
+            new_defparam["assignments"] = []
+
+            assignment_tpl = tokens.get("assignments")[0]
+            for name in new_names:
+                new_assignment = assignment_tpl.deepcopy()
+                new_assignment[0][0]["name"][0] = name
+                new_assignment[0][0]["range_or_field"] = []
+
+                new_defparam["assignments"].append(new_assignment)
+
+        return new_defparam
+
     def __triplicate_ModuleInstantiation(self, tokens):
         identifier = tokens.get("moduleName")[0]
         instances = [i[0][0] for i in tokens.get("moduleInstances")]
