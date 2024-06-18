@@ -644,10 +644,10 @@ class VerilogFormatter:
         for t in tokens:
             oStr += self.format(t)
         return oStr
-    
+
     def _format_defparam(self, tokens, i=""):
         oStr = "defparam "
-    
+
         assigns = []
         for param in tokens.get("assignments"):
             assigns.append(self.format(param))
@@ -883,6 +883,7 @@ class VerilogFormatter:
     def _format_attributes(self, tokens, i=""):
         oStr = ""
         for a in tokens:
+
             oStr += self.format(a)
         oStr += " "
         return oStr
@@ -908,6 +909,10 @@ class VerilogFormatter:
 
     def _format_initialStmt(self, tokens, i=""):
         oStr = "initial\n\t%s\n" % self.format(tokens[1], i+"\t")
+        return oStr
+
+    def _format_forever(self, tokens, i=""):
+        oStr = "forever\n\t%s\n" % self.format(tokens[1], i+"\t")
         return oStr
 
     def _format_directive_synopsys_translate(self, tokens, i=""):
