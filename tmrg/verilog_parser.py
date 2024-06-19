@@ -149,11 +149,14 @@ class VerilogParser:
         self.include=False
         self.inc_dir=[]
 
-        self.compilerDirective = Combine( "`" + \
+        # Special till-newline expressions
+        self.compDirective = Group(Combine( "`" + \
             oneOf("define undef ifdef else endif default_nettype "
                   "include resetall timescale unconnected_drive "
                   "nounconnected_drive celldefine endcelldefine") + \
-            restOfLine ).setName("compilerDirective")
+            restOfLine)).setName("compilerDirective")
+
+        self.single_line_comment = Group(Combine("//" + restOfLine)).setResultsName("single_line_comment")
 
         # keywords
         if_        = Keyword("if")
@@ -196,8 +199,6 @@ class VerilogParser:
         unsupported_svlog  = MatchFirst(map(Keyword, """
 accept_on export ref alias extends restrict extern final s_always first_match s_eventually assert foreach s_nexttime assume forkjoin s_until before globals_until_with bind iff sequence bins ignore_bins binsof illegal_bins implies solve break import inside chandle checker interface class intersect super clocking join_any sync_accept_on join_none sync_reject_on constraint let tagged context local this throughout cover timeprecision covergroup matches timeunit coverpoint modport type cross new dist nexttime union do null unique endchecker package unique0 endclass packed until endclocking priority until_with endgroup program untypted endinterface property var endpackage protected virtual endprogram pure void endproperty rand wait_order endsequence randc enum randcase wildcard eventually randsequence with expect reject_on within
         """.split()))
-
-        self.forbidden_char = "¤"
 
         non_type = MatchFirst(map(Keyword, "return"))
 
@@ -331,8 +332,6 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         self.nbAssgnmt = Group(lvalue + Suppress("<=") + Optional(Group(delayOrEventControl).setResultsName("delayOrEventControl")) + Group(self.expr).setResultsName("expr@rvalue")).setResultsName("nbassignment")
 
-        self.comp_directive = Group(Suppress(self.forbidden_char+"__COMP_DIRECTIVE") + CharsNotIn(";") + Suppress(self.semi)).setResultsName("comp_directive")
-
         regIdentifier = Group( Group(identifier).setResultsName("name") + Group(ZeroOrMore(self.range | self.size)).setResultsName("unpacked_ranges")).setResultsName("identifier")
 
         standard_typed_parameter_declaration = (
@@ -464,19 +463,11 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             self.customTypeNetDecl
             )
 
-        self.as_is_reference = Group(Keyword(self.forbidden_char+"as_is") + Group(number).setResultsName("id")).setResultsName("as_is_reference")
-
-        synopsys=Keyword(self.forbidden_char+"synopsys")
-        self.directive_synopsys_translate = Group( synopsys + oneOf("translate_off translate_on") + Suppress(self.semi)).setResultsName("directive_synopsys_translate")
-        self.directive_synopsys_ff        = Group( synopsys + oneOf("async_set_reset async_set_reset_local async_set_reset_local_all sync_set_reset sync_set_reset_local sync_set_reset_local_all ") + ((Suppress('"') + Group(OneOrMore(identifier)).setResultsName("identifiers") + Suppress('"')) | (Group(OneOrMore(identifier)).setResultsName("identifiers"))) + Suppress(self.semi)).setResultsName("directive_synopsys_ff")
-        self.directive_synopsys_case   = Group( synopsys + OneOrMore( Keyword("full_case") | Keyword("parallel_case") )  + Suppress(self.semi)).setResultsName("directive_synopsys_case")
-        self.synopsys_directives = self.directive_synopsys_translate | self.directive_synopsys_ff | self.directive_synopsys_case
-
         self.stmt = Forward().setName("stmt").setResultsName("stmt")
         stmtOrNull = self.stmt | self.semi
         caseItem = Group( Group(delimitedList( Group(self.expr) )) + Suppress(":") + stmtOrNull ).setResultsName("caseItem") | \
                    Group( default + Optional(":") + stmtOrNull ) | \
-                   Group(self.directive_synopsys_case)
+                   Group(self.single_line_comment)
         condition=Group("(" + self.expr + ")").setResultsName("condition")
         self.stmt << ( \
             Group( begin + Optional(Suppress(Literal(":")) + identifier.setResultsName("id@blockName")) + Group(ZeroOrMore( blockDecl )).setResultsName("declarations") + Group(ZeroOrMore( self.stmt )).setResultsName("statements") + Suppress(end) + Optional(Suppress(Literal(":")) + identifier.setResultsName("id@blockNameEnd"))).setName("beginend").setResultsName("beginend") | \
@@ -496,10 +487,9 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Group( assign + self.assignment + self.semi ).setResultsName("assign") |\
             Group( deassign + lvalue + self.semi ) |\
             Group( force + self.assignment + self.semi ).setResultsName("force") |\
-            Group( self.directive_synopsys_case )| \
+            Group( self.single_line_comment )| \
             Group( release + lvalue + self.semi ).setResultsName("release") |\
             Group(Suppress("return") + Group(self.expr).setResultsName("expr") + self.semi).setResultsName("return") |\
-            self.comp_directive |\
             attributes |\
             Group( self.assignment + Suppress(self.semi) ).setResultsName("assignmentStm") |\
             Group( self.nbAssgnmt + Suppress(self.semi) ).setResultsName("nbassignmentStm") |\
@@ -772,22 +762,6 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             sdpd
             )
 
-        tmrg=Suppress(self.forbidden_char+"tmrg")
-
-        self.directive_doNotTriplicate  = Group( tmrg + Suppress("do_not_triplicate") + OneOrMore(identifier_unsafe)         + Suppress(self.semi)).setResultsName("directive_do_not_triplicate")
-        self.directive_triplicate       = Group( tmrg + Suppress("triplicate")        + OneOrMore(identifier)                + Suppress(self.semi)).setResultsName("directive_triplicate")
-        self.directive_default          = Group( tmrg + Suppress("default")           + oneOf("triplicate do_not_triplicate")+ Suppress(self.semi)).setResultsName("directive_default")
-        self.directive_tmr_error        = Group( tmrg + Suppress("tmr_error")         + oneOf("true false")                  + Suppress(self.semi)).setResultsName("directive_tmr_error")
-        self.directive_tmr_error_excl   = Group( tmrg + Suppress("tmr_error_exclude") + OneOrMore(identifier)                + Suppress(self.semi)).setResultsName("directive_tmr_error_exclude")
-        self.directive_do_not_touch     = Group( tmrg + Suppress("do_not_touch") + ZeroOrMore(identifier) + Suppress(self.semi)).setResultsName("directive_do_not_touch")
-        self.directive_seu_set          = Group( tmrg + Suppress("seu_set") + identifier + Suppress(self.semi)).setResultsName("directive_seu_set")
-        self.directive_seu_reset        = Group( tmrg + Suppress("seu_reset") + identifier +  Suppress(self.semi)).setResultsName("directive_seu_reset")
-        self.directive_slicing          = Group( tmrg + Suppress("slicing") + Suppress(self.semi)).setResultsName("directive_slicing")
-        self.directive_translate        = Group( tmrg + Suppress("translate")       + oneOf("on as_is off")+ Suppress(self.semi)).setResultsName("directive_translate")
-        self.directive_maj_voter_cell   = Group( tmrg + Suppress("majority_voter_cell")  + OneOrMore(identifier) + Suppress(self.semi)).setResultsName("directive_majority_voter_cell")
-        self.directive_fanout_cell      = Group( tmrg + Suppress("fanout_cell")  + OneOrMore(identifier) + Suppress(self.semi)).setResultsName("directive_fanout_cell")
-        self.directive_vote             = Group( tmrg + Suppress("vote") + OneOrMore(identifier) + Suppress(self.semi)).setResultsName("directive_vote")
-
         package_import_item = Group(Group(identifier).setResultsName("id@packageName") + "::" + Group(identifier | "*").setResultsName("id@itemName")).setResultsName("package_import_item")
         package_import = Group(Keyword("import") + Group(delimitedList(package_import_item) + Suppress(self.semi)).setResultsName("packages")).setResultsName("package_import")
 
@@ -809,9 +783,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         interface_statement = (
             Group( self.standardTypeNetDecl | self.customTypeNetDecl ).setResultsName("signal") |
             modport_decl |
-            self.directive_default |
-            self.directive_triplicate |
-            self.directive_doNotTriplicate |
+            self.single_line_comment |
             timeunitsDecl
         )
 
@@ -856,10 +828,10 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         ).setResultsName("generate_module_loop_statement")
 
         self.moduleOrGenerateItem << (
+            self.single_line_comment |
             self.standardTypePortBody |
             self.standardTypeNetDecl |
             parameterDecl |
-            self.synopsys_directives |
             customParameterDecl |
             self.continuousAssign |
             self.genVarDecl |
@@ -876,20 +848,6 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             functionDecl |
             self.standardTypeNetDeclWAssign |
             self.customTypeNetDeclWAssign |
-            self.directive_doNotTriplicate |
-            self.directive_triplicate |
-            self.directive_default |
-            self.directive_tmr_error |
-            self.directive_tmr_error_excl |
-            self.directive_do_not_touch |
-            self.directive_seu_set |
-            self.directive_seu_reset |
-            self.comp_directive |
-            self.directive_slicing |
-            self.directive_translate |
-            self.directive_maj_voter_cell  |
-            self.directive_fanout_cell  |
-            self.directive_vote  |
             self.as_is_reference |
             self.moduleInstantiation |
             generate_module_loop_statement |
@@ -997,7 +955,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             udpTableDefn +
             "endprimitive" )
 
-        self.packageItem = self.structDecl | self.enumDecl | self.typedefDecl | customParameterDecl | parameterDecl | self.comp_directive | timeunitsDecl | package_import
+        self.packageItem = self.structDecl | self.enumDecl | self.typedefDecl | customParameterDecl | parameterDecl | self.compDirective | timeunitsDecl | package_import
 
         self.package = Group(
             Keyword("package") + Group(identifier).setResultsName("id@packageName") + self.semi +
@@ -1005,104 +963,80 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Keyword("endpackage")
         ).setResultsName("packageDecl")
 
-        verilogbnf = (OneOrMore( self.module | self.structDecl | self.enumDecl | self.typedefDecl | self.interfaceDecl | self.package | self.as_is_reference | udp | self.comp_directive) + StringEnd()).setName("top").setResultsName("top")
-
-        verilogbnf.ignore( cppStyleComment )
-
-        self.verilogbnf=verilogbnf
-        self.tmrgDirective = (Suppress('//') + Suppress("tmrg") + restOfLine).setResultsName("directive")
-        def tmrgDirectiveAction(toks):
-            toks = toks[0].split()
-
-            if toks[0] not in [
-                    "do_not_triplicate", "triplicate", "default", "tmr_error",
-                    "tmr_error_exclude", "do_not_touch", "seu_set", "seu_reset",
-                    "slicing", "translate", "majority_voter_cell", "fanout_cell", "vote"
-                ]:
-                logging.warning("Unsupported tmrg directive: %s. Ignoring it." % toks[0])
-                return ""
-
-            return self.forbidden_char + "tmrg " + " ".join(toks) + ";"
-        self.tmrgDirective.setParseAction(tmrgDirectiveAction)
-
-        self.synopsysDirective = (Suppress('//') + "synopsys" + restOfLine).setResultsName("synopsysDirective")
-        def synopsysDirectiveAction(toks):
-            toks=map(str.strip,toks)
-            return self.forbidden_char+" ".join(toks)+ ";"
-        self.synopsysDirective.setParseAction(synopsysDirectiveAction)
-
-        self.compDirective = (Suppress('`') + oneOf("define undef include elsif else endif timescale ifdef ifndef resetall celldefine endcelldefine default_nettype")+ restOfLine).setResultsName("compDirective")
-        def compDirectiveAction(toks):
-            # Remove single line comments behind directives to make
-            # sure we don't create an error if toks[1] contains a single
-            # line comment which would obviously obfuscate the semicolon
-            toks[1]=re.sub("\/\/.*", "", toks[1])
-
-            if toks[0]=="include":
-                if self.include:
-                    fname=toks[1].replace('"','').strip()
-                    logging.info("Including '%s'"% fname)
-                    found = False
-                    for d in self.inc_dir:
-                        fullname=os.path.join(d,fname)
-                        if os.path.isfile(fullname):
-                            logging.info("File '%s' found in '%s'"%(fname,fullname))
-                            fin=open(fullname)
-                            fcontent=fin.read()
-                            fin.close()
-                            return fcontent
-                            found=True
-                    if not found:
-                        logging.warning("File '%s' not found" % (fname))
-            return self.forbidden_char+"__COMP_DIRECTIVE "+" ".join(toks)+ ";"
-        self.compDirective.setParseAction(compDirectiveAction)
+        self.verilogbnf = (OneOrMore( self.module | self.structDecl | self.enumDecl | self.typedefDecl | self.interfaceDecl | self.package | self.as_is_reference | udp | self.single_line_comment | self.compDirective ) + StringEnd()).setName("top").setResultsName("top")
+        self.verilogbnf.ignore( cppStyleComment )
 
     def parseFile(self,fname):
-        logging.debug("Parsing file '%s'"%fname)
+        logging.debug("Parsing file '%s'" % fname)
         self.fname=fname
-        f=open(fname,"r")
-        body=f.read()
-        f.close()
-        return self.parseString(body)
 
-    def parseString( self,strng ):
-        preParsedStrng = strng
-        preParsedStrng = self.compDirective.transformString(preParsedStrng)
-        preParsedStrng = self.tmrgDirective.transformString( preParsedStrng )
-        preParsedStrng = self.synopsysDirective.transformString( preParsedStrng )
-        preParsedStrng = cppStyleComment.suppress().transformString(preParsedStrng)
-        preParsedStrng = self.compDirective.transformString(preParsedStrng) # do it twice in case there are defines in included files
-        preParsedStrngNew=""
-        translate="on"
-        as_is_buffer = ""
+        with open(fname,"r") as f:
+            body=f.read()
+            return self.parseString(body)
 
-        for line in preParsedStrng.splitlines():
-            try:
-                parse=self.directive_translate.parseString(line)
-                value = parse[0][0].lower()
-                next_translate = value if value in ("off", "as_is") else "on"
+    def parseString(self, text):
+        def includeFile(fname):
+            logging.info("Including '%s'" % fname)
+            for dir in self.inc_dir:
+                fullname=os.path.join(dir, fname)
+                if not os.path.isfile(fullname):
+                    continue
 
-                if translate == "as_is" and next_translate == "on":
-                    preParsedStrngNew += self.forbidden_char + "as_is " + str(len(self.as_is_buffers)) + "\n"
-                    self.as_is_buffers.append(as_is_buffer)
-                    as_is_buffer = ""
+                logging.info("File '%s' found in '%s'" % (fname, fullname))
+                with open(fullname) as fin:
+                    fcontent=fin.read()
 
-                translate = next_translate
-            except:
-                if translate == "on":
-                    preParsedStrngNew += line + "\n"
-                elif translate == "as_is":
-                    as_is_buffer += line + "\n"
+                return fcontent
 
-        if translate == "as_is":
-            preParsedStrngNew += self.forbidden_char + "as_is " + str(len(self.as_is_buffers)) + "\n"
-            self.as_is_buffers.append(as_is_buffer)
+            logging.warning("File '%s' not found. Retaining include directive as it is" % (fname))
+            return False
+        
+        def subParse(text):
+            translate = "on"
+            as_is_buffer = ""
+            parsed = ""
 
-        self.verilog=preParsedStrngNew
+            for line in text.splitlines():
+                check = line.strip()
+
+                # Is translate pragma?
+                if check[0:2] == '//':
+                    words = check[2:].lower().split()
+                    if len(words) > 2 and words[0] == "tmrg" and words[1] == "translate":
+                        next_translate = words[2] if words[2] in ("off", "as_is") else "on"
+
+                        if translate == "as_is" and next_translate == "on":
+                            parsed += "// tmrg as_is_index " + str(len(self.as_is_buffers)) + "\n"
+                            self.as_is_buffers.append(as_is_buffer)
+                            as_is_buffer = ""
+
+                        translate = next_translate
+                else:
+                    if translate == "on":
+                        include = False
+                        if check.startswith("`include") and self.include:
+                            fname = check[len("`include"):].replace('"','').strip()
+                            include = includeFile(fname)
+
+                        if not include:
+                            parsed += line + "\n"
+                        else:
+                            parsed += include + "\n"
+
+                    elif translate == "as_is":
+                        as_is_buffer += line + "\n"
+
+            if translate == "as_is":
+                parsed += "// tmrg as_is_index " + str(len(self.as_is_buffers)) + "\n"
+                self.as_is_buffers.append(as_is_buffer)
+
+            return parsed
+
+        self.verilog = subParse(text)
         try:
-            self.tokens = self.verilogbnf.parseString(preParsedStrngNew)
+            self.tokens = self.verilogbnf.parseString(self.verilog)
         except:
-            for i,l in enumerate(preParsedStrngNew.split("\n")):
+            for i,l in enumerate(self.verilog.split("\n")):
                 logging.debug("[%d] %s"%(i,l))
             raise
 
