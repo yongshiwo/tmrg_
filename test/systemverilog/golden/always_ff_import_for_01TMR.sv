@@ -1,3 +1,13 @@
+// Author        : Matteo Lupi  <matteo.lupi@cern.ch>
+//-----------------------------------------------------------------------------
+// Description :
+// This module is designed to target the for loop with variable declaration inside
+// the for loop.
+// The purpose of the module is purely of testing.
+//-----------------------------------------------------------------------------
+// Date        Author  Note
+// 2021.07.29  mlupi   Created
+//-----------------------------------------------------------------------------
 module always_ff_import_for_01TMR (
     input logic clkA,
     input logic clkB,
