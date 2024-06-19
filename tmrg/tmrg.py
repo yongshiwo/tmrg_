@@ -228,49 +228,36 @@ class TMR(VerilogElaborator):
                 self.triplicator[token] = getattr(self, member)
                 logging.debug("Found triplicator for %s" % token)
 
-    def __triplicate_directive_default(self, tokens):
-        return []
+    def __triplicate_single_line_comment(self, tokens):
+        words = tokens[0][2:].lower().split()
 
-    def __triplicate_directive_synopsys_ff(self, tokens, i=""):
-        newtokens = ParseResults([], name="identifiers")
+        # is this tmrg vote?
+        if len(words) > 2 and words[0] == "tmrg" and words[1] == "vote":
+            for i in words[2:]:
+                self.voting_nets.append((False, i))
 
-        for original in tokens.get("identifiers").asList():
-            if original not in self.current_namespace.nets:
-                logging.warning("Synopsys directive %s references net %s, which doesn't exist. Leaving it as it is." % (tokens[0], original))
-                newtokens.append(original)
-                continue
+        # is this synopsys/cadence?
+        if len(words) > 2 and words[0] in ("synopsys", "cadence"):
+            new_identifiers = ParseResults([], name="identifiers")
 
-            if not self.current_namespace.nets[original].triplicate:
-                newtokens.append(original)
-                continue
+            for original in words[2:]:
+                original = original.replace('"', '')
+                if original not in self.current_namespace.nets:
+                    logging.warning("Synopsys directive `%s` references net `%s`, which doesn't exist. Leaving it as it is." % (tokens[0], original))
+                    new_identifiers.append(original)
+                    continue
 
-            else:
-                for i in self.EXT:
-                    newtokens.append(original + i)
+                if not self.current_namespace.nets[original].triplicate:
+                    new_identifiers.append(original)
+                    continue
 
-        tokens['identifiers'] = newtokens
+                else:
+                    for i in self.EXT:
+                        new_identifiers.append(original + i)
+
+            tokens['identifiers'] = new_identifiers
 
         return tokens
-
-    def __triplicate_directive_vote(self, tokens):
-
-        ids = tokens[1:]
-        for i in ids:
-            self.voting_nets.append((False, i))
-
-        return []
-
-    def __triplicate_directive_triplicate(self, tokens):
-        return []
-
-    def __triplicate_directive_do_not_triplicate(self, tokens):
-        return []
-
-    def __triplicate_directive_do_not_touch(self, tokens):
-        return []
-
-    def __triplicate_directive_tmr_error(self, tokens):
-        return []
 
     def __triplicate_functiondecl(self, tokens):
         # Function declarations won't be triplicated

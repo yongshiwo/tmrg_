@@ -938,7 +938,7 @@ class VerilogFormatter:
             base_str += self.format(tokens.get("driveStrength")) + " "
 
         if "delay" in tokens:
-            base_str += self._format_delay(tokens.get("delay")[0]) + " "
+            base_str += self._format_delay(tokens.get("delay")) + " "
 
         for instance in tokens.get("instances"):
             gate_inst_str = base_str
