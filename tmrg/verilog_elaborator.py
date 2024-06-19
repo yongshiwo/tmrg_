@@ -1087,9 +1087,9 @@ class VerilogElaborator():
         return res
 
     def _elaborate_standalonedelay(self, tokens):
-        self._elaborate_delaySpec(tokens)
+        self._elaborate_delay(tokens)
 
-    def _elaborate_delaySpec(self, tokens):
+    def _elaborate_delay(self, tokens):
         tocheck = []
         if "alphanum" in tokens[1]:
             if tokens[1].get("alphanum").startswith("`"):
@@ -1440,8 +1440,9 @@ class VerilogElaborator():
             self.current_namespace.import_from_package(self.global_namespace.packages[pkg_name], item_name)
 
     def _elaborate_single_line_comment(self, tokens):
-        words = tokens[0][0].lower().split()
+        words = tokens[0][2:].lower().split()
         if len(words) < 2 or words[0] != "tmrg":
+            logging.debug("Comment is not tmrg directive: %s" % words)
             return tokens
 
         directive = words[1]
@@ -1449,7 +1450,7 @@ class VerilogElaborator():
 
         def directive_default(arguments):
             tmr = False
-            if arguments.lower() == 'triplicate':
+            if arguments[0] == 'triplicate':
                 tmr = True
             self.current_namespace.constraints["default"] = tmr
 
@@ -1462,18 +1463,16 @@ class VerilogElaborator():
                 self.current_namespace.constraints[net] = True
 
         def directive_do_not_touch(arguments):
-            if len(arguments) == 0:
-                self.current_namespace.constraints["dnt"] = True
-            else:
+            if len(arguments):
                 self.current_namespace.constraints["dntinst"] = arguments
+            else:
+                self.current_namespace.constraints["dnt"] = True
 
         def directive_slicing(arguments):
             self.current_namespace.constraints["slicing"] = True
 
         def directive_tmr_error(arguments):
-            en = False
-            if arguments[0].lower() in ('true', 'enable'):
-                en = True
+            en = arguments[0] in ('true', 'enable')
             self.current_namespace.constraints["tmr_error"] = en
 
         def directive_tmr_error_exclude(arguments):
@@ -1492,6 +1491,9 @@ class VerilogElaborator():
 
         def directive_fanout_cell(arguments):
             self.current_namespace.constraints["fanout_cell"] = arguments[0]
+        
+        def directive_as_is_index(arguments):
+            pass
 
         directive_lookup = {
             "do_not_triplicate"   : directive_do_not_triplicate,
@@ -1504,13 +1506,20 @@ class VerilogElaborator():
             "seu_reset"           : directive_seu_reset,
             "slicing"             : directive_slicing,
             "majority_voter_cell" : directive_majority_voter_cell,
-            "fanout_cell"         : directive_fanout_cell
+            "fanout_cell"         : directive_fanout_cell,
+            "as_is_index"         : directive_as_is_index
         }
 
         try:
             directive_lookup[directive](arguments)
-        except:
+        except KeyError:
             logging.warning("Could not process tmrg directive: `%s`" % " ".join(words))
+            logging.warning("Directive of type %s is not supported." % directive)
+        except Exception as e:
+            logging.warning("Could not process tmrg directive: `%s`" % " ".join(words))
+            logging.warning("Unexpected error: %s" % e)
+        else:
+            logging.debug("Elaborated %s directive." % directive)
 
     def _elaborate(self, tokens):
         """ Elaborates tokens
@@ -1568,6 +1577,7 @@ class VerilogElaborator():
             fcopy = os.path.join(self.options.bugReportDir, bn)
             logging.debug("Copying source file from '%s' to '%s'" % (fname, fcopy))
             shutil.copyfile(fname, fcopy)
+
         tokens = self.vp.parseFile(fname)
         if self.options.stats:
             lines = self.lineCount(fname)
@@ -1790,6 +1800,9 @@ class VerilogElaborator():
                 name = item.get("id@packageName")[0]
                 self.global_namespace.packages[name] = self.__packagedecl(item)
                 continue
+
+            if item.getName() == "single_line_comment":
+                self._elaborate_single_line_comment(item)
 
             if item.getName() == "module":
                 moduleHdr = item[1]

@@ -93,7 +93,7 @@ try:
         ZeroOrMore,
         alphanums,
         alphas,
-        cppStyleComment,
+        cStyleComment,
         dblQuotedString,
         empty,
         nums,
@@ -120,7 +120,7 @@ except:
         ZeroOrMore,
         alphanums,
         alphas,
-        cppStyleComment,
+        cStyleComment,
         dblQuotedString,
         empty,
         nums,
@@ -154,7 +154,7 @@ class VerilogParser:
             oneOf("define undef ifdef else endif default_nettype "
                   "include resetall timescale unconnected_drive "
                   "nounconnected_drive celldefine endcelldefine") + \
-            restOfLine)).setName("compilerDirective")
+            restOfLine)).setResultsName("comp_directive")
 
         self.single_line_comment = Group(Combine("//" + restOfLine)).setResultsName("single_line_comment")
 
@@ -321,7 +321,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                 ( "(" + Group( delimitedList( mintypmaxExpr | self.expr ) ).setResultsName("expr") + ")" )
             ).setName("delayArg")
 
-        delay = Group( "#" + delayArg ).setName("delay").setResultsName("delaySpec")
+        delay = Group( "#" + delayArg ).setName("delay").setResultsName("delay")
         delayOrEventControl = delay | eventControl
 
         # Assignments
@@ -434,7 +434,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                 ) +
                 Optional(modifiers).setResultsName("modifiers") +
                 Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
-                Group(Optional( delay )).setResultsName("delay") +
+                Optional( delay ) +
                 Group( delimitedList( self.assignment ) ).setResultsName("assignments") + 
                 Suppress(self.semi)
             ).setResultsName("netDeclWAssign")
@@ -445,7 +445,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                 custom_type.setResultsName("custom_type") +
                 Optional(modifiers).setResultsName("modifiers") +
                 Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
-                Group(Optional( delay )).setResultsName("delay") +
+                Optional( delay ) +
                 Group( delimitedList( self.assignment ) ).setResultsName("assignments") +
                 Suppress(self.semi)
             ).setResultsName("netDeclWAssign")
@@ -467,9 +467,10 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         stmtOrNull = self.stmt | self.semi
         caseItem = Group( Group(delimitedList( Group(self.expr) )) + Suppress(":") + stmtOrNull ).setResultsName("caseItem") | \
                    Group( default + Optional(":") + stmtOrNull ) | \
-                   Group(self.single_line_comment)
+                   self.single_line_comment
         condition=Group("(" + self.expr + ")").setResultsName("condition")
         self.stmt << ( \
+            self.compDirective |
             Group( begin + Optional(Suppress(Literal(":")) + identifier.setResultsName("id@blockName")) + Group(ZeroOrMore( blockDecl )).setResultsName("declarations") + Group(ZeroOrMore( self.stmt )).setResultsName("statements") + Suppress(end) + Optional(Suppress(Literal(":")) + identifier.setResultsName("id@blockNameEnd"))).setName("beginend").setResultsName("beginend") | \
             Group( Optional(Group(case_if_modifiers).setResultsName("modifier")) + if_ + condition + Group(stmtOrNull).setResultsName("stmt_true") + Optional( else_ + Group(stmtOrNull).setResultsName("stmt_false")) ).setResultsName("ifelse") | \
             Group( delayOrEventControl + stmtOrNull ).setResultsName("delayStm") |\
@@ -487,7 +488,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Group( assign + self.assignment + self.semi ).setResultsName("assign") |\
             Group( deassign + lvalue + self.semi ) |\
             Group( force + self.assignment + self.semi ).setResultsName("force") |\
-            Group( self.single_line_comment )| \
+            self.single_line_comment | \
             Group( release + lvalue + self.semi ).setResultsName("release") |\
             Group(Suppress("return") + Group(self.expr).setResultsName("expr") + self.semi).setResultsName("return") |\
             attributes |\
@@ -528,8 +529,8 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         chargeStrength = Group( "(" + oneOf( "small medium large" ) + ")" ).setName("chargeStrength")
 
         self.continuousAssign = Group(  Suppress(assign)
-              + Group(Optional( driveStrength )).setResultsName("driveStrength")
-              + Group(Optional( delay )).setResultsName("delay")
+              + Optional( driveStrength.setResultsName("driveStrength") )
+              + Optional( delay )
               + Group(delimitedList( self.assignment )).setResultsName("assignments") + Suppress(self.semi)
             ).setResultsName("continuousAssign")
 
@@ -614,7 +615,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         self.gateDecl = Group( gateType +
             Optional( driveStrength ).setResultsName("driveStrength") +
-            Optional( delay ).setResultsName("delay") +
+            Optional( delay ) +
             Group(delimitedList( gateInstance )).setResultsName("instances") +
             Suppress(self.semi) ).setResultsName("gateDecl")
 
@@ -829,6 +830,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         self.moduleOrGenerateItem << (
             self.single_line_comment |
+            self.compDirective |
             self.standardTypePortBody |
             self.standardTypeNetDecl |
             parameterDecl |
@@ -848,7 +850,6 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             functionDecl |
             self.standardTypeNetDeclWAssign |
             self.customTypeNetDeclWAssign |
-            self.as_is_reference |
             self.moduleInstantiation |
             generate_module_loop_statement |
             generate_if_else_statement |
@@ -963,8 +964,8 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Keyword("endpackage")
         ).setResultsName("packageDecl")
 
-        self.verilogbnf = (OneOrMore( self.module | self.structDecl | self.enumDecl | self.typedefDecl | self.interfaceDecl | self.package | self.as_is_reference | udp | self.single_line_comment | self.compDirective ) + StringEnd()).setName("top").setResultsName("top")
-        self.verilogbnf.ignore( cppStyleComment )
+        self.verilogbnf = (OneOrMore( self.module | self.structDecl | self.enumDecl | self.typedefDecl | self.interfaceDecl | self.package | udp | self.single_line_comment | self.compDirective ) + StringEnd()).setName("top").setResultsName("top")
+        self.verilogbnf.ignore(cStyleComment)
 
     def parseFile(self,fname):
         logging.debug("Parsing file '%s'" % fname)
@@ -998,9 +999,10 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
             for line in text.splitlines():
                 check = line.strip()
+                comment_location = check.find("//")
 
                 # Is translate pragma?
-                if check[0:2] == '//':
+                if comment_location == 0:
                     words = check[2:].lower().split()
                     if len(words) > 2 and words[0] == "tmrg" and words[1] == "translate":
                         next_translate = words[2] if words[2] in ("off", "as_is") else "on"
@@ -1011,20 +1013,24 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                             as_is_buffer = ""
 
                         translate = next_translate
-                else:
-                    if translate == "on":
-                        include = False
-                        if check.startswith("`include") and self.include:
-                            fname = check[len("`include"):].replace('"','').strip()
-                            include = includeFile(fname)
+                        continue
+                
+                elif comment_location > 0:
+                    check = check[0:comment_location]
 
-                        if not include:
-                            parsed += line + "\n"
-                        else:
-                            parsed += include + "\n"
+                if translate == "on":
+                    include = False
+                    if check.startswith("`include") and self.include:
+                        fname = check[len("`include"):].replace('"','').strip()
+                        include = includeFile(fname)
 
-                    elif translate == "as_is":
-                        as_is_buffer += line + "\n"
+                    if not include:
+                        parsed += check + "\n"
+                    else:
+                        parsed += include + "\n"
+
+                elif translate == "as_is":
+                    as_is_buffer += check + "\n"
 
             if translate == "as_is":
                 parsed += "// tmrg as_is_index " + str(len(self.as_is_buffers)) + "\n"
