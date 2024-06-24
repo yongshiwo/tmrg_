@@ -93,12 +93,12 @@ try:
         ZeroOrMore,
         alphanums,
         alphas,
-        cStyleComment,
         dblQuotedString,
         empty,
         nums,
         oneOf,
         restOfLine,
+        cStyleComment
     )
 except:
     from pyparsing import (
@@ -120,12 +120,12 @@ except:
         ZeroOrMore,
         alphanums,
         alphas,
-        cStyleComment,
         dblQuotedString,
         empty,
         nums,
         oneOf,
         restOfLine,
+        cStyleComment
     )
 
 # see: https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/174#note_7509617
@@ -151,12 +151,13 @@ class VerilogParser:
 
         # Special till-newline expressions
         self.compDirective = Group(Combine( "`" + \
-            oneOf("define undef ifdef else endif default_nettype "
+            oneOf("define undef ifdef ifndef else elsif endif default_nettype "
                   "include resetall timescale unconnected_drive "
                   "nounconnected_drive celldefine endcelldefine") + \
             restOfLine)).setResultsName("comp_directive")
 
-        self.single_line_comment = Group(Combine("//" + restOfLine)).setResultsName("single_line_comment")
+        self.single_line_comment = Regex(r"//(?P<content>(?:\\\n|[^\n])*)").setResultsName("single_line_comment")
+        self.comment = Group(self.single_line_comment | cStyleComment.setResultsName("multi_line_comment")).setResultsName("comment")
 
         # keywords
         if_        = Keyword("if")
@@ -454,7 +455,6 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         strength1 = oneOf("supply1  strong1  pull1  weak1  highz1")
         driveStrength = Group( "(" + ( ( strength0 + "," + strength1 ) |
                                        ( strength1 + "," + strength0 ) ) + ")" ).setName("driveStrength").setResultsName("driveStrength")
-        realID = Group(identifier + Group(Optional( "[" + Group(self.expr) + oneOf(": +:") + Group(self.expr) + "]" ) ))
 
         blockDecl = (
             self.standardTypeNetDecl |
@@ -467,7 +467,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         stmtOrNull = self.stmt | self.semi
         caseItem = Group( Group(delimitedList( Group(self.expr) )) + Suppress(":") + stmtOrNull ).setResultsName("caseItem") | \
                    Group( default + Optional(":") + stmtOrNull ) | \
-                   self.single_line_comment
+                   self.comment
         condition=Group("(" + self.expr + ")").setResultsName("condition")
         self.stmt << ( \
             self.compDirective |
@@ -488,7 +488,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Group( assign + self.assignment + self.semi ).setResultsName("assign") |\
             Group( deassign + lvalue + self.semi ) |\
             Group( force + self.assignment + self.semi ).setResultsName("force") |\
-            self.single_line_comment | \
+            self.comment | \
             Group( release + lvalue + self.semi ).setResultsName("release") |\
             Group(Suppress("return") + Group(self.expr).setResultsName("expr") + self.semi).setResultsName("return") |\
             attributes |\
@@ -649,7 +649,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                                           Group(Optional( parameterValueAssignment )) +
                                           Group(delimitedList( moduleInstance )).setResultsName("moduleInstances") +
                                           Suppress(self.semi)
-                                        ).setResultsName("moduleInstantiation")
+                                        ).ignore(self.comment).setResultsName("moduleInstantiation")
 
         parameterOverride = Group( Keyword("defparam") + Group(delimitedList(self.assignment)).setResultsName("assignments") + Suppress(self.semi) ).setResultsName("defparam")
         task = Group( Suppress("task") + identifier + Suppress(self.semi) +
@@ -784,7 +784,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         interface_statement = (
             Group( self.standardTypeNetDecl | self.customTypeNetDecl ).setResultsName("signal") |
             modport_decl |
-            self.single_line_comment |
+            self.comment |
             timeunitsDecl
         )
 
@@ -829,7 +829,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         ).setResultsName("generate_module_loop_statement")
 
         self.moduleOrGenerateItem << (
-            self.single_line_comment |
+            self.comment |
             self.compDirective |
             self.standardTypePortBody |
             self.standardTypeNetDecl |
@@ -857,11 +857,12 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             self.customTypePortBody
         )
 
-        generate_body =  OneOrMore(self.moduleOrGenerateItem)# |generate_module_loop_statement
+        generate_body =  OneOrMore(self.moduleOrGenerateItem) # |generate_module_loop_statement
 
         self.generate = Group( Suppress(Keyword("generate")) + generate_body  + Suppress(Keyword("endgenerate"))).setResultsName("generate")
 
-        self.moduleItem = self.generate | self.moduleOrGenerateItem | timeunitsDecl
+        # Only allow comments as a standalong module item
+        self.moduleItem = self.generate | self.moduleOrGenerateItem | timeunitsDecl | self.comment
 
         """  All possible moduleItems, from Verilog grammar spec
         x::= <parameter_declaration>
@@ -912,6 +913,8 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                 Suppress(")")
             ) +
             Suppress(self.semi) ).setName("moduleHdr").setResultsName("moduleHdr")
+        
+        moduleHdr.ignore(self.comment)
 
         self.endmodule = Keyword("endmodule").setResultsName("endModule")
 
@@ -956,7 +959,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             udpTableDefn +
             "endprimitive" )
 
-        self.packageItem = self.structDecl | self.enumDecl | self.typedefDecl | customParameterDecl | parameterDecl | self.compDirective | timeunitsDecl | package_import
+        self.packageItem = self.structDecl | self.enumDecl | self.typedefDecl | customParameterDecl | parameterDecl | self.compDirective | timeunitsDecl | package_import | self.comment
 
         self.package = Group(
             Keyword("package") + Group(identifier).setResultsName("id@packageName") + self.semi +
@@ -964,81 +967,76 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Keyword("endpackage")
         ).setResultsName("packageDecl")
 
-        self.verilogbnf = (OneOrMore( self.module | self.structDecl | self.enumDecl | self.typedefDecl | self.interfaceDecl | self.package | udp | self.single_line_comment | self.compDirective ) + StringEnd()).setName("top").setResultsName("top")
-        self.verilogbnf.ignore(cStyleComment)
+        self.verilogbnf = (OneOrMore( self.module | self.structDecl | self.enumDecl | self.typedefDecl | self.interfaceDecl | self.package | udp | self.comment | self.compDirective | self.comment) + StringEnd()).setName("top").setResultsName("top")
 
-    def parseFile(self,fname):
-        logging.debug("Parsing file '%s'" % fname)
-        self.fname=fname
+        self.tmrg_translate = Regex(r"//\s*tmrg\s+translate\s+off\s*\n(?P<content>[\s\S]*?)//\s*tmrg\s+translate\s+on\s*").set_name("translate")
+        self.tmrg_copy      = Regex(r"//\s*tmrg\s+copy\s+start\s*\n(?P<content>[\s\S]*?)//\s*tmrg\s+copy\s+stop\s*"      ).set_name("translate")
+        self.tmrg_ignore    = Regex(r"//\s*tmrg\s+ignore\s+start\s*\n(?P<content>[\s\S]*?)//\s*tmrg\s+ignore\s+stop\s*"  ).set_name("translate")
+        self.pragma_include = Regex(r"^\s*`include\s+(?P<name>[^\n]+)")
+        self.inline_comment = Regex(r"(?P<preserve>(([\t ]*?)[^\/](?:[^\n])+?))[\t ]+?\/\/(?:\\\n|[^\n])*", flags = re.MULTILINE)
+        
+    def preParsingTranstorm(self, text):
+        def remove_inline_comment(text):
+            preserve = text.get("preserve")
+            logging.debug("Removing inline comment from line `%s`. Preserving: `%s`." % (text, preserve))
+            return preserve
 
-        with open(fname,"r") as f:
-            body=f.read()
-            return self.parseString(body)
+        def ignore_content_function(text):
+            logging.debug("Removing:\n%s\n---" % "\n".join(["> " + x for x in text.get("content").splitlines()]))
+            return ""
 
-    def parseString(self, text):
-        def includeFile(fname):
-            logging.info("Including '%s'" % fname)
+        def copy_content_function(text):
+            next_idx = len(self.as_is_buffers)
+            logging.debug("Copying content into index %d:\n%s\n---" % (next_idx, "\n".join(["> " + x for x in text.get("content").splitlines()])))
+            self.as_is_buffers.append(text.get("content"))
+            return "// tmrg as_is_index " + str(next_idx) + "\n"
+
+        def include_function(text):
+            if not self.include:
+                return text
+            
+            filename = text.get("content").replace('"','').strip()
+
+            logging.info("Including '%s'" % filename)
             for dir in self.inc_dir:
-                fullname=os.path.join(dir, fname)
+                fullname=os.path.join(dir, filename)
                 if not os.path.isfile(fullname):
                     continue
 
-                logging.info("File '%s' found in '%s'" % (fname, fullname))
+                logging.info("File '%s' found in '%s'" % (filename, fullname))
                 with open(fullname) as fin:
-                    fcontent=fin.read()
+                    fcontent = fin.read()
 
-                return fcontent
+                text = self.preParsingTranstorm(fcontent)
+                return text + "\n"
 
-            logging.warning("File '%s' not found. Retaining include directive as it is" % (fname))
-            return False
-        
-        def subParse(text):
-            translate = "on"
-            as_is_buffer = ""
-            parsed = ""
+            logging.warning("File '%s' not found. Retaining include directive as it is" % (filename))
+            return text
 
-            for line in text.splitlines():
-                check = line.strip()
-                comment_location = check.find("//")
+        self.tmrg_translate.setParseAction(ignore_content_function)
+        self.tmrg_ignore.setParseAction   (ignore_content_function)
+        self.tmrg_copy.setParseAction     (copy_content_function)
+        self.inline_comment.setParseAction(remove_inline_comment)
+        self.pragma_include.setParseAction(include_function)
 
-                # Is translate pragma?
-                if comment_location == 0:
-                    words = check[2:].lower().split()
-                    if len(words) > 2 and words[0] == "tmrg" and words[1] == "translate":
-                        next_translate = words[2] if words[2] in ("off", "as_is") else "on"
+        text = self.tmrg_translate.transformString(text)
+        text = self.tmrg_ignore.transformString(text)
+        text = self.tmrg_copy.transformString(text)
+        text = self.inline_comment.transformString(text)
+        text = self.pragma_include.transformString(text)
 
-                        if translate == "as_is" and next_translate == "on":
-                            parsed += "// tmrg as_is_index " + str(len(self.as_is_buffers)) + "\n"
-                            self.as_is_buffers.append(as_is_buffer)
-                            as_is_buffer = ""
+        self.tmrg_translate.setParseAction()
+        self.tmrg_ignore.setParseAction   ()
+        self.tmrg_copy.setParseAction     ()
+        self.inline_comment.setParseAction()
+        self.pragma_include.setParseAction()
 
-                        translate = next_translate
-                        continue
-                
-                elif comment_location > 0:
-                    check = check[0:comment_location]
+        return text
 
-                if translate == "on":
-                    include = False
-                    if check.startswith("`include") and self.include:
-                        fname = check[len("`include"):].replace('"','').strip()
-                        include = includeFile(fname)
+    def parseString(self, text):
+        self.verilog = self.preParsingTranstorm(text)
+        logging.debug("Preparsing done. Starting parsing.")
 
-                    if not include:
-                        parsed += check + "\n"
-                    else:
-                        parsed += include + "\n"
-
-                elif translate == "as_is":
-                    as_is_buffer += check + "\n"
-
-            if translate == "as_is":
-                parsed += "// tmrg as_is_index " + str(len(self.as_is_buffers)) + "\n"
-                self.as_is_buffers.append(as_is_buffer)
-
-            return parsed
-
-        self.verilog = subParse(text)
         try:
             self.tokens = self.verilogbnf.parseString(self.verilog)
         except:
@@ -1047,6 +1045,14 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             raise
 
         return self.tokens
+    
+    def parseFile(self,fname):
+        logging.debug("Parsing file '%s'" % fname)
+        self.fname=fname
+
+        with open(fname,"r") as f:
+            body=f.read()
+            return self.parseString(body)
 
 if __name__=="__main__":
     print("This module is not ment to be run!")

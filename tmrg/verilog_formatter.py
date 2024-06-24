@@ -20,9 +20,6 @@ class VerilogFormatter:
             oStr += self.format(i)
         return oStr
 
-    def _format_lineComment(self, tokens, i=""):
-        return i+"// %s\n" % tokens[0]
-
     def _format_Default(self, tokens, i=""):
         return "default (%s : %s)\n" % (tokens.getName(), tokens)
 
@@ -917,14 +914,17 @@ class VerilogFormatter:
         oStr = "forever\n\t%s\n" % self.format(tokens[1], i+"\t")
         return oStr
 
-    def _format_single_line_comment(self, tokens, i=""):
-        words = tokens[0][2:].lower().split()
+    def _format_comment(self, tokens, i=""):
+        if "single_line_comment" not in tokens:
+            return tokens[0] + "\n"
+
+        words = tokens.get("content").lower().split()
         if not len(words) or words[0] != "tmrg":
             return tokens[0] + "\n"
 
         if len(words) < 3 or words[1] != "as_is_index":
-            return ""
-
+            return tokens[0] + "\n"
+        
         return VerilogParser.as_is_buffers[int(words[2])] + "\n"
 
     def _format_comp_directive(self, tokens, i=""):

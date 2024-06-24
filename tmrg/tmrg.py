@@ -228,8 +228,11 @@ class TMR(VerilogElaborator):
                 self.triplicator[token] = getattr(self, member)
                 logging.debug("Found triplicator for %s" % token)
 
-    def __triplicate_single_line_comment(self, tokens):
-        words = tokens[0][2:].lower().split()
+    def __triplicate_comment(self, tokens):
+        if "single_line_comment" not in tokens:
+            return tokens
+
+        words = tokens.get("content").lower().split()
 
         # is this tmrg vote?
         if len(words) > 2 and words[0] == "tmrg" and words[1] == "vote":
@@ -238,7 +241,7 @@ class TMR(VerilogElaborator):
 
         # is this synopsys/cadence?
         if len(words) > 2 and words[0] in ("synopsys", "cadence"):
-            new_identifiers = ParseResults([], name="identifiers")
+            new_identifiers = []
 
             for original in words[2:]:
                 original = original.replace('"', '')
@@ -255,7 +258,15 @@ class TMR(VerilogElaborator):
                     for i in self.EXT:
                         new_identifiers.append(original + i)
 
-            tokens['identifiers'] = new_identifiers
+            new_tokens = []
+            for id in new_identifiers:
+                cpy = tokens.deepcopy()
+                cpy["content"] = " ".join([words[0], words[1], id])
+                cpy[0] = "// " + cpy["content"]
+
+                new_tokens.append(cpy)
+
+            return new_tokens
 
         return tokens
 
@@ -1502,8 +1513,15 @@ class TMR(VerilogElaborator):
 
         paramPos = 0
         for i, item in enumerate(moduleBody):
-            token_type = item.getName()
-            if token_type in ("paramDecl", "package_import", "structDecl", "enumDecl", "typedefDecl"):
+            try:
+                token_type = item.getName()
+            except Exception as e:
+                print(e)
+                print(item)
+            else:
+                if token_type not in ("paramDecl", "package_import", "structDecl", "enumDecl", "typedefDecl"):
+                    continue
+
                 logging.debug("Moving %s to the front '%s'" % (token_type, str(item)))
                 moduleBody.insert(paramPos, item)
                 paramPos += 1

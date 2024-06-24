@@ -1439,8 +1439,12 @@ class VerilogElaborator():
             # If the package has been declared, proceed with the import
             self.current_namespace.import_from_package(self.global_namespace.packages[pkg_name], item_name)
 
-    def _elaborate_single_line_comment(self, tokens):
-        words = tokens[0][2:].lower().split()
+    def _elaborate_comment(self, tokens):
+        if "single_line_comment" not in tokens:
+            return
+        
+        words = tokens.get("content").lower().split()
+
         if len(words) < 2 or words[0] != "tmrg":
             logging.debug("Comment is not tmrg directive: %s" % words)
             return tokens
@@ -1448,52 +1452,57 @@ class VerilogElaborator():
         directive = words[1]
         arguments = words[2:] if len(words) > 2 else []
 
-        def directive_default(arguments):
+        def directive_default(directive, arguments):
             tmr = False
             if arguments[0] == 'triplicate':
                 tmr = True
             self.current_namespace.constraints["default"] = tmr
 
-        def directive_do_not_triplicate(arguments):
+        def directive_do_not_triplicate(directive, arguments):
             for net in arguments:
                 self.current_namespace.constraints[net] = False
 
-        def directive_triplicate(arguments):
+        def directive_triplicate(directive, arguments):
             for net in arguments:
                 self.current_namespace.constraints[net] = True
 
-        def directive_do_not_touch(arguments):
+        def directive_do_not_touch(directive, arguments):
             if len(arguments):
                 self.current_namespace.constraints["dntinst"] = arguments
             else:
                 self.current_namespace.constraints["dnt"] = True
 
-        def directive_slicing(arguments):
+        def directive_slicing(directive, arguments):
             self.current_namespace.constraints["slicing"] = True
 
-        def directive_tmr_error(arguments):
+        def directive_tmr_error(directive, arguments):
             en = arguments[0] in ('true', 'enable')
             self.current_namespace.constraints["tmr_error"] = en
 
-        def directive_tmr_error_exclude(arguments):
+        def directive_tmr_error_exclude(directive, arguments):
             if not "tmr_error_exclude" in self.current_namespace.constraints:
                 self.current_namespace.constraints["tmr_error_exclude"] = []
             self.current_namespace.constraints["tmr_error_exclude"].append(arguments[0])
 
-        def directive_seu_set(arguments):
+        def directive_seu_set(directive, arguments):
             self.current_namespace.constraints["seu_set"] = arguments[0]
 
-        def directive_seu_reset(arguments):
+        def directive_seu_reset(directive, arguments):
             self.current_namespace.constraints["seu_reset"] = arguments[0]
 
-        def directive_majority_voter_cell(arguments):
+        def directive_majority_voter_cell(directive, arguments):
             self.current_namespace.constraints["majority_voter_cell"] = arguments[0]
 
-        def directive_fanout_cell(arguments):
+        def directive_fanout_cell(directive, arguments):
             self.current_namespace.constraints["fanout_cell"] = arguments[0]
         
-        def directive_as_is_index(arguments):
+        def directive_as_is_index(directive, arguments):
             pass
+
+        def warning_leftover(directive, arguments):
+            logging.warning("Found an unprocessed tmrg `%s` directive." % directive)
+            logging.warning("This can happen if it is unmatched or if it is interleaved with other translate/copy/ignore directives.")
+            logging.warning("Please review your code in order to make sure the directives are interpreted correctly.")
 
         directive_lookup = {
             "do_not_triplicate"   : directive_do_not_triplicate,
@@ -1507,16 +1516,19 @@ class VerilogElaborator():
             "slicing"             : directive_slicing,
             "majority_voter_cell" : directive_majority_voter_cell,
             "fanout_cell"         : directive_fanout_cell,
-            "as_is_index"         : directive_as_is_index
+            "as_is_index"         : directive_as_is_index,
+            "translate"           : warning_leftover,
+            "copy"                : warning_leftover,
+            "ignore"              : warning_leftover,
         }
 
         try:
-            directive_lookup[directive](arguments)
+            directive_lookup[directive](directive, arguments)
         except KeyError:
-            logging.warning("Could not process tmrg directive: `%s`" % " ".join(words))
+            logging.warning("Could not process tmrg directive: `%s` (in %s)" % (" ".join(words), self.current_namespace.full_name()))
             logging.warning("Directive of type %s is not supported." % directive)
         except Exception as e:
-            logging.warning("Could not process tmrg directive: `%s`" % " ".join(words))
+            logging.warning("Could not process tmrg directive: `%s` (in %s)" % (" ".join(words), self.current_namespace.full_name()))
             logging.warning("Unexpected error: %s" % e)
         else:
             logging.debug("Elaborated %s directive." % directive)
@@ -1801,8 +1813,8 @@ class VerilogElaborator():
                 self.global_namespace.packages[name] = self.__packagedecl(item)
                 continue
 
-            if item.getName() == "single_line_comment":
-                self._elaborate_single_line_comment(item)
+            if item.getName() == "comment":
+                self._elaborate_comment(item)
 
             if item.getName() == "module":
                 moduleHdr = item[1]
