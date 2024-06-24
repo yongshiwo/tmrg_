@@ -1,13 +1,13 @@
 module dut;
 
-//tmrg translate as_is
+//tmrg copy start
 
 
 THIS IS SUPER ILLEGAL SYSTEM VERILOG
 `dude
 // comment in
 
-//tmrg translate on
+//tmrg copy stop
 
 // comment out
 

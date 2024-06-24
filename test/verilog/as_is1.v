@@ -4,8 +4,8 @@ endmodule
 
 module dut;
 
-// tmrg translate as_is
+// tmrg copy start
 child child();
-// tmrg translate on
+// tmrg copy stop
 
 endmodule
