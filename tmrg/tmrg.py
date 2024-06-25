@@ -235,7 +235,7 @@ class TMR(VerilogElaborator):
         words = tokens.get("content").lower().split()
 
         # is this tmrg vote?
-        if len(words) > 2 and words[0] == "tmrg" and words[1] == "vote":
+        if len(words) > 2 and (words[0], words[1]) == ("tmrg", "vote"):
             for i in words[2:]:
                 self.voting_nets.append((False, i))
 
