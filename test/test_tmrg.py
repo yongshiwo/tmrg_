@@ -257,7 +257,7 @@ class TestTmrgOnSingleVerilogFileVsGolden():
     @pytest.mark.parametrize(
         'verilog_file', [
             "verilog/defparam.v",
-            "verilog/copy0.v",
+            "verilog/copy_ok.v",
             "verilog/fanin_dont_touch.v",
             "verilog/synopsys_pragma.v",
             "verilog/tmrerr.v",
