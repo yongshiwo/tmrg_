@@ -43,6 +43,16 @@ def test_tmrg_stats(tmrg, capfd):
     assert not tmrg([file_in_test_dir("verilog/fsm01.v"), "--stats"])
     assert_output_streams(capfd, expect_stdout_empty=False, expect_in_stdout=["Total number of files parsed:", "Total number of lines parsed"])
 
+def test_tmrg_bare_minimum(tmrg, capfd):
+    verilog_file = "verilog/defparam.v"
+    assert not tmrg([file_in_test_dir(verilog_file), "-b"])
+    basename = os.path.basename(verilog_file)
+    assert_output_streams(capfd)
+    golden_file = file_in_test_dir(verilog_file.replace("verilog/","verilog/golden/").replace(".v","TMR.v"))
+    assert os.path.isfile(golden_file)
+    tmr_file = basename.replace(".v", "TMR.v")
+    equal_check(golden_file, tmr_file)
+
 def test_tmrg_warning_delay_reference(tmrg, capfd):
     assert not tmrg([file_in_test_dir("verilog/delay.v")])
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Variable del is in a delay expression. Marking it as do_not_triplicate.", "Variable del1 is in a delay expression. Marking it as do_not_triplicate."])
