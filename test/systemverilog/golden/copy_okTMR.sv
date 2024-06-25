@@ -6,9 +6,9 @@ module translateTMR (
   input wire dB,
   input wire dC
 );
-logic d_sampledA;
-logic d_sampledB;
-logic d_sampledC;
+reg d_sampledA;
+reg d_sampledB;
+reg d_sampledC;
 
 always @( posedge clockA )
   d_sampledA <= dA;
@@ -18,12 +18,14 @@ always @( posedge clockB )
 
 always @( posedge clockC )
   d_sampledC <= dC;
+`ifdef FORMAL
 `ifndef TMR
-  assert (@(posedge clock) d |=> d_sampled);
+  assert property (@(posedge clock) d |=> d_sampled);
 `else
 assert property (@(posedge clockA) dA |=> d_sampledA);
   assert property (@(posedge clockB) dB |=> d_sampledB);
   assert property (@(posedge clockC) dC |=> d_sampledC);
+`endif
 `endif
 
 endmodule

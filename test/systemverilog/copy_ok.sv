@@ -6,13 +6,14 @@ module translate (
 wire this_will_not_be_in_the_translated_file;
 // tmrg translate on
 
-logic d_sampled;
+reg d_sampled;
 always @(posedge clock)
 	d_sampled <= d;
 
 // tmrg copy start
+`ifdef FORMAL
 `ifndef TMR
-	assert (@(posedge clock) d |=> d_sampled);
+	assert property (@(posedge clock) d |=> d_sampled);
 `else
 // tmrg ignore start
 //this will be removed from the copy!
@@ -20,6 +21,7 @@ always @(posedge clock)
 	assert property (@(posedge clockA) dA |=> d_sampledA);
 	assert property (@(posedge clockB) dB |=> d_sampledB);
 	assert property (@(posedge clockC) dC |=> d_sampledC);
+`endif
 `endif
 // tmrg copy stop
 
