@@ -969,10 +969,10 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         self.verilogbnf = (OneOrMore( self.module | self.structDecl | self.enumDecl | self.typedefDecl | self.interfaceDecl | self.package | udp | self.comment | self.compDirective | self.comment) + StringEnd()).setName("top").setResultsName("top")
 
-        self.tmrg_translate = Regex(r"//\s*tmrg\s+translate\s+off\s*\n(?P<content>[\s\S]*?)//\s*tmrg\s+translate\s+on\s*").set_name("translate")
-        self.tmrg_copy      = Regex(r"//\s*tmrg\s+copy\s+start\s*\n(?P<content>[\s\S]*?)//\s*tmrg\s+copy\s+stop\s*"      ).set_name("translate")
-        self.tmrg_ignore    = Regex(r"//\s*tmrg\s+ignore\s+start\s*\n(?P<content>[\s\S]*?)//\s*tmrg\s+ignore\s+stop\s*"  ).set_name("translate")
-        self.pragma_include = Regex(r"^\s*`include\s+(?P<name>[^\n]+)")
+        self.tmrg_translate = Regex(r"//\s*tmrg\s+translate\s+off\s*\n(?P<content>[\s\S]*?)//\s*tmrg\s+translate\s+on\s*")
+        self.tmrg_copy      = Regex(r"//\s*tmrg\s+copy\s+start\s*\n(?P<content>[\s\S]*?)//\s*tmrg\s+copy\s+stop\s*"      )
+        self.tmrg_ignore    = Regex(r"//\s*tmrg\s+ignore\s+start\s*\n(?P<content>[\s\S]*?)//\s*tmrg\s+ignore\s+stop\s*"  )
+        self.pragma_include = Regex(r"^\s*`include\s+(\"*)(?P<name>[^\n]+)\1")
         self.inline_comment = Regex(r"(?P<preserve>(([\t ]*?)[^\/](?:[^\n])+?))[\t ]+?\/\/(?:\\\n|[^\n])*", flags = re.MULTILINE)
         
     def preParsingTranstorm(self, text):
@@ -995,7 +995,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             if not self.include:
                 return text
             
-            filename = text.get("content").replace('"','').strip()
+            filename = text.get("name").strip()
 
             logging.info("Including '%s'" % filename)
             for dir in self.inc_dir:
