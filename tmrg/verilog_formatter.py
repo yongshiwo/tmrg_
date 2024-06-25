@@ -915,17 +915,15 @@ class VerilogFormatter:
         return oStr
 
     def _format_comment(self, tokens, i=""):
-        if "single_line_comment" not in tokens:
-            return tokens[0] + "\n"
-
         words = tokens.get("content").lower().split()
-        if not len(words) or words[0] != "tmrg":
+
+        if len(words) >= 3 and words[0] in ("synopsys", "cadence"):
             return tokens[0] + "\n"
 
-        if len(words) < 3 or words[1] != "as_is_index":
-            return tokens[0] + "\n"
-        
-        return VerilogParser.as_is_buffers[int(words[2])] + "\n"
+        if len(words) >= 3 and (words[0], words[1]) == ("tmrg", "as_is_index"):
+            return VerilogParser.as_is_buffers[int(words[2])] + "\n"
+
+        return ""
 
     def _format_comp_directive(self, tokens, i=""):
         return tokens[0] + "\n"

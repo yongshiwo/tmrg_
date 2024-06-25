@@ -2041,7 +2041,7 @@ class TMR(VerilogElaborator):
             return
         if not self.config.getboolean("tmrg", "add_common_definitions"):
             return
-        if self.options.no_common_definitions:
+        if not self.options.common_definitions:
             return
         logging.info("Declarations of voters and fanouts are being added to %s" % fname)
         f = open(fname, "a")
@@ -2339,10 +2339,12 @@ def main():
                         action="append",   default=[], help="Load config file")
     tmrGroup.add_option("-w",  "--constrain",        dest="constrain",
                         action="append",   default=[], help="Load config file")
-    tmrGroup.add_option("", "--no-common-definitions", dest="no_common_definitions", action="store_true",
-                        default=False, help="Do not add definitions of common modules (majorityVoter and fanout)")
-    tmrGroup.add_option("", "--common-cells-postfix",  dest="common_cells_postfix",  action="store",
+    tmrGroup.add_option("",  "--common-cells-postfix",  dest="common_cells_postfix",  action="store",
                         default="",    help="String to be appended to common cell names")
+    tmrGroup.add_option("",  "--no-common-definitions", dest="common_definitions", action="store_false",
+                        default=True, help="Do not add definitions of common modules (majorityVoter and fanout)")
+    tmrGroup.add_option("-b","--bare-minimum", dest="bare_minimum", action="store_true",
+                        default=False, help="Alias for --no-common-definitions --no-header")
     tmrGroup.add_option("",  "--no-header",          dest="header",       action="store_false",
                         default=True, help="Do not append  information header to triplicated file.")
     tmrGroup.add_option("",  "--sdc-generate",       dest="sdc_generate",   action="store_true",
@@ -2399,6 +2401,10 @@ def main():
 
         if options.profile != "":
             sys.setprofile(tracefunc)
+
+        if options.bare_minimum:
+            options.header = False
+            options.common_definitions = False
 
         tmrg = TMR(options, args)
 
