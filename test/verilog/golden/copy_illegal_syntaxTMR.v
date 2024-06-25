@@ -6,6 +6,5 @@ THIS IS SUPER ILLEGAL SYSTEM VERILOG
 // comment in
 
 
-// comment out
 endmodule
 

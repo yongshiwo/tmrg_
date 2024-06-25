@@ -214,8 +214,23 @@ def test_tmrg_generate_bug_report(tmrg, capfd):
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Creating zip archive with bug report"])
     # FIXME: check if archive exists
 
-def test_tmrg_as_is_multiple_top(tmrg, capfd):
-    verilog_file = "verilog/as_is1.v"
+def test_tmrg_copy_unmatched(tmrg, capfd):
+    verilog_file = "verilog/copy_unmatched.v"
+    assert not tmrg([file_in_test_dir(verilog_file), "--no-header","--no-common-definitions"])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
+            "Found an unprocessed tmrg `translate` directive.",
+            "This can happen if it is unmatched or if it is interleaved with other translate/copy/ignore directives.",
+            "Please review your code in order to make sure the directives are interpreted correctly."
+    ])
+    basename = os.path.basename(verilog_file)
+    tmr_file = basename.replace(".v", "TMR.v")
+    assert os.path.isfile(tmr_file)
+    golden_file = file_in_test_dir(verilog_file.replace("verilog/","verilog/golden/").replace(".v","TMR.v"))
+    assert os.path.isfile(golden_file)
+    equal_check(golden_file,tmr_file, format_before=False)
+
+def test_tmrg_copy_multiple_top(tmrg, capfd):
+    verilog_file = "verilog/copy_multiple_top.v"
     syntax_check(file_in_test_dir(verilog_file), cmds=["iverilog"])
     assert not tmrg([file_in_test_dir(verilog_file), "--no-header","--no-common-definitions"])
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr="The design has multiple top cells! Output may not be correct!")
@@ -227,8 +242,8 @@ def test_tmrg_as_is_multiple_top(tmrg, capfd):
     assert os.path.isfile(golden_file)
     equal_check(golden_file,tmr_file)
 
-def test_tmrg_as_is_illegal_syntax(tmrg, capfd):
-    verilog_file = "verilog/as_is2.v"
+def test_tmrg_copy_illegal_syntax(tmrg, capfd):
+    verilog_file = "verilog/copy_illegal_syntax.v"
     assert not tmrg([file_in_test_dir(verilog_file), "--no-header","--no-common-definitions"])
     assert_output_streams(capfd)
     basename = os.path.basename(verilog_file)
@@ -242,7 +257,7 @@ class TestTmrgOnSingleVerilogFileVsGolden():
     @pytest.mark.parametrize(
         'verilog_file', [
             "verilog/defparam.v",
-            "verilog/as_is0.v",
+            "verilog/copy0.v",
             "verilog/fanin_dont_touch.v",
             "verilog/synopsys_pragma.v",
             "verilog/tmrerr.v",
