@@ -1,5 +1,4 @@
 module tbTMR;
-  //
   wire aA;
   wire aB;
   wire aC;

@@ -1,12 +1,3 @@
-// Author        : Matteo Lupi  <matteo.lupi@cern.ch>
-//-----------------------------------------------------------------------------
-// Description :
-// This module is designed to target the import and always_comb construct
-// The purpose of the module is purely of testing.
-//-----------------------------------------------------------------------------
-// Date        Author  Note
-// 2021.07.29  mlupi   Created
-//-----------------------------------------------------------------------------
 module always_comb_importTMR (
     output logic [11:0] next_lsb_cnt_oA,
     output logic [11:0] next_lsb_cnt_oB,
