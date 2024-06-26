@@ -624,6 +624,7 @@ class TestTmrgOnSingleSystemverilogFileVsGolden():
             "systemverilog/typedef_global.sv",
             "systemverilog/typedef_package.sv",
             "systemverilog/loops.sv",
+            "systemverilog/wait.sv",
         ]
     )
 
