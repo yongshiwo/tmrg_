@@ -928,6 +928,10 @@ class VerilogFormatter:
     def _format_comp_directive(self, tokens, i=""):
         return tokens[0] + "\n"
 
+    def _format_wait(self, tokens, i=""):
+        action = ';' if tokens.get("action")[0] == ';' else " " + self.format(tokens.get("action")[0])
+        return i+ "wait (" + self.format(tokens.get("expr@condition")) + ")" + action
+
     def _format_gateDecl(self, tokens, i=""):
         ostr = ""
         base_str = self.format(tokens[0]) + " "
