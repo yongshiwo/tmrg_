@@ -532,12 +532,10 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         self.alwaysStmt = Group( oneOf("always always_ff always_comb always_latch").setResultsName("type") + Optional(eventControl) + Group(self.stmt).setResultsName("stmt") ).setName("alwaysStmt").setResultsName("always")
         initialStmt = Group( Keyword("initial") + self.stmt ).setName("initialStmt").setResultsName("initialStmt")
 
-        chargeStrength = Group( "(" + oneOf( "small medium large" ) + ")" ).setName("chargeStrength")
-
-        self.continuousAssign = Group(  Suppress(assign)
-              + Group(Optional( driveStrength )).setResultsName("driveStrength")
-              + Group(Optional( delay )).setResultsName("delay")
-              + Group(delimitedList( self.assignment )).setResultsName("assignments") + Suppress(self.semi)
+        self.continuousAssign = Group(  Suppress(assign) +
+              Optional( driveStrength ) +
+              Optional( delay ) +
+              Group(delimitedList( self.assignment )).setResultsName("assignments") + Suppress(self.semi)
             ).setResultsName("continuousAssign")
 
         tfDecl = (
@@ -620,7 +618,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         )
 
         self.gateDecl = Group( gateType +
-            Optional( driveStrength ).setResultsName("driveStrength") +
+            Optional( driveStrength ) +
             Optional( delay ).setResultsName("delay") +
             Group(delimitedList( gateInstance )).setResultsName("instances") +
             Suppress(self.semi) ).setResultsName("gateDecl")

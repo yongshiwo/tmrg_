@@ -34,14 +34,6 @@ class VerilogFormatter:
             oStr += self.format(t)+" "
         return oStr
 
-    def _format_assign(self, tokens, i=""):
-        oStr = tokens[0]
-        oStr += " %s" % self.format(tokens[1])
-        oStr += "="
-        for t in tokens[2:]:
-            oStr += self.format(t)+" "
-        return oStr
-
     def _format_array_size(self, tokens, i=""):
         return "[%s]" % self.format(tokens[0])
 
@@ -890,12 +882,9 @@ class VerilogFormatter:
 
     def _format_continuousAssign(self, tokens, i=""):
         oStr = i
-        driveStrength = self.format(tokens.get("driveStrength"))
-        if driveStrength:
-            driveStrength += " "
-        delay = self.format(tokens.get("delay"))
-        if delay:
-            delay += " "
+
+        driveStrength = self.format(tokens.get("driveStrength")) + " " if "driveStrength" in tokens else ""
+        delay = self.format(tokens.get("delaySpec")) + " "             if "delaySpec" in tokens else ""
 
         for asg in tokens.get("assignments"):
             asg_str = self.format(asg)
