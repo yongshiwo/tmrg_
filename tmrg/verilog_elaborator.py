@@ -1439,10 +1439,7 @@ class VerilogElaborator():
             # If the package has been declared, proceed with the import
             self.current_namespace.import_from_package(self.global_namespace.packages[pkg_name], item_name)
 
-    def _elaborate_comment(self, tokens):
-        if "single_line_comment" not in tokens:
-            return
-        
+    def _elaborate_pragma_comment(self, tokens):
         words = tokens.get("content").lower().split()
 
         if len(words) < 2 or words[0] != "tmrg":
@@ -1813,8 +1810,8 @@ class VerilogElaborator():
                 self.global_namespace.packages[name] = self.__packagedecl(item)
                 continue
 
-            if item.getName() == "comment":
-                self._elaborate_comment(item)
+            if item.getName() == "pragma_comment":
+                self._elaborate_pragma_comment(item)
 
             if item.getName() == "module":
                 moduleHdr = item[1]

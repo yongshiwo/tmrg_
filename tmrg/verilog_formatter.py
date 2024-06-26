@@ -914,7 +914,7 @@ class VerilogFormatter:
         oStr = "forever\n\t%s\n" % self.format(tokens[1], i+"\t")
         return oStr
 
-    def _format_comment(self, tokens, i=""):
+    def _format_pragma_comment(self, tokens, i=""):
         words = tokens.get("content").lower().split()
 
         if len(words) >= 3 and words[0] in ("synopsys", "cadence"):

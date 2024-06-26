@@ -228,10 +228,7 @@ class TMR(VerilogElaborator):
                 self.triplicator[token] = getattr(self, member)
                 logging.debug("Found triplicator for %s" % token)
 
-    def __triplicate_comment(self, tokens):
-        if "single_line_comment" not in tokens:
-            return tokens
-
+    def __triplicate_pragma_comment(self, tokens):
         words = tokens.get("content").lower().split()
 
         # is this tmrg vote?
