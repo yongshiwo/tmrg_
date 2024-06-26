@@ -106,6 +106,7 @@ A [template](#[template]) is available at the end with the different sections.
 - [Issue 134](https://gitlab.cern.ch/tmrg/tmrg/-/issues/134): re-declaration of triplicated signals, due to fanin net triplication
 - [Issue 135](https://gitlab.cern.ch/tmrg/tmrg/-/issues/135): begin-end blocks created during triplication miss a newline character
 - [Issue 136](https://gitlab.cern.ch/tmrg/tmrg/-/issues/136): forever now correctly formatted
+- [Issue 139](https://gitlab.cern.ch/tmrg/tmrg/-/issues/139): missing formatting for continuous assignment delay spec
 
 ### Deprecated
 - [MR 179](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/179): psyco support
