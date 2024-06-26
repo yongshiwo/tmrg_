@@ -65,6 +65,13 @@ def test_tmrg_warning_left_hand_side_concatenation_on_file(tmrg, capfd):
         "Elements: a b",
     ])
 
+def test_tmrg_warning_unknown_tmrg_directive(tmrg, capfd):
+    assert not tmrg([file_in_test_dir("verilog/unknown_tmrg_directive.v")])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
+        "Could not process tmrg directive: `tmrg explode` (in module tb)",
+        "Directive of type explode is not supported.",
+    ])
+
 def test_tmrg_warning_typedef_local(tmrg, capfd):
     assert not tmrg([file_in_test_dir("systemverilog/typedef_local.sv")])
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
