@@ -1440,57 +1440,69 @@ class VerilogElaborator():
             self.current_namespace.import_from_package(self.global_namespace.packages[pkg_name], item_name)
 
     def _elaborate_pragma_comment(self, tokens):
-        words = tokens.get("content").lower().split()
+        words = tokens.get("content").split()
 
-        if len(words) < 2 or words[0] != "tmrg":
+        if len(words) < 2 or words[0].lower() != "tmrg":
             logging.debug("Comment is not tmrg directive: %s" % words)
             return tokens
+        
+        logging.debug("Found a tmrg directive: %s" % tokens[0])
 
-        directive = words[1]
+        directive = words[1].lower()
         arguments = words[2:] if len(words) > 2 else []
 
         def directive_default(directive, arguments):
-            tmr = False
-            if arguments[0] == 'triplicate':
-                tmr = True
-            self.current_namespace.constraints["default"] = tmr
+            triplicate = arguments[0] == 'triplicate'
+            logging.debug("Setting %s's triplicate default to: %s" % (self.current_namespace.full_name(), triplicate))
+            self.current_namespace.constraints["default"] = triplicate
 
         def directive_do_not_triplicate(directive, arguments):
+            logging.debug("Setting do_not_triplicate attribute to %s's nets: %s" % (self.current_namespace.full_name(), ", ".join(arguments)))
             for net in arguments:
                 self.current_namespace.constraints[net] = False
 
         def directive_triplicate(directive, arguments):
+            logging.debug("Setting triplicate attribute to %s's nets: %s" % (self.current_namespace.full_name(), ", ".join(arguments)))
             for net in arguments:
                 self.current_namespace.constraints[net] = True
 
         def directive_do_not_touch(directive, arguments):
             if len(arguments):
+                logging.debug("Setting do_not_touch attribute to %s's instances: %s" % (self.current_namespace.full_name(), ", ".join(arguments)))
                 self.current_namespace.constraints["dntinst"] = arguments
             else:
+                logging.debug("Setting do_not_touch attribute to %s" % (self.current_namespace.full_name()))
                 self.current_namespace.constraints["dnt"] = True
 
         def directive_slicing(directive, arguments):
+            logging.debug("Setting %s's Slicing to True" % (self.current_namespace.full_name()))
             self.current_namespace.constraints["slicing"] = True
 
         def directive_tmr_error(directive, arguments):
-            en = arguments[0] in ('true', 'enable')
-            self.current_namespace.constraints["tmr_error"] = en
+            enable = arguments[0] in ('true', 'enable')
+            logging.debug("Setting %s's TMR Error : %s" % (self.current_namespace.full_name(), enable))
+            self.current_namespace.constraints["tmr_error"] = enable
 
         def directive_tmr_error_exclude(directive, arguments):
+            logging.debug("Appending to %s's TMR Error list: %s" % (self.current_namespace.full_name(), arguments[0]))
             if not "tmr_error_exclude" in self.current_namespace.constraints:
                 self.current_namespace.constraints["tmr_error_exclude"] = []
             self.current_namespace.constraints["tmr_error_exclude"].append(arguments[0])
 
         def directive_seu_set(directive, arguments):
+            logging.debug("Setting %s's SEU set to: %s" % (self.current_namespace.full_name(), arguments[0]))
             self.current_namespace.constraints["seu_set"] = arguments[0]
 
         def directive_seu_reset(directive, arguments):
+            logging.debug("Setting %s's SEU reset to: %s" % (self.current_namespace.full_name(), arguments[0]))
             self.current_namespace.constraints["seu_reset"] = arguments[0]
 
         def directive_majority_voter_cell(directive, arguments):
+            logging.debug("Setting %s's majority voter cell to: %s" % (self.current_namespace.full_name(), arguments[0]))
             self.current_namespace.constraints["majority_voter_cell"] = arguments[0]
 
         def directive_fanout_cell(directive, arguments):
+            logging.debug("Setting %s's fanout cell to: %s" % (self.current_namespace.full_name(), arguments[0]))
             self.current_namespace.constraints["fanout_cell"] = arguments[0]
         
         def directive_as_is_index(directive, arguments):

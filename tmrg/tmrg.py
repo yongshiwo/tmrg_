@@ -229,15 +229,15 @@ class TMR(VerilogElaborator):
                 logging.debug("Found triplicator for %s" % token)
 
     def __triplicate_pragma_comment(self, tokens):
-        words = tokens.get("content").lower().split()
+        words = tokens.get("content").split()
 
         # is this tmrg vote?
-        if len(words) > 2 and (words[0], words[1]) == ("tmrg", "vote"):
+        if len(words) > 2 and (words[0].lower(), words[1].lower()) == ("tmrg", "vote"):
             for i in words[2:]:
                 self.voting_nets.append((False, i))
 
         # is this synopsys/cadence?
-        if len(words) > 2 and words[0] in ("synopsys", "cadence"):
+        if len(words) > 2 and words[0].lower() in ("synopsys", "cadence"):
             new_identifiers = []
 
             for original in words[2:]:
