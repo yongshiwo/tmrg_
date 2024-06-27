@@ -273,7 +273,6 @@ def test_tmrg_copy_illegal_syntax(tmrg, capfd):
 class TestTmrgOnSingleVerilogFileVsGolden():
     @pytest.mark.parametrize(
         'verilog_file', [
-            "verilog/assignment_delay.v",
             "verilog/defparam.v",
             "verilog/fanin_dont_touch.v",
             "verilog/synopsys_pragma.v",
@@ -596,6 +595,7 @@ class TestTmrgOnSingleSystemverilogFileVsGolden():
             "systemverilog/always_comb_import_for.sv",
             "systemverilog/always_ff_import_for_01.sv",
             "systemverilog/array_struct_assign_pattern.sv",
+            "systemverilog/assignment_delay.sv",
             "systemverilog/casexz_modifiers.sv",
             "systemverilog/concat.sv",
             "systemverilog/concat2.sv",
