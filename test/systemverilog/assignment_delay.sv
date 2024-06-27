@@ -1,7 +1,6 @@
 module test;
-  wire a,b;
+  wire a,b,c;
 
-`ifdef IVERILOG_COMPLAINS
   assign #(1:2:3) a = b;
-`endif
+  assign #2 c = b; 
 endmodule
