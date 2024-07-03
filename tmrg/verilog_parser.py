@@ -482,7 +482,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Group( self.incr_decr + self.semi ) |\
             Group( fork + ZeroOrMore( self.stmt ) + join ) |\
             Group( fork + ":" + identifier + ZeroOrMore( blockDecl ) + ZeroOrMore( self.stmt ) + end ) |\
-            Group( wait + "(" + self.expr + ")" + stmtOrNull ) |\
+            Group( wait + "(" + Group(self.expr).setResultsName("expr@condition") + ")" + Group(stmtOrNull).setResultsName("action") ).setResultsName("wait") |\
             Group( "->" + identifier + self.semi ) |\
             Group( disable + identifier + self.semi ) |\
             Group( assign + self.assignment + self.semi ).setResultsName("assign") |\
