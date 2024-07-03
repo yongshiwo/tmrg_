@@ -53,6 +53,7 @@ A [template](#[template]) is available at the end with the different sections.
 - Added support for code retaining through the `copy start/stop` tmrg directive
 - Added alias for tmrg directives `translate off/on` : `ignore start/stop`
 - Added a shortcut for --no-header --no-common-definitions: -b/--bare-minimum
+- Added formatting for `wait` statement
 
 ### Changed
 - Rely on `pyparsing` dependency
