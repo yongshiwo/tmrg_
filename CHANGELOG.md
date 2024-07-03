@@ -112,6 +112,7 @@ A [template](#[template]) is available at the end with the different sections.
 - [Issue 136](https://gitlab.cern.ch/tmrg/tmrg/-/issues/136): forever now correctly formatted
 - [Issue 132](https://gitlab.cern.ch/tmrg/tmrg/-/issues/132): tmrg removes cadence pragmas
 - [Issue 139](https://gitlab.cern.ch/tmrg/tmrg/-/issues/139): missing formatting for continuous assignment delay spec
+- [Issue 138](https://gitlab.cern.ch/tmrg/tmrg/-/issues/138): support for task lifetime
 
 ### Deprecated
 - [MR 179](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/179): psyco support
