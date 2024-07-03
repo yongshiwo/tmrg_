@@ -651,7 +651,7 @@ class VerilogFormatter:
         for param in tokens.get("assignments"):
             assigns.append(self.format(param))
 
-        oStr += ", ".join(assigns) + ";"
+        oStr += ", ".join(assigns) + ";\n"
         return oStr
 
     def _format_paramdecl(self, tokens, i="", end_with_colon=True):

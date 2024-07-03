@@ -111,6 +111,7 @@ A [template](#[template]) is available at the end with the different sections.
 - [Issue 136](https://gitlab.cern.ch/tmrg/tmrg/-/issues/136): forever now correctly formatted
 - [Issue 132](https://gitlab.cern.ch/tmrg/tmrg/-/issues/132): tmrg removes cadence pragmas
 - [Issue 139](https://gitlab.cern.ch/tmrg/tmrg/-/issues/139): missing formatting for continuous assignment delay spec
+- defparam triplication takes into account both triplicate and do_not_touch
 
 ### Deprecated
 - [MR 179](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/179): psyco support
