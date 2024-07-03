@@ -15,9 +15,9 @@ logic shifter2sel_rC;
 logic [1:0] shifterA;
 logic [1:0] shifterB;
 logic [1:0] shifterC;
-//synopsys async_set_reset reset_iA
-//synopsys async_set_reset reset_iB
-//synopsys async_set_reset reset_iC
+// synopsys async_set_reset reset_iA
+// synopsys async_set_reset reset_iB
+// synopsys async_set_reset reset_iC
 
 always @( negedge clock_iA or posedge reset_iA )
   if (reset_iA)

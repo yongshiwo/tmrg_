@@ -6,6 +6,8 @@ try:
 except:
     from pyparsing import ParseResults
 
+from .verilog_parser import VerilogParser
+
 class VerilogFormatter:
     formater = {}
 
@@ -17,9 +19,6 @@ class VerilogFormatter:
         for i in tokens:
             oStr += self.format(i)
         return oStr
-
-    def _format_lineComment(self, tokens, i=""):
-        return i+"// %s\n" % tokens[0]
 
     def _format_Default(self, tokens, i=""):
         return "default (%s : %s)\n" % (tokens.getName(), tokens)
@@ -626,7 +625,7 @@ class VerilogFormatter:
     def _format_standaloneDelay(self, tokens, i=""):
         return i + "#" + tokens[1][0] + " " + tokens[2] + ";"
 
-    def _format_delaySpec(self, tokens, i=""):
+    def _format_delay(self, tokens, i=""):
         oStr = "#"
         for t in tokens[1]:
             oStr += self.format(t)
@@ -883,23 +882,23 @@ class VerilogFormatter:
     def _format_attributes(self, tokens, i=""):
         oStr = ""
         for a in tokens:
-
             oStr += self.format(a)
         oStr += " "
         return oStr
-
+    
     def _format_continuousAssign(self, tokens, i=""):
-        oStr = i
-        driveStrength = self.format(tokens.get("driveStrength"))
-        if driveStrength:
-            driveStrength += " "
-        delay = self.format(tokens.get("delay"))
-        if delay:
-            delay += " "
+        pre = i + "assign "
 
+        if "driveStrength" in tokens:
+            pre += self.format(tokens.get("driveStrength")) + " "
+
+        if "delay" in tokens:
+            pre += self.format(tokens.get("delay")) + " "
+
+        oStr = ""
         for asg in tokens.get("assignments"):
             asg_str = self.format(asg)
-            oStr += "assign %s%s%s;\n" % (driveStrength, delay, asg_str)
+            oStr += "%s%s;\n" % (pre, asg_str)
 
         return oStr
 
@@ -915,44 +914,19 @@ class VerilogFormatter:
         oStr = "forever\n\t%s\n" % self.format(tokens[1], i+"\t")
         return oStr
 
-    def _format_directive_synopsys_translate(self, tokens, i=""):
-        return "//synopsys " + " ".join(tokens[1:])+"\n"
+    def _format_pragma_comment(self, tokens, i=""):
+        words = tokens.get("content").lower().split()
 
-    def _format_directive_synopsys_ff(self, tokens, i=""):
-        return "\n".join("//synopsys " + tokens[1] + ' ' + i for i in tokens.get("identifiers").asList()) + "\n"
+        if len(words) >= 3 and words[0] in ("synopsys", "cadence"):
+            return tokens[0] + "\n"
 
-    def _format_directive_synopsys_case(self, tokens, i=""):
-        return "// "+" ".join(tokens[0])+"\n"
+        if len(words) >= 3 and (words[0], words[1]) == ("tmrg", "as_is_index"):
+            return VerilogParser.as_is_buffers[int(words[2])] + "\n"
+
+        return ""
 
     def _format_comp_directive(self, tokens, i=""):
-        return "`"+tokens[0].lstrip()+"\n"
-
-    def _format_default(self, tokens, i=""):
-        return ""
-
-    def _format_directive_default(self, tokens, i=""):
-        return ""
-
-    def _format_directive_do_not_touch(self, tokens, i=""):
-        return ""
-
-    def _format_directive_majority_voter_cell(self, tokens, i=""):
-        return ""
-
-    def _format_directive_fanout_cell(self, tokens, i=""):
-        return ""
-
-    def _format_directive_tmr_error_exclude(self, tokens, i=""):
-        return ""
-
-    def _format_directive_do_not_triplicate(self, tokens, i=""):
-        return ""
-
-    def _format_directive_slicing(self, tokens, i=""):
-        return ""
-
-    def _format_directive_translate(self, tokens, i=""):
-        return ""
+        return tokens[0] + "\n"
 
     def _format_gateDecl(self, tokens, i=""):
         ostr = ""
@@ -962,7 +936,7 @@ class VerilogFormatter:
             base_str += self.format(tokens.get("driveStrength")) + " "
 
         if "delay" in tokens:
-            base_str += self._format_delaySpec(tokens.get("delay")[0]) + " "
+            base_str += self._format_delay(tokens.get("delay")) + " "
 
         for instance in tokens.get("instances"):
             gate_inst_str = base_str

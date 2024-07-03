@@ -880,15 +880,40 @@ at which point something went wrong.
 Miscellaneous constraints
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-To disable parsing of some part of verilog code plase use:
+It is possible to make tmrg ignore parts of the source code, either removing them altogether or
+copying them as they are in the triplicated files. As these portions of code are not parsed, this
+feature can be used to pass unsupported constructs to tmrg itself.
+
+TMRG will ignore code contained between `// tmrg ignore start` and `// tmrg ignore stop` statements
+in the code, and will copy to the output file anything contained between `// tmrg copy start` and
+`// tmrg copy stop` statements.
+
+Legacy `// tmrg translate off` and `// tmrg translate on` are an alias for the `ignore start/stop`
+directives and exert the same function.
 
 .. code-block:: verilog
 
-   module translate;
-     valid verilog
+   module translate (
+      input wire clock,
+      input wire d
+   );
      // tmrg translate off
-     not to be parsed
+     this line will not be in the triplicated file. It can even be an illegal statement, such as this.
      // tmrg translate on
+
+     logic d_sampled;
+     always @(posedge clock)
+       d_sampled <= d;
+
+     // tmrg copy start
+     `ifndef TMR
+     assert (@(posedge clock) d |=> d_sampled);
+     `else
+     assert property (@(posedge clockA) dA |=> d_sampledA);
+     assert property (@(posedge clockB) dB |=> d_sampledB);
+     assert property (@(posedge clockC) dC |=> d_sampledC);
+     `endif
+     // tmrg copy stop
    endmodule
 
 For SEU injection:

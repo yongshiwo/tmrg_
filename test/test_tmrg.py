@@ -43,6 +43,16 @@ def test_tmrg_stats(tmrg, capfd):
     assert not tmrg([file_in_test_dir("verilog/fsm01.v"), "--stats"])
     assert_output_streams(capfd, expect_stdout_empty=False, expect_in_stdout=["Total number of files parsed:", "Total number of lines parsed"])
 
+def test_tmrg_bare_minimum(tmrg, capfd):
+    verilog_file = "verilog/defparam.v"
+    assert not tmrg([file_in_test_dir(verilog_file), "-b"])
+    basename = os.path.basename(verilog_file)
+    assert_output_streams(capfd)
+    golden_file = file_in_test_dir(verilog_file.replace("verilog/","verilog/golden/").replace(".v","TMR.v"))
+    assert os.path.isfile(golden_file)
+    tmr_file = basename.replace(".v", "TMR.v")
+    equal_check(golden_file, tmr_file)
+
 def test_tmrg_warning_delay_reference(tmrg, capfd):
     assert not tmrg([file_in_test_dir("verilog/delay.v")])
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Variable del is in a delay expression. Marking it as do_not_triplicate.", "Variable del1 is in a delay expression. Marking it as do_not_triplicate."])
@@ -53,6 +63,13 @@ def test_tmrg_warning_left_hand_side_concatenation_on_file(tmrg, capfd):
         "Block contains both type of elements (should and should not be triplicated!) in one expression.",
         "This request will not be properly processed!",
         "Elements: a b",
+    ])
+
+def test_tmrg_warning_unknown_tmrg_directive(tmrg, capfd):
+    assert not tmrg([file_in_test_dir("verilog/unknown_tmrg_directive.v")])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
+        "Could not process tmrg directive: `tmrg explode` (in module tb)",
+        "Directive of type explode is not supported.",
     ])
 
 def test_tmrg_warning_typedef_local(tmrg, capfd):
@@ -213,6 +230,45 @@ def test_tmrg_generate_bug_report(tmrg, capfd):
     assert not tmrg([file_in_test_dir("verilog/fsm01.v"), "--generate-report"])
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Creating zip archive with bug report"])
     # FIXME: check if archive exists
+
+def test_tmrg_copy_unmatched(tmrg, capfd):
+    verilog_file = "verilog/copy_unmatched.v"
+    assert not tmrg([file_in_test_dir(verilog_file), "--no-header","--no-common-definitions"])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
+            "Found an unprocessed tmrg `translate` directive.",
+            "This can happen if it is unmatched or if it is interleaved with other translate/copy/ignore directives.",
+            "Please review your code in order to make sure the directives are interpreted correctly."
+    ])
+    basename = os.path.basename(verilog_file)
+    tmr_file = basename.replace(".v", "TMR.v")
+    assert os.path.isfile(tmr_file)
+    golden_file = file_in_test_dir(verilog_file.replace("verilog/","verilog/golden/").replace(".v","TMR.v"))
+    assert os.path.isfile(golden_file)
+    equal_check(golden_file,tmr_file, format_before=False)
+
+def test_tmrg_copy_multiple_top(tmrg, capfd):
+    verilog_file = "verilog/copy_multiple_top.v"
+    syntax_check(file_in_test_dir(verilog_file), cmds=["iverilog"])
+    assert not tmrg([file_in_test_dir(verilog_file), "--no-header","--no-common-definitions"])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr="The design has multiple top cells! Output may not be correct!")
+    basename = os.path.basename(verilog_file)
+    tmr_file = basename.replace(".v", "TMR.v")
+    syntax_check(tmr_file, cmds=["iverilog"],common=True)
+    assert os.path.isfile(tmr_file)
+    golden_file = file_in_test_dir(verilog_file.replace("verilog/","verilog/golden/").replace(".v","TMR.v"))
+    assert os.path.isfile(golden_file)
+    equal_check(golden_file,tmr_file)
+
+def test_tmrg_copy_illegal_syntax(tmrg, capfd):
+    verilog_file = "verilog/copy_illegal_syntax.v"
+    assert not tmrg([file_in_test_dir(verilog_file), "--no-header","--no-common-definitions"])
+    assert_output_streams(capfd)
+    basename = os.path.basename(verilog_file)
+    tmr_file = basename.replace(".v", "TMR.v")
+    assert os.path.isfile(tmr_file)
+    golden_file = file_in_test_dir(verilog_file.replace("verilog/","verilog/golden/").replace(".v","TMR.v"))
+    assert os.path.isfile(golden_file)
+    equal_check(golden_file,tmr_file, format_before=False)
 
 class TestTmrgOnSingleVerilogFileVsGolden():
     @pytest.mark.parametrize(
@@ -389,6 +445,7 @@ class TestTmrgOnSingleSystemVerilogFile():
         'verilog_file', [
             "systemverilog/endmodule_label_dff.sv",
             "systemverilog/real_signals.sv",
+            "systemverilog/copy_ok.sv",
             "systemverilog/dff_logic.sv",
             "systemverilog/dff_logic_port.sv",
             "systemverilog/dff_always_ff.sv",
@@ -538,6 +595,7 @@ class TestTmrgOnSingleSystemverilogFileVsGolden():
             "systemverilog/always_comb_import_for.sv",
             "systemverilog/always_ff_import_for_01.sv",
             "systemverilog/array_struct_assign_pattern.sv",
+            "systemverilog/assignment_delay.sv",
             "systemverilog/casexz_modifiers.sv",
             "systemverilog/concat.sv",
             "systemverilog/concat2.sv",

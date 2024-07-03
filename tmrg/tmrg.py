@@ -228,49 +228,44 @@ class TMR(VerilogElaborator):
                 self.triplicator[token] = getattr(self, member)
                 logging.debug("Found triplicator for %s" % token)
 
-    def __triplicate_directive_default(self, tokens):
-        return []
+    def __triplicate_pragma_comment(self, tokens):
+        words = tokens.get("content").split()
 
-    def __triplicate_directive_synopsys_ff(self, tokens, i=""):
-        newtokens = ParseResults([], name="identifiers")
+        # is this tmrg vote?
+        if len(words) > 2 and (words[0].lower(), words[1].lower()) == ("tmrg", "vote"):
+            for i in words[2:]:
+                self.voting_nets.append((False, i))
 
-        for original in tokens.get("identifiers").asList():
-            if original not in self.current_namespace.nets:
-                logging.warning("Synopsys directive %s references net %s, which doesn't exist. Leaving it as it is." % (tokens[0], original))
-                newtokens.append(original)
-                continue
+        # is this synopsys/cadence?
+        if len(words) > 2 and words[0].lower() in ("synopsys", "cadence"):
+            new_identifiers = []
 
-            if not self.current_namespace.nets[original].triplicate:
-                newtokens.append(original)
-                continue
+            for original in words[2:]:
+                original = original.replace('"', '')
+                if original not in self.current_namespace.nets:
+                    logging.warning("Synopsys directive `%s` references net `%s`, which doesn't exist. Leaving it as it is." % (tokens[0], original))
+                    new_identifiers.append(original)
+                    continue
 
-            else:
-                for i in self.EXT:
-                    newtokens.append(original + i)
+                if not self.current_namespace.nets[original].triplicate:
+                    new_identifiers.append(original)
+                    continue
 
-        tokens['identifiers'] = newtokens
+                else:
+                    for i in self.EXT:
+                        new_identifiers.append(original + i)
+
+            new_tokens = []
+            for id in new_identifiers:
+                cpy = tokens.deepcopy()
+                cpy["content"] = " ".join([words[0], words[1], id])
+                cpy[0] = "// " + cpy["content"]
+
+                new_tokens.append(cpy)
+
+            return new_tokens
 
         return tokens
-
-    def __triplicate_directive_vote(self, tokens):
-
-        ids = tokens[1:]
-        for i in ids:
-            self.voting_nets.append((False, i))
-
-        return []
-
-    def __triplicate_directive_triplicate(self, tokens):
-        return []
-
-    def __triplicate_directive_do_not_triplicate(self, tokens):
-        return []
-
-    def __triplicate_directive_do_not_touch(self, tokens):
-        return []
-
-    def __triplicate_directive_tmr_error(self, tokens):
-        return []
 
     def __triplicate_functiondecl(self, tokens):
         # Function declarations won't be triplicated
@@ -1515,8 +1510,15 @@ class TMR(VerilogElaborator):
 
         paramPos = 0
         for i, item in enumerate(moduleBody):
-            token_type = item.getName()
-            if token_type in ("paramDecl", "package_import", "structDecl", "enumDecl", "typedefDecl"):
+            try:
+                token_type = item.getName()
+            except Exception as e:
+                print(e)
+                print(item)
+            else:
+                if token_type not in ("paramDecl", "package_import", "structDecl", "enumDecl", "typedefDecl"):
+                    continue
+
                 logging.debug("Moving %s to the front '%s'" % (token_type, str(item)))
                 moduleBody.insert(paramPos, item)
                 paramPos += 1
@@ -2036,7 +2038,7 @@ class TMR(VerilogElaborator):
             return
         if not self.config.getboolean("tmrg", "add_common_definitions"):
             return
-        if self.options.no_common_definitions:
+        if not self.options.common_definitions:
             return
         logging.info("Declarations of voters and fanouts are being added to %s" % fname)
         f = open(fname, "a")
@@ -2334,10 +2336,12 @@ def main():
                         action="append",   default=[], help="Load config file")
     tmrGroup.add_option("-w",  "--constrain",        dest="constrain",
                         action="append",   default=[], help="Load config file")
-    tmrGroup.add_option("", "--no-common-definitions", dest="no_common_definitions", action="store_true",
-                        default=False, help="Do not add definitions of common modules (majorityVoter and fanout)")
-    tmrGroup.add_option("", "--common-cells-postfix",  dest="common_cells_postfix",  action="store",
+    tmrGroup.add_option("",  "--common-cells-postfix",  dest="common_cells_postfix",  action="store",
                         default="",    help="String to be appended to common cell names")
+    tmrGroup.add_option("",  "--no-common-definitions", dest="common_definitions", action="store_false",
+                        default=True, help="Do not add definitions of common modules (majorityVoter and fanout)")
+    tmrGroup.add_option("-b","--bare-minimum", dest="bare_minimum", action="store_true",
+                        default=False, help="Alias for --no-common-definitions --no-header")
     tmrGroup.add_option("",  "--no-header",          dest="header",       action="store_false",
                         default=True, help="Do not append  information header to triplicated file.")
     tmrGroup.add_option("",  "--sdc-generate",       dest="sdc_generate",   action="store_true",
@@ -2394,6 +2398,10 @@ def main():
 
         if options.profile != "":
             sys.setprofile(tracefunc)
+
+        if options.bare_minimum:
+            options.header = False
+            options.common_definitions = False
 
         tmrg = TMR(options, args)
 

@@ -50,6 +50,9 @@ A [template](#[template]) is available at the end with the different sections.
 - [Issue 126](https://gitlab.cern.ch/tmrg/tmrg/-/issues/126): adding support for package import inside packages
 - [Issue 133](https://gitlab.cern.ch/tmrg/tmrg/-/issues/133): Added support for local variables in nested begin-end blocks
 - Hierarchical defparam support
+- Added support for code retaining through the `copy start/stop` tmrg directive
+- Added alias for tmrg directives `translate off/on` : `ignore start/stop`
+- Added a shortcut for --no-header --no-common-definitions: -b/--bare-minimum
 
 ### Changed
 - Rely on `pyparsing` dependency
@@ -106,6 +109,8 @@ A [template](#[template]) is available at the end with the different sections.
 - [Issue 134](https://gitlab.cern.ch/tmrg/tmrg/-/issues/134): re-declaration of triplicated signals, due to fanin net triplication
 - [Issue 135](https://gitlab.cern.ch/tmrg/tmrg/-/issues/135): begin-end blocks created during triplication miss a newline character
 - [Issue 136](https://gitlab.cern.ch/tmrg/tmrg/-/issues/136): forever now correctly formatted
+- [Issue 132](https://gitlab.cern.ch/tmrg/tmrg/-/issues/132): tmrg removes cadence pragmas
+- [Issue 139](https://gitlab.cern.ch/tmrg/tmrg/-/issues/139): missing formatting for continuous assignment delay spec
 
 ### Deprecated
 - [MR 179](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/179): psyco support
@@ -116,6 +121,7 @@ A [template](#[template]) is available at the end with the different sections.
 - Prune unnecessary imports
 - Custom types no longer accept modifiers, which are not SV-compliant
 - paramAssgnmt has been replaced with general purpose assignment
+- forbidden character and pre-parsing of tmrg/synopsys/cadence directives and preprocessor macros
 
 ## [1.0.0]
 ### Added

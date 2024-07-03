@@ -1087,9 +1087,9 @@ class VerilogElaborator():
         return res
 
     def _elaborate_standalonedelay(self, tokens):
-        self._elaborate_delaySpec(tokens)
+        self._elaborate_delay(tokens)
 
-    def _elaborate_delaySpec(self, tokens):
+    def _elaborate_delay(self, tokens):
         tocheck = []
         if "alphanum" in tokens[1]:
             if tokens[1].get("alphanum").startswith("`"):
@@ -1439,60 +1439,108 @@ class VerilogElaborator():
             # If the package has been declared, proceed with the import
             self.current_namespace.import_from_package(self.global_namespace.packages[pkg_name], item_name)
 
-    def _elaborate_directive_default(self, tokens):
-        tmr = False
-        if tokens[0].lower() == 'triplicate':
-            tmr = True
-        self.current_namespace.constraints["default"] = tmr
+    def _elaborate_pragma_comment(self, tokens):
+        words = tokens.get("content").split()
 
-    def _elaborate_directive_do_not_triplicate(self, tokens):
-        for net in tokens:
-            self.current_namespace.constraints[net] = False
+        if len(words) < 2 or words[0].lower() != "tmrg":
+            logging.debug("Comment is not tmrg directive: %s" % words)
+            return tokens
+        
+        logging.debug("Found a tmrg directive: %s" % tokens[0])
 
-    def _elaborate_directive_triplicate(self, tokens):
-        for net in tokens:
-            self.current_namespace.constraints[net] = True
+        directive = words[1].lower()
+        arguments = words[2:] if len(words) > 2 else []
 
-    def _elaborate_directive_do_not_touch(self, tokens):
-        if len(tokens) == 0:
-            self.current_namespace.constraints["dnt"] = True
+        def directive_default(directive, arguments):
+            triplicate = arguments[0] == 'triplicate'
+            logging.debug("Setting %s's triplicate default to: %s" % (self.current_namespace.full_name(), triplicate))
+            self.current_namespace.constraints["default"] = triplicate
+
+        def directive_do_not_triplicate(directive, arguments):
+            logging.debug("Setting do_not_triplicate attribute to %s's nets: %s" % (self.current_namespace.full_name(), ", ".join(arguments)))
+            for net in arguments:
+                self.current_namespace.constraints[net] = False
+
+        def directive_triplicate(directive, arguments):
+            logging.debug("Setting triplicate attribute to %s's nets: %s" % (self.current_namespace.full_name(), ", ".join(arguments)))
+            for net in arguments:
+                self.current_namespace.constraints[net] = True
+
+        def directive_do_not_touch(directive, arguments):
+            if len(arguments):
+                logging.debug("Setting do_not_touch attribute to %s's instances: %s" % (self.current_namespace.full_name(), ", ".join(arguments)))
+                self.current_namespace.constraints["dntinst"] = arguments
+            else:
+                logging.debug("Setting do_not_touch attribute to %s" % (self.current_namespace.full_name()))
+                self.current_namespace.constraints["dnt"] = True
+
+        def directive_slicing(directive, arguments):
+            logging.debug("Setting %s's Slicing to True" % (self.current_namespace.full_name()))
+            self.current_namespace.constraints["slicing"] = True
+
+        def directive_tmr_error(directive, arguments):
+            enable = arguments[0] in ('true', 'enable')
+            logging.debug("Setting %s's TMR Error : %s" % (self.current_namespace.full_name(), enable))
+            self.current_namespace.constraints["tmr_error"] = enable
+
+        def directive_tmr_error_exclude(directive, arguments):
+            logging.debug("Appending to %s's TMR Error list: %s" % (self.current_namespace.full_name(), arguments[0]))
+            if not "tmr_error_exclude" in self.current_namespace.constraints:
+                self.current_namespace.constraints["tmr_error_exclude"] = []
+            self.current_namespace.constraints["tmr_error_exclude"].append(arguments[0])
+
+        def directive_seu_set(directive, arguments):
+            logging.debug("Setting %s's SEU set to: %s" % (self.current_namespace.full_name(), arguments[0]))
+            self.current_namespace.constraints["seu_set"] = arguments[0]
+
+        def directive_seu_reset(directive, arguments):
+            logging.debug("Setting %s's SEU reset to: %s" % (self.current_namespace.full_name(), arguments[0]))
+            self.current_namespace.constraints["seu_reset"] = arguments[0]
+
+        def directive_majority_voter_cell(directive, arguments):
+            logging.debug("Setting %s's majority voter cell to: %s" % (self.current_namespace.full_name(), arguments[0]))
+            self.current_namespace.constraints["majority_voter_cell"] = arguments[0]
+
+        def directive_fanout_cell(directive, arguments):
+            logging.debug("Setting %s's fanout cell to: %s" % (self.current_namespace.full_name(), arguments[0]))
+            self.current_namespace.constraints["fanout_cell"] = arguments[0]
+        
+        def directive_as_is_index(directive, arguments):
+            pass
+
+        def warning_leftover(directive, arguments):
+            logging.warning("Found an unprocessed tmrg `%s` directive." % directive)
+            logging.warning("This can happen if it is unmatched or if it is interleaved with other translate/copy/ignore directives.")
+            logging.warning("Please review your code in order to make sure the directives are interpreted correctly.")
+
+        directive_lookup = {
+            "do_not_triplicate"   : directive_do_not_triplicate,
+            "triplicate"          : directive_triplicate,
+            "default"             : directive_default,
+            "tmr_error"           : directive_tmr_error,
+            "tmr_error_exclude"   : directive_tmr_error_exclude,
+            "do_not_touch"        : directive_do_not_touch,
+            "seu_set"             : directive_seu_set,
+            "seu_reset"           : directive_seu_reset,
+            "slicing"             : directive_slicing,
+            "majority_voter_cell" : directive_majority_voter_cell,
+            "fanout_cell"         : directive_fanout_cell,
+            "as_is_index"         : directive_as_is_index,
+            "translate"           : warning_leftover,
+            "copy"                : warning_leftover,
+            "ignore"              : warning_leftover,
+        }
+
+        try:
+            directive_lookup[directive](directive, arguments)
+        except KeyError:
+            logging.warning("Could not process tmrg directive: `%s` (in %s)" % (" ".join(words), self.current_namespace.full_name()))
+            logging.warning("Directive of type %s is not supported." % directive)
+        except Exception as e:
+            logging.warning("Could not process tmrg directive: `%s` (in %s)" % (" ".join(words), self.current_namespace.full_name()))
+            logging.warning("Unexpected error: %s" % e)
         else:
-            self.current_namespace.constraints["dntinst"] = tokens
-
-    def _elaborate_directive_slicing(self, tokens):
-        self.current_namespace.constraints["slicing"] = True
-
-    def _elaborate_directive_translate(self, tokens):
-        # this function is not really used now, this happens at the preprocesor stage
-        if tokens[0].lower() == "off":
-            self.translate = False
-        elif tokens[0].lower() == "on":
-            self.translate = True
-        else:
-            logging.error("Unknown parameter for tmrg translate directive '%s'" % tokens[0])
-
-    def _elaborate_directive_tmr_error(self, tokens):
-        en = False
-        if tokens[0].lower() in ('true', 'enable'):
-            en = True
-        self.current_namespace.constraints["tmr_error"] = en
-
-    def _elaborate_directive_tmr_error_exclude(self, tokens):
-        if not "tmr_error_exclude" in self.current_namespace.constraints:
-            self.current_namespace.constraints["tmr_error_exclude"] = []
-        self.current_namespace.constraints["tmr_error_exclude"].append(tokens[0])
-
-    def _elaborate_directive_seu_set(self, tokens):
-        self.current_namespace.constraints["seu_set"] = tokens[0]
-
-    def _elaborate_directive_seu_reset(self, tokens):
-        self.current_namespace.constraints["seu_reset"] = tokens[0]
-
-    def _elaborate_directive_majority_voter_cell(self, tokens):
-        self.current_namespace.constraints["majority_voter_cell"] = tokens[0]
-
-    def _elaborate_directive_fanout_cell(self, tokens):
-        self.current_namespace.constraints["fanout_cell"] = tokens[0]
+            logging.debug("Elaborated %s directive." % directive)
 
     def _elaborate(self, tokens):
         """ Elaborates tokens
@@ -1550,6 +1598,7 @@ class VerilogElaborator():
             fcopy = os.path.join(self.options.bugReportDir, bn)
             logging.debug("Copying source file from '%s' to '%s'" % (fname, fcopy))
             shutil.copyfile(fname, fcopy)
+
         tokens = self.vp.parseFile(fname)
         if self.options.stats:
             lines = self.lineCount(fname)
@@ -1772,6 +1821,9 @@ class VerilogElaborator():
                 name = item.get("id@packageName")[0]
                 self.global_namespace.packages[name] = self.__packagedecl(item)
                 continue
+
+            if item.getName() == "pragma_comment":
+                self._elaborate_pragma_comment(item)
 
             if item.getName() == "module":
                 moduleHdr = item[1]

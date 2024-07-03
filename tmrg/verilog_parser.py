@@ -93,12 +93,12 @@ try:
         ZeroOrMore,
         alphanums,
         alphas,
-        cppStyleComment,
         dblQuotedString,
         empty,
         nums,
         oneOf,
         restOfLine,
+        cStyleComment
     )
 except:
     from pyparsing import (
@@ -120,12 +120,12 @@ except:
         ZeroOrMore,
         alphanums,
         alphas,
-        cppStyleComment,
         dblQuotedString,
         empty,
         nums,
         oneOf,
         restOfLine,
+        cStyleComment
     )
 
 # see: https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/174#note_7509617
@@ -141,17 +141,22 @@ class VerilogParser:
     data_4states_types = "reg logic integer".split()
     data_nonint_types  = "string time real shortreal realtime event".split()
 
+    as_is_buffers = []
+
     def __init__(self):
         sys.setrecursionlimit(4000)
         ParserElement.enablePackrat()
         self.include=False
         self.inc_dir=[]
 
-        self.compilerDirective = Combine( "`" + \
-            oneOf("define undef ifdef else endif default_nettype "
+        # Special till-newline expressions
+        self.compDirective = Group(Combine( "`" + \
+            oneOf("define undef ifdef ifndef else elsif endif default_nettype "
                   "include resetall timescale unconnected_drive "
                   "nounconnected_drive celldefine endcelldefine") + \
-            restOfLine ).setName("compilerDirective")
+            restOfLine)).setResultsName("comp_directive")
+
+        self.pragma_comment = Group(Regex(r"//(?P<content>(?:\\\n|[^\n])*)")).setResultsName("pragma_comment")
 
         # keywords
         if_        = Keyword("if")
@@ -195,12 +200,9 @@ class VerilogParser:
 accept_on export ref alias extends restrict extern final s_always first_match s_eventually assert foreach s_nexttime assume forkjoin s_until before globals_until_with bind iff sequence bins ignore_bins binsof illegal_bins implies solve break import inside chandle checker interface class intersect super clocking join_any sync_accept_on join_none sync_reject_on constraint let tagged context local this throughout cover timeprecision covergroup matches timeunit coverpoint modport type cross new dist nexttime union do null unique endchecker package unique0 endclass packed until endclocking priority until_with endgroup program untypted endinterface property var endpackage protected virtual endprogram pure void endproperty rand wait_order endsequence randc enum randcase wildcard eventually randsequence with expect reject_on within
         """.split()))
 
-        self.forbidden_char = "¤"
-        reserved_tmrg = Keyword(self.forbidden_char+"__COMP_DIRECTIVE")
-
         non_type = MatchFirst(map(Keyword, "return"))
 
-        valid_keywords = directions | self.data_types | self.net_types | modifiers | strength | unsupported_log95 | unsupported_log21 | unsupported_svlog | reserved_tmrg | non_type
+        valid_keywords = directions | self.data_types | self.net_types | modifiers | strength | unsupported_log95 | unsupported_log21 | unsupported_svlog | non_type
         custom_type = Group(~valid_keywords + Word(alphas + '_', alphanums + '_') + Optional("::" + Word(alphas + '_', alphanums + '_')))
 
         # primitives
@@ -319,7 +321,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                 ( "(" + Group( delimitedList( mintypmaxExpr | self.expr ) ).setResultsName("expr") + ")" )
             ).setName("delayArg")
 
-        delay = Group( "#" + delayArg ).setName("delay").setResultsName("delaySpec")
+        delay = Group( "#" + delayArg ).setName("delay").setResultsName("delay")
         delayOrEventControl = delay | eventControl
 
         # Assignments
@@ -329,8 +331,6 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         self.incr_decr   = Group( regReference + oneOf("++ --")).setResultsName( "incr_decr" )
 
         self.nbAssgnmt = Group(lvalue + Suppress("<=") + Optional(Group(delayOrEventControl).setResultsName("delayOrEventControl")) + Group(self.expr).setResultsName("expr@rvalue")).setResultsName("nbassignment")
-
-        self.comp_directive = Group(Suppress(self.forbidden_char+"__COMP_DIRECTIVE") + CharsNotIn(";") + Suppress(self.semi)).setResultsName("comp_directive")
 
         regIdentifier = Group( Group(identifier).setResultsName("name") + Group(ZeroOrMore(self.range | self.size)).setResultsName("unpacked_ranges")).setResultsName("identifier")
 
@@ -434,7 +434,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                 ) +
                 Optional(modifiers).setResultsName("modifiers") +
                 Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
-                Group(Optional( delay )).setResultsName("delay") +
+                Optional( delay ) +
                 Group( delimitedList( self.assignment ) ).setResultsName("assignments") + 
                 Suppress(self.semi)
             ).setResultsName("netDeclWAssign")
@@ -445,7 +445,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                 custom_type.setResultsName("custom_type") +
                 Optional(modifiers).setResultsName("modifiers") +
                 Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
-                Group(Optional( delay )).setResultsName("delay") +
+                Optional( delay ) +
                 Group( delimitedList( self.assignment ) ).setResultsName("assignments") +
                 Suppress(self.semi)
             ).setResultsName("netDeclWAssign")
@@ -454,7 +454,6 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         strength1 = oneOf("supply1  strong1  pull1  weak1  highz1")
         driveStrength = Group( "(" + ( ( strength0 + "," + strength1 ) |
                                        ( strength1 + "," + strength0 ) ) + ")" ).setName("driveStrength").setResultsName("driveStrength")
-        realID = Group(identifier + Group(Optional( "[" + Group(self.expr) + oneOf(": +:") + Group(self.expr) + "]" ) ))
 
         blockDecl = (
             self.standardTypeNetDecl |
@@ -463,19 +462,15 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             self.customTypeNetDecl
             )
 
-        synopsys=Keyword(self.forbidden_char+"synopsys")
-        self.directive_synopsys_translate = Group( synopsys + oneOf("translate_off translate_on") + Suppress(self.semi)).setResultsName("directive_synopsys_translate")
-        self.directive_synopsys_ff        = Group( synopsys + oneOf("async_set_reset async_set_reset_local async_set_reset_local_all sync_set_reset sync_set_reset_local sync_set_reset_local_all ") + ((Suppress('"') + Group(OneOrMore(identifier)).setResultsName("identifiers") + Suppress('"')) | (Group(OneOrMore(identifier)).setResultsName("identifiers"))) + Suppress(self.semi)).setResultsName("directive_synopsys_ff")
-        self.directive_synopsys_case   = Group( synopsys + OneOrMore( Keyword("full_case") | Keyword("parallel_case") )  + Suppress(self.semi)).setResultsName("directive_synopsys_case")
-        self.synopsys_directives = self.directive_synopsys_translate | self.directive_synopsys_ff | self.directive_synopsys_case
-
         self.stmt = Forward().setName("stmt").setResultsName("stmt")
         stmtOrNull = self.stmt | self.semi
         caseItem = Group( Group(delimitedList( Group(self.expr) )) + Suppress(":") + stmtOrNull ).setResultsName("caseItem") | \
                    Group( default + Optional(":") + stmtOrNull ) | \
-                   Group(self.directive_synopsys_case)
+                   self.pragma_comment
         condition=Group("(" + self.expr + ")").setResultsName("condition")
         self.stmt << ( \
+            self.pragma_comment | \
+            self.compDirective |
             Group( begin + Optional(Suppress(Literal(":")) + identifier.setResultsName("id@blockName")) + Group(ZeroOrMore( blockDecl )).setResultsName("declarations") + Group(ZeroOrMore( self.stmt )).setResultsName("statements") + Suppress(end) + Optional(Suppress(Literal(":")) + identifier.setResultsName("id@blockNameEnd"))).setName("beginend").setResultsName("beginend") | \
             Group( Optional(Group(case_if_modifiers).setResultsName("modifier")) + if_ + condition + Group(stmtOrNull).setResultsName("stmt_true") + Optional( else_ + Group(stmtOrNull).setResultsName("stmt_false")) ).setResultsName("ifelse") | \
             Group( delayOrEventControl + stmtOrNull ).setResultsName("delayStm") |\
@@ -493,10 +488,8 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Group( assign + self.assignment + self.semi ).setResultsName("assign") |\
             Group( deassign + lvalue + self.semi ) |\
             Group( force + self.assignment + self.semi ).setResultsName("force") |\
-            Group( self.directive_synopsys_case )| \
             Group( release + lvalue + self.semi ).setResultsName("release") |\
             Group(Suppress("return") + Group(self.expr).setResultsName("expr") + self.semi).setResultsName("return") |\
-            self.comp_directive |\
             attributes |\
             Group( self.assignment + Suppress(self.semi) ).setResultsName("assignmentStm") |\
             Group( self.nbAssgnmt + Suppress(self.semi) ).setResultsName("nbassignmentStm") |\
@@ -535,8 +528,8 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         chargeStrength = Group( "(" + oneOf( "small medium large" ) + ")" ).setName("chargeStrength")
 
         self.continuousAssign = Group(  Suppress(assign)
-              + Group(Optional( driveStrength )).setResultsName("driveStrength")
-              + Group(Optional( delay )).setResultsName("delay")
+              + Optional( driveStrength.setResultsName("driveStrength") )
+              + Optional( delay )
               + Group(delimitedList( self.assignment )).setResultsName("assignments") + Suppress(self.semi)
             ).setResultsName("continuousAssign")
 
@@ -621,7 +614,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         self.gateDecl = Group( gateType +
             Optional( driveStrength ).setResultsName("driveStrength") +
-            Optional( delay ).setResultsName("delay") +
+            Optional( delay ) +
             Group(delimitedList( gateInstance )).setResultsName("instances") +
             Suppress(self.semi) ).setResultsName("gateDecl")
 
@@ -769,22 +762,6 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             sdpd
             )
 
-        tmrg=Suppress(self.forbidden_char+"tmrg")
-
-        self.directive_doNotTriplicate  = Group( tmrg + Suppress("do_not_triplicate") + OneOrMore(identifier_unsafe)         + Suppress(self.semi)).setResultsName("directive_do_not_triplicate")
-        self.directive_triplicate       = Group( tmrg + Suppress("triplicate")        + OneOrMore(identifier)                + Suppress(self.semi)).setResultsName("directive_triplicate")
-        self.directive_default          = Group( tmrg + Suppress("default")           + oneOf("triplicate do_not_triplicate")+ Suppress(self.semi)).setResultsName("directive_default")
-        self.directive_tmr_error        = Group( tmrg + Suppress("tmr_error")         + oneOf("true false")                  + Suppress(self.semi)).setResultsName("directive_tmr_error")
-        self.directive_tmr_error_excl   = Group( tmrg + Suppress("tmr_error_exclude") + OneOrMore(identifier)                + Suppress(self.semi)).setResultsName("directive_tmr_error_exclude")
-        self.directive_do_not_touch     = Group( tmrg + Suppress("do_not_touch") + ZeroOrMore(identifier) + Suppress(self.semi)).setResultsName("directive_do_not_touch")
-        self.directive_seu_set          = Group( tmrg + Suppress("seu_set") + identifier + Suppress(self.semi)).setResultsName("directive_seu_set")
-        self.directive_seu_reset        = Group( tmrg + Suppress("seu_reset") + identifier +  Suppress(self.semi)).setResultsName("directive_seu_reset")
-        self.directive_slicing          = Group( tmrg + Suppress("slicing") + Suppress(self.semi)).setResultsName("directive_slicing")
-        self.directive_translate        = Group( tmrg + Suppress("translate")       + oneOf("on off")+ Suppress(self.semi)).setResultsName("directive_translate")
-        self.directive_maj_voter_cell   = Group( tmrg + Suppress("majority_voter_cell")  + OneOrMore(identifier) + Suppress(self.semi)).setResultsName("directive_majority_voter_cell")
-        self.directive_fanout_cell      = Group( tmrg + Suppress("fanout_cell")  + OneOrMore(identifier) + Suppress(self.semi)).setResultsName("directive_fanout_cell")
-        self.directive_vote             = Group( tmrg + Suppress("vote") + OneOrMore(identifier) + Suppress(self.semi)).setResultsName("directive_vote")
-
         package_import_item = Group(Group(identifier).setResultsName("id@packageName") + "::" + Group(identifier | "*").setResultsName("id@itemName")).setResultsName("package_import_item")
         package_import = Group(Keyword("import") + Group(delimitedList(package_import_item) + Suppress(self.semi)).setResultsName("packages")).setResultsName("package_import")
 
@@ -806,9 +783,6 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         interface_statement = (
             Group( self.standardTypeNetDecl | self.customTypeNetDecl ).setResultsName("signal") |
             modport_decl |
-            self.directive_default |
-            self.directive_triplicate |
-            self.directive_doNotTriplicate |
             timeunitsDecl
         )
 
@@ -853,10 +827,11 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         ).setResultsName("generate_module_loop_statement")
 
         self.moduleOrGenerateItem << (
+            self.pragma_comment |
+            self.compDirective |
             self.standardTypePortBody |
             self.standardTypeNetDecl |
             parameterDecl |
-            self.synopsys_directives |
             customParameterDecl |
             self.continuousAssign |
             self.genVarDecl |
@@ -873,20 +848,6 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             functionDecl |
             self.standardTypeNetDeclWAssign |
             self.customTypeNetDeclWAssign |
-            self.directive_doNotTriplicate |
-            self.directive_triplicate |
-            self.directive_default |
-            self.directive_tmr_error |
-            self.directive_tmr_error_excl |
-            self.directive_do_not_touch |
-            self.directive_seu_set |
-            self.directive_seu_reset |
-            self.comp_directive |
-            self.directive_slicing |
-            self.directive_translate |
-            self.directive_maj_voter_cell  |
-            self.directive_fanout_cell  |
-            self.directive_vote  |
             self.moduleInstantiation |
             generate_module_loop_statement |
             generate_if_else_statement |
@@ -894,10 +855,11 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             self.customTypePortBody
         )
 
-        generate_body =  OneOrMore(self.moduleOrGenerateItem)# |generate_module_loop_statement
+        generate_body =  OneOrMore(self.moduleOrGenerateItem) # |generate_module_loop_statement
 
         self.generate = Group( Suppress(Keyword("generate")) + generate_body  + Suppress(Keyword("endgenerate"))).setResultsName("generate")
 
+        # Only allow comments as a standalong module item
         self.moduleItem = self.generate | self.moduleOrGenerateItem | timeunitsDecl
 
         """  All possible moduleItems, from Verilog grammar spec
@@ -949,7 +911,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                 Suppress(")")
             ) +
             Suppress(self.semi) ).setName("moduleHdr").setResultsName("moduleHdr")
-
+        
         self.endmodule = Keyword("endmodule").setResultsName("endModule")
 
         self.module = Group(
@@ -993,7 +955,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             udpTableDefn +
             "endprimitive" )
 
-        self.packageItem = self.structDecl | self.enumDecl | self.typedefDecl | customParameterDecl | parameterDecl | self.comp_directive | timeunitsDecl | package_import
+        self.packageItem = self.structDecl | self.enumDecl | self.typedefDecl | customParameterDecl | parameterDecl | self.compDirective | timeunitsDecl | package_import
 
         self.package = Group(
             Keyword("package") + Group(identifier).setResultsName("id@packageName") + self.semi +
@@ -1001,94 +963,93 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Keyword("endpackage")
         ).setResultsName("packageDecl")
 
-        verilogbnf = (OneOrMore( self.module | udp | self.comp_directive | self.structDecl | self.enumDecl | self.typedefDecl | self.interfaceDecl | self.package) + StringEnd()).setName("top").setResultsName("top")
+        self.verilogbnf = (OneOrMore( self.module | self.structDecl | self.enumDecl | self.typedefDecl | self.interfaceDecl | self.package | udp | self.compDirective | self.pragma_comment) + StringEnd()).setName("top").setResultsName("top")
 
-        verilogbnf.ignore( cppStyleComment )
+        self.tmrg_translate     = Regex(r"//\s*tmrg\s+translate\s+off\s*\n(?P<content>[\s\S]*?)//\s*tmrg\s+translate\s+on\s*")
+        self.tmrg_copy          = Regex(r"//\s*tmrg\s+copy\s+start\s*\n(?P<content>[\s\S]*?)//\s*tmrg\s+copy\s+stop\s*"      )
+        self.tmrg_ignore        = Regex(r"//\s*tmrg\s+ignore\s+start\s*\n(?P<content>[\s\S]*?)//\s*tmrg\s+ignore\s+stop\s*"  )
+        self.pragma_include     = Regex(r"^\s*`include\s+(\"*)(?P<name>[^\n]+)\1")
+        self.non_pragma_comment = Regex(r"//(?!(\s*tmrg\b|\s*cadence\b|\s*synopsys\b)).*")
 
-        self.verilogbnf=verilogbnf
-        self.tmrgDirective = (Suppress('//') + Suppress("tmrg") + restOfLine).setResultsName("directive")
-        def tmrgDirectiveAction(toks):
-            toks = toks[0].split()
+    def preParsingTranstorm(self, text):
+        def remove_inline_comment(text):
+            logging.debug("Removing comment: %s" % text)
+            return ""
 
-            if toks[0] not in [
-                    "do_not_triplicate", "triplicate", "default", "tmr_error",
-                    "tmr_error_exclude", "do_not_touch", "seu_set", "seu_reset",
-                    "slicing", "translate", "majority_voter_cell", "fanout_cell", "vote"
-                ]:
-                logging.warning("Unsupported tmrg directive: %s. Ignoring it." % toks[0])
-                return ""
+        def ignore_content_function(text):
+            logging.debug("Removing:\n%s\n---" % "\n".join(["> " + x for x in text.get("content").splitlines()]))
+            return ""
 
-            return self.forbidden_char + "tmrg " + " ".join(toks) + ";"
-        self.tmrgDirective.setParseAction(tmrgDirectiveAction)
+        def copy_content_function(text):
+            next_idx = len(self.as_is_buffers)
+            logging.debug("Copying content into index %d:\n%s\n---" % (next_idx, "\n".join(["> " + x for x in text.get("content").splitlines()])))
+            self.as_is_buffers.append(text.get("content"))
+            return "// tmrg as_is_index " + str(next_idx) + "\n"
 
-        self.synopsysDirective = (Suppress('//') + "synopsys" + restOfLine).setResultsName("synopsysDirective")
-        def synopsysDirectiveAction(toks):
-            toks=map(str.strip,toks)
-            return self.forbidden_char+" ".join(toks)+ ";"
-        self.synopsysDirective.setParseAction(synopsysDirectiveAction)
+        def include_function(text):
+            if not self.include:
+                return text
+            
+            filename = text.get("name").strip()
 
-        self.compDirective = (Suppress('`') + oneOf("define undef include elsif else endif timescale ifdef ifndef resetall celldefine endcelldefine default_nettype")+ restOfLine).setResultsName("compDirective")
-        def compDirectiveAction(toks):
-            # Remove single line comments behind directives to make
-            # sure we don't create an error if toks[1] contains a single
-            # line comment which would obviously obfuscate the semicolon
-            toks[1]=re.sub("\/\/.*", "", toks[1])
+            logging.info("Including '%s'" % filename)
+            for dir in self.inc_dir:
+                fullname=os.path.join(dir, filename)
+                if not os.path.isfile(fullname):
+                    continue
 
-            if toks[0]=="include":
-                if self.include:
-                    fname=toks[1].replace('"','').strip()
-                    logging.info("Including '%s'"% fname)
-                    found = False
-                    for d in self.inc_dir:
-                        fullname=os.path.join(d,fname)
-                        if os.path.isfile(fullname):
-                            logging.info("File '%s' found in '%s'"%(fname,fullname))
-                            fin=open(fullname)
-                            fcontent=fin.read()
-                            fin.close()
-                            return fcontent
-                            found=True
-                    if not found:
-                        logging.warning("File '%s' not found" % (fname))
-            return self.forbidden_char+"__COMP_DIRECTIVE "+" ".join(toks)+ ";"
-        self.compDirective.setParseAction(compDirectiveAction)
+                logging.info("File '%s' found in '%s'" % (filename, fullname))
+                with open(fullname) as fin:
+                    fcontent = fin.read()
 
+                text = self.preParsingTranstorm(fcontent)
+                return text + "\n"
 
-    def parseFile(self,fname):
-        logging.debug("Parsing file '%s'"%fname)
-        self.fname=fname
-        f=open(fname,"r")
-        body=f.read()
-        f.close()
-        return self.parseString(body)
+            logging.warning("File '%s' not found. Retaining include directive as it is" % (filename))
+            return text
 
-    def parseString( self,strng ):
-        preParsedStrng = strng
-        preParsedStrng = self.compDirective.transformString(preParsedStrng)
-        preParsedStrng = self.tmrgDirective.transformString( preParsedStrng )
-        preParsedStrng = self.synopsysDirective.transformString( preParsedStrng )
-        preParsedStrng = cppStyleComment.suppress().transformString(preParsedStrng)
-        preParsedStrng = self.compDirective.transformString(preParsedStrng) # do it twice in case there are defines in included files
-        preParsedStrngNew=""
-        translate=True
+        self.tmrg_translate.setParseAction(ignore_content_function)
+        self.tmrg_ignore.setParseAction   (ignore_content_function)
+        self.tmrg_copy.setParseAction     (copy_content_function)
+        self.non_pragma_comment.setParseAction(remove_inline_comment)
+        cStyleComment.setParseAction(remove_inline_comment)
+        self.pragma_include.setParseAction(include_function)
 
-        for line in preParsedStrng.splitlines():
-            try:
-                parse=self.directive_translate.parseString(line)
-                if parse[0][0].lower()=="off" : translate=False
-                else: translate=True
-            except:
-                if translate:
-                    preParsedStrngNew+=line+"\n"
-        self.verilog=preParsedStrngNew
+        text = self.tmrg_translate.transformString(text)
+        text = self.tmrg_ignore.transformString(text)
+        text = self.tmrg_copy.transformString(text)
+        text = self.non_pragma_comment.transformString(text)
+        text = cStyleComment.transformString(text)
+        text = self.pragma_include.transformString(text)
+
+        self.tmrg_translate.setParseAction()
+        self.tmrg_ignore.setParseAction   ()
+        self.tmrg_copy.setParseAction     ()
+        self.non_pragma_comment.setParseAction()
+        self.pragma_include.setParseAction()
+
+        return text
+
+    def parseString(self, text):
+        self.verilog = self.preParsingTranstorm(text)
+        logging.debug("Preparsing done. Starting parsing.")
+
         try:
-            self.tokens = self.verilogbnf.parseString(preParsedStrngNew)
+            self.tokens = self.verilogbnf.parseString(self.verilog)
         except:
-            for i,l in enumerate(preParsedStrngNew.split("\n")):
+            for i,l in enumerate(self.verilog.split("\n")):
                 logging.debug("[%d] %s"%(i,l))
             raise
 
         return self.tokens
+    
+    def parseFile(self,fname):
+        logging.debug("Parsing file '%s'" % fname)
+        self.fname=fname
+
+        with open(fname,"r") as f:
+            body=f.read()
+            return self.parseString(body)
 
 if __name__=="__main__":
     print("This module is not ment to be run!")
