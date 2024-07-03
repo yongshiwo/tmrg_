@@ -363,16 +363,6 @@ class VerilogFormatter:
 
         return oStr
 
-    def _format_task(self, tokens, i=""):
-        tid = self.format(tokens[0])
-        oStr = "task %s;\n" % tid
-        for tfDecl in tokens[1]:
-            oStr += "\t"+self.format(tfDecl, i+"\t")
-        stmt = tokens[2]
-        oStr += "\t"+self.format(stmt, i+"\t")+"\n"
-        oStr += "endtask\n"
-        return oStr
-
     def _format_EventCtrl(self, tokens, i=""):
         oStr = ""
         for el in tokens:
@@ -541,6 +531,19 @@ class VerilogFormatter:
             oStr += ("\n").join([i+"\t"+x for x in self.format(item).splitlines()])+"\n"
 
         oStr += i + "endfunction\n\n"
+        return oStr
+
+    def _format_task(self, tokens, i=""):
+        lifetime = tokens.get("lifetime")[0] + " " if "lifetime" in tokens else ""
+        oStr = "task " + lifetime + tokens.get("name")[0] + ";\n"
+
+        for item in tokens.get("tfDecl"):
+            oStr += ("\n").join([i+"\t"+x for x in self.format(item).splitlines()])+"\n"
+
+        for item in tokens.get("statements"):
+            oStr += ("\n").join([i+"\t"+x for x in self.format(item).splitlines()])+"\n"
+
+        oStr += "endtask\n"
         return oStr
 
     def _format_module(self, tokens, i=""):

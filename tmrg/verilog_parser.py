@@ -651,10 +651,15 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                                         ).setResultsName("moduleInstantiation")
 
         parameterOverride = Group( Keyword("defparam") + Group(delimitedList(self.assignment)).setResultsName("assignments") + Suppress(self.semi) ).setResultsName("defparam")
-        task = Group( Suppress("task") + identifier + Suppress(self.semi) +
-            Group(ZeroOrMore( tfDecl )) +
-            stmtOrNull +
-            "endtask" ).setResultsName("task")
+        task = Group(
+            Suppress("task") +
+            Optional(Group(oneOf("static automatic")).setResultsName("lifetime")) +
+            Group(identifier).setResultsName("name") +
+            Suppress(self.semi) +
+            Group( ZeroOrMore( tfDecl ) ).setResultsName("tfDecl") +
+            Group( ZeroOrMore( self.stmt ) ).setResultsName("statements") +
+            "endtask"
+        ).setResultsName("task")
 
         specparamDecl = Group( "specparam" + delimitedList(self.assignment) + self.semi )
 
