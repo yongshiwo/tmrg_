@@ -971,16 +971,16 @@ class TMR(VerilogElaborator):
                 namespace = self.global_namespace.modules[inst.module_name]
 
                 # What do we need to know?
-                dnt = "dnt" in namespace.constraints and namespace.constraints["dnt"]
+                triple_inst = "dnt" in namespace.constraints and namespace.constraints["dnt"] and inst.triplicate
 
-                chain.append( (instname, dnt) )
+                chain.append( (instname, triple_inst) )
 
             new_names = [name_split[-1]]
             for i in range(len(chain)-1, -1, -1):
-                # This instance is dnt! It will be triplicated
                 next_new_names = []
 
                 for new_name_value in new_names:
+                    # This instance is dnt! It will be triplicated
                     if chain[i][1]:
                         for ext in self.EXT:
                             next_new_names.append(chain[i][0] + ext + "." + new_name_value)
