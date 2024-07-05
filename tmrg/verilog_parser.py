@@ -288,9 +288,9 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         cast = (identifier_unsafe | "(" + self.expr + ")" | number) + "'" + "(" + self.expr + ")"
         self.expr << (
-                      ( unop + self.expr ) |  # must be first!
-                      inlineIfExpr | cast | inside |
-                      ( primary + Optional( binop + self.expr ) )
+                       ( unop + self.expr ) |  # must be first!
+                       inlineIfExpr | inside | 
+                       ( (cast | primary) + Optional(binop + self.expr) )
                      )
 
         self.expr=self.expr.setName("expr").setResultsName("expr")

@@ -599,6 +599,7 @@ class TestTmrgOnSingleSystemverilogFileVsGolden():
             "systemverilog/array_struct_assign_pattern.sv",
             "systemverilog/assignment_delay.sv",
             "systemverilog/casexz_modifiers.sv",
+            "systemverilog/cast_expr.sv",
             "systemverilog/concat.sv",
             "systemverilog/concat2.sv",
             "systemverilog/concat3.sv",
