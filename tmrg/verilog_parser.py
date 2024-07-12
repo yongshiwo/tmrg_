@@ -977,11 +977,16 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         self.tmrg_copy          = Regex(r"//\s*tmrg\s+copy\s+start\s*\n(?P<content>[\s\S]*?)//\s*tmrg\s+copy\s+stop\s*"      )
         self.tmrg_ignore        = Regex(r"//\s*tmrg\s+ignore\s+start\s*\n(?P<content>[\s\S]*?)//\s*tmrg\s+ignore\s+stop\s*"  )
         self.pragma_include     = Regex(r"^\s*`include\s+(\"*)(?P<name>[^\n]+)\1")
-        self.inline_comment     = Regex(r"(?!\s+//)(?P<preserve>.+)(?P<comment>//.*)")
+        self.inline_comment     = Regex(r"(?!\s+//)(?P<preserve>.+)//(?P<comment>.*)")
         self.non_pragma_comment = Regex("//(?!(\\s*" + "\\b|\s*".join(["tmrg"] + self.pragmas + self.extra_pragmas) + "\\b)).*")
 
     def preParsingTranstorm(self, text):
         def remove_inline_comment(text):
+            words = text.get("comment").split()
+            if len(words) and words[0] in ["tmrg"] + self.pragmas + self.extra_pragmas:
+                logging.debug("Preserving inline comment, as it is a valid `%s` pragma, from: %s" % (words[0], text))
+                return text
+
             logging.debug("Removing inline comment from: %s" % text)
             return text.get("preserve")
 
