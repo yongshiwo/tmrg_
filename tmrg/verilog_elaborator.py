@@ -760,6 +760,14 @@ class VerilogElaborator():
     def __init__(self, options, args, cnfgName):
         self.options = options
         self.args = args
+
+        if hasattr(options, "comments"):
+            VerilogParser.comments = options.comments
+
+        if hasattr(options, "pragmas"):
+            VerilogParser.extra_pragmas = [x.strip() for x in options.pragmas.replace('"', '').split(",") if x]
+            logging.info("Custom pragmas defines: " + ", ".join(VerilogParser.extra_pragmas))
+
         self.vp = VerilogParser()
         self.statsLogs = []
         self.statsFilesParsed = 0
@@ -1439,7 +1447,7 @@ class VerilogElaborator():
             # If the package has been declared, proceed with the import
             self.current_namespace.import_from_package(self.global_namespace.packages[pkg_name], item_name)
 
-    def _elaborate_pragma_comment(self, tokens):
+    def _elaborate_comment(self, tokens):
         words = tokens.get("content").split()
 
         if len(words) < 2 or words[0].lower() != "tmrg":
@@ -1822,8 +1830,8 @@ class VerilogElaborator():
                 self.global_namespace.packages[name] = self.__packagedecl(item)
                 continue
 
-            if item.getName() == "pragma_comment":
-                self._elaborate_pragma_comment(item)
+            if item.getName() == "comment":
+                self._elaborate_comment(item)
 
             if item.getName() == "module":
                 moduleHdr = item[1]

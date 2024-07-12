@@ -917,15 +917,17 @@ class VerilogFormatter:
         oStr = "forever\n\t%s\n" % self.format(tokens[1], i+"\t")
         return oStr
 
-    def _format_pragma_comment(self, tokens, i=""):
+    def _format_comment(self, tokens, i=""):
         words = tokens.get("content").lower().split()
 
-        if len(words) >= 3 and words[0] in ("synopsys", "cadence"):
-            return tokens[0] + "\n"
-
+        # If tmrg as_is_index, copy values from the buffer
         if len(words) >= 3 and (words[0], words[1]) == ("tmrg", "as_is_index"):
             return VerilogParser.as_is_buffers[int(words[2])] + "\n"
 
+        # If special pragmas or comments are enabled, format them
+        if VerilogParser.comments or (len(words) >= 3 and words[0] in VerilogParser.pragmas + VerilogParser.extra_pragmas):
+            return "// " + tokens.get("content") + "\n"
+        
         return ""
 
     def _format_comp_directive(self, tokens, i=""):

@@ -228,7 +228,7 @@ class TMR(VerilogElaborator):
                 self.triplicator[token] = getattr(self, member)
                 logging.debug("Found triplicator for %s" % token)
 
-    def __triplicate_pragma_comment(self, tokens):
+    def __triplicate_comment(self, tokens):
         words = tokens.get("content").split()
 
         # is this tmrg vote?
@@ -2342,6 +2342,10 @@ def main():
                         default=True, help="Do not add definitions of common modules (majorityVoter and fanout)")
     tmrGroup.add_option("-b","--bare-minimum", dest="bare_minimum", action="store_true",
                         default=False, help="Alias for --no-common-definitions --no-header")
+    tmrGroup.add_option("-P","--pragmas", dest="pragmas", action="store",
+                        default="", help="Comma-separated list of comment pragmas to be preserved.")
+    tmrGroup.add_option("-C","--comments", dest="comments", action="store_true",
+                        default=False, help="Tries to preserve single line comments. Inline comments will still be removed. If failing, try to run `tmrg` without this option.")
     tmrGroup.add_option("",  "--no-header",          dest="header",       action="store_false",
                         default=True, help="Do not append  information header to triplicated file.")
     tmrGroup.add_option("",  "--sdc-generate",       dest="sdc_generate",   action="store_true",
