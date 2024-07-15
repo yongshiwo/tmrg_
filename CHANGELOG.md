@@ -54,8 +54,10 @@ A [template](#[template]) is available at the end with the different sections.
 - Added alias for tmrg directives `translate off/on` : `ignore start/stop`
 - Added a shortcut for --no-header --no-common-definitions: -b/--bare-minimum
 - Added formatting for `wait` statement
-- Added support for custom pragmas via -P/--pragmas, added superlint to default ones #145
+- [Issue 145](https://gitlab.cern.ch/tmrg/tmrg/-/issues/145): Added support for custom pragmas via -P/--pragmas, added superlint to default ones
 - Added support for single line comment retaining via -C/--comments
+- [Issue 144](https://gitlab.cern.ch/tmrg/tmrg/-/issues/144): Added support for `genearte case`
+- [Issue 142](https://gitlab.cern.ch/tmrg/tmrg/-/issues/142): Added support for `case inside` in both generate and statement blocks
 
 ### Changed
 - Rely on `pyparsing` dependency
