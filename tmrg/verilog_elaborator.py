@@ -1236,6 +1236,16 @@ class VerilogElaborator():
 
         self._elaborate(tokens.get("generateStmt"))
 
+    def _elaborate_generate_if_else_statement(self, tokens):
+        self._elaborate(tokens.get("if_stmt"))
+
+        if "else_stmt" in tokens:
+            self._elaborate(tokens.get("else_stmt"))
+    
+    def _elaborate_generate_case_statement(self, tokens):
+        for case_item in tokens.get("case_items")[0]:
+            self._elaborate(case_item.get("generate_case_item")[0])
+
     def _elaborate_always(self, tokens):
         self._elaborate(tokens.get("stmt")[0])
 

@@ -247,11 +247,27 @@ class VerilogFormatter:
 
     def _format_generate_if_else_statement(self, tokens, i=""):
         oStr = i + "if %s\n" % self.format(tokens[0])
-        oStr += self.format(tokens[1], i=i+"\t")
+        oStr += self.format(tokens.get("if_stmt")[0], i=i+"\t")
 
         if len(tokens) > 2:
             oStr += "\n" + i + "else\n"
-            oStr += i + self.format(tokens[2], i=i+"\t")
+            oStr += i + self.format(tokens.get("else_stmt")[0], i=i+"\t")
+
+        return oStr
+
+    def _format_generate_case_item(self, tokens, i=""):
+        expr = self.format(tokens[0])
+        stm = self.format(tokens.get("case_item_body")[0], i+"\t")
+        if stm.find("\n") >= 0:
+            stm = "\n%s%s" % (i+"\t", stm)
+        oStr = "%s : %s" % (expr, stm)
+        return oStr
+
+    def _format_generate_case(self, tokens, i=""):
+        oStr = "%s (%s)\n" % (tokens.get("case_flavour")[0], self.format(tokens.get("expr@case")))
+        for t in tokens.get("case_items"):
+            oStr += i+"\t"+self.format(t, i+"\t")+"\n"
+        oStr += i + "endcase"
 
         return oStr
 
