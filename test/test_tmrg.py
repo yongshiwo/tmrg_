@@ -270,12 +270,35 @@ def test_tmrg_copy_illegal_syntax(tmrg, capfd):
     assert os.path.isfile(golden_file)
     equal_check(golden_file,tmr_file, format_before=False)
 
+def test_tmrg_comments_preserve(tmrg, capfd):
+    verilog_file = "verilog/comments.v"
+    assert not tmrg([file_in_test_dir(verilog_file), "--no-header", "--no-common-definitions", "--comments"])
+    assert_output_streams(capfd)
+    basename = os.path.basename(verilog_file)
+    tmr_file = basename.replace(".v", "TMR.v")
+    assert os.path.isfile(tmr_file)
+    golden_file = file_in_test_dir(verilog_file.replace("verilog/","verilog/golden/").replace(".v","TMR.v"))
+    assert os.path.isfile(golden_file)
+    equal_check(golden_file,tmr_file, format_before=False)
+
+def test_tmrg_pragma_preserve(tmrg, capfd):
+    verilog_file = "verilog/custom_pragma.v"
+    assert not tmrg([file_in_test_dir(verilog_file), "--no-header", "--no-common-definitions", "--pragmas", "asicsupercharge,fixitall,unusedpragma"])
+    assert_output_streams(capfd)
+    basename = os.path.basename(verilog_file)
+    tmr_file = basename.replace(".v", "TMR.v")
+    assert os.path.isfile(tmr_file)
+    golden_file = file_in_test_dir(verilog_file.replace("verilog/","verilog/golden/").replace(".v","TMR.v"))
+    assert os.path.isfile(golden_file)
+    equal_check(golden_file,tmr_file, format_before=False)
+
 class TestTmrgOnSingleVerilogFileVsGolden():
     @pytest.mark.parametrize(
         'verilog_file', [
             "verilog/defparam.v",
             "verilog/defparam_no_tmr.v",
             "verilog/fanin_dont_touch.v",
+            "verilog/superlint.v",
             "verilog/synopsys_pragma.v",
             "verilog/tmrerr.v",
             "verilog/translate_outside.v",

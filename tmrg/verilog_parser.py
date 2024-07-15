@@ -142,6 +142,9 @@ class VerilogParser:
     data_nonint_types  = "string time real shortreal realtime event".split()
 
     as_is_buffers = []
+    pragmas = ["cadence", "synopsys", "lint_checking"] 
+    extra_pragmas = []
+    comments = False
 
     def __init__(self):
         sys.setrecursionlimit(4000)
@@ -156,7 +159,7 @@ class VerilogParser:
                   "nounconnected_drive celldefine endcelldefine") + \
             restOfLine)).setResultsName("comp_directive")
 
-        self.pragma_comment = Group(Regex(r"//(?P<content>(?:\\\n|[^\n])*)")).setResultsName("pragma_comment")
+        self.comment = Group(Regex(r"//(?P<content>(?:\\\n|[^\n])*)")).setResultsName("comment")
 
         # keywords
         if_        = Keyword("if")
@@ -466,10 +469,10 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         stmtOrNull = self.stmt | self.semi
         caseItem = Group( Group(delimitedList( Group(self.expr) )) + Suppress(":") + stmtOrNull ).setResultsName("caseItem") | \
                    Group( default + Optional(":") + stmtOrNull ) | \
-                   self.pragma_comment
+                   self.comment
         condition=Group("(" + self.expr + ")").setResultsName("condition")
         self.stmt << ( \
-            self.pragma_comment | \
+            self.comment | \
             self.compDirective |
             Group( begin + Optional(Suppress(Literal(":")) + identifier.setResultsName("id@blockName")) + Group(ZeroOrMore( blockDecl )).setResultsName("declarations") + Group(ZeroOrMore( self.stmt )).setResultsName("statements") + Suppress(end) + Optional(Suppress(Literal(":")) + identifier.setResultsName("id@blockNameEnd"))).setName("beginend").setResultsName("beginend") | \
             Group( Optional(Group(case_if_modifiers).setResultsName("modifier")) + if_ + condition + Group(stmtOrNull).setResultsName("stmt_true") + Optional( else_ + Group(stmtOrNull).setResultsName("stmt_false")) ).setResultsName("ifelse") | \
@@ -832,7 +835,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         ).setResultsName("generate_module_loop_statement")
 
         self.moduleOrGenerateItem << (
-            self.pragma_comment |
+            self.comment |
             self.compDirective |
             self.standardTypePortBody |
             self.standardTypeNetDecl |
@@ -968,16 +971,26 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Keyword("endpackage")
         ).setResultsName("packageDecl")
 
-        self.verilogbnf = (OneOrMore( self.module | self.structDecl | self.enumDecl | self.typedefDecl | self.interfaceDecl | self.package | udp | self.compDirective | self.pragma_comment) + StringEnd()).setName("top").setResultsName("top")
+        self.verilogbnf = (OneOrMore( self.module | self.structDecl | self.enumDecl | self.typedefDecl | self.interfaceDecl | self.package | udp | self.compDirective | self.comment) + StringEnd()).setName("top").setResultsName("top")
 
         self.tmrg_translate     = Regex(r"//\s*tmrg\s+translate\s+off\s*\n(?P<content>[\s\S]*?)//\s*tmrg\s+translate\s+on\s*")
         self.tmrg_copy          = Regex(r"//\s*tmrg\s+copy\s+start\s*\n(?P<content>[\s\S]*?)//\s*tmrg\s+copy\s+stop\s*"      )
         self.tmrg_ignore        = Regex(r"//\s*tmrg\s+ignore\s+start\s*\n(?P<content>[\s\S]*?)//\s*tmrg\s+ignore\s+stop\s*"  )
         self.pragma_include     = Regex(r"^\s*`include\s+(\"*)(?P<name>[^\n]+)\1")
-        self.non_pragma_comment = Regex(r"//(?!(\s*tmrg\b|\s*cadence\b|\s*synopsys\b)).*")
+        self.inline_comment     = Regex(r"(?!\s+//)(?P<preserve>.+)//(?P<comment>.*)")
+        self.non_pragma_comment = Regex("//(?!(\\s*" + "\\b|\s*".join(["tmrg"] + self.pragmas + self.extra_pragmas) + "\\b)).*")
 
     def preParsingTranstorm(self, text):
         def remove_inline_comment(text):
+            words = text.get("comment").split()
+            if len(words) and words[0] in ["tmrg"] + self.pragmas + self.extra_pragmas:
+                logging.debug("Preserving inline comment, as it is a valid `%s` pragma, from: %s" % (words[0], text))
+                return text
+
+            logging.debug("Removing inline comment from: %s" % text)
+            return text.get("preserve")
+
+        def remove_non_pragma_comment(text):
             logging.debug("Removing comment: %s" % text)
             return ""
 
@@ -1016,20 +1029,25 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         self.tmrg_translate.setParseAction(ignore_content_function)
         self.tmrg_ignore.setParseAction   (ignore_content_function)
         self.tmrg_copy.setParseAction     (copy_content_function)
-        self.non_pragma_comment.setParseAction(remove_inline_comment)
-        cStyleComment.setParseAction(remove_inline_comment)
+        self.inline_comment.setParseAction(remove_inline_comment)
+        if not VerilogParser.comments:
+            self.non_pragma_comment.setParseAction(remove_non_pragma_comment)
+        cStyleComment.setParseAction(remove_non_pragma_comment)
         self.pragma_include.setParseAction(include_function)
 
         text = self.tmrg_translate.transformString(text)
         text = self.tmrg_ignore.transformString(text)
         text = self.tmrg_copy.transformString(text)
-        text = self.non_pragma_comment.transformString(text)
+        text = self.inline_comment.transformString(text)
+        if not VerilogParser.comments:
+            text = self.non_pragma_comment.transformString(text)
         text = cStyleComment.transformString(text)
         text = self.pragma_include.transformString(text)
 
         self.tmrg_translate.setParseAction()
         self.tmrg_ignore.setParseAction   ()
         self.tmrg_copy.setParseAction     ()
+        self.inline_comment.setParseAction()
         self.non_pragma_comment.setParseAction()
         self.pragma_include.setParseAction()
 

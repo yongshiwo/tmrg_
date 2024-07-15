@@ -54,6 +54,8 @@ A [template](#[template]) is available at the end with the different sections.
 - Added alias for tmrg directives `translate off/on` : `ignore start/stop`
 - Added a shortcut for --no-header --no-common-definitions: -b/--bare-minimum
 - Added formatting for `wait` statement
+- Added support for custom pragmas via -P/--pragmas, added superlint to default ones #145
+- Added support for single line comment retaining via -C/--comments
 
 ### Changed
 - Rely on `pyparsing` dependency
