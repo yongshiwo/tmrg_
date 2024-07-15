@@ -467,8 +467,21 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         self.stmt = Forward().setName("stmt").setResultsName("stmt")
         stmtOrNull = self.stmt | self.semi
-        case_item = Group( Group(delimitedList( Group(self.expr) ) | default) + Suppress(":") + stmtOrNull ).setResultsName("caseItem")
-        case_stmt = Group( Optional(Group(case_if_modifiers).setResultsName("modifier")) + Group(case).setResultsName("case_flavour") + Suppress("(") + Group(self.expr).setResultsName("expr@case") + Suppress(")") +  Group(OneOrMore( case_item | self.comment )).setResultsName("case_items") + endcase ).setResultsName("case")
+        case_item = Group(
+            Group(
+                (delimitedList( Group(self.expr) | self.range ) + Suppress(":")) |
+                default + Optional(Suppress(":"))
+            ) +
+            stmtOrNull
+        ).setResultsName("caseItem")
+        case_stmt = Group(
+            Optional(Group(case_if_modifiers).setResultsName("modifier")) +
+            Group(case).setResultsName("case_flavour") +
+            Suppress("(") + Group(self.expr).setResultsName("expr@case") + Suppress(")") +
+            Optional(Keyword("inside").setResultsName("inside")) +
+            Group(OneOrMore( case_item | self.comment )).setResultsName("case_items") +
+            endcase
+        ).setResultsName("case")
 
         condition=Group("(" + self.expr + ")").setResultsName("condition")
         self.stmt << ( \
@@ -824,8 +837,19 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         generate_if_else_statement =  Group(Suppress(if_) + condition + Group(self.moduleOrGenerateItemOrNamed).setResultsName("if_stmt") + Optional(Suppress(else_) + Group(self.moduleOrGenerateItemOrNamed).setResultsName("else_stmt"))).setResultsName("generate_if_else_statement")
 
-        generate_case_item = Group( Group(delimitedList( Group(self.expr) ) | default) + Suppress(":") + Group(self.moduleOrGenerateItemOrNamed).setResultsName("case_item_body") ).setResultsName("generate_case_item")
-        generate_case_statement = Group( Group(case).setResultsName("case_flavour") + Suppress("(") + Group(self.expr).setResultsName("expr@case") + Suppress(")") +  Group(OneOrMore( generate_case_item | self.comment )).setResultsName("case_items") + endcase ).setResultsName("generate_case")
+        generate_case_item = Group(
+            Group(
+                (delimitedList( Group(self.expr) | self.range ) + Suppress(":")) |
+                (default + Optional(Suppress(":")))
+            ) +
+            Group(self.moduleOrGenerateItemOrNamed).setResultsName("case_item_body")
+        ).setResultsName("generate_case_item")
+        generate_case_statement = Group(
+            Group(case).setResultsName("case_flavour") +
+            Suppress("(") + Group(self.expr).setResultsName("expr@case") + Suppress(")") +
+            Group(OneOrMore( generate_case_item | self.comment )).setResultsName("case_items") +
+            endcase
+        ).setResultsName("generate_case")
 
         generate_module_loop_statement = Group( Suppress(for_) +
             Suppress("(")  +
