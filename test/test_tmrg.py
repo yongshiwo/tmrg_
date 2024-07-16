@@ -423,6 +423,7 @@ class TestTmrgOnSingleVerilogFile():
             "verilog/tmrerr.v",
             "verilog/empty_signals.v",
             "verilog/parameter_switch.v",
+            "verilog/comments_2slash.v",
             "../examples/slice.v",
             "../examples/clockGating01.v",
             "../examples/comb02.v",
