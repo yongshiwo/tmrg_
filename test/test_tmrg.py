@@ -295,6 +295,7 @@ def test_tmrg_pragma_preserve(tmrg, capfd):
 class TestTmrgOnSingleVerilogFileVsGolden():
     @pytest.mark.parametrize(
         'verilog_file', [
+            "verilog/comment_inline_tmrg.v",
             "verilog/defparam.v",
             "verilog/defparam_no_tmr.v",
             "verilog/fanin_dont_touch.v",
