@@ -117,6 +117,7 @@ A [template](#[template]) is available at the end with the different sections.
 - defparam triplication takes into account both triplicate and do_not_touch
 - [Issue 138](https://gitlab.cern.ch/tmrg/tmrg/-/issues/138): support for task lifetime
 - [Issue 143](https://gitlab.cern.ch/tmrg/tmrg/-/issues/143): casting operators can be followed by other operations
+- [Issue 146](https://gitlab.cern.ch/tmrg/tmrg/-/issues/146): parser mistakenly matches last (not first) `//` for inline comments 
 
 ### Deprecated
 - [MR 179](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/179): psyco support
