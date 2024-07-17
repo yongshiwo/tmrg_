@@ -1516,7 +1516,7 @@ class TMR(VerilogElaborator):
                 print(e)
                 print(item)
             else:
-                if token_type not in ("paramDecl", "package_import", "structDecl", "enumDecl", "typedefDecl"):
+                if token_type not in ("paramDecl", "package_import", "structDecl", "enumDecl", "typedefDecl", "timeunitsDecl"):
                     continue
 
                 logging.debug("Moving %s to the front '%s'" % (token_type, str(item)))
