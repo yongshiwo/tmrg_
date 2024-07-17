@@ -463,93 +463,10 @@ class TMR(VerilogElaborator):
 
         return result
 
-    def __triplicate_NetDecl1(self, tokens):
-        ids = self.getLeftRightHandSide(tokens)
-        tmr = self.shouldTriplicate(ids)
-
-        logging.debug("[net1decl]")
-        logging.debug("      Left :"+" ".join(sorted(ids["left"])))
-        logging.debug("      Right:"+" ".join(sorted(ids["right"])))
-        logging.debug("      TMR  :"+str(tmr))
-        if not tmr:
-            return tokens
-
-        result = ParseResults([], "container")
-        for i in self.EXT:
-            cpy = tokens.deepcopy()
-            for name in list(ids["right"])+list(ids["left"]):
-                _to_name = self._append_tmr(name, i)
-                self.replace(cpy, name, _to_name)
-            result.append(cpy)
-
-        return result
-
-    def __triplicate_integerDecl(self, tokens):
-        #        print tokens
-        logging.debug("[integer dec]")
-        logging.debug("      left : "+str(tokens[-1]))
-        toTMR = set()
-        for _id in tokens[-1]:
-            name = _id[0]
-            TMR = False
-            if name in self.current_namespace.nets:
-                if self.current_namespace.nets[name]["tmr"]:
-                    TMR = True
-            else:
-                if len(name) and name[0] == '`':
-                    logging.warning("Define %s" % name)
-                else:
-                    logging.warning("Unknown net '%s' (TMR may malfunction)" % name)
-            if TMR:
-                toTMR.add(name)
-
-        result = ParseResults([], "container")
-        if len(toTMR):
-            for i in self.EXT:
-                cpy = tokens.deepcopy()
-                for name in toTMR:
-                    _to_name = self._append_tmr(name, i)
-                    self.replace(cpy, name, _to_name)
-                result.append(cpy)
-            return result
-        else:
-            return tokens
-
     def __triplicate_fields(self, tokens):
         # Don't triplicate
         # If not present, will try to triplicate members!
         return tokens
-
-    def __triplicate_customDecl(self, tokens):
-        logging.debug("[custom decl]")
-        logging.debug("      left : "+str(tokens.get("identifiers")))
-
-        toTMR = set()
-        for name in tokens.get("identifiers"):
-            name = name[0]
-            TMR = False
-            if name in self.current_namespace.nets:
-                if self.current_namespace.nets[name]["tmr"]:
-                    TMR = True
-            else:
-                if len(name) and name[0] == '`':
-                    logging.warning("Define %s" % name)
-                else:
-                    logging.warning("Unknown net '%s' (TMR may malfunction)" % name)
-            if TMR:
-                toTMR.add(name)
-
-        result = ParseResults([], "container")
-        if len(toTMR):
-            for i in self.EXT:
-                cpy = tokens.deepcopy()
-                for name in toTMR:
-                    _to_name = self._append_tmr(name, i)
-                    self.replace(cpy, name, _to_name)
-                result.append(cpy)
-            return result
-        else:
-            return tokens
 
     def __triplicate_interfacedecl(self, tokens):
         if_name = tokens.get("id")[0]
