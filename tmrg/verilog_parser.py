@@ -835,13 +835,21 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         self.moduleOrGenerateItemOrNamed = self.moduleOrGenerateItem | generate_module_named_block
 
-        generate_if_else_statement =  Group(Suppress(if_) + condition + Group(self.moduleOrGenerateItemOrNamed).setResultsName("if_stmt") + Optional(Suppress(else_) + Group(self.moduleOrGenerateItemOrNamed).setResultsName("else_stmt"))).setResultsName("generate_if_else_statement")
+        generate_if_else_statement =  Group(
+            Suppress(if_) +
+            condition +
+            Group(self.moduleOrGenerateItemOrNamed).setResultsName("if_stmt") +
+            Optional(
+                Suppress(else_) +
+                Group(self.moduleOrGenerateItemOrNamed).setResultsName("else_stmt")
+            )
+        ).setResultsName("generate_if_else_statement")
 
         generate_case_item = Group(
             Group(
                 (delimitedList( Group(self.expr) | self.range ) + Suppress(":")) |
                 (default + Optional(Suppress(":")))
-            ) +
+            ).setResultsName("case_item_expr") +
             Group(self.moduleOrGenerateItemOrNamed).setResultsName("case_item_body")
         ).setResultsName("generate_case_item")
         generate_case_statement = Group(
@@ -851,7 +859,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             endcase
         ).setResultsName("generate_case")
 
-        generate_module_loop_statement = Group( Suppress(for_) +
+        generate_for_statement = Group( Suppress(for_) +
             Suppress("(")  +
             Group(Optional( (self.assignment + Suppress(self.semi)) | self.genVarDeclWAssign|self.standardTypeNetDeclWAssign|self.customTypeNetDeclWAssign)).setResultsName("for1") +
             Group(self.expr).setResultsName("expr@for2") +
@@ -859,7 +867,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Group(Optional(self.assignment | self.incr_decr)).setResultsName("for3") +
             Suppress(")") +
             Group(self.moduleOrGenerateItemOrNamed).setResultsName("generateStmt") #generate_module_named_block
-        ).setResultsName("generate_module_loop_statement")
+        ).setResultsName("generate_for_statement")
 
         self.moduleOrGenerateItem << (
             self.comment |
@@ -884,14 +892,14 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             self.standardTypeNetDeclWAssign |
             self.customTypeNetDeclWAssign |
             self.moduleInstantiation |
-            generate_module_loop_statement |
+            generate_for_statement |
             generate_if_else_statement |
             generate_case_statement |
             self.customTypeNetDecl |
             self.customTypePortBody
         )
 
-        generate_body =  OneOrMore(self.moduleOrGenerateItem) # |generate_module_loop_statement
+        generate_body =  OneOrMore(self.moduleOrGenerateItem)
 
         self.generate = Group( Suppress(Keyword("generate")) + generate_body  + Suppress(Keyword("endgenerate"))).setResultsName("generate")
 

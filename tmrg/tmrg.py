@@ -255,7 +255,7 @@ class TMR(VerilogElaborator):
                     for i in self.EXT:
                         new_identifiers.append(original + i)
 
-            new_tokens = []
+            new_tokens = ParseResults([], name="container")
             for id in new_identifiers:
                 cpy = tokens.deepcopy()
                 cpy["content"] = " ".join([words[0], words[1], id])
@@ -339,7 +339,8 @@ class TMR(VerilogElaborator):
         return net[0:pointpos] + letter + net[pointpos:]
 
     def __triplicate_Always(self, tokens):
-        result = []
+        result = ParseResults([], "container")
+
         # check if the module needs triplication
         ids = self.getLeftRightHandSide(tokens)
         tmr = self.shouldTriplicate(ids)
@@ -359,10 +360,11 @@ class TMR(VerilogElaborator):
             self.smartreplace(cpy, i)
             self.appendToBlockName(cpy, i)
             result.append(cpy)
+
         return result
 
     def __triplicate_initialStmt(self, tokens):
-        result = []
+        result = ParseResults([], "container")
         ids = self.getLeftRightHandSide(tokens)
         tmr = self.shouldTriplicate(ids)
 
@@ -453,7 +455,7 @@ class TMR(VerilogElaborator):
 
         logging.info("Adding fanouts, if needed, for signals: " + " ".join(ids["right"]))
         self._addFanoutsIfTmr(ids["right"], addWires="output")
-        result = []
+        result = ParseResults([], "container")
         for i in self.EXT:
             cpy = tokens.deepcopy()
             self.smartreplace(cpy, i)
@@ -472,7 +474,7 @@ class TMR(VerilogElaborator):
         if not tmr:
             return tokens
 
-        result = []
+        result = ParseResults([], "container")
         for i in self.EXT:
             cpy = tokens.deepcopy()
             for name in list(ids["right"])+list(ids["left"]):
@@ -500,7 +502,8 @@ class TMR(VerilogElaborator):
                     logging.warning("Unknown net '%s' (TMR may malfunction)" % name)
             if TMR:
                 toTMR.add(name)
-        result = []
+
+        result = ParseResults([], "container")
         if len(toTMR):
             for i in self.EXT:
                 cpy = tokens.deepcopy()
@@ -535,7 +538,8 @@ class TMR(VerilogElaborator):
                     logging.warning("Unknown net '%s' (TMR may malfunction)" % name)
             if TMR:
                 toTMR.add(name)
-        result = []
+
+        result = ParseResults([], "container")
         if len(toTMR):
             for i in self.EXT:
                 cpy = tokens.deepcopy()
@@ -646,7 +650,7 @@ class TMR(VerilogElaborator):
 
             return tokens
 
-        result = []
+        result = ParseResults([], "container")
 
         # Identifiers not to be triplicated: append as they are
         for identifier in not_to_tmr:
@@ -755,7 +759,7 @@ class TMR(VerilogElaborator):
 
 
         # in any other case, triplicate right hand side
-        result = []
+        result = ParseResults([], "container")
         if not tmr:
             logging.info("Adding voters, if needed, for signals: " + " ".join(ids["right"]))
             self._addVotersIfTmr(ids["right"], addWires="output")
@@ -774,7 +778,12 @@ class TMR(VerilogElaborator):
         identifier = tokens.get("moduleName")[0]
         instances = tokens.get("moduleInstances")
 
-        new_instances = ParseResults([], name=instances.getName())
+        new_instances = {
+            'non_tmr' : [],
+            'A' : [],
+            'B' : [],
+            'C' : []
+        }
 
         for instance in instances:
             iname = instance[0][0]
@@ -801,11 +810,12 @@ class TMR(VerilogElaborator):
 
                         # Change signal references in connectivity
                         self.smartreplace(port[3], post, check=False)
-                    new_instances.append(instCpy)
+
+                    new_instances[post].append(instCpy)
 
             # If the instance is not to be triplicated
             else:
-                new_instances.append(instance)
+                new_instances["non_tmr"].append(instance)
 
             # Add voters and/or fanouts for the signals in the connectivity
             for port in instance[1]:
@@ -855,9 +865,18 @@ class TMR(VerilogElaborator):
                         else:
                             self._addFanout(sname, addWires="input")
 
-        # Update instance list
-        tokens["moduleInstances"] = new_instances
-        return tokens
+
+        tokens_base = tokens.deepcopy()
+        tokens_base["moduleInstances"] = ParseResults([], name=instances.getName())
+
+        new_tokens = ParseResults([], name="container")
+        for k in new_instances:
+            if len(new_instances[k]):
+                tmp = tokens_base.deepcopy()
+                tmp["moduleInstances"] = new_instances[k]
+                new_tokens.append(tmp)
+
+        return new_tokens
 
     def ___triplicate_touchable_module_instantiation(self, tokens):
         identifier = tokens.get("moduleName")[0]
@@ -869,7 +888,7 @@ class TMR(VerilogElaborator):
         tokens["moduleName"][0] = identifierTMR
 
         # New instances
-        tokensIns = ParseResults([], name=instances.getName())
+        new_instances = ParseResults([], name=instances.getName())
 
         for instance in instances:
             iname = instance[0][0]
@@ -877,7 +896,7 @@ class TMR(VerilogElaborator):
             # Can we touch the instance?
             if "dntinst" in self.current_namespace.constraints and iname in self.current_namespace.constraints["dntinst"]:
                 logging.debug("Instance '%s' has property do_not_touch." % iname)
-                tokensIns.append(instance)
+                new_instances.append(instance)
                 continue
 
             ports = instance[1]
@@ -947,10 +966,34 @@ class TMR(VerilogElaborator):
                     newPorts.append(tmrErrOut)
 
             instCpy[1] = newPorts
-            tokensIns.append(instCpy)
+            new_instances.append(instCpy)
 
-        tokens["moduleInstances"] = tokensIns
+        tokens["moduleInstances"] = new_instances
+
         return tokens
+
+    def __triplicate_ModuleInstantiation(self, tokens):
+        identifier = tokens.get("moduleName")[0]
+        instances = [i[0][0] for i in tokens.get("moduleInstances")]
+        logging.debug("[module instances]")
+        logging.debug("      Module name    :"+identifier)
+        logging.debug("      Instance names :" + ", ".join(instances))
+
+        # Do we know the module? If not, raise an error.
+        if not identifier in self.global_namespace.modules:
+            logging.error("")
+            logging.error("      Module %s is unknown" % identifier)
+            raise ErrorMessage("      Module %s is unknown" % identifier)
+
+        # If we cannot touch the module...
+        if "dnt" in self.global_namespace.modules[identifier].constraints and self.global_namespace.modules[identifier].constraints["dnt"]:
+            logging.debug("      Module '%s' will not be touched (id:%s)" % (identifier, instances))
+
+            return self.___triplicate_untouchable_module_instantiation(tokens)
+
+        # If the instance can be touched
+        else:
+            return self.___triplicate_touchable_module_instantiation(tokens)
 
     def __triplicate_defparam(self, tokens):
         # Check if hierarchical references are triplicated
@@ -1002,29 +1045,6 @@ class TMR(VerilogElaborator):
 
         return new_defparam
 
-    def __triplicate_ModuleInstantiation(self, tokens):
-        identifier = tokens.get("moduleName")[0]
-        instances = [i[0][0] for i in tokens.get("moduleInstances")]
-        logging.debug("[module instances]")
-        logging.debug("      Module name    :"+identifier)
-        logging.debug("      Instance names :" + ", ".join(instances))
-
-        # Do we know the module? If not, raise an error.
-        if not identifier in self.global_namespace.modules:
-            logging.error("")
-            logging.error("      Module %s is unknown" % identifier)
-            raise ErrorMessage("      Module %s is unknown" % identifier)
-
-        # If we cannot touch the module...
-        if "dnt" in self.global_namespace.modules[identifier].constraints and self.global_namespace.modules[identifier].constraints["dnt"]:
-            logging.debug("      Module '%s' will not be touched (id:%s)" % (identifier, instances))
-
-            return self.___triplicate_untouchable_module_instantiation(tokens)
-
-        # If the instance can be touched
-        else:
-            return self.___triplicate_touchable_module_instantiation(tokens)
-
     def __triplicate_gateDecl(self, tokens):
         logging.warning("Found verilog gate level instantiation in module `%s`. This is generally NOT supported.", self.current_namespace.name)
         logging.warning("Please carefully review the generated code.")
@@ -1075,7 +1095,7 @@ class TMR(VerilogElaborator):
         return tokens
 
     def __slice_module(self, tokens):
-        result = []
+        result = ParseResults([], "container")
         header = tokens[1]
         moduleName = header[1]
 

@@ -1224,7 +1224,7 @@ class VerilogElaborator():
 
             self.current_namespace.genvars.append(name)
 
-    def _elaborate_generate_module_loop_statement(self, tokens):
+    def _elaborate_generate_for_statement(self, tokens):
         genvar = tokens.get("for1")[0]
         ids = self.getLeftRightHandSide(genvar)
 
