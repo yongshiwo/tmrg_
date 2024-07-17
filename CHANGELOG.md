@@ -121,6 +121,7 @@ A [template](#[template]) is available at the end with the different sections.
 - [Issue 143](https://gitlab.cern.ch/tmrg/tmrg/-/issues/143): casting operators can be followed by other operations
 - [Issue 146](https://gitlab.cern.ch/tmrg/tmrg/-/issues/146): parser mistakenly matches last (not first) `//` for inline comments 
 - [Issue 147](https://gitlab.cern.ch/tmrg/tmrg/-/issues/147): timeunits must remain in place after triplication
+- [Issue 137](https://gitlab.cern.ch/tmrg/tmrg/-/issues/137): insert begin/end around triplicated single statements in generate blocks
 
 ### Deprecated
 - [MR 179](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/179): psyco support
