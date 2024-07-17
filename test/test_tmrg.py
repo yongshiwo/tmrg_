@@ -649,6 +649,8 @@ class TestTmrgOnSingleSystemverilogFileVsGolden():
             "systemverilog/timeunit.sv",
             "systemverilog/timeunit1.sv",
             "systemverilog/timeunit2.sv",
+            "systemverilog/timeunits_order.sv",
+            "systemverilog/timeunits_order2.sv",
             "systemverilog/typedef_global.sv",
             "systemverilog/typedef_package.sv",
             "systemverilog/loops.sv",
