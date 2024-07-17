@@ -265,7 +265,7 @@ class VerilogFormatter:
 
         return oStr
 
-    def _format_generate_case(self, tokens, i=""):
+    def _format_generate_case_statement(self, tokens, i=""):
         oStr = "%s (%s)\n" % (tokens.get("case_flavour")[0], self.format(tokens.get("expr@case")))
         for t in tokens.get("case_items"):
             oStr += i+"\t"+self.format(t, i+"\t")+"\n"

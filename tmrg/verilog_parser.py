@@ -857,7 +857,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Suppress("(") + Group(self.expr).setResultsName("expr@case") + Suppress(")") +
             Group(OneOrMore( generate_case_item | self.comment )).setResultsName("case_items") +
             endcase
-        ).setResultsName("generate_case")
+        ).setResultsName("generate_case_statement")
 
         generate_for_statement = Group( Suppress(for_) +
             Suppress("(")  +
