@@ -652,10 +652,17 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                                            Suppress(")")
                                          ).setResultsName("parameterValueAssignment")
 
-        moduleArgs = Group( Suppress("(") +
-                            Optional(delimitedList(self.namedPortConnection | Group(self.expr).setResultsName("expr@unnamedPortConnection"))) +
-                            Suppress(")")
-                          ).setResultsName("moduleArgs")
+        moduleArgs = Group(
+            Suppress("(") +
+            Optional(
+                delimitedList(
+                    Optional(self.comment) +
+                    (self.namedPortConnection | Group(self.expr).setResultsName("expr@unnamedPortConnection"))
+                )
+            ) +
+            Optional(self.comment) + 
+            Suppress(")")
+        ).setResultsName("moduleArgs")
 
         moduleInstance = Group( Group ( identifier + Optional(self.range) ) + moduleArgs ).setResultsName("moduleInstance")
 
@@ -938,19 +945,31 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Optional(
                 Suppress("#") +
                 Suppress("(") +
-                Group(Optional(delimitedList(
-                    Group(
-                        Optional(Group(Keyword("parameter") | Keyword("localparam")).setResultsName("param_type")) +
-                        (standard_typed_parameter_declaration | custom_typed_parameter_declaration)
-                    )
-                ))).setResultsName("parameterList") +
+                Group(
+                    Optional(delimitedList(
+                        Optional(self.comment) +
+                        Group(
+                            Optional(Group(Keyword("parameter") | Keyword("localparam")).setResultsName("param_type")) +
+                            (standard_typed_parameter_declaration | custom_typed_parameter_declaration)
+                        )
+                    ) +
+                    Optional(self.comment)
+                )).setResultsName("parameterList") +
                 Suppress(")")
             ) +
             Optional(
                 Suppress("(") +
                 Optional(Group(
-                    delimitedList(self.standardTypePortHdr ^ self.customTypePortHdr) | # ANSI
-                    delimitedList(self.port)      # Non-ANSI
+                    (
+                        delimitedList(
+                            Optional(self.comment) +
+                            (self.standardTypePortHdr ^ self.customTypePortHdr) # ANSI
+                        ) | delimitedList(
+                            Optional(self.comment) +
+                            self.port # Non-ANSI
+                        )
+                    ) +
+                    Optional(self.comment)
                 ).setResultsName("ports")) +
                 Suppress(")")
             ) +

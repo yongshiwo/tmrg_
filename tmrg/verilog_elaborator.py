@@ -1166,7 +1166,6 @@ class VerilogElaborator():
         identifier = tokens.get("moduleName")[0]
         instances = [i[0][0] for i in tokens.get("moduleInstances")]
         _range = ""
-        _len = "1"
 
         for inst in instances:
             i = Instance()
@@ -1875,6 +1874,9 @@ class VerilogElaborator():
 
                 if "parameterList" in moduleHdr:
                     for param in moduleHdr.get("parameterList"):
+                        if param.getName() == "comment":
+                            continue
+
                         self.current_namespace.params.update(self.__paramdecl(param))
 
                 if "ports" in moduleHdr:
