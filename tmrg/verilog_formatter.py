@@ -223,35 +223,53 @@ class VerilogFormatter:
         oStr += i+"end" + (" : " + tokens.get("id@end")[0] if "id@end" in tokens else "") + "\n"
         return oStr
 
-    def _format_generate_module_loop_statement(self, tokens, i=""):
+    def _format_container(self, tokens, i=""):
+        return "".join([self.format(token, i=i) for token in tokens])
+
+    # This is a utility
+    def __format_beginend_if_container(self, tokens, i=""):
+        if tokens.getName() != "container":
+            return i+self.format(tokens, i+"\t")
+
+        oStr = "\n\t" + i + "begin\n"
+        oStr += i+self.format(tokens, i+"\t\t")
+        oStr += i+"\tend\n"
+        return oStr
+
+    def _format_generate_for_statement(self, tokens, i=""):
         genvar_decl_assignment = self.format(tokens.get("for1")[0]).replace("\n", " ")
         genvar_cond = self.format(tokens.get("expr@for2"))
         genvar_assignment = self.format(tokens.get("for3")[0])
+
         oStr = i+"for(%s; %s; %s)\n" % (genvar_decl_assignment, genvar_cond, genvar_assignment)
-
-        contained = tokens.get("generateStmt")
-
-        if len(contained) == 1:
-            indent = i + ("\t" if contained[0].getName() == "generate_module_named_block" else "")
-            oStr += self.format(contained[0], indent)
-
-        # Triplication have transformed a single statement into multiple. Must add begin/end
-        else:
-            indent = i + "\t"
-            oStr += i + "begin\n"
-            for k in range(len(contained)):
-                oStr += self.format(contained[k], indent)
-            oStr += i + "end\n"
+        oStr += self.__format_beginend_if_container(tokens.get("generateStmt")[0], i)
 
         return oStr
 
     def _format_generate_if_else_statement(self, tokens, i=""):
         oStr = i + "if %s\n" % self.format(tokens[0])
-        oStr += self.format(tokens[1], i=i+"\t")
 
-        if len(tokens) > 2:
-            oStr += "\n" + i + "else\n"
-            oStr += i + self.format(tokens[2], i=i+"\t")
+        oStr += self.__format_beginend_if_container(tokens.get("if_stmt")[0], i)
+
+        if "else_stmt" not in tokens:
+            return oStr
+
+        oStr += "\n" + i + "else\n"
+        oStr += self.__format_beginend_if_container(tokens.get("else_stmt")[0], i)
+
+        return oStr
+
+    def _format_generate_case_item(self, tokens, i=""):
+        oStr = self.format(tokens.get("case_item_expr")[0]) + " : "
+        oStr += self.__format_beginend_if_container(tokens.get("case_item_body")[0], i)
+
+        return oStr
+
+    def _format_generate_case_statement(self, tokens, i=""):
+        oStr = "%s (%s)\n" % (tokens.get("case_flavour")[0], self.format(tokens.get("expr@case")))
+        for t in tokens.get("case_items"):
+            oStr += i+"\t"+self.format(t, i+"\t")+"\n"
+        oStr += i + "endcase"
 
         return oStr
 
@@ -429,7 +447,9 @@ class VerilogFormatter:
     def _format_case(self, tokens, i=""):
         oStr = (tokens.get("modifier")[0] + " ") if "modifier" in tokens else ""
 
-        oStr += "%s (%s)\n" % (tokens.get("case_flavour")[0], self.format(tokens.get("expr@case")))
+        oStr += "%s (%s)" % (tokens.get("case_flavour")[0], self.format(tokens.get("expr@case")))
+        oStr += " inside\n" if "inside" in tokens else "\n"
+
         for t in tokens.get("case_items"):
             oStr += i+"\t"+self.format(t, i+"\t")+"\n"
         oStr += i + "endcase"
@@ -490,7 +510,6 @@ class VerilogFormatter:
         return self.format(tokens[0], i)
 
     def _format_moduleInstantiation(self, tokens, i=""):
-        ostr = ""
         attributes = self.format(tokens.get("attributes")) if tokens.get("attributes") else ""
 
         identifier = tokens.get("moduleName")[0]
@@ -499,13 +518,11 @@ class VerilogFormatter:
         else:
             parameterValueAssignment = ""
 
-        modulesList = tokens.get("moduleInstances")
+        oStr = "\n%s%s%s %s" % (i, attributes, identifier, parameterValueAssignment)
+        oStr += ", ".join([self.format(modIns, i=i+"\t") for modIns in tokens.get("moduleInstances")])
+        oStr += ";\n"
 
-        for modIns in modulesList:
-            modInsStr = self.format(modIns, i=i+"\t")
-            ostr += "\n%s%s%s %s%s;\n" % (i, attributes, identifier, parameterValueAssignment, modInsStr)
-
-        return ostr
+        return oStr
 
     def _format_functionDecl(self, tokens, i=""):
         header = []
@@ -888,7 +905,7 @@ class VerilogFormatter:
             oStr += self.format(a)
         oStr += " "
         return oStr
-    
+
     def _format_continuousAssign(self, tokens, i=""):
         pre = i + "assign "
 
@@ -927,7 +944,7 @@ class VerilogFormatter:
         # If special pragmas or comments are enabled, format them
         if VerilogParser.comments or (len(words) >= 3 and words[0] in VerilogParser.pragmas + VerilogParser.extra_pragmas):
             return "// " + tokens.get("content") + "\n"
-        
+
         return ""
 
     def _format_comp_directive(self, tokens, i=""):

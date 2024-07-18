@@ -1224,7 +1224,7 @@ class VerilogElaborator():
 
             self.current_namespace.genvars.append(name)
 
-    def _elaborate_generate_module_loop_statement(self, tokens):
+    def _elaborate_generate_for_statement(self, tokens):
         genvar = tokens.get("for1")[0]
         ids = self.getLeftRightHandSide(genvar)
 
@@ -1235,6 +1235,16 @@ class VerilogElaborator():
             self.current_namespace.genvars.append(name)
 
         self._elaborate(tokens.get("generateStmt"))
+
+    def _elaborate_generate_if_else_statement(self, tokens):
+        self._elaborate(tokens.get("if_stmt"))
+
+        if "else_stmt" in tokens:
+            self._elaborate(tokens.get("else_stmt"))
+    
+    def _elaborate_generate_case_statement(self, tokens):
+        for case_item in tokens.get("case_items"):
+            self._elaborate(case_item.get("case_item_body")[0])
 
     def _elaborate_always(self, tokens):
         self._elaborate(tokens.get("stmt")[0])
