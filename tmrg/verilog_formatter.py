@@ -224,7 +224,7 @@ class VerilogFormatter:
         return oStr
 
     def _format_container(self, tokens, i=""):
-        return "\n".join([self.format(token, i=i) for token in tokens])
+        return "".join([self.format(token, i=i) for token in tokens])
 
     # This is a utility
     def __format_beginend_if_container(self, tokens, i=""):
