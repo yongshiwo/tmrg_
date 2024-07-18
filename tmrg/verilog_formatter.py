@@ -449,7 +449,7 @@ class VerilogFormatter:
 
         oStr += "%s (%s)" % (tokens.get("case_flavour")[0], self.format(tokens.get("expr@case")))
         oStr += " inside\n" if "inside" in tokens else "\n"
-        
+
         for t in tokens.get("case_items"):
             oStr += i+"\t"+self.format(t, i+"\t")+"\n"
         oStr += i + "endcase"
@@ -905,7 +905,7 @@ class VerilogFormatter:
             oStr += self.format(a)
         oStr += " "
         return oStr
-    
+
     def _format_continuousAssign(self, tokens, i=""):
         pre = i + "assign "
 
@@ -944,7 +944,7 @@ class VerilogFormatter:
         # If special pragmas or comments are enabled, format them
         if VerilogParser.comments or (len(words) >= 3 and words[0] in VerilogParser.pragmas + VerilogParser.extra_pragmas):
             return "// " + tokens.get("content") + "\n"
-        
+
         return ""
 
     def _format_comp_directive(self, tokens, i=""):
