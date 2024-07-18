@@ -89,13 +89,20 @@ class VerilogFormatter:
         return oStr
 
     def _format_porthdr(self, tokens, i=""):
-        return self._formatIoHdr(tokens, sep=",\n  ", end="")
+        return self._formatIoHdr(tokens, i=i, sep=",\n  ", end="")
 
     def _format_portbody(self, tokens, i=""):
-        return self._formatIoHdr(tokens, sep=";\n", end=";\n")
+        return self._formatIoHdr(tokens, i=i, sep=";\n", end=";\n")
 
     def _format_port(self, tokens, i=""):
-        return self.format(tokens[0])
+        if tokens[0].getName() != "container":
+            return self.format(tokens[0])
+
+        defs = []
+        for t in tokens[0]:
+            defs.append(self.format(t))
+
+        return (",\n"+i).join(defs)
 
     def _format_portnotansi(self, tokens, i=""):
         packed = ""
@@ -496,17 +503,25 @@ class VerilogFormatter:
         return "%s %s%s" % (id, range, args)
 
     def _format_moduleArgs(self, tokens, i=""):
-        i += "\t"
-        oStr = "(\n"+i
-        sep = ""
+        defs = []
+        indexes = []
         for t in tokens:
-            oStr += sep+self.format(t, i)
-            sep = ",\n"+i
-        oStr += "\n"+i+")"
-        return oStr
+            if t.getName() != "comment":
+                indexes.append(len(defs))
+            
+            defs.append(self.format(t, i+"\t"))
+        
+        # Comma separate all ports but the last
+        for idx in indexes[0:-1]:
+            defs[idx] += ","
+
+        # Add a new line only after ports, comments already have them
+        for idx in indexes:
+            defs[idx] += "\n"
+
+        return "(\n" + i + "\t" + (i+"\t").join(defs) + i + ")"
 
     def _format_modulePortConnection(self, tokens, i=""):
-
         return self.format(tokens[0], i)
 
     def _format_moduleInstantiation(self, tokens, i=""):
@@ -573,20 +588,52 @@ class VerilogFormatter:
 
         if "parameterList" in header:
             defs = []
+            indexes = []
             for p in header.get("parameterList"):
+                if p.getName() != "comment":
+                    indexes.append(len(defs))
                 defs.append("  " + self._format_paramdecl(p, end_with_colon=False))
 
+            # Comma separate all parameters but the last
+            for idx in indexes[0:-1]:
+                defs[idx] += ","
+
+            # Add a new line only after parameters, comments already have them
+            for idx in indexes:
+                defs[idx] += "\n"
+
             if defs:
-                oStr += " #(\n" + ",\n".join(defs) + ")"
+                oStr += " #(\n" + "".join(defs) + ")"
 
         if "ports" in header:
             ports = header.get("ports")
+
             defs = []
+            indexes = []
             for port in ports:
-                defs.append("\t"+self.format(port))
+                if port.getName() == "comment":
+                    defs.append("\t"+self.format(port, i+"\t"))
+                    continue
+
+                if port.getName() == "container":
+                    for subport in port:
+                        indexes.append(len(defs))
+                        defs.append("\t"+self.format(subport, i+"\t"))
+                    continue
+
+                indexes.append(len(defs))
+                defs.append("\t"+self.format(port, i+"\t"))
+
+            # Comma separate all ports but the last
+            for idx in indexes[0:-1]:
+                defs[idx] += ","
+
+            # Add a new line only after ports, comments already have them
+            for idx in indexes:
+                defs[idx] += "\n"
 
             if defs:
-                oStr += " (\n" + ",\n".join(defs) + "\n)"
+                oStr += " (\n" + "".join(defs) + ")"
 
         oStr += ";\n"
 
@@ -942,8 +989,8 @@ class VerilogFormatter:
             return VerilogParser.as_is_buffers[int(words[2])] + "\n"
 
         # If special pragmas or comments are enabled, format them
-        if VerilogParser.comments or (len(words) >= 3 and words[0] in VerilogParser.pragmas + VerilogParser.extra_pragmas):
-            return "// " + tokens.get("content") + "\n"
+        if VerilogParser.comments or (len(words) and words[0] in VerilogParser.pragmas + VerilogParser.extra_pragmas):
+            return "//" + tokens.get("content") + "\n"
 
         return ""
 

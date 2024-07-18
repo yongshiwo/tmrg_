@@ -258,7 +258,7 @@ class TMR(VerilogElaborator):
             new_tokens = ParseResults([], name="container")
             for id in new_identifiers:
                 cpy = tokens.deepcopy()
-                cpy["content"] = " ".join([words[0], words[1], id])
+                cpy["content"] = " " + " ".join([words[0], words[1], id])
                 cpy[0] = "// " + cpy["content"]
 
                 new_tokens.append(cpy)
@@ -736,6 +736,9 @@ class TMR(VerilogElaborator):
 
             # Add voters and/or fanouts for the signals in the connectivity
             for port in instance[1]:
+                if port.getName() == "comment":
+                    continue
+
                 dname = port[1]
 
                 # Non-existent port for module
@@ -821,6 +824,10 @@ class TMR(VerilogElaborator):
             newPorts = ParseResults([], name=ports.getName())
 
             for port in ports:
+                if port.getName() == "comment":
+                    newPorts.append(port)
+                    continue
+
                 if port.getName() != "namedPortConnection":
                     raise ErrorMessage("Cannot support unnamed port connections in triplicated instance: %s." % iname)
 
@@ -1346,17 +1353,19 @@ class TMR(VerilogElaborator):
         if "ports" in header:
             ports = header.get("ports")
             for port in ports:
-                newports.extend(self.__triplicate(port))
+                newports.append(self.__triplicate(port))
 
         if self.current_namespace.constraints["tmrErrorOut"]:
             groups = set(self.current_namespace.voters.keys()) | set(self.current_namespace.tmrErrNets.keys())
             for group in sorted(groups):
-                newport = "tmrError%s" % group
+                newport_name = "tmrError%s" % group
+                newport = None
                 if self.current_namespace.portMode == "ANSI":
-                    newport = self.vp.standardTypePortHdr.parseString("output %s" % newport)[0]
-                    newports.append(newport)
+                    newport = self.vp.standardTypePortHdr.parseString("output %s" % newport_name)[0]
                 else:
-                    newports.append(newport)
+                    newport = self.vp.port.parseString(newport_name)[0]
+
+                newports.append(newport)
                 logging.debug("Port %s" % (newport))
 
         if len(newports):
@@ -1494,25 +1503,21 @@ class TMR(VerilogElaborator):
         return tokens
 
     def __triplicate_porthdr(self, tokens):
-        return [self.__triplicate_portbody(tokens)]
+        return self.__triplicate_portbody(tokens)
 
     def __triplicate_portnotansi(self, tokens):
-        before = str(tokens)
-
-        newtokens = []
+        newtokens = ParseResults([], "container")
         name = tokens.get("identifier").get("name")[0]
         if name not in self.current_namespace.nets or not self.current_namespace.nets[name].triplicate:
-            nt = tokens.deepcopy()
-            newtokens.append(nt)
-        else:
-            for e in self.EXT:
-                cpy = tokens.deepcopy()
-                self.smartreplace(cpy, e)
-                newtokens.append(cpy)
+            logging.debug("(not-ANSI) %s -> %s" % (tokens , tokens))
+            return tokens
 
-        after = str(newtokens)
-        logging.debug("(not-ANSI) %s -> %s" % (before, after))
+        for e in self.EXT:
+            cpy = tokens.deepcopy()
+            self.smartreplace(cpy, e)
+            newtokens.append(cpy)
 
+        logging.debug("(not-ANSI) %s -> %s" % (tokens, newtokens))
         return newtokens
 
     def checkIfContains(self, tokens, label):

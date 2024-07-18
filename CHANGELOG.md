@@ -58,6 +58,7 @@ A [template](#[template]) is available at the end with the different sections.
 - Added support for single line comment retaining via -C/--comments
 - [Issue 144](https://gitlab.cern.ch/tmrg/tmrg/-/issues/144): Added support for `genearte case`
 - [Issue 142](https://gitlab.cern.ch/tmrg/tmrg/-/issues/142): Added support for `case inside` in both generate and statement blocks
+- [Issue 148](https://gitlab.cern.ch/tmrg/tmrg/-/issues/148): Added support for comments among port declarations and instantiations
 
 ### Changed
 - Rely on `pyparsing` dependency
