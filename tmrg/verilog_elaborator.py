@@ -1403,6 +1403,7 @@ class VerilogElaborator():
             name = lvalue.get("name")[0]
             sig = sig_base.copy()
             sig.name = name
+            sig.dont_touch = False
 
             if name in self.current_namespace.genvars:
                 raise ErrorMessage("Found the net declaration of `%s`, but there is already a genvar with the same name in module `%s`!. This is currently not supported." % (name, self.current_namespace.name))
@@ -1429,16 +1430,28 @@ class VerilogElaborator():
                     logging.warning("Unpacked net declaration with assignment is not SV-compliant. TMR will still work but non-triplicated simulations may not.")
                     sig.unpacked = self.__elaborate_ranges(range_or_field)
 
+            rhs = assignment.get("expr@rvalue")
+            rhs_reg = len(rhs) == 1 and isinstance(rhs[0], ParseResults) and rhs[0].getName() == "reg_reference"
+            rhs_val = rhs[0].get("name")[0] if rhs_reg else self.vf.format(rhs)
+
             # Is this a fanin net?
-            sig.dont_touch = False
-            ids = self.getLeftRightHandSide(assignment)
-            if len(ids["right"]) == 1:
-                idRight = ids["right"].pop()
-                for ex in self.EXT:
-                    if name == idRight+ex:
-                        logging.debug("Net %s is a fanin of %s. Marking it as don't touch." % (name, idRight))
-                        sig.dont_touch = True
-                        break
+            if name.endswith(self.EXT):
+                if not rhs_reg:
+                    logging.info("Detected fanin assignment `%s` doesn't have a net reference on the right hand side: `%s`. Not going to be treated as fanin." % (name, rhs_val))
+
+                elif name[0:-1] != rhs_val:
+                    logging.info("Detected fanin assignment `%s` doesn't match the right hand side net `%s`! Not going to be treated as fanin." % (name, rhs_val))
+
+                logging.debug("Net %s is a fanin of %s. Marking it as don't touch." % (name, rhs_val))
+                sig.dont_touch = True
+
+            # Is this a Voted net?
+            elif name.endswith("Voted"):
+                if not rhs_reg:
+                    logging.warning("Detected voted assignment `%s` doesn't have a net reference on the right hand side: `%s`" % (name, rhs_val))
+
+                elif name[0:-len("Voted")] != rhs_val:
+                    logging.warning("Detected voted assignment `%s` doesn't match the right hand side net `%s`!" % (name, rhs_val))
 
             # Phew! All is well. Continue!
             self.current_namespace.nets[name] = sig
