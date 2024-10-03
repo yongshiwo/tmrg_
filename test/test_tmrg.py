@@ -645,6 +645,7 @@ class TestTmrgOnSingleSystemverilogFileVsGolden():
             "systemverilog/concat7.sv",
             "systemverilog/for_create_beginend.sv",
             "systemverilog/forever.sv",
+            "systemverilog/func_call_namespace.sv",
             "systemverilog/generate_case.sv",
             "systemverilog/local_variables_nested.sv",
             "systemverilog/local_variables_nested1.sv",
