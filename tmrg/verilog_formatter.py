@@ -158,7 +158,7 @@ class VerilogFormatter:
             for r in port.get("unpacked_ranges"):
                 unpacked += " " + self.format(r)
 
-            oStr += i + "%s%s%s%s;\n" % (atributes, label, port.get("name")[0], unpacked)
+            oStr += "%s%s%s%s;\n" % (atributes, label, port.get("name")[0], unpacked)
         return oStr
 
     def _format_netdeclwassign(self, tokens, i="", ending=";\n"):
@@ -467,12 +467,16 @@ class VerilogFormatter:
         return oStr
 
     def _format_funcCall(self, tokens, i=""):
-        identifier = tokens[0]
-        oStr = "%s(" % identifier
-        for expr in tokens[2]:
-            oStr += self.format(expr, i=i)
-        oStr += ")"
-        return oStr
+        oStr = ""
+        if "namespace" in tokens:
+            oStr += tokens.get("namespace")[0] + "::"
+
+        oStr += tokens.get("function_name")[0] + "("
+
+        if "arguments" in tokens:
+            oStr += ", ".join([self.format(expr) for expr in tokens.get("arguments")])
+
+        return oStr + ")"
 
     def _format_parameterValueAssignment(self, tokens, i=""):
         if len(tokens[0]) > 1:

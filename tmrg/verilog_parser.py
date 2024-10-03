@@ -269,7 +269,17 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Group(concat).setResultsName("streaming_concat") +
             "}").setResultsName("streaming_expression")
 
-        funcCall = Group(identifier + "(" + Group(Optional( Group(delimitedList( Group(self.expr) )) )) + ")").setResultsName("funcCall")
+        funcCall = Group(
+            Optional(Group(identifier).setResultsName("namespace") + Suppress("::")) +
+            Group(identifier).setResultsName("function_name") +
+            Suppress("(") +
+            Optional(
+                Group(
+                    delimitedList( Group(self.expr) )
+                ).setResultsName("arguments")
+            ) +
+            Suppress(")")
+        ).setResultsName("funcCall")
 
         mintypmaxExpr = Group( self.expr + ":" + self.expr + ":" + self.expr ).setName("mintypmax")
         primary = ( time_literal | number |
