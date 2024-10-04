@@ -522,11 +522,12 @@ class Signal:
                     return "wire"
 
 class Namespace(object):
-    __slots__ = 'name', 'types', 'params'
+    __slots__ = 'name', 'types', 'params', 'functions'
 
     def __init__(self):
         self.types = {}
         self.params = {}
+        self.functions = {}
 
     def __getattr__(self, name):
         if name not in self.__slots__:
@@ -703,6 +704,40 @@ class Enumeration(Type):
         self.fields = []
         self.size = LinearExpression(32)
 
+class Function:
+    __slots__ = 'name', 'inputs', 'outputs', 'arguments'
+
+    def __init__(self, name = None):
+        self.name = name
+        self.arguments = []
+        self.inputs = []
+        self.outputs = []
+    
+    def add_port(self, name, direction):
+        self.arguments.append(name)
+
+        if direction == "input":
+            self.inputs.append(name)
+        elif direction == "output":
+            self.outputs.append(name)
+        else:
+            logging.error("Function declarations currently not supporting inouts")
+
+    @staticmethod
+    def resolve(name, namespace):
+        packages = GlobalNamespace.get().packages
+        if not namespace in packages:
+            logging.warning("Referencing function `%s` from package `%s`, which has not been declared. Available packages: `%s`." % (
+                name, namespace, ", ".join(sorted(list(packages.keys()))))
+            )
+            return False
+
+        pkg = packages[namespace]
+        if not name in pkg.functions:
+            raise ErrorMessage("Referencing function `%s` which has not been declared in package `%s`. Available types in the package: `%s`." % (name, pkg.name, ", ".join(sorted(list(pkg.functions.keys())))))
+
+        return pkg.functions[name]
+
 class Module(Namespace):
     __slots__ = 'name', 'file', 'is_lib', 'instances', 'nets', 'io', \
                 'portMode', 'constraints', 'instantiated', 'fanouts', 'voters', \
@@ -819,6 +854,13 @@ class VerilogElaborator():
         self.translate = True
         self.linesTotal = 0
 
+        # Populating std namespace
+        std = Package("std")
+        randomize = Function("randomize")
+        randomize.add_port("net", "output")
+        std.functions["randomize"] = randomize
+        self.global_namespace.packages["std"] = std
+
     def __init_elaborate_callbacks(self):
         # scan class looking for elaborator functions
         self.elaborator = {}
@@ -924,6 +966,32 @@ class VerilogElaborator():
 
         elif name in ["genvardeclwassign"]:
             res["left"].add(t[1][0])
+
+        elif name == "funccall":
+            func = None
+            if "namespace" in t:
+                func = Function.resolve(t.get("function_name")[0], t.get("namespace")[0])
+            else:
+                try:
+                    func = self.current_namespace.functions[t.get("function_name")]
+                except KeyError:
+                    logging.debug("Cannot find function %s. Treating all arguments as inputs.", t.get("function_name")[0])
+
+            if "arguments" not in t:
+                return
+
+            args = []
+            for idx, arg in enumerate(t.get("arguments")[0]):
+                if not isinstance(arg, ParseResults) or arg.getName() != "reg_reference":
+                    logging.debug("Argument %s to function %s is not a reg_reference. Ignoring it.", self.vf.format(arg), t.get("function_name")[0])
+                    continue
+
+                # Inherently treating inouts as inputs
+                dir = "right"
+                if func is not None and func.arguments[idx] in func.outputs:
+                    dir = "left"
+
+                res[dir].add(arg.get("name")[0])
 
         elif name == "genvardecl":
             for tt in t.get("names"):
@@ -1093,6 +1161,22 @@ class VerilogElaborator():
                 res.size += sig.voter_size()
 
         return res
+
+    def _elaborate_functiondecl(self, tokens):
+        func = Function(tokens.get("name")[0])
+
+        for item in tokens.get("tfDecl"):
+            if item.getName() != "portBody":
+                continue
+
+            sub = "typed" if "typed" in item else "untyped"
+            names = item.get(sub).get("identifiers")
+            names = [n.get("name")[0] for n in names]
+
+            for n in names:
+                func.add_port(n, item.get("dir"))
+
+        self.current_namespace.functions[func.name] = func
 
     def _elaborate_standalonedelay(self, tokens):
         self._elaborate_delay(tokens)
