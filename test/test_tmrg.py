@@ -292,6 +292,15 @@ def test_tmrg_pragma_preserve(tmrg, capfd):
     assert os.path.isfile(golden_file)
     equal_check(golden_file,tmr_file, format_before=False)
 
+def test_tmrg_assignment_mistake(tmrg, capfd):
+    verilog_file = "verilog/tmrg_assignment_mistake.v"
+    syntax_check(file_in_test_dir(verilog_file), cmds=["iverilog"])
+    assert not tmrg([file_in_test_dir(verilog_file), "--no-header","--no-common-definitions"])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
+        "Detected voted assignment `belloVoted` doesn't match the right hand side net `brutto`!",
+        "Detected voted assignment `bruttoVoted` doesn't have a net reference on the right hand side: `brutto&cancane`",
+    ])
+
 class TestTmrgOnSingleVerilogFileVsGolden():
     @pytest.mark.parametrize(
         'verilog_file', [
