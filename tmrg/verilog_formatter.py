@@ -163,6 +163,9 @@ class VerilogFormatter:
 
     def _format_netdeclwassign(self, tokens, i="", ending=";\n"):
         label = []
+        if "lifetime" in tokens:
+            label.append(tokens.get("lifetime")[0])
+
         if "net_type" in tokens:
             label.append(tokens.get("net_type")[0])
 
