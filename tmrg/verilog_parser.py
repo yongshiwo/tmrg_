@@ -364,6 +364,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         standard_typed_declaration = (
             Optional(attributes).setResultsName("attributes")+
+            Optional(Group(oneOf("static automatic")).setResultsName("lifetime")) +
             (
                 (
                     Optional(Group(self.net_types).setResultsName("net_type")) +
@@ -375,6 +376,8 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         )
 
         custom_typed_declaration = (
+            Optional(attributes).setResultsName("attributes")+
+            Optional(Group(oneOf("static automatic")).setResultsName("lifetime")) +
             Optional(Group(self.net_types).setResultsName("net_type")) +
             custom_type.setResultsName("custom_type") +
             Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
@@ -429,6 +432,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         self.standardTypeNetDeclWAssign = Group(
                 Optional(attributes).setResultsName("attributes")+
+                Optional(Group(oneOf("static automatic")).setResultsName("lifetime")) +
                 (
                     (
                         Optional(Group(self.net_types).setResultsName("net_type")) +
@@ -444,6 +448,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         self.customTypeNetDeclWAssign = Group(
                 Optional(attributes).setResultsName("attributes")+
+                Optional(Group(oneOf("static automatic")).setResultsName("lifetime")) +
                 Optional(Group(self.net_types).setResultsName("net_type")) +
                 custom_type.setResultsName("custom_type") +
                 Optional(modifiers).setResultsName("modifiers") +
@@ -460,9 +465,11 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         blockDecl = (
             self.standardTypeNetDecl |
+            self.standardTypeNetDeclWAssign |
             parameterDecl |
             customParameterDecl |
-            self.customTypeNetDecl
+            self.customTypeNetDecl |
+            self.customTypeNetDeclWAssign
             )
 
         self.stmt = Forward().setName("stmt").setResultsName("stmt")
@@ -483,11 +490,18 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             endcase
         ).setResultsName("case")
 
+        begin_end_block = Group(
+                begin + Optional(Suppress(Literal(":")) + identifier.setResultsName("id@blockName")) +
+                Group(ZeroOrMore( blockDecl )).setResultsName("declarations") +
+                Group(ZeroOrMore( self.stmt )).setResultsName("statements") +
+                Suppress(end) + Optional(Suppress(Literal(":")) + identifier.setResultsName("id@blockNameEnd"))
+        ).setName("beginend").setResultsName("beginend")
+
         condition=Group("(" + self.expr + ")").setResultsName("condition")
-        self.stmt << ( \
-            self.comment | \
+        self.stmt << (
+            self.comment |
             self.compDirective |
-            Group( begin + Optional(Suppress(Literal(":")) + identifier.setResultsName("id@blockName")) + Group(ZeroOrMore( blockDecl )).setResultsName("declarations") + Group(ZeroOrMore( self.stmt )).setResultsName("statements") + Suppress(end) + Optional(Suppress(Literal(":")) + identifier.setResultsName("id@blockNameEnd"))).setName("beginend").setResultsName("beginend") | \
+            begin_end_block |
             Group( Optional(Group(case_if_modifiers).setResultsName("modifier")) + if_ + condition + Group(stmtOrNull).setResultsName("stmt_true") + Optional( else_ + Group(stmtOrNull).setResultsName("stmt_false")) ).setResultsName("ifelse") | \
             Group( delayOrEventControl + stmtOrNull ).setResultsName("delayStm") |\
             case_stmt |\
