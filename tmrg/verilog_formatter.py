@@ -163,6 +163,9 @@ class VerilogFormatter:
 
     def _format_netdeclwassign(self, tokens, i="", ending=";\n"):
         label = []
+        if "lifetime" in tokens:
+            label.append(tokens.get("lifetime")[0])
+
         if "net_type" in tokens:
             label.append(tokens.get("net_type")[0])
 
@@ -187,7 +190,7 @@ class VerilogFormatter:
 
         for assignment in tokens.get("assignments"):
             assignment_str = self._format_assignment(assignment)
-            oStr += "%s%s%s%s%s" % (i, atributes, label, assignment_str, ending)
+            oStr += "%s%s%s%s" % (atributes, label, assignment_str, ending)
         return oStr
 
     def _format_realDecl(self, tokens, i=""):
