@@ -203,7 +203,7 @@ class VerilogParser:
 accept_on export ref alias extends restrict extern final s_always first_match s_eventually assert foreach s_nexttime assume forkjoin s_until before globals_until_with bind iff sequence bins ignore_bins binsof illegal_bins implies solve break import inside chandle checker interface class intersect super clocking join_any sync_accept_on join_none sync_reject_on constraint let tagged context local this throughout cover timeprecision covergroup matches timeunit coverpoint modport type cross new dist nexttime union do null unique endchecker package unique0 endclass packed until endclocking priority until_with endgroup program untypted endinterface property var endpackage protected virtual endprogram pure void endproperty rand wait_order endsequence randc enum randcase wildcard eventually randsequence with expect reject_on within
         """.split()))
 
-        non_type = MatchFirst(map(Keyword, "return"))
+        non_type = MatchFirst(map(Keyword, "return force".split()))
 
         valid_keywords = directions | self.data_types | self.net_types | modifiers | strength | unsupported_log95 | unsupported_log21 | unsupported_svlog | non_type
         custom_type = Group(~valid_keywords + Word(alphas + '_', alphanums + '_') + Optional("::" + Word(alphas + '_', alphanums + '_')))
