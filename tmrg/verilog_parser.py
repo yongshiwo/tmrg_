@@ -281,6 +281,19 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Suppress(")")
         ).setResultsName("funcOrTaskCall")
 
+        funcOrTaskCallStandalone = Group(
+            Optional(Group(identifier).setResultsName("namespace") + Suppress("::")) +
+            Group(Combine( Optional("$") + identifier )).setResultsName("name") +
+            Optional(
+                Suppress("(") +
+                Group(
+                    delimitedList( Group(self.expr) )
+                ).setResultsName("arguments") +
+                Suppress(")")
+            ) +
+            self.semi
+        ).setResultsName("funcOrTaskCall")
+
         mintypmaxExpr = Group( self.expr + ":" + self.expr + ":" + self.expr ).setName("mintypmax")
         primary = ( time_literal | number |
                     ("(" + mintypmaxExpr + ")" ) |
@@ -554,7 +567,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             attributes |\
             Group( self.assignment + Suppress(self.semi) ).setResultsName("assignmentStm") |\
             Group( self.nbAssgnmt + Suppress(self.semi) ).setResultsName("nbassignmentStm") |\
-            Group( funcOrTaskCall + Suppress(self.semi) ).setResultsName("standaloneFuncOrTask")
+            funcOrTaskCallStandalone
             # these  *have* to go at the end of the list!!!
         )
 
