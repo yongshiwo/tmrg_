@@ -291,7 +291,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                 ).setResultsName("arguments") +
                 Suppress(")")
             ) +
-            self.semi
+            self.semi.setResultsName("semi")
         ).setResultsName("funcOrTaskCall")
 
         mintypmaxExpr = Group( self.expr + ":" + self.expr + ":" + self.expr ).setName("mintypmax")

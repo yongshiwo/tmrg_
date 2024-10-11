@@ -460,12 +460,15 @@ class VerilogFormatter:
         if "namespace" in tokens:
             oStr += tokens.get("namespace")[0] + "::"
 
-        oStr += tokens.get("name")[0] + "("
+        oStr += tokens.get("name")[0]
 
         if "arguments" in tokens:
-            oStr += ", ".join([self.format(expr) for expr in tokens.get("arguments")])
+            oStr += "(" + ", ".join([self.format(expr) for expr in tokens.get("arguments")]) + ")"
 
-        return oStr + ")"
+        if "semi" in tokens:
+            oStr += ";"
+
+        return oStr
 
     def _format_parameterValueAssignment(self, tokens, i=""):
         if len(tokens[0]) > 1:
