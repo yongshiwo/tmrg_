@@ -977,21 +977,19 @@ class VerilogElaborator():
                 except KeyError:
                     logging.debug("Cannot find function or task %s. Treating all arguments as inputs.", t.get("name")[0])
 
-            if "arguments" not in t:
-                return
+            if "arguments" in t:
+                for idx, arg in enumerate(t.get("arguments")):
+                    arg = arg[0]
+                    if not isinstance(arg, ParseResults) or arg.getName() != "reg_reference":
+                        logging.debug("Argument %s to function %s is not a reg_reference. Ignoring it.", self.vf.format(arg), t.get("name")[0])
+                        continue
 
-            for idx, arg in enumerate(t.get("arguments")):
-                arg = arg[0]
-                if not isinstance(arg, ParseResults) or arg.getName() != "reg_reference":
-                    logging.debug("Argument %s to function %s is not a reg_reference. Ignoring it.", self.vf.format(arg), t.get("name")[0])
-                    continue
+                    # Inherently treating inouts as inputs
+                    dir = "right"
+                    if func is not None and func.arguments[idx] in func.outputs:
+                        dir = "left"
 
-                # Inherently treating inouts as inputs
-                dir = "right"
-                if func is not None and func.arguments[idx] in func.outputs:
-                    dir = "left"
-
-                res[dir].add(arg.get("name")[0])
+                    res[dir].add(arg.get("name")[0])
 
         elif name == "genvardecl":
             for tt in t.get("names"):
