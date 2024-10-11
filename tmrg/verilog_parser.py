@@ -554,7 +554,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             attributes |\
             Group( self.assignment + Suppress(self.semi) ).setResultsName("assignmentStm") |\
             Group( self.nbAssgnmt + Suppress(self.semi) ).setResultsName("nbassignmentStm") |\
-            ( funcOrTaskCall + Suppress(self.semi) )
+            Group( funcOrTaskCall + Suppress(self.semi) ).setResultsName("standaloneFuncOrTask")
             # these  *have* to go at the end of the list!!!
         )
 

@@ -452,6 +452,9 @@ class VerilogFormatter:
 
         return oStr
 
+    def _format_standaloneFuncOrTask(self, tokens, i=""):
+        return self._format_funcOrTaskCall(tokens[0]) + ";"
+
     def _format_funcOrTaskCall(self, tokens, i=""):
         oStr = ""
         if "namespace" in tokens:
