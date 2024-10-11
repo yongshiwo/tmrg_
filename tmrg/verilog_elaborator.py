@@ -989,7 +989,8 @@ class VerilogElaborator():
                     if func is not None and func.arguments[idx] in func.outputs:
                         dir = "left"
 
-                    res[dir].add(arg.get("name")[0])
+                    if arg.get("name")[0] in self.current_namespace.nets:
+                        res[dir].add(arg.get("name")[0])
 
         elif name == "genvardecl":
             for tt in t.get("names"):
