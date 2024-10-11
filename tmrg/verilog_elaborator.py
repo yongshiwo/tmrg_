@@ -1165,6 +1165,15 @@ class VerilogElaborator():
     def _elaborate_functiondecl(self, tokens):
         func = FunctionOrTask(tokens.get("name")[0])
 
+        if "ports" in tokens:
+            for item in tokens.get("ports"):
+                key = "typed" if "typed" in item else "untyped"
+                direction   = item.get("dir") or None
+                identifiers = item.get(key).get("identifiers")
+
+                for identifier in identifiers:
+                    func.add_port(identifier.get("name")[0], direction)
+
         for item in tokens.get("tfDecl"):
             if item.getName() != "portBody":
                 continue
