@@ -727,7 +727,7 @@ class FunctionOrTask:
     def resolve(name, namespace):
         packages = GlobalNamespace.get().packages
         if not namespace in packages:
-            logging.warning("Referencing function `%s` from package `%s`, which has not been declared. Available packages: `%s`." % (
+            logging.warning("Referencing function or task `%s` from package `%s`, which has not been declared. Available packages: `%s`." % (
                 name, namespace, ", ".join(sorted(list(packages.keys()))))
             )
             return False
@@ -967,23 +967,23 @@ class VerilogElaborator():
         elif name in ["genvardeclwassign"]:
             res["left"].add(t[1][0])
 
-        elif name == "funccall":
+        elif name == "funcortaskcall":
             func = None
             if "namespace" in t:
-                func = FunctionOrTask.resolve(t.get("function_name")[0], t.get("namespace")[0])
+                func = FunctionOrTask.resolve(t.get("name")[0], t.get("namespace")[0])
             else:
                 try:
-                    func = self.current_namespace.functions_tasks[t.get("function_name")]
+                    func = self.current_namespace.functions_tasks[t.get("name")[0]]
                 except KeyError:
-                    logging.debug("Cannot find function %s. Treating all arguments as inputs.", t.get("function_name")[0])
+                    logging.debug("Cannot find function or task %s. Treating all arguments as inputs.", t.get("name")[0])
 
             if "arguments" not in t:
                 return
 
-            args = []
-            for idx, arg in enumerate(t.get("arguments")[0]):
+            for idx, arg in enumerate(t.get("arguments")):
+                arg = arg[0]
                 if not isinstance(arg, ParseResults) or arg.getName() != "reg_reference":
-                    logging.debug("Argument %s to function %s is not a reg_reference. Ignoring it.", self.vf.format(arg), t.get("function_name")[0])
+                    logging.debug("Argument %s to function %s is not a reg_reference. Ignoring it.", self.vf.format(arg), t.get("name")[0])
                     continue
 
                 # Inherently treating inouts as inputs

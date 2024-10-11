@@ -269,9 +269,9 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Group(concat).setResultsName("streaming_concat") +
             "}").setResultsName("streaming_expression")
 
-        funcCall = Group(
+        funcOrTaskCall = Group(
             Optional(Group(identifier).setResultsName("namespace") + Suppress("::")) +
-            Group(identifier).setResultsName("function_name") +
+            Group(Combine( Optional("$") + identifier )).setResultsName("name") +
             Suppress("(") +
             Optional(
                 Group(
@@ -279,7 +279,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                 ).setResultsName("arguments")
             ) +
             Suppress(")")
-        ).setResultsName("funcCall")
+        ).setResultsName("funcOrTaskCall")
 
         mintypmaxExpr = Group( self.expr + ":" + self.expr + ":" + self.expr ).setName("mintypmax")
         primary = ( time_literal | number |
@@ -289,7 +289,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                     concat |
                     streaming |
                     dblQuotedString |
-                    funcCall |
+                    funcOrTaskCall |
                     regReference
                   ).setResultsName("primary")
 
@@ -554,8 +554,9 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             attributes |\
             Group( self.assignment + Suppress(self.semi) ).setResultsName("assignmentStm") |\
             Group( self.nbAssgnmt + Suppress(self.semi) ).setResultsName("nbassignmentStm") |\
-            Group( Combine( Optional("$") + identifier ) + Group(Optional( Suppress("(") + delimitedList(self.expr|empty) + Suppress(")") )) + Suppress(self.semi) ).setResultsName("taskEnable") )
+            ( funcOrTaskCall + Suppress(self.semi) )
             # these  *have* to go at the end of the list!!!
+        )
 
         """
         x::=<blocking_assignment> ;

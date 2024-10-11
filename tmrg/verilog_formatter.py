@@ -357,20 +357,6 @@ class VerilogFormatter:
 
         return oStr
 
-    def _format_taskEnable(self, tokens, i=""):
-        oStr = ""
-        id = tokens[0]
-        oStr = "%s" % id
-        if len(tokens[1]):
-            oStr += "("
-            sep = ""
-            for v in tokens[1]:
-                oStr += sep+self.format(v, i)
-                sep = ", "
-            oStr += ")"
-        oStr += ";"
-        return oStr
-
     def _format_delayStm(self, tokens, i=""):
         oStr = ""
         delay = self.format(tokens[0])
@@ -466,12 +452,12 @@ class VerilogFormatter:
 
         return oStr
 
-    def _format_funcCall(self, tokens, i=""):
+    def _format_funcOrTaskCall(self, tokens, i=""):
         oStr = ""
         if "namespace" in tokens:
             oStr += tokens.get("namespace")[0] + "::"
 
-        oStr += tokens.get("function_name")[0] + "("
+        oStr += tokens.get("name")[0] + "("
 
         if "arguments" in tokens:
             oStr += ", ".join([self.format(expr) for expr in tokens.get("arguments")])
