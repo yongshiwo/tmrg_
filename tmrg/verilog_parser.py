@@ -430,6 +430,27 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         self.customTypePortHdr  = Group(custom_type_port).setName("portHdr").setResultsName("portHdr")
         self.customTypePortBody = Group(custom_type_port + Suppress(self.semi) ).setName("portBody").setResultsName("portBody")
 
+        portRef = Group(Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") + regIdentifier).setResultsName("portNotAnsi")
+        portExpr = portRef | Group( "{" + delimitedList( portRef ) + "}" ).setResultsName("portNotAnsiList")
+        self.port = Group(portExpr | Group( ( "." + identifier + "(" + portExpr + ")" ) ).setResultsName("explicitConn") ).setResultsName("port")
+
+        modulePorts = Optional(
+                Suppress("(") +
+                Optional(Group(
+                    (
+                        delimitedList(
+                            Optional(self.comment) +
+                            (self.standardTypePortHdr ^ self.customTypePortHdr) # ANSI
+                        ) | delimitedList(
+                            Optional(self.comment) +
+                            self.port # Non-ANSI
+                        )
+                    ) +
+                    Optional(self.comment)
+                ).setResultsName("ports")) +
+                Suppress(")")
+            )
+
         self.standardTypeNetDecl = Group(
                 standard_typed_declaration +
                 Suppress(self.semi)
@@ -588,14 +609,23 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Optional(Group(self.data_types).setResultsName("return_type")) +
             Optional(self.range.setResultsName("return_range")) +
             Group(identifier).setResultsName("name") +
-            Optional(
-                Suppress("(") + Suppress(")")
-            ) +
+            modulePorts +
             self.semi +
             Group( ZeroOrMore( tfDecl ) ).setResultsName("tfDecl") +
             Group( ZeroOrMore( self.stmt ) ).setResultsName("statements") +
             Suppress("endfunction")
             ).setResultsName("functionDecl")
+
+        task = Group(
+            Suppress("task") +
+            Optional(Group(oneOf("static automatic")).setResultsName("lifetime")) +
+            Group(identifier).setResultsName("name") +
+            modulePorts +
+            Suppress(self.semi) +
+            Group( ZeroOrMore( tfDecl ) ).setResultsName("tfDecl") +
+            Group( ZeroOrMore( self.stmt ) ).setResultsName("statements") +
+            "endtask"
+        ).setResultsName("task")
 
         self.structDecl = Group(
                 "typedef struct packed" +
@@ -698,15 +728,6 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                                         ).setResultsName("moduleInstantiation")
 
         parameterOverride = Group( Keyword("defparam") + Group(delimitedList(self.assignment)).setResultsName("assignments") + Suppress(self.semi) ).setResultsName("defparam")
-        task = Group(
-            Suppress("task") +
-            Optional(Group(oneOf("static automatic")).setResultsName("lifetime")) +
-            Group(identifier).setResultsName("name") +
-            Suppress(self.semi) +
-            Group( ZeroOrMore( tfDecl ) ).setResultsName("tfDecl") +
-            Group( ZeroOrMore( self.stmt ) ).setResultsName("statements") +
-            "endtask"
-        ).setResultsName("task")
 
         specparamDecl = Group( "specparam" + delimitedList(self.assignment) + self.semi )
 
@@ -959,9 +980,6 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         x||= <task>
         x||= <function>
         """
-        portRef = Group(Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") + regIdentifier).setResultsName("portNotAnsi")
-        portExpr = portRef | Group( "{" + delimitedList( portRef ) + "}" ).setResultsName("portNotAnsiList")
-        self.port = Group(portExpr | Group( ( "." + identifier + "(" + portExpr + ")" ) ).setResultsName("explicitConn") ).setResultsName("port")
 
         moduleHdr = Group ( oneOf("module macromodule") +
             identifier.setResultsName("id@moduleName") +
@@ -981,22 +999,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                 )).setResultsName("parameterList") +
                 Suppress(")")
             ) +
-            Optional(
-                Suppress("(") +
-                Optional(Group(
-                    (
-                        delimitedList(
-                            Optional(self.comment) +
-                            (self.standardTypePortHdr ^ self.customTypePortHdr) # ANSI
-                        ) | delimitedList(
-                            Optional(self.comment) +
-                            self.port # Non-ANSI
-                        )
-                    ) +
-                    Optional(self.comment)
-                ).setResultsName("ports")) +
-                Suppress(")")
-            ) +
+            modulePorts +
             Suppress(self.semi) ).setName("moduleHdr").setResultsName("moduleHdr")
         
         self.endmodule = Keyword("endmodule").setResultsName("endModule")

@@ -448,6 +448,11 @@ class TMR(VerilogElaborator):
 
         return result
 
+    def __triplicate_task(self, tokens):
+        # Don't triplicate
+        # If not present, will try to triplicate ports!
+        return tokens
+
     def __triplicate_fields(self, tokens):
         # Don't triplicate
         # If not present, will try to triplicate members!

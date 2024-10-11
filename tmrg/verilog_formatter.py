@@ -545,6 +545,33 @@ class VerilogFormatter:
         oStr += ";\n"
 
         return oStr
+    
+    def __format_ports(self, tokens, i):
+        defs = []
+        indexes = []
+        for port in tokens:
+            if port.getName() == "comment":
+                defs.append("\t"+self.format(port, i+"\t"))
+                continue
+
+            if port.getName() == "container":
+                for subport in port:
+                    indexes.append(len(defs))
+                    defs.append("\t"+self.format(subport, i+"\t"))
+                continue
+
+            indexes.append(len(defs))
+            defs.append("\t"+self.format(port, i+"\t"))
+
+        # Comma separate all ports but the last
+        for idx in indexes[0:-1]:
+            defs[idx] += ","
+
+        # Add a new line only after ports, comments already have them
+        for idx in indexes:
+            defs[idx] += "\n"
+
+        return " (\n" + "".join(defs) + ")" if defs else ""
 
     def _format_functionDecl(self, tokens, i=""):
         header = []
@@ -561,7 +588,12 @@ class VerilogFormatter:
         if header:
             header += " "
 
-        oStr = "function " + header + tokens.get("name")[0] + ";\n"
+        oStr = "function " + header + tokens.get("name")[0]
+        
+        if "ports" in tokens:
+            oStr += self.__format_ports(tokens.get("ports"), i)
+                                       
+        oStr += ";\n"
 
         for item in tokens.get("tfDecl"):
             oStr += ("\n").join([i+"\t"+x for x in self.format(item).splitlines()])+"\n"
@@ -574,7 +606,12 @@ class VerilogFormatter:
 
     def _format_task(self, tokens, i=""):
         lifetime = tokens.get("lifetime")[0] + " " if "lifetime" in tokens else ""
-        oStr = "task " + lifetime + tokens.get("name")[0] + ";\n"
+        oStr = "task " + lifetime + tokens.get("name")[0]
+        
+        if "ports" in tokens:
+            oStr += self.__format_ports(tokens.get("ports"), i)
+                                       
+        oStr += ";\n"
 
         for item in tokens.get("tfDecl"):
             oStr += ("\n").join([i+"\t"+x for x in self.format(item).splitlines()])+"\n"
@@ -613,34 +650,7 @@ class VerilogFormatter:
                 oStr += " #(\n" + "".join(defs) + ")"
 
         if "ports" in header:
-            ports = header.get("ports")
-
-            defs = []
-            indexes = []
-            for port in ports:
-                if port.getName() == "comment":
-                    defs.append("\t"+self.format(port, i+"\t"))
-                    continue
-
-                if port.getName() == "container":
-                    for subport in port:
-                        indexes.append(len(defs))
-                        defs.append("\t"+self.format(subport, i+"\t"))
-                    continue
-
-                indexes.append(len(defs))
-                defs.append("\t"+self.format(port, i+"\t"))
-
-            # Comma separate all ports but the last
-            for idx in indexes[0:-1]:
-                defs[idx] += ","
-
-            # Add a new line only after ports, comments already have them
-            for idx in indexes:
-                defs[idx] += "\n"
-
-            if defs:
-                oStr += " (\n" + "".join(defs) + ")"
+            oStr += self.__format_ports(header.get("ports"), i)
 
         oStr += ";\n"
 
