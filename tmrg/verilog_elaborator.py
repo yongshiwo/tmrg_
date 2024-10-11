@@ -522,12 +522,12 @@ class Signal:
                     return "wire"
 
 class Namespace(object):
-    __slots__ = 'name', 'types', 'params', 'functions'
+    __slots__ = 'name', 'types', 'params', 'functions_tasks'
 
     def __init__(self):
         self.types = {}
         self.params = {}
-        self.functions = {}
+        self.functions_tasks = {}
 
     def __getattr__(self, name):
         if name not in self.__slots__:
@@ -704,7 +704,7 @@ class Enumeration(Type):
         self.fields = []
         self.size = LinearExpression(32)
 
-class Function:
+class FunctionOrTask:
     __slots__ = 'name', 'inputs', 'outputs', 'arguments'
 
     def __init__(self, name = None):
@@ -721,7 +721,7 @@ class Function:
         elif direction == "output":
             self.outputs.append(name)
         else:
-            logging.error("Function declarations currently not supporting inouts")
+            logging.error("Function and task declarations currently not supporting inouts")
 
     @staticmethod
     def resolve(name, namespace):
@@ -733,10 +733,10 @@ class Function:
             return False
 
         pkg = packages[namespace]
-        if not name in pkg.functions:
-            raise ErrorMessage("Referencing function `%s` which has not been declared in package `%s`. Available types in the package: `%s`." % (name, pkg.name, ", ".join(sorted(list(pkg.functions.keys())))))
+        if not name in pkg.functions_tasks:
+            raise ErrorMessage("Referencing function or task `%s` which has not been declared in package `%s`. Available ones in the package: `%s`." % (name, pkg.name, ", ".join(sorted(list(pkg.functions_tasks.keys())))))
 
-        return pkg.functions[name]
+        return pkg.functions_tasks[name]
 
 class Module(Namespace):
     __slots__ = 'name', 'file', 'is_lib', 'instances', 'nets', 'io', \
@@ -856,9 +856,9 @@ class VerilogElaborator():
 
         # Populating std namespace
         std = Package("std")
-        randomize = Function("randomize")
+        randomize = FunctionOrTask("randomize")
         randomize.add_port("net", "output")
-        std.functions["randomize"] = randomize
+        std.functions_tasks["randomize"] = randomize
         self.global_namespace.packages["std"] = std
 
     def __init_elaborate_callbacks(self):
@@ -970,10 +970,10 @@ class VerilogElaborator():
         elif name == "funccall":
             func = None
             if "namespace" in t:
-                func = Function.resolve(t.get("function_name")[0], t.get("namespace")[0])
+                func = FunctionOrTask.resolve(t.get("function_name")[0], t.get("namespace")[0])
             else:
                 try:
-                    func = self.current_namespace.functions[t.get("function_name")]
+                    func = self.current_namespace.functions_tasks[t.get("function_name")]
                 except KeyError:
                     logging.debug("Cannot find function %s. Treating all arguments as inputs.", t.get("function_name")[0])
 
@@ -1163,7 +1163,7 @@ class VerilogElaborator():
         return res
 
     def _elaborate_functiondecl(self, tokens):
-        func = Function(tokens.get("name")[0])
+        func = FunctionOrTask(tokens.get("name")[0])
 
         for item in tokens.get("tfDecl"):
             if item.getName() != "portBody":
@@ -1176,7 +1176,10 @@ class VerilogElaborator():
             for n in names:
                 func.add_port(n, item.get("dir"))
 
-        self.current_namespace.functions[func.name] = func
+        self.current_namespace.functions_tasks[func.name] = func
+
+    def _elaborate_task(self, tokens):
+        self._elaborate_functiondecl(tokens)
 
     def _elaborate_standalonedelay(self, tokens):
         self._elaborate_delay(tokens)
