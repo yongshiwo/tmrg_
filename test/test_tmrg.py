@@ -649,6 +649,7 @@ class TestTmrgOnSingleSystemverilogFileVsGolden():
             "systemverilog/local_variables_nested.sv",
             "systemverilog/local_variables_nested1.sv",
             "systemverilog/local_variables_nested2.sv",
+            "systemverilog/net_lifetime.sv",
             "systemverilog/package_import1.sv",
             "systemverilog/package_import2.sv",
             "systemverilog/package_import_hdr.sv",
