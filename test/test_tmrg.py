@@ -102,8 +102,7 @@ def test_tmrg_warning_unpacked_declaration_assignment(tmrg, capfd):
 def test_tmrg_warning_package_notfound_tmr(tmrg, capfd):
     assert not tmrg([file_in_test_dir("systemverilog/package_notfound_tmr.sv")])
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
-        "Referencing type `undefined_t` from package `x_pkg`, which has not been declared. Available packages: ``.",
-        "Referencing type `undefined_t` from package `x_pkg`, which has not been declared. Available packages: ``.",
+        "Referencing type `undefined_t` from package `x_pkg`, which has not been declared. Available packages: `std`.",
         "Unable to evaluate the size of type `x_pkg::undefined_t`. Using the `$size` system task.",
     ])
 
@@ -645,6 +644,7 @@ class TestTmrgOnSingleSystemverilogFileVsGolden():
             "systemverilog/concat7.sv",
             "systemverilog/for_create_beginend.sv",
             "systemverilog/forever.sv",
+            "systemverilog/func_call_namespace.sv",
             "systemverilog/generate_case.sv",
             "systemverilog/local_variables_nested.sv",
             "systemverilog/local_variables_nested1.sv",

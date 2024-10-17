@@ -338,17 +338,18 @@ class TMR(VerilogElaborator):
 
         return net[0:pointpos] + letter + net[pointpos:]
 
-    def __triplicate_Always(self, tokens):
+    def __triplicate_always(self, tokens):
         result = ParseResults([], "container")
 
         # check if the module needs triplication
         ids = self.getLeftRightHandSide(tokens)
         tmr = self.shouldTriplicate(ids)
 
-        logging.debug("[Always block]")
+        logging.debug("["+tokens.getName()+ " block]")
         logging.debug("      Left :"+" ".join(sorted(ids["left"])))
         logging.debug("      Right:"+" ".join(sorted(ids["right"])))
         logging.debug("      TMR  :"+str(tmr))
+
         if not tmr:
             self._addVotersIfTmr(ids["right"], addWires="output")
             return tokens
@@ -364,23 +365,7 @@ class TMR(VerilogElaborator):
         return result
 
     def __triplicate_initialStmt(self, tokens):
-        result = ParseResults([], "container")
-        ids = self.getLeftRightHandSide(tokens)
-        tmr = self.shouldTriplicate(ids)
-
-        logging.debug("[Initial block]")
-        logging.debug("      Left :"+" ".join(sorted(ids["left"])))
-        logging.debug("      Right:"+" ".join(sorted(ids["right"])))
-        logging.debug("      TMR  :"+str(tmr))
-
-        if not tmr:
-            return tokens
-        for i in self.EXT:
-            cpy = tokens.deepcopy()
-            self.smartreplace(cpy, i)
-            self.appendToBlockName(cpy, i)
-            result.append(cpy)
-        return result
+        return self.__triplicate_always(tokens)
 
     def __special_continuousassign(self, tokens):
         assigns = tokens.get("assignments")
@@ -462,6 +447,11 @@ class TMR(VerilogElaborator):
             result.append(cpy)
 
         return result
+
+    def __triplicate_task(self, tokens):
+        # Don't triplicate
+        # If not present, will try to triplicate ports!
+        return tokens
 
     def __triplicate_fields(self, tokens):
         # Don't triplicate

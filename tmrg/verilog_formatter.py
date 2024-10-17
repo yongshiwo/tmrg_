@@ -158,7 +158,7 @@ class VerilogFormatter:
             for r in port.get("unpacked_ranges"):
                 unpacked += " " + self.format(r)
 
-            oStr += i + "%s%s%s%s;\n" % (atributes, label, port.get("name")[0], unpacked)
+            oStr += "%s%s%s%s;\n" % (atributes, label, port.get("name")[0], unpacked)
         return oStr
 
     def _format_netdeclwassign(self, tokens, i="", ending=";\n"):
@@ -357,20 +357,6 @@ class VerilogFormatter:
 
         return oStr
 
-    def _format_taskEnable(self, tokens, i=""):
-        oStr = ""
-        id = tokens[0]
-        oStr = "%s" % id
-        if len(tokens[1]):
-            oStr += "("
-            sep = ""
-            for v in tokens[1]:
-                oStr += sep+self.format(v, i)
-                sep = ", "
-            oStr += ")"
-        oStr += ";"
-        return oStr
-
     def _format_delayStm(self, tokens, i=""):
         oStr = ""
         delay = self.format(tokens[0])
@@ -466,12 +452,22 @@ class VerilogFormatter:
 
         return oStr
 
-    def _format_funcCall(self, tokens, i=""):
-        identifier = tokens[0]
-        oStr = "%s(" % identifier
-        for expr in tokens[2]:
-            oStr += self.format(expr, i=i)
-        oStr += ")"
+    def _format_standaloneFuncOrTask(self, tokens, i=""):
+        return self._format_funcOrTaskCall(tokens[0]) + ";"
+
+    def _format_funcOrTaskCall(self, tokens, i=""):
+        oStr = ""
+        if "namespace" in tokens:
+            oStr += tokens.get("namespace")[0] + "::"
+
+        oStr += tokens.get("name")[0]
+
+        if "arguments" in tokens:
+            oStr += "(" + ", ".join([self.format(expr) for expr in tokens.get("arguments")]) + ")"
+
+        if "semi" in tokens:
+            oStr += ";"
+
         return oStr
 
     def _format_parameterValueAssignment(self, tokens, i=""):
@@ -541,6 +537,33 @@ class VerilogFormatter:
         oStr += ";\n"
 
         return oStr
+    
+    def __format_ports(self, tokens, i):
+        defs = []
+        indexes = []
+        for port in tokens:
+            if port.getName() == "comment":
+                defs.append("\t"+self.format(port, i+"\t"))
+                continue
+
+            if port.getName() == "container":
+                for subport in port:
+                    indexes.append(len(defs))
+                    defs.append("\t"+self.format(subport, i+"\t"))
+                continue
+
+            indexes.append(len(defs))
+            defs.append("\t"+self.format(port, i+"\t"))
+
+        # Comma separate all ports but the last
+        for idx in indexes[0:-1]:
+            defs[idx] += ","
+
+        # Add a new line only after ports, comments already have them
+        for idx in indexes:
+            defs[idx] += "\n"
+
+        return " (\n" + "".join(defs) + ")" if defs else ""
 
     def _format_functionDecl(self, tokens, i=""):
         header = []
@@ -557,7 +580,12 @@ class VerilogFormatter:
         if header:
             header += " "
 
-        oStr = "function " + header + tokens.get("name")[0] + ";\n"
+        oStr = "function " + header + tokens.get("name")[0]
+        
+        if "ports" in tokens:
+            oStr += self.__format_ports(tokens.get("ports"), i)
+                                       
+        oStr += ";\n"
 
         for item in tokens.get("tfDecl"):
             oStr += ("\n").join([i+"\t"+x for x in self.format(item).splitlines()])+"\n"
@@ -570,7 +598,12 @@ class VerilogFormatter:
 
     def _format_task(self, tokens, i=""):
         lifetime = tokens.get("lifetime")[0] + " " if "lifetime" in tokens else ""
-        oStr = "task " + lifetime + tokens.get("name")[0] + ";\n"
+        oStr = "task " + lifetime + tokens.get("name")[0]
+        
+        if "ports" in tokens:
+            oStr += self.__format_ports(tokens.get("ports"), i)
+                                       
+        oStr += ";\n"
 
         for item in tokens.get("tfDecl"):
             oStr += ("\n").join([i+"\t"+x for x in self.format(item).splitlines()])+"\n"
@@ -609,34 +642,7 @@ class VerilogFormatter:
                 oStr += " #(\n" + "".join(defs) + ")"
 
         if "ports" in header:
-            ports = header.get("ports")
-
-            defs = []
-            indexes = []
-            for port in ports:
-                if port.getName() == "comment":
-                    defs.append("\t"+self.format(port, i+"\t"))
-                    continue
-
-                if port.getName() == "container":
-                    for subport in port:
-                        indexes.append(len(defs))
-                        defs.append("\t"+self.format(subport, i+"\t"))
-                    continue
-
-                indexes.append(len(defs))
-                defs.append("\t"+self.format(port, i+"\t"))
-
-            # Comma separate all ports but the last
-            for idx in indexes[0:-1]:
-                defs[idx] += ","
-
-            # Add a new line only after ports, comments already have them
-            for idx in indexes:
-                defs[idx] += "\n"
-
-            if defs:
-                oStr += " (\n" + "".join(defs) + ")"
+            oStr += self.__format_ports(header.get("ports"), i)
 
         oStr += ";\n"
 

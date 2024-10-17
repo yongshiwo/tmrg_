@@ -522,11 +522,12 @@ class Signal:
                     return "wire"
 
 class Namespace(object):
-    __slots__ = 'name', 'types', 'params'
+    __slots__ = 'name', 'types', 'params', 'functions_tasks'
 
     def __init__(self):
         self.types = {}
         self.params = {}
+        self.functions_tasks = {}
 
     def __getattr__(self, name):
         if name not in self.__slots__:
@@ -703,6 +704,40 @@ class Enumeration(Type):
         self.fields = []
         self.size = LinearExpression(32)
 
+class FunctionOrTask:
+    __slots__ = 'name', 'inputs', 'outputs', 'arguments'
+
+    def __init__(self, name = None):
+        self.name = name
+        self.arguments = []
+        self.inputs = []
+        self.outputs = []
+    
+    def add_port(self, name, direction):
+        self.arguments.append(name)
+
+        if direction == "input":
+            self.inputs.append(name)
+        elif direction == "output":
+            self.outputs.append(name)
+        else:
+            logging.error("Function and task declarations currently not supporting inouts")
+
+    @staticmethod
+    def resolve(name, namespace):
+        packages = GlobalNamespace.get().packages
+        if not namespace in packages:
+            logging.warning("Referencing function or task `%s` from package `%s`, which has not been declared. Available packages: `%s`." % (
+                name, namespace, ", ".join(sorted(list(packages.keys()))))
+            )
+            return False
+
+        pkg = packages[namespace]
+        if not name in pkg.functions_tasks:
+            raise ErrorMessage("Referencing function or task `%s` which has not been declared in package `%s`. Available ones in the package: `%s`." % (name, pkg.name, ", ".join(sorted(list(pkg.functions_tasks.keys())))))
+
+        return pkg.functions_tasks[name]
+
 class Module(Namespace):
     __slots__ = 'name', 'file', 'is_lib', 'instances', 'nets', 'io', \
                 'portMode', 'constraints', 'instantiated', 'fanouts', 'voters', \
@@ -819,6 +854,13 @@ class VerilogElaborator():
         self.translate = True
         self.linesTotal = 0
 
+        # Populating std namespace
+        std = Package("std")
+        randomize = FunctionOrTask("randomize")
+        randomize.add_port("net", "output")
+        std.functions_tasks["randomize"] = randomize
+        self.global_namespace.packages["std"] = std
+
     def __init_elaborate_callbacks(self):
         # scan class looking for elaborator functions
         self.elaborator = {}
@@ -924,6 +966,31 @@ class VerilogElaborator():
 
         elif name in ["genvardeclwassign"]:
             res["left"].add(t[1][0])
+
+        elif name == "funcortaskcall":
+            func = None
+            if "namespace" in t:
+                func = FunctionOrTask.resolve(t.get("name")[0], t.get("namespace")[0])
+            else:
+                try:
+                    func = self.current_namespace.functions_tasks[t.get("name")[0]]
+                except KeyError:
+                    logging.debug("Cannot find function or task %s. Treating all arguments as inputs.", t.get("name")[0])
+
+            if "arguments" in t:
+                for idx, arg in enumerate(t.get("arguments")):
+                    arg = arg[0]
+                    if not isinstance(arg, ParseResults) or arg.getName() != "reg_reference":
+                        logging.debug("Argument %s to function %s is not a reg_reference. Ignoring it.", self.vf.format(arg), t.get("name")[0])
+                        continue
+
+                    # Inherently treating inouts as inputs
+                    dir = "right"
+                    if func is not None and func.arguments[idx] in func.outputs:
+                        dir = "left"
+
+                    if arg.get("name")[0] in self.current_namespace.nets:
+                        res[dir].add(arg.get("name")[0])
 
         elif name == "genvardecl":
             for tt in t.get("names"):
@@ -1093,6 +1160,34 @@ class VerilogElaborator():
                 res.size += sig.voter_size()
 
         return res
+
+    def _elaborate_functiondecl(self, tokens):
+        func = FunctionOrTask(tokens.get("name")[0])
+
+        if "ports" in tokens:
+            for item in tokens.get("ports"):
+                key = "typed" if "typed" in item else "untyped"
+                direction   = item.get("dir") or None
+                identifiers = item.get(key).get("identifiers")
+
+                for identifier in identifiers:
+                    func.add_port(identifier.get("name")[0], direction)
+
+        for item in tokens.get("tfDecl"):
+            if item.getName() != "portBody":
+                continue
+
+            sub = "typed" if "typed" in item else "untyped"
+            names = item.get(sub).get("identifiers")
+            names = [n.get("name")[0] for n in names]
+
+            for n in names:
+                func.add_port(n, item.get("dir"))
+
+        self.current_namespace.functions_tasks[func.name] = func
+
+    def _elaborate_task(self, tokens):
+        self._elaborate_functiondecl(tokens)
 
     def _elaborate_standalonedelay(self, tokens):
         self._elaborate_delay(tokens)

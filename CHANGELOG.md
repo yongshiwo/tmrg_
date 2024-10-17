@@ -60,6 +60,7 @@ A [template](#[template]) is available at the end with the different sections.
 - [Issue 142](https://gitlab.cern.ch/tmrg/tmrg/-/issues/142): Added support for `case inside` in both generate and statement blocks
 - [Issue 148](https://gitlab.cern.ch/tmrg/tmrg/-/issues/148): Added support for comments among port declarations and instantiations
 - Added support for net lifetime specification
+- [Issue 150](https://gitlab.cern.ch/tmrg/tmrg/-/issues/150): Added support for namespace in function calls
 
 ### Changed
 - Rely on `pyparsing` dependency
