@@ -287,7 +287,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Optional(
                 Suppress("(") +
                 Group(
-                    delimitedList( Group(self.expr) )
+                    Optional(delimitedList( Group(self.expr) ))
                 ).setResultsName("arguments") +
                 Suppress(")")
             ) +
