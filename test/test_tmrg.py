@@ -303,6 +303,7 @@ def test_tmrg_assignment_mistake(tmrg, capfd):
 class TestTmrgOnSingleVerilogFileVsGolden():
     @pytest.mark.parametrize(
         'verilog_file', [
+            "verilog/argumentless_task.v",
             "verilog/comment_inline_tmrg.v",
             "verilog/comments_among_ports.v",
             "verilog/defparam.v",
