@@ -668,8 +668,10 @@ class VerilogFormatter:
         return oStr
 
     def _format_inlineIfExpr(self, tokens, i=""):
+        # Special check, only needed here and for `inside` because of the way self.expr is built!
         if len(tokens) == 1:
             return self.format(tokens[0])
+
         primary = self.format(tokens[0])
         expr1 = self.format(tokens[1])
         expr2 = self.format(tokens[2])
@@ -677,7 +679,11 @@ class VerilogFormatter:
         return "%s ? %s : %s" % (primary, expr1, expr2)
 
     def _format_inside(self, tokens, i=""):
-        return self.format(tokens[0]) + " inside " + self.format(tokens[2])
+        # Special check, only needed here and for `inlineIfExpr` because of the way self.expr is built!
+        if len(tokens) == 1:
+            return self.format(tokens[0])
+
+        return self.format(tokens.get("primary@lhs")) + " inside " + self.format(tokens.get("expr@rhs"))
 
     def _format_Expr(self, tokens, i=""):
         oStr = ""
