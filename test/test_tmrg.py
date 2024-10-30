@@ -621,6 +621,7 @@ class TestTmrgOnSingleSystemVerilogFileOnlyVerible():
 class TestTmrgOnSingleSystemverilogFileVsGolden():
     @pytest.mark.parametrize(
         'verilog_file', [
+            "systemverilog/assign_inside.sv",
             "systemverilog/tmrerr.sv",
             "systemverilog/tmrerr1.sv",
             "systemverilog/package_import_width.sv",
