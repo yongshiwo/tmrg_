@@ -428,7 +428,10 @@ class VerilogFormatter:
             if "field_name" in t:
                 s += t.get("field_name")[0] + ": "
 
-            elements.append(s + self.format(t.get("expr@field_value")))
+            if "expr@field_value" in t:
+                elements.append(s + self.format(t.get("expr@field_value")))
+            else:
+                elements.append(s + self.format(t.get("range")))
 
         return "{" + ", ".join(elements) + "}"
 

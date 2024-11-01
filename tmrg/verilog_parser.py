@@ -249,13 +249,16 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         self.field = Group(Suppress(".") + identifier).setResultsName("field_ref")
         regReference  = Group( Optional(attributes) + Optional(Group(identifier).setResultsName("namespace") + Suppress("::")) + Group(identifier).setResultsName("name") + Group(ZeroOrMore(self.range | self.size | self.field)).setResultsName("range_or_field") ).setResultsName("reg_reference")
 
-        # Concatenations
+        # Concatenations or arrays
         concat = Optional("'") + Group(
             Suppress("{") +
             Group(delimitedList(
                 Group(
                     Optional(Group(identifier).setResultsName("field_name") + ":") +
-                    Group(self.expr).setResultsName("expr@field_value")
+                    (
+                        Group(self.expr).setResultsName("expr@field_value") ^
+                        self.range
+                    )
                 )
             )).setResultsName("elements") +
             Suppress("}")

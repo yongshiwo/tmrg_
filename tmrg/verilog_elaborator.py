@@ -938,7 +938,7 @@ class VerilogElaborator():
             elif lvalue.getName() == "concat":
                 for i in lvalue:
                     res["left"].update(_extractID(i))
-                res["right"].update(_extractID(t.get("expr@rvalue")))
+                res["right"].update(_extractID(t.get("expr@rvalue") if "expr@rvalue" in t else t.get("range")))
             else:
                 logging.error("Unsupported syntax : %s on left hand side of the assignment." % lvalue.getName())
                 logging.error("Output may be incorrect.")
