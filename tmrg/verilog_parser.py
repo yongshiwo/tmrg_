@@ -249,13 +249,16 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         self.field = Group(Suppress(".") + identifier).setResultsName("field_ref")
         regReference  = Group( Optional(attributes) + Optional(Group(identifier).setResultsName("namespace") + Suppress("::")) + Group(identifier).setResultsName("name") + Group(ZeroOrMore(self.range | self.size | self.field)).setResultsName("range_or_field") ).setResultsName("reg_reference")
 
-        # Concatenations
+        # Concatenations or arrays
         concat = Optional("'") + Group(
             Suppress("{") +
             Group(delimitedList(
                 Group(
                     Optional(Group(identifier).setResultsName("field_name") + ":") +
-                    Group(self.expr).setResultsName("expr@field_value")
+                    (
+                        Group(self.expr).setResultsName("expr@field_value") ^
+                        self.range
+                    )
                 )
             )).setResultsName("elements") +
             Suppress("}")
@@ -310,7 +313,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         binop = oneOf( "+  -  *  /  %  ==  !=  ===  !==  &&  "
                        "||  <  <=  >  >=  &  |  ^  ^~  ~^  >>  << ** <<< >>>" ).setName("binop")
         inlineIfExpr= Group( Group(primary) + Suppress(Literal("?")) + Group(self.expr) + Suppress(Literal(":")) + Group(self.expr) ).setResultsName("inlineIfExpr")
-        inside = Group(primary + Keyword("inside") + self.expr).setResultsName("inside")
+        inside = Group(Group(primary).setResultsName("primary@lhs") + Keyword("inside") + Group(self.expr).setResultsName("expr@rhs")).setResultsName("inside")
 
         cast = (identifier_unsafe | "(" + self.expr + ")" | number) + "'" + "(" + self.expr + ")"
         self.expr << (
