@@ -32,7 +32,7 @@ import sys
 import textwrap
 import shutil
 from optparse import OptionParser, OptionGroup
-from .verilog_elaborator import VerilogElaborator, ErrorMessage, readFile, Signal, Structure, Interface, Enumeration
+from .verilog_elaborator import VerilogElaborator, ErrorMessage, readFile, Signal, Structure, Union, Interface, Enumeration
 try:
     from cPyparsing import ParseResults, alphas, alphanums, Literal, Regex, Suppress, OneOrMore, oneOf, Group, Optional
 except:
@@ -1374,7 +1374,7 @@ class TMR(VerilogElaborator):
                         if k.getName() == "netDecl" and "custom_type" in k:
                             _type = "".join(k.get("custom_type"))
                             for i,t in enumerate(moduleBody):
-                                if t.getName() in ["structDecl", "enumDecl", "typedefDecl"] and t.get("id")[0] == _type:
+                                if t.getName() in ["structDecl", "enumDecl", "typedefDecl", "unionDecl"] and t.get("id")[0] == _type:
                                     loc = i+1
 
                         moduleBody.insert(loc, k)
@@ -1452,7 +1452,7 @@ class TMR(VerilogElaborator):
                 print(e)
                 print(item)
             else:
-                if token_type not in ("paramDecl", "package_import", "structDecl", "enumDecl", "typedefDecl", "timeunitsDecl"):
+                if token_type not in ("paramDecl", "package_import", "structDecl", "enumDecl", "typedefDecl", "unionDecl", "timeunitsDecl"):
                     continue
 
                 logging.debug("Moving %s to the front '%s'" % (token_type, str(item)))
@@ -1583,7 +1583,7 @@ class TMR(VerilogElaborator):
 
             # If a struct, treat it accordingly.
             _type = self.current_namespace.nets[netname].data_type
-            if _type in self.current_namespace.types and isinstance(self.current_namespace.types[_type], Structure):
+            if _type in self.current_namespace.types and (isinstance(self.current_namespace.types[_type], Structure) or isinstance(self.current_namespace.types[_type], Union)):
                 if netfield:
                     tokens[k][0] = netname + ext + "." + netfield
                 else:
@@ -1593,7 +1593,7 @@ class TMR(VerilogElaborator):
 
             # Looks like a struct, but it's not. Throw error.
             elif netfield:
-                raise ValueError("Trying to access field %s of %s, which is not a struct" % (netfield, netname))
+                raise ValueError("Trying to access field %s of %s, which is neither a structure nor a union." % (netfield, netname))
 
             # Not a struct field reference.
             tokens[k][0] = netname + ext
