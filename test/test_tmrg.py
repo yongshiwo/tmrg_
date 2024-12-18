@@ -562,6 +562,7 @@ class TestTmrgOnSingleSystemVerilogFile():
             "systemverilog/streaming.sv",
             "systemverilog/task_automatic.sv",
             "systemverilog/priority_case.sv",
+            "systemverilog/union.sv",
             "asicworld/systemverilog/return_value_function.sv",
         ]
     )
