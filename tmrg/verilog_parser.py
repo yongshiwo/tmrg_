@@ -672,6 +672,15 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                 Suppress(self.semi)
         ).setName("typedefDecl").setResultsName("typedefDecl")
 
+        self.unionDecl = Group(
+                "typedef union packed" +
+                Suppress("{") +
+                Group(ZeroOrMore( self.standardTypeNetDecl | self.customTypeNetDecl)).setResultsName("fields") +
+                Suppress ("}") +
+                Group(identifier).setResultsName("id") +
+                Suppress(self.semi)
+        ).setName("unionDecl").setResultsName("unionDecl")
+
         self.genVarDecl = Group(
                 Keyword("genvar") +
                 Group(delimitedList(Group(identifier))).setResultsName("names") +
@@ -948,6 +957,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             self.structDecl |
             self.enumDecl |
             self.typedefDecl |
+            self.unionDecl |
             self.gateDecl |
             parameterOverride |
             specifyBlock |
@@ -1059,7 +1069,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             udpTableDefn +
             "endprimitive" )
 
-        self.packageItem = self.structDecl | self.enumDecl | self.typedefDecl | customParameterDecl | parameterDecl | self.compDirective | timeunitsDecl | package_import
+        self.packageItem = self.structDecl | self.enumDecl | self.typedefDecl | self.unionDecl | customParameterDecl | parameterDecl | self.compDirective | timeunitsDecl | package_import
 
         self.package = Group(
             Keyword("package") + Group(identifier).setResultsName("id@packageName") + self.semi +
@@ -1067,7 +1077,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Keyword("endpackage")
         ).setResultsName("packageDecl")
 
-        self.verilogbnf = (OneOrMore( self.module | self.structDecl | self.enumDecl | self.typedefDecl | self.interfaceDecl | self.package | udp | self.compDirective | self.comment) + StringEnd()).setName("top").setResultsName("top")
+        self.verilogbnf = (OneOrMore( self.module | self.structDecl | self.enumDecl | self.typedefDecl | self.unionDecl | self.interfaceDecl | self.package | udp | self.compDirective | self.comment) + StringEnd()).setName("top").setResultsName("top")
 
         self.tmrg_translate     = Regex(r"//\s*tmrg\s+translate\s+off\s*\n(?P<content>[\s\S]*?)//\s*tmrg\s+translate\s+on\s*")
         self.tmrg_copy          = Regex(r"//\s*tmrg\s+copy\s+start\s*\n(?P<content>[\s\S]*?)//\s*tmrg\s+copy\s+stop\s*"      )
