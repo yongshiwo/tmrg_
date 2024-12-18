@@ -698,6 +698,11 @@ class Structure(Type):
         Type.__init__(self)
         self.fields = {}
 
+class Union(Type):
+    def __init__(self):
+        Type.__init__(self)
+        self.fields = {}
+
 class Enumeration(Type):
     def __init__(self):
         Type.__init__(self)
@@ -1024,6 +1029,9 @@ class VerilogElaborator():
             elif item.getName() == "typedefDecl":
                 res.types[item.get("id")[0]] = self.__typedefdecl(item)
 
+            elif item.getName() == "unionDecl":
+                res.types[item.get("id")[0]] = self.__uniondecl(item)
+
             elif item.getName() == "paramDecl":
                 res.params.update(self.__paramdecl(item))
 
@@ -1161,6 +1169,34 @@ class VerilogElaborator():
 
         return res
 
+    def __uniondecl(self, tokens):
+        fields = tokens.get("fields")
+
+        res = Union()
+
+        res.fields = {}
+        res.size = None
+        for field in fields:
+            base_sig = self.__elaborate_signal_declaration(field)
+
+            for reg in field.get("identifiers"):
+                sig = base_sig.copy()
+
+                name = reg.get("name")[0]
+                res.fields[name] = sig
+                sig.name = name
+                sig.unpacked = self.__elaborate_ranges(reg.get("unpacked_ranges"))
+
+                if res.size is None:
+                    res.size = sig.voter_size()
+                elif res.size != sig.voter_size():
+                    raise ErrorMessage(
+                        "Field %d (type: %s) of union %s has size %d. Expecting it to be %d." %
+                        (name, base_sig.full_type() + sig.unpacked, tokens.get("id")[0], sig.voter_size(), res.size)
+                    )
+
+        return res
+
     def _elaborate_functiondecl(self, tokens):
         func = FunctionOrTask(tokens.get("name")[0])
 
@@ -1227,6 +1263,9 @@ class VerilogElaborator():
     def _elaborate_typedefdecl(self, tokens):
         self.current_namespace.types[tokens.get("id")[0]] = self.__typedefdecl(tokens)
 
+    def _elaborate_uniondecl(self, tokens):
+        self.current_namespace.types[tokens.get("id")[0]] = self.__uniondecl(tokens)
+
     def _elaborate_netdecl(self, tokens):
         base_sig = self.__elaborate_signal_declaration(tokens)
 
@@ -1288,19 +1327,19 @@ class VerilogElaborator():
                 continue
 
             if type_ref.is_builtin():
-                raise ErrorMessage("Referencing field `%s` of signal `%s`, whose type `%s` is not a structure." % (field[0], chain, current_sig.data_type))
+                raise ErrorMessage("Referencing field `%s` of signal `%s`, whose type `%s` is neither a structure nor a union." % (field[0], chain, current_sig.data_type))
 
             if current_sig.data_type not in current_sig.namespace.types:
                 logging.info("Referencing field `%s` of signal `%s`, whose type `%s` has not been declared. Skipping checks.", field[0], chain, current_sig.data_type)
                 break
 
-            if not isinstance(current_sig.namespace.types[current_sig.data_type], Structure):
-                raise ErrorMessage("Referencing field `%s` of signal `%s`, whose type `%s` is not a structure." % (field[0], chain, current_sig.data_type))
+            if not isinstance(current_sig.namespace.types[current_sig.data_type], Structure) and not isinstance(current_sig.namespace.types[current_sig.data_type], Union):
+                raise ErrorMessage("Referencing field `%s` of signal `%s`, whose type `%s` is neither a structure nor a union." % (field[0], chain, current_sig.data_type))
 
             available_fields = current_sig.namespace.types[current_sig.data_type].fields
             if field[0] not in available_fields:
-                raise ErrorMessage("Referencing field `%s` of signal `%s`, whose type `%s` is a structure but doesn't contain a field with that name. Available fields are: %s." % (field[0], chain, current_sig.data_type, ", ".join(list(available_fields.keys()))))
-
+                raise ErrorMessage("Referencing field `%s` of signal `%s`, whose structure/union `%s` doesn't contain a field with that name. Available fields are: %s." % (field[0], chain, current_sig.data_type, ", ".join(list(available_fields.keys()))))
+            
             current_sig = available_fields[field[0]]
             chain += self.vf.format(field)
 
@@ -1940,6 +1979,11 @@ class VerilogElaborator():
             if item.getName() == "typedefDecl":
                 name = item.get("id")[0]
                 self.global_namespace.types[name] = self.__typedefdecl(item)
+                continue
+
+            if item.getName() == "unionDecl":
+                name = item.get("id")[0]
+                self.global_namespace.types[name] = self.__uniondecl(item)
                 continue
 
             if item.getName() == "packageDecl":
