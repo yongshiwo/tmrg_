@@ -115,7 +115,7 @@ def test_tmrg_error_package_item_notfound(tmrg, capfd):
 def test_tmrg_error_struct_field_not_existing(tmrg, capfd):
     assert tmrg([file_in_test_dir("systemverilog/structs_not_a_field.sv")])
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
-        "Referencing field `b` of signal `a`, whose type `a_t` is a structure but doesn't contain a field with that name. Available fields are: a."
+        "Referencing field `b` of signal `a`, whose structure/union `a_t` doesn't contain a field with that name. Available fields are: a."
     ])
 
 def test_tmrg_error_conflict_net_over_genvar(tmrg, capfd):
@@ -153,11 +153,11 @@ def test_tmrg_error_conflict_net_over_local_variable(tmrg, capfd):
 def test_tmrg_error_not_a_struct(tmrg, capfd):
     assert tmrg([file_in_test_dir("systemverilog/structs_not_a_struct_01.sv")])
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
-       "Referencing field `b` of signal `a`, whose type `a_t` is not a structure."
+       "Referencing field `b` of signal `a`, whose type `a_t` is neither a structure nor a union."
     ])
     assert tmrg([file_in_test_dir("systemverilog/structs_not_a_struct_02.sv")])
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
-       "Referencing field `b` of signal `a`, whose type `int` is not a structure."
+       "Referencing field `b` of signal `a`, whose type `int` is neither a structure nor a union."
     ])
 
 def test_tmrg_warning_unnamed_gates(tmrg, capfd):
