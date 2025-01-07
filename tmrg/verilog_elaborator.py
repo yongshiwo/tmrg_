@@ -1190,7 +1190,7 @@ class VerilogElaborator():
                 if res.size is None:
                     res.size = sig.voter_size()
                 elif not res.size.is_int or not sig.voter_size().is_int:
-                    logging.info("Skipping union size check for field %s: one of the fields of the union is not an integer", name)
+                    logging.info("Skipping union size check for union %s field %s: one of the fields of the union is not an integer", tokens.get("id")[0], name)
                 elif res.size != sig.voter_size():
                     raise ErrorMessage(
                         "Field %s (type: %s) of union %s has size %s. Expecting it to be %s." %
