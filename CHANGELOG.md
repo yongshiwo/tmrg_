@@ -61,6 +61,7 @@ A [template](#[template]) is available at the end with the different sections.
 - [Issue 148](https://gitlab.cern.ch/tmrg/tmrg/-/issues/148): Added support for comments among port declarations and instantiations
 - Added support for net lifetime specification
 - [Issue 150](https://gitlab.cern.ch/tmrg/tmrg/-/issues/150): Added support for namespace in function calls
+- Added support for unions
 
 ### Changed
 - Rely on `pyparsing` dependency
@@ -122,7 +123,7 @@ A [template](#[template]) is available at the end with the different sections.
 - defparam triplication takes into account both triplicate and do_not_touch
 - [Issue 138](https://gitlab.cern.ch/tmrg/tmrg/-/issues/138): support for task lifetime
 - [Issue 143](https://gitlab.cern.ch/tmrg/tmrg/-/issues/143): casting operators can be followed by other operations
-- [Issue 146](https://gitlab.cern.ch/tmrg/tmrg/-/issues/146): parser mistakenly matches last (not first) `//` for inline comments 
+- [Issue 146](https://gitlab.cern.ch/tmrg/tmrg/-/issues/146): parser mistakenly matches last (not first) `//` for inline comments
 - [Issue 147](https://gitlab.cern.ch/tmrg/tmrg/-/issues/147): timeunits must remain in place after triplication
 - [Issue 137](https://gitlab.cern.ch/tmrg/tmrg/-/issues/137): insert begin/end around triplicated single statements in generate blocks
 - [Issue 152](https://gitlab.cern.ch/tmrg/tmrg/-/issues/152): support task/function calls with empty parentheses

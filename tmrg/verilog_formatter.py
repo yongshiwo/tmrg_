@@ -885,6 +885,9 @@ class VerilogFormatter:
 
         return oStr
 
+    def _format_unionDecl(self, tokens, i=""):
+        return self._format_structDecl(tokens, i)
+
     def _format_integerDeclAssgn(self, tokens, i=""):
         oStr = ""
         for assigment in tokens[1]:
