@@ -160,6 +160,12 @@ def test_tmrg_error_not_a_struct(tmrg, capfd):
        "Referencing field `b` of signal `a`, whose type `int` is neither a structure nor a union."
     ])
 
+def test_tmrg_error_union_size(tmrg, capfd):
+    assert tmrg([file_in_test_dir("systemverilog/union_err.sv")])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
+        "Field mamma (type: mamma32_t) of union unione_t has size 16. Expecting it to be 32."
+    ])
+
 def test_tmrg_warning_unnamed_gates(tmrg, capfd):
     assert not tmrg([file_in_test_dir("systemverilog/unnamed_gates.sv")])
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
@@ -563,6 +569,7 @@ class TestTmrgOnSingleSystemVerilogFile():
             "systemverilog/task_automatic.sv",
             "systemverilog/priority_case.sv",
             "systemverilog/union.sv",
+            "systemverilog/union_macro.sv",
             "asicworld/systemverilog/return_value_function.sv",
         ]
     )

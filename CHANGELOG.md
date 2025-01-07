@@ -84,6 +84,7 @@ A [template](#[template]) is available at the end with the different sections.
 - [Issue 73](https://gitlab.cern.ch/tmrg/tmrg/-/issues/73): improved usability for formal fault injections by providing dut and tb name
 - [Issue 74](https://gitlab.cern.ch/tmrg/tmrg/-/issues/74): improved usability for formal fault injections by wrapping blocks of code in ifdef
 - [Issue 125](https://gitlab.cern.ch/tmrg/tmrg/-/issues/125): support for local variable declarations in begin/end blocks
+- skipped union size checks when one of the fields doesn't have an integer size
 
 ### Fixed
 - [Issue 6](https://gitlab.cern.ch/tmrg/tmrg/-/issues/6): Reg with initial value is not supported
@@ -127,6 +128,7 @@ A [template](#[template]) is available at the end with the different sections.
 - [Issue 147](https://gitlab.cern.ch/tmrg/tmrg/-/issues/147): timeunits must remain in place after triplication
 - [Issue 137](https://gitlab.cern.ch/tmrg/tmrg/-/issues/137): insert begin/end around triplicated single statements in generate blocks
 - [Issue 152](https://gitlab.cern.ch/tmrg/tmrg/-/issues/152): support task/function calls with empty parentheses
+- union field size checks formatting error
 
 ### Deprecated
 - [MR 179](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/179): psyco support
