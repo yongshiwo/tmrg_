@@ -1191,8 +1191,8 @@ class VerilogElaborator():
                     res.size = sig.voter_size()
                 elif res.size != sig.voter_size():
                     raise ErrorMessage(
-                        "Field %d (type: %s) of union %s has size %d. Expecting it to be %d." %
-                        (name, base_sig.full_type() + sig.unpacked, tokens.get("id")[0], sig.voter_size(), res.size)
+                        "Field %s (type: %s) of union %s has size %d. Expecting it to be %d." %
+                        (name, base_sig.full_type() + "".join(sig.unpacked), tokens.get("id")[0], sig.voter_size(), res.size)
                     )
 
         return res
