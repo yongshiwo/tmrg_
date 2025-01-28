@@ -1082,7 +1082,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         self.tmrg_translate     = Regex(r"//\s*tmrg\s+translate\s+off\s*\n(?P<content>[\s\S]*?)//\s*tmrg\s+translate\s+on\s*")
         self.tmrg_copy          = Regex(r"//\s*tmrg\s+copy\s+start\s*\n(?P<content>[\s\S]*?)//\s*tmrg\s+copy\s+stop\s*"      )
         self.tmrg_ignore        = Regex(r"//\s*tmrg\s+ignore\s+start\s*\n(?P<content>[\s\S]*?)//\s*tmrg\s+ignore\s+stop\s*"  )
-        self.pragma_include     = Regex(r"^\s*`include\s+(\"*)(?P<name>[^\n]+)\1")
+        self.pragma_include     = Regex(r"^\s*`include\s+(\"*)(?P<name>[^\n]+)\1", flags=re.MULTILINE)
         self.inline_comment     = Regex(r"(?<!//)(?P<preserve>[^ \t])[ \t]+?//(?P<comment>.+)")
         self.non_pragma_comment = Regex("//(?!(\\s*" + "\\b|\s*".join(["tmrg"] + self.pragmas + self.extra_pragmas) + "\\b)).*")
 
@@ -1126,7 +1126,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                 with open(fullname) as fin:
                     fcontent = fin.read()
 
-                text = self.preParsingTranstorm(fcontent)
+                text = fcontent
                 return text + "\n"
 
             logging.warning("File '%s' not found. Retaining include directive as it is" % (filename))
