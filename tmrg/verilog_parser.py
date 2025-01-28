@@ -1141,6 +1141,11 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         cStyleComment.setParseAction(remove_non_pragma_comment)
         self.pragma_include.setParseAction(include_function)
 
+        while True:
+            text_with_includes = self.pragma_include.transformString(text)
+            if text_with_includes == text:
+                break
+            text = text_with_includes
         text = self.tmrg_translate.transformString(text)
         text = self.tmrg_ignore.transformString(text)
         text = self.tmrg_copy.transformString(text)
@@ -1148,7 +1153,6 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         if not VerilogParser.comments:
             text = self.non_pragma_comment.transformString(text)
         text = cStyleComment.transformString(text)
-        text = self.pragma_include.transformString(text)
 
         self.tmrg_translate.setParseAction()
         self.tmrg_ignore.setParseAction   ()
