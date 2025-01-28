@@ -35,6 +35,10 @@ def test_tmrg_include2(tmrg, capfd):
     assert not tmrg([file_in_test_dir("verilog/include2.v"), "--include", "--inc-dir", file_in_test_dir("verilog")])
     assert_output_streams(capfd)
 
+def test_tmrg_include3(tmrg, capfd):
+    assert not tmrg([file_in_test_dir("verilog/include3.v"), "--include", "--inc-dir", file_in_test_dir("verilog")])
+    assert_output_streams(capfd)
+
 def test_tmrg_include_lib(tmrg, capfd):
     assert not tmrg([file_in_test_dir("verilog/libtest.v"), "--lib", file_in_test_dir("verilog/lib.v")])
     assert_output_streams(capfd)
