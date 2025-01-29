@@ -1082,7 +1082,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         self.tmrg_translate     = Regex(r"//\s*tmrg\s+translate\s+off\s*\n(?P<content>[\s\S]*?)//\s*tmrg\s+translate\s+on\s*")
         self.tmrg_copy          = Regex(r"//\s*tmrg\s+copy\s+start\s*\n(?P<content>[\s\S]*?)//\s*tmrg\s+copy\s+stop\s*"      )
         self.tmrg_ignore        = Regex(r"//\s*tmrg\s+ignore\s+start\s*\n(?P<content>[\s\S]*?)//\s*tmrg\s+ignore\s+stop\s*"  )
-        self.pragma_include     = Regex(r"^\s*`include\s+(\"*)(?P<name>[^\n]+)\1")
+        self.pragma_include     = Regex(r"\s*`include\s+(\"*)(?P<name>[^\n]+)\1", flags=re.MULTILINE)
         self.inline_comment     = Regex(r"(?<!//)(?P<preserve>[^ \t])[ \t]+?//(?P<comment>.+)")
         self.non_pragma_comment = Regex("//(?!(\\s*" + "\\b|\s*".join(["tmrg"] + self.pragmas + self.extra_pragmas) + "\\b)).*")
 
@@ -1126,7 +1126,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                 with open(fullname) as fin:
                     fcontent = fin.read()
 
-                text = self.preParsingTranstorm(fcontent)
+                text = fcontent
                 return text + "\n"
 
             logging.warning("File '%s' not found. Retaining include directive as it is" % (filename))
@@ -1141,6 +1141,11 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         cStyleComment.setParseAction(remove_non_pragma_comment)
         self.pragma_include.setParseAction(include_function)
 
+        while True:
+            text_with_includes = self.pragma_include.transformString(text)
+            if text_with_includes == text:
+                break
+            text = text_with_includes
         text = self.tmrg_translate.transformString(text)
         text = self.tmrg_ignore.transformString(text)
         text = self.tmrg_copy.transformString(text)
@@ -1148,7 +1153,6 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         if not VerilogParser.comments:
             text = self.non_pragma_comment.transformString(text)
         text = cStyleComment.transformString(text)
-        text = self.pragma_include.transformString(text)
 
         self.tmrg_translate.setParseAction()
         self.tmrg_ignore.setParseAction   ()
