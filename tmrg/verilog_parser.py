@@ -639,7 +639,8 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Suppress(self.semi) +
             Group( ZeroOrMore( tfDecl ) ).setResultsName("tfDecl") +
             Group( ZeroOrMore( self.stmt ) ).setResultsName("statements") +
-            "endtask"
+            "endtask" +
+            Optional(":" + Group(identifier).setResultsName("endtask_id"))
         ).setResultsName("task")
 
         self.structDecl = Group(

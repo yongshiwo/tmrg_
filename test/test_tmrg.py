@@ -580,6 +580,7 @@ class TestTmrgOnSingleSystemVerilogFile():
             "systemverilog/real_underscore.sv",
             "systemverilog/streaming.sv",
             "systemverilog/task_automatic.sv",
+            "systemverilog/task_endid.sv",
             "systemverilog/priority_case.sv",
             "systemverilog/union.sv",
             "systemverilog/union_macro.sv",
