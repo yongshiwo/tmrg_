@@ -593,7 +593,7 @@ class VerilogFormatter:
         for item in tokens.get("statements"):
             oStr += ("\n").join([i+"\t"+x for x in self.format(item).splitlines()])+"\n"
 
-        oStr += i + "endfunction\n\n"
+        oStr += i + "endfunction" + (" : " + tokens.get("endfunction_id")[0] if "endfunction_id" in tokens else "") + "\n\n"
         return oStr
 
     def _format_task(self, tokens, i=""):
