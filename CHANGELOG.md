@@ -62,6 +62,7 @@ A [template](#[template]) is available at the end with the different sections.
 - Added support for net lifetime specification
 - [Issue 150](https://gitlab.cern.ch/tmrg/tmrg/-/issues/150): Added support for namespace in function calls
 - Added support for unions
+- [MR 254](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/254): Added support for ID after endfunction and endtask
 
 ### Changed
 - Rely on `pyparsing` dependency
