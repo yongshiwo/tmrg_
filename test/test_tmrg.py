@@ -329,6 +329,7 @@ class TestTmrgOnSingleVerilogFileVsGolden():
             "verilog/fanin_dont_touch.v",
             "verilog/superlint.v",
             "verilog/synopsys_pragma.v",
+            "verilog/cadence_coverage_pragma.v",
             "verilog/tmrerr.v",
             "verilog/translate_outside.v",
         ]
