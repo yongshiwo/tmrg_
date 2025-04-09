@@ -142,7 +142,7 @@ class VerilogParser:
     data_nonint_types  = "string time real shortreal realtime event".split()
 
     as_is_buffers = []
-    pragmas = ["cadence", "synopsys", "lint_checking"] 
+    pragmas = ["cadence", "synopsys", "lint_checking", "pragma"]
     extra_pragmas = []
     comments = False
 
