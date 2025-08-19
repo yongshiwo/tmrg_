@@ -2019,9 +2019,10 @@ class VerilogElaborator():
 
                 # Copying other namespaces' types and params
                 # so that they can be referenced.
-                for pkg in self.global_namespace.packages:
-                    for p in self.global_namespace.packages[pkg].params:
-                        self.current_namespace.params[pkg + "::" + p] = self.global_namespace.packages[pkg].params[p]
+                # Commented as part of the patch for https://gitlab.cern.ch/picopix/design/picopix/-/issues/522
+                #for pkg in self.global_namespace.packages:
+                #    for p in self.global_namespace.packages[pkg].params:
+                #        self.current_namespace.params[pkg + "::" + p] = self.global_namespace.packages[pkg].params[p]
 
                 if "package_import" in moduleHdr:
                     self._elaborate_package_import(moduleHdr.get("package_import"))
