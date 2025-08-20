@@ -17,10 +17,13 @@ root = etree.Element("testsuites")
 ts = etree.SubElement(root, "testsuite", attrib={"name": "sv-tests"})
 for test in tests:
     tc = etree.SubElement(ts, "testcase", attrib={"name": test["TestName"]})
-    if test["Pass"] == "False":
-        etree.SubElement(
-            tc, "failure", attrib={"message": f"Exit code: {test['ExitCode']}"}
-        )
+    if test["unsynthesizable"] == 1:
+        etree.SubElement(tc, "failure", attrib={"message": "Exit code: 0"})
+    else:
+        if test["Pass"] == "False":
+            etree.SubElement(
+                tc, "failure", attrib={"message": f"Exit code: {test['ExitCode']}"}
+            )
 
 with open(args.xml_report, "w", encoding="utf-8") as outfile:
     outfile.write(etree.tostring(root, encoding="unicode"))
