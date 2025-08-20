@@ -570,7 +570,7 @@ class GlobalNamespace(Namespace):
     def get():
         if GlobalNamespace.__self:
             return GlobalNamespace.__self
-        
+
         return GlobalNamespace()
 
 class Package(Namespace):
@@ -717,7 +717,7 @@ class FunctionOrTask:
         self.arguments = []
         self.inputs = []
         self.outputs = []
-    
+
     def add_port(self, name, direction):
         self.arguments.append(name)
 
@@ -1341,7 +1341,7 @@ class VerilogElaborator():
             available_fields = current_sig.namespace.types[current_sig.data_type].fields
             if field[0] not in available_fields:
                 raise ErrorMessage("Referencing field `%s` of signal `%s`, whose structure/union `%s` doesn't contain a field with that name. Available fields are: %s." % (field[0], chain, current_sig.data_type, ", ".join(list(available_fields.keys()))))
-            
+
             current_sig = available_fields[field[0]]
             chain += self.vf.format(field)
 
@@ -1376,7 +1376,7 @@ class VerilogElaborator():
 
         if "else_stmt" in tokens:
             self._elaborate(tokens.get("else_stmt"))
-    
+
     def _elaborate_generate_case_statement(self, tokens):
         for case_item in tokens.get("case_items"):
             self._elaborate(case_item.get("case_item_body")[0])
@@ -1611,7 +1611,7 @@ class VerilogElaborator():
         if len(words) < 2 or words[0].lower() != "tmrg":
             logging.debug("Comment is not tmrg directive: %s" % words)
             return tokens
-        
+
         logging.debug("Found a tmrg directive: %s" % tokens[0])
 
         directive = words[1].lower()
@@ -1670,7 +1670,7 @@ class VerilogElaborator():
         def directive_fanout_cell(directive, arguments):
             logging.debug("Setting %s's fanout cell to: %s" % (self.current_namespace.full_name(), arguments[0]))
             self.current_namespace.constraints["fanout_cell"] = arguments[0]
-        
+
         def directive_as_is_index(directive, arguments):
             pass
 
@@ -2019,9 +2019,11 @@ class VerilogElaborator():
 
                 # Copying other namespaces' types and params
                 # so that they can be referenced.
-                for pkg in self.global_namespace.packages:
-                    for p in self.global_namespace.packages[pkg].params:
-                        self.current_namespace.params[pkg + "::" + p] = self.global_namespace.packages[pkg].params[p]
+                if not is_lib:
+                    # Skip global namespace deep copy for libraries (performance issue)
+                    for pkg in self.global_namespace.packages:
+                        for p in self.global_namespace.packages[pkg].params:
+                            self.current_namespace.params[pkg + "::" + p] = self.global_namespace.packages[pkg].params[p]
 
                 if "package_import" in moduleHdr:
                     self._elaborate_package_import(moduleHdr.get("package_import"))
