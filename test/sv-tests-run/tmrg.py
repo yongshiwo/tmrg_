@@ -27,3 +27,9 @@ class tmrg(BaseRunner):
 
     def get_version_cmd(self):
         return [self.executable, "--version"]
+
+    def get_mode(self, params):
+        unsynthesizable = int(params['unsynthesizable'])
+        if unsynthesizable:
+            return None
+        return super().get_mode(params)
