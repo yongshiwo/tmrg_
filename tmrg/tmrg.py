@@ -943,7 +943,7 @@ class TMR(VerilogElaborator):
                             next_new_names.append(chain[i][0] + ext + "." + new_name_value)
                     else:
                         next_new_names.append(chain[i][0] + "." + new_name_value)
-                
+
                 new_names = next_new_names
 
             new_defparam = tokens.deepcopy()
@@ -2123,14 +2123,14 @@ class TMR(VerilogElaborator):
                 shutil.copyfile(tmp_out_file, fcopy)
 
             if os.path.exists(out_file):
-                if filecmp.cmp(out_file, tmp_out_file):
-                    logging.info("File '%s' exists. Its content is up to date." % out_file)
-                    logging.debug("Removing temporary file %s." % tmp_out_file)
-                    os.remove(tmp_out_file)
+                if self.config.getboolean("tmrg", "overwrite_files"):
+                    logging.debug("Overwriting %s by %s" % (out_file, tmp_out_file))
+                    os.rename(tmp_out_file, out_file)
                 else:
-                    if self.config.getboolean("tmrg", "overwrite_files"):
-                        logging.debug("Overwriting %s by %s" % (out_file, tmp_out_file))
-                        os.rename(tmp_out_file, out_file)
+                    if filecmp.cmp(out_file, tmp_out_file):
+                        logging.info("File '%s' exists. Its content is up to date." % out_file)
+                        logging.debug("Removing temporary file %s." % tmp_out_file)
+                        os.remove(tmp_out_file)
                     else:
                         logging.warning("File '%s' exists. Saving output to '%s'" % (out_file, tmp_out_file))
             else:
