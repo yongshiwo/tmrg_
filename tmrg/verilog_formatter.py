@@ -59,12 +59,13 @@ class VerilogFormatter:
             if "standard_type" in typed:
                 spec.append(self.format(typed.get("standard_type")[0]))
 
-                if "modifiers" in typed:
-                    spec.append(self.format(typed.get("modifiers")))
             elif "custom_type" in typed:
                 spec.append(self.format("".join(typed.get("custom_type"))))
 
             key = "typed"
+
+        if "modifiers" in tokens.get(key):
+            spec.append(tokens.get(key).get("modifiers"))
 
         for r in tokens.get(key).get("packed_ranges"):
             spec.append(self.format(r))
@@ -74,7 +75,6 @@ class VerilogFormatter:
             spec += " "
 
         _identifiers = tokens.get(key).get("identifiers")
-
         oStr = []
         for port in _identifiers:
             name = port.get("name")[0]

@@ -332,6 +332,7 @@ class TestTmrgOnSingleVerilogFileVsGolden():
             "verilog/cadence_coverage_pragma.v",
             "verilog/tmrerr.v",
             "verilog/translate_outside.v",
+            "verilog/signed_io.v",
         ]
     )
 
