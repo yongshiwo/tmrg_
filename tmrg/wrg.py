@@ -83,7 +83,7 @@ class TBG(TMR):
                         oStr += "  // voter for %s\n" % (ioName)
                         for ext in self.EXT:
                             oStr += "  wire %s %s%s;\n" % ("".join(str(i) for i in io.packed), ioName, ext)
-                        oStr += "  wire %stmrErr;\n" % (ioName)
+                        oStr += "  wire %sTmrError;\n" % (ioName)
 
                         _len = self.global_namespace.modules[module].io[ioName].voter_size()
                         width = ""
@@ -95,14 +95,14 @@ class TBG(TMR):
                         oStr += "    .inB(%sB),\n" % (ioName)
                         oStr += "    .inC(%sC),\n" % (ioName)
                         oStr += "    .out(%s),\n" % (ioName)
-                        oStr += "    .tmrErr(%stmrErr)\n" % (ioName)
+                        oStr += "    .tmrErr(%sTmrError)\n" % (ioName)
                         oStr += "  );\n"
 
                     else:
                         logging.warning("Unsupported IO type: %s" % io.direction)
 
             # dut tmr instantiation
-            oStr += "  %sTMR%s DUT (\n" % (module, parameters)
+            oStr += "  %sTMR%s dut (\n" % (module, parameters)
             sep = "    "
             for ioName in sorted(self.global_namespace.modules[module].io):
                 if self.global_namespace.modules[module].nets[ioName].triplicate:
@@ -116,7 +116,7 @@ class TBG(TMR):
             oStr += "`else\n"
 
             # dut instantiation
-            oStr += "  %s%s DUT (\n" % (module, parameters)
+            oStr += "  %s%s dut (\n" % (module, parameters)
             sep = "    "
 
             for ioName in sorted(self.global_namespace.modules[module].io):
@@ -129,9 +129,9 @@ class TBG(TMR):
             oStr += """`ifdef NETLIST
   initial
 `ifdef TMR
-    $sdf_annotate("%sTMR.sdf", DUT, ,"sdf.log");
+    $sdf_annotate("%sTMR.sdf", dut, ,"sdf.log");
 `else
-    $sdf_annotate("%s.sdf", DUT, ,"sdf.log");
+    $sdf_annotate("%s.sdf", dut, ,"sdf.log");
 `endif
 `endif
 """ % (module, module)
@@ -141,7 +141,7 @@ class TBG(TMR):
 `ifdef VCD
   initial begin
      $dumpfile("%s.vcd");
-     $dumpvars(0, DUT);
+     $dumpvars(0, dut);
   end
 `endif
 """ % (module)
