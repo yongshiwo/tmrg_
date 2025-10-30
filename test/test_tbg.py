@@ -44,12 +44,12 @@ def test_tbg_stats(tbg, capfd):
     assert_output_streams(capfd, expect_stdout_empty=False, expect_in_stdout=["Total number of files parsed:", "Total number of lines parsed"])
 
 def test_tbg_dut_name(tbg, capfd):
-    assert not tbg([file_in_test_dir("verilog/tmrerr.v"), "--dut-name=dut"])
-    assert_output_streams(capfd, expect_stdout_empty=False, expect_in_stdout=["test dut (","testTMR dut ("])
+    assert not tbg([file_in_test_dir("verilog/tmrerr.v"), "--dut-name=DUT"])
+    assert_output_streams(capfd, expect_stdout_empty=False, expect_in_stdout=["test DUT (","testTMR DUT ("])
 
 def test_tbg_dut_name_default(tbg, capfd):
     assert not tbg([file_in_test_dir("verilog/tmrerr.v")])
-    assert_output_streams(capfd, expect_stdout_empty=False, expect_in_stdout=["test DUT (","testTMR DUT ("])
+    assert_output_streams(capfd, expect_stdout_empty=False, expect_in_stdout=["test dut (","testTMR dut ("])
 
 def test_tbg_tb_name(tbg, capfd):
     assert not tbg([file_in_test_dir("verilog/tmrerr.v"), "--tb-name=tb"])
