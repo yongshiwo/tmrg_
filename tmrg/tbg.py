@@ -108,8 +108,8 @@ class TBG(TMR):
                     oStr += "  // voter for %s\n" % (ioName)
                     for ext in self.EXT:
                         oStr += "  wire %s %s%s %s;\n" % (packed_ranges_str, ioName, ext, unpacked_ranges_str)
-                    oStr += "  wire %stmrErr;\n" % (ioName)
-                    tmrerrors.append("%stmrErr" % (ioName))
+                    oStr += "  wire %sTmrError;\n" % (ioName)
+                    tmrerrors.append("%sTmrError" % (ioName))
 
                     width = ""
                     _len = self.global_namespace.modules[module].io[ioName].voter_size()
@@ -137,7 +137,7 @@ class TBG(TMR):
                             oStr += indent+"  .inB(%sB[%s]),\n" % (ioName, varname)
                             oStr += indent+"  .inC(%sC[%s]),\n" % (ioName, varname)
                             oStr += indent+"  .out(%s [%s]),\n" % (ioName, varname)
-                            oStr += indent+"  .tmrErr(%stmrErr)\n" % (ioName)
+                            oStr += indent+"  .tmrErr(%sTmrError)\n" % (ioName)
                             oStr += indent+");\n"
                     else:
                         oStr += indent+"%s %s%s (\n" % (voterCell, width, ioName+"Voter")
@@ -145,7 +145,7 @@ class TBG(TMR):
                         oStr += indent+"  .inB(%sB),\n" % (ioName)
                         oStr += indent+"  .inC(%sC),\n" % (ioName)
                         oStr += indent+"  .out(%s),\n" % (ioName)
-                        oStr += indent+"  .tmrErr(%stmrErr)\n" % (ioName)
+                        oStr += indent+"  .tmrErr(%sTmrError)\n" % (ioName)
                         oStr += indent+");\n"
 
                     for i in range(len(io.unpacked)):
@@ -192,7 +192,7 @@ class TBG(TMR):
             oStr += "`ifdef SDF\n"
             oStr += "`ifndef FRMSVA\n"
             oStr += "  initial\n"
-            oStr += "    $sdf_annotate(\"r2g.sdf\", DUT, ,\"sdf.log\");\n"
+            oStr += "    $sdf_annotate(\"r2g.sdf\", %s, ,\"sdf.log\");\n" % (self.options.dutName)
             oStr += "`endif\n"
             oStr += "`endif\n"
             oStr += "\n// - - - - - - - - - - - - Single Event Effect section - - - - - - - - - - - -\n"
@@ -326,7 +326,7 @@ def main():
                       action="store", default="",  help="Specify top module name")
     parser.add_option("",   "--tb-name",           dest="tbName", default="",
                       help="Testbench name. If not provided the the name will be <module>_test")
-    parser.add_option("",   "--dut-name",          dest="dutName", default="DUT", help="DUT name in the testbench")
+    parser.add_option("",   "--dut-name",          dest="dutName", default="dut", help="DUT name in the testbench")
 
 
     logFormatter = logging.Formatter('[%(levelname)-7s] %(message)s')
