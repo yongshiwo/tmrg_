@@ -87,7 +87,7 @@ A [template](#[template]) is available at the end with the different sections.
 - [Issue 74](https://gitlab.cern.ch/tmrg/tmrg/-/issues/74): improved usability for formal fault injections by wrapping blocks of code in ifdef
 - [Issue 125](https://gitlab.cern.ch/tmrg/tmrg/-/issues/125): support for local variable declarations in begin/end blocks
 - skipped union size checks when one of the fields doesn't have an integer size
-- changed naming conventions used by WRG (`DUT` is now `dut`, `tmrErr` is now `tmrError`)
+- [MR 259](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/259): changed naming conventions used by wrg and tbg (`DUT` is now `dut`, `tmrErr` is now `tmrError`)
 
 ### Fixed
 - [Issue 6](https://gitlab.cern.ch/tmrg/tmrg/-/issues/6): Reg with initial value is not supported
@@ -133,6 +133,7 @@ A [template](#[template]) is available at the end with the different sections.
 - [Issue 152](https://gitlab.cern.ch/tmrg/tmrg/-/issues/152): support task/function calls with empty parentheses
 - union field size checks formatting error
 - [Issue 153](https://gitlab.cern.ch/tmrg/tmrg/-/issues/153): Parser struggles with multiple include files
+- [MR 259](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/259): fixed an SDF annotation bug in tbg when a non-standard DUT name was used
 
 ### Deprecated
 - [MR 179](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/179): psyco support
