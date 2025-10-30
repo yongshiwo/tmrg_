@@ -42,7 +42,7 @@ class TBG(TMR):
             oStr += "`ifdef TMR\n"+self.loadVoterDefinition(voterName=voterName)+"`endif\n\n"
             oStr += "module %sWrapper;\n" % module
 
-            oStr += "\n// - - - - - - - - - - - - - - Parameters section  - - - - - - - - - - - - - - \n"
+            oStr += "\n// - - - - - - - - - - - - - - Parameters section  - - - - - - - - - - - - - -\n"
 
             parameters = ""
             psep = "\n    "
@@ -58,7 +58,7 @@ class TBG(TMR):
             if len(parameters):
                 parameters = "\n`ifndef NETLIST\n  #("+parameters+"\n  )\n`endif\n "
 
-            oStr += "\n// - - - - - - - - - - - - - - Input/Output section  - - - - - - - - - - - - - \n"
+            oStr += "\n// - - - - - - - - - - - - - - Input/Output section  - - - - - - - - - - - - -\n"
 
             for ioName in sorted(self.global_namespace.modules[module].io):
                 io = self.global_namespace.modules[module].io[ioName]
@@ -125,7 +125,7 @@ class TBG(TMR):
             oStr += "\n  );\n"
             oStr += "`endif\n"
 
-            oStr += "\n// - - - - - - - - - - - - Timing annotation section - - - - - - - - - - - - - \n"
+            oStr += "\n// - - - - - - - - - - - - Timing annotation section - - - - - - - - - - - - -\n"
             oStr += """`ifdef NETLIST
   initial
 `ifdef TMR
@@ -136,7 +136,7 @@ class TBG(TMR):
 `endif
 """ % (module, module)
 
-            oStr += "\n// - - - - - - - - - - - - - - - VDD section - - - - - - - - - - - - - - - - - \n"
+            oStr += "\n// - - - - - - - - - - - - - - - VCD section - - - - - - - - - - - - - - - - -\n"
             oStr += """
 `ifdef VCD
   initial begin
