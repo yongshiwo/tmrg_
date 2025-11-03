@@ -108,8 +108,8 @@ class TBG(TMR):
                     oStr += "  // voter for %s\n" % (ioName)
                     for ext in self.EXT:
                         oStr += "  wire %s %s%s %s;\n" % (packed_ranges_str, ioName, ext, unpacked_ranges_str)
-                    oStr += "  wire %stmrErr;\n" % (ioName)
-                    tmrerrors.append("%stmrErr" % (ioName))
+                    oStr += "  wire %sTmrError;\n" % (ioName)
+                    tmrerrors.append("%sTmrError" % (ioName))
 
                     width = ""
                     _len = self.global_namespace.modules[module].io[ioName].voter_size()
@@ -137,7 +137,7 @@ class TBG(TMR):
                             oStr += indent+"  .inB(%sB[%s]),\n" % (ioName, varname)
                             oStr += indent+"  .inC(%sC[%s]),\n" % (ioName, varname)
                             oStr += indent+"  .out(%s [%s]),\n" % (ioName, varname)
-                            oStr += indent+"  .tmrErr(%stmrErr)\n" % (ioName)
+                            oStr += indent+"  .tmrErr(%sTmrError)\n" % (ioName)
                             oStr += indent+");\n"
                     else:
                         oStr += indent+"%s %s%s (\n" % (voterCell, width, ioName+"Voter")
@@ -145,7 +145,7 @@ class TBG(TMR):
                         oStr += indent+"  .inB(%sB),\n" % (ioName)
                         oStr += indent+"  .inC(%sC),\n" % (ioName)
                         oStr += indent+"  .out(%s),\n" % (ioName)
-                        oStr += indent+"  .tmrErr(%stmrErr)\n" % (ioName)
+                        oStr += indent+"  .tmrErr(%sTmrError)\n" % (ioName)
                         oStr += indent+");\n"
 
                     for i in range(len(io.unpacked)):
@@ -192,49 +192,58 @@ class TBG(TMR):
             oStr += "`ifdef SDF\n"
             oStr += "`ifndef FRMSVA\n"
             oStr += "  initial\n"
-            oStr += "    $sdf_annotate(\"r2g.sdf\", DUT, ,\"sdf.log\");\n"
+            oStr += "    $sdf_annotate(\"r2g.sdf\", %s, ,\"sdf.log\");\n" % self.options.dutName
+            oStr += "`endif\n"
+            oStr += "`endif\n"
+            oStr += "\n// - - - - - - - - - - - - - - - VCD section - - - - - - - - - - - - - - - - -\n"
+            oStr += "`ifdef VCD\n"
+            oStr += "`ifndef FRMSVA\n"
+            oStr += "  initial begin\n"
+            oStr += "     $dumpfile(\"%s.vcd\");\n" % module
+            oStr += "     $dumpvars(0, %s);\n" % self.options.dutName
+            oStr += "  end\n"
             oStr += "`endif\n"
             oStr += "`endif\n"
             oStr += "\n// - - - - - - - - - - - - Single Event Effect section - - - - - - - - - - - -\n"
             oStr += "`ifdef SEE\n"
             oStr += "`ifndef FRMSVA\n"
-            oStr += "  reg     SEEEnable=0;          // enables SEE generator\n"
-            oStr += "  reg     SEEActive=0;          // high during any SEE event\n"
-            oStr += "  integer SEEnextTime=0;        // time until the next SEE event\n"
-            oStr += "  integer SEEduration=0;        // duration of the next SEE event\n"
-            oStr += "  integer SEEwireId=0;          // wire to be affected by the next SEE event\n"
-            oStr += "  integer SEEmaxWireId=0;       // number of wires in the design which can be affected by SEE event\n"
-            oStr += "  integer SEEmaxUpaseTime=1000; // 1 ns  (change if you are using different timescale)\n"
-            oStr += "  integer SEEDel=100_000;       // 100 ns (change if you are using different timescale)\n"
-            oStr += "  integer SEECounter=0;         // number of simulated SEE events\n"
+            oStr += "  reg     see_enable=0;             // enables SEE generator\n"
+            oStr += "  reg     see_active=0;             // high during any SEE event\n"
+            oStr += "  integer see_next_time=0;          // time until the next SEE event\n"
+            oStr += "  integer see_duration=0;           // duration of the next SEE event\n"
+            oStr += "  integer see_wire_id=0;            // wire to be affected by the next SEE event\n"
+            oStr += "  integer see_max_wire_id=0;        // number of wires in the design which can be affected by SEE event\n"
+            oStr += "  integer see_max_upset_time=1000;  // 1 ns  (change if you are using different timescale)\n"
+            oStr += "  integer see_delay=100_000;        // 100 ns (change if you are using different timescale)\n"
+            oStr += "  integer see_counter=0;            // number of simulated SEE events\n"
             oStr += "\n"
             oStr += "  `include \"see.v\"\n"
             oStr += "\n"
-            oStr += "  // get number of wires which can be affected by see\n"
+            oStr += "  // get number of wires which can be affected by SEE\n"
             oStr += "  initial\n"
-            oStr += "    see_max_net (SEEmaxWireId);\n"
+            oStr += "    see_max_net (see_max_wire_id);\n"
             oStr += "\n"
             oStr += "\n"
             oStr += "  always\n"
             oStr += "    begin\n"
-            oStr += "      if (SEEEnable)\n"
+            oStr += "      if (see_enable)\n"
             oStr += "        begin\n"
             oStr += "          // randomize time, duration, and wire of the next SEE\n"
-            oStr += "          SEEnextTime = #(SEEDel/2) {$random} % SEEDel;\n"
-            oStr += "          SEEduration = {$random} % (SEEmaxUpaseTime-1) + 1;  // SEE time is from 1 - MAX_UPSET_TIME ns\n"
-            oStr += "          SEEwireId   = {$random} % SEEmaxWireId;\n"
+            oStr += "          see_next_time = #(see_delay/2) {$urandom()} % see_delay;\n"
+            oStr += "          see_duration = {$urandom()} % (see_max_upset_time-1) + 1;  // SEE time is from 1 - see_max_upset_time ns\n"
+            oStr += "          see_wire_id   = {$urandom()} % see_max_wire_id;\n"
             oStr += "\n"
             oStr += "          // wait for SEE\n"
-            oStr += "          #(SEEnextTime);\n"
+            oStr += "          #(see_next_time);\n"
             oStr += "\n"
             oStr += "          // SEE happens here! Toggle the selected wire.\n"
-            oStr += "          SEECounter=SEECounter+1;\n"
-            oStr += "          SEEActive=1;\n"
-            oStr += "          see_force_net(SEEwireId);\n"
-            oStr += "          see_display_net(SEEwireId); // probably you want to comment this line ?\n"
-            oStr += "          #(SEEduration);\n"
-            oStr += "          see_release_net(SEEwireId);\n"
-            oStr += "          SEEActive=0;\n"
+            oStr += "          see_counter=see_counter+1;\n"
+            oStr += "          see_active=1;\n"
+            oStr += "          see_force_net(see_wire_id);\n"
+            oStr += "          see_display_net(see_wire_id); // probably you want to comment this line ?\n"
+            oStr += "          #(see_duration);\n"
+            oStr += "          see_release_net(see_wire_id);\n"
+            oStr += "          see_active=0;\n"
             oStr += "        end\n"
             oStr += "      else\n"
             oStr += "        #10;\n"
@@ -266,7 +275,7 @@ class TBG(TMR):
                 oStr += "      #10_000\n"+resetsRelease
             oStr += "`ifdef SEE\n"
             oStr += "      // enable SEE after 1ms\n"
-            oStr += "      #1000_000 SEEEnable=1;\n"
+            oStr += "      #1000_000 see_enable=1;\n"
             oStr += "      $display(\"Enabling SEE generation\");\n"
             oStr += "`endif\n"
             oStr += "      // finish simulation after 1ms\n"
@@ -280,14 +289,15 @@ class TBG(TMR):
                         return int(1e6/float(re.search(r'\d+', clock).group()))
                     except:
                         return 1e5
-                oStr += "  localparam %s_PERIOD = %d;\n" % (clock.upper(), guessClkFreq(clock))
+                param_name = "".join(x.capitalize() for x in clock.split("_")) + "Period"
+                oStr += "  localparam %s = %d;\n" % (param_name, guessClkFreq(clock))
                 oStr += "  initial\n"
                 oStr += "    begin\n"
                 oStr += "      #1000;\n"
                 oStr += "      forever\n"
                 oStr += "        begin\n"
                 oStr += "          %s = !%s;\n" % (clock, clock)
-                oStr += "          #(%s_PERIOD/2);\n" % (clock.upper())
+                oStr += "          #(%s/2);\n" % (param_name)
                 oStr += "        end\n"
                 oStr += "    end\n"
 
@@ -326,7 +336,7 @@ def main():
                       action="store", default="",  help="Specify top module name")
     parser.add_option("",   "--tb-name",           dest="tbName", default="",
                       help="Testbench name. If not provided the the name will be <module>_test")
-    parser.add_option("",   "--dut-name",          dest="dutName", default="DUT", help="DUT name in the testbench")
+    parser.add_option("",   "--dut-name",          dest="dutName", default="dut", help="DUT name in the testbench")
 
 
     logFormatter = logging.Formatter('[%(levelname)-7s] %(message)s')
