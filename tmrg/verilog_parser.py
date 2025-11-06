@@ -250,16 +250,23 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         regReference  = Group( Optional(attributes) + Optional(Group(identifier).setResultsName("namespace") + Suppress("::")) + Group(identifier).setResultsName("name") + Group(ZeroOrMore(self.range | self.size | self.field)).setResultsName("range_or_field") ).setResultsName("reg_reference")
 
         # Concatenations
+        # Replication pattern inside assignment patterns: expr{concat} e.g., N{1'b1}
+        # Must be defined before concat elements to match correctly
+        concat_replication = Forward()
+
         concat = Optional("'") + Group(
             Suppress("{") +
             Group(delimitedList(
                 Group(
                     Optional(Group(identifier).setResultsName("field_name") + ":") +
-                    Group(self.expr).setResultsName("expr@field_value")
+                    Group(concat_replication | self.expr).setResultsName("expr@field_value")
                 )
             )).setResultsName("elements") +
             Suppress("}")
         ).setResultsName("concat")
+
+        # Define replication after concat so concat can be used
+        concat_replication << Group((number | identifier) + concat).setResultsName("concat_replication")
 
         multiConcat = Group("{" + self.expr + concat + "}").setName("multiConcat")
 

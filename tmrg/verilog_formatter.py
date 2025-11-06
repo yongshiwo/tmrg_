@@ -432,6 +432,11 @@ class VerilogFormatter:
 
         return "{" + ", ".join(elements) + "}"
 
+    def _format_concat_replication(self, tokens, i=""):
+        count = self.format(tokens[0])
+        concat_part = self.format(tokens[1])
+        return count + concat_part
+
     def _format_caseItem(self, tokens, i=""):
         expr = self.format(tokens[0])
         stm = self.format(tokens[1], i+"\t")
