@@ -945,6 +945,17 @@ class VerilogFormatter:
             oStr += i+"\t"+self.format(stmt, i=i+"\t")
         return oStr
 
+    def _format_foreachstmt(self, tokens, i=""):
+        array_ref = self.format(tokens[1])
+        stmt = tokens.get("stmt")[0]
+
+        oStr = "foreach (%s)\n" % array_ref
+        if stmt.getName().startswith("beginend"):
+            oStr += i+self.format(stmt, i)
+        else:
+            oStr += i+"\t"+self.format(stmt, i=i+"\t")
+        return oStr
+
     def _format_driveStrength(self, tokens, i=""):
         oStr = ""
         for t in tokens:

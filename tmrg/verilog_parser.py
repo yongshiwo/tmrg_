@@ -179,6 +179,7 @@ class VerilogParser:
         repeat     = Keyword("repeat")
         while_     = Keyword("while")
         for_       = Keyword("for")
+        foreach_   = Keyword("foreach")
         case       = oneOf( "case casez casex" )
         endcase    = Keyword("endcase")
         wait       = Keyword("wait")
@@ -200,7 +201,7 @@ class VerilogParser:
         unsupported_log95  = MatchFirst(map(Keyword, "ifnone".split()))
         unsupported_log21  = MatchFirst(map(Keyword, "incdir pulsestyle_ondetect cell pulsestyle_onevent config instance endconfig liblist showcancelled library use noshowcancelled".split()))
         unsupported_svlog  = MatchFirst(map(Keyword, """
-accept_on export ref alias extends restrict extern final s_always first_match s_eventually assert foreach s_nexttime assume forkjoin s_until before globals_until_with bind iff sequence bins ignore_bins binsof illegal_bins implies solve break import inside chandle checker interface class intersect super clocking join_any sync_accept_on join_none sync_reject_on constraint let tagged context local this throughout cover timeprecision covergroup matches timeunit coverpoint modport type cross new dist nexttime union do null unique endchecker package unique0 endclass packed until endclocking priority until_with endgroup program untypted endinterface property var endpackage protected virtual endprogram pure void endproperty rand wait_order endsequence randc enum randcase wildcard eventually randsequence with expect reject_on within
+accept_on export ref alias extends restrict extern final s_always first_match s_eventually assert s_nexttime assume forkjoin s_until before globals_until_with bind iff sequence bins ignore_bins binsof illegal_bins implies solve break import inside chandle checker interface class intersect super clocking join_any sync_accept_on join_none sync_reject_on constraint let tagged context local this throughout cover timeprecision covergroup matches timeunit coverpoint modport type cross new dist nexttime union do null unique endchecker package unique0 endclass packed until endclocking priority until_with endgroup program untypted endinterface property var endpackage protected virtual endprogram pure void endproperty rand wait_order endsequence randc enum randcase wildcard eventually randsequence with expect reject_on within
         """.split()))
 
         non_type = MatchFirst(map(Keyword, "return force".split()))
@@ -560,6 +561,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Group( repeat + "(" + self.expr + ")" + self.stmt ) |\
             Group( while_ + "(" + self.expr + ")" + self.stmt ) |\
             Group( for_ + Suppress("(") + Group( (self.assignment + Suppress(self.semi)) | self.standardTypeNetDeclWAssign | self.customTypeNetDeclWAssign).setResultsName("for1") + Group( self.expr ).setResultsName("expr@for2") + Suppress(self.semi) + Group(self.assignment | self.incr_decr).setResultsName("for3") + Suppress(")") + Group(self.stmt).setResultsName("stmt") ).setResultsName("forstmt") |\
+            Group( foreach_ + Suppress("(") + regReference + Suppress(")") + Group(self.stmt).setResultsName("stmt") ).setResultsName("foreachstmt") |\
             Group( self.incr_decr + self.semi ) |\
             Group( fork + ZeroOrMore( self.stmt ) + join ) |\
             Group( fork + ":" + identifier + ZeroOrMore( blockDecl ) + ZeroOrMore( self.stmt ) + end ) |\

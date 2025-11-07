@@ -65,6 +65,7 @@ A [template](#[template]) is available at the end with the different sections.
 - [MR 254](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/254): Added support for ID after endfunction and endtask
 - [Issue 158](https://gitlab.cern.ch/tmrg/tmrg/-/issues/158): Signed declaration is dropped during triplication"
 - [Issue 161](https://gitlab.cern.ch/tmrg/tmrg/-/issues/161): Added support for SystemVerilog unpacked array initialization with replication patterns
+- [Issue 162](https://gitlab.cern.ch/tmrg/tmrg/-/issues/162): Added support for SystemVerilog `foreach` loop construct
 
 ### Changed
 - Rely on `pyparsing` dependency
