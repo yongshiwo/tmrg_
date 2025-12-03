@@ -66,6 +66,7 @@ A [template](#[template]) is available at the end with the different sections.
 - [Issue 158](https://gitlab.cern.ch/tmrg/tmrg/-/issues/158): Signed declaration is dropped during triplication"
 - [Issue 161](https://gitlab.cern.ch/tmrg/tmrg/-/issues/161): Added support for SystemVerilog unpacked array initialization with replication patterns
 - [Issue 162](https://gitlab.cern.ch/tmrg/tmrg/-/issues/162): Added support for SystemVerilog `foreach` loop construct
+- [Issue 164](https://gitlab.cern.ch/tmrg/tmrg/-/issues/164): Added support for FSM coverage pragmas w/ and w/o enum
 
 ### Changed
 - Rely on `pyparsing` dependency
