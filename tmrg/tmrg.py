@@ -265,7 +265,45 @@ class TMR(VerilogElaborator):
 
             return new_tokens
 
+        # is this cadence pragma for FSM coverage?
+        # len 5 is for logic/reg state
+        # len 7 is for enum state
+        if len(words) in [5,7] and words[0].lower() == "pragma" and words[1].lower() == "state_vector" and words[3].lower() == "next_state_vector":
+            if len(words) == 7 and words[5].lower() == "enum":
+                has_enum = True
+            else:
+                has_enum = False
+            new_ids_0 = []
+            new_ids_1 = []
+
+            if words[2] not in self.current_namespace.nets and words[4] not in self.current_namespace.nets:
+                if words[2] not in self.current_namespace.nets:
+                    logging.warning("Cadence coverage directive `%s` references net `%s`, which doesn't exist. Leaving it as it is." % (tokens[0], words[2]))
+                if words[4] not in self.current_namespace.nets:
+                    logging.warning("Cadence coverage directive `%s` references net `%s`, which doesn't exist. Leaving it as it is." % (tokens[0], words[4]))
+                new_ids_0.append(words[2])
+                new_ids_1.append(words[4])
+
+            if not self.current_namespace.nets[words[2]].triplicate and not self.current_namespace.nets[words[4]].triplicate:
+                new_ids_0.append(words[2])
+                new_ids_1.append(words[4])
+            else:
+                for i in self.EXT:
+                    new_ids_0.append(words[2]+ i)
+                    new_ids_1.append(words[4]+ i)
+
+            new_tokens = ParseResults([], name="container")
+            for i, id0 in enumerate(new_ids_0):
+                cpy = tokens.deepcopy()
+                if has_enum:
+                    cpy["content"] = " " + " ".join([words[0], words[1], id0, words[3], new_ids_1[i], words[5], words[6]])
+                else:
+                    cpy["content"] = " " + " ".join([words[0], words[1], id0, words[3], new_ids_1[i]])
+                cpy[0] = "// " + cpy["content"]
+                new_tokens.append(cpy)
+            return new_tokens
         return tokens
+
 
     def __triplicate_functiondecl(self, tokens):
         # Function declarations won't be triplicated
