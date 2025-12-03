@@ -330,6 +330,7 @@ class TestTmrgOnSingleVerilogFileVsGolden():
             "verilog/superlint.v",
             "verilog/synopsys_pragma.v",
             "verilog/cadence_coverage_pragma.v",
+            "verilog/cadence_coverage_pragma_fsm.v",
             "verilog/tmrerr.v",
             "verilog/translate_outside.v",
             "verilog/signed_io.v",
@@ -647,6 +648,7 @@ class TestTmrgOnSingleSystemVerilogFileOnlyVerible():
 class TestTmrgOnSingleSystemverilogFileVsGolden():
     @pytest.mark.parametrize(
         'verilog_file', [
+            "systemverilog/cadence_coverage_pragma_fsm_enum.sv",
             "systemverilog/tmrerr.sv",
             "systemverilog/tmrerr1.sv",
             "systemverilog/package_import_width.sv",
