@@ -265,9 +265,18 @@ class TMR(VerilogElaborator):
 
             return new_tokens
 
-        # is this cadence pragma for FSM coverage?
-        # len 5 is for logic/reg state
-        # len 7 is for enum state
+        # Handle cadence pragmas for FSM coverage in this block of code
+        # The pragmas can be in the form (part in square brackets is optional)
+        #
+        # // pragma state_vector my_state next_state_vector my_next_state [enum my_enum]
+        #
+        # TMRG will produce the same if `my_state` is not triplicated
+        #
+        # TMRG will produce the following code if `my_state` is triplicated
+        #
+        # // pragma state_vector my_stateA next_state_vector my_next_stateA [enum my_enum]
+        # // pragma state_vector my_stateB next_state_vector my_next_stateB [enum my_enum]
+        # // pragma state_vector my_stateC next_state_vector my_next_stateC [enum my_enum]
         if len(words) in [5,7] and words[0].lower() == "pragma" and words[1].lower() == "state_vector" and words[3].lower() == "next_state_vector":
             if len(words) == 7 and words[5].lower() == "enum":
                 has_enum = True
