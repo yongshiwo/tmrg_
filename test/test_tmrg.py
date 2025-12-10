@@ -318,6 +318,52 @@ def test_tmrg_assignment_mistake(tmrg, capfd):
         "Detected voted assignment `bruttoVoted` doesn't have a net reference on the right hand side: `brutto&cancane`",
     ])
 
+
+def test_tmrg_pragma_warning_verilog(tmrg, capfd):
+    """This test runs with an illegal coverage pragma where
+    - one of the two states is triplicated and the other is not
+    - one of the two states does not exist
+    """
+    verilog_file = "verilog/cadence_coverage_pragma_fsm_err.v"
+    syntax_check(file_in_test_dir(verilog_file), cmds=["iverilog"])
+    assert not tmrg([file_in_test_dir(verilog_file),"--no-header","--no-common-definitions"])
+    basename = os.path.basename(verilog_file)
+    tmr_file = basename.replace(".v", "TMR.v")
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
+        "Cadence coverage directive `// pragma state_vector state next_state_vector state_next_notmr` references nets `state` and `state_next_notmr`, with incosistent triplication strategy. Skipping it.",
+        "Cadence coverage directive `// pragma state_vector state_notmr next_state_vector state_next` references nets `state_notmr` and `state_next`, with incosistent triplication strategy. Skipping it.",
+        "Cadence coverage directive `// pragma state_vector foo next_state_vector state_next` references net `foo`, which doesn't exist. Skipping it.",
+        "Cadence coverage directive `// pragma state_vector state_notmr next_state_vector bar` references net `bar`, which doesn't exist. Skipping it.",
+    ])
+    assert os.path.isfile(tmr_file)
+    syntax_check(tmr_file, cmds=["iverilog"],common=True)
+    golden_file = file_in_test_dir(verilog_file.replace("verilog/","verilog/golden/").replace("_err.v","TMR.v"))
+    assert os.path.isfile(golden_file)
+    equal_check(golden_file,tmr_file)
+
+def test_tmrg_pragma_warning_systemverilog(tmrg, capfd):
+    """This test runs with an illegal coverage pragma where
+    - one of the two states is triplicated and the other is not
+    - one of the two states does not exist
+    """
+    verilog_file = "systemverilog/cadence_coverage_pragma_fsm_enum_err.sv"
+    syntax_check(file_in_test_dir(verilog_file), cmds=["iverilog -g2012","verible-verilog-syntax"])
+    assert not tmrg([file_in_test_dir(verilog_file),"--no-header","--no-common-definitions"])
+    basename = os.path.basename(verilog_file)
+    tmr_file = basename.replace(".sv", "TMR.sv")
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
+        "Cadence coverage directive `// pragma state_vector state next_state_vector state_next_notmr enum state_e` references nets `state` and `state_next_notmr`, with incosistent triplication strategy. Skipping it.",
+        "Cadence coverage directive `// pragma state_vector state_notmr next_state_vector state_next enum state_e` references nets `state_notmr` and `state_next`, with incosistent triplication strategy. Skipping it.",
+        "Cadence coverage directive `// pragma state_vector foo next_state_vector state_next enum state_e` references net `foo`, which doesn't exist. Skipping it.",
+        "Cadence coverage directive `// pragma state_vector state_notmr next_state_vector bar enum state_e` references net `bar`, which doesn't exist. Skipping it.",
+    ])
+    assert os.path.isfile(tmr_file)
+    syntax_check(tmr_file, cmds=["iverilog -g2012","verible-verilog-syntax"])
+    golden_file = file_in_test_dir(verilog_file.replace("systemverilog/","systemverilog/golden/").replace("_err.sv","TMR.sv"))
+    assert os.path.isfile(golden_file)
+    equal_check(golden_file,tmr_file)
+
+
 class TestTmrgOnSingleVerilogFileVsGolden():
     @pytest.mark.parametrize(
         'verilog_file', [
@@ -348,6 +394,7 @@ class TestTmrgOnSingleVerilogFileVsGolden():
         golden_file = file_in_test_dir(verilog_file.replace("verilog/","verilog/golden/").replace(".v","TMR.v"))
         assert os.path.isfile(golden_file)
         equal_check(golden_file,tmr_file)
+
 
 class TestTmrgOnSingleVerilogFile():
     @pytest.mark.parametrize(
