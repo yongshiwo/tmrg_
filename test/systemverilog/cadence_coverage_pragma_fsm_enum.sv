@@ -46,4 +46,9 @@ module test(input clock_i,
     else  state_notmr <= state_next_notmr;
   end
 
+  // --
+  // pragmas not to be propagated
+  // --
+  // pragmafoo state_vector state_notmr next_state_vector state_next_notmr enum state_e
+  // state_vector state_notmr next_state_vector state_next_notmr enum state_e
 endmodule
