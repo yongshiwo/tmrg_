@@ -265,7 +265,61 @@ class TMR(VerilogElaborator):
 
             return new_tokens
 
+        # Handle cadence pragmas for FSM coverage in this block of code
+        # The pragmas can be in the form (part in square brackets is optional)
+        #
+        # // pragma state_vector my_state next_state_vector my_next_state [enum my_enum]
+        #
+        # TMRG will produce the same if `my_state` is not triplicated
+        #
+        # TMRG will produce the following code if `my_state` is triplicated
+        #
+        # // pragma state_vector my_stateA next_state_vector my_next_stateA [enum my_enum]
+        # // pragma state_vector my_stateB next_state_vector my_next_stateB [enum my_enum]
+        # // pragma state_vector my_stateC next_state_vector my_next_stateC [enum my_enum]
+        if len(words) in [5,7] and words[0].lower() == "pragma" and words[1].lower() == "state_vector" and words[3].lower() == "next_state_vector":
+            if len(words) == 7 and words[5].lower() == "enum":
+                has_enum = True
+            else:
+                has_enum = False
+            new_ids_0 = []
+            new_ids_1 = []
+
+            if words[2] not in self.current_namespace.nets or words[4] not in self.current_namespace.nets:
+                if words[2] not in self.current_namespace.nets:
+                    logging.warning("Cadence coverage directive `%s` references net `%s`, which doesn't exist. Skipping it." % (tokens[0], words[2]))
+                if words[4] not in self.current_namespace.nets:
+                    logging.warning("Cadence coverage directive `%s` references net `%s`, which doesn't exist. Skipping it." % (tokens[0], words[4]))
+                new_tokens = ParseResults([], name="container")
+                new_tokens.append("")
+                return new_tokens
+
+            if not self.current_namespace.nets[words[2]].triplicate and not self.current_namespace.nets[words[4]].triplicate:
+                new_ids_0.append(words[2])
+                new_ids_1.append(words[4])
+            else:
+                if self.current_namespace.nets[words[2]].triplicate and self.current_namespace.nets[words[4]].triplicate:
+                    for i in self.EXT:
+                        new_ids_0.append(words[2]+ i)
+                        new_ids_1.append(words[4]+ i)
+                else:
+                    logging.warning("Cadence coverage directive `%s` references nets `%s` and `%s`, with incosistent triplication strategy. Skipping it." % (tokens[0], words[2], words[4]))
+                    new_tokens = ParseResults([], name="container")
+                    new_tokens.append("")
+                    return new_tokens
+
+            new_tokens = ParseResults([], name="container")
+            for i, id0 in enumerate(new_ids_0):
+                cpy = tokens.deepcopy()
+                if has_enum:
+                    cpy["content"] = " " + " ".join([words[0], words[1], id0, words[3], new_ids_1[i], words[5], words[6]])
+                else:
+                    cpy["content"] = " " + " ".join([words[0], words[1], id0, words[3], new_ids_1[i]])
+                cpy[0] = "// " + cpy["content"]
+                new_tokens.append(cpy)
+            return new_tokens
         return tokens
+
 
     def __triplicate_functiondecl(self, tokens):
         # Function declarations won't be triplicated
