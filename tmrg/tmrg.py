@@ -285,21 +285,28 @@ class TMR(VerilogElaborator):
             new_ids_0 = []
             new_ids_1 = []
 
-            if words[2] not in self.current_namespace.nets and words[4] not in self.current_namespace.nets:
+            if words[2] not in self.current_namespace.nets or words[4] not in self.current_namespace.nets:
                 if words[2] not in self.current_namespace.nets:
-                    logging.warning("Cadence coverage directive `%s` references net `%s`, which doesn't exist. Leaving it as it is." % (tokens[0], words[2]))
+                    logging.warning("Cadence coverage directive `%s` references net `%s`, which doesn't exist. Skipping it." % (tokens[0], words[2]))
                 if words[4] not in self.current_namespace.nets:
-                    logging.warning("Cadence coverage directive `%s` references net `%s`, which doesn't exist. Leaving it as it is." % (tokens[0], words[4]))
-                new_ids_0.append(words[2])
-                new_ids_1.append(words[4])
+                    logging.warning("Cadence coverage directive `%s` references net `%s`, which doesn't exist. Skipping it." % (tokens[0], words[4]))
+                new_tokens = ParseResults([], name="container")
+                new_tokens.append("")
+                return new_tokens
 
             if not self.current_namespace.nets[words[2]].triplicate and not self.current_namespace.nets[words[4]].triplicate:
                 new_ids_0.append(words[2])
                 new_ids_1.append(words[4])
             else:
-                for i in self.EXT:
-                    new_ids_0.append(words[2]+ i)
-                    new_ids_1.append(words[4]+ i)
+                if self.current_namespace.nets[words[2]].triplicate and self.current_namespace.nets[words[4]].triplicate:
+                    for i in self.EXT:
+                        new_ids_0.append(words[2]+ i)
+                        new_ids_1.append(words[4]+ i)
+                else:
+                    logging.warning("Cadence coverage directive `%s` references nets `%s` and `%s`, with incosistent triplication strategy. Skipping it." % (tokens[0], words[2], words[4]))
+                    new_tokens = ParseResults([], name="container")
+                    new_tokens.append("")
+                    return new_tokens
 
             new_tokens = ParseResults([], name="container")
             for i, id0 in enumerate(new_ids_0):
