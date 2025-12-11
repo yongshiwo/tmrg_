@@ -7,6 +7,8 @@ stages:
 
 .regression_template: &regression
   stage: test
+  tags:
+    - k8s-cvmfs
   script:
     - source test/create_venv.sh
     - source venv/bin/activate
@@ -44,8 +46,10 @@ sv_tests_python3:
 
 
 pylint:
-  image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_ubuntu20
   stage: lint
+  tags:
+    - k8s-cvmfs
+  image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_ubuntu20
   script:
     - source test/create_venv.sh
     - source venv/bin/activate
@@ -53,6 +57,8 @@ pylint:
 
 doc_build_not_master:
    stage: doc_build
+  tags:
+    - k8s-cvmfs
    image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_doc
    script:
         - cd doc
@@ -63,6 +69,8 @@ doc_build_not_master:
 
 doc_build_master:
    stage: doc_build
+  tags:
+    - k8s-cvmfs
    image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_doc
    dependencies:
     - sv_tests_python3
