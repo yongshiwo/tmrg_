@@ -7,6 +7,8 @@ stages:
 
 .regression_template: &regression
   stage: test
+  tags:
+    - k8s-cvmfs
   script:
     - source test/create_venv.sh
     - source venv/bin/activate
@@ -44,44 +46,50 @@ sv_tests_python3:
 
 
 pylint:
-  image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_ubuntu20
   stage: lint
+  tags:
+    - k8s-cvmfs
+  image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_ubuntu20
   script:
     - source test/create_venv.sh
     - source venv/bin/activate
     - pylint -E tmrg test
 
 doc_build_not_master:
-   stage: doc_build
-   image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_doc
-   script:
-        - cd doc
-        - make latexpdf
-        - make html
-   except:
-        - master
+  stage: doc_build
+  tags:
+    - k8s-cvmfs
+  image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_doc
+  script:
+    - cd doc
+    - make latexpdf
+    - make html
+  except:
+    - master
 
 doc_build_master:
-   stage: doc_build
-   image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_doc
-   dependencies:
+  stage: doc_build
+  tags:
+    - k8s-cvmfs
+  image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_doc
+  dependencies:
     - sv_tests_python3
-   script:
-        - cd doc
-        - make latexpdf
-        - make html
-        - mv build/html/ ../public
-        - mv build/latex/tmrg.pdf ../public
-        - cd ../
-        - ./tmrg/release.py
-        - mv tmrg.tgz public/
-        - mv test/sv-tests/out/report public/sv-test-report
-   artifacts:
-     paths:
-       - public
-     expire_in: 1 hour
-   only:
-     - master
+  script:
+    - cd doc
+    - make latexpdf
+    - make html
+    - mv build/html/ ../public
+    - mv build/latex/tmrg.pdf ../public
+    - cd ../
+    - ./tmrg/release.py
+    - mv tmrg.tgz public/
+    - mv test/sv-tests/out/report public/sv-test-report
+  artifacts:
+    paths:
+      - public
+    expire_in: 1 hour
+  only:
+    - master
 
 deployment:
   stage: doc_deploy
@@ -102,7 +110,7 @@ release:
   when: manual
   allow_failure: true
   tags:
-    - docker
+    - k8s-cvmfs
   only:
     - tags
   except:

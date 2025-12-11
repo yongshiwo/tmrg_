@@ -137,6 +137,7 @@ A [template](#[template]) is available at the end with the different sections.
 - union field size checks formatting error
 - [Issue 153](https://gitlab.cern.ch/tmrg/tmrg/-/issues/153): Parser struggles with multiple include files
 - [MR 259](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/259): fixed an SDF annotation bug in tbg when a non-standard DUT name was used
+- [Issue 165](https://gitlab.cern.ch/tmrg/tmrg/-/issues/165): CI, gitlab-runner tag is now specified in the valid range
 
 ### Deprecated
 - [MR 179](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/179): psyco support
