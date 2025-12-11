@@ -102,7 +102,7 @@ release:
   when: manual
   allow_failure: true
   tags:
-    - docker
+    - k8s-cvmfs
   only:
     - tags
   except:
