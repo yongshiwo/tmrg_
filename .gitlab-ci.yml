@@ -56,40 +56,40 @@ pylint:
     - pylint -E tmrg test
 
 doc_build_not_master:
-   stage: doc_build
+  stage: doc_build
   tags:
     - k8s-cvmfs
-   image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_doc
-   script:
-        - cd doc
-        - make latexpdf
-        - make html
-   except:
-        - master
+  image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_doc
+  script:
+    - cd doc
+    - make latexpdf
+    - make html
+  except:
+    - master
 
 doc_build_master:
-   stage: doc_build
+  stage: doc_build
   tags:
     - k8s-cvmfs
-   image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_doc
-   dependencies:
+  image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_doc
+  dependencies:
     - sv_tests_python3
-   script:
-        - cd doc
-        - make latexpdf
-        - make html
-        - mv build/html/ ../public
-        - mv build/latex/tmrg.pdf ../public
-        - cd ../
-        - ./tmrg/release.py
-        - mv tmrg.tgz public/
-        - mv test/sv-tests/out/report public/sv-test-report
-   artifacts:
-     paths:
-       - public
-     expire_in: 1 hour
-   only:
-     - master
+  script:
+    - cd doc
+    - make latexpdf
+    - make html
+    - mv build/html/ ../public
+    - mv build/latex/tmrg.pdf ../public
+    - cd ../
+    - ./tmrg/release.py
+    - mv tmrg.tgz public/
+    - mv test/sv-tests/out/report public/sv-test-report
+  artifacts:
+    paths:
+      - public
+    expire_in: 1 hour
+  only:
+    - master
 
 deployment:
   stage: doc_deploy
