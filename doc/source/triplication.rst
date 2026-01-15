@@ -194,16 +194,16 @@ majorityVoter and fanout modules
 ################################
 
 Until now, ``majorityVoter`` and ``fanout`` modules were used without explicitly
-saying what they are. An example implementation of voter can be found in the file ``common/voter.v``:
+saying what they are. An example implementation of voter can be found in the file ``tmrg/common/voter.v``:
 
-.. literalinclude:: ../../common/voter.v
+.. literalinclude:: ../../tmrg/common/voter.v
    :language: verilog
    :linenos:
 
 
-While an example implementation of fanout can be found in the file ``common/fanout.v``:
+While an example implementation of fanout can be found in the file ``tmrg/common/fanout.v``:
 
-.. literalinclude:: ../../common/fanout.v
+.. literalinclude:: ../../tmrg/common/fanout.v
    :language: verilog
    :linenos:
 

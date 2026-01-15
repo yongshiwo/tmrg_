@@ -46,6 +46,8 @@ try:
 except:
 	from functools32 import lru_cache
 
+from .toolset import findConfigFile
+
 def custom_deepcopy(self):
     @lru_cache(1024)
     def naiveCopy(tokens):
@@ -835,19 +837,18 @@ class VerilogElaborator():
         self.scriptDir = os.path.abspath(os.path.dirname(__file__))
         logging.debug("Script path : %s" % self.scriptDir)
 
-        # master clonfig file
-        masterCnfg = os.path.join(self.scriptDir, "../etc/%s.cfg" % cnfgName)
-        if os.path.exists(masterCnfg):
-            logging.debug("Loading master config file from %s" % masterCnfg)
+        # master config file
+        try:
+            masterCnfg = findConfigFile("%s.cfg" % cnfgName)
+            logging.debug("Loading config file from %s" % masterCnfg)
             self.config.read(masterCnfg)
             if self.options.generateBugReport:
                 fcopy = os.path.join(self.options.bugReportDir, "master.cfg")
-                logging.debug("Coping master config file from '%s' to '%s'" % (masterCnfg, fcopy))
+                logging.debug("Copying master config file from '%s' to '%s'" % (masterCnfg, fcopy))
                 shutil.copyfile(masterCnfg, fcopy)
-
-        else:
-            logging.warning("Master config file does not exists at '%s'" % masterCnfg)
-
+        except FileNotFoundError as e:
+            logging.warning("Master config file does not exists:\n '%s'" % str(e))
+        
         # user config file
         userCnfg = os.path.expanduser('~/.%s.cfg' % cnfgName)
         if os.path.exists(userCnfg):

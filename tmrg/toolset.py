@@ -68,3 +68,33 @@ def makeSureDirExists(path):
         os.makedirs(path)
     except FileExistsError as exception:
         pass
+
+def findConfigFile(cnfgName):
+    # 1. System location (e.g., /etc/tmrg.cfg)
+    systemCfg = "/etc/%s" % cnfgName
+    if os.path.exists(systemCfg):
+        return systemCfg
+
+    # 2. When installed in editable mode (i.e., pip install -e)
+    scriptDir = os.path.abspath(os.path.dirname(__file__))
+    editableCfg = os.path.join(scriptDir, "etc/%s" % cnfgName)
+    if os.path.exists(editableCfg):
+        return editableCfg
+
+    # 3. Package data (requires at least Python 3.6; full support in Python 3.12+)
+    import sys
+    if sys.version_info >= (3, 6):
+        if sys.version_info >= (3, 12):
+            import importlib.resources as res
+        else:
+            # # For Python < 3.12, use importlib-resources backport (at least version 5.0)
+            import importlib_resources as res
+        resourceCfg = res.files("tmrg.etc").joinpath(cnfgName)
+        if resourceCfg.is_file():
+            return str(resourceCfg)
+    else:
+        # Python version too old to support data files via namespace packages
+        resourceCfg = None
+    
+    raise FileNotFoundError(
+         "Could not find '%s' in any known location: '%s' , '%s' nor in the package resources ('%s')." % (cnfgName, systemCfg, editableCfg, resourceCfg) )
