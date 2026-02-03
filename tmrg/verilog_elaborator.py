@@ -131,7 +131,10 @@ class LinearExpression:
                 ast.USub: op.neg}
 
         def eval_(node):
-            if isinstance(node, ast.Num): # <number>
+            # <number>: Python 3.8+: ast.Constant, older: ast.Num
+            if hasattr(ast, "Constant") and isinstance(node, ast.Constant):
+                return node.value
+            elif hasattr(ast, "Num") and isinstance(node, ast.Num):
                 return node.n
             elif isinstance(node, ast.BinOp): # <left> <operator> <right>
                 return operators[type(node.op)](eval_(node.left), eval_(node.right))
