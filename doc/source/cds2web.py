@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 import Image
 import sys
 img=Image.open(sys.argv[1])
