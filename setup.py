@@ -37,6 +37,9 @@ setuptools.setup(
                 'pygments',
                 'jinja2',
                 'pytablewriter',
+                'black',
+                'isort',
+                'flynt',
                ],
         'speed': ['cpyparsing']
     },
