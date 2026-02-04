@@ -12,9 +12,7 @@ RUN DEBIAN_FRONTEND="noninteractive" cd iverilog &&\
                                       make -j8 &&\
                                       make install
 
-RUN DEBIAN_FRONTEND="noninteractive" cd /usr/local/bin &&\
-                                      ln -s /usr/bin/python3 python &&\
-                                      pip3 install --upgrade pip
+RUN DEBIAN_FRONTEND="noninteractive" pip3 install --upgrade pip
 
 RUN DEBIAN_FRONTEND="noninteractive" pip3 --no-cache-dir install python-gitlab
 

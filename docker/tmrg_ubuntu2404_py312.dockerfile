@@ -12,9 +12,6 @@ RUN DEBIAN_FRONTEND="noninteractive" cd iverilog &&\
                                       make -j8 &&\
                                       make install
 
-RUN DEBIAN_FRONTEND="noninteractive" cd /usr/local/bin &&\
-                                      ln -s /usr/bin/python3 python
-
 RUN DEBIAN_FRONTEND="noninteractive" mkdir -p /root/.config/pip && \
                                       echo "[global]" > /root/.config/pip/pip.conf && \
                                       echo "break-system-packages = true" >> /root/.config/pip/pip.conf

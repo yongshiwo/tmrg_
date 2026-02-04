@@ -23,6 +23,9 @@ echo "=== Ubuntu 22.04 / Python 3.10 ==="
 echo "=== Ubuntu 24.04 / Python 3.12 ==="
 ./update_ubuntu2404_py312.sh
 
+echo "=== Arch Linux / Python 3.14 ==="
+./update_archlinux_py314.sh
+
 echo "=== Cleanup ==="
 rm -rf verible verible-v0.0-4019-gc2540abe-linux-static-x86_64.tar.gz
 
