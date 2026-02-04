@@ -90,8 +90,8 @@ max-bool-expr = 5
 max-public-methods = 30
 
 [tool.pylint.typecheck]
-# Modules to ignore for import errors (dynamic imports)
-ignored-modules = ["pyparsing", "cPyparsing"]
+# Modules to ignore for import errors (dynamic imports, optional dependencies)
+ignored-modules = ["pyparsing", "cPyparsing", "pyosys"]
 
 [tool.pylint.similarities]
 # Ignore imports when computing similarities

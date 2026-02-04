@@ -29,10 +29,7 @@ import sys
 import time
 import traceback
 
-try:
-    import ConfigParser as cp
-except:
-    import configparser as cp
+import configparser as cp
 
 from .prettytable import PrettyTable
 from .verilog_formatter import VerilogFormatter
@@ -43,10 +40,7 @@ try:
 except:
     from pyparsing import Literal, ParseException, ParseResults
 
-try:
-	from functools import lru_cache
-except:
-	from functools32 import lru_cache
+from functools import lru_cache
 
 from .toolset import findConfigFile
 
