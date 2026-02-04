@@ -58,7 +58,7 @@ def mul(l):
 
     r = 1
     for i in l:
-        r *= l
+        r *= i
 
     return r
 
@@ -107,8 +107,8 @@ class CmdConstrainParser:
     def parse(self, s):
         try:
             return self.directiveItem.parseString(s)
-        except Exception:
-            raise ErrorMessage(f"Error during parsing command line provided constrains ({s})")
+        except Exception as exc:
+            raise ErrorMessage(f"Error during parsing command line provided constrains ({s})") from exc
 
 
 class VoterOrFanout:
@@ -279,9 +279,9 @@ class TMR(VerilogElaborator):
                         new_identifiers.append(original + i)
 
             new_tokens = ParseResults([], name="container")
-            for id in new_identifiers:
+            for ident in new_identifiers:
                 cpy = tokens.deepcopy()
-                cpy["content"] = " " + " ".join([words[0], words[1], id])
+                cpy["content"] = " " + " ".join([words[0], words[1], ident])
                 cpy[0] = "// " + cpy["content"]
 
                 new_tokens.append(cpy)
@@ -396,7 +396,7 @@ class TMR(VerilogElaborator):
                     if isinstance(tokens[j], ParseResults):
                         tmrToks = self.__triplicate(tokens[j], i + "    ")
                         if isinstance(tmrToks, list):
-                            for idx, otokens in enumerate(tmrToks):
+                            for _idx, otokens in enumerate(tmrToks):
                                 newTokens.append(otokens)
                                 if debug:
                                     print(i, "_(4 out)_>", str(otokens)[:100])
@@ -858,7 +858,7 @@ class TMR(VerilogElaborator):
                 if isinstance(port[3][0], str):
                     continue
 
-                dir = self.global_namespace.modules[identifier].io[dname].direction
+                port_dir = self.global_namespace.modules[identifier].io[dname].direction
                 ids = self.getLeftRightHandSide(port[3])
                 # Iterate over signals on the right hand side
                 for sname in ids["right"]:
@@ -868,12 +868,12 @@ class TMR(VerilogElaborator):
                         continue
 
                     stmr = self.current_namespace.nets[sname].triplicate
-                    logging.debug(f"      {dname} ({dir}) -> {sname} (tmr:{stmr!s})")
+                    logging.debug(f"      {dname} ({port_dir}) -> {sname} (tmr:{stmr!s})")
 
                     # Instance is triplicated but the signal is not.
                     if itmr and not stmr:
                         # If port is input, must fanout the non-triplicated signal to the triplicated port
-                        if dir == "input":
+                        if port_dir == "input":
                             self._addFanout(sname, addWires="output")
 
                         # If port is input, must vote the triplicated port to the non-triplicated signal
@@ -1140,15 +1140,15 @@ class TMR(VerilogElaborator):
         moduleName = header[1]
 
         # generate slice
-        slice = tokens.deepcopy()
-        slice[1][1] = str(moduleName) + "_slice"
+        slice_module = tokens.deepcopy()
+        slice_module[1][1] = str(moduleName) + "_slice"
         wrapperWires = []
         portsToAdd = []
         portsToAddVoted = []
 
         if len(self.voting_nets):
             newModuleItems = ParseResults([], name=tokens[2].getName())
-            for moduleItem in slice[2]:
+            for moduleItem in slice_module[2]:
                 ids = self.getLeftRightHandSide(moduleItem)
                 vote = False
                 voteNet = ""
@@ -1217,12 +1217,12 @@ class TMR(VerilogElaborator):
                     wrapperWires.extend(add_to_wrapperWires)
                     newModuleItems.extend(add_to_newModuleItems)
 
-            slice[2] = newModuleItems
-            if (len(portsToAdd) or len(portsToAddVoted)) and "ports" not in slice[1]:
-                slice[1]["ports"] = []
+            slice_module[2] = newModuleItems
+            if (len(portsToAdd) or len(portsToAddVoted)) and "ports" not in slice_module[1]:
+                slice_module[1]["ports"] = []
 
             for port in portsToAdd + portsToAddVoted:
-                slice[1]["ports"].append(self.vp.port.parseString(port)[0])
+                slice_module[1]["ports"].append(self.vp.port.parseString(port)[0])
 
         # generate wrapper
         wrapper = tokens.deepcopy()
@@ -1268,8 +1268,8 @@ class TMR(VerilogElaborator):
                         if "typed" in port
                         else port.get("untyped").get("identifiers")
                     )
-                    for id in ids:
-                        portName = id.get("name")[0]
+                    for ident in ids:
+                        portName = ident.get("name")[0]
                         portList.append(portName)
 
                         if not portName in self.current_namespace.nets:
@@ -1312,7 +1312,7 @@ class TMR(VerilogElaborator):
 
         for ext in self.EXT:
             instName = wrapper[1][1] + ext
-            modName = slice[1][1]
+            modName = slice_module[1][1]
             portStr = ""
             sep = ""
             for port in portList + portsToAdd:
@@ -1325,7 +1325,7 @@ class TMR(VerilogElaborator):
         wrapper[1][1] = str(moduleName) + "TMR"
         wrapper[2] = newModuleItems
 
-        result.append(slice)
+        result.append(slice_module)
         result.append(wrapper)
         return result
 
@@ -1961,7 +1961,6 @@ class TMR(VerilogElaborator):
         for l in traceback.format_exception(exc_type, exc_value, exc_traceback):
             for ll in l.split("\n"):
                 logging.error(ll)
-        logging.error(ll)
 
     def __getLenStr(self, toks):
         rangeLen = "1"
@@ -2676,12 +2675,11 @@ def main():
     except ErrorMessage as e:
         for line in str(e).split("\n"):
             logging.error(line)
-        exc_type, exc_value, exc_traceback = sys.exc_info()
+        exc_type, _exc_value, exc_traceback = sys.exc_info()
         logging.debug("The exception was raised from:")
         for l in traceback.format_tb(exc_traceback):
             for ll in l.split("\n"):
                 logging.debug(ll)
-        logging.debug(ll)
         rootLogger.handlers = []
         exit_code = 1
 

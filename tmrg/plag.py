@@ -69,15 +69,14 @@ class PLA(VerilogElaborator):
             if not os.path.isfile(self.options.exlude):
                 logging.warning("File does not exists. Constrains will not be applied.")
             else:
-                f = open(self.options.exlude, "r")
-                toExlude = []
-                for l in f.readlines():
-                    if len(l.strip()) == 0:
-                        continue
-                    if l[0] == "#":
-                        continue
-                    toExlude.append(l.rstrip())
-                f.close()
+                with open(self.options.exlude, "r", encoding="utf-8") as f:
+                    toExlude = []
+                    for l in f.readlines():
+                        if len(l.strip()) == 0:
+                            continue
+                        if l[0] == "#":
+                            continue
+                        toExlude.append(l.rstrip())
                 logging.info(f"Found {len(toExlude)} excluding rules")
 
                 def exclude(nets, rules):
@@ -123,9 +122,8 @@ class PLA(VerilogElaborator):
 
         fname = self.options.ofile
         logging.info(f"SEE file is stored to '{fname}'")
-        f = open(fname, "w")
-        f.write(body)
-        f.close()
+        with open(fname, "w", encoding="utf-8") as f:
+            f.write(body)
 
 
 def main():
