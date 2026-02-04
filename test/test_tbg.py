@@ -123,10 +123,10 @@ class TestTbgOnSingleVerilogFile:
         assert result == False
         out, err = capfd.readouterr()
         tb_file = basefile.replace(".v", "_tb.v")
-        assert bool(err) == False, "stderr_lenght:%d stdout_lenght:%d" % (len(err), len(out)) + err
+        assert bool(err) == False, f"stderr_lenght:{len(err)} stdout_lenght:{len(out)}" + err
         with open(tb_file, "w") as fout:
             fout.write(out)
-        syntax_check(basefile, cmds=["iverilog %s" % tb_file])
+        syntax_check(basefile, cmds=[f"iverilog {tb_file}"])
 
 
 class TestTbgOnSingleSystemVerilogFile:
@@ -142,7 +142,7 @@ class TestTbgOnSingleSystemVerilogFile:
         x = tbg([file_in_test_dir(verilog_file)])
         out, err = capfd.readouterr()
         tb_file = file_in_test_dir(verilog_file).replace(".sv", "_tb.sv")
-        assert bool(err) == False, "stderr_lenght:%d stdout_lenght:%d" % (len(err), len(out)) + err
+        assert bool(err) == False, f"stderr_lenght:{len(err)} stdout_lenght:{len(out)}" + err
         with open(tb_file, "w") as fout:
             fout.write(out)
-        syntax_check(basefile, cmds=["iverilog -g2012 %s" % tb_file])
+        syntax_check(basefile, cmds=[f"iverilog -g2012 {tb_file}"])

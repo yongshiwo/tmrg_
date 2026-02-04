@@ -59,18 +59,18 @@ def test_tmrg_configuration(tmrg, capfd):
         core_name = "m%03d" % (j)
 
         # tmrg test with configuration file
-        verilog_cnffile_name = "%s_file.v" % core_name
+        verilog_cnffile_name = f"{core_name}_file.v"
         verilog_cnffile_tmr_name = verilog_cnffile_name.replace(".v", "TMR.v")
-        confi_file_name = "%s_file.cnf" % core_name
+        confi_file_name = f"{core_name}_file.cnf"
         with open(verilog_cnffile_name, "w") as verilog_file:
             verilog_file.write(verilog_source % {"tmrg_constraints": ""})
         with open(confi_file_name, "w") as config_file:
             config_file.write(configuration["config_file"] + "\n")
-        assert not tmrg(["--no-header", verilog_cnffile_name, "--config=%s" % confi_file_name])
+        assert not tmrg(["--no-header", verilog_cnffile_name, f"--config={confi_file_name}"])
         assert_output_streams(capfd)
 
         # tmrg test with in-verilog-file constraints
-        verilog_with_comments_file_name = "%s_comment.v" % core_name
+        verilog_with_comments_file_name = f"{core_name}_comment.v"
         verilog_with_comments_file_tmr_name = verilog_with_comments_file_name.replace(".v", "TMR.v")
         with open(verilog_with_comments_file_name, "w") as verilog_file:
             verilog_file.write(verilog_source % {"tmrg_constraints": configuration["comment"]})
@@ -78,7 +78,7 @@ def test_tmrg_configuration(tmrg, capfd):
         assert_output_streams(capfd)
 
         # tmrg test with command line constraints
-        verilog_cmdline_file_name = "%s_cmdline.v" % core_name
+        verilog_cmdline_file_name = f"{core_name}_cmdline.v"
         verilog_cmdline_file_tmr_name = verilog_cmdline_file_name.replace(".v", "TMR.v")
         with open(verilog_cmdline_file_name, "w") as verilog_file:
             verilog_file.write(verilog_source % {"tmrg_constraints": ""})

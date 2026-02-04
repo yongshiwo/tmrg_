@@ -92,16 +92,16 @@ class SEE(VerilogElaborator):
         if self.options.inputsSet or self.config.getboolean("seeg", "inputsSet"):
             for net in self.global_namespace.modules[self.topModule]["io"]:
                 if self.global_namespace.modules[self.topModule]["io"][net].direction == "input":
-                    setNets.append("DUT.%s" % net)
-        logging.info("Found '%d' SET nets in the design" % len(setNets))
+                    setNets.append(f"DUT.{net}")
+        logging.info(f"Found '{len(setNets)}' SET nets in the design")
 
         seuNets = outputSeuNets(self.topModule, "DUT.")
-        logging.info("Found '%d' SEU nets in the design" % len(seuNets))
+        logging.info(f"Found '{len(seuNets)}' SEU nets in the design")
 
         logging.info("")
 
         if self.options.exlude != "":
-            logging.info("Loading excluded file from from '%s'" % self.options.exlude)
+            logging.info(f"Loading excluded file from from '{self.options.exlude}'")
             if not os.path.isfile(self.options.exlude):
                 logging.warning("File does not exists. Constrains will not be applied.")
             else:
@@ -114,7 +114,7 @@ class SEE(VerilogElaborator):
                         continue
                     toExlude.append(l.rstrip())
                 f.close()
-                logging.info("Found %d excluding rules" % len(toExlude))
+                logging.info(f"Found {len(toExlude)} excluding rules")
 
                 def exclude(nets, rules):
                     reducedNets = []
@@ -123,7 +123,7 @@ class SEE(VerilogElaborator):
                         for rule in rules:
                             result = re.match(rule, net)
                             if result:
-                                logging.debug("Excluding net '%s' because of rule '%s'" % (net, rule))
+                                logging.debug(f"Excluding net '{net}' because of rule '{rule}'")
                                 matched = 1
                                 break
                         if not matched:
@@ -134,7 +134,7 @@ class SEE(VerilogElaborator):
                 setNets = exclude(setNets, toExlude)
 
         def verboseNets(desc, nets):
-            logging.debug("%s%d" % (desc, len(nets)))
+            logging.debug(f"{desc}{len(nets)}")
             l = "  "
             for n in nets:
                 l += n + " "
@@ -159,7 +159,7 @@ class SEE(VerilogElaborator):
             values["set_display_net"] += '   %4d : $display("%s");\n' % (wireid, net)
             values["see_full_list"] += "// %4d : %s\n" % (wireid, net)
 
-        values["set_max_net"] = "%d" % len(setNets)
+        values["set_max_net"] = f"{len(setNets)}"
         values["set_force_net"] = values["set_force_net"].rstrip()
         values["set_release_net"] = values["set_release_net"].rstrip()
         values["set_display_net"] = values["set_display_net"].rstrip()
@@ -183,7 +183,7 @@ class SEE(VerilogElaborator):
             values["seu_display_net"] += '   %4d : $display("%s");\n' % (wireid, net)
             values["see_full_list"] += "// %4d : %s\n" % (len(setNets) + wireid, net)
 
-        values["seu_max_net"] = "%d" % len(seuNets)
+        values["seu_max_net"] = f"{len(seuNets)}"
         values["seu_force_net"] = values["seu_force_net"].rstrip()
         values["seu_release_net"] = values["seu_release_net"].rstrip()
         values["seu_display_net"] = values["seu_display_net"].rstrip()
@@ -200,17 +200,17 @@ class SEE(VerilogElaborator):
 
         values["see_full_list"] += "\n"
         tfile = os.path.join(self.scriptDir, self.config.get("seeg", "template"))
-        logging.info("Taking template from '%s'" % tfile)
+        logging.info(f"Taking template from '{tfile}'")
 
         fname = self.options.ofile
-        logging.info("SEE file is stored to '%s'" % fname)
+        logging.info(f"SEE file is stored to '{fname}'")
 
         generateFromTemplate(fname, tfile, values)
 
 
 def main():
     OptionParser.format_epilog = lambda self, formatter: self.epilog
-    parser = OptionParser(version="SEEG %s" % tmrg_version(), usage="%prog [options] fileName", epilog=epilog)
+    parser = OptionParser(version=f"SEEG {tmrg_version()}", usage="%prog [options] fileName", epilog=epilog)
     parser.add_option(
         "-v", "--verbose", dest="verbose", action="count", default=0, help="More verbose output (use: -v, -vv, -vvv..)"
     )
@@ -267,8 +267,8 @@ def main():
             fileHandlerBug.setFormatter(logFormatter)
             fileHandlerBug.setLevel(logging.DEBUG)
             logging.getLogger().addHandler(fileHandlerBug)
-            logging.info("Creating debug report in location '%s'" % bugReportDir)
-            logging.debug("Creating log file '%s'" % options.log)
+            logging.info(f"Creating debug report in location '{bugReportDir}'")
+            logging.debug(f"Creating log file '{options.log}'")
 
         if options.verbose == 0:
             logging.getLogger().setLevel(logging.WARNING)

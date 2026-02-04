@@ -35,26 +35,26 @@ class PLA(VerilogElaborator):
         # command line specified config files
         for fname in self.options.config:
             if os.path.exists(fname):
-                logging.debug("Loading command line specified config file from %s" % fname)
+                logging.debug(f"Loading command line specified config file from {fname}")
                 self.config.read(fname)
                 if self.options.generateBugReport:
                     bn = os.path.basename(fname)
-                    fcopy = os.path.join(self.options.bugReportDir, "cmd_%s.cfg" % bn)
-                    logging.debug("Coping  command line specified config file from '%s' to '%s'" % (fname, fcopy))
+                    fcopy = os.path.join(self.options.bugReportDir, f"cmd_{bn}.cfg")
+                    logging.debug(f"Coping  command line specified config file from '{fname}' to '{fcopy}'")
                     shutil.copyfile(fname, fcopy)
             else:
-                raise ErrorMessage("Command line specified config file does not exists at %s" % fname)
+                raise ErrorMessage(f"Command line specified config file does not exists at {fname}")
 
     def generate(self):
         logging.debug("")
 
         instances = self.getAllInstances(self.topModule, self.topModule)
-        logging.info("Found '%d' instances in the design" % len(instances))
+        logging.info(f"Found '{len(instances)}' instances in the design")
 
         cells = self.config.get("plag", "cells")
         if self.options.cells != "":
             cells = self.options.cells
-        logging.info("Cells : %s" % cells)
+        logging.info(f"Cells : {cells}")
         cells = cells.split()
 
         filteredInstances = []
@@ -65,7 +65,7 @@ class PLA(VerilogElaborator):
         logging.info("")
 
         if self.options.exlude != "":
-            logging.info("Loading exlude file from from '%s'" % self.options.exlude)
+            logging.info(f"Loading exlude file from from '{self.options.exlude}'")
             if not os.path.isfile(self.options.exlude):
                 logging.warning("File does not exists. Constrains will not be applied.")
             else:
@@ -78,7 +78,7 @@ class PLA(VerilogElaborator):
                         continue
                     toExlude.append(l.rstrip())
                 f.close()
-                logging.info("Found %d excluding rules" % len(toExlude))
+                logging.info(f"Found {len(toExlude)} excluding rules")
 
                 def exclude(nets, rules):
                     reducedNets = []
@@ -87,7 +87,7 @@ class PLA(VerilogElaborator):
                         for rule in rules:
                             result = re.match(rule, net)
                             if result:
-                                logging.debug("Excluding net '%s' because of rule '%s'" % (net, rule))
+                                logging.debug(f"Excluding net '{net}' because of rule '{rule}'")
                                 matched = 1
                                 break
                         if not matched:
@@ -97,7 +97,7 @@ class PLA(VerilogElaborator):
                 instances = exclude(instances, toExlude)
 
         def verboseIstance(desc, inst):
-            logging.debug("%s%d" % (desc, len(inst)))
+            logging.debug(f"{desc}{len(inst)}")
             l = "  "
             for n in inst:
                 l += n + " "
@@ -122,7 +122,7 @@ class PLA(VerilogElaborator):
             body += "addInstToInstGroup tmrGroup%s {%s}\n" % (group, ins)
 
         fname = self.options.ofile
-        logging.info("SEE file is stored to '%s'" % fname)
+        logging.info(f"SEE file is stored to '{fname}'")
         f = open(fname, "w")
         f.write(body)
         f.close()
@@ -130,7 +130,7 @@ class PLA(VerilogElaborator):
 
 def main():
     OptionParser.format_epilog = lambda self, formatter: self.epilog
-    parser = OptionParser(version="PLAG %s" % tmrg_version(), usage="%prog [options] fileName", epilog=epilog)
+    parser = OptionParser(version=f"PLAG {tmrg_version()}", usage="%prog [options] fileName", epilog=epilog)
     parser.add_option(
         "-v", "--verbose", dest="verbose", action="count", default=0, help="More verbose output (use: -v, -vv, -vvv..)"
     )
@@ -177,8 +177,8 @@ def main():
             fileHandlerBug.setFormatter(logFormatter)
             fileHandlerBug.setLevel(logging.DEBUG)
             logging.getLogger().addHandler(fileHandlerBug)
-            logging.info("Creating debug report in location '%s'" % bugReportDir)
-            logging.debug("Creating log file '%s'" % options.log)
+            logging.info(f"Creating debug report in location '{bugReportDir}'")
+            logging.debug(f"Creating log file '{options.log}'")
 
         if options.verbose == 0:
             logging.getLogger().setLevel(logging.WARNING)

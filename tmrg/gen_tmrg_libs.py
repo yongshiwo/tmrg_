@@ -41,7 +41,7 @@ def generate_tmr_lib(fname_in, fname_out):
 
 def main():
     if len(sys.argv) != 3:
-        print("Usage: %s mylib.v mylib_tmr.v" % (sys.argv[0]))
+        print(f"Usage: {sys.argv[0]} mylib.v mylib_tmr.v")
         sys.exit(-1)
     generate_tmr_lib(fname_in=sys.argv[1], fname_out=sys.argv[2])
 

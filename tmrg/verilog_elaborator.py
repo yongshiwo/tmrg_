@@ -126,7 +126,7 @@ class LinearExpression:
         if self.is_int:
             return self.value
         else:
-            raise TypeError("Unable to convert `%s` to int!" % self.value)
+            raise TypeError(f"Unable to convert `{self.value}` to int!")
 
     def reduce(self, value):
         # supported operators
@@ -418,9 +418,9 @@ class Parameter:
             u = "".join([str(p) for p in self.unpacked])
 
         if self.value:
-            u += " = %s" % self.value
+            u += f" = {self.value}"
 
-        return "%s %s%s%s;\n" % (self.param_type, t, self.name, u)
+        return f"{self.param_type} {t}{self.name}{u};\n"
 
 
 class Signal:
@@ -501,11 +501,11 @@ class Signal:
             if self.data_type:
                 if type_ref is None:
                     logging.warning(
-                        "Unable to evaluate the size of type `%s`. Using the `$size` system task." % self.data_type
+                        f"Unable to evaluate the size of type `{self.data_type}`. Using the `$size` system task."
                     )
-                    type_size = LinearExpression("$size(%s)" % self.name)
+                    type_size = LinearExpression(f"$size({self.name})")
                 elif type_ref.size is False:
-                    raise ErrorMessage("Unable to evaluate the size of type `%s`. Cannot proceed." % self.data_type)
+                    raise ErrorMessage(f"Unable to evaluate the size of type `{self.data_type}`. Cannot proceed.")
                 else:
                     type_size = type_ref.size
 
@@ -551,7 +551,7 @@ class Namespace(object):
 
     def __getattr__(self, name):
         if name not in self.__slots__:
-            raise ErrorMessage("Namespace of type %s cannot contain %s elements." % (self.__class__.__name__, name))
+            raise ErrorMessage(f"Namespace of type {self.__class__.__name__} cannot contain {name} elements.")
 
     def full_name(self):
         return self.__class__.__name__.lower() + " " + self.name
@@ -901,7 +901,7 @@ class VerilogElaborator:
 
         self.config = cp.ConfigParser()
         self.scriptDir = os.path.abspath(os.path.dirname(__file__))
-        logging.debug("Script path : %s" % self.scriptDir)
+        logging.debug(f"Script path : {self.scriptDir}")
 
         # master config file
         try:
@@ -916,16 +916,16 @@ class VerilogElaborator:
             logging.warning("Master config file does not exists:\n '%s'" % str(e))
         
         # user config file
-        userCnfg = os.path.expanduser("~/.%s.cfg" % cnfgName)
+        userCnfg = os.path.expanduser(f"~/.{cnfgName}.cfg")
         if os.path.exists(userCnfg):
-            logging.debug("Loading user config file from %s" % userCnfg)
+            logging.debug(f"Loading user config file from {userCnfg}")
             self.config.read(userCnfg)
             if self.options.generateBugReport:
                 fcopy = os.path.join(self.options.bugReportDir, "user.cfg")
-                logging.debug("Coping user config file from '%s' to '%s'" % (userCnfg, fcopy))
+                logging.debug(f"Coping user config file from '{userCnfg}' to '{fcopy}'")
                 shutil.copyfile(userCnfg, fcopy)
         else:
-            logging.info("User config file does not exists at '%s'" % userCnfg)
+            logging.info(f"User config file does not exists at '{userCnfg}'")
         self.translate = True
         self.linesTotal = 0
 
@@ -943,7 +943,7 @@ class VerilogElaborator:
             if member.find("_elaborate_") == 0:
                 token = member[len("_elaborate_") :].lower()
                 self.elaborator[token] = getattr(self, member)
-                logging.debug("Found elaborator for %s" % token)
+                logging.debug(f"Found elaborator for {token}")
 
     def getLeftRightHandSide(self, t, res=None):
         def _extractID(t, res=None):
@@ -959,19 +959,19 @@ class VerilogElaborator:
 
                     if not netname in self.current_namespace.nets:
                         if netname[0] == "`":
-                            logging.debug("%s is a macro. Leaving it untouched." % fullname)
+                            logging.debug(f"{fullname} is a macro. Leaving it untouched.")
 
                         elif fullname in self.current_namespace.params:
-                            logging.debug("%s is a parameter. Leaving it untouched." % fullname)
+                            logging.debug(f"{fullname} is a parameter. Leaving it untouched.")
 
                         elif netname in self.current_namespace.genvars:
-                            logging.debug("%s is a genvar. Leaving it untouched." % fullname)
+                            logging.debug(f"{fullname} is a genvar. Leaving it untouched.")
 
                         elif netname in self.current_namespace.local_variables:
-                            logging.debug("%s is a local variable. Leaving it untouched." % fullname)
+                            logging.debug(f"{fullname} is a local variable. Leaving it untouched.")
 
                         elif self._is_enum_element(fullname):
-                            logging.debug("%s is an enumeration element. Leaving it untouched." % fullname)
+                            logging.debug(f"{fullname} is an enumeration element. Leaving it untouched.")
 
                         elif netname in [name for (name, _) in self.current_namespace.instances]:
                             logging.debug(
@@ -1021,7 +1021,7 @@ class VerilogElaborator:
                     res["left"].update(_extractID(i))
                 res["right"].update(_extractID(t.get("expr@rvalue")))
             else:
-                logging.error("Unsupported syntax : %s on left hand side of the assignment." % lvalue.getName())
+                logging.error(f"Unsupported syntax : {lvalue.getName()} on left hand side of the assignment.")
                 logging.error("Output may be incorrect.")
 
         # Register declaration
@@ -1165,7 +1165,7 @@ class VerilogElaborator:
             for s in p.get("signals"):
                 s = s[0]
                 if s not in interface.signals:
-                    raise ErrorMessage("Signal %s, found in modport %s, is not present in the interface" % (s, name))
+                    raise ErrorMessage(f"Signal {s}, found in modport {name}, is not present in the interface")
 
                 interface.signals[s].direction = p.get("dir")
                 m.signals[name] = interface.signals[s]
@@ -1205,7 +1205,7 @@ class VerilogElaborator:
                     tmr[net] = False
 
             else:
-                raise ErrorMessage("Found unsupported `%s` in interface declaration." % elem.getName())
+                raise ErrorMessage(f"Found unsupported `{elem.getName()}` in interface declaration.")
 
         for net in tmr:
             if net not in res.signals:
@@ -1341,7 +1341,7 @@ class VerilogElaborator:
 
             if symbol in self.current_namespace.nets:
                 if not symbol in self.current_namespace.constraints:
-                    logging.warning("Variable %s is in a delay expression. Marking it as do_not_triplicate." % symbol)
+                    logging.warning(f"Variable {symbol} is in a delay expression. Marking it as do_not_triplicate.")
                     self.current_namespace.constraints[symbol] = False
                 elif self.current_namespace.constraints[symbol]:
                     logging.warning(
@@ -1349,7 +1349,7 @@ class VerilogElaborator:
                         % symbol
                     )
             else:
-                logging.warning("Delay expression %s references unknown symbol %s." % (tokens[1], symbol))
+                logging.warning(f"Delay expression {tokens[1]} references unknown symbol {symbol}.")
 
     def _elaborate_enumdecl(self, tokens):
         self.current_namespace.types[tokens.get("id")[0]] = self.__enumdecl(tokens)
@@ -1387,7 +1387,7 @@ class VerilogElaborator:
 
             # Is redefinition?
             if name in self.current_namespace.nets:
-                logging.debug("Detected redefinition of net: %s" % name)
+                logging.debug(f"Detected redefinition of net: {name}")
                 logging.debug(
                     "Please note that TMRG doesn't distinguish redefinitions in `ifdef constructs, nor treats inline net assignments as different namespaces. Thus, this might be legal."
                 )
@@ -1396,7 +1396,7 @@ class VerilogElaborator:
             # Is enum element?
             enum_name = self._is_enum_element(name)
             if enum_name:
-                logging.error("Symbol %s is already an element of enumeration %s." % (name, enum_name))
+                logging.error(f"Symbol {name} is already an element of enumeration {enum_name}.")
 
             # Phew! We can add it safely to the list of nets
             self.current_namespace.nets[name] = sig
@@ -1568,7 +1568,7 @@ class VerilogElaborator:
                 ranges.append(range)
 
             else:
-                raise ErrorMessage("Unknown range type: %s" % r.getName())
+                raise ErrorMessage(f"Unknown range type: {r.getName()}")
 
         return ranges
 
@@ -1593,7 +1593,7 @@ class VerilogElaborator:
 
             if not name in self.current_namespace.nets:
                 self.current_namespace.nets[name] = sig
-                logging.debug("generic_port: Adding net %s: %s" % (name, self.current_namespace.nets[name]))
+                logging.debug(f"generic_port: Adding net {name}: {self.current_namespace.nets[name]}")
 
     def _elaborate_porthdr(self, tokens):
         if self.current_namespace.portMode == "non-ANSI":
@@ -1619,7 +1619,7 @@ class VerilogElaborator:
 
         if not name in self.current_namespace.nets:
             self.current_namespace.nets[name] = self.lastANSIPort["net"].copy()
-            logging.debug("port: Adding net: %s" % self.current_namespace.nets[name])
+            logging.debug(f"port: Adding net: {self.current_namespace.nets[name]}")
 
     def _elaborate_portnotansilist(self, tokens):
         if not self.current_namespace.portMode == "ANSI":
@@ -1667,7 +1667,7 @@ class VerilogElaborator:
             lvalue = assignment.get("lvalue")[0]
             if lvalue.getName() != "reg_reference":
                 raise ErrorMessage(
-                    "Net declarations with assignment don't support tokens of type %s on the LHS." % lvalue.getName()
+                    f"Net declarations with assignment don't support tokens of type {lvalue.getName()} on the LHS."
                 )
 
             name = lvalue.get("name")[0]
@@ -1689,7 +1689,7 @@ class VerilogElaborator:
 
             # Is redefinition?
             if name in self.current_namespace.nets:
-                logging.debug("Detected redefinition of net: %s" % name)
+                logging.debug(f"Detected redefinition of net: {name}")
                 logging.debug(
                     "Please note that TMRG doesn't distinguish redefinitions in `ifdef constructs, nor treats inline net assignments as different namespaces. Thus, this might be legal."
                 )
@@ -1698,7 +1698,7 @@ class VerilogElaborator:
             # Is enum element?
             enum_name = self._is_enum_element(name)
             if enum_name:
-                logging.error("Symbol %s is already an element of enumeration %s." % (name, enum_name))
+                logging.error(f"Symbol {name} is already an element of enumeration {enum_name}.")
 
             # Are we doing an illegal unpacked array assignment?
             unpacked = []
@@ -1728,7 +1728,7 @@ class VerilogElaborator:
                         % (name, rhs_val)
                     )
 
-                logging.debug("Net %s is a fanin of %s. Marking it as don't touch." % (name, rhs_val))
+                logging.debug(f"Net {name} is a fanin of {rhs_val}. Marking it as don't touch.")
                 sig.dont_touch = True
 
             # Is this a Voted net?
@@ -1741,7 +1741,7 @@ class VerilogElaborator:
 
                 elif name[0 : -len("Voted")] != rhs_val:
                     logging.warning(
-                        "Detected voted assignment `%s` doesn't match the right hand side net `%s`!" % (name, rhs_val)
+                        f"Detected voted assignment `{name}` doesn't match the right hand side net `{rhs_val}`!"
                     )
 
             # Phew! All is well. Continue!
@@ -1767,17 +1767,17 @@ class VerilogElaborator:
         words = tokens.get("content").split()
 
         if len(words) < 2 or words[0].lower() != "tmrg":
-            logging.debug("Comment is not tmrg directive: %s" % words)
+            logging.debug(f"Comment is not tmrg directive: {words}")
             return tokens
 
-        logging.debug("Found a tmrg directive: %s" % tokens[0])
+        logging.debug(f"Found a tmrg directive: {tokens[0]}")
 
         directive = words[1].lower()
         arguments = words[2:] if len(words) > 2 else []
 
         def directive_default(directive, arguments):
             triplicate = arguments[0] == "triplicate"
-            logging.debug("Setting %s's triplicate default to: %s" % (self.current_namespace.full_name(), triplicate))
+            logging.debug(f"Setting {self.current_namespace.full_name()}'s triplicate default to: {triplicate}")
             self.current_namespace.constraints["default"] = triplicate
 
         def directive_do_not_triplicate(directive, arguments):
@@ -1804,47 +1804,45 @@ class VerilogElaborator:
                 )
                 self.current_namespace.constraints["dntinst"] = arguments
             else:
-                logging.debug("Setting do_not_touch attribute to %s" % (self.current_namespace.full_name()))
+                logging.debug(f"Setting do_not_touch attribute to {self.current_namespace.full_name()}")
                 self.current_namespace.constraints["dnt"] = True
 
         def directive_slicing(directive, arguments):
-            logging.debug("Setting %s's Slicing to True" % (self.current_namespace.full_name()))
+            logging.debug(f"Setting {self.current_namespace.full_name()}'s Slicing to True")
             self.current_namespace.constraints["slicing"] = True
 
         def directive_tmr_error(directive, arguments):
             enable = arguments[0] in ("true", "enable")
-            logging.debug("Setting %s's TMR Error : %s" % (self.current_namespace.full_name(), enable))
+            logging.debug(f"Setting {self.current_namespace.full_name()}'s TMR Error : {enable}")
             self.current_namespace.constraints["tmr_error"] = enable
 
         def directive_tmr_error_exclude(directive, arguments):
-            logging.debug("Appending to %s's TMR Error list: %s" % (self.current_namespace.full_name(), arguments[0]))
+            logging.debug(f"Appending to {self.current_namespace.full_name()}'s TMR Error list: {arguments[0]}")
             if not "tmr_error_exclude" in self.current_namespace.constraints:
                 self.current_namespace.constraints["tmr_error_exclude"] = []
             self.current_namespace.constraints["tmr_error_exclude"].append(arguments[0])
 
         def directive_seu_set(directive, arguments):
-            logging.debug("Setting %s's SEU set to: %s" % (self.current_namespace.full_name(), arguments[0]))
+            logging.debug(f"Setting {self.current_namespace.full_name()}'s SEU set to: {arguments[0]}")
             self.current_namespace.constraints["seu_set"] = arguments[0]
 
         def directive_seu_reset(directive, arguments):
-            logging.debug("Setting %s's SEU reset to: %s" % (self.current_namespace.full_name(), arguments[0]))
+            logging.debug(f"Setting {self.current_namespace.full_name()}'s SEU reset to: {arguments[0]}")
             self.current_namespace.constraints["seu_reset"] = arguments[0]
 
         def directive_majority_voter_cell(directive, arguments):
-            logging.debug(
-                "Setting %s's majority voter cell to: %s" % (self.current_namespace.full_name(), arguments[0])
-            )
+            logging.debug(f"Setting {self.current_namespace.full_name()}'s majority voter cell to: {arguments[0]}")
             self.current_namespace.constraints["majority_voter_cell"] = arguments[0]
 
         def directive_fanout_cell(directive, arguments):
-            logging.debug("Setting %s's fanout cell to: %s" % (self.current_namespace.full_name(), arguments[0]))
+            logging.debug(f"Setting {self.current_namespace.full_name()}'s fanout cell to: {arguments[0]}")
             self.current_namespace.constraints["fanout_cell"] = arguments[0]
 
         def directive_as_is_index(directive, arguments):
             pass
 
         def warning_leftover(directive, arguments):
-            logging.warning("Found an unprocessed tmrg `%s` directive." % directive)
+            logging.warning(f"Found an unprocessed tmrg `{directive}` directive.")
             logging.warning(
                 "This can happen if it is unmatched or if it is interleaved with other translate/copy/ignore directives."
             )
@@ -1872,16 +1870,16 @@ class VerilogElaborator:
             directive_lookup[directive](directive, arguments)
         except KeyError:
             logging.warning(
-                "Could not process tmrg directive: `%s` (in %s)" % (" ".join(words), self.current_namespace.full_name())
+                f"Could not process tmrg directive: `{' '.join(words)}` (in {self.current_namespace.full_name()})"
             )
-            logging.warning("Directive of type %s is not supported." % directive)
+            logging.warning(f"Directive of type {directive} is not supported.")
         except Exception as e:
             logging.warning(
-                "Could not process tmrg directive: `%s` (in %s)" % (" ".join(words), self.current_namespace.full_name())
+                f"Could not process tmrg directive: `{' '.join(words)}` (in {self.current_namespace.full_name()})"
             )
-            logging.warning("Unexpected error: %s" % e)
+            logging.warning(f"Unexpected error: {e}")
         else:
-            logging.debug("Elaborated %s directive." % directive)
+            logging.debug(f"Elaborated {directive} directive.")
 
     def _elaborate(self, tokens):
         """Elaborates tokens
@@ -1890,18 +1888,18 @@ class VerilogElaborator:
         """
         if not isinstance(tokens, ParseResults):
             if not isinstance(tokens, str):
-                logging.debug("Unable to elaborate tokens of type %s: %s" % (str(type(tokens)), tokens))
+                logging.debug(f"Unable to elaborate tokens of type {type(tokens)!s}: {tokens}")
             return
 
         name = str(tokens.getName()).lower()
         offset = name.find("@")
         if offset != -1:
             name = name[0:offset]
-        logging.debug("[%-20s] len:%2d  str:'%s' >" % (name, len(tokens), str(tokens)[:80]))
+        logging.debug(f"[{name:20}] len:{len(tokens):2}  str:'{str(tokens)[:80]}' >")
         if name in self.elaborator:
             self.elaborator[name](tokens)
         else:
-            logging.debug("No elaborator for %s" % name)
+            logging.debug(f"No elaborator for {name}")
             if len(tokens):
                 for t in tokens:
                     self._elaborate(t)
@@ -1930,13 +1928,13 @@ class VerilogElaborator:
     def addFile(self, fname):
         already_exists = any(x for x in self.files if x.filename == fname)
         if already_exists:
-            logging.debug("Omitting file %s, as it has already been elaborated." % fname)
+            logging.debug(f"Omitting file {fname}, as it has already been elaborated.")
             return
 
         if self.options.generateBugReport:
             bn = os.path.basename(fname)
             fcopy = os.path.join(self.options.bugReportDir, bn)
-            logging.debug("Copying source file from '%s' to '%s'" % (fname, fcopy))
+            logging.debug(f"Copying source file from '{fname}' to '{fcopy}'")
             shutil.copyfile(fname, fcopy)
 
         tokens = self.vp.parseFile(fname)
@@ -1952,13 +1950,13 @@ class VerilogElaborator:
     def addLibFile(self, fname):
         already_exists = any(x for x in self.libs if x.filename == fname)
         if already_exists:
-            logging.debug("Omitting file %s, as it has already been elaborated." % fname)
+            logging.debug(f"Omitting file {fname}, as it has already been elaborated.")
             return
 
         if self.options.generateBugReport:
             bn = os.path.basename(fname)
             fcopy = os.path.join(self.options.bugReportDir, bn)
-            logging.debug("Copying library file from '%s' to '%s'" % (fname, fcopy))
+            logging.debug(f"Copying library file from '{fname}' to '{fcopy}'")
             shutil.copyfile(fname, fcopy)
         tokens = self.vp.parseFile(fname)
         if self.options.stats:
@@ -1983,7 +1981,7 @@ class VerilogElaborator:
         fromStr = ""
         if len(toks) < 2:
             return fromStr
-        fromStr = "%s" % (self.vf.format(toks[-2]))
+        fromStr = f"{self.vf.format(toks[-2])}"
         try:
             fromInt = eval(fromStr)
             fromStr = "%d" % fromInt
@@ -1995,7 +1993,7 @@ class VerilogElaborator:
         toStr = ""
         if len(toks) < 2:
             return toStr
-        toStr = "%s" % (self.vf.format(toks[-1]))
+        toStr = f"{self.vf.format(toks[-1])}"
         try:
             toInt = eval(toStr)
             toStr = "%d" % toInt
@@ -2004,7 +2002,7 @@ class VerilogElaborator:
         return toStr
 
     def __getArrayLenStr(self, toks):
-        rangeLen = "%s - %s + 1" % (self.vf.format(toks[3]), self.vf.format(toks[1]))
+        rangeLen = f"{self.vf.format(toks[3])} - {self.vf.format(toks[1])} + 1"
         try:
             rangeInt = eval(rangeLen)
             rangeLen = "%d" % rangeInt
@@ -2013,10 +2011,10 @@ class VerilogElaborator:
         return rangeLen
 
     def __getArrayFrom(self, toks):
-        return "%s" % (self.vf.format(toks[3]))
+        return f"{self.vf.format(toks[3])}"
 
     def __getArrayTo(self, toks):
-        return "%s" % (self.vf.format(toks[1]))
+        return f"{self.vf.format(toks[1])}"
 
     def moduleSummary(self, module):
         def printDict(d, dname=""):
@@ -2057,10 +2055,10 @@ class VerilogElaborator:
                 logging.info(l)
 
         logging.info("")
-        logging.info("Module:%s (dnt:%s)" % (module.name, module.constraints["dnt"]))
+        logging.info(f"Module:{module.name} (dnt:{module.constraints['dnt']})")
         logging.info("Constraints:")
         for k in module.constraints:
-            logging.info("    %s: %s" % (k, module.constraints[k]))
+            logging.info(f"    {k}: {module.constraints[k]}")
         printDict(list(module.nets.items()), "Nets")
         printDict([(name, None) for name in module.local_variables], "Local variables")
         printDict([(name, None) for name in module.genvars], "Genvars")
@@ -2081,7 +2079,7 @@ class VerilogElaborator:
                 if os.path.isfile(name):
                     files.append(name)
                 elif os.path.isdir(name):
-                    for fname in glob.glob("%s/*.v" % name):
+                    for fname in glob.glob(f"{name}/*.v"):
                         files.append(fname)
                 else:
                     raise ErrorMessage("File or directory does not exists '%s'" % name)
@@ -2091,14 +2089,14 @@ class VerilogElaborator:
         parse_start_time = time.time()
         for fname in args2files(self.args):
             try:
-                logging.info("Loading file '%s'" % fname)
+                logging.info(f"Loading file '{fname}'")
                 self.addFile(fname)
             except ParseException as err:
                 logging.error("Error in file '%s' around line '%d'." % (fname, err.lineno))
                 if err.line.find("tmrg ") == 0:
                     logging.error("")
                     logging.error("  Wrong tmrg directive")
-                    logging.error("  //%s" % err.line[:-1])
+                    logging.error(f"  //{err.line[:-1]}")
                     logging.error("")
                 else:
                     logging.error("")
@@ -2114,7 +2112,7 @@ class VerilogElaborator:
 
         for fname in self.libFiles:
             try:
-                logging.info("Loading lib file '%s'" % fname)
+                logging.info(f"Loading lib file '{fname}'")
                 self.addLibFile(fname)
             except ParseException as err:
                 logging.error("Error in file '%s' around line '%d'." % (fname, err.lineno))
@@ -2133,14 +2131,14 @@ class VerilogElaborator:
             print("-" * 80)
             print("Total number of files parsed: %d " % self.statsFilesParsed)
             print("Total number of lines parsed: %d " % self.linesTotal)
-            print("Total parse time: %.3f s " % parse_time)
+            print(f"Total parse time: {parse_time:.3f} s ")
             print("-" * 80)
 
     def elaborate_file(self, file, is_lib=False):
         lib_or_source_str = "library file" if is_lib else "source file"
 
         logging.info("")
-        logging.info("Elaborating %s %s" % (lib_or_source_str, file.filename))
+        logging.info(f"Elaborating {lib_or_source_str} {file.filename}")
 
         for item in file.tokens:
             if item.getName() == "interfaceDecl":
@@ -2181,15 +2179,15 @@ class VerilogElaborator:
                 moduleName = moduleHdr[1]
                 logging.debug("")
                 logging.debug("= " * 50)
-                logging.info("Module %s (%s)" % (moduleName, file.filename))
+                logging.info(f"Module {moduleName} ({file.filename})")
                 logging.debug("= " * 50)
 
                 # Libraries can contain already-triplicated modules
                 auto_inferred = False
                 if is_lib and moduleName.endswith("TMR"):
-                    logging.info("Module %s has been already triplicated (%s)" % (moduleName, file.filename))
+                    logging.info(f"Module {moduleName} has been already triplicated ({file.filename})")
                     moduleName = moduleName[: -len("TMR")]
-                    logging.info("Inferred non-triplicated module name: %s" % moduleName)
+                    logging.info(f"Inferred non-triplicated module name: {moduleName}")
                     auto_inferred = True
 
                 self.global_namespace.modules[moduleName] = Module(moduleName, file)
@@ -2242,7 +2240,7 @@ class VerilogElaborator:
                         if bport not in self.current_namespace.io or cport not in self.current_namespace.io:
                             continue
 
-                        logging.info("Inferring triplicated port: %s" % port)
+                        logging.info(f"Inferring triplicated port: {port}")
 
                         # create new port and net
                         self.current_namespace.io[port] = self.current_namespace.io[io]
@@ -2283,11 +2281,11 @@ class VerilogElaborator:
         # display summary
         if len(self.global_namespace.modules) > 1:
             logging.info("")
-            logging.info("Modules found %d" % len(self.global_namespace.modules))
+            logging.info(f"Modules found {len(self.global_namespace.modules)}")
             libDetails = {}
             for module in sorted(self.global_namespace.modules):
                 if not self.global_namespace.modules[module].is_lib:
-                    logging.info(" - %s (%s)" % (module, self.global_namespace.modules[module].file.filename))
+                    logging.info(f" - {module} ({self.global_namespace.modules[module].file.filename})")
                 else:
                     lib = self.global_namespace.modules[module].file.filename
                     if not lib in libDetails:
@@ -2295,7 +2293,7 @@ class VerilogElaborator:
                     libDetails[lib].append(module)
 
             for lib in libDetails:
-                s = "Lib %s : " % lib
+                s = f"Lib {lib} : "
                 infoed = 0
                 for m in libDetails[lib]:
                     s += m + " "
@@ -2376,7 +2374,7 @@ class VerilogElaborator:
 
         if self.options.stats:
             elaborate_time = time.time() - elaborate_start_time
-            print("Elaboration time : %.3f s " % elaborate_time)
+            print(f"Elaboration time : {elaborate_time:.3f} s ")
             print("-" * 80)
 
     def _printHierarchy(self, topModule):
@@ -2393,14 +2391,14 @@ class VerilogElaborator:
                 else:
                     logging.info(i + "- [!] " + instName + ":" + inst.module_name)
 
-        logging.info("[%s]" % topModule)
+        logging.info(f"[{topModule}]")
         done = []
         _printH(topModule, "", done)
 
     @staticmethod
     def split_name(name):
         if not isinstance(name, str):
-            raise ErrorMessage("%s is not a string!" % name)
+            raise ErrorMessage(f"{name} is not a string!")
 
         splitted = name.split(".")
 

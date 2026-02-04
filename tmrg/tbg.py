@@ -33,7 +33,7 @@ class TBG(TMR):
 
     def loadVoterDefinition(self, voterName="majorityVoterTB"):
         vfile = os.path.join(self.scriptDir, self.config.get("tmrg", "voter_definition"))
-        logging.info("Taking voter declaration from %s" % vfile)
+        logging.info(f"Taking voter declaration from {vfile}")
         return readFile(vfile).replace("majorityVoter", voterName)
 
     def generate(self):
@@ -48,9 +48,9 @@ class TBG(TMR):
             clocks = []
             resets = []
             if rename_tb:
-                oStr += "module %s;\n" % self.options.tbName
+                oStr += f"module {self.options.tbName};\n"
             else:
-                oStr += "module %s_test;\n" % module
+                oStr += f"module {module}_test;\n"
 
             oStr += "\n// - - - - - - - - - - - - - - Parameters section  - - - - - - - - - - - - - -\n"
 
@@ -62,7 +62,7 @@ class TBG(TMR):
                     continue
 
                 oStr += "  " + str(param)
-                parameters += "%s.%s(%s)" % (psep, k, k)
+                parameters += f"{psep}.{k}({k})"
                 psep = ",\n    "
 
             if len(parameters):
@@ -76,7 +76,7 @@ class TBG(TMR):
                 unpacked_ranges_str = " ".join([str(k) for k in io.unpacked])
 
                 if io.direction == "input":
-                    oStr += "  reg %s %s %s;\n" % (packed_ranges_str, ioName, unpacked_ranges_str)
+                    oStr += f"  reg {packed_ranges_str} {ioName} {unpacked_ranges_str};\n"
 
                     if ioName.lower().find("clk") >= 0 or ioName.lower().find("clock") >= 0:
                         clocks.append(ioName)
@@ -84,10 +84,10 @@ class TBG(TMR):
                         resets.append(ioName)
 
                 elif io.direction == "output":
-                    oStr += "  wire %s %s %s;\n" % (packed_ranges_str, ioName, unpacked_ranges_str)
+                    oStr += f"  wire {packed_ranges_str} {ioName} {unpacked_ranges_str};\n"
 
                 else:
-                    logging.warning("Unsupported IO type: %s" % io.direction)
+                    logging.warning(f"Unsupported IO type: {io.direction}")
 
             oStr += "\n// - - - - - - - - - - - - - Device Under Test section - - - - - - - - - - - -\n"
             oStr += "\n`ifdef TMR\n"
@@ -101,7 +101,7 @@ class TBG(TMR):
                 unpacked_ranges_str = " ".join([str(k) for k in io.unpacked])
 
                 if io.direction == "input":
-                    oStr += "  // fanout for %s\n" % (ioName)
+                    oStr += f"  // fanout for {ioName}\n"
                     for ext in self.EXT:
                         oStr += "  wire %s %s%s %s=%s;\n" % (
                             packed_ranges_str,
@@ -111,22 +111,22 @@ class TBG(TMR):
                             ioName,
                         )
                 elif io.direction == "output":
-                    oStr += "  // voter for %s\n" % (ioName)
+                    oStr += f"  // voter for {ioName}\n"
                     for ext in self.EXT:
-                        oStr += "  wire %s %s%s %s;\n" % (packed_ranges_str, ioName, ext, unpacked_ranges_str)
-                    oStr += "  wire %sTmrError;\n" % (ioName)
-                    tmrerrors.append("%sTmrError" % (ioName))
+                        oStr += f"  wire {packed_ranges_str} {ioName}{ext} {unpacked_ranges_str};\n"
+                    oStr += f"  wire {ioName}TmrError;\n"
+                    tmrerrors.append(f"{ioName}TmrError")
 
                     width = ""
                     _len = self.global_namespace.modules[module].io[ioName].voter_size()
 
                     if _len != "1":
-                        width += "#(.WIDTH(%s)) " % _len
+                        width += f"#(.WIDTH({_len})) "
 
                     indent = "  "
                     for i, unpacked_range in enumerate(io.unpacked):
                         varname = "gen_%s%d" % (ioName, i)
-                        oStr += indent + "genvar %s;\n" % varname
+                        oStr += indent + f"genvar {varname};\n"
 
                         _start = "((%s>%s) ? %s : %s )" % (
                             unpacked_range.left,
@@ -157,47 +157,47 @@ class TBG(TMR):
                     if len(io.unpacked):
                         for i, unpacked_range in enumerate(io.unpacked):
                             varname = "gen_%s%d" % (ioName, i)
-                            oStr += indent + "%s %s%s (\n" % (voterCell, width, ioName + "Voter")
-                            oStr += indent + "  .inA(%sA[%s]),\n" % (ioName, varname)
-                            oStr += indent + "  .inB(%sB[%s]),\n" % (ioName, varname)
-                            oStr += indent + "  .inC(%sC[%s]),\n" % (ioName, varname)
-                            oStr += indent + "  .out(%s [%s]),\n" % (ioName, varname)
-                            oStr += indent + "  .tmrErr(%sTmrError)\n" % (ioName)
+                            oStr += indent + f"{voterCell} {width}{ioName + 'Voter'} (\n"
+                            oStr += indent + f"  .inA({ioName}A[{varname}]),\n"
+                            oStr += indent + f"  .inB({ioName}B[{varname}]),\n"
+                            oStr += indent + f"  .inC({ioName}C[{varname}]),\n"
+                            oStr += indent + f"  .out({ioName} [{varname}]),\n"
+                            oStr += indent + f"  .tmrErr({ioName}TmrError)\n"
                             oStr += indent + ");\n"
                     else:
-                        oStr += indent + "%s %s%s (\n" % (voterCell, width, ioName + "Voter")
-                        oStr += indent + "  .inA(%sA),\n" % (ioName)
-                        oStr += indent + "  .inB(%sB),\n" % (ioName)
-                        oStr += indent + "  .inC(%sC),\n" % (ioName)
-                        oStr += indent + "  .out(%s),\n" % (ioName)
-                        oStr += indent + "  .tmrErr(%sTmrError)\n" % (ioName)
+                        oStr += indent + f"{voterCell} {width}{ioName + 'Voter'} (\n"
+                        oStr += indent + f"  .inA({ioName}A),\n"
+                        oStr += indent + f"  .inB({ioName}B),\n"
+                        oStr += indent + f"  .inC({ioName}C),\n"
+                        oStr += indent + f"  .out({ioName}),\n"
+                        oStr += indent + f"  .tmrErr({ioName}TmrError)\n"
                         oStr += indent + ");\n"
 
                     for i in range(len(io.unpacked)):
                         indent = indent[:-2]
-                        oStr += "%send\n" % indent
+                        oStr += f"{indent}end\n"
 
                 else:
-                    logging.warning("Unsupported IO type: %s" % io.direction)
+                    logging.warning(f"Unsupported IO type: {io.direction}")
 
             # dut tmr instantiation
-            oStr += "  %sTMR%s %s (\n" % (module, parameters, self.options.dutName)
+            oStr += f"  {module}TMR{parameters} {self.options.dutName} (\n"
             sep = "    "
             for ioName in sorted(self.global_namespace.modules[module].io):
                 if self.global_namespace.modules[module].nets[ioName].triplicate:
                     for ext in self.EXT:
-                        oStr += "%s.%s%s(%s%s)" % (sep, ioName, ext, ioName, ext)
+                        oStr += f"{sep}.{ioName}{ext}({ioName}{ext})"
                         sep = ",\n    "
                 else:
-                    oStr += "%s.%s(%s)" % (sep, ioName, ioName)
+                    oStr += f"{sep}.{ioName}({ioName})"
                     sep = ",\n    "
             oStr += "\n  );\n"
             oStr += "`else\n"
             # dut instantiation
-            oStr += "  %s%s %s (\n" % (module, parameters, self.options.dutName)
+            oStr += f"  {module}{parameters} {self.options.dutName} (\n"
             sep = "    "
             for ioName in sorted(self.global_namespace.modules[module].io):
-                oStr += "%s.%s(%s)" % (sep, ioName, ioName)
+                oStr += f"{sep}.{ioName}({ioName})"
                 sep = ",\n    "
             oStr += "\n  );\n"
             oStr += "`endif\n"
@@ -220,15 +220,15 @@ class TBG(TMR):
             oStr += "`ifdef SDF\n"
             oStr += "`ifndef FRMSVA\n"
             oStr += "  initial\n"
-            oStr += '    $sdf_annotate("r2g.sdf", %s, ,"sdf.log");\n' % self.options.dutName
+            oStr += f'    $sdf_annotate("r2g.sdf", {self.options.dutName}, ,"sdf.log");\n'
             oStr += "`endif\n"
             oStr += "`endif\n"
             oStr += "\n// - - - - - - - - - - - - - - - VCD section - - - - - - - - - - - - - - - - -\n"
             oStr += "`ifdef VCD\n"
             oStr += "`ifndef FRMSVA\n"
             oStr += "  initial begin\n"
-            oStr += '     $dumpfile("%s.vcd");\n' % module
-            oStr += "     $dumpvars(0, %s);\n" % self.options.dutName
+            oStr += f'     $dumpfile("{module}.vcd");\n'
+            oStr += f"     $dumpvars(0, {self.options.dutName});\n"
             oStr += "  end\n"
             oStr += "`endif\n"
             oStr += "`endif\n"
@@ -291,14 +291,14 @@ class TBG(TMR):
                 if io.direction == "input":
                     if ioName in resets:
                         if ioName.find("n") >= 0 or ioName.find("b") >= 0:
-                            oStr += "      %s=0;\n" % (ioName)
-                            resetsRelease = "      %s=1;\n" % (ioName)
+                            oStr += f"      {ioName}=0;\n"
+                            resetsRelease = f"      {ioName}=1;\n"
                         else:
-                            oStr += "      %s=1;\n" % (ioName)
-                            resetsRelease = "      %s=0;\n" % (ioName)
+                            oStr += f"      {ioName}=1;\n"
+                            resetsRelease = f"      {ioName}=0;\n"
                     else:
                         if not io.unpacked:
-                            oStr += "      %s=0;\n" % (ioName)
+                            oStr += f"      {ioName}=0;\n"
             if len(resetsRelease):
                 oStr += "      #10_000\n" + resetsRelease
             oStr += "`ifdef SEE\n"
@@ -326,15 +326,15 @@ class TBG(TMR):
                 oStr += "      #1000;\n"
                 oStr += "      forever\n"
                 oStr += "        begin\n"
-                oStr += "          %s = !%s;\n" % (clock, clock)
-                oStr += "          #(%s/2);\n" % (param_name)
+                oStr += f"          {clock} = !{clock};\n"
+                oStr += f"          #({param_name}/2);\n"
                 oStr += "        end\n"
                 oStr += "    end\n"
 
             oStr += "`endif\n"
             oStr += "endmodule\n"
         if self.options.outputFname != "":
-            logging.info("Writing testbench to %s" % self.options.outputFname)
+            logging.info(f"Writing testbench to {self.options.outputFname}")
             f = open(self.options.outputFname, "w")
             f.write(oStr)
             f.close()
@@ -344,7 +344,7 @@ class TBG(TMR):
 
 def main():
     OptionParser.format_epilog = lambda self, formatter: self.epilog
-    parser = OptionParser(version="TBG %s" % tmrg_version(), usage="%prog [options] fileName", epilog=epilog)
+    parser = OptionParser(version=f"TBG {tmrg_version()}", usage="%prog [options] fileName", epilog=epilog)
     parser.add_option(
         "-v", "--verbose", dest="verbose", action="count", default=0, help="More verbose output (use: -v, -vv, -vvv..)"
     )

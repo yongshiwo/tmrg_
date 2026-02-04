@@ -7,7 +7,7 @@ from toolset import tmrg_version  # pylint: disable=import-error
 
 def replaceStrInFile(fname, fromStr, toStr):
     f = open(fname, "r")
-    logging.info("%s %s->%s" % (fname, fromStr, toStr))
+    logging.info(f"{fname} {fromStr}->{toStr}")
     body = ""
     for l in f.readlines():
         nl = l.replace(fromStr, toStr)
@@ -22,12 +22,12 @@ def replaceStrInFile(fname, fromStr, toStr):
 def main():
     version = tmrg_version()
     logging.basicConfig(format="[%(levelname)-7s] %(message)s", level=logging.INFO)
-    logging.info("Version : %s" % version)
+    logging.info(f"Version : {version}")
     fname = "tmrg.tgz"  # %version
 
     logging.info("Replace")
     # replaceStrInFile("../tags/%s/doc/source/conf.py"%tag,"[trunk]","[%s]"%tag)
-    replaceStrInFile("./tmrg/toolset.py", 'tmrg_version.str=""', 'tmrg_version.str="%s"' % version)
+    replaceStrInFile("./tmrg/toolset.py", 'tmrg_version.str=""', f'tmrg_version.str="{version}"')
 
     logging.info("make html")
     os.system("cd doc ; make html")
@@ -46,8 +46,8 @@ def main():
         fname,
     )
     os.system(cmd)
-    logging.info("File %s" % (fname))
-    logging.info("File size :%.1f kB" % (float(os.path.getsize(fname)) / (1024)))
+    logging.info(f"File {fname}")
+    logging.info(f"File size :{float(os.path.getsize(fname)) / 1024:.1f} kB")
     return
 
 

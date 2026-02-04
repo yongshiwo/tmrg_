@@ -48,8 +48,7 @@ def syntax_check(file_name, cmds=["iverilog", "verible-verilog-syntax"], common=
         stdout = stdout.decode("utf8")
         success[i] = (not int(p.returncode)) and (not stdout)
         errors.append(
-            "Syntax check failed for file: %s:\n" % file_name
-            + "".join("    " + line for line in stdout.splitlines(True))
+            f"Syntax check failed for file: {file_name}:\n" + "".join("    " + line for line in stdout.splitlines(True))
         )
     assert True in success, "\n\n".join(errors)
 
@@ -59,14 +58,14 @@ def equal_check(file_a, file_b, format_before=True):
     if format_before:
         format_file(file_a)
         format_file(file_b)
-    cmd = "diff -b -B %s %s" % (file_a, file_b)
+    cmd = f"diff -b -B {file_a} {file_b}"
     p = subprocess.Popen(cmd.split(), stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     stdout, stderr = p.communicate()
     stdout = stdout.decode("utf8")
     success = (not int(p.returncode)) and (not stdout)
     errors = []
     errors.append(
-        "Diff check failed for files: %s %s:\n" % (file_a, file_b)
+        f"Diff check failed for files: {file_a} {file_b}:\n"
         + "".join("    " + line for line in stdout.splitlines(True))
     )
     assert success, "\n\n".join(errors)
@@ -74,13 +73,13 @@ def equal_check(file_a, file_b, format_before=True):
 
 def format_file(file_name):
     """Formats the files using verible formatter"""
-    cmd = "verible-verilog-format --inplace %s" % file_name
+    cmd = f"verible-verilog-format --inplace {file_name}"
     p = subprocess.Popen(cmd.split(), stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     stdout, stderr = p.communicate()
     stdout = stdout.decode("utf8")
     success = (not int(p.returncode)) and (not stdout)
     errors = []
-    errors.append("Failed formatting: %s:\n" % file_name + "".join("    " + line for line in stdout.splitlines(True)))
+    errors.append(f"Failed formatting: {file_name}:\n" + "".join("    " + line for line in stdout.splitlines(True)))
     assert success, "\n\n".join(errors)
 
 
@@ -101,21 +100,21 @@ def assert_output_streams(
 
     out, err = capture.readouterr()
 
-    assert bool(out) ^ expect_stdout_empty, "stderr_lenght:%d stdout_lenght:%d" % (len(err), len(out))
+    assert bool(out) ^ expect_stdout_empty, f"stderr_lenght:{len(err)} stdout_lenght:{len(out)}"
 
-    assert bool(err) ^ expect_stderr_empty, "stderr_lenght:%d stdout_lenght:%d" % (len(err), len(out)) + err
+    assert bool(err) ^ expect_stderr_empty, f"stderr_lenght:{len(err)} stdout_lenght:{len(out)}" + err
 
     for string in expect_in_stdout:
-        assert string in out, "%s not in stdout" % (string)
+        assert string in out, f"{string} not in stdout"
 
     for string in expect_in_stderr:
-        assert string in err, "%s not in stderr" % (string)
+        assert string in err, f"{string} not in stderr"
 
     for string in forbid_in_stdout:
-        assert string not in out, "%s in stdout" % (string)
+        assert string not in out, f"{string} in stdout"
 
     for string in forbid_in_stderr:
-        assert string not in err, "%s not in stderr" % (string)
+        assert string not in err, f"{string} not in stderr"
 
 
 def file_in_test_dir(file_name):

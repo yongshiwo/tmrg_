@@ -1404,16 +1404,14 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         def remove_inline_comment(text):
             words = text.get("comment").split()
             if len(words) and words[0] in ["tmrg"] + self.pragmas + self.extra_pragmas:
-                logging.debug(
-                    "Preserving inline comment, as it is a valid `%s` pragma: %s" % (words[0], text.get("comment"))
-                )
+                logging.debug(f"Preserving inline comment, as it is a valid `{words[0]}` pragma: {text.get('comment')}")
                 return text
 
-            logging.debug("Removing inline comment: %s" % text.get("comment"))
+            logging.debug(f"Removing inline comment: {text.get('comment')}")
             return text.get("preserve")
 
         def remove_non_pragma_comment(text):
-            logging.debug("Removing comment: %s" % text)
+            logging.debug(f"Removing comment: {text}")
             return ""
 
         def ignore_content_function(text):
@@ -1435,20 +1433,20 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
             filename = text.get("name").strip()
 
-            logging.info("Including '%s'" % filename)
+            logging.info(f"Including '{filename}'")
             for dir in self.inc_dir:
                 fullname = os.path.join(dir, filename)
                 if not os.path.isfile(fullname):
                     continue
 
-                logging.info("File '%s' found in '%s'" % (filename, fullname))
+                logging.info(f"File '{filename}' found in '{fullname}'")
                 with open(fullname) as fin:
                     fcontent = fin.read()
 
                 text = fcontent
                 return text + "\n"
 
-            logging.warning("File '%s' not found. Retaining include directive as it is" % (filename))
+            logging.warning(f"File '{filename}' not found. Retaining include directive as it is")
             return text
 
         self.tmrg_translate.setParseAction(ignore_content_function)
@@ -1496,7 +1494,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         return self.tokens
 
     def parseFile(self, fname):
-        logging.debug("Parsing file '%s'" % fname)
+        logging.debug(f"Parsing file '{fname}'")
         self.fname = fname
 
         with open(fname, "r") as f:

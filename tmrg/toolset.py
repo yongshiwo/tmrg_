@@ -41,7 +41,7 @@ def runCommand(cmd, cwd=None):
         p = subprocess.Popen(cmd.split(), stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=cwd)
         out, err = p.communicate()
     except OSError as exception:
-        logging.info("Error running command '%s'" % cmd)
+        logging.info(f"Error running command '{cmd}'")
         logging.info(str(exception))
         out, err = "", str(exception)
     return out, err

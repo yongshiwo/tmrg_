@@ -32,7 +32,7 @@ class TBG(TMR):
 
     def loadVoterDefinition(self, voterName="majorityVoterTB"):
         vfile = os.path.join(self.scriptDir, self.config.get("tmrg", "voter_definition"))
-        logging.info("Taking voter declaration from %s" % vfile)
+        logging.info(f"Taking voter declaration from {vfile}")
         return readFile(vfile).replace("majorityVoter", voterName)
 
     def generate(self):
@@ -41,7 +41,7 @@ class TBG(TMR):
         for module in self.global_namespace.modules:
             voterName = module + "Voter"
             oStr += "`ifdef TMR\n" + self.loadVoterDefinition(voterName=voterName) + "`endif\n\n"
-            oStr += "module %sWrapper;\n" % module
+            oStr += f"module {module}Wrapper;\n"
 
             oStr += "\n// - - - - - - - - - - - - - - Parameters section  - - - - - - - - - - - - - -\n"
 
@@ -53,7 +53,7 @@ class TBG(TMR):
                     continue
 
                 oStr += "  " + str(param)
-                parameters += "%s.%s(%s)" % (psep, k, k)
+                parameters += f"{psep}.{k}({k})"
                 psep = ",\n    "
 
             if len(parameters):
@@ -64,11 +64,11 @@ class TBG(TMR):
             for ioName in sorted(self.global_namespace.modules[module].io):
                 io = self.global_namespace.modules[module].io[ioName]
                 if io.direction == "input":
-                    oStr += "  input %s %s;\n" % ("".join(str(i) for i in io.packed), ioName)
+                    oStr += f"  input {''.join((str(i) for i in io.packed))} {ioName};\n"
                 elif io.direction == "output":
-                    oStr += "  output %s %s;\n" % ("".join(str(i) for i in io.packed), ioName)
+                    oStr += f"  output {''.join((str(i) for i in io.packed))} {ioName};\n"
                 else:
-                    logging.warning("Unsupported IO type: %s" % io.direction)
+                    logging.warning(f"Unsupported IO type: {io.direction}")
 
             oStr += "\n// - - - - - - - - - - - - - Device Under Test section - - - - - - - - - - - -\n"
             oStr += "\n`ifdef TMR\n"
@@ -77,84 +77,79 @@ class TBG(TMR):
                 if self.global_namespace.modules[module].nets[ioName].triplicate:
                     io = self.global_namespace.modules[module].io[ioName]
                     if io.direction == "input":
-                        oStr += "  // fanout for %s\n" % (ioName)
+                        oStr += f"  // fanout for {ioName}\n"
                         for ext in self.EXT:
-                            oStr += "  wire %s %s%s=%s;\n" % ("".join(str(i) for i in io.packed), ioName, ext, ioName)
+                            oStr += f"  wire {''.join((str(i) for i in io.packed))} {ioName}{ext}={ioName};\n"
                     elif io.direction == "output":
-                        oStr += "  // voter for %s\n" % (ioName)
+                        oStr += f"  // voter for {ioName}\n"
                         for ext in self.EXT:
-                            oStr += "  wire %s %s%s;\n" % ("".join(str(i) for i in io.packed), ioName, ext)
-                        oStr += "  wire %sTmrError;\n" % (ioName)
+                            oStr += f"  wire {''.join((str(i) for i in io.packed))} {ioName}{ext};\n"
+                        oStr += f"  wire {ioName}TmrError;\n"
 
                         _len = self.global_namespace.modules[module].io[ioName].voter_size()
                         width = ""
                         if _len != "1":
-                            width += "#(.WIDTH(%s)) " % _len
+                            width += f"#(.WIDTH({_len})) "
 
-                        oStr += "  %s %s%s (\n" % (voterName, width, ioName + "Voter")
-                        oStr += "    .inA(%sA),\n" % (ioName)
-                        oStr += "    .inB(%sB),\n" % (ioName)
-                        oStr += "    .inC(%sC),\n" % (ioName)
-                        oStr += "    .out(%s),\n" % (ioName)
-                        oStr += "    .tmrErr(%sTmrError)\n" % (ioName)
+                        oStr += f"  {voterName} {width}{ioName + 'Voter'} (\n"
+                        oStr += f"    .inA({ioName}A),\n"
+                        oStr += f"    .inB({ioName}B),\n"
+                        oStr += f"    .inC({ioName}C),\n"
+                        oStr += f"    .out({ioName}),\n"
+                        oStr += f"    .tmrErr({ioName}TmrError)\n"
                         oStr += "  );\n"
 
                     else:
-                        logging.warning("Unsupported IO type: %s" % io.direction)
+                        logging.warning(f"Unsupported IO type: {io.direction}")
 
             # dut tmr instantiation
-            oStr += "  %sTMR%s dut (\n" % (module, parameters)
+            oStr += f"  {module}TMR{parameters} dut (\n"
             sep = "    "
             for ioName in sorted(self.global_namespace.modules[module].io):
                 if self.global_namespace.modules[module].nets[ioName].triplicate:
                     for ext in self.EXT:
-                        oStr += "%s.%s%s(%s%s)" % (sep, ioName, ext, ioName, ext)
+                        oStr += f"{sep}.{ioName}{ext}({ioName}{ext})"
                         sep = ",\n    "
                 else:
-                    oStr += "%s.%s(%s)" % (sep, ioName, ioName)
+                    oStr += f"{sep}.{ioName}({ioName})"
                     sep = ",\n    "
             oStr += "\n  );\n"
             oStr += "`else\n"
 
             # dut instantiation
-            oStr += "  %s%s dut (\n" % (module, parameters)
+            oStr += f"  {module}{parameters} dut (\n"
             sep = "    "
 
             for ioName in sorted(self.global_namespace.modules[module].io):
-                oStr += "%s.%s(%s)" % (sep, ioName, ioName)
+                oStr += f"{sep}.{ioName}({ioName})"
                 sep = ",\n    "
             oStr += "\n  );\n"
             oStr += "`endif\n"
 
             oStr += "\n// - - - - - - - - - - - - Timing annotation section - - - - - - - - - - - - -\n"
-            oStr += """`ifdef NETLIST
+            oStr += f"""`ifdef NETLIST
   initial
 `ifdef TMR
-    $sdf_annotate("%sTMR.sdf", dut, ,"sdf.log");
+    $sdf_annotate("{module}TMR.sdf", dut, ,"sdf.log");
 `else
-    $sdf_annotate("%s.sdf", dut, ,"sdf.log");
+    $sdf_annotate("{module}.sdf", dut, ,"sdf.log");
 `endif
 `endif
-""" % (
-                module,
-                module,
-            )
+"""
 
             oStr += "\n// - - - - - - - - - - - - - - - VCD section - - - - - - - - - - - - - - - - -\n"
-            oStr += """
+            oStr += f"""
 `ifdef VCD
   initial begin
-     $dumpfile("%s.vcd");
+     $dumpfile("{module}.vcd");
      $dumpvars(0, dut);
   end
 `endif
-""" % (
-                module
-            )
+"""
 
             oStr += "endmodule\n"
         if self.options.outputFname != "":
-            logging.info("Writing testbench to %s" % self.options.outputFname)
+            logging.info(f"Writing testbench to {self.options.outputFname}")
             f = open(self.options.outputFname, "w")
             f.write(oStr)
             f.close()
@@ -164,7 +159,7 @@ class TBG(TMR):
 
 def main():
     OptionParser.format_epilog = lambda self, formatter: self.epilog
-    parser = OptionParser(version="WRG %s" % tmrg_version(), usage="%prog [options] fileName", epilog=epilog)
+    parser = OptionParser(version=f"WRG {tmrg_version()}", usage="%prog [options] fileName", epilog=epilog)
     parser.add_option(
         "-v", "--verbose", dest="verbose", action="count", default=0, help="More verbose output (use: -v, -vv, -vvv..)"
     )

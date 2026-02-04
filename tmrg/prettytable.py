@@ -238,7 +238,7 @@ class PrettyTable(object):
         elif isinstance(index, int):
             new.add_row(self._rows[index])
         else:
-            raise Exception("Index %s is invalid, must be an integer or slice" % str(index))
+            raise Exception(f"Index {index!s} is invalid, must be an integer or slice")
         return new
 
     def __str__(self):
@@ -331,25 +331,25 @@ class PrettyTable(object):
         try:
             assert val in ["l", "c", "r"]
         except AssertionError:
-            raise Exception("Alignment %s is invalid, use l, c or r!" % val)
+            raise Exception(f"Alignment {val} is invalid, use l, c or r!")
 
     def _validate_valign(self, val):
         try:
             assert val in ["t", "m", "b", None]
         except AssertionError:
-            raise Exception("Alignment %s is invalid, use t, m, b or None!" % val)
+            raise Exception(f"Alignment {val} is invalid, use t, m, b or None!")
 
     def _validate_nonnegative_int(self, name, val):
         try:
             assert int(val) >= 0
         except AssertionError:
-            raise Exception("Invalid value for %s: %s!" % (name, self._unicode(val)))
+            raise Exception(f"Invalid value for {name}: {self._unicode(val)}!")
 
     def _validate_true_or_false(self, name, val):
         try:
             assert val in (True, False)
         except AssertionError:
-            raise Exception("Invalid value for %s!  Must be True or False." % name)
+            raise Exception(f"Invalid value for {name}!  Must be True or False.")
 
     def _validate_int_format(self, name, val):
         if val == "":
@@ -358,7 +358,7 @@ class PrettyTable(object):
             assert isinstance(val, str)
             assert val.isdigit()
         except AssertionError:
-            raise Exception("Invalid value for %s!  Must be an integer format string." % name)
+            raise Exception(f"Invalid value for {name}!  Must be an integer format string.")
 
     def _validate_float_format(self, name, val):
         if val == "":
@@ -371,31 +371,31 @@ class PrettyTable(object):
             assert bits[0] == "" or bits[0].isdigit()
             assert bits[1] == "" or bits[1].isdigit()
         except AssertionError:
-            raise Exception("Invalid value for %s!  Must be a float format string." % name)
+            raise Exception(f"Invalid value for {name}!  Must be a float format string.")
 
     def _validate_function(self, name, val):
         try:
             assert hasattr(val, "__call__")
         except AssertionError:
-            raise Exception("Invalid value for %s!  Must be a function." % name)
+            raise Exception(f"Invalid value for {name}!  Must be a function.")
 
     def _validate_hrules(self, name, val):
         try:
             assert val in (ALL, FRAME, HEADER, NONE)
         except AssertionError:
-            raise Exception("Invalid value for %s!  Must be ALL, FRAME, HEADER or NONE." % name)
+            raise Exception(f"Invalid value for {name}!  Must be ALL, FRAME, HEADER or NONE.")
 
     def _validate_vrules(self, name, val):
         try:
             assert val in (ALL, FRAME, NONE)
         except AssertionError:
-            raise Exception("Invalid value for %s!  Must be ALL, FRAME, or NONE." % name)
+            raise Exception(f"Invalid value for {name}!  Must be ALL, FRAME, or NONE.")
 
     def _validate_field_name(self, name, val):
         try:
             assert (val in self._field_names) or (val is None)
         except AssertionError:
-            raise Exception("Invalid field name: %s!" % val)
+            raise Exception(f"Invalid field name: {val}!")
 
     def _validate_all_field_names(self, name, val):
         try:
@@ -408,7 +408,7 @@ class PrettyTable(object):
         try:
             assert _str_block_width(val) == 1
         except AssertionError:
-            raise Exception("Invalid value for %s!  Must be a string of length 1." % name)
+            raise Exception(f"Invalid value for {name}!  Must be a string of length 1.")
 
     def _validate_attributes(self, name, val):
         try:
@@ -968,7 +968,7 @@ class PrettyTable(object):
 
         if self._field_names and len(row) != len(self._field_names):
             raise Exception(
-                "Row has incorrect number of values, (actual) %d!=%d (expected)" % (len(row), len(self._field_names))
+                f"Row has incorrect number of values, (actual) {len(row)}!={len(self._field_names)} (expected)"
             )
         if not self._field_names:
             self.field_names = [("Field %d" % (n + 1)) for n in range(0, len(row))]
@@ -1007,7 +1007,7 @@ class PrettyTable(object):
                     self._rows.append([])
                 self._rows[i].append(column[i])
         else:
-            raise Exception("Column length %d does not match number of rows %d!" % (len(column), len(self._rows)))
+            raise Exception(f"Column length {len(column)} does not match number of rows {len(self._rows)}!")
 
     def clear_rows(self):
         """Delete all rows from the table but keep the current field names"""
@@ -1034,9 +1034,9 @@ class PrettyTable(object):
 
     def _format_value(self, field, value):
         if isinstance(value, int) and field in self._int_format:
-            value = self._unicode(("%%%sd" % self._int_format[field]) % value)
+            value = self._unicode(f"%{self._int_format[field]}d" % value)
         elif isinstance(value, float) and field in self._float_format:
-            value = self._unicode(("%%%sf" % self._float_format[field]) % value)
+            value = self._unicode(f"%{self._float_format[field]}f" % value)
         return self._unicode(value)
 
     def _compute_table_width(self, options):
@@ -1452,7 +1452,7 @@ class PrettyTable(object):
         open_tag.append("<table")
         if options["attributes"]:
             for attr_name in options["attributes"]:
-                open_tag.append(' %s="%s"' % (attr_name, options["attributes"][attr_name]))
+                open_tag.append(f" {attr_name}=\"{options['attributes'][attr_name]}\"")
         open_tag.append(">")
         lines.append("".join(open_tag))
 
@@ -1516,7 +1516,7 @@ class PrettyTable(object):
                 open_tag.append(' frame="vsides" rules="cols"')
         if options["attributes"]:
             for attr_name in options["attributes"]:
-                open_tag.append(' %s="%s"' % (attr_name, options["attributes"][attr_name]))
+                open_tag.append(f" {attr_name}=\"{options['attributes'][attr_name]}\"")
         open_tag.append(">")
         lines.append("".join(open_tag))
 
