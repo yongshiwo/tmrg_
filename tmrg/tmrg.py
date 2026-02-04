@@ -46,7 +46,7 @@ from .verilog_elaborator import (
 
 try:
     from cPyparsing import Group, Literal, OneOrMore, Optional, ParseResults, Regex, Suppress, alphanums, alphas, oneOf
-except:
+except ImportError:
     from pyparsing import ParseResults, alphas, alphanums, Literal, Regex, Suppress, OneOrMore, oneOf, Group, Optional
 
 from .toolset import epilog, makeSureDirExists, runCommand, startDocumentation, tmrg_version
@@ -107,7 +107,7 @@ class CmdConstrainParser:
     def parse(self, s):
         try:
             return self.directiveItem.parseString(s)
-        except:
+        except Exception:
             raise ErrorMessage("Error during parsing command line provided constrains (%s)" % s)
 
 
@@ -1981,7 +1981,7 @@ class TMR(VerilogElaborator):
         try:
             rangeInt = eval(rangeLen)
             rangeLen = "%d" % rangeInt
-        except:
+        except Exception:
             pass
         return rangeLen
 
@@ -2679,7 +2679,7 @@ def main():
             try:
                 shutil.rmtree(options.bugReportDir)
                 os.rmdir(options.bugReportDir)
-            except:
+            except OSError:
                 pass
     except ErrorMessage as e:
         for line in str(e).split("\n"):
@@ -2739,7 +2739,7 @@ def tracefunc(frame, event, arg, indent=[0]):
             tracefunc.stack.pop()
 
         tracefunc.last = current_time
-    except:
+    except Exception:
         pass
 
 

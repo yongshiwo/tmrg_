@@ -3,7 +3,7 @@
 
 try:
     from cPyparsing import ParseResults
-except:
+except ImportError:
     from pyparsing import ParseResults
 
 from .verilog_parser import VerilogParser

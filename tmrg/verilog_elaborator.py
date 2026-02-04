@@ -37,7 +37,7 @@ from .verilog_parser import VerilogParser
 
 try:
     from cPyparsing import Literal, ParseException, ParseResults
-except:
+except ImportError:
     from pyparsing import Literal, ParseException, ParseResults
 
 from functools import lru_cache
@@ -1987,7 +1987,7 @@ class VerilogElaborator:
         try:
             fromInt = eval(fromStr)
             fromStr = "%d" % fromInt
-        except:
+        except Exception:
             pass
         return fromStr
 
@@ -1999,7 +1999,7 @@ class VerilogElaborator:
         try:
             toInt = eval(toStr)
             toStr = "%d" % toInt
-        except:
+        except Exception:
             pass
         return toStr
 
@@ -2008,7 +2008,7 @@ class VerilogElaborator:
         try:
             rangeInt = eval(rangeLen)
             rangeLen = "%d" % rangeInt
-        except:
+        except Exception:
             pass
         return rangeLen
 

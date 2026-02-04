@@ -101,7 +101,7 @@ try:
         oneOf,
         restOfLine,
     )
-except:
+except ImportError:
     from pyparsing import (
         CharsNotIn,
         Combine,
@@ -1488,7 +1488,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         try:
             self.tokens = self.verilogbnf.parseString(self.verilog)
-        except:
+        except Exception:
             for i, l in enumerate(self.verilog.split("\n")):
                 logging.debug("[%d] %s" % (i, l))
             raise

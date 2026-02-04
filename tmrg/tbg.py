@@ -316,7 +316,7 @@ class TBG(TMR):
                 def guessClkFreq(clkName):
                     try:
                         return int(1e6 / float(re.search(r"\d+", clock).group()))
-                    except:
+                    except (AttributeError, ValueError, ZeroDivisionError):
                         return 1e5
 
                 param_name = "".join(x.capitalize() for x in clock.split("_")) + "Period"
