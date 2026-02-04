@@ -6,6 +6,10 @@ The latest version (highest in this file) is the running version.
 When updating it, keep in mind.
 A [template](#[template]) is available at the end with the different sections.
 
+## [1.2.0]
+### Fixed
+- [Issue 166](https://gitlab.cern.ch/tmrg/tmrg/-/issues/166): Support `ast.Constant`, next to `ast.Num`, for Python 3.8+ compatibility
+
 ## [1.1.0]
 ### Added
 - Documentation and testing for the supported SV feature set
