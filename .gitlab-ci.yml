@@ -40,6 +40,16 @@ regression_archlinux:
   image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_archlinux
   <<: *regression
 
+regression_ubuntu2204_py310_installed:
+  image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_ubuntu2204_py310
+  <<: *regression
+  script:
+    - python3 -m venv venv
+    - source venv/bin/activate
+    - pip install --upgrade pip setuptools wheel
+    - pip install .[dev]
+    - python -m pytest -v
+
 sv_tests:
   image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_ubuntu2204_py310
   <<: *regression
