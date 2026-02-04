@@ -25,7 +25,7 @@ import sys
 import time
 from optparse import OptionParser, OptParseError
 
-from .toolset import epilog, makeSureDirExists, startDocumentation, tmrg_version
+from .toolset import epilog, make_sure_dir_exists, start_documentation, tmrg_version
 from .verilog_elaborator import ErrorMessage, VerilogElaborator
 
 
@@ -95,7 +95,7 @@ class PLA(VerilogElaborator):
 
                 instances = exclude(instances, toExlude)
 
-        def verboseIstance(desc, inst):
+        def verbose_instance(desc, inst):
             logging.debug(f"{desc}{len(inst)}")
             l = "  "
             for n in inst:
@@ -105,19 +105,19 @@ class PLA(VerilogElaborator):
                     l = "  "
             logging.debug(l)
 
-        verboseIstance("Instances to be placed : ", instances)
+        verbose_instance("Instances to be placed : ", instances)
 
         body = ""
         POST = ("A", "B", "C")
 
-        def getGroup(s):
+        def get_group(s):
             for c in reversed(s):
                 if c in POST:
                     return c
             return ""
 
         for ins in sorted(instances):
-            group = getGroup(ins)
+            group = get_group(ins)
             body += "addInstToInstGroup tmrGroup%s {%s}\n" % (group, ins)
 
         fname = self.options.ofile
@@ -170,7 +170,7 @@ def main():
         if options.generateBugReport:
             bugReportDir = "bugReport_%s_%s" % (getpass.getuser(), time.strftime("%d%m%Y_%H%M%S"))
             options.bugReportDir = bugReportDir
-            makeSureDirExists(bugReportDir)
+            make_sure_dir_exists(bugReportDir)
             fileHandlerBug = logging.FileHandler(os.path.join(bugReportDir, "log.txt"))
             fileHandlerBug.setFormatter(logFormatter)
             fileHandlerBug.setLevel(logging.DEBUG)
@@ -186,7 +186,7 @@ def main():
             logging.getLogger().setLevel(logging.DEBUG)
 
         if options.doc:
-            startDocumentation()
+            start_documentation()
             return
 
         if len(args) != 1:

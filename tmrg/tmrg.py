@@ -41,7 +41,7 @@ from .verilog_elaborator import (
     Structure,
     Union,
     VerilogElaborator,
-    readFile,
+    read_file,
 )
 
 try:
@@ -49,7 +49,7 @@ try:
 except ImportError:
     from pyparsing import ParseResults, alphas, alphanums, Literal, Regex, Suppress, OneOrMore, oneOf, Group, Optional
 
-from .toolset import epilog, makeSureDirExists, runCommand, startDocumentation, tmrg_version
+from .toolset import epilog, make_sure_dir_exists, run_command, start_documentation, tmrg_version
 
 
 def mul(l):
@@ -440,8 +440,8 @@ class TMR(VerilogElaborator):
         result = ParseResults([], "container")
 
         # check if the module needs triplication
-        ids = self.getLeftRightHandSide(tokens)
-        tmr = self.shouldTriplicate(ids)
+        ids = self.get_left_right_hand_side(tokens)
+        tmr = self.should_triplicate(ids)
 
         logging.debug("[" + tokens.getName() + " block]")
         logging.debug("      Left :" + " ".join(sorted(ids["left"])))
@@ -457,7 +457,7 @@ class TMR(VerilogElaborator):
         for i in self.EXT:
             cpy = tokens.deepcopy()
             self.smartreplace(cpy, i)
-            self.appendToBlockName(cpy, i)
+            self.append_to_block_name(cpy, i)
             result.append(cpy)
 
         return result
@@ -523,8 +523,8 @@ class TMR(VerilogElaborator):
 
     def __triplicate_continuousassign(self, tokens):
         # check if the module needs triplication
-        ids = self.getLeftRightHandSide(tokens)
-        tmr = self.shouldTriplicate(ids)
+        ids = self.get_left_right_hand_side(tokens)
+        tmr = self.should_triplicate(ids)
 
         logging.debug("[Continuous Assign block]")
         logging.debug("      Left :" + " ".join(sorted(ids["left"])))
@@ -685,8 +685,8 @@ class TMR(VerilogElaborator):
         return result
 
     def __triplicate_netDeclWAssign(self, tokens):
-        ids = self.getLeftRightHandSide(tokens)
-        tmr = self.shouldTriplicate(ids)
+        ids = self.get_left_right_hand_side(tokens)
+        tmr = self.should_triplicate(ids)
 
         logging.debug("[net declaration with assigment]")
         logging.debug("      Left :" + " ".join(sorted(ids["left"])))
@@ -859,7 +859,7 @@ class TMR(VerilogElaborator):
                     continue
 
                 port_dir = self.global_namespace.modules[identifier].io[dname].direction
-                ids = self.getLeftRightHandSide(port[3])
+                ids = self.get_left_right_hand_side(port[3])
                 # Iterate over signals on the right hand side
                 for sname in ids["right"]:
                     if sname not in self.current_namespace.nets:
@@ -961,7 +961,7 @@ class TMR(VerilogElaborator):
                         newPorts.append(portCpy)
 
                 # Add voters or fanouts
-                ids = self.getLeftRightHandSide(sport)
+                ids = self.get_left_right_hand_side(sport)
                 for sname in ids["right"]:
                     stmr = self.current_namespace.nets[sname].triplicate
                     dtype = self.global_namespace.modules[identifier].io[dport].direction
@@ -1100,7 +1100,7 @@ class TMR(VerilogElaborator):
 
         for instance in instances:
             for port in instance.get("ports"):
-                ids = self.getLeftRightHandSide(port)
+                ids = self.get_left_right_hand_side(port)
                 for rid in ids["right"]:
                     net_tmr = self.current_namespace.nets[rid].triplicate
                     nets_tmr.add(net_tmr)
@@ -1123,7 +1123,7 @@ class TMR(VerilogElaborator):
                     instanceCpy["name_and_range"][0] = instanceCpy["name_and_range"][0] + post
 
                 for port in instanceCpy.get("ports"):
-                    ids = self.getLeftRightHandSide(port)
+                    ids = self.get_left_right_hand_side(port)
 
                     for rid in ids["right"]:
                         net_tmr = self.current_namespace.nets[rid].triplicate
@@ -1149,7 +1149,7 @@ class TMR(VerilogElaborator):
         if len(self.voting_nets):
             newModuleItems = ParseResults([], name=tokens[2].getName())
             for moduleItem in slice_module[2]:
-                ids = self.getLeftRightHandSide(moduleItem)
+                ids = self.get_left_right_hand_side(moduleItem)
                 vote = False
                 voteNet = ""
                 if moduleItem.getName() == "moduleInstantiation":
@@ -1690,7 +1690,7 @@ class TMR(VerilogElaborator):
         logging.debug(f"(not-ANSI) {tokens} -> {newtokens}")
         return newtokens
 
-    def checkIfContains(self, tokens, label):
+    def check_if_contains(self, tokens, label):
         def _check(tokens, label):
             if isinstance(tokens, ParseResults):
                 for tok in tokens:
@@ -1784,7 +1784,7 @@ class TMR(VerilogElaborator):
             # Not a struct field reference.
             tokens[k][0] = netname + ext
 
-    def appendToBlockName(self, tokens, postfix, done=None):
+    def append_to_block_name(self, tokens, postfix, done=None):
         # Not a ParseResults, probably text, just ignore
         if not isinstance(tokens, ParseResults):
             return
@@ -1809,9 +1809,9 @@ class TMR(VerilogElaborator):
             if tokens[k].getName() == "id@blockName":
                 tokens[k][0] += postfix
             else:
-                self.appendToBlockName(tokens[k], postfix, done)
+                self.append_to_block_name(tokens[k], postfix, done)
 
-    def replaceDot(self, tokens, post):
+    def replace_dot(self, tokens, post):
         def _replace(tokens, post):
             if isinstance(tokens, ParseResults):
                 for i in range(len(tokens)):
@@ -1823,7 +1823,7 @@ class TMR(VerilogElaborator):
 
         return _replace(tokens, post)
 
-    def shouldTriplicate(self, ids):
+    def should_triplicate(self, ids):
         leftTMR = False
         leftNoTMR = False
         logging.debug(f"SHOULDTRIPLICATE - Will check nets: {ids['left']}")
@@ -2191,7 +2191,7 @@ class TMR(VerilogElaborator):
             vfile = os.path.join(self.scriptDir, self.config.get("tmrg", "voter_definition"))
             logging.info(f"Taking voter declaration from {vfile}")
             f.write(f"\n\n// {vfile}\n")
-            fileContent = readFile(vfile)
+            fileContent = read_file(vfile)
             fileContent = fileContent.replace("majorityVoter", "majorityVoter" + self.options.common_cells_postfix)
             f.write(fileContent)
 
@@ -2199,20 +2199,20 @@ class TMR(VerilogElaborator):
             ffile = os.path.join(self.scriptDir, self.config.get("tmrg", "fanout_definition"))
             logging.info(f"Taking fanout declaration from {ffile}")
             f.write(f"\n\n// {ffile}\n")
-            fileContent = readFile(ffile)
+            fileContent = read_file(ffile)
             fileContent = fileContent.replace("fanout", "fanout" + self.options.common_cells_postfix)
             f.write(fileContent)
         f.close()
 
-    def getHeader(self, fname, fout):
+    def get_header(self, fname, fout):
         HLEN = 100
         header = "/" + ("*" * HLEN) + "\n"
 
-        def getRevInfo(fname):
-            git_version, errors = runCommand("git rev-parse HEAD")
+        def get_rev_info(fname):
+            git_version, errors = run_command("git rev-parse HEAD")
             if git_version:
                 oStr = f"Git SHA           : {git_version.rstrip().decode('utf-8')}"
-                git_status, errors = runCommand(f"git status --short {fname}")
+                git_status, errors = run_command(f"git status --short {fname}")
                 git_status = git_status.rstrip().decode("utf-8")
                 if git_status:
                     oStr += f" ({git_status})\n"
@@ -2228,7 +2228,7 @@ class TMR(VerilogElaborator):
 
             return oStr
 
-        def addLine(header, s, align="left"):
+        def add_line(header, s, align="left"):
             if align == "left":
                 line = s + " " * (HLEN - 4 - len(s))
                 header += f" * {line} *\n"
@@ -2240,33 +2240,33 @@ class TMR(VerilogElaborator):
                 header += f" * {line} *\n"
             return header
 
-        def getTmrgRev():
+        def get_tmrg_rev():
             ver = tmrg_version()
             if ver == "trunk":
-                out, err = runCommand(f"svnversion {sys.argv[0]}")
+                out, err = run_command(f"svnversion {sys.argv[0]}")
                 ver += f" (svnversion: {out.rstrip()})"
             return ver
 
-        header = addLine(header, "! THIS FILE WAS AUTO-GENERATED BY TMRG TOOL !", align="center")
-        header = addLine(header, "! DO NOT EDIT IT MANUALLY !", align="center")
-        header = addLine(header, "")
-        header = addLine(header, f"file    : {fout}")
-        header = addLine(header, "")
-        header = addLine(header, f"user    : {getpass.getuser()}")
-        header = addLine(header, f"host    : {socket.gethostname()}")
-        header = addLine(header, "date    : %s" % (time.strftime("%d/%m/%Y %H:%M:%S")))
-        header = addLine(header, "")
-        header = addLine(header, f"workdir : {os.getcwd()}")
+        header = add_line(header, "! THIS FILE WAS AUTO-GENERATED BY TMRG TOOL !", align="center")
+        header = add_line(header, "! DO NOT EDIT IT MANUALLY !", align="center")
+        header = add_line(header, "")
+        header = add_line(header, f"file    : {fout}")
+        header = add_line(header, "")
+        header = add_line(header, f"user    : {getpass.getuser()}")
+        header = add_line(header, f"host    : {socket.gethostname()}")
+        header = add_line(header, "date    : %s" % (time.strftime("%d/%m/%Y %H:%M:%S")))
+        header = add_line(header, "")
+        header = add_line(header, f"workdir : {os.getcwd()}")
         for l in textwrap.wrap(f"cmd     : {' '.join(sys.argv)}", 100, subsequent_indent="          "):
-            header = addLine(header, l)
+            header = add_line(header, l)
 
-        header = addLine(header, f"tmrg rev: {getTmrgRev()}")
+        header = add_line(header, f"tmrg rev: {get_tmrg_rev()}")
 
-        header = addLine(header, "")
-        header = addLine(header, f"src file: {fname}")
-        for l in getRevInfo(fname).split("\n"):
-            header = addLine(header, "          " + l)
-        header = addLine(header, "")
+        header = add_line(header, "")
+        header = add_line(header, f"src file: {fname}")
+        for l in get_rev_info(fname).split("\n"):
+            header = add_line(header, "          " + l)
+        header = add_line(header, "")
         header += " " + ("*" * HLEN) + "/\n\n"
         return header
 
@@ -2297,13 +2297,13 @@ class TMR(VerilogElaborator):
 
             f = open(tmp_out_file, "w")
             if self.options.header and self.config.getboolean("tmrg", "add_header"):
-                header = self.getHeader(file.filename, file.get_out_filename())
+                header = self.get_header(file.filename, file.get_out_filename())
                 f.write(header)
             f.write(self.vf.format(tmrTokens).replace("\t", " " * self.config.getint("tmrg", "spaces")))
             f.close()
 
             if self.options.stats:
-                lines = self.lineCount(tmp_out_file)
+                lines = self.line_count(tmp_out_file)
                 self.statsLogs.append("File '%s' has %d lines " % (tmp_out_file, lines))
                 self.tmrLinesTotal += lines
 
@@ -2352,7 +2352,7 @@ class TMR(VerilogElaborator):
                 logging.debug(f"Rename {tmp_out_file} to {out_file}")
                 os.rename(tmp_out_file, out_file)
 
-        self.genSDC()
+        self.gen_sdc()
         if self.options.stats:
             tmr_time = time.time() - tmr_start_time
             for line in self.statsLogs:
@@ -2361,7 +2361,7 @@ class TMR(VerilogElaborator):
             print(f"Triplication time : {tmr_time:.3f} s ")
             print("-" * 80)
 
-    def genSDC(self):
+    def gen_sdc(self):
         tmrSuffix = "TMR"
 
         def _findVotersAndFanouts(module, i="", ret=[]):
@@ -2619,7 +2619,7 @@ def main():
         if options.generateBugReport:
             bugReportDir = "bugReport_%s_%s" % (getpass.getuser(), time.strftime("%d%m%Y_%H%M%S"))
             options.bugReportDir = bugReportDir
-            makeSureDirExists(bugReportDir)
+            make_sure_dir_exists(bugReportDir)
             fileHandlerBug = logging.FileHandler(os.path.join(bugReportDir, "log.txt"))
             fileHandlerBug.setFormatter(logFormatter)
             fileHandlerBug.setLevel(logging.DEBUG)
@@ -2638,7 +2638,7 @@ def main():
         tmrg = TMR(options, args)
 
         if options.doc:
-            startDocumentation()
+            start_documentation()
             return
 
         tmrg.parse()
@@ -2646,7 +2646,7 @@ def main():
             return
 
         tmrg.elaborate()
-        tmrg.showSummary()
+        tmrg.show_summary()
         if options.elaborate:
             return
 

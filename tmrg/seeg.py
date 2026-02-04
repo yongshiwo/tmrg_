@@ -24,7 +24,7 @@ import sys
 import time
 from optparse import OptionParser, OptParseError
 
-from .toolset import epilog, generateFromTemplate, makeSureDirExists, startDocumentation, tmrg_version
+from .toolset import epilog, generate_from_template, make_sure_dir_exists, start_documentation, tmrg_version
 from .verilog_elaborator import ErrorMessage, VerilogElaborator
 
 
@@ -35,7 +35,7 @@ class SEE(VerilogElaborator):
     def generate(self):
         logging.debug("")
 
-        def outputSetNets(module, prefix=""):
+        def output_set_nets(module, prefix=""):
             res = []
             # we want to affect net only on the bottom of the hierarhy
             if len(self.global_namespace.modules[module].instances) == 0:
@@ -67,10 +67,10 @@ class SEE(VerilogElaborator):
                     if ("[" in instId) or ("-" in instId):
                         instId = "\\" + instId + " "
                     if inst_module in self.global_namespace.modules:
-                        res += outputSetNets(inst_module, prefix=prefix + instId + ".")
+                        res += output_set_nets(inst_module, prefix=prefix + instId + ".")
             return res
 
-        def outputSeuNets(module, prefix=""):
+        def output_seu_nets(module, prefix=""):
             res = []
             # we want to affect nets only on the bottom of the hierarhy
             if len(self.global_namespace.modules[module].instances) == 0:
@@ -85,17 +85,17 @@ class SEE(VerilogElaborator):
                     if ("[" in instId) or ("-" in instId):
                         instId = "\\" + instId + " "
                     if inst_module in self.global_namespace.modules:
-                        res += outputSeuNets(inst_module, prefix=prefix + instId + ".")
+                        res += output_seu_nets(inst_module, prefix=prefix + instId + ".")
             return res
 
-        setNets = outputSetNets(self.topModule, "DUT.")
+        setNets = output_set_nets(self.topModule, "DUT.")
         if self.options.inputsSet or self.config.getboolean("seeg", "inputsSet"):
             for net in self.global_namespace.modules[self.topModule]["io"]:
                 if self.global_namespace.modules[self.topModule]["io"][net].direction == "input":
                     setNets.append(f"DUT.{net}")
         logging.info(f"Found '{len(setNets)}' SET nets in the design")
 
-        seuNets = outputSeuNets(self.topModule, "DUT.")
+        seuNets = output_seu_nets(self.topModule, "DUT.")
         logging.info(f"Found '{len(seuNets)}' SEU nets in the design")
 
         logging.info("")
@@ -133,7 +133,7 @@ class SEE(VerilogElaborator):
                 seuNets = exclude(seuNets, toExlude)
                 setNets = exclude(setNets, toExlude)
 
-        def verboseNets(desc, nets):
+        def verbose_nets(desc, nets):
             logging.debug(f"{desc}{len(nets)}")
             l = "  "
             for n in nets:
@@ -143,8 +143,8 @@ class SEE(VerilogElaborator):
                     l = "  "
             logging.debug(l)
 
-        verboseNets("Nets to be affected by SET : ", setNets)
-        verboseNets("Nets to be affected by SEU : ", seuNets)
+        verbose_nets("Nets to be affected by SET : ", setNets)
+        verbose_nets("Nets to be affected by SEU : ", seuNets)
 
         wireid = 0
 
@@ -205,7 +205,7 @@ class SEE(VerilogElaborator):
         fname = self.options.ofile
         logging.info(f"SEE file is stored to '{fname}'")
 
-        generateFromTemplate(fname, tfile, values)
+        generate_from_template(fname, tfile, values)
 
 
 def main():
@@ -262,7 +262,7 @@ def main():
         if options.generateBugReport:
             bugReportDir = "bugReport_%s_%s" % (getpass.getuser(), time.strftime("%d%m%Y_%H%M%S"))
             options.bugReportDir = bugReportDir
-            makeSureDirExists(bugReportDir)
+            make_sure_dir_exists(bugReportDir)
             fileHandlerBug = logging.FileHandler(os.path.join(bugReportDir, "log.txt"))
             fileHandlerBug.setFormatter(logFormatter)
             fileHandlerBug.setLevel(logging.DEBUG)
@@ -278,7 +278,7 @@ def main():
             logging.getLogger().setLevel(logging.DEBUG)
 
         if options.doc:
-            startDocumentation()
+            start_documentation()
             return
 
         if len(args) != 1:

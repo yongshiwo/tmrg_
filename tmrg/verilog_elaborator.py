@@ -46,21 +46,21 @@ from .toolset import findConfigFile
 
 def custom_deepcopy(self):
     @lru_cache(1024)
-    def naiveCopy(tokens):
+    def naive_copy(tokens):
         if isinstance(tokens, ParseResults):
             newtokens = ParseResults(toklist=list(), name=tokens.getName())
 
             for tok in tokens:
                 if isinstance(tok, ParseResults):
-                    copied = naiveCopy(tok)
-                    newtokens.append(naiveCopy(tok))
+                    copied = naive_copy(tok)
+                    newtokens.append(naive_copy(tok))
                 else:
                     newtokens.append(tok)
 
             for tok_key in list(tokens.keys()):
                 tok = tokens[tok_key]
                 if isinstance(tok, ParseResults):
-                    copied = naiveCopy(tok)
+                    copied = naive_copy(tok)
                     newtokens[tok_key] = copied
                 else:
                     newtokens[tok_key] = tok
@@ -69,7 +69,7 @@ def custom_deepcopy(self):
         else:
             return copy.deepcopy(tokens)
 
-    return naiveCopy(self)
+    return naive_copy(self)
 
 
 ParseResults.deepcopy = custom_deepcopy
@@ -831,7 +831,7 @@ class ErrorMessage(BaseException):
         BaseException.__init__(self, s)
 
 
-def readFile(fname):
+def read_file(fname):
     if os.path.isfile(fname):
         f = open(fname, "r")
         body = f.read()
@@ -841,11 +841,11 @@ def readFile(fname):
         raise ErrorMessage("File or directory does not exists '%s'" % fname)
 
 
-def resultLine(tokens, sep=""):
+def result_line(tokens, sep=""):
     s = ""
     if isinstance(tokens, ParseResults):
         for i in tokens:
-            s += resultLine(i) + sep
+            s += result_line(i) + sep
     else:
         s += tokens
     return s
@@ -945,7 +945,7 @@ class VerilogElaborator:
                 self.elaborator[token] = getattr(self, member)
                 logging.debug(f"Found elaborator for {token}")
 
-    def getLeftRightHandSide(self, t, res=None):
+    def get_left_right_hand_side(self, t, res=None):
         def _extractID(t, res=None):
             if res == None:
                 res = set()
@@ -1041,7 +1041,7 @@ class VerilogElaborator:
         elif name == "reg_reference":
             if t.get("name")[0] in self.current_namespace.nets:
                 res["right"].add(t.get("name")[0])
-                res = self.getLeftRightHandSide(t.get("range_or_field"), res=res)
+                res = self.get_left_right_hand_side(t.get("range_or_field"), res=res)
             else:
                 pass
 
@@ -1086,7 +1086,7 @@ class VerilogElaborator:
         # All else
         else:
             for i in range(len(t)):
-                res = self.getLeftRightHandSide(t[i], res=res)
+                res = self.get_left_right_hand_side(t[i], res=res)
         return res
 
     def __packagedecl(self, tokens):
@@ -1330,7 +1330,7 @@ class VerilogElaborator:
 
             tocheck.append(tokens[1].get("alphanum"))
         elif "expr" in tokens[1]:
-            res = self.getLeftRightHandSide(tokens[1])
+            res = self.get_left_right_hand_side(tokens[1])
             tocheck = res["right"]
         else:
             return
@@ -1471,7 +1471,7 @@ class VerilogElaborator:
         pass
 
     def _elaborate_genvardecl(self, tokens):
-        ids = self.getLeftRightHandSide(tokens)
+        ids = self.get_left_right_hand_side(tokens)
         for name in ids["left"]:
             if name in self.current_namespace.nets:
                 raise ErrorMessage(
@@ -1483,7 +1483,7 @@ class VerilogElaborator:
 
     def _elaborate_generate_for_statement(self, tokens):
         genvar = tokens.get("for1")[0]
-        ids = self.getLeftRightHandSide(genvar)
+        ids = self.get_left_right_hand_side(genvar)
 
         for name in ids["left"]:
             if name in self.current_namespace.nets:
@@ -1510,7 +1510,7 @@ class VerilogElaborator:
         self._elaborate(tokens.get("stmt")[0])
 
     def _elaborate_beginend(self, tokens):
-        ids = self.getLeftRightHandSide(tokens.get("declarations"))
+        ids = self.get_left_right_hand_side(tokens.get("declarations"))
         for name in ids["left"]:
             if name in self.current_namespace.nets:
                 raise ErrorMessage(
@@ -1913,7 +1913,7 @@ class VerilogElaborator:
                 logging.error(ll)
         logging.error(ll)
 
-    def lineCount(self, fname):
+    def line_count(self, fname):
         f = open(fname)
         lines = 0
         buf_size = 1024 * 1024
@@ -1925,7 +1925,7 @@ class VerilogElaborator:
             buf = read_f(buf_size)
         return lines
 
-    def addFile(self, fname):
+    def add_file(self, fname):
         already_exists = any(x for x in self.files if x.filename == fname)
         if already_exists:
             logging.debug(f"Omitting file {fname}, as it has already been elaborated.")
@@ -1937,9 +1937,9 @@ class VerilogElaborator:
             logging.debug(f"Copying source file from '{fname}' to '{fcopy}'")
             shutil.copyfile(fname, fcopy)
 
-        tokens = self.vp.parseFile(fname)
+        tokens = self.vp.parse_file(fname)
         if self.options.stats:
-            lines = self.lineCount(fname)
+            lines = self.line_count(fname)
             self.statsLogs.append("File '%s' has %d lines " % (fname, lines))
             self.statsFilesParsed += 1
             self.linesTotal += lines
@@ -1947,7 +1947,7 @@ class VerilogElaborator:
         file = File(fname, self.config, tokens)
         self.files.append(file)
 
-    def addLibFile(self, fname):
+    def add_lib_file(self, fname):
         already_exists = any(x for x in self.libs if x.filename == fname)
         if already_exists:
             logging.debug(f"Omitting file {fname}, as it has already been elaborated.")
@@ -1958,9 +1958,9 @@ class VerilogElaborator:
             fcopy = os.path.join(self.options.bugReportDir, bn)
             logging.debug(f"Copying library file from '{fname}' to '{fcopy}'")
             shutil.copyfile(fname, fcopy)
-        tokens = self.vp.parseFile(fname)
+        tokens = self.vp.parse_file(fname)
         if self.options.stats:
-            lines = self.lineCount(fname)
+            lines = self.line_count(fname)
             self.statsLogs.append("File '%s' has %d lines " % (fname, lines))
             self.linesTotal += lines
             self.statsFilesParsed += 1
@@ -2016,8 +2016,8 @@ class VerilogElaborator:
     def __getArrayTo(self, toks):
         return f"{self.vf.format(toks[1])}"
 
-    def moduleSummary(self, module):
-        def printDict(d, dname=""):
+    def module_summary(self, module):
+        def print_dict(d, dname=""):
             if len(d) == 0:
                 return
 
@@ -2059,12 +2059,12 @@ class VerilogElaborator:
         logging.info("Constraints:")
         for k in module.constraints:
             logging.info(f"    {k}: {module.constraints[k]}")
-        printDict(list(module.nets.items()), "Nets")
-        printDict([(name, None) for name in module.local_variables], "Local variables")
-        printDict([(name, None) for name in module.genvars], "Genvars")
-        printDict(module.instances, "Instances")
+        print_dict(list(module.nets.items()), "Nets")
+        print_dict([(name, None) for name in module.local_variables], "Local variables")
+        print_dict([(name, None) for name in module.genvars], "Genvars")
+        print_dict(module.instances, "Instances")
         if module.params:
-            printDict(list(zip(module.params.keys(), module.params)), "Params")
+            print_dict(list(zip(module.params.keys(), module.params)), "Params")
 
     def parse(self):
         """Parse files
@@ -2090,7 +2090,7 @@ class VerilogElaborator:
         for fname in args2files(self.args):
             try:
                 logging.info(f"Loading file '{fname}'")
-                self.addFile(fname)
+                self.add_file(fname)
             except ParseException as err:
                 logging.error("Error in file '%s' around line '%d'." % (fname, err.lineno))
                 if err.line.find("tmrg ") == 0:
@@ -2113,7 +2113,7 @@ class VerilogElaborator:
         for fname in self.libFiles:
             try:
                 logging.info(f"Loading lib file '{fname}'")
-                self.addLibFile(fname)
+                self.add_lib_file(fname)
             except ParseException as err:
                 logging.error("Error in file '%s' around line '%d'." % (fname, err.lineno))
                 logging.error("")
@@ -2404,9 +2404,9 @@ class VerilogElaborator:
 
         return (splitted[0], ".".join(splitted[1:]) if len(splitted) > 1 else None)
 
-    def showSummary(self):
+    def show_summary(self):
         for module in sorted(self.global_namespace.modules):
-            self.moduleSummary(self.global_namespace.modules[module])
+            self.module_summary(self.global_namespace.modules[module])
 
     def getAllInstances(self, module, prefix=""):
         # we want store instances from the bottom of the hierarhy

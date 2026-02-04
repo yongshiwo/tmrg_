@@ -5,7 +5,7 @@ import os
 from toolset import tmrg_version  # pylint: disable=import-error
 
 
-def replaceStrInFile(fname, fromStr, toStr):
+def replace_str_in_file(fname, fromStr, toStr):
     f = open(fname, "r")
     logging.info(f"{fname} {fromStr}->{toStr}")
     body = ""
@@ -26,8 +26,8 @@ def main():
     fname = "tmrg.tgz"  # %version
 
     logging.info("Replace")
-    # replaceStrInFile("../tags/%s/doc/source/conf.py"%tag,"[trunk]","[%s]"%tag)
-    replaceStrInFile("./tmrg/toolset.py", 'tmrg_version.str=""', f'tmrg_version.str="{version}"')
+    # replace_str_in_file("../tags/%s/doc/source/conf.py"%tag,"[trunk]","[%s]"%tag)
+    replace_str_in_file("./tmrg/toolset.py", 'tmrg_version.str=""', f'tmrg_version.str="{version}"')
 
     logging.info("make html")
     os.system("cd doc ; make html")

@@ -12,7 +12,7 @@ from .verilog_parser import VerilogParser
 class VerilogFormatter:
     formater = {}
 
-    def setTrace(self, t):
+    def set_trace(self, t):
         self.trace = t
 
     def _format_Top(self, tokens, i=""):

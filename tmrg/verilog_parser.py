@@ -1400,7 +1400,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             "//(?!(\\s*" + "\\b|\s*".join(["tmrg"] + self.pragmas + self.extra_pragmas) + "\\b)).*"
         )
 
-    def preParsingTranstorm(self, text):
+    def pre_parsing_transform(self, text):
         def remove_inline_comment(text):
             words = text.get("comment").split()
             if len(words) and words[0] in ["tmrg"] + self.pragmas + self.extra_pragmas:
@@ -1480,8 +1480,8 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         return text
 
-    def parseString(self, text):
-        self.verilog = self.preParsingTranstorm(text)
+    def parse_string(self, text):
+        self.verilog = self.pre_parsing_transform(text)
         logging.debug("Preparsing done. Starting parsing.")
 
         try:
@@ -1493,13 +1493,13 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         return self.tokens
 
-    def parseFile(self, fname):
+    def parse_file(self, fname):
         logging.debug(f"Parsing file '{fname}'")
         self.fname = fname
 
         with open(fname, "r") as f:
             body = f.read()
-            return self.parseString(body)
+            return self.parse_string(body)
 
 
 if __name__ == "__main__":

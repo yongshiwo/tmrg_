@@ -23,18 +23,18 @@ import sys
 from optparse import OptionParser, OptParseError
 
 from .tmrg import TMR
-from .toolset import epilog, startDocumentation, tmrg_version
-from .verilog_elaborator import ErrorMessage, LinearExpression, readFile
+from .toolset import epilog, start_documentation, tmrg_version
+from .verilog_elaborator import ErrorMessage, LinearExpression, read_file
 
 
 class TBG(TMR):
     def __init__(self, options, args):
         TMR.__init__(self, options, args)
 
-    def loadVoterDefinition(self, voterName="majorityVoterTB"):
+    def load_voter_definition(self, voterName="majorityVoterTB"):
         vfile = os.path.join(self.scriptDir, self.config.get("tmrg", "voter_definition"))
         logging.info(f"Taking voter declaration from {vfile}")
-        return readFile(vfile).replace("majorityVoter", voterName)
+        return read_file(vfile).replace("majorityVoter", voterName)
 
     def generate(self):
         rename_tb = self.options.tbName != "" and len(self.global_namespace.modules)
@@ -43,7 +43,7 @@ class TBG(TMR):
         tmrerrors = []  # store for formal analysis
         oStr = "`timescale 1 ps / 1 ps\n"
         voterCell = "majorityVoterTB"
-        oStr += self.loadVoterDefinition(voterCell) + "\n"
+        oStr += self.load_voter_definition(voterCell) + "\n"
         for module in self.global_namespace.modules:
             clocks = []
             resets = []
@@ -313,14 +313,14 @@ class TBG(TMR):
             oStr += "\n"
             for clock in clocks:
 
-                def guessClkFreq(clkName):
+                def guess_clk_freq(clkName):
                     try:
                         return int(1e6 / float(re.search(r"\d+", clock).group()))
                     except (AttributeError, ValueError, ZeroDivisionError):
                         return 1e5
 
                 param_name = "".join(x.capitalize() for x in clock.split("_")) + "Period"
-                oStr += "  localparam %s = %d;\n" % (param_name, guessClkFreq(clock))
+                oStr += "  localparam %s = %d;\n" % (param_name, guess_clk_freq(clock))
                 oStr += "  initial\n"
                 oStr += "    begin\n"
                 oStr += "      #1000;\n"
@@ -396,7 +396,7 @@ def main():
             logging.getLogger().setLevel(logging.DEBUG)
 
         if options.doc:
-            startDocumentation()
+            start_documentation()
             return
 
         if len(args) != 1:

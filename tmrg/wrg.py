@@ -22,8 +22,8 @@ import sys
 from optparse import OptionParser, OptParseError
 
 from .tmrg import TMR
-from .toolset import epilog, startDocumentation, tmrg_version
-from .verilog_elaborator import ErrorMessage, readFile
+from .toolset import epilog, start_documentation, tmrg_version
+from .verilog_elaborator import ErrorMessage, read_file
 
 
 class TBG(TMR):
@@ -33,7 +33,7 @@ class TBG(TMR):
     def loadVoterDefinition(self, voterName="majorityVoterTB"):
         vfile = os.path.join(self.scriptDir, self.config.get("tmrg", "voter_definition"))
         logging.info(f"Taking voter declaration from {vfile}")
-        return readFile(vfile).replace("majorityVoter", voterName)
+        return read_file(vfile).replace("majorityVoter", voterName)
 
     def generate(self):
         logging.debug("")
@@ -203,7 +203,7 @@ def main():
             logging.getLogger().setLevel(logging.DEBUG)
 
         if options.doc:
-            startDocumentation()
+            start_documentation()
             return
 
         if len(args) != 1:
