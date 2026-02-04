@@ -7,6 +7,15 @@ When updating it, keep in mind.
 A [template](#[template]) is available at the end with the different sections.
 
 ## [1.2.0]
+### Added
+
+### Changed
+
+### Deprecated
+- Support for python2
+
+### Removed
+
 ### Fixed
 - [Issue 166](https://gitlab.cern.ch/tmrg/tmrg/-/issues/166): Support `ast.Constant`, next to `ast.Num`, for Python 3.8+ compatibility
 - [MR 264](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/264): Switch all Python shebangs to `python3` for consistency
