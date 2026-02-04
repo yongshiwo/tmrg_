@@ -34,33 +34,14 @@ __version__ = "trunk"
 
 import copy
 import csv
-import itertools
 import math
 import random
 import re
-import sys
 import textwrap
 import unicodedata
 
-py3k = sys.version_info[0] >= 3
-if py3k:
-    unicode = str
-    basestring = str
-    itermap = map
-    iterzip = zip
-    uni_chr = chr
-    from html.parser import HTMLParser
-else: 
-    # All pylint errors are waived for python2 as the CI works on python3
-    itermap = itertools.imap # pylint: disable=no-member
-    iterzip = itertools.izip  # pylint: disable=no-member
-    uni_chr = unichr # pylint: disable=undefined-variable
-    from HTMLParser import HTMLParser # pylint: disable=import-error
-
-if py3k and sys.version_info[1] >= 2:
-    from html import escape
-else:
-    from cgi import escape  # pylint: disable=no-name-in-module
+from html.parser import HTMLParser
+from html import escape
 
 # hrule styles
 FRAME = 0
@@ -199,10 +180,8 @@ class PrettyTable(object):
         self._attributes = kwargs["attributes"] or {}
    
     def _unicode(self, value):
-        if not isinstance(value, basestring): # pylint: disable=possibly-used-before-assignment
+        if not isinstance(value, str):
             value = str(value)
-        if not isinstance(value, unicode): # pylint: disable=possibly-used-before-assignment
-            value = unicode(value, self.encoding, "strict")
         return value
 
     def _justify(self, text, width, align):
@@ -256,12 +235,8 @@ class PrettyTable(object):
             raise Exception("Index %s is invalid, must be an integer or slice" % str(index))
         return new
 
-    if py3k:
-        def __str__(self):
-            return self.__unicode__()
-    else:
-        def __str__(self): # pylint: disable=invalid-str-returned
-            return self.__unicode__().encode(self.encoding)
+    def __str__(self):
+        return self.__unicode__()
 
     def __unicode__(self):
         return self.get_string()
@@ -357,7 +332,7 @@ class PrettyTable(object):
         if val == "":
             return
         try:
-            assert type(val) in (str, unicode)
+            assert isinstance(val, str)
             assert val.isdigit()
         except AssertionError:
             raise Exception("Invalid value for %s!  Must be an integer format string." % name)
@@ -366,7 +341,7 @@ class PrettyTable(object):
         if val == "":
             return
         try:
-            assert type(val) in (str, unicode)
+            assert isinstance(val, str)
             assert "." in val
             bits = val.split(".")
             assert len(bits) <= 2
@@ -1544,7 +1519,7 @@ def _char_block_width(char):
     if 0xac00 <= char <= 0xd7af:
         return 2
     # Combining?
-    if unicodedata.combining(uni_chr(char)):
+    if unicodedata.combining(chr(char)):
         return 0
     # Hiragana and Katakana
     if 0x3040 <= char <= 0x309f or 0x30a0 <= char <= 0x30ff:
@@ -1566,7 +1541,7 @@ def _char_block_width(char):
 
 def _str_block_width(val):
 
-    return sum(itermap(_char_block_width, itermap(ord, _re.sub("", val))))
+    return sum(map(_char_block_width, map(ord, _re.sub("", val))))
 
 ##############################
 # TABLE FACTORIES            #
@@ -1590,10 +1565,7 @@ def from_csv(fp, field_names = None, **kwargs):
     if field_names:
         table.field_names = field_names
     else:
-        if py3k:
-            table.field_names = [x.strip() for x in next(reader)]
-        else:
-            table.field_names = [x.strip() for x in reader.next()]
+        table.field_names = [x.strip() for x in next(reader)]
 
     for row in reader:
         table.add_row([x.strip() for x in row])

@@ -27,7 +27,6 @@ setuptools.setup(
     install_requires=[
         'pyparsing',
         'importlib-resources >= 5.0; python_version < "3.12" and python_version >= "3.6"',
-        'functools32; python_version < "3.2.0"',
     ],
     extras_require={
         'dev': ['pytest',
