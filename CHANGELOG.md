@@ -10,6 +10,7 @@ A [template](#[template]) is available at the end with the different sections.
 ### Added
 
 ### Changed
+- [MR 270](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/270): CI now tests Python 3 across Ubuntu 18.04/20.04/22.04/24.04 and Arch Linux
 
 ### Deprecated
 - Support for python2
