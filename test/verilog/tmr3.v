@@ -21,8 +21,8 @@ module tmr2(in1, in2, out1, clk, rst);
   output [7:0] out1;
   reg [7:0] out1;
   reg [7:0] out1next; // do_not_triplicate out1next 
+  wire result1,result2;
 
- 
   always @*
     begin
       if (in1)
@@ -30,7 +30,7 @@ module tmr2(in1, in2, out1, clk, rst);
       else
         out1next = in2 ^ out1;
     end
-    
+
   always @(posedge clk or posedge rst)
   begin
     if (rst)
@@ -38,8 +38,6 @@ module tmr2(in1, in2, out1, clk, rst);
     else
       out1<= out1next;
   end
-  
-  wire result1,result2;
   
   anotherModule moduleInst(
     .in1(in1),
