@@ -1,7 +1,11 @@
 import os
+
 import pytest
-from .common import *
+
 from tmrg.plag import main as plag_main
+
+from .common import *
+
 
 @pytest.fixture
 def plag(monkeypatch):

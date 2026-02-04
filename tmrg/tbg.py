@@ -18,13 +18,13 @@
 
 import logging
 import os
-import logging
-import sys
 import re
+import sys
 from optparse import OptionParser, OptParseError
+
 from .tmrg import TMR
-from .verilog_elaborator import readFile, ErrorMessage, LinearExpression
-from .toolset import tmrg_version, epilog, startDocumentation
+from .toolset import epilog, startDocumentation, tmrg_version
+from .verilog_elaborator import ErrorMessage, LinearExpression, readFile
 
 
 class TBG(TMR):

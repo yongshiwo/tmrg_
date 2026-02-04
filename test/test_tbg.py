@@ -1,7 +1,11 @@
 import os
+
 import pytest
-from .common import *
+
 from tmrg.tbg import main as tbg_main
+
+from .common import *
+
 
 @pytest.fixture
 def tbg(monkeypatch):

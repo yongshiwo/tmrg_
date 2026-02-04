@@ -1,7 +1,11 @@
 import os
+
 import pytest
-from .common import *
+
 from tmrg.tmrg import main as tmrg_main
+
+from .common import *
+
 
 @pytest.fixture
 def tmrg(monkeypatch):

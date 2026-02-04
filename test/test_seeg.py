@@ -1,7 +1,11 @@
 import os
+
 import pytest
-from .common import *
+
 from tmrg.seeg import main as seeg_main
+
+from .common import *
+
 
 @pytest.fixture
 def seeg(monkeypatch):

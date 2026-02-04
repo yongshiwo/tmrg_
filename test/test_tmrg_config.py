@@ -1,6 +1,8 @@
 import filecmp
+
 from .common import assert_output_streams
 from .test_tmrg import tmrg
+
 
 def test_tmrg_configuration(tmrg, capfd):
     """This test uses a very simple verilog code and triplicates it 5 times with 3 different

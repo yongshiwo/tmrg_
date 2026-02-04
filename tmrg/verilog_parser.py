@@ -69,10 +69,11 @@
 
 __version__ = "1.0.10"
 
-import re
-import sys
 import logging
 import os
+import re
+import sys
+
 try:
     from cPyparsing import (
         CharsNotIn,
@@ -93,12 +94,12 @@ try:
         ZeroOrMore,
         alphanums,
         alphas,
+        cStyleComment,
         dblQuotedString,
         empty,
         nums,
         oneOf,
         restOfLine,
-        cStyleComment
     )
 except:
     from pyparsing import (
@@ -120,12 +121,12 @@ except:
         ZeroOrMore,
         alphanums,
         alphas,
+        cStyleComment,
         dblQuotedString,
         empty,
         nums,
         oneOf,
         restOfLine,
-        cStyleComment
     )
 
 # see: https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/174#note_7509617

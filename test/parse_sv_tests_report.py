@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Convert sv-tests CSV report into JUnit-style XML report"""
-import xml.etree.ElementTree as etree
-import csv
 import argparse
+import csv
+import xml.etree.ElementTree as etree
 
 parser = argparse.ArgumentParser()
 parser.add_argument("csv_report", help="CSV input report file name")

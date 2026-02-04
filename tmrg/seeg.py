@@ -16,17 +16,16 @@
 # along with this program; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
+import getpass
 import logging
 import os
-import logging
 import re
-import getpass
-import getpass
-import time
 import sys
+import time
 from optparse import OptionParser, OptParseError
-from .verilog_elaborator import VerilogElaborator, ErrorMessage
-from .toolset import tmrg_version, epilog, makeSureDirExists, generateFromTemplate, startDocumentation
+
+from .toolset import epilog, generateFromTemplate, makeSureDirExists, startDocumentation, tmrg_version
+from .verilog_elaborator import ErrorMessage, VerilogElaborator
 
 
 class SEE(VerilogElaborator):

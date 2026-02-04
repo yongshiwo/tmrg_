@@ -8,6 +8,7 @@ except:
 
 from .verilog_parser import VerilogParser
 
+
 class VerilogFormatter:
     formater = {}
 

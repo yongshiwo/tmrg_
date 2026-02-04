@@ -1,6 +1,8 @@
 import os
-import pytest
 import subprocess
+
+import pytest
+
 
 @pytest.fixture(autouse=True)
 def tmp_run_dir(monkeypatch, tmp_path):

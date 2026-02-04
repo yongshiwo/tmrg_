@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 
-import webbrowser
-from string import Template
+import logging
 import os
 import subprocess
-import logging
+import webbrowser
+from string import Template
 
 epilog = """
 TMRG toolset:

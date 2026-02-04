@@ -17,29 +17,31 @@
 # along with this program; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-import logging
-import traceback
-import os
+import ast
+import copy
 import glob
 import logging
-import copy
-import shutil
-import time
-import pickle
-import ast
-import sys
 import operator as op
+import os
+import pickle
+import shutil
+import sys
+import time
+import traceback
+
 try:
     import ConfigParser as cp
 except:
     import configparser as cp
-from .verilog_parser import VerilogParser
-from .verilog_formatter import VerilogFormatter
+
 from .prettytable import PrettyTable
+from .verilog_formatter import VerilogFormatter
+from .verilog_parser import VerilogParser
+
 try:
-    from cPyparsing import ParseResults, Literal, ParseException
+    from cPyparsing import Literal, ParseException, ParseResults
 except:
-    from pyparsing import ParseResults, Literal, ParseException
+    from pyparsing import Literal, ParseException, ParseResults
 
 try:
 	from functools import lru_cache

@@ -17,27 +17,40 @@
 # along with this program; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-import traceback
-import os
-import filecmp
 import copy
-import time
-import getpass
-import socket
 import datetime
+import filecmp
+import getpass
 import hashlib
-import zipfile
 import logging
+import os
+import shutil
+import socket
 import sys
 import textwrap
-import shutil
-from optparse import OptionParser, OptionGroup
-from .verilog_elaborator import VerilogElaborator, ErrorMessage, readFile, Signal, Structure, Union, Interface, Enumeration
+import time
+import traceback
+import zipfile
+from optparse import OptionGroup, OptionParser
+
+from .verilog_elaborator import (
+    Enumeration,
+    ErrorMessage,
+    Interface,
+    Signal,
+    Structure,
+    Union,
+    VerilogElaborator,
+    readFile,
+)
+
 try:
-    from cPyparsing import ParseResults, alphas, alphanums, Literal, Regex, Suppress, OneOrMore, oneOf, Group, Optional
+    from cPyparsing import Group, Literal, OneOrMore, Optional, ParseResults, Regex, Suppress, alphanums, alphas, oneOf
 except:
     from pyparsing import ParseResults, alphas, alphanums, Literal, Regex, Suppress, OneOrMore, oneOf, Group, Optional
-from .toolset import tmrg_version, epilog, runCommand, makeSureDirExists, startDocumentation
+
+from .toolset import epilog, makeSureDirExists, runCommand, startDocumentation, tmrg_version
+
 
 def mul(l):
     if not l:

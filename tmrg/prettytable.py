@@ -39,9 +39,8 @@ import random
 import re
 import textwrap
 import unicodedata
-
-from html.parser import HTMLParser
 from html import escape
+from html.parser import HTMLParser
 
 # hrule styles
 FRAME = 0

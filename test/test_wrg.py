@@ -1,7 +1,11 @@
 import os
+
 import pytest
-from .common import *
+
 from tmrg.wrg import main as wrg_main
+
+from .common import *
+
 
 @pytest.fixture
 def wrg(monkeypatch):
