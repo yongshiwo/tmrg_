@@ -32,7 +32,7 @@ class TBG(TMR):
         TMR.__init__(self, options, args)
 
     def loadVoterDefinition(self, voterName="majorityVoterTB"):
-        vfile = os.path.join(self.scriptDir,  self.config.get("tmrg", "voter_definition"))
+        vfile = os.path.join(self.scriptDir, self.config.get("tmrg", "voter_definition"))
         logging.info("Taking voter declaration from %s" % vfile)
         return readFile(vfile).replace("majorityVoter", voterName)
 
@@ -40,14 +40,14 @@ class TBG(TMR):
         rename_tb = self.options.tbName != "" and len(self.global_namespace.modules)
 
         logging.debug("")
-        tmrerrors = [] # store for formal analysis
+        tmrerrors = []  # store for formal analysis
         oStr = "`timescale 1 ps / 1 ps\n"
         voterCell = "majorityVoterTB"
-        oStr += self.loadVoterDefinition(voterCell)+"\n"
+        oStr += self.loadVoterDefinition(voterCell) + "\n"
         for module in self.global_namespace.modules:
             clocks = []
             resets = []
-            if (rename_tb):
+            if rename_tb:
                 oStr += "module %s;\n" % self.options.tbName
             else:
                 oStr += "module %s_test;\n" % module
@@ -58,7 +58,7 @@ class TBG(TMR):
             psep = "\n    "
             for k in self.global_namespace.modules[module].params:
                 param = self.global_namespace.modules[module].params[k]
-                if param.param_type == 'localparam':
+                if param.param_type == "localparam":
                     continue
 
                 oStr += "  " + str(param)
@@ -66,13 +66,13 @@ class TBG(TMR):
                 psep = ",\n    "
 
             if len(parameters):
-                parameters = "\n`ifndef NETLIST\n  #("+parameters+"\n  )\n`endif\n "
+                parameters = "\n`ifndef NETLIST\n  #(" + parameters + "\n  )\n`endif\n "
 
             oStr += "\n// - - - - - - - - - - - - - - Input/Output section  - - - - - - - - - - - - -\n"
             # initial declaration
             for ioName in sorted(self.global_namespace.modules[module].io):
                 io = self.global_namespace.modules[module].io[ioName]
-                packed_ranges_str   = " ".join([str(k) for k in io.packed])
+                packed_ranges_str = " ".join([str(k) for k in io.packed])
                 unpacked_ranges_str = " ".join([str(k) for k in io.unpacked])
 
                 if io.direction == "input":
@@ -97,13 +97,19 @@ class TBG(TMR):
                     continue
 
                 io = self.global_namespace.modules[module].io[ioName]
-                packed_ranges_str   = " ".join([str(k) for k in io.packed])
+                packed_ranges_str = " ".join([str(k) for k in io.packed])
                 unpacked_ranges_str = " ".join([str(k) for k in io.unpacked])
 
                 if io.direction == "input":
                     oStr += "  // fanout for %s\n" % (ioName)
                     for ext in self.EXT:
-                        oStr += "  wire %s %s%s %s=%s;\n" % (packed_ranges_str, ioName, ext, unpacked_ranges_str, ioName)
+                        oStr += "  wire %s %s%s %s=%s;\n" % (
+                            packed_ranges_str,
+                            ioName,
+                            ext,
+                            unpacked_ranges_str,
+                            ioName,
+                        )
                 elif io.direction == "output":
                     oStr += "  // voter for %s\n" % (ioName)
                     for ext in self.EXT:
@@ -122,9 +128,28 @@ class TBG(TMR):
                         varname = "gen_%s%d" % (ioName, i)
                         oStr += indent + "genvar %s;\n" % varname
 
-                        _start = "((%s>%s) ? %s : %s )" % (unpacked_range.left, unpacked_range.right, unpacked_range.right, unpacked_range.left)
-                        _stop  = "((%s>%s) ? %s : %s )" % (unpacked_range.left, unpacked_range.right, unpacked_range.left, unpacked_range.right)
-                        _for   = "%sfor(%s=%s; %s <= %s; %s=%s+1) begin : %s_fanout\n" % (indent, varname, _start, varname, _stop, varname, varname, varname)
+                        _start = "((%s>%s) ? %s : %s )" % (
+                            unpacked_range.left,
+                            unpacked_range.right,
+                            unpacked_range.right,
+                            unpacked_range.left,
+                        )
+                        _stop = "((%s>%s) ? %s : %s )" % (
+                            unpacked_range.left,
+                            unpacked_range.right,
+                            unpacked_range.left,
+                            unpacked_range.right,
+                        )
+                        _for = "%sfor(%s=%s; %s <= %s; %s=%s+1) begin : %s_fanout\n" % (
+                            indent,
+                            varname,
+                            _start,
+                            varname,
+                            _stop,
+                            varname,
+                            varname,
+                            varname,
+                        )
 
                         oStr += _for + "\n"
                         indent += "  "
@@ -132,21 +157,21 @@ class TBG(TMR):
                     if len(io.unpacked):
                         for i, unpacked_range in enumerate(io.unpacked):
                             varname = "gen_%s%d" % (ioName, i)
-                            oStr += indent+"%s %s%s (\n" % (voterCell, width, ioName+"Voter")
-                            oStr += indent+"  .inA(%sA[%s]),\n" % (ioName, varname)
-                            oStr += indent+"  .inB(%sB[%s]),\n" % (ioName, varname)
-                            oStr += indent+"  .inC(%sC[%s]),\n" % (ioName, varname)
-                            oStr += indent+"  .out(%s [%s]),\n" % (ioName, varname)
-                            oStr += indent+"  .tmrErr(%sTmrError)\n" % (ioName)
-                            oStr += indent+");\n"
+                            oStr += indent + "%s %s%s (\n" % (voterCell, width, ioName + "Voter")
+                            oStr += indent + "  .inA(%sA[%s]),\n" % (ioName, varname)
+                            oStr += indent + "  .inB(%sB[%s]),\n" % (ioName, varname)
+                            oStr += indent + "  .inC(%sC[%s]),\n" % (ioName, varname)
+                            oStr += indent + "  .out(%s [%s]),\n" % (ioName, varname)
+                            oStr += indent + "  .tmrErr(%sTmrError)\n" % (ioName)
+                            oStr += indent + ");\n"
                     else:
-                        oStr += indent+"%s %s%s (\n" % (voterCell, width, ioName+"Voter")
-                        oStr += indent+"  .inA(%sA),\n" % (ioName)
-                        oStr += indent+"  .inB(%sB),\n" % (ioName)
-                        oStr += indent+"  .inC(%sC),\n" % (ioName)
-                        oStr += indent+"  .out(%s),\n" % (ioName)
-                        oStr += indent+"  .tmrErr(%sTmrError)\n" % (ioName)
-                        oStr += indent+");\n"
+                        oStr += indent + "%s %s%s (\n" % (voterCell, width, ioName + "Voter")
+                        oStr += indent + "  .inA(%sA),\n" % (ioName)
+                        oStr += indent + "  .inB(%sB),\n" % (ioName)
+                        oStr += indent + "  .inC(%sC),\n" % (ioName)
+                        oStr += indent + "  .out(%s),\n" % (ioName)
+                        oStr += indent + "  .tmrErr(%sTmrError)\n" % (ioName)
+                        oStr += indent + ");\n"
 
                     for i in range(len(io.unpacked)):
                         indent = indent[:-2]
@@ -177,14 +202,17 @@ class TBG(TMR):
             oStr += "\n  );\n"
             oStr += "`endif\n"
 
-            tmrerr = 'tmr_error'
+            tmrerr = "tmr_error"
             oStr += "\n// - - - - - - - - - - - - Optional formal SEU injection section - - - - - - - - - - - - -\n"
             oStr += "`ifdef FRMSVA\n"
             oStr += "`ifdef TMR\n"
             oStr += "`ifdef NETLIST\n"
             for terr in tmrerrors:
-                oStr += "  ASSERT_ERROUT_%s : assert property ( @(posedge Clk) %s == 1'b0);\n" % (terr.upper().replace("TMRERR",""), terr)
-            oStr += "`include \"seu_assert.sv\"\n"
+                oStr += "  ASSERT_ERROUT_%s : assert property ( @(posedge Clk) %s == 1'b0);\n" % (
+                    terr.upper().replace("TMRERR", ""),
+                    terr,
+                )
+            oStr += '`include "seu_assert.sv"\n'
             oStr += "`endif\n"
             oStr += "`endif\n"
             oStr += "`endif\n"
@@ -192,14 +220,14 @@ class TBG(TMR):
             oStr += "`ifdef SDF\n"
             oStr += "`ifndef FRMSVA\n"
             oStr += "  initial\n"
-            oStr += "    $sdf_annotate(\"r2g.sdf\", %s, ,\"sdf.log\");\n" % self.options.dutName
+            oStr += '    $sdf_annotate("r2g.sdf", %s, ,"sdf.log");\n' % self.options.dutName
             oStr += "`endif\n"
             oStr += "`endif\n"
             oStr += "\n// - - - - - - - - - - - - - - - VCD section - - - - - - - - - - - - - - - - -\n"
             oStr += "`ifdef VCD\n"
             oStr += "`ifndef FRMSVA\n"
             oStr += "  initial begin\n"
-            oStr += "     $dumpfile(\"%s.vcd\");\n" % module
+            oStr += '     $dumpfile("%s.vcd");\n' % module
             oStr += "     $dumpvars(0, %s);\n" % self.options.dutName
             oStr += "  end\n"
             oStr += "`endif\n"
@@ -217,7 +245,7 @@ class TBG(TMR):
             oStr += "  integer see_delay=100_000;        // 100 ns (change if you are using different timescale)\n"
             oStr += "  integer see_counter=0;            // number of simulated SEE events\n"
             oStr += "\n"
-            oStr += "  `include \"see.v\"\n"
+            oStr += '  `include "see.v"\n'
             oStr += "\n"
             oStr += "  // get number of wires which can be affected by SEE\n"
             oStr += "  initial\n"
@@ -272,11 +300,11 @@ class TBG(TMR):
                         if not io.unpacked:
                             oStr += "      %s=0;\n" % (ioName)
             if len(resetsRelease):
-                oStr += "      #10_000\n"+resetsRelease
+                oStr += "      #10_000\n" + resetsRelease
             oStr += "`ifdef SEE\n"
             oStr += "      // enable SEE after 1ms\n"
             oStr += "      #1000_000 see_enable=1;\n"
-            oStr += "      $display(\"Enabling SEE generation\");\n"
+            oStr += '      $display("Enabling SEE generation");\n'
             oStr += "`endif\n"
             oStr += "      // finish simulation after 1ms\n"
             oStr += "      #1000_000 $finish;\n"
@@ -284,11 +312,13 @@ class TBG(TMR):
 
             oStr += "\n"
             for clock in clocks:
+
                 def guessClkFreq(clkName):
                     try:
-                        return int(1e6/float(re.search(r'\d+', clock).group()))
+                        return int(1e6 / float(re.search(r"\d+", clock).group()))
                     except:
                         return 1e5
+
                 param_name = "".join(x.capitalize() for x in clock.split("_")) + "Period"
                 oStr += "  localparam %s = %d;\n" % (param_name, guessClkFreq(clock))
                 oStr += "  initial\n"
@@ -315,31 +345,40 @@ class TBG(TMR):
 def main():
     OptionParser.format_epilog = lambda self, formatter: self.epilog
     parser = OptionParser(version="TBG %s" % tmrg_version(), usage="%prog [options] fileName", epilog=epilog)
-    parser.add_option("-v", "--verbose",       dest="verbose",   action="count",
-                      default=0, help="More verbose output (use: -v, -vv, -vvv..)")
-    parser.add_option("",   "--doc",           dest="doc",       action="store_true",
-                      default=False, help="Open documentation in web browser")
-    parser.add_option("-l", "--lib",           dest="libs",      action="append",   default=[], help="Library")
-    parser.add_option("-c",  "--config",           dest="config",
-                      action="append",   default=[], help="Load config file")
-    parser.add_option("-w",  "--constrain",        dest="constrain",
-                      action="append",   default=[], help="Load config file")
-    parser.add_option("-o",  "--output-file",      dest="outputFname",    default="", help="Output file name")
-    parser.add_option("",  "--generate-report",    dest="generateBugReport",
-                      action="store_true",   default=False, help="Generate bug report")
+    parser.add_option(
+        "-v", "--verbose", dest="verbose", action="count", default=0, help="More verbose output (use: -v, -vv, -vvv..)"
+    )
+    parser.add_option(
+        "", "--doc", dest="doc", action="store_true", default=False, help="Open documentation in web browser"
+    )
+    parser.add_option("-l", "--lib", dest="libs", action="append", default=[], help="Library")
+    parser.add_option("-c", "--config", dest="config", action="append", default=[], help="Load config file")
+    parser.add_option("-w", "--constrain", dest="constrain", action="append", default=[], help="Load config file")
+    parser.add_option("-o", "--output-file", dest="outputFname", default="", help="Output file name")
+    parser.add_option(
+        "",
+        "--generate-report",
+        dest="generateBugReport",
+        action="store_true",
+        default=False,
+        help="Generate bug report",
+    )
     parser.add_option("", "--stats", dest="stats", action="store_true", help="Print statistics")
-    parser.add_option("", "--include", dest="include", action="store_true", default="false",
-                      help="Include include files")
-    parser.add_option("",   "--inc-dir",           dest="inc_dir",
-                      action="append", default=[], help="Include directories")
-    parser.add_option("",   "--top-module",        dest="top_module",
-                      action="store", default="",  help="Specify top module name")
-    parser.add_option("",   "--tb-name",           dest="tbName", default="",
-                      help="Testbench name. If not provided the the name will be <module>_test")
-    parser.add_option("",   "--dut-name",          dest="dutName", default="dut", help="DUT name in the testbench")
+    parser.add_option(
+        "", "--include", dest="include", action="store_true", default="false", help="Include include files"
+    )
+    parser.add_option("", "--inc-dir", dest="inc_dir", action="append", default=[], help="Include directories")
+    parser.add_option("", "--top-module", dest="top_module", action="store", default="", help="Specify top module name")
+    parser.add_option(
+        "",
+        "--tb-name",
+        dest="tbName",
+        default="",
+        help="Testbench name. If not provided the the name will be <module>_test",
+    )
+    parser.add_option("", "--dut-name", dest="dutName", default="dut", help="DUT name in the testbench")
 
-
-    logFormatter = logging.Formatter('[%(levelname)-7s] %(message)s')
+    logFormatter = logging.Formatter("[%(levelname)-7s] %(message)s")
     rootLogger = logging.getLogger()
     rootLogger.setLevel(logging.WARNING)
     consoleHandler = logging.StreamHandler()
@@ -375,6 +414,7 @@ def main():
         exit_code = 2
     rootLogger.handlers = []
     sys.exit(exit_code)
+
 
 if __name__ == "__main__":
     main()

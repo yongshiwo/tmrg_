@@ -31,7 +31,7 @@ class VerilogFormatter:
     def _format_None(self, tokens, i=""):
         oStr = ""
         for t in tokens:
-            oStr += self.format(t)+" "
+            oStr += self.format(t) + " "
         return oStr
 
     def _format_assign(self, tokens, i=""):
@@ -39,7 +39,7 @@ class VerilogFormatter:
         oStr += " %s" % self.format(tokens[1])
         oStr += "="
         for t in tokens[2:]:
-            oStr += self.format(t)+" "
+            oStr += self.format(t) + " "
         return oStr
 
     def _format_array_size(self, tokens, i=""):
@@ -81,7 +81,7 @@ class VerilogFormatter:
             name = port.get("name")[0]
             array = ""
             for r in port.get("unpacked_ranges"):
-                array += " "+self.format(r)
+                array += " " + self.format(r)
 
             oStr.append("%s%s %s%s%s" % (atributes, dir, spec, name, array))
 
@@ -103,12 +103,12 @@ class VerilogFormatter:
         for t in tokens[0]:
             defs.append(self.format(t))
 
-        return (",\n"+i).join(defs)
+        return (",\n" + i).join(defs)
 
     def _format_portnotansi(self, tokens, i=""):
         packed = ""
         for r in tokens.get("packed_ranges"):
-            packed += " "+self.format(r)
+            packed += " " + self.format(r)
         if packed:
             packed += " "
 
@@ -116,7 +116,7 @@ class VerilogFormatter:
 
         unpacked = ""
         for r in tokens.get("identifier").get("unpacked_ranges"):
-            unpacked += " "+self.format(r)
+            unpacked += " " + self.format(r)
         if unpacked:
             unpacked += " "
 
@@ -202,7 +202,7 @@ class VerilogFormatter:
             port_name = port[0]
             port_str = self.format(port[1:])
             if port_str != "":
-                port_str = " "+port_str
+                port_str = " " + port_str
             oStr += "%s %s%s;\n" % (real, port_name, port_str)
         return oStr
 
@@ -215,7 +215,7 @@ class VerilogFormatter:
         return oStr
 
     def _format_genVarDeclWAssign(self, tokens, i=""):
-        oStr = i+"genvar "+tokens.get("name")[0]
+        oStr = i + "genvar " + tokens.get("name")[0]
 
         oStr += " = " + self.format(tokens.get("expr@rvalue"))
 
@@ -230,8 +230,8 @@ class VerilogFormatter:
     def _format_generate_module_named_block(self, tokens, i=""):
         oStr = i + "begin" + (" : " + tokens.get("id@begin")[0] if "id@begin" in tokens else "") + "\n"
         for stmt in tokens.get("members"):
-            oStr += self.format(stmt, i+"\t")
-        oStr += i+"end" + (" : " + tokens.get("id@end")[0] if "id@end" in tokens else "") + "\n"
+            oStr += self.format(stmt, i + "\t")
+        oStr += i + "end" + (" : " + tokens.get("id@end")[0] if "id@end" in tokens else "") + "\n"
         return oStr
 
     def _format_container(self, tokens, i=""):
@@ -240,11 +240,11 @@ class VerilogFormatter:
     # This is a utility
     def __format_beginend_if_container(self, tokens, i=""):
         if tokens.getName() != "container":
-            return i+self.format(tokens, i+"\t")
+            return i + self.format(tokens, i + "\t")
 
         oStr = "\n\t" + i + "begin\n"
-        oStr += i+self.format(tokens, i+"\t\t")
-        oStr += i+"\tend\n"
+        oStr += i + self.format(tokens, i + "\t\t")
+        oStr += i + "\tend\n"
         return oStr
 
     def _format_generate_for_statement(self, tokens, i=""):
@@ -252,7 +252,7 @@ class VerilogFormatter:
         genvar_cond = self.format(tokens.get("expr@for2"))
         genvar_assignment = self.format(tokens.get("for3")[0])
 
-        oStr = i+"for(%s; %s; %s)\n" % (genvar_decl_assignment, genvar_cond, genvar_assignment)
+        oStr = i + "for(%s; %s; %s)\n" % (genvar_decl_assignment, genvar_cond, genvar_assignment)
         oStr += self.__format_beginend_if_container(tokens.get("generateStmt")[0], i)
 
         return oStr
@@ -279,19 +279,19 @@ class VerilogFormatter:
     def _format_generate_case_statement(self, tokens, i=""):
         oStr = "%s (%s)\n" % (tokens.get("case_flavour")[0], self.format(tokens.get("expr@case")))
         for t in tokens.get("case_items"):
-            oStr += i+"\t"+self.format(t, i+"\t")+"\n"
+            oStr += i + "\t" + self.format(t, i + "\t") + "\n"
         oStr += i + "endcase"
 
         return oStr
 
     def _format_generate(self, tokens, i=""):
         oStr = ""
-        oStr = "\n"+i
+        oStr = "\n" + i
 
         oStr += "generate\n"
         for sub_tokens in tokens:
-            oStr += self.format(sub_tokens, i+"\t")+"\n"
-        oStr += i+"endgenerate\n"
+            oStr += self.format(sub_tokens, i + "\t") + "\n"
+        oStr += i + "endgenerate\n"
         return oStr
 
     def _format_Range(self, tokens, i=""):
@@ -312,11 +312,11 @@ class VerilogFormatter:
         return "." + tokens[0]
 
     def _format_Always(self, tokens, i=""):
-        oStr = "\n"+i + "%s" % self.format(tokens.get("type"))
+        oStr = "\n" + i + "%s" % self.format(tokens.get("type"))
         if "eventCtrl" in tokens:
             oStr += " %s" % self.format(tokens.get("eventCtrl"))
 
-        oStr += "\n" + i + "\t" + self.format(tokens.get("stmt")[0], i+"\t") + "\n"
+        oStr += "\n" + i + "\t" + self.format(tokens.get("stmt")[0], i + "\t") + "\n"
 
         return oStr
 
@@ -337,7 +337,7 @@ class VerilogFormatter:
         return oStr
 
     def _format_field_ref(self, tokens, i=""):
-        return "."+tokens[0]
+        return "." + tokens[0]
 
     def _format_BeginEnd(self, tokens, i=""):
         oStr = "begin"
@@ -347,11 +347,11 @@ class VerilogFormatter:
         oStr += "\n"
 
         for stmt in tokens.get("declarations"):
-            oStr += i+"\t"+self.format(stmt, i+"\t")+"\n"
+            oStr += i + "\t" + self.format(stmt, i + "\t") + "\n"
         for stmt in tokens.get("statements"):
-            oStr += i+"\t"+self.format(stmt, i+"\t")+"\n"
+            oStr += i + "\t" + self.format(stmt, i + "\t") + "\n"
 
-        oStr += i+"end"
+        oStr += i + "end"
 
         if "id@blockNameEnd" in tokens:
             oStr += " : " + self.format(tokens.get("id@blockName"))
@@ -363,7 +363,7 @@ class VerilogFormatter:
         delay = self.format(tokens[0])
         stm = self.format(tokens[1])
         if stm != ";":
-            stm = " "+stm
+            stm = " " + stm
 
         oStr += "%s%s%s" % (i, delay, stm)
         return oStr
@@ -388,7 +388,7 @@ class VerilogFormatter:
         oStr = ""
         sep = ""
         for el in tokens:
-            oStr += sep+self.format(el)
+            oStr += sep + self.format(el)
             sep = ", "
         return oStr
 
@@ -396,7 +396,7 @@ class VerilogFormatter:
         oStr = ""
         sep = ""
         for el in tokens:
-            oStr += sep+self.format(el)
+            oStr += sep + self.format(el)
             sep = " or "
         return oStr
 
@@ -404,17 +404,17 @@ class VerilogFormatter:
         oStr = ""
         sep = ""
         for el in tokens:
-            oStr += sep+self.format(el)
+            oStr += sep + self.format(el)
             sep = " "
         return oStr
 
     def _format_ifelse(self, tokens, i=""):
         oStr = (tokens.get("modifier")[0] + " ") if "modifier" in tokens else ""
         oStr += "if %s\n" % self.format(tokens.get("condition"))
-        oStr += i+"\t%s\n" % self.format(tokens.get("stmt_true")[0], i+"\t")
+        oStr += i + "\t%s\n" % self.format(tokens.get("stmt_true")[0], i + "\t")
         if "stmt_false" in tokens:
-            oStr += i+"else\n"
-            oStr += i+"\t%s" % self.format(tokens.get("stmt_false")[0], i+"\t")
+            oStr += i + "else\n"
+            oStr += i + "\t%s" % self.format(tokens.get("stmt_false")[0], i + "\t")
         return oStr
 
     def _format_streaming_expression(self, tokens, i=""):
@@ -440,9 +440,9 @@ class VerilogFormatter:
 
     def _format_caseItem(self, tokens, i=""):
         expr = self.format(tokens[0])
-        stm = self.format(tokens[1], i+"\t")
+        stm = self.format(tokens[1], i + "\t")
         if stm.find("\n") >= 0:
-            stm = "\n%s%s" % (i+"\t", stm)
+            stm = "\n%s%s" % (i + "\t", stm)
         oStr = "%s : %s" % (expr, stm)
         return oStr
 
@@ -453,7 +453,7 @@ class VerilogFormatter:
         oStr += " inside\n" if "inside" in tokens else "\n"
 
         for t in tokens.get("case_items"):
-            oStr += i+"\t"+self.format(t, i+"\t")+"\n"
+            oStr += i + "\t" + self.format(t, i + "\t") + "\n"
         oStr += i + "endcase"
 
         return oStr
@@ -478,11 +478,11 @@ class VerilogFormatter:
 
     def _format_parameterValueAssignment(self, tokens, i=""):
         if len(tokens[0]) > 1:
-            oStr = "#(\n"+i
+            oStr = "#(\n" + i
             sep = ""
             for param in tokens[0]:
-                oStr += sep+self.format(param)
-                sep = ",\n"+i
+                oStr += sep + self.format(param)
+                sep = ",\n" + i
             oStr += "\n)\n"
             return oStr
         else:
@@ -498,7 +498,7 @@ class VerilogFormatter:
         return oStr
 
     def _format_moduleInstance(self, tokens, i=""):
-        id    = self.format(tokens[0][0])
+        id = self.format(tokens[0][0])
         range = ""
         if len(tokens[0]) == 2:
             range = self.format(tokens[0][1]) + " "
@@ -513,9 +513,9 @@ class VerilogFormatter:
         for t in tokens:
             if t.getName() != "comment":
                 indexes.append(len(defs))
-            
-            defs.append(self.format(t, i+"\t"))
-        
+
+            defs.append(self.format(t, i + "\t"))
+
         # Comma separate all ports but the last
         for idx in indexes[0:-1]:
             defs[idx] += ","
@@ -524,7 +524,7 @@ class VerilogFormatter:
         for idx in indexes:
             defs[idx] += "\n"
 
-        return "(\n" + i + "\t" + (i+"\t").join(defs) + i + ")"
+        return "(\n" + i + "\t" + (i + "\t").join(defs) + i + ")"
 
     def _format_modulePortConnection(self, tokens, i=""):
         return self.format(tokens[0], i)
@@ -534,32 +534,32 @@ class VerilogFormatter:
 
         identifier = tokens.get("moduleName")[0]
         if len(tokens) > 2:
-            parameterValueAssignment = self.format(tokens[2], i=i+"\t")
+            parameterValueAssignment = self.format(tokens[2], i=i + "\t")
         else:
             parameterValueAssignment = ""
 
         oStr = "\n%s%s%s %s" % (i, attributes, identifier, parameterValueAssignment)
-        oStr += ", ".join([self.format(modIns, i=i+"\t") for modIns in tokens.get("moduleInstances")])
+        oStr += ", ".join([self.format(modIns, i=i + "\t") for modIns in tokens.get("moduleInstances")])
         oStr += ";\n"
 
         return oStr
-    
+
     def __format_ports(self, tokens, i):
         defs = []
         indexes = []
         for port in tokens:
             if port.getName() == "comment":
-                defs.append("\t"+self.format(port, i+"\t"))
+                defs.append("\t" + self.format(port, i + "\t"))
                 continue
 
             if port.getName() == "container":
                 for subport in port:
                     indexes.append(len(defs))
-                    defs.append("\t"+self.format(subport, i+"\t"))
+                    defs.append("\t" + self.format(subport, i + "\t"))
                 continue
 
             indexes.append(len(defs))
-            defs.append("\t"+self.format(port, i+"\t"))
+            defs.append("\t" + self.format(port, i + "\t"))
 
         # Comma separate all ports but the last
         for idx in indexes[0:-1]:
@@ -587,35 +587,37 @@ class VerilogFormatter:
             header += " "
 
         oStr = "function " + header + tokens.get("name")[0]
-        
+
         if "ports" in tokens:
             oStr += self.__format_ports(tokens.get("ports"), i)
-                                       
+
         oStr += ";\n"
 
         for item in tokens.get("tfDecl"):
-            oStr += ("\n").join([i+"\t"+x for x in self.format(item).splitlines()])+"\n"
+            oStr += ("\n").join([i + "\t" + x for x in self.format(item).splitlines()]) + "\n"
 
         for item in tokens.get("statements"):
-            oStr += ("\n").join([i+"\t"+x for x in self.format(item).splitlines()])+"\n"
+            oStr += ("\n").join([i + "\t" + x for x in self.format(item).splitlines()]) + "\n"
 
-        oStr += i + "endfunction" + (" : " + tokens.get("endfunction_id")[0] if "endfunction_id" in tokens else "") + "\n\n"
+        oStr += (
+            i + "endfunction" + (" : " + tokens.get("endfunction_id")[0] if "endfunction_id" in tokens else "") + "\n\n"
+        )
         return oStr
 
     def _format_task(self, tokens, i=""):
         lifetime = tokens.get("lifetime")[0] + " " if "lifetime" in tokens else ""
         oStr = "task " + lifetime + tokens.get("name")[0]
-        
+
         if "ports" in tokens:
             oStr += self.__format_ports(tokens.get("ports"), i)
-                                       
+
         oStr += ";\n"
 
         for item in tokens.get("tfDecl"):
-            oStr += ("\n").join([i+"\t"+x for x in self.format(item).splitlines()])+"\n"
+            oStr += ("\n").join([i + "\t" + x for x in self.format(item).splitlines()]) + "\n"
 
         for item in tokens.get("statements"):
-            oStr += ("\n").join([i+"\t"+x for x in self.format(item).splitlines()])+"\n"
+            oStr += ("\n").join([i + "\t" + x for x in self.format(item).splitlines()]) + "\n"
 
         oStr += i + "endtask" + (" : " + tokens.get("endtask_id")[0] if "endtask_id" in tokens else "") + "\n\n"
         return oStr
@@ -764,7 +766,7 @@ class VerilogFormatter:
 
         l = []
         for port in tokens.get("ports"):
-            l.append(i + "  %s %s" % ( port.get("dir"), ", ".join([s[0] for s in port.get("signals")]) ))
+            l.append(i + "  %s %s" % (port.get("dir"), ", ".join([s[0] for s in port.get("signals")])))
 
         res += ",\n".join(l) + "\n"
         res += i + ");\n"
@@ -902,7 +904,7 @@ class VerilogFormatter:
         return oStr
 
     def _format_assignmentStm(self, tokens, i=""):
-        oStr = self.format(tokens[0])+";"
+        oStr = self.format(tokens[0]) + ";"
         return oStr
 
     def _format_nbassignmentStm(self, tokens, i=""):
@@ -941,9 +943,9 @@ class VerilogFormatter:
 
         oStr = "for(%s; %s; %s)\n" % (decl_assignment, cond, assignment)
         if stmt.getName().startswith("beginend"):
-            oStr += i+self.format(stmt, i)
+            oStr += i + self.format(stmt, i)
         else:
-            oStr += i+"\t"+self.format(stmt, i=i+"\t")
+            oStr += i + "\t" + self.format(stmt, i=i + "\t")
         return oStr
 
     def _format_foreachstmt(self, tokens, i=""):
@@ -952,9 +954,9 @@ class VerilogFormatter:
 
         oStr = "foreach (%s)\n" % array_ref
         if stmt.getName().startswith("beginend"):
-            oStr += i+self.format(stmt, i)
+            oStr += i + self.format(stmt, i)
         else:
-            oStr += i+"\t"+self.format(stmt, i=i+"\t")
+            oStr += i + "\t" + self.format(stmt, i=i + "\t")
         return oStr
 
     def _format_driveStrength(self, tokens, i=""):
@@ -970,7 +972,7 @@ class VerilogFormatter:
         oStr = tokens[0] + " "
         attr_list = []
         for attr in tokens[1]:
-          attr_list.append(self.format(attr))
+            attr_list.append(self.format(attr))
         oStr += ", ".join(attr_list)
         oStr += " " + tokens[2]
         return oStr
@@ -1003,11 +1005,11 @@ class VerilogFormatter:
         return oStr
 
     def _format_initialStmt(self, tokens, i=""):
-        oStr = "initial\n\t%s\n" % self.format(tokens[1], i+"\t")
+        oStr = "initial\n\t%s\n" % self.format(tokens[1], i + "\t")
         return oStr
 
     def _format_forever(self, tokens, i=""):
-        oStr = "forever\n\t%s\n" % self.format(tokens[1], i+"\t")
+        oStr = "forever\n\t%s\n" % self.format(tokens[1], i + "\t")
         return oStr
 
     def _format_comment(self, tokens, i=""):
@@ -1027,8 +1029,8 @@ class VerilogFormatter:
         return tokens[0] + "\n"
 
     def _format_wait(self, tokens, i=""):
-        action = ';' if tokens.get("action")[0] == ';' else " " + self.format(tokens.get("action")[0])
-        return i+ "wait (" + self.format(tokens.get("expr@condition")) + ")" + action
+        action = ";" if tokens.get("action")[0] == ";" else " " + self.format(tokens.get("action")[0])
+        return i + "wait (" + self.format(tokens.get("expr@condition")) + ")" + action
 
     def _format_gateDecl(self, tokens, i=""):
         ostr = ""
@@ -1058,7 +1060,7 @@ class VerilogFormatter:
         res = "package " + tokens.get("id@packageName")[0] + ";\n"
 
         for elem in tokens.get("packageBody"):
-            res += i + "  " + self.format(elem, i+"  ")
+            res += i + "  " + self.format(elem, i + "  ")
 
         res += i + "endpackage\n\n"
 
@@ -1074,7 +1076,7 @@ class VerilogFormatter:
     def __init__(self):
         for member in dir(self):
             if member.find("_format_") == 0:
-                token = member[len("_format_"):].lower()
+                token = member[len("_format_") :].lower()
                 self.formater[token] = getattr(self, member)
         self.trace = False
 

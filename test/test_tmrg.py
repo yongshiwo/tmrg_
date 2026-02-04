@@ -11,9 +11,13 @@ from .common import *
 def tmrg(monkeypatch):
     return CliExecutor(monkeypatch, "tmrg", main_function=tmrg_main)
 
+
 def test_tmrg_no_arguments(tmrg, capfd):
     assert tmrg()
-    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["No modules found. Please refer to the documentation"])
+    assert_output_streams(
+        capfd, expect_stderr_empty=False, expect_in_stderr=["No modules found. Please refer to the documentation"]
+    )
+
 
 def test_tmrg_only_missing_file(tmrg, capfd):
     assert tmrg(["not_existing.v"])
@@ -35,116 +39,199 @@ def test_tmrg_simple_verilog(tmrg, capsys):
     assert not tmrg([file_in_test_dir("verilog/always.v")])
     assert_output_streams(capsys)
 
+
 def test_tmrg_multiple_top_files(tmrg, capfd):
     assert not tmrg([file_in_test_dir("verilog/topModule.v")])
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["The design has multiple top cells"])
+
 
 def test_tmrg_multiple_top_modules_specify(tmrg, capfd):
     assert not tmrg([file_in_test_dir("verilog/topModule.v"), "--top-module=m1"])
     assert_output_streams(capfd)
 
+
 def test_tmrg_include(tmrg, capfd):
     assert not tmrg([file_in_test_dir("verilog/include.v"), "--include", "--inc-dir", file_in_test_dir("verilog")])
     assert_output_streams(capfd)
+
 
 def test_tmrg_include2(tmrg, capfd):
     assert not tmrg([file_in_test_dir("verilog/include2.v"), "--include", "--inc-dir", file_in_test_dir("verilog")])
     assert_output_streams(capfd)
 
+
 def test_tmrg_include3(tmrg, capfd):
     assert not tmrg([file_in_test_dir("verilog/include3.v"), "--include", "--inc-dir", file_in_test_dir("verilog")])
     assert_output_streams(capfd)
+
 
 def test_tmrg_include4(tmrg, capfd):
     assert not tmrg([file_in_test_dir("verilog/include4.v"), "--include", "--inc-dir", file_in_test_dir("verilog")])
     assert_output_streams(capfd)
 
+
 def test_tmrg_include_lib(tmrg, capfd):
     assert not tmrg([file_in_test_dir("verilog/libtest.v"), "--lib", file_in_test_dir("verilog/lib.v")])
     assert_output_streams(capfd)
 
+
 def test_tmrg_include_tmr_lib(tmrg, capfd):
-    assert not tmrg([file_in_test_dir("systemverilog/use_lib.sv"), "--lib", file_in_test_dir("systemverilog/libTMR.sv")])
+    assert not tmrg(
+        [file_in_test_dir("systemverilog/use_lib.sv"), "--lib", file_in_test_dir("systemverilog/libTMR.sv")]
+    )
     assert_output_streams(capfd)
+
 
 def test_tmrg_stats(tmrg, capfd):
     assert not tmrg([file_in_test_dir("verilog/fsm01.v"), "--stats"])
-    assert_output_streams(capfd, expect_stdout_empty=False, expect_in_stdout=["Total number of files parsed:", "Total number of lines parsed"])
+    assert_output_streams(
+        capfd,
+        expect_stdout_empty=False,
+        expect_in_stdout=["Total number of files parsed:", "Total number of lines parsed"],
+    )
+
 
 def test_tmrg_bare_minimum(tmrg, capfd):
     verilog_file = "verilog/defparam.v"
     assert not tmrg([file_in_test_dir(verilog_file), "-b"])
     basename = os.path.basename(verilog_file)
     assert_output_streams(capfd)
-    golden_file = file_in_test_dir(verilog_file.replace("verilog/","verilog/golden/").replace(".v","TMR.v"))
+    golden_file = file_in_test_dir(verilog_file.replace("verilog/", "verilog/golden/").replace(".v", "TMR.v"))
     assert os.path.isfile(golden_file)
     tmr_file = basename.replace(".v", "TMR.v")
     equal_check(golden_file, tmr_file)
 
+
 def test_tmrg_warning_delay_reference(tmrg, capfd):
     assert not tmrg([file_in_test_dir("verilog/delay.v")])
-    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Variable del is in a delay expression. Marking it as do_not_triplicate.", "Variable del1 is in a delay expression. Marking it as do_not_triplicate."])
+    assert_output_streams(
+        capfd,
+        expect_stderr_empty=False,
+        expect_in_stderr=[
+            "Variable del is in a delay expression. Marking it as do_not_triplicate.",
+            "Variable del1 is in a delay expression. Marking it as do_not_triplicate.",
+        ],
+    )
+
 
 def test_tmrg_warning_left_hand_side_concatenation_on_file(tmrg, capfd):
     assert not tmrg([file_in_test_dir("systemverilog/concat_fail.sv")])
-    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
-        "Block contains both type of elements (should and should not be triplicated!) in one expression.",
-        "This request will not be properly processed!",
-        "Elements: a b",
-    ])
+    assert_output_streams(
+        capfd,
+        expect_stderr_empty=False,
+        expect_in_stderr=[
+            "Block contains both type of elements (should and should not be triplicated!) in one expression.",
+            "This request will not be properly processed!",
+            "Elements: a b",
+        ],
+    )
+
 
 def test_tmrg_warning_unknown_tmrg_directive(tmrg, capfd):
     assert not tmrg([file_in_test_dir("verilog/unknown_tmrg_directive.v")])
-    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
-        "Could not process tmrg directive: `tmrg explode` (in module tb)",
-        "Directive of type explode is not supported.",
-    ])
+    assert_output_streams(
+        capfd,
+        expect_stderr_empty=False,
+        expect_in_stderr=[
+            "Could not process tmrg directive: `tmrg explode` (in module tb)",
+            "Directive of type explode is not supported.",
+        ],
+    )
+
 
 def test_tmrg_warning_typedef_local(tmrg, capfd):
     assert not tmrg([file_in_test_dir("systemverilog/typedef_local.sv")])
-    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
-        "Referencing type `l_t`, which has not been declared in `module c`'s namespace. Available types: ``.",
-        "Unable to evaluate the size of type `l_t`. Using the `$size` system task."
-    ])
+    assert_output_streams(
+        capfd,
+        expect_stderr_empty=False,
+        expect_in_stderr=[
+            "Referencing type `l_t`, which has not been declared in `module c`'s namespace. Available types: ``.",
+            "Unable to evaluate the size of type `l_t`. Using the `$size` system task.",
+        ],
+    )
+
 
 def test_tmrg_error_illegal_assignment_concat(tmrg, capfd):
     assert tmrg([file_in_test_dir("systemverilog/illegal_assignment_concat.sv")])
-    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Net declarations with assignment don't support tokens of type concat on the LHS.",])
+    assert_output_streams(
+        capfd,
+        expect_stderr_empty=False,
+        expect_in_stderr=[
+            "Net declarations with assignment don't support tokens of type concat on the LHS.",
+        ],
+    )
+
 
 def test_tmrg_maintain_elaboration_order(tmrg, capfd):
-    assert not tmrg([file_in_test_dir("systemverilog/elaboration_order_b.sv"), file_in_test_dir("systemverilog/elaboration_order_a.sv")])
+    assert not tmrg(
+        [
+            file_in_test_dir("systemverilog/elaboration_order_b.sv"),
+            file_in_test_dir("systemverilog/elaboration_order_a.sv"),
+        ]
+    )
     assert_output_streams(capfd)
 
+
 def test_tmrg_warning_mistaken_elaboration_order(tmrg, capfd):
-    assert not tmrg([file_in_test_dir("systemverilog/elaboration_order_a.sv"), file_in_test_dir("systemverilog/elaboration_order_b.sv")])
-    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
-        "Referencing type `b_t`, which has not been declared in `module a`'s namespace. Available types: ``.",
-        "Referencing type `b_t`, which has not been declared in `module a`'s namespace. Available types: ``.",
-        "Unable to evaluate the size of type `b_t`. Using the `$size` system task.",
-    ])
+    assert not tmrg(
+        [
+            file_in_test_dir("systemverilog/elaboration_order_a.sv"),
+            file_in_test_dir("systemverilog/elaboration_order_b.sv"),
+        ]
+    )
+    assert_output_streams(
+        capfd,
+        expect_stderr_empty=False,
+        expect_in_stderr=[
+            "Referencing type `b_t`, which has not been declared in `module a`'s namespace. Available types: ``.",
+            "Referencing type `b_t`, which has not been declared in `module a`'s namespace. Available types: ``.",
+            "Unable to evaluate the size of type `b_t`. Using the `$size` system task.",
+        ],
+    )
+
 
 def test_tmrg_warning_unpacked_declaration_assignment(tmrg, capfd):
     assert not tmrg([file_in_test_dir("systemverilog/unpacked_declaration_assignment.sv")])
-    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Unpacked net declaration with assignment is not SV-compliant. TMR will still work but non-triplicated simulations may not."])
+    assert_output_streams(
+        capfd,
+        expect_stderr_empty=False,
+        expect_in_stderr=[
+            "Unpacked net declaration with assignment is not SV-compliant. TMR will still work but non-triplicated simulations may not."
+        ],
+    )
+
 
 def test_tmrg_warning_package_notfound_tmr(tmrg, capfd):
     assert not tmrg([file_in_test_dir("systemverilog/package_notfound_tmr.sv")])
-    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
-        "Referencing type `undefined_t` from package `x_pkg`, which has not been declared. Available packages: `std`.",
-        "Unable to evaluate the size of type `x_pkg::undefined_t`. Using the `$size` system task.",
-    ])
+    assert_output_streams(
+        capfd,
+        expect_stderr_empty=False,
+        expect_in_stderr=[
+            "Referencing type `undefined_t` from package `x_pkg`, which has not been declared. Available packages: `std`.",
+            "Unable to evaluate the size of type `x_pkg::undefined_t`. Using the `$size` system task.",
+        ],
+    )
+
 
 def test_tmrg_error_package_item_notfound(tmrg, capfd):
     assert tmrg([file_in_test_dir("systemverilog/package_item_notfound.sv")])
-    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
-        "Module a tried to import non-existent item b from package x_pkg."
-    ])
+    assert_output_streams(
+        capfd,
+        expect_stderr_empty=False,
+        expect_in_stderr=["Module a tried to import non-existent item b from package x_pkg."],
+    )
+
 
 def test_tmrg_error_struct_field_not_existing(tmrg, capfd):
     assert tmrg([file_in_test_dir("systemverilog/structs_not_a_field.sv")])
-    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
-        "Referencing field `b` of signal `a`, whose structure/union `a_t` doesn't contain a field with that name. Available fields are: a."
-    ])
+    assert_output_streams(
+        capfd,
+        expect_stderr_empty=False,
+        expect_in_stderr=[
+            "Referencing field `b` of signal `a`, whose structure/union `a_t` doesn't contain a field with that name. Available fields are: a."
+        ],
+    )
+
 
 def test_tmrg_error_conflict_net_over_genvar(tmrg, capfd):
     error = "Found the net declaration of `i`, but there is already a genvar with the same name in module `dut`!. This is currently not supported."
@@ -155,6 +242,7 @@ def test_tmrg_error_conflict_net_over_genvar(tmrg, capfd):
     assert tmrg([file_in_test_dir("systemverilog/conflict_genvar5.sv")])
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[error])
 
+
 def test_tmrg_error_conflict_genvar_over_net(tmrg, capfd):
     error = "Found a genvar called `i`, but there is already a net with the same name in module `dut`!. This is currently not supported."
     assert tmrg([file_in_test_dir("systemverilog/conflict_genvar2.sv")])
@@ -164,12 +252,14 @@ def test_tmrg_error_conflict_genvar_over_net(tmrg, capfd):
     assert tmrg([file_in_test_dir("systemverilog/conflict_genvar6.sv")])
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[error])
 
+
 def test_tmrg_error_conflict_local_variable_over_net(tmrg, capfd):
     error = "Found a local variable called `c`, but there is already a net with the same name in module `dut`!. This is currently not supported."
     assert tmrg([file_in_test_dir("systemverilog/conflict_local_variable1.sv")])
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[error])
     assert tmrg([file_in_test_dir("systemverilog/conflict_local_variable3.sv")])
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[error])
+
 
 def test_tmrg_error_conflict_net_over_local_variable(tmrg, capfd):
     error = "Found the net declaration of `c`, but there is already a local variable with the same name in module `dut`!. This is currently not supported."
@@ -178,32 +268,46 @@ def test_tmrg_error_conflict_net_over_local_variable(tmrg, capfd):
     assert tmrg([file_in_test_dir("systemverilog/conflict_local_variable4.sv")])
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[error])
 
+
 def test_tmrg_error_not_a_struct(tmrg, capfd):
     assert tmrg([file_in_test_dir("systemverilog/structs_not_a_struct_01.sv")])
-    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
-       "Referencing field `b` of signal `a`, whose type `a_t` is neither a structure nor a union."
-    ])
+    assert_output_streams(
+        capfd,
+        expect_stderr_empty=False,
+        expect_in_stderr=["Referencing field `b` of signal `a`, whose type `a_t` is neither a structure nor a union."],
+    )
     assert tmrg([file_in_test_dir("systemverilog/structs_not_a_struct_02.sv")])
-    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
-       "Referencing field `b` of signal `a`, whose type `int` is neither a structure nor a union."
-    ])
+    assert_output_streams(
+        capfd,
+        expect_stderr_empty=False,
+        expect_in_stderr=["Referencing field `b` of signal `a`, whose type `int` is neither a structure nor a union."],
+    )
+
 
 def test_tmrg_error_union_size(tmrg, capfd):
     assert tmrg([file_in_test_dir("systemverilog/union_err.sv")])
-    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
-        "Field mamma (type: mamma32_t) of union unione_t has size 16. Expecting it to be 32."
-    ])
+    assert_output_streams(
+        capfd,
+        expect_stderr_empty=False,
+        expect_in_stderr=["Field mamma (type: mamma32_t) of union unione_t has size 16. Expecting it to be 32."],
+    )
+
 
 def test_tmrg_warning_unnamed_gates(tmrg, capfd):
     assert not tmrg([file_in_test_dir("systemverilog/unnamed_gates.sv")])
-    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
-        "Found verilog gate level instantiation in module `a`. This is generally NOT supported.",
-        "Please carefully review the generated code.",
-        "Found verilog gate level instantiation in module `a`. This is generally NOT supported.",
-        "Please carefully review the generated code.",
-        "Found verilog gate level instantiation in module `a`. This is generally NOT supported.",
-        "Please carefully review the generated code.",
-    ])
+    assert_output_streams(
+        capfd,
+        expect_stderr_empty=False,
+        expect_in_stderr=[
+            "Found verilog gate level instantiation in module `a`. This is generally NOT supported.",
+            "Please carefully review the generated code.",
+            "Found verilog gate level instantiation in module `a`. This is generally NOT supported.",
+            "Please carefully review the generated code.",
+            "Found verilog gate level instantiation in module `a`. This is generally NOT supported.",
+            "Please carefully review the generated code.",
+        ],
+    )
+
 
 def test_tmrg_warning_unpacked_array_tmr_on_declaration(tmrg, capfd):
     """This test differs from TestTmrgOnSingleSystemverilogFileVsGolden because
@@ -213,17 +317,22 @@ def test_tmrg_warning_unpacked_array_tmr_on_declaration(tmrg, capfd):
     """
     verilog_file = "systemverilog/unpacked_array_tmr_on_declaration.sv"
 
-    assert not tmrg([file_in_test_dir(verilog_file),"--no-header","--no-common-definitions"])
+    assert not tmrg([file_in_test_dir(verilog_file), "--no-header", "--no-common-definitions"])
     basename = os.path.basename(verilog_file)
     tmr_file = basename.replace(".sv", "TMR.sv")
-    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
-        "Unpacked net declaration with assignment is not SV-compliant. TMR will still work but non-triplicated simulations may not."
-    ])
+    assert_output_streams(
+        capfd,
+        expect_stderr_empty=False,
+        expect_in_stderr=[
+            "Unpacked net declaration with assignment is not SV-compliant. TMR will still work but non-triplicated simulations may not."
+        ],
+    )
     assert os.path.isfile(tmr_file)
-    syntax_check(tmr_file, cmds=["iverilog -g2012","verible-verilog-syntax"],common=True)
-    golden_file = file_in_test_dir(verilog_file.replace("verilog/","verilog/golden/").replace(".sv","TMR.sv"))
+    syntax_check(tmr_file, cmds=["iverilog -g2012", "verible-verilog-syntax"], common=True)
+    golden_file = file_in_test_dir(verilog_file.replace("verilog/", "verilog/golden/").replace(".sv", "TMR.sv"))
     assert os.path.isfile(golden_file)
-    equal_check(golden_file,tmr_file)
+    equal_check(golden_file, tmr_file)
+
 
 def test_tmrg_warning_undefined_struct_with_field_access(tmrg, capfd):
     """This test differs from TestTmrgOnSingleSystemverilogFileVsGolden because
@@ -232,76 +341,116 @@ def test_tmrg_warning_undefined_struct_with_field_access(tmrg, capfd):
     """
     verilog_file = "systemverilog/structs_02.sv"
 
-    assert not tmrg([file_in_test_dir(verilog_file),"--no-header","--no-common-definitions"])
+    assert not tmrg([file_in_test_dir(verilog_file), "--no-header", "--no-common-definitions"])
     basename = os.path.basename(verilog_file)
     tmr_file = basename.replace(".sv", "TMR.sv")
-    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
-        "Referencing type `test_t`, which has not been declared in `module tb`'s namespace. Available types: ``.",
-        "Referencing type `test_t`, which has not been declared in `module tb`'s namespace. Available types: ``.",
-        "Referencing type `test_t`, which has not been declared in `module tb`'s namespace. Available types: ``."
-    ])
+    assert_output_streams(
+        capfd,
+        expect_stderr_empty=False,
+        expect_in_stderr=[
+            "Referencing type `test_t`, which has not been declared in `module tb`'s namespace. Available types: ``.",
+            "Referencing type `test_t`, which has not been declared in `module tb`'s namespace. Available types: ``.",
+            "Referencing type `test_t`, which has not been declared in `module tb`'s namespace. Available types: ``.",
+        ],
+    )
     assert os.path.isfile(tmr_file)
-    syntax_check(tmr_file, cmds=["iverilog -g2012","verible-verilog-syntax"],common=True)
-    golden_file = file_in_test_dir(verilog_file.replace("verilog/","verilog/golden/").replace(".sv","TMR.sv"))
+    syntax_check(tmr_file, cmds=["iverilog -g2012", "verible-verilog-syntax"], common=True)
+    golden_file = file_in_test_dir(verilog_file.replace("verilog/", "verilog/golden/").replace(".sv", "TMR.sv"))
     assert os.path.isfile(golden_file)
-    equal_check(golden_file,tmr_file)
+    equal_check(golden_file, tmr_file)
+
 
 def test_tmrg_hierahical(tmrg, capfd):
-    assert not tmrg([file_in_test_dir("verilog/hier/m1.v"), file_in_test_dir("verilog/hier/m2.v"), file_in_test_dir("verilog/hier/m3.v"), file_in_test_dir("verilog/hier/m4.v"), file_in_test_dir("verilog/hier/m5.v"), file_in_test_dir("verilog/hier/top.v")])
+    assert not tmrg(
+        [
+            file_in_test_dir("verilog/hier/m1.v"),
+            file_in_test_dir("verilog/hier/m2.v"),
+            file_in_test_dir("verilog/hier/m3.v"),
+            file_in_test_dir("verilog/hier/m4.v"),
+            file_in_test_dir("verilog/hier/m5.v"),
+            file_in_test_dir("verilog/hier/top.v"),
+        ]
+    )
     assert_output_streams(capfd)
+
 
 def test_tmrg_hierahical_duplicates(tmrg, capfd):
-    assert not tmrg([file_in_test_dir("verilog/hier/m1.v"), file_in_test_dir("verilog/hier/m2.v"), file_in_test_dir("verilog/hier/m2.v"), file_in_test_dir("verilog/hier/m3.v"), file_in_test_dir("verilog/hier/m4.v"), file_in_test_dir("verilog/hier/m5.v"), file_in_test_dir("verilog/hier/m2.v"), file_in_test_dir("verilog/hier/top.v")])
+    assert not tmrg(
+        [
+            file_in_test_dir("verilog/hier/m1.v"),
+            file_in_test_dir("verilog/hier/m2.v"),
+            file_in_test_dir("verilog/hier/m2.v"),
+            file_in_test_dir("verilog/hier/m3.v"),
+            file_in_test_dir("verilog/hier/m4.v"),
+            file_in_test_dir("verilog/hier/m5.v"),
+            file_in_test_dir("verilog/hier/m2.v"),
+            file_in_test_dir("verilog/hier/top.v"),
+        ]
+    )
     assert_output_streams(capfd)
 
+
 def test_tmrg_output_log(tmrg, capfd):
-    assert not tmrg([file_in_test_dir("verilog/fsm01.v"), "--log", "fsm01.log", "-v" ])
+    assert not tmrg([file_in_test_dir("verilog/fsm01.v"), "--log", "fsm01.log", "-v"])
     assert_output_streams(capfd, expect_stderr_empty=False)
     assert os.path.isfile("fsm01.log")
+
 
 def test_tmrg_generate_bug_report(tmrg, capfd):
     assert not tmrg([file_in_test_dir("verilog/fsm01.v"), "--generate-report"])
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["Creating zip archive with bug report"])
     # FIXME: check if archive exists
 
+
 def test_tmrg_copy_unmatched(tmrg, capfd):
     verilog_file = "verilog/copy_unmatched.v"
-    assert not tmrg([file_in_test_dir(verilog_file), "--no-header","--no-common-definitions"])
-    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
+    assert not tmrg([file_in_test_dir(verilog_file), "--no-header", "--no-common-definitions"])
+    assert_output_streams(
+        capfd,
+        expect_stderr_empty=False,
+        expect_in_stderr=[
             "Found an unprocessed tmrg `translate` directive.",
             "This can happen if it is unmatched or if it is interleaved with other translate/copy/ignore directives.",
-            "Please review your code in order to make sure the directives are interpreted correctly."
-    ])
+            "Please review your code in order to make sure the directives are interpreted correctly.",
+        ],
+    )
     basename = os.path.basename(verilog_file)
     tmr_file = basename.replace(".v", "TMR.v")
     assert os.path.isfile(tmr_file)
-    golden_file = file_in_test_dir(verilog_file.replace("verilog/","verilog/golden/").replace(".v","TMR.v"))
+    golden_file = file_in_test_dir(verilog_file.replace("verilog/", "verilog/golden/").replace(".v", "TMR.v"))
     assert os.path.isfile(golden_file)
-    equal_check(golden_file,tmr_file, format_before=False)
+    equal_check(golden_file, tmr_file, format_before=False)
+
 
 def test_tmrg_copy_multiple_top(tmrg, capfd):
     verilog_file = "verilog/copy_multiple_top.v"
     syntax_check(file_in_test_dir(verilog_file), cmds=["iverilog"])
-    assert not tmrg([file_in_test_dir(verilog_file), "--no-header","--no-common-definitions"])
-    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr="The design has multiple top cells! Output may not be correct!")
+    assert not tmrg([file_in_test_dir(verilog_file), "--no-header", "--no-common-definitions"])
+    assert_output_streams(
+        capfd,
+        expect_stderr_empty=False,
+        expect_in_stderr="The design has multiple top cells! Output may not be correct!",
+    )
     basename = os.path.basename(verilog_file)
     tmr_file = basename.replace(".v", "TMR.v")
-    syntax_check(tmr_file, cmds=["iverilog"],common=True)
+    syntax_check(tmr_file, cmds=["iverilog"], common=True)
     assert os.path.isfile(tmr_file)
-    golden_file = file_in_test_dir(verilog_file.replace("verilog/","verilog/golden/").replace(".v","TMR.v"))
+    golden_file = file_in_test_dir(verilog_file.replace("verilog/", "verilog/golden/").replace(".v", "TMR.v"))
     assert os.path.isfile(golden_file)
-    equal_check(golden_file,tmr_file)
+    equal_check(golden_file, tmr_file)
+
 
 def test_tmrg_copy_illegal_syntax(tmrg, capfd):
     verilog_file = "verilog/copy_illegal_syntax.v"
-    assert not tmrg([file_in_test_dir(verilog_file), "--no-header","--no-common-definitions"])
+    assert not tmrg([file_in_test_dir(verilog_file), "--no-header", "--no-common-definitions"])
     assert_output_streams(capfd)
     basename = os.path.basename(verilog_file)
     tmr_file = basename.replace(".v", "TMR.v")
     assert os.path.isfile(tmr_file)
-    golden_file = file_in_test_dir(verilog_file.replace("verilog/","verilog/golden/").replace(".v","TMR.v"))
+    golden_file = file_in_test_dir(verilog_file.replace("verilog/", "verilog/golden/").replace(".v", "TMR.v"))
     assert os.path.isfile(golden_file)
-    equal_check(golden_file,tmr_file, format_before=False)
+    equal_check(golden_file, tmr_file, format_before=False)
+
 
 def test_tmrg_comments_preserve(tmrg, capfd):
     verilog_file = "verilog/comments.v"
@@ -310,29 +459,43 @@ def test_tmrg_comments_preserve(tmrg, capfd):
     basename = os.path.basename(verilog_file)
     tmr_file = basename.replace(".v", "TMR.v")
     assert os.path.isfile(tmr_file)
-    golden_file = file_in_test_dir(verilog_file.replace("verilog/","verilog/golden/").replace(".v","TMR.v"))
+    golden_file = file_in_test_dir(verilog_file.replace("verilog/", "verilog/golden/").replace(".v", "TMR.v"))
     assert os.path.isfile(golden_file)
-    equal_check(golden_file,tmr_file, format_before=False)
+    equal_check(golden_file, tmr_file, format_before=False)
+
 
 def test_tmrg_pragma_preserve(tmrg, capfd):
     verilog_file = "verilog/custom_pragma.v"
-    assert not tmrg([file_in_test_dir(verilog_file), "--no-header", "--no-common-definitions", "--pragmas", "asicsupercharge,fixitall,unusedpragma"])
+    assert not tmrg(
+        [
+            file_in_test_dir(verilog_file),
+            "--no-header",
+            "--no-common-definitions",
+            "--pragmas",
+            "asicsupercharge,fixitall,unusedpragma",
+        ]
+    )
     assert_output_streams(capfd)
     basename = os.path.basename(verilog_file)
     tmr_file = basename.replace(".v", "TMR.v")
     assert os.path.isfile(tmr_file)
-    golden_file = file_in_test_dir(verilog_file.replace("verilog/","verilog/golden/").replace(".v","TMR.v"))
+    golden_file = file_in_test_dir(verilog_file.replace("verilog/", "verilog/golden/").replace(".v", "TMR.v"))
     assert os.path.isfile(golden_file)
-    equal_check(golden_file,tmr_file, format_before=False)
+    equal_check(golden_file, tmr_file, format_before=False)
+
 
 def test_tmrg_assignment_mistake(tmrg, capfd):
     verilog_file = "verilog/tmrg_assignment_mistake.v"
     syntax_check(file_in_test_dir(verilog_file), cmds=["iverilog"])
-    assert not tmrg([file_in_test_dir(verilog_file), "--no-header","--no-common-definitions"])
-    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
-        "Detected voted assignment `belloVoted` doesn't match the right hand side net `brutto`!",
-        "Detected voted assignment `bruttoVoted` doesn't have a net reference on the right hand side: `brutto&cancane`",
-    ])
+    assert not tmrg([file_in_test_dir(verilog_file), "--no-header", "--no-common-definitions"])
+    assert_output_streams(
+        capfd,
+        expect_stderr_empty=False,
+        expect_in_stderr=[
+            "Detected voted assignment `belloVoted` doesn't match the right hand side net `brutto`!",
+            "Detected voted assignment `bruttoVoted` doesn't have a net reference on the right hand side: `brutto&cancane`",
+        ],
+    )
 
 
 def test_tmrg_pragma_warning_verilog(tmrg, capfd):
@@ -342,20 +505,25 @@ def test_tmrg_pragma_warning_verilog(tmrg, capfd):
     """
     verilog_file = "verilog/cadence_coverage_pragma_fsm_err.v"
     syntax_check(file_in_test_dir(verilog_file), cmds=["iverilog"])
-    assert not tmrg([file_in_test_dir(verilog_file),"--no-header","--no-common-definitions"])
+    assert not tmrg([file_in_test_dir(verilog_file), "--no-header", "--no-common-definitions"])
     basename = os.path.basename(verilog_file)
     tmr_file = basename.replace(".v", "TMR.v")
-    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
-        "Cadence coverage directive `// pragma state_vector state next_state_vector state_next_notmr` references nets `state` and `state_next_notmr`, with incosistent triplication strategy. Skipping it.",
-        "Cadence coverage directive `// pragma state_vector state_notmr next_state_vector state_next` references nets `state_notmr` and `state_next`, with incosistent triplication strategy. Skipping it.",
-        "Cadence coverage directive `// pragma state_vector foo next_state_vector state_next` references net `foo`, which doesn't exist. Skipping it.",
-        "Cadence coverage directive `// pragma state_vector state_notmr next_state_vector bar` references net `bar`, which doesn't exist. Skipping it.",
-    ])
+    assert_output_streams(
+        capfd,
+        expect_stderr_empty=False,
+        expect_in_stderr=[
+            "Cadence coverage directive `// pragma state_vector state next_state_vector state_next_notmr` references nets `state` and `state_next_notmr`, with incosistent triplication strategy. Skipping it.",
+            "Cadence coverage directive `// pragma state_vector state_notmr next_state_vector state_next` references nets `state_notmr` and `state_next`, with incosistent triplication strategy. Skipping it.",
+            "Cadence coverage directive `// pragma state_vector foo next_state_vector state_next` references net `foo`, which doesn't exist. Skipping it.",
+            "Cadence coverage directive `// pragma state_vector state_notmr next_state_vector bar` references net `bar`, which doesn't exist. Skipping it.",
+        ],
+    )
     assert os.path.isfile(tmr_file)
-    syntax_check(tmr_file, cmds=["iverilog"],common=True)
-    golden_file = file_in_test_dir(verilog_file.replace("verilog/","verilog/golden/").replace("_err.v","TMR.v"))
+    syntax_check(tmr_file, cmds=["iverilog"], common=True)
+    golden_file = file_in_test_dir(verilog_file.replace("verilog/", "verilog/golden/").replace("_err.v", "TMR.v"))
     assert os.path.isfile(golden_file)
-    equal_check(golden_file,tmr_file)
+    equal_check(golden_file, tmr_file)
+
 
 def test_tmrg_pragma_warning_systemverilog(tmrg, capfd):
     """This test runs with an illegal coverage pragma where
@@ -363,26 +531,33 @@ def test_tmrg_pragma_warning_systemverilog(tmrg, capfd):
     - one of the two states does not exist
     """
     verilog_file = "systemverilog/cadence_coverage_pragma_fsm_enum_err.sv"
-    syntax_check(file_in_test_dir(verilog_file), cmds=["iverilog -g2012","verible-verilog-syntax"])
-    assert not tmrg([file_in_test_dir(verilog_file),"--no-header","--no-common-definitions"])
+    syntax_check(file_in_test_dir(verilog_file), cmds=["iverilog -g2012", "verible-verilog-syntax"])
+    assert not tmrg([file_in_test_dir(verilog_file), "--no-header", "--no-common-definitions"])
     basename = os.path.basename(verilog_file)
     tmr_file = basename.replace(".sv", "TMR.sv")
-    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=[
-        "Cadence coverage directive `// pragma state_vector state next_state_vector state_next_notmr enum state_e` references nets `state` and `state_next_notmr`, with incosistent triplication strategy. Skipping it.",
-        "Cadence coverage directive `// pragma state_vector state_notmr next_state_vector state_next enum state_e` references nets `state_notmr` and `state_next`, with incosistent triplication strategy. Skipping it.",
-        "Cadence coverage directive `// pragma state_vector foo next_state_vector state_next enum state_e` references net `foo`, which doesn't exist. Skipping it.",
-        "Cadence coverage directive `// pragma state_vector state_notmr next_state_vector bar enum state_e` references net `bar`, which doesn't exist. Skipping it.",
-    ])
+    assert_output_streams(
+        capfd,
+        expect_stderr_empty=False,
+        expect_in_stderr=[
+            "Cadence coverage directive `// pragma state_vector state next_state_vector state_next_notmr enum state_e` references nets `state` and `state_next_notmr`, with incosistent triplication strategy. Skipping it.",
+            "Cadence coverage directive `// pragma state_vector state_notmr next_state_vector state_next enum state_e` references nets `state_notmr` and `state_next`, with incosistent triplication strategy. Skipping it.",
+            "Cadence coverage directive `// pragma state_vector foo next_state_vector state_next enum state_e` references net `foo`, which doesn't exist. Skipping it.",
+            "Cadence coverage directive `// pragma state_vector state_notmr next_state_vector bar enum state_e` references net `bar`, which doesn't exist. Skipping it.",
+        ],
+    )
     assert os.path.isfile(tmr_file)
-    syntax_check(tmr_file, cmds=["iverilog -g2012","verible-verilog-syntax"])
-    golden_file = file_in_test_dir(verilog_file.replace("systemverilog/","systemverilog/golden/").replace("_err.sv","TMR.sv"))
+    syntax_check(tmr_file, cmds=["iverilog -g2012", "verible-verilog-syntax"])
+    golden_file = file_in_test_dir(
+        verilog_file.replace("systemverilog/", "systemverilog/golden/").replace("_err.sv", "TMR.sv")
+    )
     assert os.path.isfile(golden_file)
-    equal_check(golden_file,tmr_file)
+    equal_check(golden_file, tmr_file)
 
 
-class TestTmrgOnSingleVerilogFileVsGolden():
+class TestTmrgOnSingleVerilogFileVsGolden:
     @pytest.mark.parametrize(
-        'verilog_file', [
+        "verilog_file",
+        [
             "verilog/argumentless_task.v",
             "verilog/comment_inline_tmrg.v",
             "verilog/comments_among_ports.v",
@@ -396,25 +571,25 @@ class TestTmrgOnSingleVerilogFileVsGolden():
             "verilog/tmrerr.v",
             "verilog/translate_outside.v",
             "verilog/signed_io.v",
-        ]
+        ],
     )
-
     def test_tmrg_on_file(self, tmrg, capfd, verilog_file):
         syntax_check(file_in_test_dir(verilog_file), cmds=["iverilog"])
-        assert not tmrg([file_in_test_dir(verilog_file),"--no-header","--no-common-definitions"])
+        assert not tmrg([file_in_test_dir(verilog_file), "--no-header", "--no-common-definitions"])
         basename = os.path.basename(verilog_file)
         tmr_file = basename.replace(".v", "TMR.v")
         assert_output_streams(capfd)
         assert os.path.isfile(tmr_file)
-        syntax_check(tmr_file, cmds=["iverilog"],common=True)
-        golden_file = file_in_test_dir(verilog_file.replace("verilog/","verilog/golden/").replace(".v","TMR.v"))
+        syntax_check(tmr_file, cmds=["iverilog"], common=True)
+        golden_file = file_in_test_dir(verilog_file.replace("verilog/", "verilog/golden/").replace(".v", "TMR.v"))
         assert os.path.isfile(golden_file)
-        equal_check(golden_file,tmr_file)
+        equal_check(golden_file, tmr_file)
 
 
-class TestTmrgOnSingleVerilogFile():
+class TestTmrgOnSingleVerilogFile:
     @pytest.mark.parametrize(
-        'verilog_file', [
+        "verilog_file",
+        [
             "verilog/always.v",
             "verilog/alwaysComma.v",
             "verilog/case01.v",
@@ -548,22 +723,22 @@ class TestTmrgOnSingleVerilogFile():
             "../examples/resetBlock04.v",
             "../examples/vote02.v",
             "../examples/pipelineWithSeuCoutner.v",
-        ]
+        ],
     )
-
     def test_tmrg_on_file(self, tmrg, capfd, verilog_file):
-      syntax_check(file_in_test_dir(verilog_file), cmds=["iverilog"])
-      assert not tmrg([file_in_test_dir(verilog_file)])
-      basename = os.path.basename(verilog_file)
-      expected_tmr_file = basename.replace(".v", "TMR.v")
-      assert_output_streams(capfd)
-      assert os.path.isfile(expected_tmr_file)
-      syntax_check(expected_tmr_file, cmds=["iverilog"])
+        syntax_check(file_in_test_dir(verilog_file), cmds=["iverilog"])
+        assert not tmrg([file_in_test_dir(verilog_file)])
+        basename = os.path.basename(verilog_file)
+        expected_tmr_file = basename.replace(".v", "TMR.v")
+        assert_output_streams(capfd)
+        assert os.path.isfile(expected_tmr_file)
+        syntax_check(expected_tmr_file, cmds=["iverilog"])
 
 
-class TestTmrgOnSingleSystemVerilogFile():
+class TestTmrgOnSingleSystemVerilogFile:
     @pytest.mark.parametrize(
-        'verilog_file', [
+        "verilog_file",
+        [
             "systemverilog/endmodule_label_dff.sv",
             "systemverilog/real_signals.sv",
             "systemverilog/copy_ok.sv",
@@ -654,64 +829,66 @@ class TestTmrgOnSingleSystemVerilogFile():
             "systemverilog/union_macro.sv",
             "systemverilog/foreach.sv",
             "asicworld/systemverilog/return_value_function.sv",
-        ]
+        ],
     )
-
     def test_tmrg_on_file(self, tmrg, capfd, verilog_file):
-      syntax_check(file_in_test_dir(verilog_file), cmds=["iverilog -g2012","verible-verilog-syntax"])
-      assert not tmrg([file_in_test_dir(verilog_file)])
-      basename = os.path.basename(verilog_file)
-      expected_tmr_file = basename.replace(".sv", "TMR.sv")
-      assert_output_streams(capfd)
-      assert os.path.isfile(expected_tmr_file)
-      syntax_check(expected_tmr_file, cmds=["iverilog -g2012","verible-verilog-syntax"])
+        syntax_check(file_in_test_dir(verilog_file), cmds=["iverilog -g2012", "verible-verilog-syntax"])
+        assert not tmrg([file_in_test_dir(verilog_file)])
+        basename = os.path.basename(verilog_file)
+        expected_tmr_file = basename.replace(".sv", "TMR.sv")
+        assert_output_streams(capfd)
+        assert os.path.isfile(expected_tmr_file)
+        syntax_check(expected_tmr_file, cmds=["iverilog -g2012", "verible-verilog-syntax"])
 
 
-class TestTmrgOnSingleSystemVerilogFileOnlyIverilog():
+class TestTmrgOnSingleSystemVerilogFileOnlyIverilog:
     """This class is to test a SystemVerilog file only using iverilog.
     Verible can be too permissive then testing the output of TMRG, leading to bugs
     splipping throught the CI. If this happens, add the files for this list instead
     of using TestTmrgOnSingleSystemVerilogFile"""
+
     @pytest.mark.parametrize(
-        'verilog_file', [
-            #"systemverilog/issue_53.sv",
-        ]
+        "verilog_file",
+        [
+            # "systemverilog/issue_53.sv",
+        ],
     )
-
     def test_tmrg_on_file(self, tmrg, capfd, verilog_file):
-      syntax_check(file_in_test_dir(verilog_file), cmds=["iverilog -g2012"])
-      assert not tmrg([file_in_test_dir(verilog_file)])
-      basename = os.path.basename(verilog_file)
-      expected_tmr_file = basename.replace(".sv", "TMR.sv")
-      assert_output_streams(capfd)
-      assert os.path.isfile(expected_tmr_file)
-      syntax_check(expected_tmr_file, cmds=["iverilog -g2012"])
+        syntax_check(file_in_test_dir(verilog_file), cmds=["iverilog -g2012"])
+        assert not tmrg([file_in_test_dir(verilog_file)])
+        basename = os.path.basename(verilog_file)
+        expected_tmr_file = basename.replace(".sv", "TMR.sv")
+        assert_output_streams(capfd)
+        assert os.path.isfile(expected_tmr_file)
+        syntax_check(expected_tmr_file, cmds=["iverilog -g2012"])
 
 
-class TestTmrgOnSingleSystemVerilogFileOnlyVerible():
+class TestTmrgOnSingleSystemVerilogFileOnlyVerible:
     """This class is to test a SystemVerilog file only using Verible.
     Some syntaxes are not allowed in iVerilog even if supported by Systeverilog LRM.
     If this happens, add the files for this list instead of using
     TestTmrgOnSingleSystemVerilogFile"""
+
     @pytest.mark.parametrize(
-        'verilog_file', [
+        "verilog_file",
+        [
             "systemverilog/inline_attribute_signal_voter.sv",
-        ]
+        ],
     )
-
     def test_tmrg_on_file(self, tmrg, capfd, verilog_file):
-      syntax_check(file_in_test_dir(verilog_file), cmds=["verible-verilog-syntax"])
-      assert not tmrg([file_in_test_dir(verilog_file)])
-      basename = os.path.basename(verilog_file)
-      expected_tmr_file = basename.replace(".sv", "TMR.sv")
-      assert_output_streams(capfd)
-      assert os.path.isfile(expected_tmr_file)
-      syntax_check(expected_tmr_file, cmds=["verible-verilog-syntax"])
+        syntax_check(file_in_test_dir(verilog_file), cmds=["verible-verilog-syntax"])
+        assert not tmrg([file_in_test_dir(verilog_file)])
+        basename = os.path.basename(verilog_file)
+        expected_tmr_file = basename.replace(".sv", "TMR.sv")
+        assert_output_streams(capfd)
+        assert os.path.isfile(expected_tmr_file)
+        syntax_check(expected_tmr_file, cmds=["verible-verilog-syntax"])
 
 
-class TestTmrgOnSingleSystemverilogFileVsGolden():
+class TestTmrgOnSingleSystemverilogFileVsGolden:
     @pytest.mark.parametrize(
-        'verilog_file', [
+        "verilog_file",
+        [
             "systemverilog/cadence_coverage_pragma_fsm_enum.sv",
             "systemverilog/tmrerr.sv",
             "systemverilog/tmrerr1.sv",
@@ -719,7 +896,7 @@ class TestTmrgOnSingleSystemverilogFileVsGolden():
             "systemverilog/package_import.sv",
             "systemverilog/parameter3.sv",
             "systemverilog/always_comb_import.sv",
-            #"systemverilog/always_comb_import_unused_function.sv",
+            # "systemverilog/always_comb_import_unused_function.sv",
             "systemverilog/always_comb_importstar.sv",
             "systemverilog/always_comb_import_for.sv",
             "systemverilog/always_ff_import_for_01.sv",
@@ -761,17 +938,16 @@ class TestTmrgOnSingleSystemverilogFileVsGolden():
             "systemverilog/typedef_package.sv",
             "systemverilog/loops.sv",
             "systemverilog/wait.sv",
-        ]
+        ],
     )
-
     def test_tmrg_on_file(self, tmrg, capfd, verilog_file):
-        syntax_check(file_in_test_dir(verilog_file), cmds=["iverilog -g2012","verible-verilog-syntax"])
-        assert not tmrg([file_in_test_dir(verilog_file),"--no-header","--no-common-definitions"])
+        syntax_check(file_in_test_dir(verilog_file), cmds=["iverilog -g2012", "verible-verilog-syntax"])
+        assert not tmrg([file_in_test_dir(verilog_file), "--no-header", "--no-common-definitions"])
         basename = os.path.basename(verilog_file)
         tmr_file = basename.replace(".sv", "TMR.sv")
         assert_output_streams(capfd)
         assert os.path.isfile(tmr_file)
-        syntax_check(tmr_file, cmds=["iverilog -g2012","verible-verilog-syntax"],common=True)
-        golden_file = file_in_test_dir(verilog_file.replace("verilog/","verilog/golden/").replace(".sv","TMR.sv"))
+        syntax_check(tmr_file, cmds=["iverilog -g2012", "verible-verilog-syntax"], common=True)
+        golden_file = file_in_test_dir(verilog_file.replace("verilog/", "verilog/golden/").replace(".sv", "TMR.sv"))
         assert os.path.isfile(golden_file)
-        equal_check(golden_file,tmr_file)
+        equal_check(golden_file, tmr_file)

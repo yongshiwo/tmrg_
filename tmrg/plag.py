@@ -100,7 +100,7 @@ class PLA(VerilogElaborator):
             logging.debug("%s%d" % (desc, len(inst)))
             l = "  "
             for n in inst:
-                l += n+" "
+                l += n + " "
                 if len(l) > 100:
                     logging.debug(l)
                     l = "  "
@@ -131,29 +131,35 @@ class PLA(VerilogElaborator):
 def main():
     OptionParser.format_epilog = lambda self, formatter: self.epilog
     parser = OptionParser(version="PLAG %s" % tmrg_version(), usage="%prog [options] fileName", epilog=epilog)
-    parser.add_option("-v", "--verbose",       dest="verbose",   action="count",
-                      default=0, help="More verbose output (use: -v, -vv, -vvv..)")
-    parser.add_option("",   "--doc",           dest="doc",       action="store_true",
-                      default=False, help="Open documentation in web browser")
-    parser.add_option("-c",  "--config",           dest="config",
-                      action="append",   default=[], help="Load config file")
-    parser.add_option("-l", "--lib",           dest="libs",      action="append",   default=[], help="Library")
-    parser.add_option("",   "--spaces",        dest="spaces",    default=2, type=int)
-    parser.add_option("-e", "--exclude",       dest="exlude",    default="", help="Exlude nets from output file")
-    parser.add_option("-o", "--output-file",   dest="ofile",    default="tmrPlace.tcl", help="Output file name")
-    parser.add_option("",   "--cells",         dest="cells",     default="", help="Cells to be placed")
-    parser.add_option("",  "--generate-report",    dest="generateBugReport",
-                      action="store_true",   default=False, help="Generate bug report")
-    parser.add_option("",  "--stats",              dest="stats",    action="store_true",   help="Print statistics")
-    parser.add_option("",  "--include",            dest="include",    action="store_true",
-                      default="false",   help="Include include files")
+    parser.add_option(
+        "-v", "--verbose", dest="verbose", action="count", default=0, help="More verbose output (use: -v, -vv, -vvv..)"
+    )
+    parser.add_option(
+        "", "--doc", dest="doc", action="store_true", default=False, help="Open documentation in web browser"
+    )
+    parser.add_option("-c", "--config", dest="config", action="append", default=[], help="Load config file")
+    parser.add_option("-l", "--lib", dest="libs", action="append", default=[], help="Library")
+    parser.add_option("", "--spaces", dest="spaces", default=2, type=int)
+    parser.add_option("-e", "--exclude", dest="exlude", default="", help="Exlude nets from output file")
+    parser.add_option("-o", "--output-file", dest="ofile", default="tmrPlace.tcl", help="Output file name")
+    parser.add_option("", "--cells", dest="cells", default="", help="Cells to be placed")
+    parser.add_option(
+        "",
+        "--generate-report",
+        dest="generateBugReport",
+        action="store_true",
+        default=False,
+        help="Generate bug report",
+    )
+    parser.add_option("", "--stats", dest="stats", action="store_true", help="Print statistics")
+    parser.add_option(
+        "", "--include", dest="include", action="store_true", default="false", help="Include include files"
+    )
     parser.add_option("", "--inc-dir", dest="inc_dir", action="append", default=[], help="Include directories")
-    parser.add_option("", "--log",                 dest="log",
-                      default="",             help="Store detailed log to file")
-    parser.add_option("",   "--top-module",        dest="top_module",
-                      action="store", default="",  help="Specify top module name")
+    parser.add_option("", "--log", dest="log", default="", help="Store detailed log to file")
+    parser.add_option("", "--top-module", dest="top_module", action="store", default="", help="Specify top module name")
 
-    logFormatter = logging.Formatter('[%(levelname)-7s] %(message)s')
+    logFormatter = logging.Formatter("[%(levelname)-7s] %(message)s")
     rootLogger = logging.getLogger()
     rootLogger.setLevel(logging.DEBUG)
     consoleHandler = logging.StreamHandler()
@@ -203,6 +209,7 @@ def main():
         exit_code = 2
     rootLogger.handlers = []
     sys.exit(exit_code)
+
 
 if __name__ == "__main__":
     main()

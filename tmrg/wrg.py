@@ -31,7 +31,7 @@ class TBG(TMR):
         TMR.__init__(self, options, args)
 
     def loadVoterDefinition(self, voterName="majorityVoterTB"):
-        vfile = os.path.join(self.scriptDir,  self.config.get("tmrg", "voter_definition"))
+        vfile = os.path.join(self.scriptDir, self.config.get("tmrg", "voter_definition"))
         logging.info("Taking voter declaration from %s" % vfile)
         return readFile(vfile).replace("majorityVoter", voterName)
 
@@ -39,8 +39,8 @@ class TBG(TMR):
         logging.debug("")
         oStr = ""
         for module in self.global_namespace.modules:
-            voterName = module+"Voter"
-            oStr += "`ifdef TMR\n"+self.loadVoterDefinition(voterName=voterName)+"`endif\n\n"
+            voterName = module + "Voter"
+            oStr += "`ifdef TMR\n" + self.loadVoterDefinition(voterName=voterName) + "`endif\n\n"
             oStr += "module %sWrapper;\n" % module
 
             oStr += "\n// - - - - - - - - - - - - - - Parameters section  - - - - - - - - - - - - - -\n"
@@ -49,15 +49,15 @@ class TBG(TMR):
             psep = "\n    "
             for k in self.global_namespace.modules[module].params:
                 param = self.global_namespace.modules[module].params[k]
-                if param.param_type == 'localparam':
+                if param.param_type == "localparam":
                     continue
-                
+
                 oStr += "  " + str(param)
                 parameters += "%s.%s(%s)" % (psep, k, k)
                 psep = ",\n    "
 
             if len(parameters):
-                parameters = "\n`ifndef NETLIST\n  #("+parameters+"\n  )\n`endif\n "
+                parameters = "\n`ifndef NETLIST\n  #(" + parameters + "\n  )\n`endif\n "
 
             oStr += "\n// - - - - - - - - - - - - - - Input/Output section  - - - - - - - - - - - - -\n"
 
@@ -91,7 +91,7 @@ class TBG(TMR):
                         if _len != "1":
                             width += "#(.WIDTH(%s)) " % _len
 
-                        oStr += "  %s %s%s (\n" % (voterName, width, ioName+"Voter")
+                        oStr += "  %s %s%s (\n" % (voterName, width, ioName + "Voter")
                         oStr += "    .inA(%sA),\n" % (ioName)
                         oStr += "    .inB(%sB),\n" % (ioName)
                         oStr += "    .inC(%sC),\n" % (ioName)
@@ -135,7 +135,10 @@ class TBG(TMR):
     $sdf_annotate("%s.sdf", dut, ,"sdf.log");
 `endif
 `endif
-""" % (module, module)
+""" % (
+                module,
+                module,
+            )
 
             oStr += "\n// - - - - - - - - - - - - - - - VCD section - - - - - - - - - - - - - - - - -\n"
             oStr += """
@@ -145,7 +148,9 @@ class TBG(TMR):
      $dumpvars(0, dut);
   end
 `endif
-""" % (module)
+""" % (
+                module
+            )
 
             oStr += "endmodule\n"
         if self.options.outputFname != "":
@@ -160,27 +165,32 @@ class TBG(TMR):
 def main():
     OptionParser.format_epilog = lambda self, formatter: self.epilog
     parser = OptionParser(version="WRG %s" % tmrg_version(), usage="%prog [options] fileName", epilog=epilog)
-    parser.add_option("-v", "--verbose",       dest="verbose",   action="count",
-                      default=0, help="More verbose output (use: -v, -vv, -vvv..)")
-    parser.add_option("",   "--doc",           dest="doc",       action="store_true",
-                      default=False, help="Open documentation in web browser")
-    parser.add_option("-l", "--lib",           dest="libs",      action="append",   default=[], help="Library")
-    parser.add_option("-c",  "--config",           dest="config",
-                      action="append",   default=[], help="Load config file")
-    parser.add_option("-w",  "--constrain",        dest="constrain",
-                      action="append",   default=[], help="Load config file")
-    parser.add_option("-o",  "--output-file",      dest="outputFname",    default="", help="Output file name")
-    parser.add_option("",  "--generate-report",    dest="generateBugReport",
-                      action="store_true",   default=False, help="Generate bug report")
+    parser.add_option(
+        "-v", "--verbose", dest="verbose", action="count", default=0, help="More verbose output (use: -v, -vv, -vvv..)"
+    )
+    parser.add_option(
+        "", "--doc", dest="doc", action="store_true", default=False, help="Open documentation in web browser"
+    )
+    parser.add_option("-l", "--lib", dest="libs", action="append", default=[], help="Library")
+    parser.add_option("-c", "--config", dest="config", action="append", default=[], help="Load config file")
+    parser.add_option("-w", "--constrain", dest="constrain", action="append", default=[], help="Load config file")
+    parser.add_option("-o", "--output-file", dest="outputFname", default="", help="Output file name")
+    parser.add_option(
+        "",
+        "--generate-report",
+        dest="generateBugReport",
+        action="store_true",
+        default=False,
+        help="Generate bug report",
+    )
     parser.add_option("", "--stats", dest="stats", action="store_true", help="Print statistics")
-    parser.add_option("", "--include", dest="include", action="store_true", default="false",
-                      help="Include include files")
-    parser.add_option("",   "--inc-dir",           dest="inc_dir",
-                      action="append", default=[], help="Include directories")
-    parser.add_option("",   "--top-module",        dest="top_module",
-                      action="store", default="",  help="Specify top module name")
+    parser.add_option(
+        "", "--include", dest="include", action="store_true", default="false", help="Include include files"
+    )
+    parser.add_option("", "--inc-dir", dest="inc_dir", action="append", default=[], help="Include directories")
+    parser.add_option("", "--top-module", dest="top_module", action="store", default="", help="Specify top module name")
 
-    logFormatter = logging.Formatter('[%(levelname)-7s] %(message)s')
+    logFormatter = logging.Formatter("[%(levelname)-7s] %(message)s")
     rootLogger = logging.getLogger()
     rootLogger.setLevel(logging.WARNING)
     consoleHandler = logging.StreamHandler()
@@ -216,6 +226,7 @@ def main():
         exit_code = 2
     rootLogger.handlers = []
     sys.exit(exit_code)
+
 
 if __name__ == "__main__":
     main()

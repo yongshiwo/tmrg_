@@ -46,18 +46,18 @@ class SEE(VerilogElaborator):
 
                     depths = []
                     for k in self.global_namespace.modules[module].io[net].unpacked:
-                        depths.append( (k.left, k.right) )
+                        depths.append((k.left, k.right))
 
                     for k in self.global_namespace.modules[module].io[net].packed:
-                        depths.append( (k.left, k.right) )
+                        depths.append((k.left, k.right))
 
                     if not depths:
-                        res.append(prefix+net)
+                        res.append(prefix + net)
                     else:
                         for k in depths:
                             try:
-                                for i in range(int(k[0]), int(k[1]+1)):
-                                    res.append(prefix+net+"[%d]" % i)
+                                for i in range(int(k[0]), int(k[1] + 1)):
+                                    res.append(prefix + net + "[%d]" % i)
                             except TypeError:
                                 raise ErrorMessage("SEEG doesn't support parameters in ports.")
             else:
@@ -65,9 +65,9 @@ class SEE(VerilogElaborator):
                 for instId, inst in self.global_namespace.modules[module].instances:
                     inst_module = inst.module_name
                     if ("[" in instId) or ("-" in instId):
-                        instId = "\\"+instId+" "
+                        instId = "\\" + instId + " "
                     if inst_module in self.global_namespace.modules:
-                        res += outputSetNets(inst_module, prefix=prefix+instId+".")
+                        res += outputSetNets(inst_module, prefix=prefix + instId + ".")
             return res
 
         def outputSeuNets(module, prefix=""):
@@ -75,17 +75,17 @@ class SEE(VerilogElaborator):
             # we want to affect nets only on the bottom of the hierarhy
             if len(self.global_namespace.modules[module].instances) == 0:
                 if "seu_set" in self.global_namespace.modules[module].constraints:
-                    res.append(prefix+self.global_namespace.modules[module].constraints["seu_set"])
+                    res.append(prefix + self.global_namespace.modules[module].constraints["seu_set"])
                 if "seu_reset" in self.global_namespace.modules[module].constraints:
-                    res.append(prefix+self.global_namespace.modules[module].constraints["seu_reset"])
+                    res.append(prefix + self.global_namespace.modules[module].constraints["seu_reset"])
             else:
                 # in other case we loop over hierarchy
                 for instId, inst in self.global_namespace.modules[module].instances:
                     inst_module = inst.module_name
                     if ("[" in instId) or ("-" in instId):
-                        instId = "\\"+instId+" "
+                        instId = "\\" + instId + " "
                     if inst_module in self.global_namespace.modules:
-                        res += outputSeuNets(inst_module, prefix=prefix+instId+".")
+                        res += outputSeuNets(inst_module, prefix=prefix + instId + ".")
             return res
 
         setNets = outputSetNets(self.topModule, "DUT.")
@@ -137,7 +137,7 @@ class SEE(VerilogElaborator):
             logging.debug("%s%d" % (desc, len(nets)))
             l = "  "
             for n in nets:
-                l += n+" "
+                l += n + " "
                 if len(l) > 100:
                     logging.debug(l)
                     l = "  "
@@ -149,57 +149,57 @@ class SEE(VerilogElaborator):
         wireid = 0
 
         values = {}
-        values['see_full_list'] = ""
-        values['set_display_net'] = ""
-        values['set_force_net'] = ""
-        values['set_release_net'] = ""
+        values["see_full_list"] = ""
+        values["set_display_net"] = ""
+        values["set_force_net"] = ""
+        values["set_release_net"] = ""
         for wireid, net in enumerate(setNets):
-            values['set_force_net'] += "    %4d : force %s = ~%s;\n" % (wireid, net, net)
-            values['set_release_net'] += "    %4d : release %s;\n" % (wireid, net)
-            values['set_display_net'] += '   %4d : $display("%s");\n' % (wireid, net)
-            values['see_full_list'] += "// %4d : %s\n" % (wireid, net)
+            values["set_force_net"] += "    %4d : force %s = ~%s;\n" % (wireid, net, net)
+            values["set_release_net"] += "    %4d : release %s;\n" % (wireid, net)
+            values["set_display_net"] += '   %4d : $display("%s");\n' % (wireid, net)
+            values["see_full_list"] += "// %4d : %s\n" % (wireid, net)
 
-        values['set_max_net'] = "%d" % len(setNets)
-        values['set_force_net'] = values['set_force_net'].rstrip()
-        values['set_release_net'] = values['set_release_net'].rstrip()
-        values['set_display_net'] = values['set_display_net'].rstrip()
+        values["set_max_net"] = "%d" % len(setNets)
+        values["set_force_net"] = values["set_force_net"].rstrip()
+        values["set_release_net"] = values["set_release_net"].rstrip()
+        values["set_display_net"] = values["set_display_net"].rstrip()
 
-        if len(values['set_force_net']) == 0:
+        if len(values["set_force_net"]) == 0:
             logging.warning("No SET wires!")
-            values['set_force_net'] = "    // No SET wires found !\n"
-            values['set_release_net'] = "    // No SET wires found !\n"
-            values['set_display_net'] = "    // No SET wires found !\n"
+            values["set_force_net"] = "    // No SET wires found !\n"
+            values["set_release_net"] = "    // No SET wires found !\n"
+            values["set_display_net"] = "    // No SET wires found !\n"
         else:
-            values['set_force_net'] = "    case (wireid)\n" + values['set_force_net'] + "\n    endcase\n"
-            values['set_release_net'] = "    case (wireid)\n" + values['set_release_net'] + "\n    endcase\n"
-            values['set_display_net'] = "    case (wireid)\n" + values['set_display_net'] + "\n    endcase\n"
+            values["set_force_net"] = "    case (wireid)\n" + values["set_force_net"] + "\n    endcase\n"
+            values["set_release_net"] = "    case (wireid)\n" + values["set_release_net"] + "\n    endcase\n"
+            values["set_display_net"] = "    case (wireid)\n" + values["set_display_net"] + "\n    endcase\n"
 
-        values['seu_display_net'] = ""
-        values['seu_force_net'] = ""
-        values['seu_release_net'] = ""
+        values["seu_display_net"] = ""
+        values["seu_force_net"] = ""
+        values["seu_release_net"] = ""
         for wireid, net in enumerate(seuNets):
-            values['seu_force_net'] += "    %4d : force %s = ~%s;\n" % (wireid, net, net)
-            values['seu_release_net'] += "    %4d : release %s;\n" % (wireid, net)
-            values['seu_display_net'] += '   %4d : $display("%s");\n' % (wireid, net)
-            values['see_full_list'] += "// %4d : %s\n" % (len(setNets)+wireid, net)
+            values["seu_force_net"] += "    %4d : force %s = ~%s;\n" % (wireid, net, net)
+            values["seu_release_net"] += "    %4d : release %s;\n" % (wireid, net)
+            values["seu_display_net"] += '   %4d : $display("%s");\n' % (wireid, net)
+            values["see_full_list"] += "// %4d : %s\n" % (len(setNets) + wireid, net)
 
-        values['seu_max_net'] = "%d" % len(seuNets)
-        values['seu_force_net'] = values['seu_force_net'].rstrip()
-        values['seu_release_net'] = values['seu_release_net'].rstrip()
-        values['seu_display_net'] = values['seu_display_net'].rstrip()
+        values["seu_max_net"] = "%d" % len(seuNets)
+        values["seu_force_net"] = values["seu_force_net"].rstrip()
+        values["seu_release_net"] = values["seu_release_net"].rstrip()
+        values["seu_display_net"] = values["seu_display_net"].rstrip()
 
-        if len(values['seu_force_net']) == 0:
+        if len(values["seu_force_net"]) == 0:
             logging.warning("No SEU wires!")
-            values['seu_force_net'] = "    // No SEU wires found !\n"
-            values['seu_release_net'] = "    // No SEU wires found !\n"
-            values['seu_display_net'] = "    // No SEU wires found !\n"
+            values["seu_force_net"] = "    // No SEU wires found !\n"
+            values["seu_release_net"] = "    // No SEU wires found !\n"
+            values["seu_display_net"] = "    // No SEU wires found !\n"
         else:
-            values['seu_force_net'] = "    case (wireid)\n" + values['seu_force_net'] + "\n    endcase\n"
-            values['seu_release_net'] = "    case (wireid)\n" + values['seu_release_net'] + "\n    endcase\n"
-            values['seu_display_net'] = "    case (wireid)\n" + values['seu_display_net'] + "\n    endcase\n"
+            values["seu_force_net"] = "    case (wireid)\n" + values["seu_force_net"] + "\n    endcase\n"
+            values["seu_release_net"] = "    case (wireid)\n" + values["seu_release_net"] + "\n    endcase\n"
+            values["seu_display_net"] = "    case (wireid)\n" + values["seu_display_net"] + "\n    endcase\n"
 
-        values['see_full_list'] += "\n"
-        tfile = os.path.join(self.scriptDir,  self.config.get("seeg", "template"))
+        values["see_full_list"] += "\n"
+        tfile = os.path.join(self.scriptDir, self.config.get("seeg", "template"))
         logging.info("Taking template from '%s'" % tfile)
 
         fname = self.options.ofile
@@ -211,27 +211,45 @@ class SEE(VerilogElaborator):
 def main():
     OptionParser.format_epilog = lambda self, formatter: self.epilog
     parser = OptionParser(version="SEEG %s" % tmrg_version(), usage="%prog [options] fileName", epilog=epilog)
-    parser.add_option("-v", "--verbose",       dest="verbose",   action="count",
-                      default=0, help="More verbose output (use: -v, -vv, -vvv..)")
-    parser.add_option("",   "--doc",           dest="doc",       action="store_true",
-                      default=False, help="Open documentation in web browser")
-    parser.add_option("-l", "--lib",           dest="libs",      action="append",   default=[], help="Library")
-    parser.add_option("",   "--spaces",        dest="spaces",    default=2, type=int)
-    parser.add_option("-e", "--exclude",       dest="exlude",    default="", help="Exlude nets from output file")
-    parser.add_option("-o", "--output-file",   dest="ofile",    default="see.v", help="Output file name")
-    parser.add_option("",   "--inputs-set",    dest="inputsSet", action="store_true",
-                      default=False, help="Generete SET also on inputs of the module")
-    parser.add_option("",  "--generate-report",    dest="generateBugReport",
-                      action="store_true",   default=False, help="Generate bug report")
-    parser.add_option("",  "--include",            dest="include",    action="store_true",
-                      default=False,   help="Include include files")
-    parser.add_option("",   "--inc-dir",           dest="inc_dir",      action="append", default=[],
-                      help="Directory where to look for include files (use option --include to actualy include the files during preprocessing)")
-    parser.add_option("",  "--stats",              dest="stats",    action="store_true",   help="Print statistics")
-    parser.add_option("",   "--top-module",        dest="top_module",
-                      action="store", default="",  help="Specify top module name")
+    parser.add_option(
+        "-v", "--verbose", dest="verbose", action="count", default=0, help="More verbose output (use: -v, -vv, -vvv..)"
+    )
+    parser.add_option(
+        "", "--doc", dest="doc", action="store_true", default=False, help="Open documentation in web browser"
+    )
+    parser.add_option("-l", "--lib", dest="libs", action="append", default=[], help="Library")
+    parser.add_option("", "--spaces", dest="spaces", default=2, type=int)
+    parser.add_option("-e", "--exclude", dest="exlude", default="", help="Exlude nets from output file")
+    parser.add_option("-o", "--output-file", dest="ofile", default="see.v", help="Output file name")
+    parser.add_option(
+        "",
+        "--inputs-set",
+        dest="inputsSet",
+        action="store_true",
+        default=False,
+        help="Generete SET also on inputs of the module",
+    )
+    parser.add_option(
+        "",
+        "--generate-report",
+        dest="generateBugReport",
+        action="store_true",
+        default=False,
+        help="Generate bug report",
+    )
+    parser.add_option("", "--include", dest="include", action="store_true", default=False, help="Include include files")
+    parser.add_option(
+        "",
+        "--inc-dir",
+        dest="inc_dir",
+        action="append",
+        default=[],
+        help="Directory where to look for include files (use option --include to actualy include the files during preprocessing)",
+    )
+    parser.add_option("", "--stats", dest="stats", action="store_true", help="Print statistics")
+    parser.add_option("", "--top-module", dest="top_module", action="store", default="", help="Specify top module name")
 
-    logFormatter = logging.Formatter('[%(levelname)-7s] %(message)s')
+    logFormatter = logging.Formatter("[%(levelname)-7s] %(message)s")
     rootLogger = logging.getLogger()
     rootLogger.setLevel(logging.WARNING)
     consoleHandler = logging.StreamHandler()
@@ -281,6 +299,7 @@ def main():
         exit_code = 2
     rootLogger.handlers = []
     sys.exit(exit_code)
+
 
 if __name__ == "__main__":
     main()

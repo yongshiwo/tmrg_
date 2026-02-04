@@ -31,8 +31,8 @@ def generateFromTemplate(outFname, templateFname, values):
 
 def startDocumentation():
     scriptDir = os.path.abspath(os.path.dirname(__file__))
-    docDir = os.path.join(scriptDir, '../doc/build/html')
-    docInx = os.path.abspath(docDir+"/index.html")
+    docDir = os.path.join(scriptDir, "../doc/build/html")
+    docInx = os.path.abspath(docDir + "/index.html")
     webbrowser.open_new(docInx)
 
 
@@ -50,7 +50,7 @@ def runCommand(cmd, cwd=None):
 def tmrg_version():
     if tmrg_version.str == "":
         d = os.path.dirname(__file__)
-        tmrg_version.str, errors = runCommand('git rev-parse HEAD', cwd=d)
+        tmrg_version.str, errors = runCommand("git rev-parse HEAD", cwd=d)
         tmrg_version.str = tmrg_version.str.rstrip().decode("utf-8")
     return tmrg_version.str
 
