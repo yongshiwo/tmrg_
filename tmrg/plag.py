@@ -35,12 +35,12 @@ class PLA(VerilogElaborator):
         # command line specified config files
         for fname in self.options.config:
             if os.path.exists(fname):
-                logging.debug(f"Loading command line specified config file from {fname}")
+                logging.debug("Loading command line specified config file from %s", fname)
                 self.config.read(fname)
                 if self.options.generateBugReport:
                     bn = os.path.basename(fname)
                     fcopy = os.path.join(self.options.bugReportDir, f"cmd_{bn}.cfg")
-                    logging.debug(f"Coping  command line specified config file from '{fname}' to '{fcopy}'")
+                    logging.debug("Coping  command line specified config file from '%s' to '%s'", fname, fcopy)
                     shutil.copyfile(fname, fcopy)
             else:
                 raise ErrorMessage(f"Command line specified config file does not exists at {fname}")
@@ -49,12 +49,12 @@ class PLA(VerilogElaborator):
         logging.debug("")
 
         instances = self.getAllInstances(self.topModule, self.topModule)
-        logging.info(f"Found '{len(instances)}' instances in the design")
+        logging.info("Found '%s' instances in the design", len(instances))
 
         cells = self.config.get("plag", "cells")
         if self.options.cells != "":
             cells = self.options.cells
-        logging.info(f"Cells : {cells}")
+        logging.info("Cells : %s", cells)
         cells = cells.split()
 
         filteredInstances = []
@@ -65,7 +65,7 @@ class PLA(VerilogElaborator):
         logging.info("")
 
         if self.options.exlude != "":
-            logging.info(f"Loading exlude file from from '{self.options.exlude}'")
+            logging.info("Loading exlude file from from '%s'", self.options.exlude)
             if not os.path.isfile(self.options.exlude):
                 logging.warning("File does not exists. Constrains will not be applied.")
             else:
@@ -77,7 +77,7 @@ class PLA(VerilogElaborator):
                         if l[0] == "#":
                             continue
                         toExlude.append(l.rstrip())
-                logging.info(f"Found {len(toExlude)} excluding rules")
+                logging.info("Found %s excluding rules", len(toExlude))
 
                 def exclude(nets, rules):
                     reducedNets = []
@@ -86,7 +86,7 @@ class PLA(VerilogElaborator):
                         for rule in rules:
                             result = re.match(rule, net)
                             if result:
-                                logging.debug(f"Excluding net '{net}' because of rule '{rule}'")
+                                logging.debug("Excluding net '%s' because of rule '%s'", net, rule)
                                 matched = 1
                                 break
                         if not matched:
@@ -96,7 +96,7 @@ class PLA(VerilogElaborator):
                 instances = exclude(instances, toExlude)
 
         def verbose_instance(desc, inst):
-            logging.debug(f"{desc}{len(inst)}")
+            logging.debug("%s%s", desc, len(inst))
             l = "  "
             for n in inst:
                 l += n + " "
@@ -121,7 +121,7 @@ class PLA(VerilogElaborator):
             body += "addInstToInstGroup tmrGroup%s {%s}\n" % (group, ins)
 
         fname = self.options.ofile
-        logging.info(f"SEE file is stored to '{fname}'")
+        logging.info("SEE file is stored to '%s'", fname)
         with open(fname, "w", encoding="utf-8") as f:
             f.write(body)
 
@@ -165,7 +165,7 @@ def main():
     rootLogger.addHandler(consoleHandler)
     exit_code = 0
     try:
-        (options, args) = parser.parse_args()
+        options, args = parser.parse_args()
 
         if options.generateBugReport:
             bugReportDir = "bugReport_%s_%s" % (getpass.getuser(), time.strftime("%d%m%Y_%H%M%S"))
@@ -175,8 +175,8 @@ def main():
             fileHandlerBug.setFormatter(logFormatter)
             fileHandlerBug.setLevel(logging.DEBUG)
             logging.getLogger().addHandler(fileHandlerBug)
-            logging.info(f"Creating debug report in location '{bugReportDir}'")
-            logging.debug(f"Creating log file '{options.log}'")
+            logging.info("Creating debug report in location '%s'", bugReportDir)
+            logging.debug("Creating log file '%s'", options.log)
 
         if options.verbose == 0:
             logging.getLogger().setLevel(logging.WARNING)

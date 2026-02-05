@@ -93,15 +93,15 @@ class SEE(VerilogElaborator):
             for net in self.global_namespace.modules[self.topModule]["io"]:
                 if self.global_namespace.modules[self.topModule]["io"][net].direction == "input":
                     setNets.append(f"DUT.{net}")
-        logging.info(f"Found '{len(setNets)}' SET nets in the design")
+        logging.info("Found '%s' SET nets in the design", len(setNets))
 
         seuNets = output_seu_nets(self.topModule, "DUT.")
-        logging.info(f"Found '{len(seuNets)}' SEU nets in the design")
+        logging.info("Found '%s' SEU nets in the design", len(seuNets))
 
         logging.info("")
 
         if self.options.exlude != "":
-            logging.info(f"Loading excluded file from from '{self.options.exlude}'")
+            logging.info("Loading excluded file from from '%s'", self.options.exlude)
             if not os.path.isfile(self.options.exlude):
                 logging.warning("File does not exists. Constrains will not be applied.")
             else:
@@ -114,7 +114,7 @@ class SEE(VerilogElaborator):
                         continue
                     toExlude.append(l.rstrip())
                 f.close()
-                logging.info(f"Found {len(toExlude)} excluding rules")
+                logging.info("Found %s excluding rules", len(toExlude))
 
                 def exclude(nets, rules):
                     reducedNets = []
@@ -123,7 +123,7 @@ class SEE(VerilogElaborator):
                         for rule in rules:
                             result = re.match(rule, net)
                             if result:
-                                logging.debug(f"Excluding net '{net}' because of rule '{rule}'")
+                                logging.debug("Excluding net '%s' because of rule '%s'", net, rule)
                                 matched = 1
                                 break
                         if not matched:
@@ -134,7 +134,7 @@ class SEE(VerilogElaborator):
                 setNets = exclude(setNets, toExlude)
 
         def verbose_nets(desc, nets):
-            logging.debug(f"{desc}{len(nets)}")
+            logging.debug("%s%s", desc, len(nets))
             l = "  "
             for n in nets:
                 l += n + " "
@@ -200,10 +200,10 @@ class SEE(VerilogElaborator):
 
         values["see_full_list"] += "\n"
         tfile = os.path.join(self.scriptDir, self.config.get("seeg", "template"))
-        logging.info(f"Taking template from '{tfile}'")
+        logging.info("Taking template from '%s'", tfile)
 
         fname = self.options.ofile
-        logging.info(f"SEE file is stored to '{fname}'")
+        logging.info("SEE file is stored to '%s'", fname)
 
         generate_from_template(fname, tfile, values)
 
@@ -257,7 +257,7 @@ def main():
     rootLogger.addHandler(consoleHandler)
     exit_code = 0
     try:
-        (options, args) = parser.parse_args()
+        options, args = parser.parse_args()
 
         if options.generateBugReport:
             bugReportDir = "bugReport_%s_%s" % (getpass.getuser(), time.strftime("%d%m%Y_%H%M%S"))
@@ -267,8 +267,8 @@ def main():
             fileHandlerBug.setFormatter(logFormatter)
             fileHandlerBug.setLevel(logging.DEBUG)
             logging.getLogger().addHandler(fileHandlerBug)
-            logging.info(f"Creating debug report in location '{bugReportDir}'")
-            logging.debug(f"Creating log file '{options.log}'")
+            logging.info("Creating debug report in location '%s'", bugReportDir)
+            logging.debug("Creating log file '%s'", options.log)
 
         if options.verbose == 0:
             logging.getLogger().setLevel(logging.WARNING)

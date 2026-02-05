@@ -7,7 +7,7 @@ from toolset import tmrg_version  # pylint: disable=import-error
 
 def replace_str_in_file(fname, fromStr, toStr):
     f = open(fname, "r")
-    logging.info(f"{fname} {fromStr}->{toStr}")
+    logging.info("%s %s->%s", fname, fromStr, toStr)
     body = ""
     for l in f.readlines():
         nl = l.replace(fromStr, toStr)
@@ -22,7 +22,7 @@ def replace_str_in_file(fname, fromStr, toStr):
 def main():
     version = tmrg_version()
     logging.basicConfig(format="[%(levelname)-7s] %(message)s", level=logging.INFO)
-    logging.info(f"Version : {version}")
+    logging.info("Version : %s", version)
     fname = "tmrg.tgz"  # %version
 
     logging.info("Replace")
@@ -46,8 +46,8 @@ def main():
         fname,
     )
     os.system(cmd)
-    logging.info(f"File {fname}")
-    logging.info(f"File size :{float(os.path.getsize(fname)) / 1024:.1f} kB")
+    logging.info("File %s", fname)
+    logging.info("File size :%.1f kB", float(os.path.getsize(fname)) / 1024)
     return
 
 

@@ -32,7 +32,7 @@ class TBG(TMR):
 
     def loadVoterDefinition(self, voterName="majorityVoterTB"):
         vfile = os.path.join(self.scriptDir, self.config.get("tmrg", "voter_definition"))
-        logging.info(f"Taking voter declaration from {vfile}")
+        logging.info("Taking voter declaration from %s", vfile)
         return read_file(vfile).replace("majorityVoter", voterName)
 
     def generate(self):
@@ -68,7 +68,7 @@ class TBG(TMR):
                 elif io.direction == "output":
                     oStr += f"  output {''.join((str(i) for i in io.packed))} {ioName};\n"
                 else:
-                    logging.warning(f"Unsupported IO type: {io.direction}")
+                    logging.warning("Unsupported IO type: %s", io.direction)
 
             oStr += "\n// - - - - - - - - - - - - - Device Under Test section - - - - - - - - - - - -\n"
             oStr += "\n`ifdef TMR\n"
@@ -100,7 +100,7 @@ class TBG(TMR):
                         oStr += "  );\n"
 
                     else:
-                        logging.warning(f"Unsupported IO type: {io.direction}")
+                        logging.warning("Unsupported IO type: %s", io.direction)
 
             # dut tmr instantiation
             oStr += f"  {module}TMR{parameters} dut (\n"
@@ -149,7 +149,7 @@ class TBG(TMR):
 
             oStr += "endmodule\n"
         if self.options.outputFname != "":
-            logging.info(f"Writing testbench to {self.options.outputFname}")
+            logging.info("Writing testbench to %s", self.options.outputFname)
             f = open(self.options.outputFname, "w")
             f.write(oStr)
             f.close()
@@ -193,7 +193,7 @@ def main():
     rootLogger.addHandler(consoleHandler)
     exit_code = 0
     try:
-        (options, args) = parser.parse_args()
+        options, args = parser.parse_args()
 
         if options.verbose == 0:
             logging.getLogger().setLevel(logging.WARNING)

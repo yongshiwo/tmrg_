@@ -60,8 +60,6 @@ disable = [
     "wrong-import-order",            # C0411 - isort handles this
     "ungrouped-imports",             # C0412 - isort handles this
     "wrong-import-position",         # C0413 - sometimes needed for sys.path
-    "logging-fstring-interpolation", # W1203 - f-strings in logging are fine
-    "logging-not-lazy",              # W1201 - stylistic choice, f-strings preferred
 ]
 
 [tool.pylint.format]
