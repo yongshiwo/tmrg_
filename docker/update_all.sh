@@ -23,8 +23,8 @@ echo "=== Ubuntu 22.04 / Python 3.10 ==="
 echo "=== Ubuntu 24.04 / Python 3.12 ==="
 ./update_image.sh tmrg_ubuntu2404_py312 tmrg_ubuntu.dockerfile --build-arg UBUNTU_VERSION=24.04
 
-echo "=== Arch Linux / Python 3.14 ==="
-./update_image.sh tmrg_archlinux_py314 tmrg_archlinux_py314.dockerfile
+echo "=== Arch Linux ==="
+./update_image.sh tmrg_archlinux tmrg_archlinux.dockerfile
 
 echo "=== Cleanup ==="
 rm -rf verible verible-v0.0-4019-gc2540abe-linux-static-x86_64.tar.gz

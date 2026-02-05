@@ -2,6 +2,11 @@ FROM archlinux:latest
 
 LABEL maintainer="Szymon Kulis <szymon.kulis@cern.ch>"
 
+RUN pacman-key --init && \
+    pacman-key --populate archlinux && \
+    pacman -Sy --noconfirm archlinux-keyring && \
+    pacman -Syu --noconfirm
+
 RUN pacman -Syu --noconfirm
 RUN pacman -S --noconfirm make git python python-pip python-virtualenv autoconf gcc gperf flex bison base-devel
 

@@ -36,8 +36,8 @@ regression_ubuntu2404_py312:
   image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_ubuntu2404_py312
   <<: *regression
 
-regression_archlinux_py314:
-  image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_archlinux_py314
+regression_archlinux:
+  image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_archlinux
   <<: *regression
 
 sv_tests:
