@@ -81,7 +81,7 @@ doc_build_not_master:
   stage: doc_build
   tags:
     - k8s-cvmfs
-  image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_doc
+  image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_doc_ubuntu2404
   script:
     - cd doc
     - make latexpdf
@@ -93,7 +93,7 @@ doc_build_master:
   stage: doc_build
   tags:
     - k8s-cvmfs
-  image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_doc
+  image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_doc_ubuntu2404
   dependencies:
     - sv_tests
   script:

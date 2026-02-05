@@ -166,15 +166,15 @@ SVG2PDF_FLAGS = -C
 
 # SVG to PNG conversion
 SVG2PNG       = inkscape
-SVG2PNG_FLAGS = -C -d=360 --export-background-opacity=\#00
+SVG2PNG_FLAGS = -C --export-dpi=360 --export-background-opacity=0
 
 # Pattern rule for converting SVG to PDF
 %.pdf : %.svg
-	$(SVG2PDF) $(SVG2PDF_FLAGS) -f $< -A $@
+	$(SVG2PDF) $(SVG2PDF_FLAGS) --export-filename=$@ $<
 
 # Pattern rule for converting SVG to PNG
 %.png : %.svg
-	$(SVG2PNG) $(SVG2PNG_FLAGS) -f $< -e $@
+	$(SVG2PNG) $(SVG2PNG_FLAGS) --export-filename=$@ $<
 
 # Build a list of SVG files to convert to PDFs
 PDFs := $(foreach dir, $(IMAGEDIRS), $(patsubst %.svg,%.pdf,$(wildcard $(SOURCEDIR)/$(dir)/*.svg)))
