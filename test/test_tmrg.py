@@ -693,6 +693,7 @@ class TestTmrgOnSingleSystemVerilogFileOnlyVerible():
     @pytest.mark.parametrize(
         'verilog_file', [
             "systemverilog/inline_attribute_signal_voter.sv",
+            "systemverilog/structs_unpacked.sv",
         ]
     )
 
