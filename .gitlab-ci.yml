@@ -12,7 +12,7 @@ stages:
   script:
     - source test/create_venv.sh
     - source venv/bin/activate
-    - python -m pytest -v
+    - python3 -m pytest -v
   artifacts:
     reports:
       junit: pytest.xml
@@ -20,16 +20,28 @@ stages:
         coverage_format: cobertura
         path: coverage.xml
 
-regression_ubuntu18_python2:
-  image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_ubuntu18
+regression_ubuntu1804_py36:
+  image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_ubuntu1804_py36
   <<: *regression
 
-regression_ubuntu20_python3:
-  image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_ubuntu20
+regression_ubuntu2004_py38:
+  image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_ubuntu2004_py38
   <<: *regression
 
-sv_tests_python3:
-  image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_ubuntu20
+regression_ubuntu2204_py310:
+  image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_ubuntu2204_py310
+  <<: *regression
+
+regression_ubuntu2404_py312:
+  image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_ubuntu2404_py312
+  <<: *regression
+
+regression_archlinux:
+  image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_archlinux
+  <<: *regression
+
+sv_tests:
+  image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_ubuntu2204_py310
   <<: *regression
   script:
     - source test/create_venv.sh
@@ -49,7 +61,7 @@ pylint:
   stage: lint
   tags:
     - k8s-cvmfs
-  image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_ubuntu20
+  image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_ubuntu2204_py310
   script:
     - source test/create_venv.sh
     - source venv/bin/activate
@@ -73,7 +85,7 @@ doc_build_master:
     - k8s-cvmfs
   image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_doc
   dependencies:
-    - sv_tests_python3
+    - sv_tests
   script:
     - cd doc
     - make latexpdf
@@ -105,7 +117,7 @@ deployment:
 
 # NOTE: SUPER_SECRET_TOKEN needs to be set as CI variable (**NOT PROTECTED** but **MASKED**)
 release:
-  image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_ubuntu20
+  image: gitlab-registry.cern.ch/tmrg/tmrg/tmrg_ubuntu2204_py310
   stage: release
   when: manual
   allow_failure: true
