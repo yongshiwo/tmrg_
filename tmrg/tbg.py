@@ -23,7 +23,7 @@ import sys
 from optparse import OptionParser, OptParseError
 
 from .tmrg import TMR
-from .toolset import epilog, start_documentation, tmrg_version
+from .toolset import EPILOG, start_documentation, tmrg_version
 from .verilog_elaborator import ErrorMessage, LinearExpression, read_file
 
 
@@ -32,7 +32,7 @@ class TBG(TMR):
         TMR.__init__(self, options, args)
 
     def load_voter_definition(self, voterName="majorityVoterTB"):
-        vfile = os.path.join(self.scriptDir, self.config.get("tmrg", "voter_definition"))
+        vfile = os.path.join(self.script_dir, self.config.get("tmrg", "voter_definition"))
         logging.info("Taking voter declaration from %s", vfile)
         return read_file(vfile).replace("majorityVoter", voterName)
 
@@ -102,7 +102,7 @@ class TBG(TMR):
 
                 if io.direction == "input":
                     oStr += f"  // fanout for {ioName}\n"
-                    for ext in self.EXT:
+                    for ext in self.ext:
                         oStr += "  wire %s %s%s %s=%s;\n" % (
                             packed_ranges_str,
                             ioName,
@@ -112,7 +112,7 @@ class TBG(TMR):
                         )
                 elif io.direction == "output":
                     oStr += f"  // voter for {ioName}\n"
-                    for ext in self.EXT:
+                    for ext in self.ext:
                         oStr += f"  wire {packed_ranges_str} {ioName}{ext} {unpacked_ranges_str};\n"
                     oStr += f"  wire {ioName}TmrError;\n"
                     tmrerrors.append(f"{ioName}TmrError")
@@ -185,7 +185,7 @@ class TBG(TMR):
             sep = "    "
             for ioName in sorted(self.global_namespace.modules[module].io):
                 if self.global_namespace.modules[module].nets[ioName].triplicate:
-                    for ext in self.EXT:
+                    for ext in self.ext:
                         oStr += f"{sep}.{ioName}{ext}({ioName}{ext})"
                         sep = ",\n    "
                 else:
@@ -344,7 +344,7 @@ class TBG(TMR):
 
 def main():
     OptionParser.format_epilog = lambda self, formatter: self.epilog
-    parser = OptionParser(version=f"TBG {tmrg_version()}", usage="%prog [options] fileName", epilog=epilog)
+    parser = OptionParser(version=f"TBG {tmrg_version()}", usage="%prog [options] fileName", epilog=EPILOG)
     parser.add_option(
         "-v", "--verbose", dest="verbose", action="count", default=0, help="More verbose output (use: -v, -vv, -vvv..)"
     )
@@ -404,7 +404,7 @@ def main():
 
         tbg = TBG(options, args)
         tbg.parse()
-        tbg.elaborate(allowMissingModules=True)
+        tbg.elaborate(allow_missing_modules=True)
         tbg.generate()
     except ErrorMessage as er:
         logging.error(er)

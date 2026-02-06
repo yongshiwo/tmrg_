@@ -6,7 +6,7 @@ import subprocess
 import webbrowser
 from string import Template
 
-epilog = """
+EPILOG = """
 TMRG toolset:
   tmrg - Triple Modular Redundancy Generator
          (triplicates verilog netlist)

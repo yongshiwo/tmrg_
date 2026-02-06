@@ -49,7 +49,7 @@ try:
 except ImportError:
     from pyparsing import ParseResults, alphas, alphanums, Literal, Regex, Suppress, OneOrMore, oneOf, Group, Optional
 
-from .toolset import epilog, make_sure_dir_exists, run_command, start_documentation, tmrg_version
+from .toolset import EPILOG, make_sure_dir_exists, run_command, start_documentation, tmrg_version
 
 
 def mul(l):
@@ -125,8 +125,8 @@ class VoterOrFanout:
 
 class TMR(VerilogElaborator):
     def __init__(self, options, args):
-        VerilogElaborator.__init__(self, options, args, cnfgName="tmrg")
-        self.EXT = ("A", "B", "C")
+        VerilogElaborator.__init__(self, options, args, cnfg_name="tmrg")
+        self.ext = ("A", "B", "C")
         self.__voterPresent = False
         self.__fanoutPresent = False
         self.__init_tripclicate_callbacks()
@@ -170,7 +170,7 @@ class TMR(VerilogElaborator):
                     continue
                 file = file.strip()
                 logging.debug("Adding lib file from config file : %s", file)
-                self.libFiles.append(file)
+                self.lib_files.append(file)
 
         # parse command line constrains
         ccp = CmdConstrainParser()
@@ -276,7 +276,7 @@ class TMR(VerilogElaborator):
                     continue
 
                 else:
-                    for i in self.EXT:
+                    for i in self.ext:
                         new_identifiers.append(original + i)
 
             new_tokens = ParseResults([], name="container")
@@ -342,7 +342,7 @@ class TMR(VerilogElaborator):
                     self.current_namespace.nets[words[2]].triplicate
                     and self.current_namespace.nets[words[4]].triplicate
                 ):
-                    for i in self.EXT:
+                    for i in self.ext:
                         new_ids_0.append(words[2] + i)
                         new_ids_1.append(words[4] + i)
                 else:
@@ -459,7 +459,7 @@ class TMR(VerilogElaborator):
 
         self._addFanoutsIfTmr(ids["right"], addWires="output")
 
-        for i in self.EXT:
+        for i in self.ext:
             cpy = tokens.deepcopy()
             self.smartreplace(cpy, i)
             self.append_to_block_name(cpy, i)
@@ -508,10 +508,10 @@ class TMR(VerilogElaborator):
         bits = " ".join([str(i) for i in self.current_namespace.nets[right].packed])
         logging.info("TMR voting %s -> %s (bits: %s)", right, left, bits)
 
-        a = right + self.EXT[0]
-        b = right + self.EXT[1]
-        c = right + self.EXT[2]
-        for ext in self.EXT:
+        a = right + self.ext[0]
+        b = right + self.ext[1]
+        c = right + self.ext[2]
+        for ext in self.ext:
             voter = VoterOrFanout()
             voter.a = a
             voter.b = b
@@ -550,7 +550,7 @@ class TMR(VerilogElaborator):
         logging.info("Adding fanouts, if needed, for signals: %s", " ".join(ids["right"]))
         self._addFanoutsIfTmr(ids["right"], addWires="output")
         result = ParseResults([], "container")
-        for i in self.EXT:
+        for i in self.ext:
             cpy = tokens.deepcopy()
             self.smartreplace(cpy, i)
             result.append(cpy)
@@ -598,7 +598,7 @@ class TMR(VerilogElaborator):
                     names.append(reg_name)
 
                 if do_tmr:
-                    for i in self.EXT:
+                    for i in self.ext:
                         cpy = outer_elem.deepcopy()
 
                         for name in names:
@@ -619,7 +619,7 @@ class TMR(VerilogElaborator):
                             self.current_namespace.types[if_name].signals[s[0]].triplicate is None
                             and self.current_namespace.types[if_name].default_tmr
                         ):
-                            for e in self.EXT:
+                            for e in self.ext:
                                 cpy = s.deepcopy()
                                 cpy[0] += e
                                 newsignals.append(cpy)
@@ -682,7 +682,7 @@ class TMR(VerilogElaborator):
 
         # Identifiers to be triplicated, append once per group
         for identifier in to_tmr:
-            for i in self.EXT:
+            for i in self.ext:
                 cpy = tokens.deepcopy()
                 cpy["identifiers"] = [identifier.deepcopy()]
                 cpy["identifiers"][0]["name"][0] += i
@@ -718,12 +718,12 @@ class TMR(VerilogElaborator):
         # Process simple assignments to look for voters, fanins, fanouts
         if left_reg and right_reg:
             # check if this is explicit fanout
-            if left[-1] in self.EXT and left[:-1] == right:
+            if left[-1] in self.ext and left[:-1] == right:
                 logging.info("Removing declaration of '%s' (it comes from a fanout of %s)", left, right)
                 return ParseResults([], name=tokens.getName())
 
             # check fanin
-            if right[-1] in self.EXT and right[:-1] == left:
+            if right[-1] in self.ext and right[:-1] == left:
                 logging.info("Removing declaration of '%s' (it was declared for fanin)", left)
                 return ParseResults([], name=tokens.getName())
 
@@ -731,10 +731,10 @@ class TMR(VerilogElaborator):
                 bits = " ".join([str(i.size) for i in self.current_namespace.nets[right].packed])
                 logging.info("TMR voting %s -> %s (bits: %s)", right, left, bits)
 
-                a = right + self.EXT[0]
-                b = right + self.EXT[1]
-                c = right + self.EXT[2]
-                for ext in self.EXT:
+                a = right + self.ext[0]
+                b = right + self.ext[1]
+                c = right + self.ext[2]
+                for ext in self.ext:
                     voter = VoterOrFanout()
                     voter.a = a
                     voter.b = b
@@ -752,7 +752,7 @@ class TMR(VerilogElaborator):
 
         if left_reg:
             # check if this is part of explicit voter
-            if left[-1] in self.EXT and left[:-1] in self.current_namespace.nets:
+            if left[-1] in self.ext and left[:-1] in self.current_namespace.nets:
                 logging.info("Explicit fanin '%s' part of '%s' (group %s)", left, left[:-1], left[-1])
                 for name in list(ids["right"]):
                     self._addVoter(name, addWires="output")
@@ -799,7 +799,7 @@ class TMR(VerilogElaborator):
         logging.info("Adding fanouts, if needed, for signals: %s", " ".join(ids["right"]))
         self._addFanoutsIfTmr(ids["right"], addWires="output")
 
-        for i in self.EXT:
+        for i in self.ext:
             cpy = tokens.deepcopy()
             self.smartreplace(cpy, i)
             result.append(cpy)
@@ -821,7 +821,7 @@ class TMR(VerilogElaborator):
             if itmr:
 
                 # Instantiate it 3 times with appropriate signal names in the connectivity
-                for post in self.EXT:
+                for post in self.ext:
                     instCpy = instance.deepcopy()
 
                     instCpy[0][0] += post
@@ -962,7 +962,7 @@ class TMR(VerilogElaborator):
 
                 # Port is to be triplicated
                 elif dportTmr:
-                    for post in self.EXT:
+                    for post in self.ext:
                         portCpy = port.deepcopy()
                         portCpy[1] = portCpy[1] + post
                         self.smartreplace(portCpy[3], post, check=False)
@@ -997,7 +997,7 @@ class TMR(VerilogElaborator):
             # TODO ADD TMR ERROR !!!!!!!!!!!!
             # "tmrError" in self.modules[identifier].nets:
             if self.global_namespace.modules[identifier].constraints["tmrErrorOut"]:
-                for post in self.EXT:
+                for post in self.ext:
                     netName = f"{iname}tmrError{post}"
                     logging.debug("Adding net '%s' for module '%s'", netName, identifier)
                     tmrErrOut = self.vp.namedPortConnection.parseString(f".tmrError{post}({netName})")[0]
@@ -1067,7 +1067,7 @@ class TMR(VerilogElaborator):
                 for new_name_value in new_names:
                     # This instance is dnt! It will be triplicated
                     if chain[i][1]:
-                        for ext in self.EXT:
+                        for ext in self.ext:
                             next_new_names.append(chain[i][0] + ext + "." + new_name_value)
                     else:
                         next_new_names.append(chain[i][0] + "." + new_name_value)
@@ -1123,7 +1123,7 @@ class TMR(VerilogElaborator):
                 continue
 
             # Triplicate instances
-            for post in self.EXT:
+            for post in self.ext:
                 instanceCpy = instance.deepcopy()
 
                 # Change instance name
@@ -1256,7 +1256,7 @@ class TMR(VerilogElaborator):
 
                     if doTmr:
                         sep = ""
-                        for post in self.EXT:
+                        for post in self.ext:
                             newport = portName + post
                             portCpy = port.deepcopy()
                             portCpy[0]["identifier"]["name"][0] = newport
@@ -1289,7 +1289,7 @@ class TMR(VerilogElaborator):
 
                         if doTmr:
                             sep = ""
-                            for post in self.EXT:
+                            for post in self.ext:
                                 portCpy = port.deepcopy()
                                 newPortName = portName + post
                                 self.replace(portCpy, portName, newPortName)
@@ -1302,7 +1302,7 @@ class TMR(VerilogElaborator):
                         logging.debug(portstr)
 
             if "tmrError" in self.current_namespace.nets:
-                groups = set(self.current_namespace.voters.keys()) | set(self.current_namespace.tmrErrNets.keys())
+                groups = set(self.current_namespace.voters.keys()) | set(self.current_namespace.tmr_err_nets.keys())
                 for group in sorted(groups):
                     newport = f"tmrError{group}"
                     newports.append(newport)
@@ -1318,7 +1318,7 @@ class TMR(VerilogElaborator):
         for wire in wrapperWires:
             newModuleItems.append(wire)
 
-        for ext in self.EXT:
+        for ext in self.ext:
             instName = wrapper[1][1] + ext
             modName = slice_module[1][1]
             portStr = ""
@@ -1520,11 +1520,11 @@ class TMR(VerilogElaborator):
                 newports.append(self.__triplicate(port))
 
         if self.current_namespace.constraints["tmrErrorOut"]:
-            groups = set(self.current_namespace.voters.keys()) | set(self.current_namespace.tmrErrNets.keys())
+            groups = set(self.current_namespace.voters.keys()) | set(self.current_namespace.tmr_err_nets.keys())
             for group in sorted(groups):
                 newport_name = f"tmrError{group}"
                 newport = None
-                if self.current_namespace.portMode == "ANSI":
+                if self.current_namespace.port_mode == "ANSI":
                     newport = self.vp.standardTypePortHdr.parseString(f"output {newport_name}")[0]
                 else:
                     newport = self.vp.port.parseString(newport_name)[0]
@@ -1536,7 +1536,7 @@ class TMR(VerilogElaborator):
             header["ports"] = newports
 
         logging.debug("- voters & fanouts  %s", "- " * 40)
-        groups = set(self.current_namespace.voters.keys()) | set(self.current_namespace.tmrErrNets.keys())
+        groups = set(self.current_namespace.voters.keys()) | set(self.current_namespace.tmr_err_nets.keys())
         for group in sorted(groups):
             errSignals = set()
             if group in sorted(self.current_namespace.voters):
@@ -1562,8 +1562,8 @@ class TMR(VerilogElaborator):
                     for k in resErr:
                         errSignals.add(k)
 
-            if group in sorted(self.current_namespace.tmrErrNets):
-                errSignals = errSignals | self.current_namespace.tmrErrNets[group]
+            if group in sorted(self.current_namespace.tmr_err_nets):
+                errSignals = errSignals | self.current_namespace.tmr_err_nets[group]
 
             # add wires for all error signals
             if len(errSignals):
@@ -1573,7 +1573,7 @@ class TMR(VerilogElaborator):
             # after all voters are added, we can create an "OR" of all them
             if "tmrError" in self.current_namespace.nets:
                 if self.current_namespace.constraints["tmrErrorOut"]:
-                    if self.current_namespace.portMode == "non-ANSI":
+                    if self.current_namespace.port_mode == "non-ANSI":
                         moduleBody.insert(0, self.vp.standardTypePortBody.parseString(f"output tmrError{group};")[0])
                 else:
                     if not self.current_namespace.constraints["tmrErrorOut"]:
@@ -1669,7 +1669,7 @@ class TMR(VerilogElaborator):
             if isinstance(self.current_namespace.nets[name], Interface):
                 raise ErrorMessage("Interfaces are not currently supported.")
 
-            for e in self.EXT:
+            for e in self.ext:
                 cpy = i.deepcopy()
                 self.smartreplace(cpy, e)
                 newtokens.append(cpy)
@@ -1690,7 +1690,7 @@ class TMR(VerilogElaborator):
             logging.debug("(not-ANSI) %s -> %s", tokens, tokens)
             return tokens
 
-        for e in self.EXT:
+        for e in self.ext:
             cpy = tokens.deepcopy()
             self.smartreplace(cpy, e)
             newtokens.append(cpy)
@@ -1767,7 +1767,7 @@ class TMR(VerilogElaborator):
             # ... actually we have fanouts, and should triplicate these names as well!
 
             # If accessing one of the copies of a triplicated net, just ignore
-            if netname[-1] in self.EXT and netname[0:-1] in self.current_namespace.nets:
+            if netname[-1] in self.ext and netname[0:-1] in self.current_namespace.nets:
                 continue
 
             # If a struct, treat it accordingly.
@@ -1904,9 +1904,9 @@ class TMR(VerilogElaborator):
 
     def _addVoter(self, net_name, group="", addWires=""):
         voter = VoterOrFanout()
-        voter.a = net_name + self.EXT[0]
-        voter.b = net_name + self.EXT[1]
-        voter.c = net_name + self.EXT[2]
+        voter.a = net_name + self.ext[0]
+        voter.b = net_name + self.ext[1]
+        voter.c = net_name + self.ext[2]
         voter.u = f"{net_name}"
         voter.error_net = f"{net_name}TmrError"
         voter.base_signal = self.current_namespace.nets[net_name]
@@ -1934,9 +1934,9 @@ class TMR(VerilogElaborator):
         if not inst in self.current_namespace.fanouts:
             fanout = VoterOrFanout()
             fanout.u = netID
-            fanout.a = netID + self.EXT[0]
-            fanout.b = netID + self.EXT[1]
-            fanout.c = netID + self.EXT[2]
+            fanout.a = netID + self.ext[0]
+            fanout.b = netID + self.ext[1]
+            fanout.c = netID + self.ext[2]
             fanout.base_signal = self.current_namespace.nets[netID]
             fanout.add_wires = addWires
 
@@ -1959,9 +1959,9 @@ class TMR(VerilogElaborator):
                 logging.debug("Net %s doesn't need a Fanout.", netname)
 
     def _addTmrErrorWire(self, post, netName):
-        if not post in self.current_namespace.tmrErrNets:
-            self.current_namespace.tmrErrNets[post] = set()
-        self.current_namespace.tmrErrNets[post].add(netName)
+        if not post in self.current_namespace.tmr_err_nets:
+            self.current_namespace.tmr_err_nets[post] = set()
+        self.current_namespace.tmr_err_nets[post].add(netName)
 
     def exc(self):
         exc_type, exc_value, exc_traceback = sys.exc_info()
@@ -1985,12 +1985,12 @@ class TMR(VerilogElaborator):
             pass
         return rangeLen
 
-    def elaborate(self, allowMissingModules=False):
+    def elaborate(self, allow_missing_modules=False):
         """Elaborate the design
         :return:
         """
-        # allowMissingModules = False # FIXME shoudl not be here like that (added for wrappers)
-        VerilogElaborator.elaborate(self, allowMissingModules=allowMissingModules)
+        # allow_missing_modules = False # FIXME shoudl not be here like that (added for wrappers)
+        VerilogElaborator.elaborate(self, allow_missing_modules=allow_missing_modules)
         # apply constrains
         logging.info("")
         logging.info("Applying constrains")
@@ -2195,7 +2195,7 @@ class TMR(VerilogElaborator):
         f = open(fname, "a")
 
         if self.__voterPresent:
-            vfile = os.path.join(self.scriptDir, self.config.get("tmrg", "voter_definition"))
+            vfile = os.path.join(self.script_dir, self.config.get("tmrg", "voter_definition"))
             logging.info("Taking voter declaration from %s", vfile)
             f.write(f"\n\n// {vfile}\n")
             fileContent = read_file(vfile)
@@ -2203,7 +2203,7 @@ class TMR(VerilogElaborator):
             f.write(fileContent)
 
         if self.__fanoutPresent:
-            ffile = os.path.join(self.scriptDir, self.config.get("tmrg", "fanout_definition"))
+            ffile = os.path.join(self.script_dir, self.config.get("tmrg", "fanout_definition"))
             logging.info("Taking fanout declaration from %s", ffile)
             f.write(f"\n\n// {ffile}\n")
             fileContent = read_file(ffile)
@@ -2288,7 +2288,7 @@ class TMR(VerilogElaborator):
         logging.info("Triplication starts here")
         tmr_start_time = time.time()
         self.tmrLinesTotal = 0
-        self.statsLogs = []
+        self.stats_logs = []
         if not os.path.isdir(self.config.get("tmrg", "tmr_dir")):
             raise ErrorMessage(f"Specified output directory does not exists ({self.config.get('tmrg', 'tmr_dir')})")
 
@@ -2311,10 +2311,10 @@ class TMR(VerilogElaborator):
 
             if self.options.stats:
                 lines = self.line_count(tmp_out_file)
-                self.statsLogs.append("File '%s' has %d lines " % (tmp_out_file, lines))
+                self.stats_logs.append("File '%s' has %d lines " % (tmp_out_file, lines))
                 self.tmrLinesTotal += lines
 
-        topFile, ext = os.path.splitext(os.path.basename(self.topFile))
+        topFile, ext = os.path.splitext(os.path.basename(self.top_file))
         ftop = os.path.join(self.config.get("tmrg", "tmr_dir"), topFile + tmrSuffix + ext + ".new")
         self._addCommonModules(ftop)
 
@@ -2362,7 +2362,7 @@ class TMR(VerilogElaborator):
         self.gen_sdc()
         if self.options.stats:
             tmr_time = time.time() - tmr_start_time
-            for line in self.statsLogs:
+            for line in self.stats_logs:
                 print(line)
             print("Total number of triplicated lines: %d " % self.tmrLinesTotal)
             print(f"Triplication time : {tmr_time:.3f} s ")
@@ -2400,7 +2400,7 @@ class TMR(VerilogElaborator):
             return ret
 
         if self.config.getboolean("tmrg", "sdc_generate") or self.options.sdc_generate:
-            topFile, ext = os.path.splitext(os.path.basename(self.topFile))
+            topFile, ext = os.path.splitext(os.path.basename(self.top_file))
             if self.options.sdc_fileName != "":
                 fsdc = self.options.sdc_fileName
             elif self.config.get("tmrg", "sdc_file_name") != "":
@@ -2413,7 +2413,7 @@ class TMR(VerilogElaborator):
             if self.config.getboolean("tmrg", "sdc_headers") or self.options.sdc_headers:
                 header = "set sdc_version 1.3\n"
             # generate sdf file
-            ret = _findVotersAndFanouts(self.topModule, i="/")
+            ret = _findVotersAndFanouts(self.top_module, i="/")
             f = open(fsdc, "w")
             f.write(header)
             f.write("""
@@ -2457,7 +2457,7 @@ proc constrainNet netName {
 def main():
     OptionParser.format_epilog = lambda self, formatter: self.epilog
     parser = OptionParser(
-        version=f"TMRG {tmrg_version()}", usage="%prog [options] fileName [fileName2 fileName3]", epilog=epilog
+        version=f"TMRG {tmrg_version()}", usage="%prog [options] fileName [fileName2 fileName3]", epilog=EPILOG
     )
 
     parser.add_option(

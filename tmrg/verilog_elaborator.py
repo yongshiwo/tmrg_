@@ -799,12 +799,12 @@ class Module(Namespace):
         "instances",
         "nets",
         "io",
-        "portMode",
+        "port_mode",
         "constraints",
         "instantiated",
         "fanouts",
         "voters",
-        "tmrErrNets",
+        "tmr_err_nets",
         "genvars",
         "local_variables",
     )
@@ -822,14 +822,14 @@ class Module(Namespace):
         self.local_variables = []
 
         self.io = {}
-        self.portMode = "non-ANSI"
+        self.port_mode = "non-ANSI"
 
         self.constraints = {"dnt": False}
         self.instantiated = 0
 
         self.fanouts = {}
         self.voters = {}
-        self.tmrErrNets = {}
+        self.tmr_err_nets = {}
 
 
 class ErrorMessage(BaseException):
@@ -874,7 +874,7 @@ class VerilogElaborator:
         "realtime",
     ]
 
-    def __init__(self, options, args, cnfgName):
+    def __init__(self, options, args, cnfg_name):
         self.options = options
         self.args = args
 
@@ -886,15 +886,15 @@ class VerilogElaborator:
             logging.info("Custom pragmas defines: %s", ", ".join(VerilogParser.extra_pragmas))
 
         self.vp = VerilogParser()
-        self.statsLogs = []
-        self.statsFilesParsed = 0
+        self.stats_logs = []
+        self.stats_files_parsed = 0
         self.vp.include = options.include
         self.vp.inc_dir = options.inc_dir
 
         self.vf = VerilogFormatter()
-        self.libFiles = []
+        self.lib_files = []
 
-        self.EXT = ("A", "B", "C")
+        self.ext = ("A", "B", "C")
 
         self.global_namespace = GlobalNamespace()
         self.current_namespace = self.global_namespace
@@ -906,8 +906,8 @@ class VerilogElaborator:
         self.trace = True
 
         self.config = cp.ConfigParser()
-        self.scriptDir = os.path.abspath(os.path.dirname(__file__))
-        logging.debug("Script path : %s", self.scriptDir)
+        self.script_dir = os.path.abspath(os.path.dirname(__file__))
+        logging.debug("Script path : %s", self.script_dir)
 
         # master config file
         try:
@@ -922,18 +922,18 @@ class VerilogElaborator:
             logging.warning("Master config file does not exists:\n '%s'" % str(e))
         
         # user config file
-        userCnfg = os.path.expanduser(f"~/.{cnfgName}.cfg")
-        if os.path.exists(userCnfg):
-            logging.debug("Loading user config file from %s", userCnfg)
-            self.config.read(userCnfg)
+        user_cnfg = os.path.expanduser(f"~/.{cnfg_name}.cfg")
+        if os.path.exists(user_cnfg):
+            logging.debug("Loading user config file from %s", user_cnfg)
+            self.config.read(user_cnfg)
             if self.options.generateBugReport:
                 fcopy = os.path.join(self.options.bugReportDir, "user.cfg")
-                logging.debug("Coping user config file from '%s' to '%s'", userCnfg, fcopy)
-                shutil.copyfile(userCnfg, fcopy)
+                logging.debug("Coping user config file from '%s' to '%s'", user_cnfg, fcopy)
+                shutil.copyfile(user_cnfg, fcopy)
         else:
-            logging.info("User config file does not exists at '%s'", userCnfg)
+            logging.info("User config file does not exists at '%s'", user_cnfg)
         self.translate = True
-        self.linesTotal = 0
+        self.lines_total = 0
 
         # Populating std namespace
         std = Package("std")
@@ -952,7 +952,7 @@ class VerilogElaborator:
                 logging.debug("Found elaborator for %s", token)
 
     def get_left_right_hand_side(self, t, res=None):
-        def _extractID(t, res=None):
+        def _extract_id(t, res=None):
             if res == None:
                 res = set()
             if isinstance(t, ParseResults):
@@ -996,11 +996,11 @@ class VerilogElaborator:
 
                     if not self.current_namespace.nets[netname].dont_touch:
                         res.add(netname)
-                    _extractID(t.get("range_or_field"), res=res)
+                    _extract_id(t.get("range_or_field"), res=res)
 
                 else:
                     for i in range(len(t)):
-                        res = _extractID(t[i], res=res)
+                        res = _extract_id(t[i], res=res)
             return res
 
         # Initialize if needed
@@ -1022,11 +1022,11 @@ class VerilogElaborator:
             lvalue = t.get("lvalue")[0]
             if lvalue.getName() == "reg_reference":
                 res["left"].add(lvalue.get("name")[0])
-                res["right"].update(_extractID(t.get("expr@rvalue")))
+                res["right"].update(_extract_id(t.get("expr@rvalue")))
             elif lvalue.getName() == "concat":
                 for i in lvalue:
-                    res["left"].update(_extractID(i))
-                res["right"].update(_extractID(t.get("expr@rvalue")))
+                    res["left"].update(_extract_id(i))
+                res["right"].update(_extract_id(t.get("expr@rvalue")))
             else:
                 logging.error("Unsupported syntax : %s on left hand side of the assignment.", lvalue.getName())
                 logging.error("Output may be incorrect.")
@@ -1042,7 +1042,7 @@ class VerilogElaborator:
                 lvalue = tt.get("lvalue")[0]
                 if lvalue.getName() == "reg_reference":
                     res["left"].add(lvalue.get("name")[0])
-                    res["right"].update(_extractID(tt.get("expr@rvalue")))
+                    res["right"].update(_extract_id(tt.get("expr@rvalue")))
 
         # Register reference
         elif name == "reg_reference":
@@ -1592,7 +1592,7 @@ class VerilogElaborator:
             sig.name = name
             sig.unpacked = self.__elaborate_ranges(identifier.get("unpacked_ranges"))
 
-            self.lastANSIPort = sig
+            self.last_ansi_port = sig
 
             if not name in self.current_namespace.io:
                 self.current_namespace.io[name] = sig
@@ -1602,8 +1602,8 @@ class VerilogElaborator:
                 logging.debug("generic_port: Adding net %s: %s", name, self.current_namespace.nets[name])
 
     def _elaborate_porthdr(self, tokens):
-        if self.current_namespace.portMode == "non-ANSI":
-            self.current_namespace.portMode = "ANSI"
+        if self.current_namespace.port_mode == "non-ANSI":
+            self.current_namespace.port_mode = "ANSI"
             logging.info("Port mode : ANSI")
 
         self.__elaborate_generic_port(tokens)
@@ -1612,7 +1612,7 @@ class VerilogElaborator:
         self.__elaborate_generic_port(tokens)
 
     def _elaborate_portnotansi(self, tokens):
-        if not self.current_namespace.portMode == "ANSI":
+        if not self.current_namespace.port_mode == "ANSI":
             return
 
         # Net declaration is only performed when ports are in ANSI mode.
@@ -1621,14 +1621,14 @@ class VerilogElaborator:
         name = tokens.get("identifier").get("name")[0]
 
         if not name in self.current_namespace.nets:
-            self.current_namespace.io[name] = self.lastANSIPort["io"].copy()
+            self.current_namespace.io[name] = self.last_ansi_port["io"].copy()
 
         if not name in self.current_namespace.nets:
-            self.current_namespace.nets[name] = self.lastANSIPort["net"].copy()
+            self.current_namespace.nets[name] = self.last_ansi_port["net"].copy()
             logging.debug("port: Adding net: %s", self.current_namespace.nets[name])
 
     def _elaborate_portnotansilist(self, tokens):
-        if not self.current_namespace.portMode == "ANSI":
+        if not self.current_namespace.port_mode == "ANSI":
             return
 
         for i in tokens:
@@ -1666,7 +1666,7 @@ class VerilogElaborator:
 
         return False
 
-    def _elaborate_netDeclWAssign(self, tokens):
+    def _elaborate_netdeclwassign(self, tokens):
         sig_base = self.__elaborate_signal_declaration(tokens)
 
         for assignment in tokens.get("assignments"):
@@ -1721,7 +1721,7 @@ class VerilogElaborator:
             rhs_val = rhs[0].get("name")[0] if rhs_reg else self.vf.format(rhs)
 
             # Is this a fanin net?
-            if name.endswith(self.EXT):
+            if name.endswith(self.ext):
                 if not rhs_reg:
                     logging.info(
                         "Detected fanin assignment `%s` doesn't have a net reference on the right hand side: `%s`. Not going to be treated as fanin.",
@@ -1954,9 +1954,9 @@ class VerilogElaborator:
         tokens = self.vp.parse_file(fname)
         if self.options.stats:
             lines = self.line_count(fname)
-            self.statsLogs.append("File '%s' has %d lines " % (fname, lines))
-            self.statsFilesParsed += 1
-            self.linesTotal += lines
+            self.stats_logs.append("File '%s' has %d lines " % (fname, lines))
+            self.stats_files_parsed += 1
+            self.lines_total += lines
 
         file = File(fname, self.config, tokens)
         self.files.append(file)
@@ -1975,14 +1975,14 @@ class VerilogElaborator:
         tokens = self.vp.parse_file(fname)
         if self.options.stats:
             lines = self.line_count(fname)
-            self.statsLogs.append("File '%s' has %d lines " % (fname, lines))
-            self.linesTotal += lines
-            self.statsFilesParsed += 1
+            self.stats_logs.append("File '%s' has %d lines " % (fname, lines))
+            self.lines_total += lines
+            self.stats_files_parsed += 1
 
         file = File(fname, self.config, tokens)
         self.libs.append(file)
 
-    def __getLenStr(self, toks):
+    def __get_len_str(self, toks):
         if not toks or len(toks) < 2:
             return "1"
 
@@ -1991,43 +1991,43 @@ class VerilogElaborator:
 
         return abs(_from - _to) + 1
 
-    def __getFromStr(self, toks):
-        fromStr = ""
+    def __get_from_str(self, toks):
+        from_str = ""
         if len(toks) < 2:
-            return fromStr
-        fromStr = f"{self.vf.format(toks[-2])}"
+            return from_str
+        from_str = f"{self.vf.format(toks[-2])}"
         try:
-            fromInt = eval(fromStr)
-            fromStr = "%d" % fromInt
+            from_int = eval(from_str)
+            from_str = "%d" % from_int
         except Exception:
             pass
-        return fromStr
+        return from_str
 
-    def __getToStr(self, toks):
-        toStr = ""
+    def __get_to_str(self, toks):
+        to_str = ""
         if len(toks) < 2:
-            return toStr
-        toStr = f"{self.vf.format(toks[-1])}"
+            return to_str
+        to_str = f"{self.vf.format(toks[-1])}"
         try:
-            toInt = eval(toStr)
-            toStr = "%d" % toInt
+            to_int = eval(to_str)
+            to_str = "%d" % to_int
         except Exception:
             pass
-        return toStr
+        return to_str
 
-    def __getArrayLenStr(self, toks):
-        rangeLen = f"{self.vf.format(toks[3])} - {self.vf.format(toks[1])} + 1"
+    def __get_array_len_str(self, toks):
+        range_len = f"{self.vf.format(toks[3])} - {self.vf.format(toks[1])} + 1"
         try:
-            rangeInt = eval(rangeLen)
-            rangeLen = "%d" % rangeInt
+            range_int = eval(range_len)
+            range_len = "%d" % range_int
         except Exception:
             pass
-        return rangeLen
+        return range_len
 
-    def __getArrayFrom(self, toks):
+    def __get_array_from(self, toks):
         return f"{self.vf.format(toks[3])}"
 
-    def __getArrayTo(self, toks):
+    def __get_array_to(self, toks):
         return f"{self.vf.format(toks[1])}"
 
     def module_summary(self, module):
@@ -2122,9 +2122,9 @@ class VerilogElaborator:
                 raise ErrorMessage("Error during parsing")
 
         for fname in self.options.libs:
-            self.libFiles.append(fname)
+            self.lib_files.append(fname)
 
-        for fname in self.libFiles:
+        for fname in self.lib_files:
             try:
                 logging.info("Loading lib file '%s'", fname)
                 self.add_lib_file(fname)
@@ -2140,11 +2140,11 @@ class VerilogElaborator:
         if self.options.stats:
             parse_time = time.time() - parse_start_time
             print("-" * 80)
-            for line in self.statsLogs:
+            for line in self.stats_logs:
                 print(line)
             print("-" * 80)
-            print("Total number of files parsed: %d " % self.statsFilesParsed)
-            print("Total number of lines parsed: %d " % self.linesTotal)
+            print("Total number of files parsed: %d " % self.stats_files_parsed)
+            print("Total number of lines parsed: %d " % self.lines_total)
             print(f"Total parse time: {parse_time:.3f} s ")
             print("-" * 80)
 
@@ -2189,23 +2189,23 @@ class VerilogElaborator:
                 self._elaborate_comment(item)
 
             if item.getName() == "module":
-                moduleHdr = item[1]
-                moduleName = moduleHdr[1]
+                module_hdr = item[1]
+                module_name = module_hdr[1]
                 logging.debug("")
                 logging.debug("= " * 50)
-                logging.info("Module %s (%s)", moduleName, file.filename)
+                logging.info("Module %s (%s)", module_name, file.filename)
                 logging.debug("= " * 50)
 
                 # Libraries can contain already-triplicated modules
                 auto_inferred = False
-                if is_lib and moduleName.endswith("TMR"):
-                    logging.info("Module %s has been already triplicated (%s)", moduleName, file.filename)
-                    moduleName = moduleName[: -len("TMR")]
-                    logging.info("Inferred non-triplicated module name: %s", moduleName)
+                if is_lib and module_name.endswith("TMR"):
+                    logging.info("Module %s has been already triplicated (%s)", module_name, file.filename)
+                    module_name = module_name[: -len("TMR")]
+                    logging.info("Inferred non-triplicated module name: %s", module_name)
                     auto_inferred = True
 
-                self.global_namespace.modules[moduleName] = Module(moduleName, file)
-                self.current_namespace = self.global_namespace.modules[moduleName]
+                self.global_namespace.modules[module_name] = Module(module_name, file)
+                self.current_namespace = self.global_namespace.modules[module_name]
                 self.current_namespace.types = self.global_namespace.types.copy()
                 self.current_namespace.is_lib = is_lib
 
@@ -2215,22 +2215,22 @@ class VerilogElaborator:
                     for p in self.global_namespace.packages[pkg].params:
                         self.current_namespace.params[pkg + "::" + p] = self.global_namespace.packages[pkg].params[p]
 
-                if "package_import" in moduleHdr:
-                    self._elaborate_package_import(moduleHdr.get("package_import"))
+                if "package_import" in module_hdr:
+                    self._elaborate_package_import(module_hdr.get("package_import"))
 
-                if "parameterList" in moduleHdr:
-                    for param in moduleHdr.get("parameterList"):
+                if "parameterList" in module_hdr:
+                    for param in module_hdr.get("parameterList"):
                         if param.getName() == "comment":
                             continue
 
                         self.current_namespace.params.update(self.__paramdecl(param))
 
-                if "ports" in moduleHdr:
-                    for port in moduleHdr.get("ports"):
+                if "ports" in module_hdr:
+                    for port in module_hdr.get("ports"):
                         self._elaborate(port)
 
-                for moduleItem in item[2]:
-                    self._elaborate(moduleItem)
+                for module_item in item[2]:
+                    self._elaborate(module_item)
 
                 # Regular file, nothing else to do.
                 if not is_lib:
@@ -2279,7 +2279,7 @@ class VerilogElaborator:
 
                 self.current_namespace = self.global_namespace
 
-    def elaborate(self, allowMissingModules=False):
+    def elaborate(self, allow_missing_modules=False):
         """Elaborate the design
         :return:
         """
@@ -2296,20 +2296,20 @@ class VerilogElaborator:
         if len(self.global_namespace.modules) > 1:
             logging.info("")
             logging.info("Modules found %s", len(self.global_namespace.modules))
-            libDetails = {}
+            lib_details = {}
             for module in sorted(self.global_namespace.modules):
                 if not self.global_namespace.modules[module].is_lib:
                     logging.info(" - %s (%s)", module, self.global_namespace.modules[module].file.filename)
                 else:
                     lib = self.global_namespace.modules[module].file.filename
-                    if not lib in libDetails:
-                        libDetails[lib] = []
-                    libDetails[lib].append(module)
+                    if not lib in lib_details:
+                        lib_details[lib] = []
+                    lib_details[lib].append(module)
 
-            for lib in libDetails:
+            for lib in lib_details:
                 s = f"Lib {lib} : "
                 infoed = 0
-                for m in libDetails[lib]:
+                for m in lib_details[lib]:
                     s += m + " "
                     if len(s) > 100:
                         if infoed < 5:
@@ -2326,9 +2326,9 @@ class VerilogElaborator:
         # check if all modules are known
         logging.info("")
         logging.info("Checking the design hierarchy")
-        elaborationError = False
+        elaboration_error = False
         for module in self.global_namespace.modules:
-            for instName, instance in self.global_namespace.modules[module].instances:
+            for inst_name, instance in self.global_namespace.modules[module].instances:
                 if instance.module_name in self.global_namespace.modules:
                     self.global_namespace.modules[instance.module_name].instantiated += 1
                 else:
@@ -2339,24 +2339,24 @@ class VerilogElaborator:
                         logging.warning(
                             "Unknown module instantiation! In module '%s', instance.module_name name '%s' instance.module_name type '%s'.",
                             module,
-                            instName,
+                            inst_name,
                             instance.module_name,
                         )
                     else:
                         msg = "Unknown module instantiation! In module '%s', instance name '%s' instance type '%s'." % (
                             module,
-                            instName,
+                            inst_name,
                             instance.module_name,
                         )
-                        if allowMissingModules:
+                        if allow_missing_modules:
                             logging.info(msg)
                         else:
                             logging.error(msg)
-                            elaborationError = True
+                            elaboration_error = True
 
         tops = 0
-        self.topFile = ""
-        self.topModule = ""
+        self.top_file = ""
+        self.top_module = ""
         if len(self.global_namespace.modules) == 0:
             raise ErrorMessage(
                 "No modules found. Please refer to the documentation using 'tmrg --help' or 'tmrg --doc'"
@@ -2367,9 +2367,9 @@ class VerilogElaborator:
                 continue
 
             if self.global_namespace.modules[module].instantiated == 0:
-                self._printHierarchy(module)
-                self.topModule = module
-                self.topFile = self.global_namespace.modules[module].file.filename
+                self._print_hierarchy(module)
+                self.top_module = module
+                self.top_file = self.global_namespace.modules[module].file.filename
                 tops += 1
 
         top_module = self.config.get("global", "top_module")
@@ -2378,14 +2378,14 @@ class VerilogElaborator:
         if top_module:
             if not top_module in self.global_namespace.modules:
                 logging.error("Specified top module (%s) not found.", self.options.top_module)
-                elaborationError = True
+                elaboration_error = True
             else:
-                self.topModule = top_module
-                logging.info("Top module found (%s)!", self.topModule)
+                self.top_module = top_module
+                logging.info("Top module found (%s)!", self.top_module)
         elif tops != 1:
             logging.warning("The design has multiple top cells! Output may not be correct!")
 
-        if not allowMissingModules and elaborationError:
+        if not allow_missing_modules and elaboration_error:
             raise ErrorMessage("Serious error during elaboration.")
 
         if self.options.stats:
@@ -2393,23 +2393,23 @@ class VerilogElaborator:
             print(f"Elaboration time : {elaborate_time:.3f} s ")
             print("-" * 80)
 
-    def _printHierarchy(self, topModule):
-        def _printH(module, i="", done=[]):
+    def _print_hierarchy(self, top_module_name):
+        def _print_h(module, i="", done=[]):
             i += "  |"
-            for instName, inst in self.global_namespace.modules[module].instances:
+            for inst_name, inst in self.global_namespace.modules[module].instances:
                 if inst.module_name in self.global_namespace.modules:
-                    logging.info(i + "- " + instName + ":" + inst.module_name)
+                    logging.info(i + "- " + inst_name + ":" + inst.module_name)
                     if id(inst) in done:
                         continue
                     else:
                         done.append(id(inst))
-                        _printH(inst.module_name, i, done)
+                        _print_h(inst.module_name, i, done)
                 else:
-                    logging.info(i + "- [!] " + instName + ":" + inst.module_name)
+                    logging.info(i + "- [!] " + inst_name + ":" + inst.module_name)
 
-        logging.info("[%s]", topModule)
+        logging.info("[%s]", top_module_name)
         done = []
-        _printH(topModule, "", done)
+        _print_h(top_module_name, "", done)
 
     @staticmethod
     def split_name(name):
@@ -2424,20 +2424,20 @@ class VerilogElaborator:
         for module in sorted(self.global_namespace.modules):
             self.module_summary(self.global_namespace.modules[module])
 
-    def getAllInstances(self, module, prefix=""):
+    def get_all_instances(self, module, prefix=""):
         # we want store instances from the bottom of the hierarhy
         if len(self.global_namespace.modules[module].instances) == 0:
             return [(prefix, module)]
 
         res = []
         # in other case we loop over hierarchy
-        for instId, inst in self.global_namespace.modules[module].instances:
+        for inst_id, inst in self.global_namespace.modules[module].instances:
             inst_module = inst.module_name
 
-            if "[" in instId:
-                instId = "\\" + instId + " "
+            if "[" in inst_id:
+                inst_id = "\\" + inst_id + " "
 
             if inst_module in self.global_namespace.modules:
-                res += self.getAllInstances(inst_module, prefix=prefix + "/" + instId)
+                res += self.get_all_instances(inst_module, prefix=prefix + "/" + inst_id)
 
         return res

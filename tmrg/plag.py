@@ -25,13 +25,13 @@ import sys
 import time
 from optparse import OptionParser, OptParseError
 
-from .toolset import epilog, make_sure_dir_exists, start_documentation, tmrg_version
+from .toolset import EPILOG, make_sure_dir_exists, start_documentation, tmrg_version
 from .verilog_elaborator import ErrorMessage, VerilogElaborator
 
 
 class PLA(VerilogElaborator):
     def __init__(self, options, args):
-        VerilogElaborator.__init__(self, options, args, cnfgName="plag")
+        VerilogElaborator.__init__(self, options, args, cnfg_name="plag")
         # command line specified config files
         for fname in self.options.config:
             if os.path.exists(fname):
@@ -48,7 +48,7 @@ class PLA(VerilogElaborator):
     def generate(self):
         logging.debug("")
 
-        instances = self.getAllInstances(self.topModule, self.topModule)
+        instances = self.get_all_instances(self.top_module, self.top_module)
         logging.info("Found '%s' instances in the design", len(instances))
 
         cells = self.config.get("plag", "cells")
@@ -57,11 +57,11 @@ class PLA(VerilogElaborator):
         logging.info("Cells : %s", cells)
         cells = cells.split()
 
-        filteredInstances = []
-        for instId, cell in instances:
+        filtered_instances = []
+        for inst_id, cell in instances:
             if cell in cells:
-                filteredInstances.append(instId)
-        instances = filteredInstances
+                filtered_instances.append(inst_id)
+        instances = filtered_instances
         logging.info("")
 
         if self.options.exlude != "":
@@ -70,17 +70,17 @@ class PLA(VerilogElaborator):
                 logging.warning("File does not exists. Constrains will not be applied.")
             else:
                 with open(self.options.exlude, "r", encoding="utf-8") as f:
-                    toExlude = []
+                    to_exclude = []
                     for l in f.readlines():
                         if len(l.strip()) == 0:
                             continue
                         if l[0] == "#":
                             continue
-                        toExlude.append(l.rstrip())
-                logging.info("Found %s excluding rules", len(toExlude))
+                        to_exclude.append(l.rstrip())
+                logging.info("Found %s excluding rules", len(to_exclude))
 
                 def exclude(nets, rules):
-                    reducedNets = []
+                    reduced_nets = []
                     for net in sorted(nets):
                         matched = 0
                         for rule in rules:
@@ -90,10 +90,10 @@ class PLA(VerilogElaborator):
                                 matched = 1
                                 break
                         if not matched:
-                            reducedNets.append(net)
-                    return reducedNets
+                            reduced_nets.append(net)
+                    return reduced_nets
 
-                instances = exclude(instances, toExlude)
+                instances = exclude(instances, to_exclude)
 
         def verbose_instance(desc, inst):
             logging.debug("%s%s", desc, len(inst))
@@ -108,11 +108,11 @@ class PLA(VerilogElaborator):
         verbose_instance("Instances to be placed : ", instances)
 
         body = ""
-        POST = ("A", "B", "C")
+        post = ("A", "B", "C")
 
         def get_group(s):
             for c in reversed(s):
-                if c in POST:
+                if c in post:
                     return c
             return ""
 
@@ -128,7 +128,7 @@ class PLA(VerilogElaborator):
 
 def main():
     OptionParser.format_epilog = lambda self, formatter: self.epilog
-    parser = OptionParser(version=f"PLAG {tmrg_version()}", usage="%prog [options] fileName", epilog=epilog)
+    parser = OptionParser(version=f"PLAG {tmrg_version()}", usage="%prog [options] fileName", epilog=EPILOG)
     parser.add_option(
         "-v", "--verbose", dest="verbose", action="count", default=0, help="More verbose output (use: -v, -vv, -vvv..)"
     )
@@ -157,25 +157,25 @@ def main():
     parser.add_option("", "--log", dest="log", default="", help="Store detailed log to file")
     parser.add_option("", "--top-module", dest="top_module", action="store", default="", help="Specify top module name")
 
-    logFormatter = logging.Formatter("[%(levelname)-7s] %(message)s")
-    rootLogger = logging.getLogger()
-    rootLogger.setLevel(logging.DEBUG)
-    consoleHandler = logging.StreamHandler()
-    consoleHandler.setFormatter(logFormatter)
-    rootLogger.addHandler(consoleHandler)
+    log_formatter = logging.Formatter("[%(levelname)-7s] %(message)s")
+    root_logger = logging.getLogger()
+    root_logger.setLevel(logging.DEBUG)
+    console_handler = logging.StreamHandler()
+    console_handler.setFormatter(log_formatter)
+    root_logger.addHandler(console_handler)
     exit_code = 0
     try:
         options, args = parser.parse_args()
 
         if options.generateBugReport:
-            bugReportDir = "bugReport_%s_%s" % (getpass.getuser(), time.strftime("%d%m%Y_%H%M%S"))
-            options.bugReportDir = bugReportDir
-            make_sure_dir_exists(bugReportDir)
-            fileHandlerBug = logging.FileHandler(os.path.join(bugReportDir, "log.txt"))
-            fileHandlerBug.setFormatter(logFormatter)
-            fileHandlerBug.setLevel(logging.DEBUG)
-            logging.getLogger().addHandler(fileHandlerBug)
-            logging.info("Creating debug report in location '%s'", bugReportDir)
+            bug_report_dir = "bugReport_%s_%s" % (getpass.getuser(), time.strftime("%d%m%Y_%H%M%S"))
+            options.bugReportDir = bug_report_dir
+            make_sure_dir_exists(bug_report_dir)
+            file_handler_bug = logging.FileHandler(os.path.join(bug_report_dir, "log.txt"))
+            file_handler_bug.setFormatter(log_formatter)
+            file_handler_bug.setLevel(logging.DEBUG)
+            logging.getLogger().addHandler(file_handler_bug)
+            logging.info("Creating debug report in location '%s'", bug_report_dir)
             logging.debug("Creating log file '%s'", options.log)
 
         if options.verbose == 0:
@@ -205,7 +205,7 @@ def main():
     except OptParseError as er:
         logging.error(er)
         exit_code = 2
-    rootLogger.handlers = []
+    root_logger.handlers = []
     sys.exit(exit_code)
 
 

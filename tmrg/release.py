@@ -5,12 +5,12 @@ import os
 from toolset import tmrg_version  # pylint: disable=import-error
 
 
-def replace_str_in_file(fname, fromStr, toStr):
+def replace_str_in_file(fname, from_str, to_str):
     f = open(fname, "r")
-    logging.info("%s %s->%s", fname, fromStr, toStr)
+    logging.info("%s %s->%s", fname, from_str, to_str)
     body = ""
     for l in f.readlines():
-        nl = l.replace(fromStr, toStr)
+        nl = l.replace(from_str, to_str)
         body += nl
     f.close()
 

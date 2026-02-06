@@ -24,13 +24,13 @@ import sys
 import time
 from optparse import OptionParser, OptParseError
 
-from .toolset import epilog, generate_from_template, make_sure_dir_exists, start_documentation, tmrg_version
+from .toolset import EPILOG, generate_from_template, make_sure_dir_exists, start_documentation, tmrg_version
 from .verilog_elaborator import ErrorMessage, VerilogElaborator
 
 
 class SEE(VerilogElaborator):
     def __init__(self, options, args):
-        VerilogElaborator.__init__(self, options, args, cnfgName="seeg")
+        VerilogElaborator.__init__(self, options, args, cnfg_name="seeg")
 
     def generate(self):
         logging.debug("")
@@ -62,12 +62,12 @@ class SEE(VerilogElaborator):
                                 raise ErrorMessage("SEEG doesn't support parameters in ports.")
             else:
                 # in other case we loop over hierarchy
-                for instId, inst in self.global_namespace.modules[module].instances:
+                for inst_id, inst in self.global_namespace.modules[module].instances:
                     inst_module = inst.module_name
-                    if ("[" in instId) or ("-" in instId):
-                        instId = "\\" + instId + " "
+                    if ("[" in inst_id) or ("-" in inst_id):
+                        inst_id = "\\" + inst_id + " "
                     if inst_module in self.global_namespace.modules:
-                        res += output_set_nets(inst_module, prefix=prefix + instId + ".")
+                        res += output_set_nets(inst_module, prefix=prefix + inst_id + ".")
             return res
 
         def output_seu_nets(module, prefix=""):
@@ -80,23 +80,23 @@ class SEE(VerilogElaborator):
                     res.append(prefix + self.global_namespace.modules[module].constraints["seu_reset"])
             else:
                 # in other case we loop over hierarchy
-                for instId, inst in self.global_namespace.modules[module].instances:
+                for inst_id, inst in self.global_namespace.modules[module].instances:
                     inst_module = inst.module_name
-                    if ("[" in instId) or ("-" in instId):
-                        instId = "\\" + instId + " "
+                    if ("[" in inst_id) or ("-" in inst_id):
+                        inst_id = "\\" + inst_id + " "
                     if inst_module in self.global_namespace.modules:
-                        res += output_seu_nets(inst_module, prefix=prefix + instId + ".")
+                        res += output_seu_nets(inst_module, prefix=prefix + inst_id + ".")
             return res
 
-        setNets = output_set_nets(self.topModule, "DUT.")
+        set_nets = output_set_nets(self.top_module, "DUT.")
         if self.options.inputsSet or self.config.getboolean("seeg", "inputsSet"):
-            for net in self.global_namespace.modules[self.topModule]["io"]:
-                if self.global_namespace.modules[self.topModule]["io"][net].direction == "input":
-                    setNets.append(f"DUT.{net}")
-        logging.info("Found '%s' SET nets in the design", len(setNets))
+            for net in self.global_namespace.modules[self.top_module]["io"]:
+                if self.global_namespace.modules[self.top_module]["io"][net].direction == "input":
+                    set_nets.append(f"DUT.{net}")
+        logging.info("Found '%s' SET nets in the design", len(set_nets))
 
-        seuNets = output_seu_nets(self.topModule, "DUT.")
-        logging.info("Found '%s' SEU nets in the design", len(seuNets))
+        seu_nets = output_seu_nets(self.top_module, "DUT.")
+        logging.info("Found '%s' SEU nets in the design", len(seu_nets))
 
         logging.info("")
 
@@ -106,18 +106,18 @@ class SEE(VerilogElaborator):
                 logging.warning("File does not exists. Constrains will not be applied.")
             else:
                 f = open(self.options.exlude, "r")
-                toExlude = []
+                to_exclude = []
                 for l in f.readlines():
                     if len(l.strip()) == 0:
                         continue
                     if l[0] == "#":
                         continue
-                    toExlude.append(l.rstrip())
+                    to_exclude.append(l.rstrip())
                 f.close()
-                logging.info("Found %s excluding rules", len(toExlude))
+                logging.info("Found %s excluding rules", len(to_exclude))
 
                 def exclude(nets, rules):
-                    reducedNets = []
+                    reduced_nets = []
                     for net in sorted(nets):
                         matched = 0
                         for rule in rules:
@@ -127,11 +127,11 @@ class SEE(VerilogElaborator):
                                 matched = 1
                                 break
                         if not matched:
-                            reducedNets.append(net)
-                    return reducedNets
+                            reduced_nets.append(net)
+                    return reduced_nets
 
-                seuNets = exclude(seuNets, toExlude)
-                setNets = exclude(setNets, toExlude)
+                seu_nets = exclude(seu_nets, to_exclude)
+                set_nets = exclude(set_nets, to_exclude)
 
         def verbose_nets(desc, nets):
             logging.debug("%s%s", desc, len(nets))
@@ -143,8 +143,8 @@ class SEE(VerilogElaborator):
                     l = "  "
             logging.debug(l)
 
-        verbose_nets("Nets to be affected by SET : ", setNets)
-        verbose_nets("Nets to be affected by SEU : ", seuNets)
+        verbose_nets("Nets to be affected by SET : ", set_nets)
+        verbose_nets("Nets to be affected by SEU : ", seu_nets)
 
         wireid = 0
 
@@ -153,13 +153,13 @@ class SEE(VerilogElaborator):
         values["set_display_net"] = ""
         values["set_force_net"] = ""
         values["set_release_net"] = ""
-        for wireid, net in enumerate(setNets):
+        for wireid, net in enumerate(set_nets):
             values["set_force_net"] += "    %4d : force %s = ~%s;\n" % (wireid, net, net)
             values["set_release_net"] += "    %4d : release %s;\n" % (wireid, net)
             values["set_display_net"] += '   %4d : $display("%s");\n' % (wireid, net)
             values["see_full_list"] += "// %4d : %s\n" % (wireid, net)
 
-        values["set_max_net"] = f"{len(setNets)}"
+        values["set_max_net"] = f"{len(set_nets)}"
         values["set_force_net"] = values["set_force_net"].rstrip()
         values["set_release_net"] = values["set_release_net"].rstrip()
         values["set_display_net"] = values["set_display_net"].rstrip()
@@ -177,13 +177,13 @@ class SEE(VerilogElaborator):
         values["seu_display_net"] = ""
         values["seu_force_net"] = ""
         values["seu_release_net"] = ""
-        for wireid, net in enumerate(seuNets):
+        for wireid, net in enumerate(seu_nets):
             values["seu_force_net"] += "    %4d : force %s = ~%s;\n" % (wireid, net, net)
             values["seu_release_net"] += "    %4d : release %s;\n" % (wireid, net)
             values["seu_display_net"] += '   %4d : $display("%s");\n' % (wireid, net)
-            values["see_full_list"] += "// %4d : %s\n" % (len(setNets) + wireid, net)
+            values["see_full_list"] += "// %4d : %s\n" % (len(set_nets) + wireid, net)
 
-        values["seu_max_net"] = f"{len(seuNets)}"
+        values["seu_max_net"] = f"{len(seu_nets)}"
         values["seu_force_net"] = values["seu_force_net"].rstrip()
         values["seu_release_net"] = values["seu_release_net"].rstrip()
         values["seu_display_net"] = values["seu_display_net"].rstrip()
@@ -199,7 +199,7 @@ class SEE(VerilogElaborator):
             values["seu_display_net"] = "    case (wireid)\n" + values["seu_display_net"] + "\n    endcase\n"
 
         values["see_full_list"] += "\n"
-        tfile = os.path.join(self.scriptDir, self.config.get("seeg", "template"))
+        tfile = os.path.join(self.script_dir, self.config.get("seeg", "template"))
         logging.info("Taking template from '%s'", tfile)
 
         fname = self.options.ofile
@@ -210,7 +210,7 @@ class SEE(VerilogElaborator):
 
 def main():
     OptionParser.format_epilog = lambda self, formatter: self.epilog
-    parser = OptionParser(version=f"SEEG {tmrg_version()}", usage="%prog [options] fileName", epilog=epilog)
+    parser = OptionParser(version=f"SEEG {tmrg_version()}", usage="%prog [options] fileName", epilog=EPILOG)
     parser.add_option(
         "-v", "--verbose", dest="verbose", action="count", default=0, help="More verbose output (use: -v, -vv, -vvv..)"
     )
@@ -249,25 +249,25 @@ def main():
     parser.add_option("", "--stats", dest="stats", action="store_true", help="Print statistics")
     parser.add_option("", "--top-module", dest="top_module", action="store", default="", help="Specify top module name")
 
-    logFormatter = logging.Formatter("[%(levelname)-7s] %(message)s")
-    rootLogger = logging.getLogger()
-    rootLogger.setLevel(logging.WARNING)
-    consoleHandler = logging.StreamHandler()
-    consoleHandler.setFormatter(logFormatter)
-    rootLogger.addHandler(consoleHandler)
+    log_formatter = logging.Formatter("[%(levelname)-7s] %(message)s")
+    root_logger = logging.getLogger()
+    root_logger.setLevel(logging.WARNING)
+    console_handler = logging.StreamHandler()
+    console_handler.setFormatter(log_formatter)
+    root_logger.addHandler(console_handler)
     exit_code = 0
     try:
         options, args = parser.parse_args()
 
         if options.generateBugReport:
-            bugReportDir = "bugReport_%s_%s" % (getpass.getuser(), time.strftime("%d%m%Y_%H%M%S"))
-            options.bugReportDir = bugReportDir
-            make_sure_dir_exists(bugReportDir)
-            fileHandlerBug = logging.FileHandler(os.path.join(bugReportDir, "log.txt"))
-            fileHandlerBug.setFormatter(logFormatter)
-            fileHandlerBug.setLevel(logging.DEBUG)
-            logging.getLogger().addHandler(fileHandlerBug)
-            logging.info("Creating debug report in location '%s'", bugReportDir)
+            bug_report_dir = "bugReport_%s_%s" % (getpass.getuser(), time.strftime("%d%m%Y_%H%M%S"))
+            options.bugReportDir = bug_report_dir
+            make_sure_dir_exists(bug_report_dir)
+            file_handler_bug = logging.FileHandler(os.path.join(bug_report_dir, "log.txt"))
+            file_handler_bug.setFormatter(log_formatter)
+            file_handler_bug.setLevel(logging.DEBUG)
+            logging.getLogger().addHandler(file_handler_bug)
+            logging.info("Creating debug report in location '%s'", bug_report_dir)
             logging.debug("Creating log file '%s'", options.log)
 
         if options.verbose == 0:
@@ -297,7 +297,7 @@ def main():
     except OptParseError as er:
         logging.error(er)
         exit_code = 2
-    rootLogger.handlers = []
+    root_logger.handlers = []
     sys.exit(exit_code)
 
 
