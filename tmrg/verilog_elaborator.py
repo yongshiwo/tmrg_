@@ -911,13 +911,13 @@ class VerilogElaborator:
 
         # master config file
         try:
-            masterCnfg = findConfigFile("%s.cfg" % cnfgName)
-            logging.debug("Loading config file from %s" % masterCnfg)
-            self.config.read(masterCnfg)
+            master_cnfg = findConfigFile("%s.cfg" % cnfg_name)
+            logging.debug("Loading config file from %s" % master_cnfg)
+            self.config.read(master_cnfg)
             if self.options.generateBugReport:
                 fcopy = os.path.join(self.options.bugReportDir, "master.cfg")
-                logging.debug("Copying master config file from '%s' to '%s'" % (masterCnfg, fcopy))
-                shutil.copyfile(masterCnfg, fcopy)
+                logging.debug("Copying master config file from '%s' to '%s'" % (master_cnfg, fcopy))
+                shutil.copyfile(master_cnfg, fcopy)
         except FileNotFoundError as e:
             logging.warning("Master config file does not exists:\n '%s'" % str(e))
         
