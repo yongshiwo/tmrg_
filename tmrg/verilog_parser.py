@@ -653,7 +653,9 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         ).setResultsName("task")
 
         self.structDecl = Group(
-                "typedef struct packed" +
+                Keyword("typedef") +
+                Keyword("struct") +
+                Optional( Keyword("packed") ).setResultsName("packed") +
                 Suppress("{") +
                 Group(ZeroOrMore( self.standardTypeNetDecl | self.customTypeNetDecl)).setResultsName("fields") +
                 Suppress ("}") +
