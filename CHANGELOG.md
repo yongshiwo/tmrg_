@@ -6,6 +6,27 @@ The latest version (highest in this file) is the running version.
 When updating it, keep in mind.
 A [template](#[template]) is available at the end with the different sections.
 
+=======
+## [1.2.0]
+### Added
+- test: FSM implementation test using enums, with Voted signal declared as a variable (logic), not a net (wire).
+- [MR 275](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/275) Add support for SystemVerilog `unpacked structs`
+
+### Changed
+- **Breaking**: Improved config file discovery: TMRG now tries to locate config files from system, editable, or package locations, supporting [PEP 420-style](https://peps.python.org/pep-0420/) data files and `importlib-resources` for Python >=3.6
+- [MR 270](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/270): CI now tests Python 3 across Ubuntu 18.04/20.04/22.04/24.04 and Arch Linux
+
+### Fixed
+- [Issue 166](https://gitlab.cern.ch/tmrg/tmrg/-/issues/166): Support `ast.Constant`, next to `ast.Num`, for Python 3.8+ compatibility
+- [MR 264](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/264): Switch all Python shebangs to `python3` for consistency
+- [Issue 167](https://gitlab.cern.ch/tmrg/tmrg/-/issues/167): TMRG now fails if voter/fanout in config file is no found
+- [Issue 170](https://gitlab.cern.ch/tmrg/tmrg/-/issues/170): Virtual environment now can be created in zsh
+
+### Deprecated
+
+### Removed
+- **Breaking : Support for python2**
+
 ## [1.1.0]
 ### Added
 - Documentation and testing for the supported SV feature set

@@ -697,6 +697,7 @@ class Structure(Type):
     def __init__(self):
         Type.__init__(self)
         self.fields = {}
+        self.is_packed = False
 
 class Union(Type):
     def __init__(self):
@@ -1155,6 +1156,9 @@ class VerilogElaborator():
 
         res.fields = {}
         res.size = LinearExpression(0)
+
+        res.is_packed = "packed" in tokens
+        
         for field in fields:
             base_sig = self.__elaborate_signal_declaration(field)
 

@@ -1263,6 +1263,8 @@ class TMR(VerilogElaborator):
         type_is_builtin = not new_type.data_type or (type_ref and type_ref.is_builtin())
         voter_size = new_type.voter_size(cache=True)
 
+        needs_serialization = isinstance(type_ref, Structure) and not getattr(type_ref, "is_packed", True)
+
         width = "#(.WIDTH(%s)) " % voter_size if voter_size != 1 else ""
 
         _arange = " ".join([str(i) for i in item.base_signal.unpacked])
@@ -1335,20 +1337,23 @@ class TMR(VerilogElaborator):
                 indent += "  "
 
         # Generate the voter/fanout itself
+        serialize_in = lambda s: "{>>{" + s + "}}" if needs_serialization else s
+        serialize_out = lambda s: "{<<{" + s + "}}" if needs_serialization else s
+
         _type_is_enum = isinstance(type_ref, Enumeration)
         out_start, out_end = ("{", "}") if _type_is_enum else ("", "")
         genstr += indent + cell + " %s%s (\n" % (width, name)
         if voter_not_fanout:
-            genstr += indent + "  .inA(%s%s),\n" % (item.a, index_str)
-            genstr += indent + "  .inB(%s%s),\n" % (item.b, index_str)
-            genstr += indent + "  .inC(%s%s),\n" % (item.c, index_str)
-            genstr += indent + "  .out(%s%s%s%s),\n" % (out_start, item.u, index_str, out_end)
+            genstr += indent + "  .inA(%s),\n" % (serialize_in(item.a + index_str))
+            genstr += indent + "  .inB(%s),\n" % (serialize_in(item.b + index_str))
+            genstr += indent + "  .inC(%s),\n" % (serialize_in(item.c + index_str))
+            genstr += indent + "  .out(%s),\n" % (serialize_out(out_start + item.u + index_str + out_end))
             genstr += indent + "  .tmrErr(%s)\n" % (item.error_net)
         else:
-            genstr += indent + "  .in(%s%s),\n"   % (item.u, index_str)
-            genstr += indent + "  .outA(%s%s%s%s),\n" % (out_start, item.a, index_str, out_end)
-            genstr += indent + "  .outB(%s%s%s%s),\n" % (out_start, item.b, index_str, out_end)
-            genstr += indent + "  .outC(%s%s%s%s)\n"  % (out_start, item.c, index_str, out_end)
+            genstr += indent + "  .in(%s),\n"   % (serialize_in(item.u + index_str))
+            genstr += indent + "  .outA(%s),\n" % (serialize_in(out_start + item.a + index_str + out_end))
+            genstr += indent + "  .outB(%s),\n" % (serialize_in(out_start + item.b + index_str + out_end))
+            genstr += indent + "  .outC(%s)\n"  % (serialize_out(out_start + item.c + index_str + out_end))
         genstr += indent + ");\n"
 
         # Generate the for loop endings if this is an unpacked array
