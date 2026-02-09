@@ -857,9 +857,12 @@ class VerilogFormatter:
         return oStr
 
     def _format_structDecl(self, tokens, i=""):
-        oStr = tokens[0] + " { \n"
+        oStr = "typedef struct"
+        if "packed" in tokens:
+            oStr += " packed"
+        oStr += " { \n"
 
-        for field in tokens[1]:
+        for field in tokens.get("fields"):
             label = []
             if "net_type" in field:
                 label.append(field.get("net_type")[0])
