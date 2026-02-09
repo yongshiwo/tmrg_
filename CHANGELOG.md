@@ -9,6 +9,7 @@ A [template](#[template]) is available at the end with the different sections.
 ## [1.2.0]
 ### Added
 - test: FSM implementation test using enums, with Voted signal declared as a variable (logic), not a net (wire).
+- [MR 275](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/275) Add support for SystemVerilog `unpacked structs`
 
 ### Changed
 - **Breaking**: Improved config file discovery: TMRG now tries to locate config files from system, editable, or package locations, supporting [PEP 420-style](https://peps.python.org/pep-0420/) data files and `importlib-resources` for Python >=3.6
