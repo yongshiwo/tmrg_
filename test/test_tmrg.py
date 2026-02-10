@@ -710,6 +710,7 @@ class TestTmrgOnSingleSystemverilogFileVsGolden():
     @pytest.mark.parametrize(
         'verilog_file', [
             "systemverilog/cadence_coverage_pragma_fsm_enum.sv",
+            "systemverilog/elaboration_system_tasks.sv",
             "systemverilog/tmrerr.sv",
             "systemverilog/tmrerr1.sv",
             "systemverilog/package_import_width.sv",
