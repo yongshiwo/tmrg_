@@ -23,6 +23,8 @@ setuptools.setup(
     version="1.1.0",
     description='TMRG Triple Modular Redundancy Generator',
     author='EP-ESE-ME, CERN',
+    package_data={'tmrg': ['etc/*']},
+    include_package_data=True,
     packages=['tmrg'],
     install_requires=[
         'pyparsing',
