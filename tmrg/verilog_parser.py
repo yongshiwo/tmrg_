@@ -924,15 +924,22 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         """
         specifyBlock = Group( "specify" + ZeroOrMore( specifyItem ) + "endspecify" )
 
+        elaboration_system_task = Group( FollowedBy("$") +
+                                         oneOf("$info $fatal $warning $error") +
+                                         Literal("(") +
+                                         Optional(Group( delimitedList(self.expr) )) +
+                                         Literal(")") +
+                                         self.semi )
+        
         self.moduleOrGenerateItem = Forward()
         generate_module_named_block = Group(Suppress("begin") +
                                             Optional(":" + Group(identifier).setResultsName("id@begin")) +
-                                            Group(ZeroOrMore(self.moduleOrGenerateItem)).setResultsName("members") +
+                                            Group(ZeroOrMore(self.moduleOrGenerateItem | elaboration_system_task )).setResultsName("members") +
                                             Suppress("end") +
                                             Optional(":" + Group(identifier).setResultsName("id@end"))
                                             ).setResultsName("generate_module_named_block")
 
-        self.moduleOrGenerateItemOrNamed = self.moduleOrGenerateItem | generate_module_named_block
+        self.moduleOrGenerateItemOrNamed = generate_module_named_block | elaboration_system_task | self.moduleOrGenerateItem
 
         generate_if_else_statement =  Group(
             Suppress(if_) +
