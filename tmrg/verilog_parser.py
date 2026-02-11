@@ -206,7 +206,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         non_type = MatchFirst(map(Keyword, "return force".split()))
 
-        valid_keywords = directions | self.data_types | self.net_types | modifiers | strength | unsupported_log95 | unsupported_log21 | unsupported_svlog | non_type
+        valid_keywords = begin |  end | directions | self.data_types | self.net_types | modifiers | strength | unsupported_log95 | unsupported_log21 | unsupported_svlog | non_type
         custom_type = Group(~valid_keywords + Word(alphas + '_', alphanums + '_') + Optional("::" + Word(alphas + '_', alphanums + '_')))
 
         # primitives
@@ -620,9 +620,11 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         tfDecl = (
             self.standardTypePortBody |
             self.standardTypeNetDecl |
+            self.standardTypeNetDeclWAssign |
             parameterDecl |
             customParameterDecl |
             self.customTypeNetDecl |
+            self.customTypeNetDeclWAssign |
             self.customTypePortBody
             ).setResultsName("tfDecl")
 
