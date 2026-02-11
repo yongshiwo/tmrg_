@@ -650,6 +650,7 @@ class TestTmrgOnSingleSystemVerilogFile():
             "systemverilog/priority_case.sv",
             "systemverilog/union.sv",
             "systemverilog/union_macro.sv",
+            "systemverilog/variable_initialization.sv",
             "systemverilog/foreach.sv",
             "asicworld/systemverilog/return_value_function.sv",
         ]
