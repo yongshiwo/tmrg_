@@ -17,6 +17,7 @@ A [template](#[template]) is available at the end with the different sections.
 - [MR 270](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/270): CI now tests Python 3 across Ubuntu 18.04/20.04/22.04/24.04 and Arch Linux
 
 ### Fixed
+- Fix variable initialization inside SystemVerilog function and tasks
 - [Issue 166](https://gitlab.cern.ch/tmrg/tmrg/-/issues/166): Support `ast.Constant`, next to `ast.Num`, for Python 3.8+ compatibility
 - [MR 264](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/264): Switch all Python shebangs to `python3` for consistency
 - [Issue 167](https://gitlab.cern.ch/tmrg/tmrg/-/issues/167): TMRG now fails if voter/fanout in config file is no found
