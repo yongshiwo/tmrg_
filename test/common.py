@@ -37,7 +37,7 @@ def syntax_check(file_name, cmds=["iverilog","verible-verilog-syntax"],common=Fa
         if '%s' not in cmd.split(): # Add filename placeholder if not present
             cmd += " %s"
         if common:
-            for cmn in ['../common/fanout.v','../common/voter.v']:
+            for cmn in ['../tmrg/common/fanout.v','../tmrg/common/voter.v']:
                 cmd += " %s" % file_in_test_dir(cmn)
         p = subprocess.Popen((cmd % file_name).split() , stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         stdout, stderr = p.communicate()

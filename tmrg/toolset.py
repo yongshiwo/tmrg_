@@ -68,3 +68,18 @@ def makeSureDirExists(path):
         os.makedirs(path)
     except FileExistsError as exception:
         pass
+
+def findConfigFile(cnfgName):
+    import sys
+    if sys.version_info >= (3, 12):
+        # For Python 3.12+ use importlib.resources from the standard library
+        import importlib.resources as res
+    else:
+        # For Python < 3.12, use importlib-resources backport (at least version 5.0)
+        import importlib_resources as res
+    resourceCfg = res.files("tmrg.etc").joinpath(cnfgName)
+    if resourceCfg.is_file():
+        return str(resourceCfg)
+    
+    raise FileNotFoundError(
+         "Could not find '%s' in the package resources (tmrg.etc). Attempted path: '%s'" % (cnfgName, resourceCfg) )
