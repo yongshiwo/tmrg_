@@ -786,8 +786,7 @@ def readFile(fname):
         f.close()
         return body
     else:
-        logging.error("File '%s' does not exists" % fname)
-        return ""
+        raise ErrorMessage("File or directory does not exists '%s'" % fname)
 
 def resultLine(tokens, sep=""):
     s = ""
@@ -1909,7 +1908,7 @@ class VerilogElaborator():
                     for fname in glob.glob("%s/*.v" % name):
                         files.append(fname)
                 else:
-                    logging.error("File or directory does not exists '%s'" % name)
+                    raise ErrorMessage("File or directory does not exists '%s'" % name)
 
             return files
         parse_start_time = time.time()
