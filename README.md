@@ -54,6 +54,7 @@ This software is distributed under the terms of the GPL Version 2 license. A cop
 
   * Szymon Kulis, EP/ESE/ME CERN (@skulis)
   * Stefan Biereigel, EP/ESE/ME CERN (@sbiereig)
+  * Adrian Fiergolski, EP/ESE/ME CERN (@afiergol)
   * Matteo Lupi, EP/ESE/ME CERN (@mlupi)
   * Andrea Paterno', EP/ESE/ME CERN (@apaterno)
 
