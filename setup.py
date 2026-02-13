@@ -21,13 +21,13 @@ import setuptools
 setuptools.setup(
     name='tmrg',
     version="1.1.0",
+    python_requires='>=3.6',
     description='TMRG Triple Modular Redundancy Generator',
     author='EP-ESE-ME, CERN',
     packages=['tmrg', 'tmrg.etc', 'tmrg.common'],
     install_requires=[
         'pyparsing',
         'importlib-resources >= 5.0; python_version < "3.12" and python_version >= "3.6"',
-        'functools32; python_version < "3.2.0"',
     ],
     extras_require={
         'dev': ['pytest',
