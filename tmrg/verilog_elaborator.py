@@ -1908,7 +1908,7 @@ class VerilogElaborator():
                     for fname in glob.glob("%s/*.v" % name):
                         files.append(fname)
                 else:
-                    logging.error("File or directory does not exists '%s'" % name)
+                    raise ErrorMessage("File or directory does not exists '%s'" % name)
 
             return files
         parse_start_time = time.time()
