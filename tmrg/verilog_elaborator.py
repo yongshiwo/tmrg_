@@ -786,8 +786,7 @@ def readFile(fname):
         f.close()
         return body
     else:
-        logging.error("File '%s' does not exists" % fname)
-        return ""
+        raise ErrorMessage("File or directory does not exists '%s'" % fname)
 
 def resultLine(tokens, sep=""):
     s = ""
