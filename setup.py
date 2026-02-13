@@ -21,6 +21,7 @@ import setuptools
 setuptools.setup(
     name='tmrg',
     version="1.1.0",
+    python_requires='>=3.6',
     description='TMRG Triple Modular Redundancy Generator',
     author='EP-ESE-ME, CERN',
     packages=['tmrg', 'tmrg.etc', 'tmrg.common'],

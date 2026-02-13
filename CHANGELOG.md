@@ -19,9 +19,9 @@ A [template](#[template]) is available at the end with the different sections.
 - [Issue 167](https://gitlab.cern.ch/tmrg/tmrg/-/issues/167): TMRG now fails if voter/fanout in config file is no found
 
 ### Deprecated
-- Support for python2
 
 ### Removed
+- **Breaking : Support for python2**
 
 ## [1.1.0]
 ### Added
