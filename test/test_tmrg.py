@@ -15,6 +15,14 @@ def test_tmrg_missing_file(tmrg, capfd):
     assert tmrg(["not_existing.v"])
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["File or directory does not exists"])
 
+def test_tmrg_cfg_missing_voter(tmrg, capfd):
+    assert tmrg([file_in_test_dir("verilog/wor01.v"), "--config", file_in_test_dir("cnf/tmrg_novoter.cfg")])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["File or directory does not exists"])
+
+def test_tmrg_cfg_missing_fanout(tmrg, capfd):
+    assert tmrg([file_in_test_dir("verilog/fan_out.v"), "--config", file_in_test_dir("cnf/tmrg_nofanout.cfg")])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["File or directory does not exists"])
+
 def test_tmrg_simple_verilog(tmrg, capsys):
     assert not tmrg([file_in_test_dir("verilog/always.v")])
     assert_output_streams(capsys)
@@ -503,6 +511,7 @@ class TestTmrgOnSingleVerilogFile():
             "verilog/empty_signals.v",
             "verilog/parameter_switch.v",
             "verilog/comments_2slash.v",
+            "verilog/fan_out.v",
             "../examples/slice.v",
             "../examples/clockGating01.v",
             "../examples/comb02.v",
