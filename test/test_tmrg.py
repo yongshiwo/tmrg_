@@ -679,7 +679,6 @@ class TestTmrgOnSingleSystemVerilogFileOnlyVerible():
     @pytest.mark.parametrize(
         'verilog_file', [
             "systemverilog/inline_attribute_signal_voter.sv",
-            "systemverilog/structs_unpacked.sv",
         ]
     )
 
@@ -736,6 +735,7 @@ class TestTmrgOnSingleSystemverilogFileVsGolden():
             "systemverilog/parameter_package_type.sv",
             "systemverilog/preserve_params_import_order.sv",
             "systemverilog/preserve_params_import_types_order.sv",
+            "systemverilog/structs_unpacked.sv",
             "systemverilog/timeunit.sv",
             "systemverilog/timeunit1.sv",
             "systemverilog/timeunit2.sv",
