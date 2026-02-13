@@ -11,8 +11,12 @@ def test_tmrg_no_arguments(tmrg, capfd):
     assert tmrg()
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["No modules found. Please refer to the documentation"])
 
-def test_tmrg_missing_file(tmrg, capfd):
+def test_tmrg_only_missing_file(tmrg, capfd):
     assert tmrg(["not_existing.v"])
+    assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["File or directory does not exists"])
+
+def test_tmrg_one_missing_file(tmrg, capfd):
+    assert tmrg([file_in_test_dir("verilog/wor01.v"), "not_existing.v"])
     assert_output_streams(capfd, expect_stderr_empty=False, expect_in_stderr=["File or directory does not exists"])
 
 def test_tmrg_cfg_missing_voter(tmrg, capfd):
