@@ -90,12 +90,18 @@ class CmdConstrainParser:
                                     Group(Optional(identifier))).setResultsName("directive_tmr_error")
         self.directive_do_not_touch = (Suppress("do_not_touch") + OneOrMore(identifier)
                                        ).setResultsName("directive_do_not_touch")
+        self.directive_majority_voter_cell = (Suppress("majority_voter_cell") + OneOrMore(identifier)
+                                     ).setResultsName("directive_majority_voter_cell")
+        self.directive_fanout_cell = (Suppress("fanout_cell") + OneOrMore(identifier)
+                                     ).setResultsName("directive_fanout_cell")
 
         self.directiveItem = (self.directive_triplicate |
                               self.directive_doNotTriplicate |
                               self.directive_default |
                               self.directive_tmr_error |
-                              self.directive_do_not_touch
+                              self.directive_do_not_touch |
+                              self.directive_majority_voter_cell |
+                              self.directive_fanout_cell
                               )
 
     def parse(self, s):
@@ -226,6 +232,16 @@ class TMR(VerilogElaborator):
                         self.cmdLineConstrains[module]["constraints"] = {}
                     self.cmdLineConstrains[module]["constraints"]["dnt"] = True
                     logging.info("Command line constrain '%s' for module '%s')" % (name, module))
+            elif name == "directive_majority_voter_cell":
+                if not "global" in self.cmdLineConstrains:
+                    self.cmdLineConstrains["global"] = {}
+                self.cmdLineConstrains["global"]["majority_voter_cell"] = tokens[0]
+                logging.debug("directive_majority_voter_cell")
+            elif name == "directive_fanout_cell":
+                if not "global" in self.cmdLineConstrains:
+                    self.cmdLineConstrains["global"] = {}
+                self.cmdLineConstrains["global"]["fanout_cell"] = tokens[0]
+                logging.debug("directive_fanout_cell")
 
             else:
                 logging.warning("Unknown constrain '%s'" % name)
@@ -1324,6 +1340,8 @@ class TMR(VerilogElaborator):
             cell = "majorityVoter" + self.options.common_cells_postfix
             if "majority_voter_cell" in self.current_namespace.constraints:
                 cell = self.current_namespace.constraints["majority_voter_cell"]
+            elif "majority_voter_cell" in self.cmdLineConstrains["global"]:
+                cell = self.cmdLineConstrains["global"]["majority_voter_cell"]
 
             if "tmrError" in self.current_namespace.nets:
                 resErr.append(item.error_net)
@@ -1344,6 +1362,8 @@ class TMR(VerilogElaborator):
             cell = "fanout" + self.options.common_cells_postfix
             if "fanout_cell" in self.current_namespace.constraints:
                 cell = self.current_namespace.constraints["fanout_cell"]
+            elif "fanout_cell" in self.cmdLineConstrains["global"]:
+                cell = self.cmdLineConstrains["global"]["fanout_cell"]
 
         index_str = ""
         genstr = ""
