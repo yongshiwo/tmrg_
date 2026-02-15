@@ -1340,7 +1340,7 @@ class TMR(VerilogElaborator):
             cell = "majorityVoter" + self.options.common_cells_postfix
             if "majority_voter_cell" in self.current_namespace.constraints:
                 cell = self.current_namespace.constraints["majority_voter_cell"]
-            elif "majority_voter_cell" in self.cmdLineConstrains["global"]:
+            elif "global" in self.cmdLineConstrains and "majority_voter_cell" in self.cmdLineConstrains["global"]:
                 cell = self.cmdLineConstrains["global"]["majority_voter_cell"]
 
             if "tmrError" in self.current_namespace.nets:
@@ -1362,7 +1362,7 @@ class TMR(VerilogElaborator):
             cell = "fanout" + self.options.common_cells_postfix
             if "fanout_cell" in self.current_namespace.constraints:
                 cell = self.current_namespace.constraints["fanout_cell"]
-            elif "fanout_cell" in self.cmdLineConstrains["global"]:
+            elif "global" in self.cmdLineConstrains and "fanout_cell" in self.cmdLineConstrains["global"]:
                 cell = self.cmdLineConstrains["global"]["fanout_cell"]
 
         index_str = ""
