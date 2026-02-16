@@ -406,12 +406,19 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Group( delimitedList( regIdentifier )).setResultsName("identifiers")
         )
 
+        anonymous_struct = Forward()
+
         custom_typed_declaration = (
             Optional(attributes).setResultsName("attributes")+
             Optional(Group(oneOf("static automatic")).setResultsName("lifetime")) +
             Optional(Group(self.net_types).setResultsName("net_type")) +
-            custom_type.setResultsName("custom_type") +
-            Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
+            (
+                anonymous_struct.setResultsName("anonymous_struct") |
+                (
+                    custom_type.setResultsName("custom_type") +
+                    Group(ZeroOrMore(self.range)).setResultsName("packed_ranges")
+                )
+            ) +
             Group( delimitedList( regIdentifier )).setResultsName("identifiers")
         )
 
@@ -652,13 +659,17 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Optional(":" + Group(identifier).setResultsName("endtask_id"))
         ).setResultsName("task")
 
+        anonymous_struct << (
+            Keyword("struct") +
+            Optional(Keyword("packed")).setResultsName("packed") +
+            Suppress("{") +
+            Group(OneOrMore(self.standardTypeNetDecl | self.customTypeNetDecl)).setResultsName("fields") +
+            Suppress("}")
+        )
+        
         self.structDecl = Group(
-                Keyword("typedef") +
-                Keyword("struct") +
-                Optional( Keyword("packed") ).setResultsName("packed") +
-                Suppress("{") +
-                Group(ZeroOrMore( self.standardTypeNetDecl | self.customTypeNetDecl)).setResultsName("fields") +
-                Suppress ("}") +
+                Keyword("typedef").setResultsName("typedef") +
+                anonymous_struct +
                 Group(identifier).setResultsName("id") +
                 Suppress(self.semi)
         ).setName("structDecl").setResultsName("structDecl")

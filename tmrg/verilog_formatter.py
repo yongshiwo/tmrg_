@@ -142,9 +142,12 @@ class VerilogFormatter:
                 label.append(tokens.get("modifiers"))
         elif "custom_type" in tokens:
             label.append("".join(tokens.get("custom_type")))
+        elif "anonymous_struct" in tokens:
+            label.append(self._format_anonymous_struct(tokens, i))
 
-        for r in tokens.get("packed_ranges"):
-            label.append(self.format(r))
+        if "packed_ranges" in tokens:
+            for r in tokens.get("packed_ranges"):
+                label.append(self.format(r))
 
         label = " ".join(label)
         if label:
@@ -158,7 +161,7 @@ class VerilogFormatter:
             for r in port.get("unpacked_ranges"):
                 unpacked += " " + self.format(r)
 
-            oStr += "%s%s%s%s;\n" % (atributes, label, port.get("name")[0], unpacked)
+            oStr += i + "%s%s%s%s;\n" % (atributes, label, port.get("name")[0], unpacked)
         return oStr
 
     def _format_netdeclwassign(self, tokens, i="", ending=";\n"):
@@ -856,40 +859,23 @@ class VerilogFormatter:
 
         return oStr
 
-    def _format_structDecl(self, tokens, i=""):
-        oStr = "typedef struct"
+    def _format_anonymous_struct(self, tokens, i=""):
+        oStr = "struct"
         if "packed" in tokens:
             oStr += " packed"
         oStr += " { \n"
 
         for field in tokens.get("fields"):
-            label = []
-            if "net_type" in field:
-                label.append(field.get("net_type")[0])
+            oStr += self._format_netdecl(field, i+"\t")
 
-            if "standard_type" in field:
-                label.append(field.get("standard_type")[0])
+        oStr += i + "} "
 
-                if "modifiers" in field:
-                    label.append(field.get("modifiers"))
-            else:
-                label.append("".join(field.get("custom_type")))
-
-            for r in field.get("packed_ranges"):
-                label.append(self.format(r))
-
-            label = " ".join(label)
-            if label:
-                label += " "
-
-            for port in field.get("identifiers"):
-                r = self.format(port.get("name")[0])
-                if "unpacked_ranges" in port.keys():
-                    r += self.format(port.get("unpacked_ranges"))
-
-                oStr += i + "  %s%s;\n" % (label, r)
-
-        oStr += i + "} " + tokens.get("id")[0] + ";\n"
+        return oStr
+    
+    def _format_structDecl(self, tokens, i=""):
+        oStr = i + "typedef "
+        oStr += self._format_anonymous_struct(tokens, i+"\t")
+        oStr += tokens.get("id")[0] + ";\n"
 
         return oStr
 

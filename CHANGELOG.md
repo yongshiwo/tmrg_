@@ -8,6 +8,7 @@ A [template](#[template]) is available at the end with the different sections.
 
 ## [1.2.0]
 ### Added
+- Support for SystemVerilog anonymous `structs`
 - [MR 275](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/275) Add support for SystemVerilog `unpacked structs`
 
 ### Changed
