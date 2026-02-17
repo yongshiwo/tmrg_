@@ -585,6 +585,7 @@ class TestTmrgOnSingleSystemVerilogFile():
             "systemverilog/forinalways.sv",
             "systemverilog/forinalwaysff.sv",
             "systemverilog/forinalwayscomb.sv",
+            "systemverilog/generate_if_workaround_issue_168.sv",
             "systemverilog/ifndef.sv",
             "systemverilog/inside.sv",
             "systemverilog/unpacked_array_ranges.sv",
