@@ -591,6 +591,7 @@ class TestTmrgOnSingleSystemVerilogFile():
             "systemverilog/case_if_modifiers.sv",
             "systemverilog/forloop_generate01.sv",
             "systemverilog/forloop_generate02.sv",
+            "systemverilog/fsm_enums_variable.sv",
             "systemverilog/function_automatic.sv",
             "systemverilog/function_static.sv",
             "systemverilog/function_endid.sv",
