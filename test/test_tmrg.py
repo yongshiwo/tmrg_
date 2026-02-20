@@ -392,6 +392,7 @@ class TestTmrgOnSingleVerilogFileVsGolden():
             "verilog/tmrerr.v",
             "verilog/translate_outside.v",
             "verilog/signed_io.v",
+            "verilog/donottouch_donottriplicate.v",
         ]
     )
 
