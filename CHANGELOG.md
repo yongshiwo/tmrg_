@@ -18,6 +18,7 @@ A [template](#[template]) is available at the end with the different sections.
 - [Issue 166](https://gitlab.cern.ch/tmrg/tmrg/-/issues/166): Support `ast.Constant`, next to `ast.Num`, for Python 3.8+ compatibility
 - [MR 264](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/264): Switch all Python shebangs to `python3` for consistency
 - [Issue 167](https://gitlab.cern.ch/tmrg/tmrg/-/issues/167): TMRG now fails if voter/fanout in config file is no found
+- [Issue 170](https://gitlab.cern.ch/tmrg/tmrg/-/issues/170): Virtual environment now can be created in zsh
 
 ### Deprecated
 
