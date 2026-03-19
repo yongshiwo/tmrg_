@@ -216,7 +216,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         self.equals = Literal("=")
         self.constraints = {"triplicate":set(),"do_not_triplicate":set(), "default":True, "tmr_error":True}
 
-        identLead = alphas+"_"
+        identLead = alphas+"$_"
         identBody = alphanums+"$_"
         identifier1 = Regex( r"`?["+identLead+"]["+identBody+"]*").setName("baseIdent")
         identifier2 = Regex(r"\\\S+").setParseAction(lambda t:t[0][1:]).setName("escapedIdent")
@@ -320,7 +320,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         inlineIfExpr= Group( Group(primary) + Suppress(Literal("?")) + Group(self.expr) + Suppress(Literal(":")) + Group(self.expr) ).setResultsName("inlineIfExpr")
         inside = Group(primary + Keyword("inside") + self.expr).setResultsName("inside")
 
-        cast = (identifier_unsafe | "(" + self.expr + ")" | number | funcOrTaskCall) + "'" + "(" + self.expr + ")"
+        cast = (funcOrTaskCall | identifier_unsafe | "(" + self.expr + ")" | number) + "'" + "(" + self.expr + ")"
         self.expr << (
                        ( unop + self.expr ) |  # must be first!
                        inlineIfExpr | inside | 
