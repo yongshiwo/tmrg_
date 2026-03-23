@@ -856,8 +856,8 @@ class VerilogFormatter:
 
         return oStr
 
-    def _format_structDecl(self, tokens, i=""):
-        oStr = "typedef struct"
+    def _format_structOrUnionDecl(self, tokens, i=""):
+        oStr = "typedef " + tokens.get("kind")
         if "packed" in tokens:
             oStr += " packed"
         oStr += " { \n"
@@ -893,8 +893,11 @@ class VerilogFormatter:
 
         return oStr
 
+    def _format_structDecl(self, tokens, i=""):
+        return self._format_structOrUnionDecl(tokens, i)
+
     def _format_unionDecl(self, tokens, i=""):
-        return self._format_structDecl(tokens, i)
+        return self._format_structOrUnionDecl(tokens, i)
 
     def _format_integerDeclAssgn(self, tokens, i=""):
         oStr = ""
