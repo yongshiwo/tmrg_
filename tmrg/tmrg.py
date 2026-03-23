@@ -32,7 +32,7 @@ import sys
 import textwrap
 import shutil
 from optparse import OptionParser, OptionGroup
-from .verilog_elaborator import VerilogElaborator, ErrorMessage, readFile, Signal, Structure, Union, Interface, Enumeration
+from .verilog_elaborator import VerilogElaborator, ErrorMessage, readFile, Signal, StructureOrUnion, Interface, Enumeration
 try:
     from cPyparsing import ParseResults, alphas, alphanums, Literal, Regex, Suppress, OneOrMore, oneOf, Group, Optional
 except:
@@ -1263,7 +1263,7 @@ class TMR(VerilogElaborator):
         type_is_builtin = not new_type.data_type or (type_ref and type_ref.is_builtin())
         voter_size = new_type.voter_size(cache=True)
 
-        needs_serialization = isinstance(type_ref, Structure) and not getattr(type_ref, "is_packed", True)
+        needs_serialization = isinstance(type_ref, StructureOrUnion) and not getattr(type_ref, "is_packed", True)
 
         width = "#(.WIDTH(%s)) " % voter_size if voter_size != 1 else ""
 
@@ -1433,7 +1433,7 @@ class TMR(VerilogElaborator):
                         if k.getName() == "netDecl" and "custom_type" in k:
                             _type = "".join(k.get("custom_type"))
                             for i,t in enumerate(moduleBody):
-                                if t.getName() in ["structDecl", "enumDecl", "typedefDecl", "unionDecl"] and t.get("id")[0] == _type:
+                                if t.getName() in ["structOrUnionDecl", "enumDecl", "typedefDecl"] and t.get("id")[0] == _type:
                                     loc = i+1
 
                         moduleBody.insert(loc, k)
@@ -1511,7 +1511,7 @@ class TMR(VerilogElaborator):
                 print(e)
                 print(item)
             else:
-                if token_type not in ("paramDecl", "package_import", "structDecl", "enumDecl", "typedefDecl", "unionDecl", "timeunitsDecl"):
+                if token_type not in ("paramDecl", "package_import", "structOrUnionDecl", "enumDecl", "typedefDecl", "timeunitsDecl"):
                     continue
 
                 logging.debug("Moving %s to the front '%s'" % (token_type, str(item)))
@@ -1642,7 +1642,7 @@ class TMR(VerilogElaborator):
 
             # If a struct, treat it accordingly.
             _type = self.current_namespace.nets[netname].data_type
-            if _type in self.current_namespace.types and (isinstance(self.current_namespace.types[_type], Structure) or isinstance(self.current_namespace.types[_type], Union)):
+            if _type in self.current_namespace.types and isinstance(self.current_namespace.types[_type], StructureOrUnion):
                 if netfield:
                     tokens[k][0] = netname + ext + "." + netfield
                 else:
