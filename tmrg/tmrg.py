@@ -32,7 +32,7 @@ import sys
 import textwrap
 import shutil
 from optparse import OptionParser, OptionGroup
-from .verilog_elaborator import VerilogElaborator, ErrorMessage, readFile, Signal, StructureOrUnion, Interface, Enumeration
+from .verilog_elaborator import VerilogElaborator, ErrorMessage, readFile, Signal, StructureOrUnion, Interface, Enumeration, LinearExpression
 try:
     from cPyparsing import ParseResults, alphas, alphanums, Literal, Regex, Suppress, OneOrMore, oneOf, Group, Optional
 except:
@@ -325,7 +325,7 @@ class TMR(VerilogElaborator):
         # Function declarations won't be triplicated
         return tokens
 
-    def __triplicate(self, tokens, i=""):
+    def __triplicate(self, tokens, i="", in_module=False):
         debug = 0
         if debug:
             print(i, "_(1 in )_ >", tokens.getName(), str(tokens)[:100])
@@ -341,7 +341,10 @@ class TMR(VerilogElaborator):
                 logging.debug("Found triplicator for %s" % name)
                 if debug:
                     print(i, "_(2 tmr)_>", str(tokens)[:100])
-                tokens = self.triplicator[name](tokens)
+                if name in ("fields", "netdecl") :
+                    tokens = self.triplicator[name](tokens, in_module=in_module)
+                else:
+                    tokens = self.triplicator[name](tokens)
             else:
                 logging.debug("No triplicator for %s : %s" % (name, tokens))
                 newTokens = ParseResults([], name=tokens.getName())
@@ -350,7 +353,7 @@ class TMR(VerilogElaborator):
                 i += "    "
                 for j in range(len(tokens)):
                     if isinstance(tokens[j], ParseResults):
-                        tmrToks = self.__triplicate(tokens[j], i+"    ")
+                        tmrToks = self.__triplicate(tokens[j], i+"    ", in_module=in_module)
                         if isinstance(tmrToks, list):
                             for idx, otokens in enumerate(tmrToks):
                                 newTokens.append(otokens)
@@ -507,7 +510,10 @@ class TMR(VerilogElaborator):
         # If not present, will try to triplicate ports!
         return tokens
 
-    def __triplicate_fields(self, tokens):
+    def __triplicate_fields(self, tokens, in_module=False):
+        if in_module:
+            self.smartreplace_ranges(tokens)
+
         # Don't triplicate
         # If not present, will try to triplicate members!
         return tokens
@@ -572,7 +578,7 @@ class TMR(VerilogElaborator):
         tokens["elems"] = res
         return tokens
 
-    def __triplicate_netdecl(self, tokens):
+    def __triplicate_netdecl(self, tokens, in_module=False):
         logging.debug("[net decl]")
         logging.debug("      left : "+str(tokens.get("identifiers")))
 
@@ -586,6 +592,9 @@ class TMR(VerilogElaborator):
 
         to_tmr = []
         not_to_tmr = []
+
+        if in_module:
+            self.smartreplace_ranges(tokens)
 
         for identifier in tokens.get("identifiers"):
             name = identifier.get("name")[0]
@@ -1214,7 +1223,7 @@ class TMR(VerilogElaborator):
         newModuleItems = ParseResults([], name=tokens[2].getName())
         for moduleItem in wrapper[2]:
             if moduleItem.getName() == "portBody":
-                newModuleItems.append(self.__triplicate(moduleItem))
+                newModuleItems.append(self.__triplicate(moduleItem, in_module=True))
 
         for wire in wrapperWires:
             newModuleItems.append(wire)
@@ -1262,6 +1271,14 @@ class TMR(VerilogElaborator):
         type_ref = new_type.get_type(cache=True)
         type_is_builtin = not new_type.data_type or (type_ref and type_ref.is_builtin())
         voter_size = new_type.voter_size(cache=True)
+
+        if isinstance(voter_size, LinearExpression):
+            voter_size_s = str(voter_size)
+            if voter_size_s.startswith("(") and voter_size_s.endswith(")"):
+                voter_size_s = voter_size_s[1:-1].strip()
+            expr_tokens = self.vp.expr.parseString(voter_size_s, parseAll=True)
+            self.smartreplace(expr_tokens, "A")
+            voter_size = LinearExpression(self.vf.format(expr_tokens))
 
         needs_serialization = isinstance(type_ref, StructureOrUnion) and not getattr(type_ref, "is_packed", True)
 
@@ -1392,7 +1409,7 @@ class TMR(VerilogElaborator):
         logging.debug("- module body "+"- "*43)
 
         moduleBody = tokens[2]
-        moduleBody = self.__triplicate(moduleBody)
+        moduleBody = self.__triplicate(moduleBody, in_module=True)
         tokens[2] = moduleBody
 
         logging.debug("- module header "+"- "*42)
@@ -1402,7 +1419,7 @@ class TMR(VerilogElaborator):
         if "ports" in header:
             ports = header.get("ports")
             for port in ports:
-                newports.append(self.__triplicate(port))
+                newports.append(self.__triplicate(port, in_module=True))
 
         if self.current_namespace.constraints["tmrErrorOut"]:
             groups = set(self.current_namespace.voters.keys()) | set(self.current_namespace.tmrErrNets.keys())
@@ -1549,6 +1566,9 @@ class TMR(VerilogElaborator):
 
         after = str(tokens.get(key).get("identifiers"))
         logging.debug("%s %s -> %s" % (tokens.get("dir"), before, after))
+
+        self.smartreplace_ranges(tokens)
+
         return tokens
 
     def __triplicate_porthdr(self, tokens):
@@ -1656,6 +1676,21 @@ class TMR(VerilogElaborator):
 
             # Not a struct field reference.
             tokens[k][0] = netname + ext
+
+    def smartreplace_ranges(self, tokens):
+        if not isinstance(tokens, ParseResults):
+            return
+
+        # Check for packed_ranges and unpacked_ranges at this level
+        for key in ("packed_ranges", "unpacked_ranges"):
+            if key in tokens:
+                for rng in tokens.get(key, []):
+                    self.smartreplace(rng, "A")
+
+        # Recurse into all ParseResults
+        for t in tokens:
+            if isinstance(t, ParseResults):
+                self.smartreplace_ranges(t)
 
     def appendToBlockName(self, tokens, postfix, done=None):
         # Not a ParseResults, probably text, just ignore
