@@ -406,12 +406,19 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Group( delimitedList( regIdentifier )).setResultsName("identifiers")
         )
 
+        anonymous_structOrUnion = Forward()
+
         custom_typed_declaration = (
             Optional(attributes).setResultsName("attributes")+
             Optional(Group(oneOf("static automatic")).setResultsName("lifetime")) +
             Optional(Group(self.net_types).setResultsName("net_type")) +
-            custom_type.setResultsName("custom_type") +
-            Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
+            (
+                anonymous_structOrUnion.setResultsName("anonymous_structOrUnion") |
+                (
+                    custom_type.setResultsName("custom_type") +
+                    Group(ZeroOrMore(self.range)).setResultsName("packed_ranges")
+                )
+            ) +
             Group( delimitedList( regIdentifier )).setResultsName("identifiers")
         )
 
@@ -652,21 +659,20 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Optional(":" + Group(identifier).setResultsName("endtask_id"))
         ).setResultsName("task")
 
-        def make_struct_or_union_decl(kind):
-            return Group(
-                Keyword("typedef") +
-                Keyword(kind).setResultsName("kind") +
-                Optional(Keyword("packed")).setResultsName("packed") +
-                Suppress("{") +
-                Group(ZeroOrMore(self.standardTypeNetDecl | self.customTypeNetDecl)).setResultsName("fields") +
-                Suppress("}") +
-                Group(identifier).setResultsName("id") +
-                Suppress(self.semi)
-            ).setName(f"{kind}Decl").setResultsName(f"{kind}Decl")
-
-        self.structDecl = make_struct_or_union_decl("struct")
-
-        self.unionDecl = make_struct_or_union_decl("union")
+        anonymous_structOrUnion << Group(
+            ( Keyword("struct") | Keyword("union") ).setResultsName("kind")
+            + Optional(Keyword("packed")).setResultsName("packed")
+            + Suppress("{")
+            + Group(OneOrMore(self.standardTypeNetDecl | self.customTypeNetDecl)).setResultsName("fields")
+            + Suppress("}")
+        ).setResultsName("anonymous_structOrUnion")
+        
+        self.structOrUnionDecl = Group(
+            Keyword("typedef") +
+            anonymous_structOrUnion +
+            Group(identifier).setResultsName("id") +
+            Suppress(self.semi)
+        ).setName("structOrUnionDecl").setResultsName("structOrUnionDecl")
 
         enumElement = Group(
             Group(identifier).setResultsName("name") + Optional(
@@ -963,10 +969,9 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             self.continuousAssign |
             self.genVarDecl |
             package_import |
-            self.structDecl |
+            self.structOrUnionDecl |
             self.enumDecl |
             self.typedefDecl |
-            self.unionDecl |
             self.gateDecl |
             parameterOverride |
             specifyBlock |
@@ -1078,7 +1083,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             udpTableDefn +
             "endprimitive" )
 
-        self.packageItem = self.structDecl | self.enumDecl | self.typedefDecl | self.unionDecl | customParameterDecl | parameterDecl | self.compDirective | timeunitsDecl | package_import
+        self.packageItem = self.structOrUnionDecl | self.enumDecl | self.typedefDecl | customParameterDecl | parameterDecl | self.compDirective | timeunitsDecl | package_import
 
         self.package = Group(
             Keyword("package") + Group(identifier).setResultsName("id@packageName") + self.semi +
@@ -1086,7 +1091,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Keyword("endpackage")
         ).setResultsName("packageDecl")
 
-        self.verilogbnf = (OneOrMore( self.module | self.structDecl | self.enumDecl | self.typedefDecl | self.unionDecl | self.interfaceDecl | self.package | udp | self.compDirective | self.comment) + StringEnd()).setName("top").setResultsName("top")
+        self.verilogbnf = (OneOrMore( self.module | self.structOrUnionDecl | self.enumDecl | self.typedefDecl | self.interfaceDecl | self.package | udp | self.compDirective | self.comment) + StringEnd()).setName("top").setResultsName("top")
 
         self.tmrg_translate     = Regex(r"//\s*tmrg\s+translate\s+off\s*\n(?P<content>[\s\S]*?)//\s*tmrg\s+translate\s+on\s*")
         self.tmrg_copy          = Regex(r"//\s*tmrg\s+copy\s+start\s*\n(?P<content>[\s\S]*?)//\s*tmrg\s+copy\s+stop\s*"      )
