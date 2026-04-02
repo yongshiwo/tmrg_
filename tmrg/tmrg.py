@@ -19,6 +19,7 @@
 
 import traceback
 import os
+import resource
 import filecmp
 import copy
 import time
@@ -48,6 +49,20 @@ def mul(l):
         r *= l
 
     return r
+
+
+def get_rss_mb() -> float:
+    """Return current peak RSS (Resident Set Size) in MB (cross-platform for Linux/macOS)."""
+    rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    if sys.platform != "darwin":
+        rss *= 1024  # Linux reports KB, macOS reports bytes
+    return rss / 1024**2
+
+
+def print_mem(label: str = "") -> None:
+    tag = f" [{label}]" if label else ""
+    logging.info("Memory%s: %.1f MB", tag, get_rss_mb())
+
 
 class CmdConstrainParser:
     def __init__(self):
