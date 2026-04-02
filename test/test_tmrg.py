@@ -647,7 +647,6 @@ class TestTmrgOnSingleSystemVerilogFile():
             "systemverilog/task_automatic.sv",
             "systemverilog/task_endid.sv",
             "systemverilog/priority_case.sv",
-            "systemverilog/union.sv",
             "systemverilog/union_macro.sv",
             "systemverilog/foreach.sv",
             "asicworld/systemverilog/return_value_function.sv",
@@ -749,6 +748,7 @@ class TestTmrgOnSingleSystemverilogFileVsGolden():
             "systemverilog/parameter_package_type.sv",
             "systemverilog/preserve_params_import_order.sv",
             "systemverilog/preserve_params_import_types_order.sv",
+            "systemverilog/structs_unpacked.sv",
             "systemverilog/timeunit.sv",
             "systemverilog/timeunit1.sv",
             "systemverilog/timeunit2.sv",
@@ -756,6 +756,7 @@ class TestTmrgOnSingleSystemverilogFileVsGolden():
             "systemverilog/timeunits_order2.sv",
             "systemverilog/typedef_global.sv",
             "systemverilog/typedef_package.sv",
+            "systemverilog/union.sv",
             "systemverilog/loops.sv",
             "systemverilog/wait.sv",
         ]
