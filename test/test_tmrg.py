@@ -593,6 +593,8 @@ class TestTmrgOnSingleSystemVerilogFile():
             "systemverilog/forloop_generate02.sv",
             "systemverilog/fsm_enums_variable.sv",
             "systemverilog/function_automatic.sv",
+            "systemverilog/function_automatic1.sv",
+            "systemverilog/function_automatic2.sv",
             "systemverilog/function_static.sv",
             "systemverilog/function_endid.sv",
             "systemverilog/rhs_assign.sv",
