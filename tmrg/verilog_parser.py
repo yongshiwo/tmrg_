@@ -652,14 +652,21 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Optional(":" + Group(identifier).setResultsName("endtask_id"))
         ).setResultsName("task")
 
-        self.structDecl = Group(
-                "typedef struct packed" +
+        def make_struct_or_union_decl(kind):
+            return Group(
+                Keyword("typedef") +
+                Keyword(kind).setResultsName("kind") +
+                Optional(Keyword("packed")).setResultsName("packed") +
                 Suppress("{") +
-                Group(ZeroOrMore( self.standardTypeNetDecl | self.customTypeNetDecl)).setResultsName("fields") +
-                Suppress ("}") +
+                Group(ZeroOrMore(self.standardTypeNetDecl | self.customTypeNetDecl)).setResultsName("fields") +
+                Suppress("}") +
                 Group(identifier).setResultsName("id") +
                 Suppress(self.semi)
-        ).setName("structDecl").setResultsName("structDecl")
+            ).setName(f"{kind}Decl").setResultsName(f"{kind}Decl")
+
+        self.structDecl = make_struct_or_union_decl("struct")
+
+        self.unionDecl = make_struct_or_union_decl("union")
 
         enumElement = Group(
             Group(identifier).setResultsName("name") + Optional(
@@ -682,15 +689,6 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                 Group(identifier).setResultsName("id") +
                 Suppress(self.semi)
         ).setName("typedefDecl").setResultsName("typedefDecl")
-
-        self.unionDecl = Group(
-                "typedef union packed" +
-                Suppress("{") +
-                Group(ZeroOrMore( self.standardTypeNetDecl | self.customTypeNetDecl)).setResultsName("fields") +
-                Suppress ("}") +
-                Group(identifier).setResultsName("id") +
-                Suppress(self.semi)
-        ).setName("unionDecl").setResultsName("unionDecl")
 
         self.genVarDecl = Group(
                 Keyword("genvar") +

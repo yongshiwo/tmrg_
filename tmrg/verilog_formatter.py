@@ -856,10 +856,13 @@ class VerilogFormatter:
 
         return oStr
 
-    def _format_structDecl(self, tokens, i=""):
-        oStr = tokens[0] + " { \n"
+    def _format_structOrUnionDecl(self, tokens, i=""):
+        oStr = "typedef " + tokens.get("kind")
+        if "packed" in tokens:
+            oStr += " packed"
+        oStr += " { \n"
 
-        for field in tokens[1]:
+        for field in tokens.get("fields"):
             label = []
             if "net_type" in field:
                 label.append(field.get("net_type")[0])
@@ -890,8 +893,11 @@ class VerilogFormatter:
 
         return oStr
 
+    def _format_structDecl(self, tokens, i=""):
+        return self._format_structOrUnionDecl(tokens, i)
+
     def _format_unionDecl(self, tokens, i=""):
-        return self._format_structDecl(tokens, i)
+        return self._format_structOrUnionDecl(tokens, i)
 
     def _format_integerDeclAssgn(self, tokens, i=""):
         oStr = ""
