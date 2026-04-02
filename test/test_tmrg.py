@@ -599,6 +599,7 @@ class TestTmrgOnSingleSystemVerilogFile():
             "systemverilog/forinalways.sv",
             "systemverilog/forinalwaysff.sv",
             "systemverilog/forinalwayscomb.sv",
+            "systemverilog/generate_if_workaround_issue_168.sv",
             "systemverilog/ifndef.sv",
             "systemverilog/inside.sv",
             "systemverilog/unpacked_array_ranges.sv",
@@ -709,6 +710,7 @@ class TestTmrgOnSingleSystemverilogFileVsGolden():
     @pytest.mark.parametrize(
         'verilog_file', [
             "systemverilog/cadence_coverage_pragma_fsm_enum.sv",
+            "systemverilog/elaboration_system_tasks.sv",
             "systemverilog/tmrerr.sv",
             "systemverilog/tmrerr1.sv",
             "systemverilog/package_import_width.sv",
