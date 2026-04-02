@@ -2444,6 +2444,10 @@ def main():
                 os.rmdir(options.bugReportDir)
             except:
                 pass
+        if options.stats:
+            print("Peak RSS across entire run: %.1f MB"% get_rss_mb())
+            logging.info("Peak RSS across entire run: %.1f MB"% get_rss_mb())
+
     except ErrorMessage as e:
         for line in str(e).split("\n"):
             logging.error(line)
