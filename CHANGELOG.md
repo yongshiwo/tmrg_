@@ -12,7 +12,7 @@ A [template](#[template]) is available at the end with the different sections.
 - test: FSM implementation test using enums, with Voted signal declared as a variable (logic), not a net (wire).
 
 ### Changed
-- **Breaking**: Improved config file discovery: TMRG now tries to locate config files from system, editable, or package locations, supporting [PEP 420-style](https://peps.python.org/pep-0420/) data files and `importlib-resources` for Python >=3.6
+- **Breaking**: Improved config file discovery: TMRG now tries to locate config files from system, editable, or package locations, supporting [PEP 420-style](https://peps.python.org/pep-0420/) data files and `importlib-resources` for Python >=3.6. The old `../common/` layout still works but is deprecated ([MR 288](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/288)).
 - [MR 270](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/270): CI now tests Python 3 across Ubuntu 18.04/20.04/22.04/24.04 and Arch Linux
 - [MR 272](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/272): Update doc Docker image to Ubuntu 24.04 and Python 3
 

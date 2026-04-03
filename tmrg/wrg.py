@@ -29,11 +29,6 @@ class TBG(TMR):
     def __init__(self, options, args):
         TMR.__init__(self, options, args)
 
-    def loadVoterDefinition(self, voterName="majorityVoterTB"):
-        vfile = os.path.join(self.scriptDir,  self.config.get("tmrg", "voter_definition"))
-        logging.info("Taking voter declaration from %s" % vfile)
-        return readFile(vfile).replace("majorityVoter", voterName)
-
     def generate(self):
         logging.debug("")
         oStr = ""

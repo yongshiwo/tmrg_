@@ -26,7 +26,7 @@ import time
 import sys
 from optparse import OptionParser, OptParseError
 from .verilog_elaborator import VerilogElaborator, ErrorMessage
-from .toolset import tmrg_version, epilog, makeSureDirExists, generateFromTemplate, startDocumentation
+from .toolset import tmrg_version, epilog, makeSureDirExists, generateFromTemplate, startDocumentation, findCommonFile
 
 
 class SEE(VerilogElaborator):
@@ -200,7 +200,7 @@ class SEE(VerilogElaborator):
             values['seu_display_net'] = "    case (wireid)\n" + values['seu_display_net'] + "\n    endcase\n"
 
         values['see_full_list'] += "\n"
-        tfile = os.path.join(self.scriptDir,  self.config.get("seeg", "template"))
+        tfile = findCommonFile(self.config.get("seeg", "template"))
         logging.info("Taking template from '%s'" % tfile)
 
         fname = self.options.ofile
