@@ -2445,8 +2445,8 @@ def main():
             except:
                 pass
         if options.stats:
-            print("Peak RSS across entire run: %.1f MB"% get_rss_mb())
-            logging.info("Peak RSS across entire run: %.1f MB"% get_rss_mb())
+            print("Peak memory utilisation (Resident Set Size): %.1f MB"% get_rss_mb())
+            logging.info("Peak memory utilisation (Resident Set Size): %.1f MB"% get_rss_mb())
 
     except ErrorMessage as e:
         for line in str(e).split("\n"):
