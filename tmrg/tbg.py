@@ -18,328 +18,367 @@
 
 import logging
 import os
-import logging
-import sys
 import re
+import sys
 from optparse import OptionParser, OptParseError
+
 from .tmrg import TMR
-from .verilog_elaborator import readFile, ErrorMessage, LinearExpression
-from .toolset import tmrg_version, epilog, startDocumentation
+from .toolset import EPILOG, start_documentation, tmrg_version
+from .verilog_elaborator import ErrorMessage, LinearExpression, read_file
 
 
 class TBG(TMR):
     def __init__(self, options, args):
         TMR.__init__(self, options, args)
 
-    def loadVoterDefinition(self, voterName="majorityVoterTB"):
-        vfile = os.path.join(self.scriptDir,  self.config.get("tmrg", "voter_definition"))
-        logging.info("Taking voter declaration from %s" % vfile)
-        return readFile(vfile).replace("majorityVoter", voterName)
+    def load_voter_definition(self, voter_name="majorityVoterTB"):
+        vfile = os.path.join(self.script_dir, self.config.get("tmrg", "voter_definition"))
+        logging.info("Taking voter declaration from %s", vfile)
+        return read_file(vfile).replace("majorityVoter", voter_name)
 
     def generate(self):
         rename_tb = self.options.tbName != "" and len(self.global_namespace.modules)
 
         logging.debug("")
-        tmrerrors = [] # store for formal analysis
-        oStr = "`timescale 1 ps / 1 ps\n"
+        tmrerrors = []  # store for formal analysis
+        o_str = "`timescale 1 ps / 1 ps\n"
         voterCell = "majorityVoterTB"
-        oStr += self.loadVoterDefinition(voterCell)+"\n"
+        o_str += self.load_voter_definition(voterCell) + "\n"
         for module in self.global_namespace.modules:
             clocks = []
             resets = []
-            if (rename_tb):
-                oStr += "module %s;\n" % self.options.tbName
+            if rename_tb:
+                o_str += f"module {self.options.tbName};\n"
             else:
-                oStr += "module %s_test;\n" % module
+                o_str += f"module {module}_test;\n"
 
-            oStr += "\n// - - - - - - - - - - - - - - Parameters section  - - - - - - - - - - - - - -\n"
+            o_str += "\n// - - - - - - - - - - - - - - Parameters section  - - - - - - - - - - - - - -\n"
 
             parameters = ""
             psep = "\n    "
             for k in self.global_namespace.modules[module].params:
                 param = self.global_namespace.modules[module].params[k]
-                if param.param_type == 'localparam':
+                if param.param_type == "localparam":
                     continue
 
-                oStr += "  " + str(param)
-                parameters += "%s.%s(%s)" % (psep, k, k)
+                o_str += "  " + str(param)
+                parameters += f"{psep}.{k}({k})"
                 psep = ",\n    "
 
             if len(parameters):
-                parameters = "\n`ifndef NETLIST\n  #("+parameters+"\n  )\n`endif\n "
+                parameters = "\n`ifndef NETLIST\n  #(" + parameters + "\n  )\n`endif\n "
 
-            oStr += "\n// - - - - - - - - - - - - - - Input/Output section  - - - - - - - - - - - - -\n"
+            o_str += "\n// - - - - - - - - - - - - - - Input/Output section  - - - - - - - - - - - - -\n"
             # initial declaration
-            for ioName in sorted(self.global_namespace.modules[module].io):
-                io = self.global_namespace.modules[module].io[ioName]
-                packed_ranges_str   = " ".join([str(k) for k in io.packed])
+            for io_name in sorted(self.global_namespace.modules[module].io):
+                io = self.global_namespace.modules[module].io[io_name]
+                packed_ranges_str = " ".join([str(k) for k in io.packed])
                 unpacked_ranges_str = " ".join([str(k) for k in io.unpacked])
 
                 if io.direction == "input":
-                    oStr += "  reg %s %s %s;\n" % (packed_ranges_str, ioName, unpacked_ranges_str)
+                    o_str += f"  reg {packed_ranges_str} {io_name} {unpacked_ranges_str};\n"
 
-                    if ioName.lower().find("clk") >= 0 or ioName.lower().find("clock") >= 0:
-                        clocks.append(ioName)
-                    if ioName.lower().find("rst") >= 0 or ioName.lower().find("reset") >= 0:
-                        resets.append(ioName)
+                    if io_name.lower().find("clk") >= 0 or io_name.lower().find("clock") >= 0:
+                        clocks.append(io_name)
+                    if io_name.lower().find("rst") >= 0 or io_name.lower().find("reset") >= 0:
+                        resets.append(io_name)
 
                 elif io.direction == "output":
-                    oStr += "  wire %s %s %s;\n" % (packed_ranges_str, ioName, unpacked_ranges_str)
+                    o_str += f"  wire {packed_ranges_str} {io_name} {unpacked_ranges_str};\n"
 
                 else:
-                    logging.warning("Unsupported IO type: %s" % io.direction)
+                    logging.warning("Unsupported IO type: %s", io.direction)
 
-            oStr += "\n// - - - - - - - - - - - - - Device Under Test section - - - - - - - - - - - -\n"
-            oStr += "\n`ifdef TMR\n"
+            o_str += "\n// - - - - - - - - - - - - - Device Under Test section - - - - - - - - - - - -\n"
+            o_str += "\n`ifdef TMR\n"
             # initial declaration
-            for ioName in sorted(self.global_namespace.modules[module].io):
-                if not self.global_namespace.modules[module].nets[ioName].triplicate:
+            for io_name in sorted(self.global_namespace.modules[module].io):
+                if not self.global_namespace.modules[module].nets[io_name].triplicate:
                     continue
 
-                io = self.global_namespace.modules[module].io[ioName]
-                packed_ranges_str   = " ".join([str(k) for k in io.packed])
+                io = self.global_namespace.modules[module].io[io_name]
+                packed_ranges_str = " ".join([str(k) for k in io.packed])
                 unpacked_ranges_str = " ".join([str(k) for k in io.unpacked])
 
                 if io.direction == "input":
-                    oStr += "  // fanout for %s\n" % (ioName)
-                    for ext in self.EXT:
-                        oStr += "  wire %s %s%s %s=%s;\n" % (packed_ranges_str, ioName, ext, unpacked_ranges_str, ioName)
+                    o_str += f"  // fanout for {io_name}\n"
+                    for ext in self.ext:
+                        o_str += "  wire %s %s%s %s=%s;\n" % (
+                            packed_ranges_str,
+                            io_name,
+                            ext,
+                            unpacked_ranges_str,
+                            io_name,
+                        )
                 elif io.direction == "output":
-                    oStr += "  // voter for %s\n" % (ioName)
-                    for ext in self.EXT:
-                        oStr += "  wire %s %s%s %s;\n" % (packed_ranges_str, ioName, ext, unpacked_ranges_str)
-                    oStr += "  wire %sTmrError;\n" % (ioName)
-                    tmrerrors.append("%sTmrError" % (ioName))
+                    o_str += f"  // voter for {io_name}\n"
+                    for ext in self.ext:
+                        o_str += f"  wire {packed_ranges_str} {io_name}{ext} {unpacked_ranges_str};\n"
+                    o_str += f"  wire {io_name}TmrError;\n"
+                    tmrerrors.append(f"{io_name}TmrError")
 
                     width = ""
-                    _len = self.global_namespace.modules[module].io[ioName].voter_size()
+                    _len = self.global_namespace.modules[module].io[io_name].voter_size()
 
                     if _len != "1":
-                        width += "#(.WIDTH(%s)) " % _len
+                        width += f"#(.WIDTH({_len})) "
 
                     indent = "  "
                     for i, unpacked_range in enumerate(io.unpacked):
-                        varname = "gen_%s%d" % (ioName, i)
-                        oStr += indent + "genvar %s;\n" % varname
+                        varname = "gen_%s%d" % (io_name, i)
+                        o_str += indent + f"genvar {varname};\n"
 
-                        _start = "((%s>%s) ? %s : %s )" % (unpacked_range.left, unpacked_range.right, unpacked_range.right, unpacked_range.left)
-                        _stop  = "((%s>%s) ? %s : %s )" % (unpacked_range.left, unpacked_range.right, unpacked_range.left, unpacked_range.right)
-                        _for   = "%sfor(%s=%s; %s <= %s; %s=%s+1) begin : %s_fanout\n" % (indent, varname, _start, varname, _stop, varname, varname, varname)
+                        _start = "((%s>%s) ? %s : %s )" % (
+                            unpacked_range.left,
+                            unpacked_range.right,
+                            unpacked_range.right,
+                            unpacked_range.left,
+                        )
+                        _stop = "((%s>%s) ? %s : %s )" % (
+                            unpacked_range.left,
+                            unpacked_range.right,
+                            unpacked_range.left,
+                            unpacked_range.right,
+                        )
+                        _for = "%sfor(%s=%s; %s <= %s; %s=%s+1) begin : %s_fanout\n" % (
+                            indent,
+                            varname,
+                            _start,
+                            varname,
+                            _stop,
+                            varname,
+                            varname,
+                            varname,
+                        )
 
-                        oStr += _for + "\n"
+                        o_str += _for + "\n"
                         indent += "  "
 
                     if len(io.unpacked):
                         for i, unpacked_range in enumerate(io.unpacked):
-                            varname = "gen_%s%d" % (ioName, i)
-                            oStr += indent+"%s %s%s (\n" % (voterCell, width, ioName+"Voter")
-                            oStr += indent+"  .inA(%sA[%s]),\n" % (ioName, varname)
-                            oStr += indent+"  .inB(%sB[%s]),\n" % (ioName, varname)
-                            oStr += indent+"  .inC(%sC[%s]),\n" % (ioName, varname)
-                            oStr += indent+"  .out(%s [%s]),\n" % (ioName, varname)
-                            oStr += indent+"  .tmrErr(%sTmrError)\n" % (ioName)
-                            oStr += indent+");\n"
+                            varname = "gen_%s%d" % (io_name, i)
+                            o_str += indent + f"{voterCell} {width}{io_name + 'Voter'} (\n"
+                            o_str += indent + f"  .inA({io_name}A[{varname}]),\n"
+                            o_str += indent + f"  .inB({io_name}B[{varname}]),\n"
+                            o_str += indent + f"  .inC({io_name}C[{varname}]),\n"
+                            o_str += indent + f"  .out({io_name} [{varname}]),\n"
+                            o_str += indent + f"  .tmrErr({io_name}TmrError)\n"
+                            o_str += indent + ");\n"
                     else:
-                        oStr += indent+"%s %s%s (\n" % (voterCell, width, ioName+"Voter")
-                        oStr += indent+"  .inA(%sA),\n" % (ioName)
-                        oStr += indent+"  .inB(%sB),\n" % (ioName)
-                        oStr += indent+"  .inC(%sC),\n" % (ioName)
-                        oStr += indent+"  .out(%s),\n" % (ioName)
-                        oStr += indent+"  .tmrErr(%sTmrError)\n" % (ioName)
-                        oStr += indent+");\n"
+                        o_str += indent + f"{voterCell} {width}{io_name + 'Voter'} (\n"
+                        o_str += indent + f"  .inA({io_name}A),\n"
+                        o_str += indent + f"  .inB({io_name}B),\n"
+                        o_str += indent + f"  .inC({io_name}C),\n"
+                        o_str += indent + f"  .out({io_name}),\n"
+                        o_str += indent + f"  .tmrErr({io_name}TmrError)\n"
+                        o_str += indent + ");\n"
 
                     for i in range(len(io.unpacked)):
                         indent = indent[:-2]
-                        oStr += "%send\n" % indent
+                        o_str += f"{indent}end\n"
 
                 else:
-                    logging.warning("Unsupported IO type: %s" % io.direction)
+                    logging.warning("Unsupported IO type: %s", io.direction)
 
             # dut tmr instantiation
-            oStr += "  %sTMR%s %s (\n" % (module, parameters, self.options.dutName)
+            o_str += f"  {module}TMR{parameters} {self.options.dutName} (\n"
             sep = "    "
-            for ioName in sorted(self.global_namespace.modules[module].io):
-                if self.global_namespace.modules[module].nets[ioName].triplicate:
-                    for ext in self.EXT:
-                        oStr += "%s.%s%s(%s%s)" % (sep, ioName, ext, ioName, ext)
+            for io_name in sorted(self.global_namespace.modules[module].io):
+                if self.global_namespace.modules[module].nets[io_name].triplicate:
+                    for ext in self.ext:
+                        o_str += f"{sep}.{io_name}{ext}({io_name}{ext})"
                         sep = ",\n    "
                 else:
-                    oStr += "%s.%s(%s)" % (sep, ioName, ioName)
+                    o_str += f"{sep}.{io_name}({io_name})"
                     sep = ",\n    "
-            oStr += "\n  );\n"
-            oStr += "`else\n"
+            o_str += "\n  );\n"
+            o_str += "`else\n"
             # dut instantiation
-            oStr += "  %s%s %s (\n" % (module, parameters, self.options.dutName)
+            o_str += f"  {module}{parameters} {self.options.dutName} (\n"
             sep = "    "
-            for ioName in sorted(self.global_namespace.modules[module].io):
-                oStr += "%s.%s(%s)" % (sep, ioName, ioName)
+            for io_name in sorted(self.global_namespace.modules[module].io):
+                o_str += f"{sep}.{io_name}({io_name})"
                 sep = ",\n    "
-            oStr += "\n  );\n"
-            oStr += "`endif\n"
+            o_str += "\n  );\n"
+            o_str += "`endif\n"
 
-            tmrerr = 'tmr_error'
-            oStr += "\n// - - - - - - - - - - - - Optional formal SEU injection section - - - - - - - - - - - - -\n"
-            oStr += "`ifdef FRMSVA\n"
-            oStr += "`ifdef TMR\n"
-            oStr += "`ifdef NETLIST\n"
+            tmrerr = "tmr_error"
+            o_str += "\n// - - - - - - - - - - - - Optional formal SEU injection section - - - - - - - - - - - - -\n"
+            o_str += "`ifdef FRMSVA\n"
+            o_str += "`ifdef TMR\n"
+            o_str += "`ifdef NETLIST\n"
             for terr in tmrerrors:
-                oStr += "  ASSERT_ERROUT_%s : assert property ( @(posedge Clk) %s == 1'b0);\n" % (terr.upper().replace("TMRERR",""), terr)
-            oStr += "`include \"seu_assert.sv\"\n"
-            oStr += "`endif\n"
-            oStr += "`endif\n"
-            oStr += "`endif\n"
-            oStr += "\n// - - - - - - - - - - - - Timing annotation section - - - - - - - - - - - - -\n"
-            oStr += "`ifdef SDF\n"
-            oStr += "`ifndef FRMSVA\n"
-            oStr += "  initial\n"
-            oStr += "    $sdf_annotate(\"r2g.sdf\", %s, ,\"sdf.log\");\n" % self.options.dutName
-            oStr += "`endif\n"
-            oStr += "`endif\n"
-            oStr += "\n// - - - - - - - - - - - - - - - VCD section - - - - - - - - - - - - - - - - -\n"
-            oStr += "`ifdef VCD\n"
-            oStr += "`ifndef FRMSVA\n"
-            oStr += "  initial begin\n"
-            oStr += "     $dumpfile(\"%s.vcd\");\n" % module
-            oStr += "     $dumpvars(0, %s);\n" % self.options.dutName
-            oStr += "  end\n"
-            oStr += "`endif\n"
-            oStr += "`endif\n"
-            oStr += "\n// - - - - - - - - - - - - Single Event Effect section - - - - - - - - - - - -\n"
-            oStr += "`ifdef SEE\n"
-            oStr += "`ifndef FRMSVA\n"
-            oStr += "  reg     see_enable=0;             // enables SEE generator\n"
-            oStr += "  reg     see_active=0;             // high during any SEE event\n"
-            oStr += "  integer see_next_time=0;          // time until the next SEE event\n"
-            oStr += "  integer see_duration=0;           // duration of the next SEE event\n"
-            oStr += "  integer see_wire_id=0;            // wire to be affected by the next SEE event\n"
-            oStr += "  integer see_max_wire_id=0;        // number of wires in the design which can be affected by SEE event\n"
-            oStr += "  integer see_max_upset_time=1000;  // 1 ns  (change if you are using different timescale)\n"
-            oStr += "  integer see_delay=100_000;        // 100 ns (change if you are using different timescale)\n"
-            oStr += "  integer see_counter=0;            // number of simulated SEE events\n"
-            oStr += "\n"
-            oStr += "  `include \"see.v\"\n"
-            oStr += "\n"
-            oStr += "  // get number of wires which can be affected by SEE\n"
-            oStr += "  initial\n"
-            oStr += "    see_max_net (see_max_wire_id);\n"
-            oStr += "\n"
-            oStr += "\n"
-            oStr += "  always\n"
-            oStr += "    begin\n"
-            oStr += "      if (see_enable)\n"
-            oStr += "        begin\n"
-            oStr += "          // randomize time, duration, and wire of the next SEE\n"
-            oStr += "          see_next_time = #(see_delay/2) {$urandom()} % see_delay;\n"
-            oStr += "          see_duration = {$urandom()} % (see_max_upset_time-1) + 1;  // SEE time is from 1 - see_max_upset_time ns\n"
-            oStr += "          see_wire_id   = {$urandom()} % see_max_wire_id;\n"
-            oStr += "\n"
-            oStr += "          // wait for SEE\n"
-            oStr += "          #(see_next_time);\n"
-            oStr += "\n"
-            oStr += "          // SEE happens here! Toggle the selected wire.\n"
-            oStr += "          see_counter=see_counter+1;\n"
-            oStr += "          see_active=1;\n"
-            oStr += "          see_force_net(see_wire_id);\n"
-            oStr += "          see_display_net(see_wire_id); // probably you want to comment this line ?\n"
-            oStr += "          #(see_duration);\n"
-            oStr += "          see_release_net(see_wire_id);\n"
-            oStr += "          see_active=0;\n"
-            oStr += "        end\n"
-            oStr += "      else\n"
-            oStr += "        #10;\n"
-            oStr += "    end\n"
-            oStr += "\n"
-            oStr += "`endif\n"
-            oStr += "`endif\n"
+                o_str += "  ASSERT_ERROUT_%s : assert property ( @(posedge Clk) %s == 1'b0);\n" % (
+                    terr.upper().replace("TMRERR", ""),
+                    terr,
+                )
+            o_str += '`include "seu_assert.sv"\n'
+            o_str += "`endif\n"
+            o_str += "`endif\n"
+            o_str += "`endif\n"
+            o_str += "\n// - - - - - - - - - - - - Timing annotation section - - - - - - - - - - - - -\n"
+            o_str += "`ifdef SDF\n"
+            o_str += "`ifndef FRMSVA\n"
+            o_str += "  initial\n"
+            o_str += f'    $sdf_annotate("r2g.sdf", {self.options.dutName}, ,"sdf.log");\n'
+            o_str += "`endif\n"
+            o_str += "`endif\n"
+            o_str += "\n// - - - - - - - - - - - - - - - VCD section - - - - - - - - - - - - - - - - -\n"
+            o_str += "`ifdef VCD\n"
+            o_str += "`ifndef FRMSVA\n"
+            o_str += "  initial begin\n"
+            o_str += f'     $dumpfile("{module}.vcd");\n'
+            o_str += f"     $dumpvars(0, {self.options.dutName});\n"
+            o_str += "  end\n"
+            o_str += "`endif\n"
+            o_str += "`endif\n"
+            o_str += "\n// - - - - - - - - - - - - Single Event Effect section - - - - - - - - - - - -\n"
+            o_str += "`ifdef SEE\n"
+            o_str += "`ifndef FRMSVA\n"
+            o_str += "  reg     see_enable=0;             // enables SEE generator\n"
+            o_str += "  reg     see_active=0;             // high during any SEE event\n"
+            o_str += "  integer see_next_time=0;          // time until the next SEE event\n"
+            o_str += "  integer see_duration=0;           // duration of the next SEE event\n"
+            o_str += "  integer see_wire_id=0;            // wire to be affected by the next SEE event\n"
+            o_str += "  integer see_max_wire_id=0;        // number of wires in the design which can be affected by SEE event\n"
+            o_str += "  integer see_max_upset_time=1000;  // 1 ns  (change if you are using different timescale)\n"
+            o_str += "  integer see_delay=100_000;        // 100 ns (change if you are using different timescale)\n"
+            o_str += "  integer see_counter=0;            // number of simulated SEE events\n"
+            o_str += "\n"
+            o_str += '  `include "see.v"\n'
+            o_str += "\n"
+            o_str += "  // get number of wires which can be affected by SEE\n"
+            o_str += "  initial\n"
+            o_str += "    see_max_net (see_max_wire_id);\n"
+            o_str += "\n"
+            o_str += "\n"
+            o_str += "  always\n"
+            o_str += "    begin\n"
+            o_str += "      if (see_enable)\n"
+            o_str += "        begin\n"
+            o_str += "          // randomize time, duration, and wire of the next SEE\n"
+            o_str += "          see_next_time = #(see_delay/2) {$urandom()} % see_delay;\n"
+            o_str += "          see_duration = {$urandom()} % (see_max_upset_time-1) + 1;  // SEE time is from 1 - see_max_upset_time ns\n"
+            o_str += "          see_wire_id   = {$urandom()} % see_max_wire_id;\n"
+            o_str += "\n"
+            o_str += "          // wait for SEE\n"
+            o_str += "          #(see_next_time);\n"
+            o_str += "\n"
+            o_str += "          // SEE happens here! Toggle the selected wire.\n"
+            o_str += "          see_counter=see_counter+1;\n"
+            o_str += "          see_active=1;\n"
+            o_str += "          see_force_net(see_wire_id);\n"
+            o_str += "          see_display_net(see_wire_id); // probably you want to comment this line ?\n"
+            o_str += "          #(see_duration);\n"
+            o_str += "          see_release_net(see_wire_id);\n"
+            o_str += "          see_active=0;\n"
+            o_str += "        end\n"
+            o_str += "      else\n"
+            o_str += "        #10;\n"
+            o_str += "    end\n"
+            o_str += "\n"
+            o_str += "`endif\n"
+            o_str += "`endif\n"
 
             # initial
-            oStr += "\n// - - - - - - - - - - - - - Actual testbench section  - - - - - - - - - - - -\n"
-            oStr += "`ifndef FRMSVA\n"
-            oStr += "  initial\n"
-            oStr += "    begin\n"
+            o_str += "\n// - - - - - - - - - - - - - Actual testbench section  - - - - - - - - - - - -\n"
+            o_str += "`ifndef FRMSVA\n"
+            o_str += "  initial\n"
+            o_str += "    begin\n"
             resetsRelease = ""
-            for ioName in sorted(self.global_namespace.modules[module].io):
-                io = self.global_namespace.modules[module].io[ioName]
+            for io_name in sorted(self.global_namespace.modules[module].io):
+                io = self.global_namespace.modules[module].io[io_name]
                 if io.direction == "input":
-                    if ioName in resets:
-                        if ioName.find("n") >= 0 or ioName.find("b") >= 0:
-                            oStr += "      %s=0;\n" % (ioName)
-                            resetsRelease = "      %s=1;\n" % (ioName)
+                    if io_name in resets:
+                        if io_name.find("n") >= 0 or io_name.find("b") >= 0:
+                            o_str += f"      {io_name}=0;\n"
+                            resetsRelease = f"      {io_name}=1;\n"
                         else:
-                            oStr += "      %s=1;\n" % (ioName)
-                            resetsRelease = "      %s=0;\n" % (ioName)
+                            o_str += f"      {io_name}=1;\n"
+                            resetsRelease = f"      {io_name}=0;\n"
                     else:
                         if not io.unpacked:
-                            oStr += "      %s=0;\n" % (ioName)
+                            o_str += f"      {io_name}=0;\n"
             if len(resetsRelease):
-                oStr += "      #10_000\n"+resetsRelease
-            oStr += "`ifdef SEE\n"
-            oStr += "      // enable SEE after 1ms\n"
-            oStr += "      #1000_000 see_enable=1;\n"
-            oStr += "      $display(\"Enabling SEE generation\");\n"
-            oStr += "`endif\n"
-            oStr += "      // finish simulation after 1ms\n"
-            oStr += "      #1000_000 $finish;\n"
-            oStr += "    end\n"
+                o_str += "      #10_000\n" + resetsRelease
+            o_str += "`ifdef SEE\n"
+            o_str += "      // enable SEE after 1ms\n"
+            o_str += "      #1000_000 see_enable=1;\n"
+            o_str += '      $display("Enabling SEE generation");\n'
+            o_str += "`endif\n"
+            o_str += "      // finish simulation after 1ms\n"
+            o_str += "      #1000_000 $finish;\n"
+            o_str += "    end\n"
 
-            oStr += "\n"
+            o_str += "\n"
             for clock in clocks:
-                def guessClkFreq(clkName):
-                    try:
-                        return int(1e6/float(re.search(r'\d+', clock).group()))
-                    except:
-                        return 1e5
-                param_name = "".join(x.capitalize() for x in clock.split("_")) + "Period"
-                oStr += "  localparam %s = %d;\n" % (param_name, guessClkFreq(clock))
-                oStr += "  initial\n"
-                oStr += "    begin\n"
-                oStr += "      #1000;\n"
-                oStr += "      forever\n"
-                oStr += "        begin\n"
-                oStr += "          %s = !%s;\n" % (clock, clock)
-                oStr += "          #(%s/2);\n" % (param_name)
-                oStr += "        end\n"
-                oStr += "    end\n"
 
-            oStr += "`endif\n"
-            oStr += "endmodule\n"
+                def guess_clk_freq(clkName):
+                    try:
+                        return int(1e6 / float(re.search(r"\d+", clock).group()))
+                    except (AttributeError, ValueError, ZeroDivisionError):
+                        return 1e5
+
+                param_name = "".join(x.capitalize() for x in clock.split("_")) + "Period"
+                o_str += "  localparam %s = %d;\n" % (param_name, guess_clk_freq(clock))
+                o_str += "  initial\n"
+                o_str += "    begin\n"
+                o_str += "      #1000;\n"
+                o_str += "      forever\n"
+                o_str += "        begin\n"
+                o_str += f"          {clock} = !{clock};\n"
+                o_str += f"          #({param_name}/2);\n"
+                o_str += "        end\n"
+                o_str += "    end\n"
+
+            o_str += "`endif\n"
+            o_str += "endmodule\n"
         if self.options.outputFname != "":
-            logging.info("Writing testbench to %s" % self.options.outputFname)
+            logging.info("Writing testbench to %s", self.options.outputFname)
             f = open(self.options.outputFname, "w")
-            f.write(oStr)
+            f.write(o_str)
             f.close()
         else:
-            print(oStr)
+            print(o_str)
 
 
 def main():
     OptionParser.format_epilog = lambda self, formatter: self.epilog
-    parser = OptionParser(version="TBG %s" % tmrg_version(), usage="%prog [options] fileName", epilog=epilog)
-    parser.add_option("-v", "--verbose",       dest="verbose",   action="count",
-                      default=0, help="More verbose output (use: -v, -vv, -vvv..)")
-    parser.add_option("",   "--doc",           dest="doc",       action="store_true",
-                      default=False, help="Open documentation in web browser")
-    parser.add_option("-l", "--lib",           dest="libs",      action="append",   default=[], help="Library")
-    parser.add_option("-c",  "--config",           dest="config",
-                      action="append",   default=[], help="Load config file")
-    parser.add_option("-w",  "--constrain",        dest="constrain",
-                      action="append",   default=[], help="Load config file")
-    parser.add_option("-o",  "--output-file",      dest="outputFname",    default="", help="Output file name")
-    parser.add_option("",  "--generate-report",    dest="generateBugReport",
-                      action="store_true",   default=False, help="Generate bug report")
+    parser = OptionParser(version=f"TBG {tmrg_version()}", usage="%prog [options] fileName", epilog=EPILOG)
+    parser.add_option(
+        "-v", "--verbose", dest="verbose", action="count", default=0, help="More verbose output (use: -v, -vv, -vvv..)"
+    )
+    parser.add_option(
+        "", "--doc", dest="doc", action="store_true", default=False, help="Open documentation in web browser"
+    )
+    parser.add_option("-l", "--lib", dest="libs", action="append", default=[], help="Library")
+    parser.add_option("-c", "--config", dest="config", action="append", default=[], help="Load config file")
+    parser.add_option("-w", "--constrain", dest="constrain", action="append", default=[], help="Load config file")
+    parser.add_option("-o", "--output-file", dest="outputFname", default="", help="Output file name")
+    parser.add_option(
+        "",
+        "--generate-report",
+        dest="generateBugReport",
+        action="store_true",
+        default=False,
+        help="Generate bug report",
+    )
     parser.add_option("", "--stats", dest="stats", action="store_true", help="Print statistics")
-    parser.add_option("", "--include", dest="include", action="store_true", default="false",
-                      help="Include include files")
-    parser.add_option("",   "--inc-dir",           dest="inc_dir",
-                      action="append", default=[], help="Include directories")
-    parser.add_option("",   "--top-module",        dest="top_module",
-                      action="store", default="",  help="Specify top module name")
-    parser.add_option("",   "--tb-name",           dest="tbName", default="",
-                      help="Testbench name. If not provided the the name will be <module>_test")
-    parser.add_option("",   "--dut-name",          dest="dutName", default="dut", help="DUT name in the testbench")
+    parser.add_option(
+        "", "--include", dest="include", action="store_true", default="false", help="Include include files"
+    )
+    parser.add_option("", "--inc-dir", dest="inc_dir", action="append", default=[], help="Include directories")
+    parser.add_option("", "--top-module", dest="top_module", action="store", default="", help="Specify top module name")
+    parser.add_option(
+        "",
+        "--tb-name",
+        dest="tbName",
+        default="",
+        help="Testbench name. If not provided the the name will be <module>_test",
+    )
+    parser.add_option("", "--dut-name", dest="dutName", default="dut", help="DUT name in the testbench")
 
-
-    logFormatter = logging.Formatter('[%(levelname)-7s] %(message)s')
+    logFormatter = logging.Formatter("[%(levelname)-7s] %(message)s")
     rootLogger = logging.getLogger()
     rootLogger.setLevel(logging.WARNING)
     consoleHandler = logging.StreamHandler()
@@ -347,7 +386,7 @@ def main():
     rootLogger.addHandler(consoleHandler)
     exit_code = 0
     try:
-        (options, args) = parser.parse_args()
+        options, args = parser.parse_args()
 
         if options.verbose == 0:
             logging.getLogger().setLevel(logging.WARNING)
@@ -357,7 +396,7 @@ def main():
             logging.getLogger().setLevel(logging.DEBUG)
 
         if options.doc:
-            startDocumentation()
+            start_documentation()
             return
 
         if len(args) != 1:
@@ -365,7 +404,7 @@ def main():
 
         tbg = TBG(options, args)
         tbg.parse()
-        tbg.elaborate(allowMissingModules=True)
+        tbg.elaborate(allow_missing_modules=True)
         tbg.generate()
     except ErrorMessage as er:
         logging.error(er)
@@ -375,6 +414,7 @@ def main():
         exit_code = 2
     rootLogger.handlers = []
     sys.exit(exit_code)
+
 
 if __name__ == "__main__":
     main()

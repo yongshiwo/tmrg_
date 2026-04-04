@@ -19,7 +19,7 @@
 import setuptools
 
 setuptools.setup(
-    name='tmrg',
+    name="tmrg",
     version="1.1.0",
     python_requires='>=3.6',
     description='TMRG Triple Modular Redundancy Generator',
@@ -30,23 +30,29 @@ setuptools.setup(
         'importlib-resources >= 5.0; python_version < "3.12" and python_version >= "3.6"',
     ],
     extras_require={
-        'dev': ['pytest',
-                'pytest-cov',
-                'pylint',
-                'psutil',
-                'pygments',
-                'jinja2',
-                'pytablewriter',
-               ],
-        'speed': ['cpyparsing']
+        "dev": [
+            "pytest",
+            "pytest-cov",
+            "pylint",
+            "psutil",
+            "pygments",
+            "jinja2",
+            "pytablewriter",
+            "black",
+            "isort",
+            "flynt",
+        ],
+        "speed": ["cpyparsing"],
     },
     entry_points={
-        'console_scripts': ['tmrg = tmrg.tmrg:main',
-                            'seeg = tmrg.seeg:main',
-                            'tbg = tmrg.tbg:main',
-                            'plag = tmrg.plag:main',
-                            'wrg = tmrg.wrg:main',
-                            'gen_tmrg_libs = tmrg.gen_tmrg_libs:main']
+        "console_scripts": [
+            "tmrg = tmrg.tmrg:main",
+            "seeg = tmrg.seeg:main",
+            "tbg = tmrg.tbg:main",
+            "plag = tmrg.plag:main",
+            "wrg = tmrg.wrg:main",
+            "gen_tmrg_libs = tmrg.gen_tmrg_libs:main",
+        ]
     },
     package_data={
         "tmrg.etc": ['*.cfg'],

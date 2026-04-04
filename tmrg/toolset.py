@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 
-import webbrowser
-from string import Template
+import logging
 import os
 import subprocess
-import logging
+import webbrowser
+from string import Template
 
-epilog = """
+EPILOG = """
 TMRG toolset:
   tmrg - Triple Modular Redundancy Generator
          (triplicates verilog netlist)
@@ -19,29 +19,27 @@ TMRG toolset:
 """
 
 
-def generateFromTemplate(outFname, templateFname, values):
-    f = open(templateFname, "r")
-    temp = f.read()
-    f.close()
+def generate_from_template(out_fname, template_fname, values):
+    with open(template_fname, "r", encoding="utf-8") as f:
+        temp = f.read()
 
-    f = open(outFname, "w")
-    f.write(Template(temp).substitute(values))
-    f.close()
+    with open(out_fname, "w", encoding="utf-8") as f:
+        f.write(Template(temp).substitute(values))
 
 
-def startDocumentation():
-    scriptDir = os.path.abspath(os.path.dirname(__file__))
-    docDir = os.path.join(scriptDir, '../doc/build/html')
-    docInx = os.path.abspath(docDir+"/index.html")
-    webbrowser.open_new(docInx)
+def start_documentation():
+    script_dir = os.path.abspath(os.path.dirname(__file__))
+    doc_dir = os.path.join(script_dir, "../doc/build/html")
+    doc_inx = os.path.abspath(doc_dir + "/index.html")
+    webbrowser.open_new(doc_inx)
 
 
-def runCommand(cmd, cwd=None):
+def run_command(cmd, cwd=None):
     try:
         p = subprocess.Popen(cmd.split(), stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=cwd)
         out, err = p.communicate()
     except OSError as exception:
-        logging.info("Error running command '%s'" % cmd)
+        logging.info("Error running command '%s'", cmd)
         logging.info(str(exception))
         out, err = "", str(exception)
     return out, err
@@ -50,7 +48,7 @@ def runCommand(cmd, cwd=None):
 def tmrg_version():
     if tmrg_version.str == "":
         d = os.path.dirname(__file__)
-        tmrg_version.str, errors = runCommand('git rev-parse HEAD', cwd=d)
+        tmrg_version.str, _errors = run_command("git rev-parse HEAD", cwd=d)
         tmrg_version.str = tmrg_version.str.rstrip().decode("utf-8")
     return tmrg_version.str
 
@@ -63,10 +61,10 @@ def version():
     return verstr
 
 
-def makeSureDirExists(path):
+def make_sure_dir_exists(path):
     try:
         os.makedirs(path)
-    except FileExistsError as exception:
+    except FileExistsError:
         pass
 
 def findConfigFile(cnfgName):

@@ -1,11 +1,14 @@
 import os
-import pytest
 import subprocess
+
+import pytest
+
 
 @pytest.fixture(autouse=True)
 def tmp_run_dir(monkeypatch, tmp_path):
     """Fixture running each test in an isolated, temporary directory"""
     monkeypatch.chdir(tmp_path)
+
 
 class CliExecutor:
     def __init__(self, monkeypatch, tool_name, main_function):
@@ -20,7 +23,8 @@ class CliExecutor:
             self.main_function()
         return retval.value.code
 
-def syntax_check(file_name, cmds=["iverilog","verible-verilog-syntax"],common=False):
+
+def syntax_check(file_name, cmds=["iverilog", "verible-verilog-syntax"], common=False):
     """Checks the syntax with the cmds.
     By default the tools used are iverilog and verible.
     The tool should return 0 in case of success.
@@ -31,50 +35,58 @@ def syntax_check(file_name, cmds=["iverilog","verible-verilog-syntax"],common=Fa
 
     The method does assert if all the provided tools fail.
     """
-    success = [False]*len(cmds)     # Init to failure
+    success = [False] * len(cmds)  # Init to failure
     errors = []
-    for i,cmd in enumerate(cmds):
-        if '%s' not in cmd.split(): # Add filename placeholder if not present
+    for i, cmd in enumerate(cmds):
+        if "%s" not in cmd.split():  # Add filename placeholder if not present
             cmd += " %s"
         if common:
             for cmn in ['../tmrg/common/fanout.v','../tmrg/common/voter.v']:
                 cmd += " %s" % file_in_test_dir(cmn)
-        p = subprocess.Popen((cmd % file_name).split() , stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        p = subprocess.Popen((cmd % file_name).split(), stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         stdout, stderr = p.communicate()
-        stdout = stdout.decode('utf8')
+        stdout = stdout.decode("utf8")
         success[i] = (not int(p.returncode)) and (not stdout)
-        errors.append("Syntax check failed for file: %s:\n" % file_name + "".join("    "+line for line in stdout.splitlines(True)))
+        errors.append(
+            f"Syntax check failed for file: {file_name}:\n" + "".join("    " + line for line in stdout.splitlines(True))
+        )
     assert True in success, "\n\n".join(errors)
 
-def equal_check(file_a,file_b,format_before=True):
+
+def equal_check(file_a, file_b, format_before=True):
     """Runs a diff between the two files a and b"""
     if format_before:
         format_file(file_a)
         format_file(file_b)
-    cmd = "diff -b -B %s %s" % (file_a, file_b)
+    cmd = f"diff -b -B {file_a} {file_b}"
     p = subprocess.Popen(cmd.split(), stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     stdout, stderr = p.communicate()
-    stdout = stdout.decode('utf8')
+    stdout = stdout.decode("utf8")
     success = (not int(p.returncode)) and (not stdout)
     errors = []
-    errors.append("Diff check failed for files: %s %s:\n" % (file_a,file_b) + "".join("    "+line for line in stdout.splitlines(True)))
+    errors.append(
+        f"Diff check failed for files: {file_a} {file_b}:\n"
+        + "".join("    " + line for line in stdout.splitlines(True))
+    )
     assert success, "\n\n".join(errors)
+
 
 def format_file(file_name):
     """Formats the files using verible formatter"""
-    cmd = "verible-verilog-format --inplace %s" % file_name
+    cmd = f"verible-verilog-format --inplace {file_name}"
     p = subprocess.Popen(cmd.split(), stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     stdout, stderr = p.communicate()
-    stdout = stdout.decode('utf8')
+    stdout = stdout.decode("utf8")
     success = (not int(p.returncode)) and (not stdout)
     errors = []
-    errors.append("Failed formatting: %s:\n" % file_name + "".join("    "+line for line in stdout.splitlines(True)))
+    errors.append(f"Failed formatting: {file_name}:\n" + "".join("    " + line for line in stdout.splitlines(True)))
     assert success, "\n\n".join(errors)
 
 
 #
 # Helper functions
 #
+
 
 def assert_output_streams(
     capture,
@@ -83,25 +95,27 @@ def assert_output_streams(
     expect_in_stdout=[],
     expect_in_stderr=[],
     forbid_in_stdout=[],
-    forbid_in_stderr=[]):
+    forbid_in_stderr=[],
+):
 
     out, err = capture.readouterr()
 
-    assert bool(out) ^ expect_stdout_empty, "stderr_lenght:%d stdout_lenght:%d" % (len(err), len(out))
+    assert bool(out) ^ expect_stdout_empty, f"stderr_lenght:{len(err)} stdout_lenght:{len(out)}"
 
-    assert bool(err) ^ expect_stderr_empty, "stderr_lenght:%d stdout_lenght:%d" % (len(err), len(out)) + err
+    assert bool(err) ^ expect_stderr_empty, f"stderr_lenght:{len(err)} stdout_lenght:{len(out)}" + err
 
     for string in expect_in_stdout:
-        assert string in out, "%s not in stdout" % (string)
+        assert string in out, f"{string} not in stdout"
 
     for string in expect_in_stderr:
-        assert string in err, "%s not in stderr" % (string)
+        assert string in err, f"{string} not in stderr"
 
     for string in forbid_in_stdout:
-        assert string not in out, "%s in stdout" % (string)
+        assert string not in out, f"{string} in stdout"
 
     for string in forbid_in_stderr:
-        assert string not in err, "%s not in stderr" % (string)
+        assert string not in err, f"{string} not in stderr"
+
 
 def file_in_test_dir(file_name):
     return os.path.join(os.path.dirname(__file__), file_name)

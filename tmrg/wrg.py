@@ -20,174 +20,180 @@ import logging
 import os
 import sys
 from optparse import OptionParser, OptParseError
+
 from .tmrg import TMR
-from .verilog_elaborator import readFile, ErrorMessage
-from .toolset import tmrg_version, epilog, startDocumentation
+from .toolset import EPILOG, start_documentation, tmrg_version
+from .verilog_elaborator import ErrorMessage, read_file
 
 
 class TBG(TMR):
     def __init__(self, options, args):
         TMR.__init__(self, options, args)
 
-    def loadVoterDefinition(self, voterName="majorityVoterTB"):
-        vfile = os.path.join(self.scriptDir,  self.config.get("tmrg", "voter_definition"))
-        logging.info("Taking voter declaration from %s" % vfile)
-        return readFile(vfile).replace("majorityVoter", voterName)
+    def load_voter_definition(self, voter_name="majorityVoterTB"):
+        vfile = os.path.join(self.script_dir, self.config.get("tmrg", "voter_definition"))
+        logging.info("Taking voter declaration from %s", vfile)
+        return read_file(vfile).replace("majorityVoter", voter_name)
 
     def generate(self):
         logging.debug("")
-        oStr = ""
+        o_str = ""
         for module in self.global_namespace.modules:
-            voterName = module+"Voter"
-            oStr += "`ifdef TMR\n"+self.loadVoterDefinition(voterName=voterName)+"`endif\n\n"
-            oStr += "module %sWrapper;\n" % module
+            voter_name = module + "Voter"
+            o_str += "`ifdef TMR\n" + self.load_voter_definition(voter_name=voter_name) + "`endif\n\n"
+            o_str += f"module {module}Wrapper;\n"
 
-            oStr += "\n// - - - - - - - - - - - - - - Parameters section  - - - - - - - - - - - - - -\n"
+            o_str += "\n// - - - - - - - - - - - - - - Parameters section  - - - - - - - - - - - - - -\n"
 
             parameters = ""
             psep = "\n    "
             for k in self.global_namespace.modules[module].params:
                 param = self.global_namespace.modules[module].params[k]
-                if param.param_type == 'localparam':
+                if param.param_type == "localparam":
                     continue
-                
-                oStr += "  " + str(param)
-                parameters += "%s.%s(%s)" % (psep, k, k)
+
+                o_str += "  " + str(param)
+                parameters += f"{psep}.{k}({k})"
                 psep = ",\n    "
 
             if len(parameters):
-                parameters = "\n`ifndef NETLIST\n  #("+parameters+"\n  )\n`endif\n "
+                parameters = "\n`ifndef NETLIST\n  #(" + parameters + "\n  )\n`endif\n "
 
-            oStr += "\n// - - - - - - - - - - - - - - Input/Output section  - - - - - - - - - - - - -\n"
+            o_str += "\n// - - - - - - - - - - - - - - Input/Output section  - - - - - - - - - - - - -\n"
 
-            for ioName in sorted(self.global_namespace.modules[module].io):
-                io = self.global_namespace.modules[module].io[ioName]
+            for io_name in sorted(self.global_namespace.modules[module].io):
+                io = self.global_namespace.modules[module].io[io_name]
                 if io.direction == "input":
-                    oStr += "  input %s %s;\n" % ("".join(str(i) for i in io.packed), ioName)
+                    o_str += f"  input {''.join((str(i) for i in io.packed))} {io_name};\n"
                 elif io.direction == "output":
-                    oStr += "  output %s %s;\n" % ("".join(str(i) for i in io.packed), ioName)
+                    o_str += f"  output {''.join((str(i) for i in io.packed))} {io_name};\n"
                 else:
-                    logging.warning("Unsupported IO type: %s" % io.direction)
+                    logging.warning("Unsupported IO type: %s", io.direction)
 
-            oStr += "\n// - - - - - - - - - - - - - Device Under Test section - - - - - - - - - - - -\n"
-            oStr += "\n`ifdef TMR\n"
+            o_str += "\n// - - - - - - - - - - - - - Device Under Test section - - - - - - - - - - - -\n"
+            o_str += "\n`ifdef TMR\n"
 
-            for ioName in sorted(self.global_namespace.modules[module].io):
-                if self.global_namespace.modules[module].nets[ioName].triplicate:
-                    io = self.global_namespace.modules[module].io[ioName]
+            for io_name in sorted(self.global_namespace.modules[module].io):
+                if self.global_namespace.modules[module].nets[io_name].triplicate:
+                    io = self.global_namespace.modules[module].io[io_name]
                     if io.direction == "input":
-                        oStr += "  // fanout for %s\n" % (ioName)
-                        for ext in self.EXT:
-                            oStr += "  wire %s %s%s=%s;\n" % ("".join(str(i) for i in io.packed), ioName, ext, ioName)
+                        o_str += f"  // fanout for {io_name}\n"
+                        for ext in self.ext:
+                            o_str += f"  wire {''.join((str(i) for i in io.packed))} {io_name}{ext}={io_name};\n"
                     elif io.direction == "output":
-                        oStr += "  // voter for %s\n" % (ioName)
-                        for ext in self.EXT:
-                            oStr += "  wire %s %s%s;\n" % ("".join(str(i) for i in io.packed), ioName, ext)
-                        oStr += "  wire %sTmrError;\n" % (ioName)
+                        o_str += f"  // voter for {io_name}\n"
+                        for ext in self.ext:
+                            o_str += f"  wire {''.join((str(i) for i in io.packed))} {io_name}{ext};\n"
+                        o_str += f"  wire {io_name}TmrError;\n"
 
-                        _len = self.global_namespace.modules[module].io[ioName].voter_size()
+                        _len = self.global_namespace.modules[module].io[io_name].voter_size()
                         width = ""
                         if _len != "1":
-                            width += "#(.WIDTH(%s)) " % _len
+                            width += f"#(.WIDTH({_len})) "
 
-                        oStr += "  %s %s%s (\n" % (voterName, width, ioName+"Voter")
-                        oStr += "    .inA(%sA),\n" % (ioName)
-                        oStr += "    .inB(%sB),\n" % (ioName)
-                        oStr += "    .inC(%sC),\n" % (ioName)
-                        oStr += "    .out(%s),\n" % (ioName)
-                        oStr += "    .tmrErr(%sTmrError)\n" % (ioName)
-                        oStr += "  );\n"
+                        o_str += f"  {voter_name} {width}{io_name + 'Voter'} (\n"
+                        o_str += f"    .inA({io_name}A),\n"
+                        o_str += f"    .inB({io_name}B),\n"
+                        o_str += f"    .inC({io_name}C),\n"
+                        o_str += f"    .out({io_name}),\n"
+                        o_str += f"    .tmrErr({io_name}TmrError)\n"
+                        o_str += "  );\n"
 
                     else:
-                        logging.warning("Unsupported IO type: %s" % io.direction)
+                        logging.warning("Unsupported IO type: %s", io.direction)
 
             # dut tmr instantiation
-            oStr += "  %sTMR%s dut (\n" % (module, parameters)
+            o_str += f"  {module}TMR{parameters} dut (\n"
             sep = "    "
-            for ioName in sorted(self.global_namespace.modules[module].io):
-                if self.global_namespace.modules[module].nets[ioName].triplicate:
-                    for ext in self.EXT:
-                        oStr += "%s.%s%s(%s%s)" % (sep, ioName, ext, ioName, ext)
+            for io_name in sorted(self.global_namespace.modules[module].io):
+                if self.global_namespace.modules[module].nets[io_name].triplicate:
+                    for ext in self.ext:
+                        o_str += f"{sep}.{io_name}{ext}({io_name}{ext})"
                         sep = ",\n    "
                 else:
-                    oStr += "%s.%s(%s)" % (sep, ioName, ioName)
+                    o_str += f"{sep}.{io_name}({io_name})"
                     sep = ",\n    "
-            oStr += "\n  );\n"
-            oStr += "`else\n"
+            o_str += "\n  );\n"
+            o_str += "`else\n"
 
             # dut instantiation
-            oStr += "  %s%s dut (\n" % (module, parameters)
+            o_str += f"  {module}{parameters} dut (\n"
             sep = "    "
 
-            for ioName in sorted(self.global_namespace.modules[module].io):
-                oStr += "%s.%s(%s)" % (sep, ioName, ioName)
+            for io_name in sorted(self.global_namespace.modules[module].io):
+                o_str += f"{sep}.{io_name}({io_name})"
                 sep = ",\n    "
-            oStr += "\n  );\n"
-            oStr += "`endif\n"
+            o_str += "\n  );\n"
+            o_str += "`endif\n"
 
-            oStr += "\n// - - - - - - - - - - - - Timing annotation section - - - - - - - - - - - - -\n"
-            oStr += """`ifdef NETLIST
+            o_str += "\n// - - - - - - - - - - - - Timing annotation section - - - - - - - - - - - - -\n"
+            o_str += f"""`ifdef NETLIST
   initial
 `ifdef TMR
-    $sdf_annotate("%sTMR.sdf", dut, ,"sdf.log");
+    $sdf_annotate("{module}TMR.sdf", dut, ,"sdf.log");
 `else
-    $sdf_annotate("%s.sdf", dut, ,"sdf.log");
+    $sdf_annotate("{module}.sdf", dut, ,"sdf.log");
 `endif
 `endif
-""" % (module, module)
+"""
 
-            oStr += "\n// - - - - - - - - - - - - - - - VCD section - - - - - - - - - - - - - - - - -\n"
-            oStr += """
+            o_str += "\n// - - - - - - - - - - - - - - - VCD section - - - - - - - - - - - - - - - - -\n"
+            o_str += f"""
 `ifdef VCD
   initial begin
-     $dumpfile("%s.vcd");
+     $dumpfile("{module}.vcd");
      $dumpvars(0, dut);
   end
 `endif
-""" % (module)
+"""
 
-            oStr += "endmodule\n"
+            o_str += "endmodule\n"
         if self.options.outputFname != "":
-            logging.info("Writing testbench to %s" % self.options.outputFname)
+            logging.info("Writing testbench to %s", self.options.outputFname)
             f = open(self.options.outputFname, "w")
-            f.write(oStr)
+            f.write(o_str)
             f.close()
         else:
-            print(oStr)
+            print(o_str)
 
 
 def main():
     OptionParser.format_epilog = lambda self, formatter: self.epilog
-    parser = OptionParser(version="WRG %s" % tmrg_version(), usage="%prog [options] fileName", epilog=epilog)
-    parser.add_option("-v", "--verbose",       dest="verbose",   action="count",
-                      default=0, help="More verbose output (use: -v, -vv, -vvv..)")
-    parser.add_option("",   "--doc",           dest="doc",       action="store_true",
-                      default=False, help="Open documentation in web browser")
-    parser.add_option("-l", "--lib",           dest="libs",      action="append",   default=[], help="Library")
-    parser.add_option("-c",  "--config",           dest="config",
-                      action="append",   default=[], help="Load config file")
-    parser.add_option("-w",  "--constrain",        dest="constrain",
-                      action="append",   default=[], help="Load config file")
-    parser.add_option("-o",  "--output-file",      dest="outputFname",    default="", help="Output file name")
-    parser.add_option("",  "--generate-report",    dest="generateBugReport",
-                      action="store_true",   default=False, help="Generate bug report")
+    parser = OptionParser(version=f"WRG {tmrg_version()}", usage="%prog [options] fileName", epilog=EPILOG)
+    parser.add_option(
+        "-v", "--verbose", dest="verbose", action="count", default=0, help="More verbose output (use: -v, -vv, -vvv..)"
+    )
+    parser.add_option(
+        "", "--doc", dest="doc", action="store_true", default=False, help="Open documentation in web browser"
+    )
+    parser.add_option("-l", "--lib", dest="libs", action="append", default=[], help="Library")
+    parser.add_option("-c", "--config", dest="config", action="append", default=[], help="Load config file")
+    parser.add_option("-w", "--constrain", dest="constrain", action="append", default=[], help="Load config file")
+    parser.add_option("-o", "--output-file", dest="outputFname", default="", help="Output file name")
+    parser.add_option(
+        "",
+        "--generate-report",
+        dest="generateBugReport",
+        action="store_true",
+        default=False,
+        help="Generate bug report",
+    )
     parser.add_option("", "--stats", dest="stats", action="store_true", help="Print statistics")
-    parser.add_option("", "--include", dest="include", action="store_true", default="false",
-                      help="Include include files")
-    parser.add_option("",   "--inc-dir",           dest="inc_dir",
-                      action="append", default=[], help="Include directories")
-    parser.add_option("",   "--top-module",        dest="top_module",
-                      action="store", default="",  help="Specify top module name")
+    parser.add_option(
+        "", "--include", dest="include", action="store_true", default="false", help="Include include files"
+    )
+    parser.add_option("", "--inc-dir", dest="inc_dir", action="append", default=[], help="Include directories")
+    parser.add_option("", "--top-module", dest="top_module", action="store", default="", help="Specify top module name")
 
-    logFormatter = logging.Formatter('[%(levelname)-7s] %(message)s')
-    rootLogger = logging.getLogger()
-    rootLogger.setLevel(logging.WARNING)
-    consoleHandler = logging.StreamHandler()
-    consoleHandler.setFormatter(logFormatter)
-    rootLogger.addHandler(consoleHandler)
+    log_formatter = logging.Formatter("[%(levelname)-7s] %(message)s")
+    root_logger = logging.getLogger()
+    root_logger.setLevel(logging.WARNING)
+    console_handler = logging.StreamHandler()
+    console_handler.setFormatter(log_formatter)
+    root_logger.addHandler(console_handler)
     exit_code = 0
     try:
-        (options, args) = parser.parse_args()
+        options, args = parser.parse_args()
 
         if options.verbose == 0:
             logging.getLogger().setLevel(logging.WARNING)
@@ -197,7 +203,7 @@ def main():
             logging.getLogger().setLevel(logging.DEBUG)
 
         if options.doc:
-            startDocumentation()
+            start_documentation()
             return
 
         if len(args) != 1:
@@ -205,7 +211,7 @@ def main():
 
         tbg = TBG(options, args)
         tbg.parse()
-        tbg.elaborate(allowMissingModules=True)
+        tbg.elaborate(allow_missing_modules=True)
         tbg.generate()
     except ErrorMessage as er:
         logging.error(er)
@@ -213,8 +219,9 @@ def main():
     except OptParseError as er:
         logging.error(er)
         exit_code = 2
-    rootLogger.handlers = []
+    root_logger.handlers = []
     sys.exit(exit_code)
+
 
 if __name__ == "__main__":
     main()
