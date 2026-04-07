@@ -753,6 +753,7 @@ class TestTmrgOnSingleSystemverilogFileVsGolden():
             "systemverilog/parameter_package_type.sv",
             "systemverilog/preserve_params_import_order.sv",
             "systemverilog/preserve_params_import_types_order.sv",
+            "systemverilog/ranges.sv",
             "systemverilog/structs_unpacked.sv",
             "systemverilog/structs_anonymous.sv",
             "systemverilog/timeunit.sv",
