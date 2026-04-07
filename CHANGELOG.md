@@ -8,6 +8,7 @@ A [template](#[template]) is available at the end with the different sections.
 
 ## [1.2.0]
 ### Added
+- tmrg memory footprint via `--stats` switch
 - test: FSM implementation test using enums, with Voted signal declared as a variable (logic), not a net (wire).
 
 ### Changed

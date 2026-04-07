@@ -1,5 +1,6 @@
 import os
 import pytest
+import logging
 from .common import *
 from tmrg.tmrg import main as tmrg_main
 
@@ -65,7 +66,13 @@ def test_tmrg_include_tmr_lib(tmrg, capfd):
 
 def test_tmrg_stats(tmrg, capfd):
     assert not tmrg([file_in_test_dir("verilog/fsm01.v"), "--stats"])
-    assert_output_streams(capfd, expect_stdout_empty=False, expect_in_stdout=["Total number of files parsed:", "Total number of lines parsed"])
+    assert_output_streams(capfd, expect_stdout_empty=False, expect_in_stdout=["Total number of files parsed:", "Total number of lines parsed", "Peak memory utilisation (Resident Set Size):"])
+
+def test_tmrg_stats_memory(tmrg, capfd, caplog):
+    with caplog.at_level(logging.INFO):
+        assert not tmrg([file_in_test_dir("verilog/fsm01.v"), "--stats"])
+    assert_output_streams(capfd, expect_stdout_empty=False)
+    assert "Peak memory utilisation (Resident Set Size):" in caplog.text
 
 def test_tmrg_bare_minimum(tmrg, capfd):
     verilog_file = "verilog/defparam.v"
