@@ -320,7 +320,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         inlineIfExpr= Group( Group(primary) + Suppress(Literal("?")) + Group(self.expr) + Suppress(Literal(":")) + Group(self.expr) ).setResultsName("inlineIfExpr")
         inside = Group(primary + Keyword("inside") + self.expr).setResultsName("inside")
 
-        cast = (identifier_unsafe | "(" + self.expr + ")" | number) + "'" + "(" + self.expr + ")"
+        cast = (funcOrTaskCall | identifier_unsafe | "(" + self.expr + ")" | number) + "'" + "(" + self.expr + ")"
         self.expr << (
                        ( unop + self.expr ) |  # must be first!
                        inlineIfExpr | inside | 
