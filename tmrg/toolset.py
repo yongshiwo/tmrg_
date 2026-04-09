@@ -91,12 +91,13 @@ def findCommonFile(pathFromConfig):
         return pathFromConfig
 
     # Old-style ../common/<file> -> redirect to common/<file>
-    if pathFromConfig.startswith('../common/'):
-        fileName = os.path.basename(pathFromConfig)
-        newPath = os.path.abspath(os.path.join(scriptDir, 'common', fileName))
-        logging.warn("Deprecation warning: path '%s' uses the old layout. "
-                     "Please update your config to 'common/%s'." % (pathFromConfig, fileName))
-        return newPath
+    if pathFromConfig.startswith("../common/"):
+        logging.warning(
+            "Deprecated path layout: '%s'. Please update your config to '%s'.",
+            pathFromConfig,
+            pathFromConfig.removeprefix("../"),
+        )
+        pathFromConfig = pathFromConfig.removeprefix("../")
 
     # Relative path resolved against scriptDir
     return os.path.abspath(os.path.join(scriptDir, pathFromConfig))
