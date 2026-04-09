@@ -31,11 +31,6 @@ class TBG(TMR):
     def __init__(self, options, args):
         TMR.__init__(self, options, args)
 
-    def loadVoterDefinition(self, voterName="majorityVoterTB"):
-        vfile = os.path.join(self.scriptDir,  self.config.get("tmrg", "voter_definition"))
-        logging.info("Taking voter declaration from %s" % vfile)
-        return readFile(vfile).replace("majorityVoter", voterName)
-
     def generate(self):
         rename_tb = self.options.tbName != "" and len(self.global_namespace.modules)
 
@@ -43,7 +38,7 @@ class TBG(TMR):
         tmrerrors = [] # store for formal analysis
         oStr = "`timescale 1 ps / 1 ps\n"
         voterCell = "majorityVoterTB"
-        oStr += self.loadVoterDefinition(voterCell)+"\n"
+        oStr += "`ifdef TMR\n"+self.loadVoterDefinition(voterName=voterCell)+"`endif\n\n"
         for module in self.global_namespace.modules:
             clocks = []
             resets = []
