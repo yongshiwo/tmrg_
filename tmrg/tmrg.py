@@ -38,7 +38,7 @@ try:
     from cPyparsing import ParseResults, alphas, alphanums, Literal, Regex, Suppress, OneOrMore, oneOf, Group, Optional
 except:
     from pyparsing import ParseResults, alphas, alphanums, Literal, Regex, Suppress, OneOrMore, oneOf, Group, Optional
-from .toolset import tmrg_version, epilog, runCommand, makeSureDirExists, startDocumentation
+from .toolset import tmrg_version, epilog, runCommand, makeSureDirExists, startDocumentation, findCommonFile
 
 def mul(l):
     if not l:
@@ -233,6 +233,11 @@ class TMR(VerilogElaborator):
             rtl_dir = self.config.get("tmrg", "rtl_dir")
             logging.debug("No input arguments specified. All files from rtl_dir (%s) will be parsed." % rtl_dir)
             self.args = [rtl_dir]
+
+    def loadVoterDefinition(self, voterName="majorityVoterTB"):
+        vfile = findCommonFile(self.config.get("tmrg", "voter_definition"))
+        logging.info("Taking voter declaration from %s" % vfile)
+        return readFile(vfile).replace("majorityVoter", voterName)
 
     def __init_tripclicate_callbacks(self):
         # scan class looking for triplicator functions
@@ -2045,7 +2050,7 @@ class TMR(VerilogElaborator):
         f = open(fname, "a")
 
         if self.__voterPresent:
-            vfile = os.path.join(self.scriptDir,  self.config.get("tmrg", "voter_definition"))
+            vfile = findCommonFile(self.config.get("tmrg", "voter_definition"))
             logging.info("Taking voter declaration from %s" % vfile)
             f.write("\n\n// %s\n" % vfile)
             fileContent = readFile(vfile)
@@ -2053,7 +2058,7 @@ class TMR(VerilogElaborator):
             f.write(fileContent)
 
         if self.__fanoutPresent:
-            ffile = os.path.join(self.scriptDir,  self.config.get("tmrg", "fanout_definition"))
+            ffile = findCommonFile(self.config.get("tmrg", "fanout_definition"))
             logging.info("Taking fanout declaration from %s" % ffile)
             f.write("\n\n// %s\n" % ffile)
             fileContent = readFile(ffile)
