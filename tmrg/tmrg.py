@@ -33,7 +33,7 @@ import sys
 import textwrap
 import shutil
 from optparse import OptionParser, OptionGroup
-from .verilog_elaborator import VerilogElaborator, ErrorMessage, readFile, Signal, Structure, Union, Interface, Enumeration
+from .verilog_elaborator import VerilogElaborator, ErrorMessage, readFile, Signal, StructureOrUnion, Interface, Enumeration, LinearExpression
 try:
     from cPyparsing import ParseResults, alphas, alphanums, Literal, Regex, Suppress, OneOrMore, oneOf, Group, Optional
 except:
@@ -345,7 +345,7 @@ class TMR(VerilogElaborator):
         # Function declarations won't be triplicated
         return tokens
 
-    def __triplicate(self, tokens, i=""):
+    def __triplicate(self, tokens, i="", in_module=False):
         debug = 0
         if debug:
             print(i, "_(1 in )_ >", tokens.getName(), str(tokens)[:100])
@@ -361,7 +361,10 @@ class TMR(VerilogElaborator):
                 logging.debug("Found triplicator for %s" % name)
                 if debug:
                     print(i, "_(2 tmr)_>", str(tokens)[:100])
-                tokens = self.triplicator[name](tokens)
+                if name in ("fields", "netdecl") :
+                    tokens = self.triplicator[name](tokens, in_module=in_module)
+                else:
+                    tokens = self.triplicator[name](tokens)
             else:
                 logging.debug("No triplicator for %s : %s" % (name, tokens))
                 newTokens = ParseResults([], name=tokens.getName())
@@ -370,7 +373,7 @@ class TMR(VerilogElaborator):
                 i += "    "
                 for j in range(len(tokens)):
                     if isinstance(tokens[j], ParseResults):
-                        tmrToks = self.__triplicate(tokens[j], i+"    ")
+                        tmrToks = self.__triplicate(tokens[j], i+"    ", in_module=in_module)
                         if isinstance(tmrToks, list):
                             for idx, otokens in enumerate(tmrToks):
                                 newTokens.append(otokens)
@@ -527,7 +530,10 @@ class TMR(VerilogElaborator):
         # If not present, will try to triplicate ports!
         return tokens
 
-    def __triplicate_fields(self, tokens):
+    def __triplicate_fields(self, tokens, in_module=False):
+        if in_module:
+            self.smartreplace_ranges(tokens)
+
         # Don't triplicate
         # If not present, will try to triplicate members!
         return tokens
@@ -592,7 +598,7 @@ class TMR(VerilogElaborator):
         tokens["elems"] = res
         return tokens
 
-    def __triplicate_netdecl(self, tokens):
+    def __triplicate_netdecl(self, tokens, in_module=False):
         logging.debug("[net decl]")
         logging.debug("      left : "+str(tokens.get("identifiers")))
 
@@ -606,6 +612,9 @@ class TMR(VerilogElaborator):
 
         to_tmr = []
         not_to_tmr = []
+
+        if in_module:
+            self.smartreplace_ranges(tokens)
 
         for identifier in tokens.get("identifiers"):
             name = identifier.get("name")[0]
@@ -1234,7 +1243,7 @@ class TMR(VerilogElaborator):
         newModuleItems = ParseResults([], name=tokens[2].getName())
         for moduleItem in wrapper[2]:
             if moduleItem.getName() == "portBody":
-                newModuleItems.append(self.__triplicate(moduleItem))
+                newModuleItems.append(self.__triplicate(moduleItem, in_module=True))
 
         for wire in wrapperWires:
             newModuleItems.append(wire)
@@ -1282,6 +1291,16 @@ class TMR(VerilogElaborator):
         type_ref = new_type.get_type(cache=True)
         type_is_builtin = not new_type.data_type or (type_ref and type_ref.is_builtin())
         voter_size = new_type.voter_size(cache=True)
+
+        if isinstance(voter_size, LinearExpression):
+            voter_size_s = str(voter_size)
+            if voter_size_s.startswith("(") and voter_size_s.endswith(")"):
+                voter_size_s = voter_size_s[1:-1].strip()
+            expr_tokens = self.vp.expr.parseString(voter_size_s, parseAll=True)
+            self.smartreplace(expr_tokens, "A")
+            voter_size = LinearExpression(self.vf.format(expr_tokens))
+
+        needs_serialization = isinstance(type_ref, StructureOrUnion) and not getattr(type_ref, "is_packed", True)
 
         width = "#(.WIDTH(%s)) " % voter_size if voter_size != 1 else ""
 
@@ -1355,20 +1374,23 @@ class TMR(VerilogElaborator):
                 indent += "  "
 
         # Generate the voter/fanout itself
+        serialize_in = lambda s: "{>>{" + s + "}}" if needs_serialization else s
+        serialize_out = lambda s: "{<<{" + s + "}}" if needs_serialization else s
+
         _type_is_enum = isinstance(type_ref, Enumeration)
         out_start, out_end = ("{", "}") if _type_is_enum else ("", "")
         genstr += indent + cell + " %s%s (\n" % (width, name)
         if voter_not_fanout:
-            genstr += indent + "  .inA(%s%s),\n" % (item.a, index_str)
-            genstr += indent + "  .inB(%s%s),\n" % (item.b, index_str)
-            genstr += indent + "  .inC(%s%s),\n" % (item.c, index_str)
-            genstr += indent + "  .out(%s%s%s%s),\n" % (out_start, item.u, index_str, out_end)
+            genstr += indent + "  .inA(%s),\n" % (serialize_in(item.a + index_str))
+            genstr += indent + "  .inB(%s),\n" % (serialize_in(item.b + index_str))
+            genstr += indent + "  .inC(%s),\n" % (serialize_in(item.c + index_str))
+            genstr += indent + "  .out(%s),\n" % (serialize_out(out_start + item.u + index_str + out_end))
             genstr += indent + "  .tmrErr(%s)\n" % (item.error_net)
         else:
-            genstr += indent + "  .in(%s%s),\n"   % (item.u, index_str)
-            genstr += indent + "  .outA(%s%s%s%s),\n" % (out_start, item.a, index_str, out_end)
-            genstr += indent + "  .outB(%s%s%s%s),\n" % (out_start, item.b, index_str, out_end)
-            genstr += indent + "  .outC(%s%s%s%s)\n"  % (out_start, item.c, index_str, out_end)
+            genstr += indent + "  .in(%s),\n"   % (serialize_in(item.u + index_str))
+            genstr += indent + "  .outA(%s),\n" % (serialize_in(out_start + item.a + index_str + out_end))
+            genstr += indent + "  .outB(%s),\n" % (serialize_in(out_start + item.b + index_str + out_end))
+            genstr += indent + "  .outC(%s)\n"  % (serialize_out(out_start + item.c + index_str + out_end))
         genstr += indent + ");\n"
 
         # Generate the for loop endings if this is an unpacked array
@@ -1407,7 +1429,7 @@ class TMR(VerilogElaborator):
         logging.debug("- module body "+"- "*43)
 
         moduleBody = tokens[2]
-        moduleBody = self.__triplicate(moduleBody)
+        moduleBody = self.__triplicate(moduleBody, in_module=True)
         tokens[2] = moduleBody
 
         logging.debug("- module header "+"- "*42)
@@ -1417,7 +1439,7 @@ class TMR(VerilogElaborator):
         if "ports" in header:
             ports = header.get("ports")
             for port in ports:
-                newports.append(self.__triplicate(port))
+                newports.append(self.__triplicate(port, in_module=True))
 
         if self.current_namespace.constraints["tmrErrorOut"]:
             groups = set(self.current_namespace.voters.keys()) | set(self.current_namespace.tmrErrNets.keys())
@@ -1448,7 +1470,7 @@ class TMR(VerilogElaborator):
                         if k.getName() == "netDecl" and "custom_type" in k:
                             _type = "".join(k.get("custom_type"))
                             for i,t in enumerate(moduleBody):
-                                if t.getName() in ["structDecl", "enumDecl", "typedefDecl", "unionDecl"] and t.get("id")[0] == _type:
+                                if t.getName() in ["structOrUnionDecl", "enumDecl", "typedefDecl"] and t.get("id")[0] == _type:
                                     loc = i+1
 
                         moduleBody.insert(loc, k)
@@ -1526,7 +1548,7 @@ class TMR(VerilogElaborator):
                 print(e)
                 print(item)
             else:
-                if token_type not in ("paramDecl", "package_import", "structDecl", "enumDecl", "typedefDecl", "unionDecl", "timeunitsDecl"):
+                if token_type not in ("paramDecl", "package_import", "structOrUnionDecl", "enumDecl", "typedefDecl", "timeunitsDecl"):
                     continue
 
                 logging.debug("Moving %s to the front '%s'" % (token_type, str(item)))
@@ -1564,6 +1586,9 @@ class TMR(VerilogElaborator):
 
         after = str(tokens.get(key).get("identifiers"))
         logging.debug("%s %s -> %s" % (tokens.get("dir"), before, after))
+
+        self.smartreplace_ranges(tokens)
+
         return tokens
 
     def __triplicate_porthdr(self, tokens):
@@ -1657,7 +1682,7 @@ class TMR(VerilogElaborator):
 
             # If a struct, treat it accordingly.
             _type = self.current_namespace.nets[netname].data_type
-            if _type in self.current_namespace.types and (isinstance(self.current_namespace.types[_type], Structure) or isinstance(self.current_namespace.types[_type], Union)):
+            if _type in self.current_namespace.types and isinstance(self.current_namespace.types[_type], StructureOrUnion):
                 if netfield:
                     tokens[k][0] = netname + ext + "." + netfield
                 else:
@@ -1671,6 +1696,19 @@ class TMR(VerilogElaborator):
 
             # Not a struct field reference.
             tokens[k][0] = netname + ext
+
+    def smartreplace_ranges(self, tokens):
+
+        # Check for packed_ranges and unpacked_ranges at this level
+        for key in ("packed_ranges", "unpacked_ranges"):
+            if key in tokens:
+                for rng in tokens.get(key, []):
+                    self.smartreplace(rng, "A")
+
+        # Recurse into all ParseResults
+        for t in tokens:
+            if isinstance(t, ParseResults):
+                self.smartreplace_ranges(t)
 
     def appendToBlockName(self, tokens, postfix, done=None):
         # Not a ParseResults, probably text, just ignore

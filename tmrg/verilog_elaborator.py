@@ -575,7 +575,7 @@ class GlobalNamespace(Namespace):
     def get():
         if GlobalNamespace.__self:
             return GlobalNamespace.__self
-        
+
         return GlobalNamespace()
 
 class Package(Namespace):
@@ -698,15 +698,13 @@ class Interface(Namespace, Type):
         self.default_tmr = False
         self.name = name
 
-class Structure(Type):
+class StructureOrUnion(Type):
     def __init__(self):
         Type.__init__(self)
         self.fields = {}
-
-class Union(Type):
-    def __init__(self):
-        Type.__init__(self)
-        self.fields = {}
+        self.is_packed = False
+        self.is_union = False
+        self.is_struct = False
 
 class Enumeration(Type):
     def __init__(self):
@@ -722,7 +720,7 @@ class FunctionOrTask:
         self.arguments = []
         self.inputs = []
         self.outputs = []
-    
+
     def add_port(self, name, direction):
         self.arguments.append(name)
 
@@ -1023,17 +1021,14 @@ class VerilogElaborator():
                 self.current_namespace.params[pkg + "::" + p] = self.global_namespace.packages[pkg].params[p]
 
         for item in tokens.get("packageBody"):
-            if item.getName() == "structDecl":
-                res.types[item.get("id")[0]] = self.__structdecl(item)
+            if item.getName() == "structOrUnionDecl":
+                res.types[item.get("id")[0]] = self.__structOrUnionDecl(item)
 
             elif item.getName() == "enumDecl":
                 res.types[item.get("id")[0]] = self.__enumdecl(item)
 
             elif item.getName() == "typedefDecl":
                 res.types[item.get("id")[0]] = self.__typedefdecl(item)
-
-            elif item.getName() == "unionDecl":
-                res.types[item.get("id")[0]] = self.__uniondecl(item)
 
             elif item.getName() == "paramDecl":
                 res.params.update(self.__paramdecl(item))
@@ -1151,13 +1146,26 @@ class VerilogElaborator():
 
         return sig
 
-    def __structdecl(self, tokens):
-        fields = tokens.get("fields")
+    def __structOrUnionDecl(self, tokens):
+        fields = tokens.get("anonymous_structOrUnion").get("fields")
 
-        res = Structure()
+        res = StructureOrUnion()
 
         res.fields = {}
-        res.size = LinearExpression(0)
+        
+        res.is_packed = "packed" in tokens.get("anonymous_structOrUnion")
+
+        if( tokens.get("anonymous_structOrUnion").get("kind") == "union" ):
+            res.is_union = True
+        if( tokens.get("anonymous_structOrUnion").get("kind") == "struct" ):
+            res.is_struct = True
+
+        if( res.is_struct == res.is_union ):
+            raise ErrorMessage( "Expected union or struct, but found: %s" %
+                                tokens.get("anonymous_structOrUnion").get("kind"))
+
+        res.size = LinearExpression(0) if res.is_struct else None
+
         for field in fields:
             base_sig = self.__elaborate_signal_declaration(field)
 
@@ -1168,38 +1176,20 @@ class VerilogElaborator():
                 res.fields[name] = sig
                 sig.name = name
                 sig.unpacked = self.__elaborate_ranges(reg.get("unpacked_ranges"))
-                res.size += sig.voter_size()
 
-        return res
+                if res.is_struct :
+                    res.size += sig.voter_size()
 
-    def __uniondecl(self, tokens):
-        fields = tokens.get("fields")
-
-        res = Union()
-
-        res.fields = {}
-        res.size = None
-        for field in fields:
-            base_sig = self.__elaborate_signal_declaration(field)
-
-            for reg in field.get("identifiers"):
-                sig = base_sig.copy()
-
-                name = reg.get("name")[0]
-                res.fields[name] = sig
-                sig.name = name
-                sig.unpacked = self.__elaborate_ranges(reg.get("unpacked_ranges"))
-
-                if res.size is None:
-                    res.size = sig.voter_size()
-                elif not res.size.is_int or not sig.voter_size().is_int:
-                    logging.info("Skipping union size check for union %s field %s: one of the fields of the union is not an integer", tokens.get("id")[0], name)
-                elif res.size != sig.voter_size():
-                    raise ErrorMessage(
-                        "Field %s (type: %s) of union %s has size %s. Expecting it to be %s." %
-                        (name, base_sig.full_type() + "".join(sig.unpacked), tokens.get("id")[0], sig.voter_size(), res.size)
-                    )
-
+                if res.is_union :
+                    if res.size is None:
+                        res.size = sig.voter_size()
+                    elif not res.size.is_int or not sig.voter_size().is_int:
+                        logging.info("Skipping union size check for union %s field %s: one of the fields of the union is not an integer", tokens.get("id")[0], name)
+                    elif res.size != sig.voter_size():
+                        raise ErrorMessage(
+                            "Field %s (type: %s) of union %s has size %s. Expecting it to be %s." %
+                            (name, base_sig.full_type() + "".join(sig.unpacked), tokens.get("id")[0], sig.voter_size(), res.size)
+                        )
         return res
 
     def _elaborate_functiondecl(self, tokens):
@@ -1262,14 +1252,11 @@ class VerilogElaborator():
     def _elaborate_enumdecl(self, tokens):
         self.current_namespace.types[tokens.get("id")[0]] = self.__enumdecl(tokens)
 
-    def _elaborate_structdecl(self, tokens):
-        self.current_namespace.types[tokens.get("id")[0]] = self.__structdecl(tokens)
+    def _elaborate_structOrUnionDecl(self, tokens):
+        self.current_namespace.types[tokens.get("id")[0]] = self.__structOrUnionDecl(tokens)
 
     def _elaborate_typedefdecl(self, tokens):
         self.current_namespace.types[tokens.get("id")[0]] = self.__typedefdecl(tokens)
-
-    def _elaborate_uniondecl(self, tokens):
-        self.current_namespace.types[tokens.get("id")[0]] = self.__uniondecl(tokens)
 
     def _elaborate_netdecl(self, tokens):
         base_sig = self.__elaborate_signal_declaration(tokens)
@@ -1338,13 +1325,13 @@ class VerilogElaborator():
                 logging.info("Referencing field `%s` of signal `%s`, whose type `%s` has not been declared. Skipping checks.", field[0], chain, current_sig.data_type)
                 break
 
-            if not isinstance(current_sig.namespace.types[current_sig.data_type], Structure) and not isinstance(current_sig.namespace.types[current_sig.data_type], Union):
+            if not isinstance(current_sig.namespace.types[current_sig.data_type], StructureOrUnion):
                 raise ErrorMessage("Referencing field `%s` of signal `%s`, whose type `%s` is neither a structure nor a union." % (field[0], chain, current_sig.data_type))
 
             available_fields = current_sig.namespace.types[current_sig.data_type].fields
             if field[0] not in available_fields:
                 raise ErrorMessage("Referencing field `%s` of signal `%s`, whose structure/union `%s` doesn't contain a field with that name. Available fields are: %s." % (field[0], chain, current_sig.data_type, ", ".join(list(available_fields.keys()))))
-            
+
             current_sig = available_fields[field[0]]
             chain += self.vf.format(field)
 
@@ -1379,7 +1366,7 @@ class VerilogElaborator():
 
         if "else_stmt" in tokens:
             self._elaborate(tokens.get("else_stmt"))
-    
+
     def _elaborate_generate_case_statement(self, tokens):
         for case_item in tokens.get("case_items"):
             self._elaborate(case_item.get("case_item_body")[0])
@@ -1614,7 +1601,7 @@ class VerilogElaborator():
         if len(words) < 2 or words[0].lower() != "tmrg":
             logging.debug("Comment is not tmrg directive: %s" % words)
             return tokens
-        
+
         logging.debug("Found a tmrg directive: %s" % tokens[0])
 
         directive = words[1].lower()
@@ -1673,7 +1660,7 @@ class VerilogElaborator():
         def directive_fanout_cell(directive, arguments):
             logging.debug("Setting %s's fanout cell to: %s" % (self.current_namespace.full_name(), arguments[0]))
             self.current_namespace.constraints["fanout_cell"] = arguments[0]
-        
+
         def directive_as_is_index(directive, arguments):
             pass
 
@@ -1971,9 +1958,9 @@ class VerilogElaborator():
                 self.global_namespace.types[name] = self.__interfacedecl(item)
                 continue
 
-            if item.getName() == "structDecl":
+            if item.getName() == "structOrUnionDecl":
                 name = item.get("id")[0]
-                self.global_namespace.types[name] = self.__structdecl(item)
+                self.global_namespace.types[name] = self.__structOrUnionDecl(item)
                 continue
 
             if item.getName() == "enumDecl":
@@ -1984,11 +1971,6 @@ class VerilogElaborator():
             if item.getName() == "typedefDecl":
                 name = item.get("id")[0]
                 self.global_namespace.types[name] = self.__typedefdecl(item)
-                continue
-
-            if item.getName() == "unionDecl":
-                name = item.get("id")[0]
-                self.global_namespace.types[name] = self.__uniondecl(item)
                 continue
 
             if item.getName() == "packageDecl":
@@ -2022,9 +2004,11 @@ class VerilogElaborator():
 
                 # Copying other namespaces' types and params
                 # so that they can be referenced.
-                for pkg in self.global_namespace.packages:
-                    for p in self.global_namespace.packages[pkg].params:
-                        self.current_namespace.params[pkg + "::" + p] = self.global_namespace.packages[pkg].params[p]
+                if not is_lib:
+                    # Skip global namespace deep copy for libraries (performance issue)
+                    for pkg in self.global_namespace.packages:
+                        for p in self.global_namespace.packages[pkg].params:
+                            self.current_namespace.params[pkg + "::" + p] = self.global_namespace.packages[pkg].params[p]
 
                 if "package_import" in moduleHdr:
                     self._elaborate_package_import(moduleHdr.get("package_import"))

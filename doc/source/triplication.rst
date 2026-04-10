@@ -932,6 +932,7 @@ Even though *tmrg* aims at being compatible with the synthesizeable subset of Ve
   * only named connections are supported for module instantiation
   * do not use expressions in the module connections
   * do not use gate primitives
+  * modules passed as libraries are not supposed to use special type of ports
 
 SystemVerilog Support
 #####################
