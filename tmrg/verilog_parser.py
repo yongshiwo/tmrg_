@@ -206,7 +206,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
 
         non_type = MatchFirst(map(Keyword, "return force".split()))
 
-        valid_keywords = directions | self.data_types | self.net_types | modifiers | strength | unsupported_log95 | unsupported_log21 | unsupported_svlog | non_type
+        valid_keywords = begin |  end | directions | self.data_types | self.net_types | modifiers | strength | unsupported_log95 | unsupported_log21 | unsupported_svlog | non_type
         custom_type = Group(~valid_keywords + Word(alphas + '_', alphanums + '_') + Optional("::" + Word(alphas + '_', alphanums + '_')))
 
         # primitives
@@ -320,7 +320,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         inlineIfExpr= Group( Group(primary) + Suppress(Literal("?")) + Group(self.expr) + Suppress(Literal(":")) + Group(self.expr) ).setResultsName("inlineIfExpr")
         inside = Group(primary + Keyword("inside") + self.expr).setResultsName("inside")
 
-        cast = (identifier_unsafe | "(" + self.expr + ")" | number) + "'" + "(" + self.expr + ")"
+        cast = (funcOrTaskCall | identifier_unsafe | "(" + self.expr + ")" | number) + "'" + "(" + self.expr + ")"
         self.expr << (
                        ( unop + self.expr ) |  # must be first!
                        inlineIfExpr | inside | 
@@ -406,12 +406,19 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Group( delimitedList( regIdentifier )).setResultsName("identifiers")
         )
 
+        anonymous_structOrUnion = Forward()
+
         custom_typed_declaration = (
             Optional(attributes).setResultsName("attributes")+
             Optional(Group(oneOf("static automatic")).setResultsName("lifetime")) +
             Optional(Group(self.net_types).setResultsName("net_type")) +
-            custom_type.setResultsName("custom_type") +
-            Group(ZeroOrMore(self.range)).setResultsName("packed_ranges") +
+            (
+                anonymous_structOrUnion.setResultsName("anonymous_structOrUnion") |
+                (
+                    custom_type.setResultsName("custom_type") +
+                    Group(ZeroOrMore(self.range)).setResultsName("packed_ranges")
+                )
+            ) +
             Group( delimitedList( regIdentifier )).setResultsName("identifiers")
         )
 
@@ -620,9 +627,11 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         tfDecl = (
             self.standardTypePortBody |
             self.standardTypeNetDecl |
+            self.standardTypeNetDeclWAssign |
             parameterDecl |
             customParameterDecl |
             self.customTypeNetDecl |
+            self.customTypeNetDeclWAssign |
             self.customTypePortBody
             ).setResultsName("tfDecl")
 
@@ -652,14 +661,20 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Optional(":" + Group(identifier).setResultsName("endtask_id"))
         ).setResultsName("task")
 
-        self.structDecl = Group(
-                "typedef struct packed" +
-                Suppress("{") +
-                Group(ZeroOrMore( self.standardTypeNetDecl | self.customTypeNetDecl)).setResultsName("fields") +
-                Suppress ("}") +
-                Group(identifier).setResultsName("id") +
-                Suppress(self.semi)
-        ).setName("structDecl").setResultsName("structDecl")
+        anonymous_structOrUnion << Group(
+            ( Keyword("struct") | Keyword("union") ).setResultsName("kind")
+            + Optional(Keyword("packed")).setResultsName("packed")
+            + Suppress("{")
+            + Group(OneOrMore(self.standardTypeNetDecl | self.customTypeNetDecl)).setResultsName("fields")
+            + Suppress("}")
+        ).setResultsName("anonymous_structOrUnion")
+        
+        self.structOrUnionDecl = Group(
+            Keyword("typedef") +
+            anonymous_structOrUnion +
+            Group(identifier).setResultsName("id") +
+            Suppress(self.semi)
+        ).setName("structOrUnionDecl").setResultsName("structOrUnionDecl")
 
         enumElement = Group(
             Group(identifier).setResultsName("name") + Optional(
@@ -682,15 +697,6 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
                 Group(identifier).setResultsName("id") +
                 Suppress(self.semi)
         ).setName("typedefDecl").setResultsName("typedefDecl")
-
-        self.unionDecl = Group(
-                "typedef union packed" +
-                Suppress("{") +
-                Group(ZeroOrMore( self.standardTypeNetDecl | self.customTypeNetDecl)).setResultsName("fields") +
-                Suppress ("}") +
-                Group(identifier).setResultsName("id") +
-                Suppress(self.semi)
-        ).setName("unionDecl").setResultsName("unionDecl")
 
         self.genVarDecl = Group(
                 Keyword("genvar") +
@@ -911,15 +917,22 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
         """
         specifyBlock = Group( "specify" + ZeroOrMore( specifyItem ) + "endspecify" )
 
+        elaboration_system_task = Group( FollowedBy("$") +
+                                         oneOf("$info $fatal $warning $error") +
+                                         Literal("(") +
+                                         Optional(Group( delimitedList(self.expr) )) +
+                                         Literal(")") +
+                                         self.semi )
+        
         self.moduleOrGenerateItem = Forward()
         generate_module_named_block = Group(Suppress("begin") +
                                             Optional(":" + Group(identifier).setResultsName("id@begin")) +
-                                            Group(ZeroOrMore(self.moduleOrGenerateItem)).setResultsName("members") +
+                                            Group(ZeroOrMore(self.moduleOrGenerateItem | elaboration_system_task )).setResultsName("members") +
                                             Suppress("end") +
                                             Optional(":" + Group(identifier).setResultsName("id@end"))
                                             ).setResultsName("generate_module_named_block")
 
-        self.moduleOrGenerateItemOrNamed = self.moduleOrGenerateItem | generate_module_named_block
+        self.moduleOrGenerateItemOrNamed = generate_module_named_block | elaboration_system_task | self.moduleOrGenerateItem
 
         generate_if_else_statement =  Group(
             Suppress(if_) +
@@ -965,10 +978,9 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             self.continuousAssign |
             self.genVarDecl |
             package_import |
-            self.structDecl |
+            self.structOrUnionDecl |
             self.enumDecl |
             self.typedefDecl |
-            self.unionDecl |
             self.gateDecl |
             parameterOverride |
             specifyBlock |
@@ -1080,7 +1092,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             udpTableDefn +
             "endprimitive" )
 
-        self.packageItem = self.structDecl | self.enumDecl | self.typedefDecl | self.unionDecl | customParameterDecl | parameterDecl | self.compDirective | timeunitsDecl | package_import
+        self.packageItem = self.structOrUnionDecl | self.enumDecl | self.typedefDecl | customParameterDecl | parameterDecl | self.compDirective | timeunitsDecl | package_import
 
         self.package = Group(
             Keyword("package") + Group(identifier).setResultsName("id@packageName") + self.semi +
@@ -1088,7 +1100,7 @@ accept_on export ref alias extends restrict extern final s_always first_match s_
             Keyword("endpackage")
         ).setResultsName("packageDecl")
 
-        self.verilogbnf = (OneOrMore( self.module | self.structDecl | self.enumDecl | self.typedefDecl | self.unionDecl | self.interfaceDecl | self.package | udp | self.compDirective | self.comment) + StringEnd()).setName("top").setResultsName("top")
+        self.verilogbnf = (OneOrMore( self.module | self.structOrUnionDecl | self.enumDecl | self.typedefDecl | self.interfaceDecl | self.package | udp | self.compDirective | self.comment) + StringEnd()).setName("top").setResultsName("top")
 
         self.tmrg_translate     = Regex(r"//\s*tmrg\s+translate\s+off\s*\n(?P<content>[\s\S]*?)//\s*tmrg\s+translate\s+on\s*")
         self.tmrg_copy          = Regex(r"//\s*tmrg\s+copy\s+start\s*\n(?P<content>[\s\S]*?)//\s*tmrg\s+copy\s+stop\s*"      )

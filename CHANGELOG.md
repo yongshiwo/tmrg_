@@ -10,19 +10,27 @@ A [template](#[template]) is available at the end with the different sections.
 ### Added
 - tmrg memory footprint via `--stats` switch
 - test: FSM implementation test using enums, with Voted signal declared as a variable (logic), not a net (wire).
+- [MR 275](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/275) Add support for SystemVerilog `unpacked structs`
+- Support for SystemVerilog anonymous `structs`
+- Support of the elaboration system tasks according to 20.11 of IEEE 1800-2017 SystemVerilog LRM
+- Support for SystemVerilog functions (e.g. $bits) in packed and unpacked variable ranges
 
 ### Changed
 - **Breaking**: Improved config file discovery: TMRG now tries to locate config files from system, editable, or package locations, supporting [PEP 420-style](https://peps.python.org/pep-0420/) data files and `importlib-resources` for Python >=3.6. The old `../common/` layout still works but is deprecated ([MR 288](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/288)).
+- [MR 256](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/256): Namespace is no longer propagated to libraries
 - [MR 270](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/270): CI now tests Python 3 across Ubuntu 18.04/20.04/22.04/24.04 and Arch Linux
 - [MR 272](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/272): Update doc Docker image to Ubuntu 24.04 and Python 3
 
 ### Fixed
+- Fix variable initialization inside SystemVerilog function and tasks
+- Handling of the cast operator (6.24.1 of SystemVerilog LRM)
 - [Issue 166](https://gitlab.cern.ch/tmrg/tmrg/-/issues/166): Support `ast.Constant`, next to `ast.Num`, for Python 3.8+ compatibility
 - [MR 264](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/264): Switch all Python shebangs to `python3` for consistency
 - [Issue 167](https://gitlab.cern.ch/tmrg/tmrg/-/issues/167): TMRG now fails if voter/fanout in config file is no found
 - [Issue 170](https://gitlab.cern.ch/tmrg/tmrg/-/issues/170): Virtual environment now can be created in zsh
 
 ### Deprecated
+-  [MR 288](https://gitlab.cern.ch/tmrg/tmrg/-/merge_requests/288): Common definitions in `../common/` folder.
 
 ### Removed
 - **Breaking : Support for python2**

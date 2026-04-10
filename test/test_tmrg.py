@@ -606,6 +606,7 @@ class TestTmrgOnSingleSystemVerilogFile():
             "systemverilog/forinalways.sv",
             "systemverilog/forinalwaysff.sv",
             "systemverilog/forinalwayscomb.sv",
+            "systemverilog/generate_if_workaround_issue_168.sv",
             "systemverilog/ifndef.sv",
             "systemverilog/inside.sv",
             "systemverilog/unpacked_array_ranges.sv",
@@ -654,8 +655,8 @@ class TestTmrgOnSingleSystemVerilogFile():
             "systemverilog/task_automatic.sv",
             "systemverilog/task_endid.sv",
             "systemverilog/priority_case.sv",
-            "systemverilog/union.sv",
             "systemverilog/union_macro.sv",
+            "systemverilog/variable_initialization.sv",
             "systemverilog/foreach.sv",
             "asicworld/systemverilog/return_value_function.sv",
         ]
@@ -717,6 +718,8 @@ class TestTmrgOnSingleSystemverilogFileVsGolden():
     @pytest.mark.parametrize(
         'verilog_file', [
             "systemverilog/cadence_coverage_pragma_fsm_enum.sv",
+            "systemverilog/elaboration_system_tasks.sv",
+            "systemverilog/cast_operator.sv",
             "systemverilog/tmrerr.sv",
             "systemverilog/tmrerr1.sv",
             "systemverilog/package_import_width.sv",
@@ -741,6 +744,7 @@ class TestTmrgOnSingleSystemverilogFileVsGolden():
             "systemverilog/concat7.sv",
             "systemverilog/for_create_beginend.sv",
             "systemverilog/forever.sv",
+            "systemverilog/function_without_parenthesis.sv",
             "systemverilog/func_call_namespace.sv",
             "systemverilog/generate_case.sv",
             "systemverilog/local_variables_nested.sv",
@@ -756,6 +760,9 @@ class TestTmrgOnSingleSystemverilogFileVsGolden():
             "systemverilog/parameter_package_type.sv",
             "systemverilog/preserve_params_import_order.sv",
             "systemverilog/preserve_params_import_types_order.sv",
+            "systemverilog/ranges.sv",
+            "systemverilog/structs_unpacked.sv",
+            "systemverilog/structs_anonymous.sv",
             "systemverilog/timeunit.sv",
             "systemverilog/timeunit1.sv",
             "systemverilog/timeunit2.sv",
@@ -763,6 +770,7 @@ class TestTmrgOnSingleSystemverilogFileVsGolden():
             "systemverilog/timeunits_order2.sv",
             "systemverilog/typedef_global.sv",
             "systemverilog/typedef_package.sv",
+            "systemverilog/union.sv",
             "systemverilog/loops.sv",
             "systemverilog/wait.sv",
         ]
