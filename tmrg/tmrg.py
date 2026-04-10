@@ -19,6 +19,7 @@
 
 import traceback
 import os
+import resource
 import filecmp
 import copy
 import time
@@ -37,7 +38,7 @@ try:
     from cPyparsing import ParseResults, alphas, alphanums, Literal, Regex, Suppress, OneOrMore, oneOf, Group, Optional
 except:
     from pyparsing import ParseResults, alphas, alphanums, Literal, Regex, Suppress, OneOrMore, oneOf, Group, Optional
-from .toolset import tmrg_version, epilog, runCommand, makeSureDirExists, startDocumentation
+from .toolset import tmrg_version, epilog, runCommand, makeSureDirExists, startDocumentation, findCommonFile
 
 def mul(l):
     if not l:
@@ -48,6 +49,20 @@ def mul(l):
         r *= l
 
     return r
+
+
+def get_rss_mb() -> float:
+    """Return current peak RSS (Resident Set Size) in MB (cross-platform for Linux/macOS)."""
+    rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    if sys.platform != "darwin":
+        rss *= 1024  # Linux reports KB, macOS reports bytes
+    return rss / 1024**2
+
+
+def print_mem(label: str = "") -> None:
+    tag = f" [{label}]" if label else ""
+    logging.info("Memory%s: %.1f MB", tag, get_rss_mb())
+
 
 class CmdConstrainParser:
     def __init__(self):
@@ -218,6 +233,11 @@ class TMR(VerilogElaborator):
             rtl_dir = self.config.get("tmrg", "rtl_dir")
             logging.debug("No input arguments specified. All files from rtl_dir (%s) will be parsed." % rtl_dir)
             self.args = [rtl_dir]
+
+    def loadVoterDefinition(self, voterName="majorityVoterTB"):
+        vfile = findCommonFile(self.config.get("tmrg", "voter_definition"))
+        logging.info("Taking voter declaration from %s" % vfile)
+        return readFile(vfile).replace("majorityVoter", voterName)
 
     def __init_tripclicate_callbacks(self):
         # scan class looking for triplicator functions
@@ -2068,7 +2088,7 @@ class TMR(VerilogElaborator):
         f = open(fname, "a")
 
         if self.__voterPresent:
-            vfile = os.path.join(self.scriptDir,  self.config.get("tmrg", "voter_definition"))
+            vfile = findCommonFile(self.config.get("tmrg", "voter_definition"))
             logging.info("Taking voter declaration from %s" % vfile)
             f.write("\n\n// %s\n" % vfile)
             fileContent = readFile(vfile)
@@ -2076,7 +2096,7 @@ class TMR(VerilogElaborator):
             f.write(fileContent)
 
         if self.__fanoutPresent:
-            ffile = os.path.join(self.scriptDir,  self.config.get("tmrg", "fanout_definition"))
+            ffile = findCommonFile(self.config.get("tmrg", "fanout_definition"))
             logging.info("Taking fanout declaration from %s" % ffile)
             f.write("\n\n// %s\n" % ffile)
             fileContent = readFile(ffile)
@@ -2467,6 +2487,10 @@ def main():
                 os.rmdir(options.bugReportDir)
             except:
                 pass
+        if options.stats:
+            print("Peak memory utilisation (Resident Set Size): %.1f MB"% get_rss_mb())
+            logging.info("Peak memory utilisation (Resident Set Size): %.1f MB"% get_rss_mb())
+
     except ErrorMessage as e:
         for line in str(e).split("\n"):
             logging.error(line)

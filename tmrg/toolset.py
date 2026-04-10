@@ -83,3 +83,21 @@ def findConfigFile(cnfgName):
     
     raise FileNotFoundError(
          "Could not find '%s' in the package resources (tmrg.etc). Attempted path: '%s'" % (cnfgName, resourceCfg) )
+
+def findCommonFile(pathFromConfig):
+    scriptDir = os.path.abspath(os.path.dirname(__file__))
+    # Absolute path
+    if os.path.isabs(pathFromConfig):
+        return pathFromConfig
+
+    # Old-style ../common/<file> -> redirect to common/<file>
+    if pathFromConfig.startswith("../common/"):
+        logging.warning(
+            "Deprecated path layout: '%s'. Please update your config to '%s'.",
+            pathFromConfig,
+            pathFromConfig.removeprefix("../"),
+        )
+        pathFromConfig = pathFromConfig.removeprefix("../")
+
+    # Relative path resolved against scriptDir
+    return os.path.abspath(os.path.join(scriptDir, pathFromConfig))
