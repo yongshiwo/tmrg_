@@ -3,6 +3,7 @@ stages:
   - test
   - doc_build
   - doc_deploy
+  - trigger-downstream
   - release
 
 .regression_template: &regression
@@ -140,3 +141,45 @@ release:
       - $CI_COMMIT_MESSAGE =~ /\[.*skip[ -]release.*\]/
   script:
     - python3 ci_scripts/release/create_release.py --changelog CHANGELOG.md --project_id $CI_PROJECT_ID --private_token $SUPER_SECRET_TOKEN --tag_name $CI_COMMIT_REF_NAME
+
+# This part is relative to the testing in different flagship projects using TMRG
+.trigger-template: &trigger-template
+  stage: trigger-downstream
+  when: manual
+  allow_failure: false
+  environment: submodule-testing # only certain users (mlupi/apulli) can deploy to this environment
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  variables:
+    UPSTREAM_REPO_A_SHA: $CI_COMMIT_SHA
+
+trigger-picopix:
+  <<: *trigger-template
+  trigger:
+    project: picopix/design/picopix
+    branch: master
+    strategy: depend # mirrors downstream result back to this pipeline
+
+trigger-fastrich:
+  <<: *trigger-template
+  trigger:
+    project: fastrich/design/fastrich_rtl
+    branch: ML_tmrg_v2
+    strategy: depend
+
+trigger-mosaix:
+  <<: *trigger-template
+  trigger:
+    project: mosaix/mosaix_rtl
+    branch: ML_tmrg_v2
+    strategy: depend
+
+emergency-bypass:
+  stage: trigger-downstream
+  when: manual
+  allow_failure: false
+  environment: emergency-bypass  # skulis only
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  script:
+    - echo "EMERGENCY BYPASS activated by $GITLAB_USER_LOGIN — downstream tests skipped"
